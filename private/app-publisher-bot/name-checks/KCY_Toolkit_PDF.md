@@ -1,6 +1,6 @@
 # Проверка на име: KCY Toolkit PDF
 
-_2026-07-19T15:07:50.861Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:36:10.082Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **НИСЪК**
 
@@ -41,13 +41,13 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **1** · свободни: **46** · несигурни: **2**
+**Проверени разширения: 49** · заети: **1** · свободни: **31** · несигурни: **17**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit PDF". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
 
 Заети (малко — оглед на съдържание и ниша):
 - **kcytoolkitpdf.so** → сайтът не отговаря
-Свободни: 46 (напр. kcytoolkitpdf.com, kcytoolkitpdf.net, kcytoolkitpdf.org, kcytoolkitpdf.co, kcytoolkitpdf.io, kcytoolkitpdf.ai, kcytoolkitpdf.app, kcytoolkitpdf.news …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkitpdf.me, kcytoolkitpdf.ac
+Свободни: 31 (напр. kcytoolkitpdf.com, kcytoolkitpdf.net, kcytoolkitpdf.org, kcytoolkitpdf.ai, kcytoolkitpdf.app, kcytoolkitpdf.news, kcytoolkitpdf.media, kcytoolkitpdf.press …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkitpdf.co, kcytoolkitpdf.io, kcytoolkitpdf.tv, kcytoolkitpdf.shop, kcytoolkitpdf.me, kcytoolkitpdf.biz, kcytoolkitpdf.wiki, kcytoolkitpdf.ink, kcytoolkitpdf.design, kcytoolkitpdf.club, kcytoolkitpdf.vip, kcytoolkitpdf.work, kcytoolkitpdf.fit, kcytoolkitpdf.health, kcytoolkitpdf.fashion, kcytoolkitpdf.us, kcytoolkitpdf.ac
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**

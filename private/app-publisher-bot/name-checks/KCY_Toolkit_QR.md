@@ -1,8 +1,9 @@
 # Проверка на име: KCY Toolkit QR
 
-_2026-07-19T15:07:57.239Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:36:25.709Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **НИСЪК**
+- нула марки + всички домейни свободни — отличително, нисък риск
 
 ## Търговска марка — TMview (ЕС/Китай/Русия/България/САЩ + др.)
 **Намерени марки: 0** · точни съвпадения на името: **0** · точни в релевантен клас (9/38/41/42): **0**
@@ -41,13 +42,11 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **1** · свободни: **44** · несигурни: **4**
+**Проверени разширения: 49** · заети: **0** · свободни: **34** · несигурни: **15**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit QR". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
-
-Заети (малко — оглед на съдържание и ниша):
-- **kcytoolkitqr.so** → сайтът не отговаря
-Свободни: 44 (напр. kcytoolkitqr.com, kcytoolkitqr.net, kcytoolkitqr.org, kcytoolkitqr.ai, kcytoolkitqr.app, kcytoolkitqr.news, kcytoolkitqr.media, kcytoolkitqr.press …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkitqr.co, kcytoolkitqr.io, kcytoolkitqr.me, kcytoolkitqr.ac
+Заети: няма.
+Свободни: 34 (напр. kcytoolkitqr.com, kcytoolkitqr.net, kcytoolkitqr.org, kcytoolkitqr.ai, kcytoolkitqr.app, kcytoolkitqr.news, kcytoolkitqr.media, kcytoolkitqr.press …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkitqr.co, kcytoolkitqr.io, kcytoolkitqr.tv, kcytoolkitqr.me, kcytoolkitqr.biz, kcytoolkitqr.wiki, kcytoolkitqr.ink, kcytoolkitqr.design, kcytoolkitqr.club, kcytoolkitqr.vip, kcytoolkitqr.work, kcytoolkitqr.fit, kcytoolkitqr.health, kcytoolkitqr.fashion, kcytoolkitqr.ac
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**

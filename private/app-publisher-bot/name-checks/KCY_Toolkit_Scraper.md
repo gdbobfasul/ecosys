@@ -1,6 +1,6 @@
 # Проверка на име: KCY Toolkit Scraper
 
-_2026-07-19T15:09:02.702Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:36:34.095Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **СРЕДЕН**
 - близки имена в App Store/марки (Toolkit)
@@ -37,14 +37,14 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **2** · свободни: **32** · несигурни: **15**
+**Проверени разширения: 49** · заети: **2** · свободни: **31** · несигурни: **16**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit Scraper". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
 
 Заети (малко — оглед на съдържание и ниша):
 - **kcytoolkitscraper.so** → сайтът не отговаря
 - **kcytoolkitscraper.cx** → сайтът не отговаря
-Свободни: 32 (напр. kcytoolkitscraper.com, kcytoolkitscraper.net, kcytoolkitscraper.org, kcytoolkitscraper.ai, kcytoolkitscraper.app, kcytoolkitscraper.news, kcytoolkitscraper.media, kcytoolkitscraper.press …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkitscraper.co, kcytoolkitscraper.io, kcytoolkitscraper.tv, kcytoolkitscraper.me, kcytoolkitscraper.biz, kcytoolkitscraper.wiki, kcytoolkitscraper.ink, kcytoolkitscraper.design, kcytoolkitscraper.club, kcytoolkitscraper.vip, kcytoolkitscraper.work, kcytoolkitscraper.fit, kcytoolkitscraper.health, kcytoolkitscraper.fashion, kcytoolkitscraper.ac
+Свободни: 31 (напр. kcytoolkitscraper.com, kcytoolkitscraper.net, kcytoolkitscraper.org, kcytoolkitscraper.ai, kcytoolkitscraper.app, kcytoolkitscraper.news, kcytoolkitscraper.media, kcytoolkitscraper.press …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkitscraper.co, kcytoolkitscraper.io, kcytoolkitscraper.tv, kcytoolkitscraper.me, kcytoolkitscraper.biz, kcytoolkitscraper.wiki, kcytoolkitscraper.ink, kcytoolkitscraper.design, kcytoolkitscraper.club, kcytoolkitscraper.vip, kcytoolkitscraper.work, kcytoolkitscraper.fit, kcytoolkitscraper.health, kcytoolkitscraper.fashion, kcytoolkitscraper.us, kcytoolkitscraper.ac
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**

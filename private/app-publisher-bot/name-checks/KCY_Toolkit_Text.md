@@ -1,6 +1,6 @@
 # Проверка на име: KCY Toolkit Text
 
-_2026-07-19T15:08:10.504Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:36:48.439Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **НИСЪК**
 - нула марки + всички домейни свободни — отличително, нисък риск
@@ -42,11 +42,11 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **0** · свободни: **37** · несигурни: **12**
+**Проверени разширения: 49** · заети: **0** · свободни: **34** · несигурни: **15**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit Text". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
 Заети: няма.
-Свободни: 37 (напр. kcytoolkittext.com, kcytoolkittext.net, kcytoolkittext.org, kcytoolkittext.ai, kcytoolkittext.app, kcytoolkittext.news, kcytoolkittext.media, kcytoolkittext.press …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkittext.co, kcytoolkittext.io, kcytoolkittext.me, kcytoolkittext.ink, kcytoolkittext.club, kcytoolkittext.vip, kcytoolkittext.work, kcytoolkittext.fit, kcytoolkittext.health, kcytoolkittext.fashion, kcytoolkittext.us, kcytoolkittext.ac
+Свободни: 34 (напр. kcytoolkittext.com, kcytoolkittext.net, kcytoolkittext.org, kcytoolkittext.ai, kcytoolkittext.app, kcytoolkittext.news, kcytoolkittext.media, kcytoolkittext.press …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkittext.co, kcytoolkittext.io, kcytoolkittext.tv, kcytoolkittext.me, kcytoolkittext.biz, kcytoolkittext.wiki, kcytoolkittext.ink, kcytoolkittext.design, kcytoolkittext.club, kcytoolkittext.vip, kcytoolkittext.work, kcytoolkittext.fit, kcytoolkittext.health, kcytoolkittext.fashion, kcytoolkittext.us
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**

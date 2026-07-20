@@ -1,6 +1,6 @@
 # Проверка на име: KCY Toolkit AI Announcement
 
-_2026-07-19T15:08:03.652Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:35:46.056Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **НИСЪК**
 
@@ -12,16 +12,16 @@ _Условия: търсено по думата „KCY Toolkit AI Announcement
 **Намерени приложения: 11** · точни съвпадения на името: **0** · подобни (съдържат името): **0**
 _Условия: търсено в App Store на 2 държави — САЩ (us) и Китай (cn), на английски по думата „KCY Toolkit AI Announcement" (тип „software")._
 - Genspark AI Workspace — genspark inc (Productivity)
-- Kindroid: Your Personal AI — Beautifully Incorporated (Entertainment)
-- AI Video Generator - AI Studio — Generative AI Teknoloji Anonim Sirketi (Graphics & Design)
 - Chat Smith: AI Chatbot & Agent — Vulcan Labs Company Limited (Productivity)
+- AI Video Generator - AI Studio — Generative AI Teknoloji Anonim Sirketi (Graphics & Design)
 - AI Chatbot - Ask AI Anything‎ — Neural Techlabs Srl (Productivity)
+- Kimi - Kimi K3 is Live — Beijing Moonshot Technology Co., Ltd (Productivity)
 - Coursiv - AI Certificates — Coursiv Limited (Education)
 - Lloyd - Your AI Superpower — ENDLESS TECHNOLOGIES LTD (Productivity)
-- RoboAI - Chat & Ask AI Chatbot — Sense Yazilim Limited Sirketi (Productivity)
-- NinjaChat AI — Helium Technologies, Inc. (Productivity)
-- Kimi - Kimi K3 is Live — Beijing Moonshot Technology Co., Ltd (Productivity)
 - Perplexity - AI Search & Chat — Perplexity AI Inc. (Productivity)
+- NinjaChat AI — Helium Technologies, Inc. (Productivity)
+- Chatbox - Powerful AI Client — 2.5 HK LIMITED (Utilities)
+- Chatbot App: AI Assistant — TAPSUITE YAZILIM HIZMETLERI ANONIM SIRKETI (Productivity)
 
 ## Huawei AppGallery
 **Намерени заглавия: 0** · точни съвпадения на името: **0**
@@ -40,13 +40,13 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **1** · свободни: **46** · несигурни: **2**
+**Проверени разширения: 49** · заети: **1** · свободни: **32** · несигурни: **16**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit AI Announcement". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
 
 Заети (малко — оглед на съдържание и ниша):
 - **kcytoolkitaiannouncement.so** → сайтът не отговаря
-Свободни: 46 (напр. kcytoolkitaiannouncement.com, kcytoolkitaiannouncement.net, kcytoolkitaiannouncement.org, kcytoolkitaiannouncement.co, kcytoolkitaiannouncement.io, kcytoolkitaiannouncement.ai, kcytoolkitaiannouncement.app, kcytoolkitaiannouncement.news …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkitaiannouncement.me, kcytoolkitaiannouncement.ac
+Свободни: 32 (напр. kcytoolkitaiannouncement.com, kcytoolkitaiannouncement.net, kcytoolkitaiannouncement.org, kcytoolkitaiannouncement.ai, kcytoolkitaiannouncement.app, kcytoolkitaiannouncement.news, kcytoolkitaiannouncement.media, kcytoolkitaiannouncement.press …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkitaiannouncement.co, kcytoolkitaiannouncement.io, kcytoolkitaiannouncement.tv, kcytoolkitaiannouncement.me, kcytoolkitaiannouncement.biz, kcytoolkitaiannouncement.wiki, kcytoolkitaiannouncement.ink, kcytoolkitaiannouncement.design, kcytoolkitaiannouncement.club, kcytoolkitaiannouncement.vip, kcytoolkitaiannouncement.work, kcytoolkitaiannouncement.fit, kcytoolkitaiannouncement.health, kcytoolkitaiannouncement.fashion, kcytoolkitaiannouncement.us, kcytoolkitaiannouncement.ac
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**

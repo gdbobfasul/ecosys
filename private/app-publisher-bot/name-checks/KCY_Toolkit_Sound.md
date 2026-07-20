@@ -1,6 +1,6 @@
 # Проверка на име: KCY Toolkit Sound
 
-_2026-07-19T15:08:47.170Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:36:41.232Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **НИСЪК**
 
@@ -40,13 +40,13 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **1** · свободни: **32** · несигурни: **16**
+**Проверени разширения: 49** · заети: **1** · свободни: **34** · несигурни: **14**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit Sound". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
 
 Заети (малко — оглед на съдържание и ниша):
 - **kcytoolkitsound.so** → сайтът не отговаря
-Свободни: 32 (напр. kcytoolkitsound.com, kcytoolkitsound.net, kcytoolkitsound.org, kcytoolkitsound.ai, kcytoolkitsound.app, kcytoolkitsound.news, kcytoolkitsound.media, kcytoolkitsound.press …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkitsound.co, kcytoolkitsound.io, kcytoolkitsound.tv, kcytoolkitsound.me, kcytoolkitsound.biz, kcytoolkitsound.wiki, kcytoolkitsound.ink, kcytoolkitsound.design, kcytoolkitsound.club, kcytoolkitsound.vip, kcytoolkitsound.work, kcytoolkitsound.fit, kcytoolkitsound.health, kcytoolkitsound.fashion, kcytoolkitsound.us, kcytoolkitsound.ac
+Свободни: 34 (напр. kcytoolkitsound.com, kcytoolkitsound.net, kcytoolkitsound.org, kcytoolkitsound.co, kcytoolkitsound.io, kcytoolkitsound.ai, kcytoolkitsound.app, kcytoolkitsound.news …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkitsound.tv, kcytoolkitsound.me, kcytoolkitsound.biz, kcytoolkitsound.wiki, kcytoolkitsound.ink, kcytoolkitsound.design, kcytoolkitsound.club, kcytoolkitsound.vip, kcytoolkitsound.work, kcytoolkitsound.fit, kcytoolkitsound.health, kcytoolkitsound.fashion, kcytoolkitsound.us, kcytoolkitsound.ac
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**

@@ -1,6 +1,6 @@
 # Проверка на име: KCY Toolkit Passwords
 
-_2026-07-19T15:08:54.975Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:36:01.723Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **НИСЪК**
 
@@ -40,13 +40,13 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **1** · свободни: **34** · несигурни: **14**
+**Проверени разширения: 49** · заети: **1** · свободни: **31** · несигурни: **17**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit Passwords". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
 
 Заети (малко — оглед на съдържание и ниша):
 - **kcytoolkitpasswords.so** → сайтът не отговаря
-Свободни: 34 (напр. kcytoolkitpasswords.com, kcytoolkitpasswords.net, kcytoolkitpasswords.org, kcytoolkitpasswords.co, kcytoolkitpasswords.io, kcytoolkitpasswords.ai, kcytoolkitpasswords.app, kcytoolkitpasswords.news …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkitpasswords.tv, kcytoolkitpasswords.me, kcytoolkitpasswords.biz, kcytoolkitpasswords.wiki, kcytoolkitpasswords.ink, kcytoolkitpasswords.design, kcytoolkitpasswords.club, kcytoolkitpasswords.vip, kcytoolkitpasswords.work, kcytoolkitpasswords.fit, kcytoolkitpasswords.health, kcytoolkitpasswords.fashion, kcytoolkitpasswords.us, kcytoolkitpasswords.ac
+Свободни: 31 (напр. kcytoolkitpasswords.com, kcytoolkitpasswords.net, kcytoolkitpasswords.org, kcytoolkitpasswords.ai, kcytoolkitpasswords.app, kcytoolkitpasswords.news, kcytoolkitpasswords.media, kcytoolkitpasswords.press …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkitpasswords.co, kcytoolkitpasswords.io, kcytoolkitpasswords.tv, kcytoolkitpasswords.shop, kcytoolkitpasswords.me, kcytoolkitpasswords.biz, kcytoolkitpasswords.wiki, kcytoolkitpasswords.ink, kcytoolkitpasswords.design, kcytoolkitpasswords.club, kcytoolkitpasswords.vip, kcytoolkitpasswords.work, kcytoolkitpasswords.fit, kcytoolkitpasswords.health, kcytoolkitpasswords.fashion, kcytoolkitpasswords.us, kcytoolkitpasswords.ac
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**

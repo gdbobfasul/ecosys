@@ -1,6 +1,6 @@
 # Проверка на име: KCY Toolkit Finance
 
-_2026-07-19T15:08:18.538Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
+_2026-07-20T10:35:53.735Z — твърди сигнали: App Store, TMview, домейни, AppGallery. Марка/патент финално се потвърждават в официалните бази (виж долу). Не е правна expertise._
 
 ## Оценка на риска: **НИСЪК**
 
@@ -20,7 +20,7 @@ _Условия: търсено в App Store на 2 държави — САЩ (u
 - Kuwait - Jibla Finance — Jibla Technologies (Finance)
 - Spending Tracker-Money Manager — MISA JSC (Finance)
 - MoneyCoach: Budget Planner — MoneyCoach UG (haftungsbeschraenkt) (Finance)
-- Wealthfolio: Private Finance — Teymz Inc (Finance)
+- Expense Tracker - Money Note — Komorebi Inc. (Finance)
 
 ## Huawei AppGallery
 **Намерени заглавия: 0** · точни съвпадения на името: **0**
@@ -39,13 +39,13 @@ _Условия: прочетено от JSON API-то на AppGallery (getTabDe
 ╚════════════════════════════════════════════════════════════╝).
 
 ## Домейни — статистика (RDAP, DNS резерва)
-**Проверени разширения: 49** · заети: **1** · свободни: **32** · несигурни: **16**
+**Проверени разширения: 49** · заети: **1** · свободни: **33** · несигурни: **15**
 _Условия: за всяко от 49-те разширения (TLD) — заетост през RDAP (авторитетно) с WHOIS (порт 43) резерва по името „KCY Toolkit Finance". „Несигурни" = TLD, които нито RDAP, нито WHOIS покриват (изискват ръчна проверка)._
 
 Заети (малко — оглед на съдържание и ниша):
 - **kcytoolkitfinance.so** → сайтът не отговаря
-Свободни: 32 (напр. kcytoolkitfinance.com, kcytoolkitfinance.net, kcytoolkitfinance.org, kcytoolkitfinance.ai, kcytoolkitfinance.app, kcytoolkitfinance.news, kcytoolkitfinance.media, kcytoolkitfinance.press …)
-Несигурни (RDAP без отговор + без DNS): kcytoolkitfinance.co, kcytoolkitfinance.io, kcytoolkitfinance.tv, kcytoolkitfinance.me, kcytoolkitfinance.biz, kcytoolkitfinance.wiki, kcytoolkitfinance.ink, kcytoolkitfinance.design, kcytoolkitfinance.club, kcytoolkitfinance.vip, kcytoolkitfinance.work, kcytoolkitfinance.fit, kcytoolkitfinance.health, kcytoolkitfinance.fashion, kcytoolkitfinance.us, kcytoolkitfinance.ac
+Свободни: 33 (напр. kcytoolkitfinance.com, kcytoolkitfinance.net, kcytoolkitfinance.org, kcytoolkitfinance.co, kcytoolkitfinance.io, kcytoolkitfinance.ai, kcytoolkitfinance.app, kcytoolkitfinance.news …)
+Несигурни (RDAP без отговор + без DNS): kcytoolkitfinance.tv, kcytoolkitfinance.shop, kcytoolkitfinance.me, kcytoolkitfinance.biz, kcytoolkitfinance.wiki, kcytoolkitfinance.ink, kcytoolkitfinance.design, kcytoolkitfinance.club, kcytoolkitfinance.vip, kcytoolkitfinance.work, kcytoolkitfinance.fit, kcytoolkitfinance.health, kcytoolkitfinance.fashion, kcytoolkitfinance.us, kcytoolkitfinance.ac
 
 ## Интернет страници и ниши (в кои области се ползва името)
 **Намерени страници: 0**
