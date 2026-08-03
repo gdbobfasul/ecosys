@@ -28,12 +28,10 @@ A casual arcade game where you help a gardener pick all the cucumbers before the
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A casual arcade game
+Собери огурцы
 ```
 **Full introduction:**
 ```
-A casual arcade game where you help a gardener pick all the cucumbers before the moles get them across 10 levels. A light, offline single-player challenge with a growing timer-hole mechanic.
-
 Собери огурцы раньше кротов!
 
 Поддержка: miroljubkalaydjiev177@gmail.com

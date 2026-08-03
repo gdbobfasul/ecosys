@@ -30,12 +30,10 @@ An on-device watcher for any RSS/Atom feed or public JSON API you choose: it sen
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-An on-device watcher
+Монитор сайтов и лент
 ```
 **Full introduction:**
 ```
-An on-device watcher for any RSS/Atom feed or public JSON API you choose: it sends a local notification when a new entry appears or a keyword matches. Everything runs on the device with unlimited monitors, scheduled checks and change-diffing.
-
 Бот следит за выбранным вами источником (RSS/Atom-лента или публичный JSON API) и уведомляет, когда появляется новая запись или совпадает ключевое слово. Всё работает локально на устройстве — без аккаунта, без облака, без слежки.
 
 Неограниченные мониторы, локальные уведомления, сравнение по новым записям и ключевым словам.

@@ -28,12 +28,10 @@ A top-down survival arcade game: you stand in the middle while projectiles fly i
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A top-down survival
+Уворачивайся от снарядов
 ```
 **Full introduction:**
 ```
-A top-down survival arcade game: you stand in the middle while projectiles fly in from every side and you move to dodge them across 10 levels of rising difficulty. Beat your best score and climb a local leaderboard.
-
 Двигайся и уворачивайся от снарядов!
 
 Поддержка: miroljubkalaydjiev177@gmail.com

@@ -26,11 +26,11 @@ Design and arrange your dream home floor by floor: choose the footprint, roof st
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-Design and arrange your
+Дизайн дома по этажам
 ```
 **Full introduction:**
 ```
-Design and arrange your dream home floor by floor: choose the footprint, roof style, number of floors, wall and accent colors, add rooms and upload photos, then browse a gallery of other people’s homes and climb a community ranking of the most-liked designs.
+Проектируйте дом мечты этаж за этажом: выберите площадь, стиль крыши, число этажей, цвета стен и акцентов, добавляйте комнаты и фото. Просматривайте галерею чужих домов и поднимайтесь в рейтинге самых понравившихся проектов.
 
 Поддержка: miroljubkalaydjiev177@gmail.com
 По вопросам и поддержке пишите на: miroljubkalaydjiev177@gmail.com

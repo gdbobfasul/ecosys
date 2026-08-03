@@ -30,12 +30,10 @@ A 3D first-person hunting shooter with 100 levels, a range of weapons, and anima
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A 3D first-person
+3D-шутер от 1-го лица
 ```
 **Full introduction:**
 ```
-A 3D first-person hunting shooter with 100 levels, a range of weapons, and animal and other targets. Use the on-screen joystick and fire button to move, aim, and shoot your way up a local leaderboard.
-
 100 уровней · 3D-шутер от первого лица
 
 Управление: телефон — левый джойстик для движения, тяни справа для обзора, кнопка ОГОНЬ. Десктоп — WASD + мышь (клик для захвата курсора) + клик для выстрела.

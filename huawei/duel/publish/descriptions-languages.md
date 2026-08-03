@@ -34,12 +34,10 @@ Pupikes Ring Clash — 1 срещу 1
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A 1-vs-1 turn-based
+Дуэль 1 на 1
 ```
 **Full introduction:**
 ```
-A 1-vs-1 turn-based fighting game where your randomly assigned hero battles across 10 levels. Land basic hits and discover each hero hidden 4-key special combo to unleash powerful attacks.
-
 Дуэль на ринге — 1 на 1
 
 Пошаговый бой. Твои герои выходят <b>случайно</b> на каждом уровне.

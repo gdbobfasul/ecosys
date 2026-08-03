@@ -28,12 +28,10 @@ A fast arcade shoot-em-up where you pilot a plane, shoot down waves of enemies a
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A fast arcade
+Аркадный шутер
 ```
 **Full introduction:**
 ```
-A fast arcade shoot-em-up where you pilot a plane, shoot down waves of enemies and survive 10 increasingly difficult levels. Fully offline single-player action.
-
 Сбивай врагов и пройди все 10 уровней!
 
 Поддержка: miroljubkalaydjiev177@gmail.com

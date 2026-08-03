@@ -26,11 +26,11 @@ A real-time messaging app that connects you to the Pupikes chat service. Pick fr
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A real-time messaging
+Мгновенные сообщения
 ```
 **Full introduction:**
 ```
-A real-time messaging app that connects you to the Pupikes chat service. Pick from 15 languages and start chatting once you are online.
+Мессенджер реального времени: подключается к сервису Pupikes chat. Выберите один из 15 языков и начните общение, как только выйдете в сеть.
 
 Поддержка: miroljubkalaydjiev177@gmail.com
 По вопросам и поддержке пишите на: miroljubkalaydjiev177@gmail.com

@@ -32,12 +32,10 @@ A private AI companion that you name and teach yourself: it talks with you by vo
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A private AI companion
+Личный ИИ-друг
 ```
 **Full introduction:**
 ```
-A private AI companion that you name and teach yourself: it talks with you by voice or text, learns knowledge from the web, and can see through the camera. Everything it learns and remembers stays on your own device, tied to a secret code word only you know.
-
 Я твой личный друг. Я буду учиться только у тебя и принадлежать только тебе. Сначала выбери мне кодовое слово — это наш секрет доступа.
 
 Я буду твоим личным ассистентом: помню твоё имя, привычки, предпочтения — всё о тебе, только на этом устройстве.

@@ -32,12 +32,10 @@ A price watcher that tracks selected crypto (BTC, ETH, BNB, SOL, XRP, ADA, DOGE)
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A price watcher that
+Слежение за ценами
 ```
 **Full introduction:**
 ```
-A price watcher that tracks selected crypto (BTC, ETH, BNB, SOL, XRP, ADA, DOGE) and currency rates and sends a local notification the moment a price crosses a threshold you set. It only reads prices from free public sources and never handles payments or wallets.
-
 Робот, который следит за ценами вместо вас
 
 Этот робот наблюдает за выбранными крипто- и валютными курсами и уведомляет вас, как только цена опустится ниже или поднимется выше заданного вами порога.

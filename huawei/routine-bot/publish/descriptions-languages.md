@@ -34,12 +34,10 @@ A personal daily assistant that runs a morning briefing (weather, agenda and mot
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A personal daily
+Личный дневной робот
 ```
 **Full introduction:**
 ```
-A personal daily assistant that runs a morning briefing (weather, agenda and motivation), fires reminders for medication, habits and tasks, and gives an optional evening summary. It can also read your notes aloud in any of 15 languages.
-
 {0} — ваш личный ежедневный робот. Активируйте его один раз, и каждый день он выполняет рутину: утренний брифинг, напоминания и (по желанию) вечернюю сводку — и уведомляет вас.
 
 🌤️ Утренний брифинг: погода, программа дня и мотивация

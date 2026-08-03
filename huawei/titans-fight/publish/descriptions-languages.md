@@ -33,12 +33,10 @@ A single-player arcade fighting game across 10 levels: pick your weapon, beat ea
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A single-player arcade
+Аркадные бои
 ```
 **Full introduction:**
 ```
-A single-player arcade fighting game across 10 levels: pick your weapon, beat each foe to unlock the next and climb from Rookie to God of War. Scores are saved to a local leaderboard on your device.
-
 Коснись уровня, чтобы начать • Победи врага, чтобы открыть следующий
 
 ВЫБЕРИ ОРУЖИЕ

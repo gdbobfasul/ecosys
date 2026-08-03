@@ -34,12 +34,10 @@ Pupikes Field Battle — 3 срещу 3
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-A 3-vs-3 turn-based team
+Битва 3 на 3
 ```
 **Full introduction:**
 ```
-A 3-vs-3 turn-based team battle where your randomly assigned heroes fight across 10 levels. Land basic hits and discover each hero hidden 4-key special combo to turn the fight.
-
 Битва на поле — 3 на 3
 
 Пошаговая битва. Твои герои выходят <b>случайно</b> на каждом уровне.

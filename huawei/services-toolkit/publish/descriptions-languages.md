@@ -34,12 +34,10 @@ An all-in-one utility box with QR codes, password and text tools, calculators, i
 ## Русский (ru) — AppGallery: **Russian**
 **Brief introduction (до 25 знака):**
 ```
-An all-in-one utility
+Набор инструментов
 ```
 **Full introduction:**
 ```
-An all-in-one utility box with QR codes, password and text tools, calculators, image and PDF compression, currency rates and crypto charts, a web scraper and a free AI text helper. Most tools run entirely on the device, with a few that fetch live online data.
-
 Полезные офлайн-инструменты — всё работает на устройстве.
 
 Создавай и сканируй QR-коды
