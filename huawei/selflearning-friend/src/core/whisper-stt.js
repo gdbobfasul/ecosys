@@ -22,8 +22,8 @@ function whisperLangName(lang) { const c = String(lang || 'en').toLowerCase().sp
 // Кой модел: по подразбиране base (баланс точност/скорост). Може да се смени на 'tiny' (по-бърз, по-слаб)
 // през localStorage 'slf.whisper.model'. Квантизиран (по-малък, работи на телефон).
 function modelName() {
-  try { const m = localStorage.getItem('slf.whisper.model'); if (m === 'tiny') return 'Xenova/whisper-tiny'; if (m === 'small') return 'Xenova/whisper-small'; } catch (_) {}
-  return 'Xenova/whisper-base';
+  try { const m = localStorage.getItem('slf.whisper.model'); if (m === 'tiny') return 'Xenova/whisper-tiny'; if (m === 'base') return 'Xenova/whisper-base'; if (m === 'small') return 'Xenova/whisper-small'; } catch (_) {}
+  return 'Xenova/whisper-small';   // ПО ПОДРАЗБИРАНЕ small — по-точно разпознаване (по-голям модел ~240MB, по-бавно, но по-вярно)
 }
 
 let _pipe = null, _pipePromise = null;
@@ -92,18 +92,21 @@ export function abortWhisper() {
 // Записва глас, докато не се извика stopWhisper() (ръчен режим) ИЛИ мине таванът/тишината (разговор),
 // после транскрибира → Promise<текст>. onInterim се вика с прогреса на модела (при първо сваляне) и
 // с „…" докато транскрибира. onStatus(progress,text) — за сваляне на модела.
-export async function startWhisper({ lang = 'bg', onInterim = null, manualStop = false, onStatus = null, maxMs = 600000 } = {}) {
+export async function startWhisper({ lang = 'bg', onInterim = null, manualStop = false, onStatus = null, onState = null, maxMs = 600000 } = {}) {
   if (_listening) throw new Error('busy');
   _listening = true; _aborted = false; _chunks = [];
+  const state = (s) => { if (onState) { try { onState(s); } catch (_) {} } };
+  state('preparing');
   // 1) достъп до микрофона
   try { _stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { _listening = false; throw new Error('denied'); }
+  catch (e) { _listening = false; state('error'); throw new Error('denied'); }
   // 2) зареди модела (показва прогрес при първо сваляне)
   let pipe;
   try {
+    state('loading');
     if (onInterim) { try { onInterim(t('w_model_load')); } catch (_) {} }
     pipe = await loadWhisper((p, m) => { if (onStatus) onStatus(p, m); if (onInterim) { try { onInterim(tf('w_model_pct', p | 0)); } catch (_) {} } });
-  } catch (e) { _listening = false; try { _stream.getTracks().forEach((t) => t.stop()); } catch (_) {} throw new Error('whisper-load'); }
+  } catch (e) { _listening = false; state('error'); try { _stream.getTracks().forEach((t) => t.stop()); } catch (_) {} throw new Error('whisper-load'); }
 
   // 3) записвай
   const mime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm')) ? 'audio/webm' : '';
@@ -112,6 +115,7 @@ export async function startWhisper({ lang = 'bg', onInterim = null, manualStop =
 
   const audioBlobPromise = new Promise((resolve) => { _rec.onstop = () => resolve(new Blob(_chunks, { type: _rec.mimeType || 'audio/webm' })); });
   _rec.start();
+  state('recording');   // ★ ОТ ТУК записва → покажи „Говори"
   // авто-стоп: таван по време; за „разговор" режим (не manualStop) — по-къс таван + тишина (проста)
   const hardCap = setTimeout(() => { try { stopWhisper(); } catch (_) {} }, Math.min(maxMs, manualStop ? 600000 : 20000));
 
@@ -123,6 +127,7 @@ export async function startWhisper({ lang = 'bg', onInterim = null, manualStop =
   if (!blob || !blob.size) return '';
 
   // 4) декодирай + ресемплирай на 16kHz
+  state('transcribing');   // ★ след стоп (втория сигнал) → покажи „Изчакай"
   if (onInterim) { try { onInterim(t('w_recognizing')); } catch (_) {} }
   let samples;
   try {
