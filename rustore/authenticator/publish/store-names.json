@@ -1,0 +1,17 @@
+{
+  "_comment": "Ново име (08.09.2026): в апа — Pupikes Authenticator & Passwords; Huawei App name е до 30 знака → в магазина Pupikes Auth & Passwords (24) и локални еквиваленти под 30; ботът реже над 30. БЕЗ прави кавички в този коментар (чупят JSON).",
+  "_manual": true,
+  "_default": "Pupikes Auth & Passwords",
+  "bg": "Pupikes Auth & Пароли",
+  "ru": "Pupikes Auth и пароли",
+  "uk": "Pupikes Auth і паролі",
+  "de": "Pupikes Auth & Passwörter",
+  "fr": "Pupikes Auth & mots de passe",
+  "es": "Pupikes Auth y contraseñas",
+  "it": "Pupikes Auth e password",
+  "pt": "Pupikes Auth e senhas",
+  "ar": "Pupikes Auth وكلمات المرور",
+  "hi": "Pupikes Auth और पासवर्ड",
+  "ja": "Pupikes Auth とパスワード",
+  "zh-Hant": "Pupikes Auth 與密碼"
+}

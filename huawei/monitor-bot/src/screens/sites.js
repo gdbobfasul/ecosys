@@ -1,13 +1,15 @@
-// Version: 1.0025
+// Version: 1.0029
 // Обогатяване (Huawei 4.1): екран „Сайтове" със 4 таба (топ-навигация).
 //  1) Търсене СЕГА (текуща проверка, без аларма — както Google)   [reuse: жив скрейп + текст]
 //  2) Ежедневно: поява на ТЕКСТ в сайт → аларма
 //  3) Ежедневно: поява на КАРТИНКА (идентична по размер+байтове) → аларма
 //  4) Ежедневно: смяна на СТАТУС online/offline → аларма
 // Самостоятелно (localStorage + собствен дневен планировчик), не пипа старите монитори.
+// 11.09.2026 (v1.0029): примерните наблюдатели (sample:true) носят етикет „пример"; ctx.params.tab отваря под-таб от таблото.
 import { getLang } from '../core/i18n.js';
 import { notify, requestNotifPermission } from '../core/notifier.js';
 import * as SW from '../core/site-watch.js';
+import { sampleTag } from '../core/samples.js';
 
 const LSK = 'monitor-bot.siteWatch.v1';
 const LSK_MUSIC = 'monitor-bot.alarmMusic.v1';
@@ -36,6 +38,7 @@ const L = {
   now_note:  { bg:'Търси в момента (без аларма) — както в Google: покажи резултат, ако е намерен.', ru:'Поиск сейчас (без тревоги).', uk:'Пошук зараз (без тривоги).', en:'Live search (no alarm) — like Google: shows a result if found now.', de:'Live-Suche (kein Alarm).', fr:'Recherche en direct (sans alarme).', es:'Búsqueda en vivo (sin alarma).', 'es-MX':'Búsqueda en vivo (sin alarma).', it:'Ricerca live (senza allarme).', pt:'Busca ao vivo (sem alarme).', ar:'بحث مباشر (بدون تنبيه).', hi:'लाइव खोज (कोई अलार्म नहीं)।', ja:'ライブ検索（アラームなし）。', ky:'Түз издөө (дабылсыз).', 'zh-Hant':'即時搜尋（無警報）。' }
 };
 function tr(k) { const e = L[k]; return e ? (e[getLang()] || e.en) : k; }
+export function siteLabel(k) { return tr(k); }   // за примерните данни (core/samples.js): found/notfound/online
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 // ── Хранилище на watcher-ите ──
@@ -121,6 +124,7 @@ function injectSiteStyles() {
 // Рендер — връща DOM елемент (както другите екрани в този ап).
 export function renderSites(ctx) {
   injectSiteStyles();
+  if (ctx && ctx.params && ctx.params.tab && TABS.includes(ctx.params.tab)) active = ctx.params.tab;   // от таблото „Общ преглед"
   const wrap = document.createElement('div');
   wrap.className = 'sites-wrap';
   draw();
@@ -159,7 +163,7 @@ export function renderSites(ctx) {
     form += '<button class="btn" id="d-add">' + esc(tr('add')) + '</button>';
     // музика
     form += '<div style="margin-top:14px"><b>' + esc(tr('music')) + '</b><br><button class="btn ghost sm" id="d-music">' + esc(tr('pick_music')) + '</button> <button class="btn ghost sm" id="d-mtest">' + esc(tr('test')) + '</button> <span id="d-mname" class="muted">' + (loadMusic() ? '🎵' : '') + '</span></div>';
-    const rows = list.map((w) => '<div class="card"><div class="row between"><div><b>' + esc(w.url) + '</b>' + (w.phrase ? ' <span class="muted">— ' + esc(w.phrase) + '</span>' : '') + (w.imgName ? ' <span class="muted">— 🖼 ' + esc(w.imgName) + '</span>' : '') + '<div class="muted">' + (w.lastResult ? esc(w.lastResult) : '—') + '</div></div></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-check="' + w.id + '">' + esc(tr('check_now')) + '</button><button class="btn ghost sm" data-del="' + w.id + '">' + esc(tr('del')) + '</button></div></div>').join('');
+    const rows = list.map((w) => '<div class="card"><div class="row between"><div><b>' + esc(w.url) + '</b>' + sampleTag(w) + (w.phrase ? ' <span class="muted">— ' + esc(w.phrase) + '</span>' : '') + (w.imgName ? ' <span class="muted">— 🖼 ' + esc(w.imgName) + '</span>' : '') + '<div class="muted">' + (w.lastResult ? esc(w.lastResult) : '—') + '</div></div></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-check="' + w.id + '">' + esc(tr('check_now')) + '</button><button class="btn ghost sm" data-del="' + w.id + '">' + esc(tr('del')) + '</button></div></div>').join('');
     body.innerHTML = form + '<div style="margin-top:12px">' + (rows || '') + '</div>';
 
     let pickedImg = null;

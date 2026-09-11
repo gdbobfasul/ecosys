@@ -1,10 +1,20 @@
-// Version: 1.0022
+// Version: 1.0027
+// 1.0027 (Huawei 3.1, 11.09.2026): всеки четец връща null при непълни данни (напр. празен отговор/{}),
+// за да НЕ подменя вградения снимков пакет (core/snapshot.js) с празни редове; Binance spot свещи имат и
+// огледалото data-api.binance.vision (публичните данни на Binance, отваря се и там, където api.binance.com не).
 // Пазарен data-слой за обогатените табове (Фючърси, Greed, RSI, Stocks, Индекси, Списък).
 // САМО безплатни публични API без ключове. НА NATIVE: CapacitorHttp (заобикаля CORS); таймаут през
 // Promise.race (AbortController чупи fetch при CapacitorHttp — виж [[capacitorhttp-no-abortcontroller]]).
 
 // Универсален JSON четец: първо CapacitorHttp (native, без CORS), после fetch (браузър/десктоп).
+// Relay резерв (Huawei 3.1 — Китай: Yahoo/Binance блокирани): пряко → при null през нашия сървър.
+const RELAY_BASE = 'https://pupikes.app/api/relay/get?url=';
 export async function getJson(url, timeoutMs) {
+  const d = await getJsonDirect(url, timeoutMs);
+  if (d != null || /pupikes\.app/.test(url)) return d;
+  return await getJsonDirect(RELAY_BASE + encodeURIComponent(url), Math.max(timeoutMs || 9000, 15000));
+}
+async function getJsonDirect(url, timeoutMs) {
   const timeout = new Promise((res) => setTimeout(() => res(null), timeoutMs || 9000));
   const load = (async () => {
     try {
@@ -34,7 +44,7 @@ export async function getJsonCached(url, ttlMs, timeoutMs) {
 export async function fetchFearGreed() {
   const d = await getJsonCached('https://api.alternative.me/fng/?limit=1', 5 * 60000);
   const it = d && d.data && d.data[0];
-  if (!it) return null;
+  if (!it || !isFinite(parseInt(it.value, 10))) return null;
   return { value: parseInt(it.value, 10), label: it.value_classification, ts: parseInt(it.timestamp, 10) * 1000 };
 }
 
@@ -69,8 +79,9 @@ export const RSI_COINS = [
   { sym: 'ZEC', pair: 'ZECUSDT' }
 ];
 export async function fetchRSIFor(pair, interval, limit) {
-  const url = 'https://api.binance.com/api/v3/klines?symbol=' + pair + '&interval=' + interval + '&limit=' + (limit || 200);
-  const rows = await getJsonCached(url, 3 * 60000);
+  const q = '/api/v3/klines?symbol=' + pair + '&interval=' + interval + '&limit=' + (limit || 200);
+  let rows = await getJsonCached('https://api.binance.com' + q, 3 * 60000);
+  if (!Array.isArray(rows) || !rows.length) rows = await getJsonCached('https://data-api.binance.vision' + q, 3 * 60000);
   if (!Array.isArray(rows) || !rows.length) return null;
   const closes = rows.map((r) => parseFloat(r[4])).filter((x) => isFinite(x));
   return computeRSI(closes, 14);
@@ -94,7 +105,7 @@ export async function fetchStock(sym) {
   const d = await getJsonCached(url, 2 * 60000);
   const r = d && d.chart && d.chart.result && d.chart.result[0];
   const m = r && r.meta;
-  if (!m) return null;
+  if (!m || !isFinite(m.regularMarketPrice)) return null;
   const price = m.regularMarketPrice, prev = m.chartPreviousClose || m.previousClose;
   const chg = (price != null && prev) ? ((price - prev) / prev) * 100 : null;
   return { price, prev, changePct: chg, currency: m.currency || 'USD' };
@@ -141,7 +152,7 @@ export async function fetchMovers() {
 export async function fetchCryptoIndices() {
   const g = await getJsonCached('https://api.coingecko.com/api/v3/global', 3 * 60000);
   const d = g && g.data;
-  if (!d) return null;
+  if (!d || !d.total_market_cap) return null;
   const fg = await fetchFearGreed().catch(() => null);
   return {
     totalMcap: d.total_market_cap && d.total_market_cap.usd,
@@ -176,6 +187,7 @@ export async function fetchFutures(sym) {
   ]);
   if (!prem || prem.code) return null; // символът може да липсва във фючърсите
   const mark = parseFloat(prem.markPrice);
+  if (!isFinite(mark)) return null;   // непълен отговор — оставяме вградения пакет
   const funding = prem.lastFundingRate != null ? parseFloat(prem.lastFundingRate) * 100 : null; // в %
   const oiQty = oi && oi.openInterest != null ? parseFloat(oi.openInterest) : null;
   const lsr = Array.isArray(ls) && ls[0] ? parseFloat(ls[0].longShortRatio) : null;
