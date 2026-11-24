@@ -13,6 +13,9 @@ trap '[ -n "$KCY_NO_PAUSE" ] || { echo ""; echo "Натисни Enter за за�
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# Прекъсваемо изчакване между мрежови опити (Ctrl+D = спри, Enter = веднага). Fallback: sleep.
+. "$SCRIPT_DIR/lib/net-retry.sh" 2>/dev/null || true
+command -v net_wait >/dev/null 2>&1 || net_wait() { sleep "${1:-15}"; return 0; }
 cd "$PROJECT_ROOT"
 
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
@@ -123,7 +126,14 @@ for TNAME in "${VALID[@]}"; do
     SSH="ssh -o ConnectTimeout=90 -o ServerAliveInterval=30 -p ${PORT}"
     SCP="scp -o ConnectTimeout=90 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o TCPKeepAlive=yes -P ${PORT}"
 
-    if ! $SSH "${USER}@${SERVER}" "mkdir -p ${STAGING}"; then echo -e "${RED}  ✗ няма достъп до ${STAGING}${NC}"; FAILED+=("$TNAME"); continue; fi
+    # Първи контакт — опитваме докато успеем или Ctrl+C (KCY_NET_MAX_ATTEMPTS=N за CI/краен брой).
+    _nm="${KCY_NET_MAX_ATTEMPTS:-0}"; _a=0; _mk=0
+    while :; do
+        _a=$((_a+1)); $SSH -n "${USER}@${SERVER}" "mkdir -p ${STAGING}" && { _mk=1; break; }
+        [ "$_nm" -gt 0 ] && [ "$_a" -ge "$_nm" ] && break
+        echo -e "${YELLOW}  … няма достъп до ${STAGING} (опит ${_a}) — пак след 15с… (Ctrl+C/Ctrl+D за спиране)${NC}"; net_wait 15; [ $? -eq 2 ] && break
+    done
+    if [ "$_mk" != 1 ]; then echo -e "${RED}  ✗ няма достъп до ${STAGING}${NC}"; FAILED+=("$TNAME"); continue; fi
 
     # ДЕЛТА: вземи sha1 на вече качените release/exe на ТОЗИ сървър, тарни само различните/новите.
     declare -A SH=(); while read -r _h _n; do [ -n "$_n" ] && SH["$_n"]="$_h"; done < <($SSH "${USER}@${SERVER}" "cd ${WEB_APK} 2>/dev/null && sha1sum *-release.apk *.exe 2>/dev/null" 2>/dev/null)

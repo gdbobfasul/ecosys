@@ -1,6 +1,10 @@
 {
   "appId": "com.daigroup.pupikesdom",
-  "appName": "Pupikes Дом",
+  "appName": "Pupikes Дом — Център",
   "webDir": "web",
-  "server": { "androidScheme": "https" }
+  "server": {
+    "androidScheme": "https",
+    "url": "https://take.offbitch.com/dom/center.html",
+    "cleartext": false
+  }
 }

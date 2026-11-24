@@ -24,6 +24,10 @@ cd "$(dirname "$0")/.." || exit 1
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; NC='\033[0m'
 say() { echo -e "$@"; }
+# Прекъсваемо изчакване между мрежови опити (Ctrl+D = спри, Enter = веднага). Fallback: sleep.
+# (cwd вече е коренът на проекта — виж cd по-горе.)
+. deploy-scripts/lib/net-retry.sh 2>/dev/null || true
+command -v net_wait >/dev/null 2>&1 || net_wait() { sleep "${1:-15}"; return 0; }
 
 [ "${KCY_NO_LEGAL_SYNC:-0}" = "1" ] && { say "  ${YELLOW}◦ качване на правна документация пропуснато (KCY_NO_LEGAL_SYNC=1)${NC}"; exit 0; }
 
@@ -86,7 +90,14 @@ done
 say "  ${CYAN}→ качвам ${files} задължителни документа за ${apps_done} приложения → ${SUSER}@${HOST}:${DEST}${NC}"
 
 # ── проверка на връзка (не проваля билда) ──
-if ! ssh $SSHO "${SUSER}@${HOST}" "true" 2>/dev/null; then
+# Опитваме връзка докато стане или Ctrl+C (KCY_NET_MAX_ATTEMPTS=N за CI/краен брой → гладък изход).
+_nm="${KCY_NET_MAX_ATTEMPTS:-0}"; _a=0; _conn=0
+while :; do
+  _a=$((_a+1)); if ssh -n $SSHO "${SUSER}@${HOST}" "true" 2>/dev/null; then _conn=1; break; fi
+  [ "$_nm" -gt 0 ] && [ "$_a" -ge "$_nm" ] && break
+  say "  ${YELLOW}! сървърът е недостъпен (опит ${_a}) — пак след 15с… (Ctrl+C/Ctrl+D за спиране)${NC}"; net_wait 15; [ $? -eq 2 ] && break
+done
+if [ "$_conn" != 1 ]; then
   say "  ${YELLOW}! сървърът е недостъпен — документацията НЕ е качена (билдът/деплоят продължава). Пусни пак при връзка.${NC}"
   exit 0
 fi

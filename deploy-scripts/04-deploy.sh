@@ -145,6 +145,10 @@ LOG_FILE="${HOME}/kcy-deploy.log"
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'
 YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
 
+# Прекъсваемо изчакване между мрежови опити (Ctrl+D = спри, Enter = веднага). Fallback: обикновен sleep.
+. "$SCRIPT_DIR/lib/net-retry.sh" 2>/dev/null || true
+command -v net_wait >/dev/null 2>&1 || net_wait() { sleep "${1:-15}"; return 0; }
+
 # ═══ LOGGING ═══
 # Записва всичко във файл. На екрана се показва нормално.
 : > "$LOG_FILE"  # изчисти стар лог
@@ -446,23 +450,30 @@ log ""
 log "${GREEN}[0/5] Connecting to ${SERVER}...${NC}"
 log "  ${YELLOW}[debug] ssh ${SSH_OPTS} ${USER}@${SERVER}${NC}"
 
-MAX_SSH_ATTEMPTS=4
+# По искане на потребителя: НЕ се предаваме след краен брой опити. Опитваме ДОКАТО
+# се свържем или докато НЕ прекъснеш РЪЧНО (Ctrl+C). Интервалът расте 10с→60с (таван 60с).
+# За CI/автоматизация: KCY_NET_MAX_ATTEMPTS=N връща старото поведение (краен брой опити).
+_NET_MAX="${KCY_NET_MAX_ATTEMPTS:-0}"
+log "  ${CYAN}(опитвам докато се свържа — Ctrl+C или Ctrl+D за прекъсване, Enter за нов опит веднага)${NC}"
+ATTEMPT=0
 SSH_OK=1
-for ATTEMPT in $(seq 1 ${MAX_SSH_ATTEMPTS}); do
-    if [ $ATTEMPT -gt 1 ]; then
-        log "  ${YELLOW}Опит ${ATTEMPT}/${MAX_SSH_ATTEMPTS} след 1 минута...${NC}"
-        sleep 60
-    fi
-    ssh ${SSH_OPTS} "${USER}@${SERVER}" 'echo "  ✓ Connected as $(whoami) on $(hostname)"'
+while :; do
+    ATTEMPT=$((ATTEMPT+1))
+    ssh -n ${SSH_OPTS} "${USER}@${SERVER}" 'echo "  ✓ Connected as $(whoami) on $(hostname)"'
     SSH_OK=$?
-    if [ $SSH_OK -eq 0 ]; then break; fi
-    if [ $ATTEMPT -eq 1 ]; then
-        log "  ${YELLOW}Първият опит неуспешен.${NC}"
+    [ $SSH_OK -eq 0 ] && break
+    if [ "$_NET_MAX" -gt 0 ] && [ "$ATTEMPT" -ge "$_NET_MAX" ]; then break; fi
+    WAIT=$(( ATTEMPT * 10 )); [ "$WAIT" -gt 60 ] && WAIT=60
+    log "  ${YELLOW}Опит ${ATTEMPT} неуспешен — нов опит след ${WAIT}с… (Ctrl+C/Ctrl+D за спиране)${NC}"
+    # На всеки 5 опита напомни какво да се провери — БЕЗ да спираме:
+    if [ $(( ATTEMPT % 5 )) -eq 0 ]; then
+        log "  ${CYAN}  Още не се свързвам с ${USER}@${SERVER}:${PORT}. Провери: ключ на сървъра? мрежа (ping ${SERVER})? порт ${PORT}? потребител ${USER}?${NC}"
     fi
+    net_wait "$WAIT"; [ $? -eq 2 ] && { log "  ${YELLOW}Прекъснато (Ctrl+D) — спирам опитите за свързване.${NC}"; break; }
 done
 
 if [ $SSH_OK -ne 0 ]; then
-    die "Не мога да се свържа с ${USER}@${SERVER}:${PORT} след ${MAX_SSH_ATTEMPTS} опита
+    die "Не мога да се свържа с ${USER}@${SERVER}:${PORT} след ${ATTEMPT} опита
 
   Провери:
     1. SSH ключ копиран ли е на сървъра? От PowerShell:
@@ -583,12 +594,16 @@ log ""
 log "${GREEN}[2/5] Качване на архива на сървъра...${NC}"
 log "  ${YELLOW}[debug] scp ${SCP_OPTS} ${ARCHIVE_NAME} → ${STAGING}/${NC}"
 
-# Ensure staging dir exists
-# Ensure staging dir exists (with retry)
-for ATTEMPT in 1 2 3 4; do
-    ssh ${SSH_OPTS} "${USER}@${SERVER}" "mkdir -p ${STAGING}" && break
-    [ "$ATTEMPT" -lt 4 ] && sleep 60
-done || die "Не мога да създам ${STAGING}"
+# Ensure staging dir exists (с безкраен опит до успех или Ctrl+C; KCY_NET_MAX_ATTEMPTS за CI)
+MK_OK=0; ATTEMPT=0
+while :; do
+    ATTEMPT=$((ATTEMPT+1))
+    ssh -n ${SSH_OPTS} "${USER}@${SERVER}" "mkdir -p ${STAGING}" && { MK_OK=1; break; }
+    if [ "${_NET_MAX:-0}" -gt 0 ] && [ "$ATTEMPT" -ge "${_NET_MAX}" ]; then break; fi
+    log "  ${YELLOW}  Не мога да създам ${STAGING} (опит ${ATTEMPT}) — пак след 15с… (Ctrl+C/Ctrl+D за спиране)${NC}"
+    net_wait 15; [ $? -eq 2 ] && break
+done
+[ "$MK_OK" = 1 ] || die "Не мога да създам ${STAGING}"
 
 # Твърд таймаут на прехвърляне: ако scp „увисне" (връзка жива, но нула байти),
 # убиваме го след XFER_TIMEOUT → минаваме на следващ опит, вместо да виси до безкрай.
@@ -612,21 +627,22 @@ XFER_TIMEOUT="${KCY_SCP_TIMEOUT:-$(( ARCHIVE_BYTES/50000 + 120 ))}"
 
 START_TIME=$SECONDS
 SCP_OK=false
-for ATTEMPT in 1 2 3 4; do
-    log "  ${YELLOW}[опит ${ATTEMPT}/4 · таймаут ${XFER_TIMEOUT}с]${NC}"
+ATTEMPT=0
+# Безкраен опит до успех или Ctrl+C (KCY_NET_MAX_ATTEMPTS=N за CI).
+while :; do
+    ATTEMPT=$((ATTEMPT+1))
+    log "  ${YELLOW}[опит ${ATTEMPT} · таймаут ${XFER_TIMEOUT}с]${NC}"
     if run_with_timeout "$XFER_TIMEOUT" scp ${SCP_OPTS} "$ARCHIVE_NAME" "${USER}@${SERVER}:${STAGING}/"; then
         SCP_OK=true
         break
-    else
-        log "  ${RED}  ✗ Неуспешно (грешка или увисна над ${XFER_TIMEOUT}с — прекъснато)${NC}"
-        if [ "$ATTEMPT" -lt 4 ]; then
-            log "  ${YELLOW}  Изчакване 15с преди нов опит...${NC}"
-            sleep 15
-        fi
     fi
+    log "  ${RED}  ✗ Неуспешно (грешка или увисна над ${XFER_TIMEOUT}с — прекъснато)${NC}"
+    if [ "${_NET_MAX:-0}" -gt 0 ] && [ "$ATTEMPT" -ge "${_NET_MAX}" ]; then break; fi
+    log "  ${YELLOW}  Изчакване 15с преди нов опит… (Ctrl+C/Ctrl+D за спиране)${NC}"
+    net_wait 15; [ $? -eq 2 ] && break
 done
 if [ "$SCP_OK" = false ]; then
-    die "scp не успя след 4 опита"
+    die "scp не успя след ${ATTEMPT} опита"
 fi
 UPLOAD_TIME=$((SECONDS - START_TIME))
 log "  ${GREEN}✓ Качен за ${UPLOAD_TIME}s${NC}"

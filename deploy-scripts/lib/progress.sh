@@ -31,6 +31,7 @@ progress_start() {
   [ "$_P_TOTAL" -le 0 ] && _P_TOTAL=1; [ "$_P_NPLAN" -le 0 ] && _P_NPLAN=1
   _P_DONE_EXP=0; _P_PREVKEY=""; _P_PREVSTART=0; _P_I=0; _P_CTX=""
   _P_HAVE=0; [ -s "$_P_SEC" ] && _P_HAVE=1
+  export KCY_PROGRESS_CALIBRATED="$_P_HAVE"  # 0 = няма още еталон → ETA е груба оценка
   # състояние за живия брояч: S idx sec server exp label(четим)
   : > "$_P_LIVE"; local i=0 sec server exp
   for tok in $_P_PLAN; do
@@ -116,7 +117,18 @@ _p_frame() {  # $1=live $2=cur $3=now → 2 реда: глобално + per ser
   while IFS=$'\t' read -r tag idx sec server exp label; do
     [ "$tag" = "S" ] || continue; [ -z "$label" ] && label="$sec"; tot=$(( tot + exp ))
     if   [ "$idx" -lt "$curidx" ]; then rem=0
-    elif [ "$idx" -eq "$curidx" ]; then rem=$(( exp-(now-curstart) )); [ "$rem" -lt 0 ] && rem=0; cs="$label"; cserver="$server"; cexp="$exp"
+    elif [ "$idx" -eq "$curidx" ]; then
+         local el=$(( now-curstart )); [ "$el" -lt 0 ] && el=0
+         if [ "$el" -ge "$exp" ]; then
+             # Секцията НАДХВЪРЛИ оценката си → НЕ клампвай remaining на 0 (това подценява
+             # ETA-то и „замразява" брояча, докато реална работа още тече — точно както при
+             # бавна мрежа/дълъг билд). Растящото общо отразява реалността; remaining = малък буфер.
+             tot=$(( tot + el - exp )); rem=$(( exp / 5 )); [ "$rem" -lt 15 ] && rem=15
+             cexp=$(( el + rem ))
+         else
+             rem=$(( exp - el )); cexp="$exp"
+         fi
+         cs="$label"; cserver="$server"
     else rem="$exp"; fi
     totrem=$((totrem+rem)); srvrem["$server"]=$(( ${srvrem["$server"]:-0}+rem ))
     if [ "$idx" -ge "$curidx" ] && [ "$idx" -gt 0 ]; then
@@ -127,6 +139,8 @@ _p_frame() {  # $1=live $2=cur $3=now → 2 реда: глобално + per ser
   [ "$tot" -le 0 ] && tot=1; local dn=$(( tot - totrem )); [ "$dn" -lt 0 ] && dn=0
   local pct=$(( dn * 100 / tot )); [ "$pct" -gt 99 ] && pct=99; [ "$pct" -lt 0 ] && pct=0
   local g="⏱ ГЛОБАЛНО $(_p_bar "$pct") ${pct}% · остават ~$(_p_fmt "$totrem") · общо ~$(_p_fmt "$tot")"
+  # Докато няма еталон от предишен успешен пуск, оценката е груба — казваме го честно.
+  [ "${KCY_PROGRESS_CALIBRATED:-0}" != 1 ] && g="$g · прибл."
   [ -n "${KCY_PROGRESS_TARGETS:-}" ] && [ "${KCY_PROGRESS_TARGETS}" != 0 ] && g="$g · Targets: ${KCY_PROGRESS_TARGETS}"
   local line1="  " s
   for s in $order; do line1="$line1 $(_p_srv "$s") ~$(_p_fmt "${srvrem[$s]:-0}") ·"; done

@@ -10,6 +10,9 @@ trap 'echo ""; echo "Натисни Enter за затваряне..."; read DUMM
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# Прекъсваемо изчакване между мрежови опити (Ctrl+D = спри, Enter = веднага). Fallback: sleep.
+. "$SCRIPT_DIR/lib/net-retry.sh" 2>/dev/null || true
+command -v net_wait >/dev/null 2>&1 || net_wait() { sleep "${1:-15}"; return 0; }
 cd "$PROJECT_ROOT"
 
 # Подготви задължителните документи (генерирай + събери в public/privacy) — ЕДНО място (2/4/5/57).
@@ -99,7 +102,14 @@ echo -e "  ${GREEN}✓ $(du -h "$TAR" | cut -f1)${NC}"
 
 # ── качване ──
 echo -e "${YELLOW}[2/3] Качване...${NC}"
-$SSH "${USER}@${SERVER}" "mkdir -p ${STAGING}" || { echo -e "${RED}няма достъп до ${STAGING}${NC}"; rm -f "$TAR"; exit 1; }
+# Първи контакт със сървъра — опитваме докато успеем или Ctrl+C (KCY_NET_MAX_ATTEMPTS=N за CI).
+_NET_MAX="${KCY_NET_MAX_ATTEMPTS:-0}"; _a=0; _mkok=0
+while :; do
+    _a=$((_a+1)); $SSH -n "${USER}@${SERVER}" "mkdir -p ${STAGING}" && { _mkok=1; break; }
+    [ "$_NET_MAX" -gt 0 ] && [ "$_a" -ge "$_NET_MAX" ] && break
+    echo -e "  ${YELLOW}няма достъп до ${STAGING} (опит ${_a}) — пак след 15с… (Ctrl+C/Ctrl+D за спиране)${NC}"; net_wait 15; [ $? -eq 2 ] && break
+done
+[ "$_mkok" = 1 ] || { echo -e "${RED}няма достъп до ${STAGING}${NC}"; rm -f "$TAR"; exit 1; }
 REMOTE_TAR="${STAGING}/$(basename "$TAR")"
 # Твърд таймаут на прехвърляне (портируемо за Git Bash — без `timeout` бинарника):
 # ако scp „увисне", убиваме го и минаваме на следващ опит вместо да виси до безкрай.
@@ -117,8 +127,13 @@ TAR_BYTES=$(wc -c < "$TAR" 2>/dev/null || echo 0)
 XFER_TIMEOUT="${KCY_SCP_TIMEOUT:-$(( TAR_BYTES/50000 + 120 ))}"
 [ "$XFER_TIMEOUT" -lt 240 ] && XFER_TIMEOUT=240
 [ "$XFER_TIMEOUT" -gt 1200 ] && XFER_TIMEOUT=1200
-OK=false
-for a in 1 2 3 4; do run_with_timeout "$XFER_TIMEOUT" $SCP "$TAR" "${USER}@${SERVER}:${REMOTE_TAR}" && { OK=true; break; }; echo "  опит $a неуспешен (грешка/увисна над ${XFER_TIMEOUT}с), чакам 15с..."; sleep 15; done
+OK=false; a=0
+# Безкраен опит до успех или Ctrl+C (KCY_NET_MAX_ATTEMPTS=N за CI).
+while :; do
+    a=$((a+1)); run_with_timeout "$XFER_TIMEOUT" $SCP "$TAR" "${USER}@${SERVER}:${REMOTE_TAR}" && { OK=true; break; }
+    [ "${_NET_MAX:-0}" -gt 0 ] && [ "$a" -ge "${_NET_MAX}" ] && break
+    echo "  опит $a неуспешен (грешка/увисна над ${XFER_TIMEOUT}с), чакам 15с… (Ctrl+C/Ctrl+D за спиране)"; net_wait 15; [ $? -eq 2 ] && break
+done
 $OK || { echo -e "${RED}scp се провали${NC}"; rm -f "$TAR"; exit 1; }
 echo -e "  ${GREEN}✓ Качено${NC}"
 
