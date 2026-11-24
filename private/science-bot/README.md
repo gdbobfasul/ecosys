@@ -27,9 +27,10 @@ py -3.12 private/science-bot/science-bot.py dim --formula "E = m*c**2" --var E=J
 ```
 
 ### `physics` — пресмята формула от библиотеката
-Константите c, G, pi се подават автоматично.
+Константите се подават автоматично: `c, G, pi, mu0, eps0, hbar, h, e, me, g, kB, NA`.
 ```
 py -3.12 private/science-bot/science-bot.py physics --name "покой" --val m=1
+py -3.12 private/science-bot/science-bot.py physics --name "магнитно налягане" --val B=1
 ```
 
 ### `discover` — ОТКРИВАТЕЛСКИ режим (символна регресия)
@@ -74,6 +75,22 @@ py -3.12 private/science-bot/science-bot.py discover --names "m1,m2,r,F" --data 
 ```
 py -3.12 private/science-bot/science-bot.py frontier --topic timedilation --v 0.99c
 ```
+
+### `trick` — НЕВЕРОЯТНИ, но РЕАЛНИ явления
+Като от видеото „кристал, който левитира магнит" — честно обяснение **как е възможно** + реална сметка
+(където има). Всяко носи статус: ДОКАЗАНО / реално / ОСПОРВАН. Без име = списък с всички.
+```
+py -3.12 private/science-bot/science-bot.py trick                                  # списък
+py -3.12 private/science-bot/science-bot.py trick --name superconductor --val B=1.2 A=0.002
+py -3.12 private/science-bot/science-bot.py trick --name casimir --val d=1e-8 A=1e-4
+py -3.12 private/science-bot/science-bot.py trick --name tunnel --val L=1e-9 V=1 E=0
+```
+Явления: `superconductor` (маглев/Майснер/flux pinning — видеото), `casimir`, `tunnel` (квантово тунелиране),
+`diamagnetic` (летящата жаба, 16 T), `gyroscope` (прецесия), `acoustic` (акустична левитация),
+`slowlight` (светлина до 17 m/s), `eddy` (Ленцово спираче), `superfluid` (хелий-II), `leidenfrost`,
+`supercool` (моментално замръзване), `sonoluminescence` (звук→светлина), `mpemba` (оспорван — честно).
+Формулите им влизат и в библиотеката (`know`/`physics`): магнитно налягане, повдигаща сила, Казимир,
+прецесия, показател на пречупване, разстояние между възли, условие за диамагнитна левитация, тунелиране.
 
 ## За двете крайни цели (честно)
 - **Пътуване в МИНАЛОТО** и **пренасяне по-бързо от светлината**: според цялата проверена физика днес

@@ -7,8 +7,12 @@
 #   1) deploy (код + .env [+ асети по избор]) през 04-deploy → 05-server-install
 #      (вдига chat/eco3/portals; npm install — ПИТА (дефолт Не); структурните въпроси са авто)
 #   2) бази House-Look-Book + WhereNoBiz (по избор DROP — трие и създава от 0)
-#   3) услуги House-Look-Book + WhereNoBiz (systemd + nginx)
+#   3) услуги House-Look-Book + WhereNoBiz + Find Best Price + (по избор) Pupikes Дом (systemd + nginx)
 #   4) токен монитори (token / brch1 / multisig)
+#
+# Pupikes Дом (ОТДЕЛНО приложение) има два собствени въпроса:
+#   • "Да билдна ли приложенията Дом?"            (APK за 4 роли + APK/.exe Център)
+#   • "Да инсталирам ли Дом на сървъра?"          (услуга kcy-pupikes-dom :3018 + nginx /dom/)
 #
 # Пита само 2 неща:
 #   • "Да кача и асети?"      (дефолт Enter = НЕ)
@@ -42,6 +46,7 @@ LAST_TARGET=""; LAST_NPM=0; LAST_DROP=0; LAST_ANSWERS_V=""
 LAST_BUILD=0; LAST_BUILD_LIST=""; LAST_BUILD_VARIANT="both"; LAST_BUILD_STORES="rustore huawei"
 LAST_ASSETS=0; LAST_ASSET_LIST=""
 LAST_UPDATE=0; LAST_UPDATE_LIST=""
+LAST_BUILD_DOM=1; LAST_INSTALL_DOM=1   # Pupikes Дом: билд на апаве / инсталация на сървъра (по подр. ДА — пълна инсталация)
 [ -f "$ANSWERS_FILE" ] && . "$ANSWERS_FILE"
 
 # помощник: въпрос да/не с дефолт (0/1) → резултат в глобалната ANS
@@ -88,7 +93,7 @@ resolve_target() {  # $1 = име на target → SRV/USR/PRT + t
 
 # ── Първи въпрос: „Да използвам ли старите настройки?" (само ако има запис и няма подаден target) ──
 USE_OLD=0
-if [ -f "$ANSWERS_FILE" ] && [ "$LAST_ANSWERS_V" = 3 ] && [ -z "$1" ]; then
+if [ -f "$ANSWERS_FILE" ] && [ "$LAST_ANSWERS_V" = 4 ] && [ -z "$1" ]; then
     echo -e "  ${CYAN}Последно пускане:${NC} цел=${GREEN}${LAST_TARGET:-?}${NC} · билд=$(yn $LAST_BUILD) · npm=$(yn $LAST_NPM) · асети=$(yn $LAST_ASSETS) · drop=$(yn $LAST_DROP) · обнови апове=$(yn $LAST_UPDATE)"
     echo -e "  ${CYAN}Обхват:${NC}"
     scope_summary "$LAST_BUILD" "$LAST_BUILD_VARIANT" "$LAST_BUILD_LIST" "$LAST_ASSETS" "$LAST_ASSET_LIST" "$LAST_UPDATE" "$LAST_UPDATE_LIST" | sed "s/^/    ${GREEN}/;s/\$/${NC}/"
@@ -170,6 +175,7 @@ if [ "$USE_OLD" = 1 ]; then
     BUILD_APPS=$LAST_BUILD; BUILD_APPS_LIST="$LAST_BUILD_LIST"; BUILD_VARIANT="$LAST_BUILD_VARIANT"; BUILD_STORES="$LAST_BUILD_STORES"
     WITH_ASSETS=$LAST_ASSETS; ASSET_APPS_LIST="$LAST_ASSET_LIST"
     UPDATE_APPS=$LAST_UPDATE; UPDATE_APPS_LIST="$LAST_UPDATE_LIST"
+    BUILD_DOM=$LAST_BUILD_DOM; INSTALL_DOM=$LAST_INSTALL_DOM
     echo -e "  ${CYAN}Ползвам старите настройки.${NC}"
 else
     # Всяка ап-операция е ЕДИН директен избор „за кои приложения" (или 0 = пропусни) — без отделно да/не.
@@ -190,6 +196,9 @@ else
     _pk="$(ask_scope "АКТУАЛИЗИРАМ (не трие старите):")"
     if [ "$_pk" = "__NONE__" ]; then UPDATE_APPS=0; UPDATE_APPS_LIST=""
     else UPDATE_APPS=1; [ "$_pk" = "__ALL__" ] && UPDATE_APPS_LIST="" || UPDATE_APPS_LIST="$_pk"; fi
+    # ── Pupikes Дом (отделно приложение — две части) ──
+    ask_yn "Да билдна ли приложенията Pupikes Дом (APK за 4 роли + APK/.exe за Център)?" "$LAST_BUILD_DOM"; BUILD_DOM=$ANS
+    ask_yn "Да инсталирам ли Pupikes Дом на сървъра (услуга kcy-pupikes-dom :3018 + nginx /dom/)?" "$LAST_INSTALL_DOM"; INSTALL_DOM=$ANS
 fi
 RESET=""; [ "$DROP_DB" = 1 ] && RESET=" --reset"
 
@@ -207,11 +216,13 @@ LAST_ASSETS=$WITH_ASSETS
 LAST_ASSET_LIST="$ASSET_APPS_LIST"
 LAST_UPDATE=$UPDATE_APPS
 LAST_UPDATE_LIST="$UPDATE_APPS_LIST"
-LAST_ANSWERS_V=3
+LAST_BUILD_DOM=$BUILD_DOM
+LAST_INSTALL_DOM=$INSTALL_DOM
+LAST_ANSWERS_V=4
 EOF
 
 echo ""
-echo -e "  ${YELLOW}npm пакети: $(yn $NPM_BUILD)  ·  Drop бази: $(yn $DROP_DB)${NC}"
+echo -e "  ${YELLOW}npm пакети: $(yn $NPM_BUILD)  ·  Drop бази: $(yn $DROP_DB)  ·  Дом билд: $(yn ${BUILD_DOM:-0})  ·  Дом на сървъра: $(yn ${INSTALL_DOM:-0})${NC}"
 scope_summary "$BUILD_APPS" "$BUILD_VARIANT" "$BUILD_APPS_LIST" "$WITH_ASSETS" "$ASSET_APPS_LIST" "$UPDATE_APPS" "$UPDATE_APPS_LIST" | sed "s/^/  ${GREEN}/;s/\$/${NC}/"
 echo -e "  ${CYAN}[checkpoint] Пълна инсталация започва: $(date '+%H:%M:%S') → ${SRV}${NC}"
 
@@ -255,15 +266,25 @@ source "$SCRIPT_DIR/lib/progress.sh" 2>/dev/null && progress_start fullinstall "
 
 # ══ 1/5  DEPLOY (код+.env [+асети], npm ПИТА, бази chat/portals/eco3 [+DROP], chat/eco3/portals услуги) ══
 # 0/5 БИЛД на приложенията (по избор — отговорът е взет в началото)
+# Домейнът на Дом по подразбиране = главният домейн на целта (или take.offbitch.com).
+_PD_DOM="${PUPIKES_DOM_DOMAIN:-${MAIN_DOMAIN:-take.offbitch.com}}"
 if [ "$BUILD_APPS" = 1 ]; then
-    # ПЪЛЕН билд през единния build-all-clients.sh (точка 97): магазинни + SendTo + Desk + Pupikes Дом.
-    # Домейнът на Дом по подразбиране = главният домейн на целта (или take.offbitch.com).
-    _PD_DOM="${PUPIKES_DOM_DOMAIN:-${MAIN_DOMAIN:-take.offbitch.com}}"
-    step "0/5  ПЪЛЕН билд на приложенията (вариант: ${BUILD_VARIANT} · магазини: ${BUILD_STORES:-rustore huawei} · обхват: $(sdesc "$BUILD_APPS_LIST") + SendTo/Desk/Дом)"
-    if BAC_SCOPE=all KCY_APPS_ONLY="$BUILD_APPS_LIST" KCY_BUILD_VARIANT="$BUILD_VARIANT" KCY_STORES="${BUILD_STORES:-rustore huawei}" KCY_IN_FULL_INSTALL=1 PUPIKES_DOM_DOMAIN="$_PD_DOM" bash ./deploy-scripts/build-all-clients.sh; then
-        echo -e "  ${GREEN}✓ билдът готов (всички клиенти: apk/ + SendTo/Desk/Дом → release/)${NC}"
+    # ПЪЛЕН билд през единния build-all-clients.sh (точка 97): магазинни + SendTo + Desk.
+    # Pupikes Дом се билдва ОТДЕЛНО (BAC_NO_DOM=1 тук) — контролира се от собствения въпрос по-долу.
+    step "0/5  ПЪЛЕН билд на приложенията (вариант: ${BUILD_VARIANT} · магазини: ${BUILD_STORES:-rustore huawei} · обхват: $(sdesc "$BUILD_APPS_LIST") + SendTo/Desk)"
+    if BAC_SCOPE=all BAC_NO_DOM=1 KCY_APPS_ONLY="$BUILD_APPS_LIST" KCY_BUILD_VARIANT="$BUILD_VARIANT" KCY_STORES="${BUILD_STORES:-rustore huawei}" KCY_IN_FULL_INSTALL=1 PUPIKES_DOM_DOMAIN="$_PD_DOM" bash ./deploy-scripts/build-all-clients.sh; then
+        echo -e "  ${GREEN}✓ билдът готов (клиенти: apk/ + SendTo/Desk → release/)${NC}"
     else
         echo -e "  ${RED}✗ билдът върна грешка — продължавам с деплоя${NC}"
+    fi
+fi
+# 0b/5  Билд на Pupikes Дом (отделно, по собствен въпрос) — APK за 4 роли + APK/.exe за Център.
+if [ "${BUILD_DOM:-0}" = 1 ]; then
+    step "0/5  Билд на Pupikes Дом (APK за 4 роли + APK/.exe Център · домейн: ${_PD_DOM})"
+    if BAC_SCOPE=dom KCY_IN_FULL_INSTALL=1 PUPIKES_DOM_DOMAIN="$_PD_DOM" bash ./deploy-scripts/build-all-clients.sh; then
+        echo -e "  ${GREEN}✓ Pupikes Дом билднат → private/pupikes-dom/apps/release/${NC}"
+    else
+        echo -e "  ${RED}✗ билдът на Дом върна грешка — продължавам${NC}"
     fi
 fi
 
@@ -319,6 +340,11 @@ step "3/5  Услуги House-Look-Book + WhereNoBiz + Find Best Price (systemd 
 rstep "HLB услуга (kcy-hlb)" "sudo ${REMOTE_BASE}/18-setup-houselookbook-service.sh"
 rstep "WNB услуга (kcy-wnb)" "sudo ${REMOTE_BASE}/19-setup-wherenobiz-service.sh"
 rstep "FBP услуга (kcy-fbp)" "sudo ${REMOTE_BASE}/21-setup-fbp-service.sh"
+# Pupikes Дом — услуга kcy-pupikes-dom (:3018) + nginx /dom/ (по собствен въпрос в началото).
+# 35 сам създава базата (SQLite по подр.) + услугата + nginx; файловете идват от деплоя по-горе.
+if [ "${INSTALL_DOM:-0}" = 1 ]; then
+    rstep "Pupikes Дом услуга (kcy-pupikes-dom :3018 + /dom/)" "sudo ${REMOTE_BASE}/35-setup-pupikes-dom-service.sh"
+fi
 
 # ══ 4/5  ТОКЕН МОНИТОРИ ══
 step "4/5  Токен монитори (token / brch1 / multisig)"
@@ -377,7 +403,7 @@ echo -e "${GREEN}═════════════════════
 echo -e "${GREEN}  ✓ ПЪЛНАТА ИНСТАЛАЦИЯ ЗАВЪРШИ${NC}"
 echo -e "${GREEN}═══════════════════════════════════════════════════${NC}"
 echo ""
-echo -e "  Услуги:   ${CYAN}kcy-chat, kcy-eco3, kcy-portals, kcy-hlb, kcy-wnb${NC}"
+echo -e "  Услуги:   ${CYAN}kcy-chat, kcy-eco3, kcy-portals, kcy-hlb, kcy-wnb, kcy-fbp$([ "${INSTALL_DOM:-0}" = 1 ] && echo ", kcy-pupikes-dom")${NC}"
 echo -e "  Монитори: ${CYAN}kcy-tokmon-token, kcy-tokmon-brch1, kcy-tokmon-multisig${NC}"
 echo -e "            (чакат адрес на токена в .env — бездействат докато не го впишеш)"
 echo ""

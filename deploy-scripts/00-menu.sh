@@ -546,6 +546,10 @@ show_menu() {
         "Намира сайтове по КРИТЕРИЙ (първо държава, после тип). Пуска обяви от adsdata/ads.json (заглавие/цена/категория/град+снимки); НИЩО без --submit." \
         "Отделни данни: adsdata/poster.json + ads.json (често измислени, БЕЗ CV/снимка). Браузър-профил на порт 9225. Отчети в private/ads-bot/reports/."
 
+    item "96" "Pinduoduo-бот — търси в Pinduoduo (Китай) + ПРЕВЕЖДА резултатите на български" \
+        "През твой браузър (влизаш веднъж, порт 9226). Критерий на търсене + изключващи думи/символи/цифри + ценови диапазон (над/под/между, в ¥)." \
+        "Превод на намереното от китайски (MyMemory). НЕ пипа акаунта ти. Отчети в private/pinduoduo-bot/reports/."
+
     item "94" "Pupikes Дом — ЛОКАЛЕН старт + тестове (на тази машина)" \
         "Център+собственици+майстори: сигнали спешен/проблем с мелодии + плащания по QR (невъзможно триене, заключване след проверка) + договори." \
         "Единен уеб на http://localhost:8080 (ролите се разпознават при вход). База: SQLite локално / Postgres (DATABASE_URL)." \
@@ -555,6 +559,11 @@ show_menu() {
         "ЕДНА точка за цялото приложение. Пита какво да направиш: 1) Всичко  2) само сървъра (уеб+услуга kcy-pupikes-dom :3018, nginx /dom/)  3) само апаве (APK за 4 роли + APK/.exe за Център)." \
         "Апаве зареждат страниците ОТ сървъра (server.url) — затова при ПЪРВО пускане избери опция 1 (Всичко). Изход на апаве: private/pupikes-dom/apps/release/." \
         "Сървърът иска достъп до машината; APK иска Android SDK. DEBUG APK за тест; push иска FCM ключ (отделно)."
+
+    item "98" "Пренос-бот — прехвърли средата на НОВ компютър + локален ИИ" \
+        "croc установява връзката и бързо прехвърля сорса (+git, без node_modules/тайни); после целта сама преценя ресурсите." \
+        "Инсталира оптимално: Node/git + Claude Code CLI + БЕЗПЛАТЕН локален ИИ (Ollama, модел по RAM/VRAM). Акаунтът НЕ се клонира — влизаш ти на място." \
+        "Опции: 1) croc пренос  2) офлайн пакет (USB)  3) само план (probe)  4) самотест. private/migrate-bot/."
 
     echo -e "  ${GRAY}Свободни номера: (няма 87-89 вече)   ·   запазени: 60-64 (FILL DATA), 70-76 (токени), 78 (имейл-бот), 79 (organizer-бот), 80-85 (selflearning/medikit), 86 (job-бот), 87-89 (sendto/desk/turn), 90-92 (ботове), 93 (ads-бот), 94 (Pupikes Дом локален тест), 95 (Pupikes Дом сървър+апове)${NC}"
     echo ""
@@ -1403,6 +1412,46 @@ run_choice() {
                    read -p "  Да ПОДАМ ли след попълване? (Enter=само преглед, да=подай): " ARS
                    case "$ARS" in да|Да|ДА|y|Y|yes|YES) node private/ads-bot/ads-bot.cjs register --url "$ARU" --submit ;;
                                   *) node private/ads-bot/ads-bot.cjs register --url "$ARU" ;; esac ;;
+            esac
+            press_enter
+            ;;
+        96)
+            echo ""
+            echo -e "${BOLD}${CYAN}  Pinduoduo-бот — търсене в Китай + превод на български${NC}"
+            echo ""
+            cd "$SCRIPT_DIR/.."
+            echo -e "    1) Ново търсене (критерий + филтри)"
+            echo -e "    2) Пусни ЗАПАЗЕНО търсене"
+            echo -e "    3) Покажи запазените търсения"
+            echo -e "    4) Отвори резултат № от последния отчет"
+            echo -e "    5) Отвори браузъра (влез в Pinduoduo веднъж ръчно)"
+            echo -e "    6) Внеси бисквитки от Firefox (ако си логнат там, не в Chrome)"
+            read -p "  Избери [1-6, Enter=1]: " PB; PB="${PB:-1}"
+            case "$PB" in
+                6) echo -e "  ${GRAY}Във Firefox: разширение „Cookie-Editor\" → отвори yangkeduo.com → Export (JSON) → запази файл.${NC}"
+                   read -p "  Път до експортирания JSON файл: " PCK
+                   [ -n "$PCK" ] && node private/pinduoduo-bot/pinduoduo-bot.cjs cookies --import "$PCK" ;;
+                2) node private/pinduoduo-bot/pinduoduo-bot.cjs saved
+                   read -p "  Име на запазеното търсене: " PNM
+                   [ -n "$PNM" ] && node private/pinduoduo-bot/pinduoduo-bot.cjs search --name "$PNM" ;;
+                3) node private/pinduoduo-bot/pinduoduo-bot.cjs saved ;;
+                4) read -p "  Номер на резултата: " PRN
+                   node private/pinduoduo-bot/pinduoduo-bot.cjs open --n "${PRN:-1}" ;;
+                5) echo -e "  ${GRAY}Отварям браузъра — влез в yangkeduo.com веднъж и го остави отворен…${NC}"
+                   node private/pinduoduo-bot/pinduoduo-bot-launch.cjs ;;
+                *) read -p "  Критерий за търсене (напр. playstation 5 pro): " PKEY
+                   read -p "  Преведи критерия на КИТАЙСКИ преди търсене? (Enter=не, да=да): " PZH
+                   read -p "  Изключи думи/символи/цифри (разделени със запетая, празно=без): " PEXC
+                   read -p "  Минимална цена ¥ (празно=без): " PMIN
+                   read -p "  Максимална цена ¥ (празно=без): " PMAX
+                   read -p "  Запази това търсене под име? (празно=не): " PSAVE
+                   declare -a P=(search --key "$PKEY")
+                   case "$PZH" in да|Да|ДА|y|Y|yes|YES) P+=(--zh) ;; esac
+                   [ -n "$PEXC" ]  && P+=(--exclude "$PEXC")
+                   [ -n "$PMIN" ]  && P+=(--min "$PMIN")
+                   [ -n "$PMAX" ]  && P+=(--max "$PMAX")
+                   [ -n "$PSAVE" ] && P+=(--save "$PSAVE")
+                   node private/pinduoduo-bot/pinduoduo-bot.cjs "${P[@]}" ;;
             esac
             press_enter
             ;;
@@ -2799,6 +2848,38 @@ run_choice() {
             BAC_SCOPE="$BAC" KCY_BUILD_VARIANT="$CVAR" PUPIKES_DOM_DOMAIN="$PDDOM" bash "$SCRIPT_DIR/build-all-clients.sh"
             echo -e "  ${GRAY}Качване/деплой: магазин=т.57 · SendTo=т.87 · Desk=т.88 · Дом=т.95 · пълна инсталация=т.2.${NC}"
             press_enter
+            ;;
+        98)
+            # ── Пренос-бот: прехвърли средата на нов компютър + локален ИИ (private/migrate-bot) ──
+            MB="$PROJECT_ROOT/private/migrate-bot"
+            if ! command -v node >/dev/null 2>&1; then echo -e "  ${RED}Липсва Node — нужен е за пренос-бота.${NC}"; press_enter
+            else
+                echo ""
+                echo -e "${BOLD}${CYAN}  Пренос-бот — какво да направя?${NC}"
+                echo -e "    1) croc пренос към нов компютър (печата runbook; с реално изпращане)"
+                echo -e "    2) Офлайн пакет (USB) — без мрежа"
+                echo -e "    3) Само план (probe на ТАЗИ машина — проба)"
+                echo -e "    4) Самотест (десетки цикли, без реален пренос)"
+                read -p "  Избери [1-4, Enter=3]: " MBO; MBO="${MBO:-3}"
+                echo ""
+                case "$MBO" in
+                    1)
+                        echo -e "  ${GRAY}По избор: донеси probe.json от целта за по-точен план (иначе целта дорешава сама).${NC}"
+                        read -p "  Път до probe.json от целта [Enter = без]: " MBP
+                        read -p "  Да пренеса ли и тайните (.env/ключове)? само ако целта е ТВОЯ [y/N]: " MBS
+                        ARGS="--go"; [ -n "$MBP" ] && [ -f "$MBP" ] && ARGS="$ARGS --target-probe \"$MBP\""
+                        [[ "$MBS" =~ ^[Yy] ]] && ARGS="$ARGS --with-secrets"
+                        read -p "  РЕАЛНО изпращане през croc? (иначе dry-run) [y/N]: " MBG
+                        [[ "$MBG" =~ ^[Yy] ]] || ARGS="${ARGS/--go/}"
+                        ( cd "$MB" && eval node migrate.mjs $ARGS )
+                        ;;
+                    2) read -p "  Папка за пакета [Enter = текущата]: " MBD; ( cd "$MB" && node migrate.mjs --bundle ${MBD:+--out "$MBD"} ) ;;
+                    3) ( cd "$MB" && bash probe.sh | node plan.mjs ) ;;
+                    4) ( cd "$MB" && node selftest.mjs --cycles 25 ) ;;
+                    *) echo "  Отказано" ;;
+                esac
+                press_enter
+            fi
             ;;
         58)
             bash "$SCRIPT_DIR/test-mobile-apps.sh" rustore
