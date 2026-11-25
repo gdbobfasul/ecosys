@@ -26,17 +26,33 @@ progress_start() {
   declare -gA _P_TBL=() _P_RUN=() _P_LBL=() _P_RUNLBL=()
   if [ -f "$_P_SEC" ]; then  while IFS=$'\t' read -r k s; do [ -n "$k" ] && _P_TBL["$k"]="$s"; done < "$_P_SEC";  fi
   if [ -f "$_P_LBLF" ]; then while IFS=$'\t' read -r k s; do [ -n "$k" ] && _P_LBL["$k"]="$s"; done < "$_P_LBLF"; fi
-  _P_TOTAL=0; _P_NPLAN=0; local tok
-  for tok in $_P_PLAN; do _P_TOTAL=$(( _P_TOTAL + ${_P_TBL[${tok}@${_P_PROFILE}]:-$_P_DEFAULT} )); _P_NPLAN=$((_P_NPLAN+1)); done
+  # SEED (по избор): KCY_PROGRESS_SEED="ТОКЕН=СЕКУНДИ,…" дава ИЗРИЧНА оценка за дадена секция,
+  # която ПРЕВРЪЩА научената (за секции, чието време зависи силно от обхвата — напр. билдът,
+  # който скалира с БРОЯ APK-та). Викащият (02) смята напр. 116 APK × науч. сек/APK.
+  declare -gA _P_SEED=()
+  if [ -n "${KCY_PROGRESS_SEED:-}" ]; then
+    local _sp _sk _sv
+    for _sp in ${KCY_PROGRESS_SEED//,/ }; do _sk="${_sp%%=*}"; _sv="${_sp#*=}"; case "$_sv" in ''|*[!0-9]*) :;; *) _P_SEED["$_sk"]="$_sv";; esac; done
+  fi
+  _P_TOTAL=0; _P_NPLAN=0; _P_MISS=0; local tok _e
+  for tok in $_P_PLAN; do
+    if   [ -n "${_P_SEED[$tok]:-}" ]; then _e="${_P_SEED[$tok]}"
+    elif [ -n "${_P_TBL[${tok}@${_P_PROFILE}]:-}" ]; then _e="${_P_TBL[${tok}@${_P_PROFILE}]}"
+    else _e="$_P_DEFAULT"; _P_MISS=1; fi
+    _P_TOTAL=$(( _P_TOTAL + _e )); _P_NPLAN=$((_P_NPLAN+1))
+  done
   [ "$_P_TOTAL" -le 0 ] && _P_TOTAL=1; [ "$_P_NPLAN" -le 0 ] && _P_NPLAN=1
   _P_DONE_EXP=0; _P_PREVKEY=""; _P_PREVSTART=0; _P_I=0; _P_CTX=""
   _P_HAVE=0; [ -s "$_P_SEC" ] && _P_HAVE=1
-  export KCY_PROGRESS_CALIBRATED="$_P_HAVE"  # 0 = няма още еталон → ETA е груба оценка
+  # „Калибрирано" (без „прибл.") = има еталон, ВСЯКА планирана секция си има мерено време ЗА ТОЗИ
+  # профил, и викащият не е обявил оценката за груба (KCY_PROGRESS_ROUGH=1, напр. още ненаучен билд).
+  if [ "$_P_HAVE" = 1 ] && [ "${_P_MISS:-0}" = 0 ] && [ "${KCY_PROGRESS_ROUGH:-0}" != 1 ]; then
+    export KCY_PROGRESS_CALIBRATED=1; else export KCY_PROGRESS_CALIBRATED=0; fi
   # състояние за живия брояч: S idx sec server exp label(четим)
   : > "$_P_LIVE"; local i=0 sec server exp
   for tok in $_P_PLAN; do
     i=$((i+1)); sec="${tok%%#*}"; server="—"; [ "$tok" != "${tok#*#}" ] && server="${tok#*#}"
-    exp="${_P_TBL[${tok}@${_P_PROFILE}]:-$_P_DEFAULT}"
+    if [ -n "${_P_SEED[$tok]:-}" ]; then exp="${_P_SEED[$tok]}"; else exp="${_P_TBL[${tok}@${_P_PROFILE}]:-$_P_DEFAULT}"; fi
     printf 'S\t%d\t%s\t%s\t%d\t%s\n' "$i" "$sec" "$server" "$exp" "${_P_LBL[$sec]:-$sec}" >> "$_P_LIVE"
   done
   printf '0\t%s\n' "$_P_T0" > "$_P_CURF"
@@ -58,6 +74,19 @@ _p_close_prev() {
   _P_RUN["$_P_PREVKEY"]="$dur"; _P_DONE_EXP=$(( _P_DONE_EXP + ${_P_TBL[$_P_PREVKEY]:-$_P_DEFAULT} ))
 }
 
+# Намира индекса в плана по КОД на секцията + сървър (контекст). Празно = тази стъпка я няма в
+# плана (напр. Дом билд „0/5" дубликат, или междинни „Guard"/„Домейни") → викащият ОСТАВА на текущия
+# индекс, вместо да „избързва". Това решава разсинхрона „СЕГА" (повече step-ове от секции в плана).
+_p_find_idx() {
+  local wsec="$1" wsrv="${2:-—}" tag i s srv rest
+  [ -z "$wsrv" ] && wsrv="—"
+  while IFS=$'\t' read -r tag i s srv rest; do
+    [ "$tag" = S ] || continue
+    if [ "$s" = "$wsec" ] && { [ "$srv" = "$wsrv" ] || [ "$srv" = "—" ]; }; then printf '%s' "$i"; return 0; fi
+  done < "$_P_LIVE"
+  return 1
+}
+
 progress_step() {
   [ "${_P_NESTED:-0}" = 1 ] && return 0
   local name="$1"; shift; local label="$*"; local sec="${label%% *}"
@@ -67,7 +96,10 @@ progress_step() {
   local lbl="${label#$sec}"; lbl="${lbl#"${lbl%%[![:space:]]*}"}"; [ -z "$lbl" ] && lbl="$label"
   _P_RUNLBL["$sec"]="$lbl"
   local now=$(( $(date +%s) - _P_T0 ))
-  _p_close_prev "$now"; _P_I=$(( _P_I + 1 ))
+  _p_close_prev "$now"
+  # Синхронизирай индекса с плана по код+сървър; стъпка извън плана → остани на текущия (не избързвай).
+  local _idx; _idx="$(_p_find_idx "$sec" "${_P_CTX:-—}")"
+  if [ -n "$_idx" ]; then _P_I="$_idx"; elif [ "${_P_I:-0}" -eq 0 ]; then _P_I=1; fi
   local C=$'\e[36m' G=$'\e[32m' X=$'\e[0m'
   local sec_exp="${_P_TBL[$key]:-$_P_DEFAULT}"
   local cnt_pct=$(( (_P_I - 1) * 100 / _P_NPLAN ))
@@ -113,6 +145,7 @@ _p_frame() {  # $1=live $2=cur $3=now → 2 реда: глобално + per ser
   local curidx curstart; { IFS=$'\t' read -r curidx curstart; } < "$curf" 2>/dev/null
   curidx="${curidx:-0}"; curstart="${curstart:-$now}"
   local totrem=0 tot=0 order="" tag idx sec server exp label rem cs="" cserver="" cexp=0
+  local overrun=0 curel=0   # overrun=1 → текущата секция е много над оценката (напр. мрежов stall)
   declare -A srvrem=() pend=()
   while IFS=$'\t' read -r tag idx sec server exp label; do
     [ "$tag" = "S" ] || continue; [ -z "$label" ] && label="$sec"; tot=$(( tot + exp ))
@@ -125,6 +158,9 @@ _p_frame() {  # $1=live $2=cur $3=now → 2 реда: глобално + per ser
              # бавна мрежа/дълъг билд). Растящото общо отразява реалността; remaining = малък буфер.
              tot=$(( tot + el - exp )); rem=$(( exp / 5 )); [ "$rem" -lt 15 ] && rem=15
              cexp=$(( el + rem ))
+             # МНОГО над оценката (≥2×) → третираме го като ЗАСЕДНАЛО (мрежов stall, увиснал процес):
+             # тогава не отброяваме фалшиво, а показваме „⏸ забавяне / изчаквам".
+             [ "$el" -ge $(( exp * 2 )) ] && { overrun=1; curel=$el; }
          else
              rem=$(( exp - el )); cexp="$exp"
          fi
@@ -138,13 +174,26 @@ _p_frame() {  # $1=live $2=cur $3=now → 2 реда: глобално + per ser
   done < "$live"
   [ "$tot" -le 0 ] && tot=1; local dn=$(( tot - totrem )); [ "$dn" -lt 0 ] && dn=0
   local pct=$(( dn * 100 / tot )); [ "$pct" -gt 99 ] && pct=99; [ "$pct" -lt 0 ] && pct=0
-  local g="⏱ ГЛОБАЛНО $(_p_bar "$pct") ${pct}% · остават ~$(_p_fmt "$totrem") · общо ~$(_p_fmt "$tot")"
+  local g
+  if [ "$overrun" = 1 ]; then
+    # Заседнало: не показваме намаляващ брояч (лъже), а че чакаме. „≥" = поне толкова остава.
+    g="⏱ ГЛОБАЛНО $(_p_bar "$pct") ${pct}% · остават ≥ ~$(_p_fmt "$totrem") · общо ~$(_p_fmt "$tot") · ⏸ забавяне"
+  else
+    g="⏱ ГЛОБАЛНО $(_p_bar "$pct") ${pct}% · остават ~$(_p_fmt "$totrem") · общо ~$(_p_fmt "$tot")"
+  fi
   # Докато няма еталон от предишен успешен пуск, оценката е груба — казваме го честно.
   [ "${KCY_PROGRESS_CALIBRATED:-0}" != 1 ] && g="$g · прибл."
   [ -n "${KCY_PROGRESS_TARGETS:-}" ] && [ "${KCY_PROGRESS_TARGETS}" != 0 ] && g="$g · Targets: ${KCY_PROGRESS_TARGETS}"
   local line1="  " s
   for s in $order; do line1="$line1 $(_p_srv "$s") ~$(_p_fmt "${srvrem[$s]:-0}") ·"; done
-  if [ -n "$cs" ]; then local cr=$(( cexp-(now-curstart) )); [ "$cr" -lt 0 ] && cr=0; line1="$line1 СЕГА: ${cs} на $(_p_srv "$cserver") ~$(_p_fmt "$cr")"; fi
+  if [ -n "$cs" ]; then
+    if [ "$overrun" = 1 ]; then
+      line1="$line1 СЕГА: ${cs} на $(_p_srv "$cserver") — ⏸ над оценката ($(_p_fmt "$curel") изтекли, изчаквам…)"
+    else
+      local cr=$(( cexp-(now-curstart) )); [ "$cr" -lt 0 ] && cr=0
+      line1="$line1 СЕГА: ${cs} на $(_p_srv "$cserver") ~$(_p_fmt "$cr")"
+    fi
+  fi
   local line2="   Предстои —"; for s in $order; do line2="$line2  $(_p_srv "$s"): ${pend[$s]#, } ·"; done
   printf '%s\n%s\n%s\n' "$g" "${line1% ·}" "${line2% ·}"
 }

@@ -18,15 +18,29 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// ── Модели: qwen2.5-coder (безплатен, отворени тегла, силен за код), оразмерен по бюджета (GB) ──
-export const TIERS = [
-  { needs: 0.5, model: 'qwen2.5-coder:0.5b', ctx: 4096 },
-  { needs: 1.2, model: 'qwen2.5-coder:1.5b', ctx: 4096 },
-  { needs: 2.5, model: 'qwen2.5-coder:3b',   ctx: 8192 },
-  { needs: 5,   model: 'qwen2.5-coder:7b',   ctx: 8192 },
+// ── ОСНОВЕН модел: РАЗЦЕНЗУРИРАН (dolphin/abliterated — не отказва задачи), безплатен, отворени
+//    тегла, локален през Ollama; оразмерен по бюджета (GB RAM/VRAM). Виж MODELS.md за подробности. ──
+export const GEN_TIERS = [
+  { needs: 0.8, model: 'tinydolphin:1.1b',      ctx: 4096  },  // най-слаби машини / Raspberry-клас
+  { needs: 2,   model: 'dolphin-phi:2.7b',       ctx: 4096  },  // слаб лаптоп
+  { needs: 5,   model: 'dolphin3:8b',            ctx: 8192  },  // стандартен лаптоп — сладкото място (Dolphin 3.0 / Llama 3.1)
+  { needs: 10,  model: 'dolphin3:8b',            ctx: 16384 },  // лаптоп с повече памет → по-голям контекст (Llama 3.1 = до 128k)
+  { needs: 26,  model: 'dolphin-mixtral:8x7b',   ctx: 16384 },  // работна станция — силен MoE
+  { needs: 42,  model: 'dolphin-llama3:70b',     ctx: 16384 },  // мощен GPU/сървър
+  { needs: 80,  model: 'dolphin-mixtral:8x22b',  ctx: 32768 },  // сървър клас — максимум качество
+];
+// ── СПЪТНИК за КОД: qwen2.5-coder (силен за код, рядко отказва код). Слага се ДОПЪЛНИТЕЛНО,
+//    само ако дискът стига — Ollama зарежда по един модел в паметта, тъй че RAM/VRAM не се дели. ──
+export const CODER_TIERS = [
+  { needs: 0.5, model: 'qwen2.5-coder:0.5b', ctx: 4096  },
+  { needs: 1.2, model: 'qwen2.5-coder:1.5b', ctx: 4096  },
+  { needs: 2.5, model: 'qwen2.5-coder:3b',   ctx: 8192  },
+  { needs: 5,   model: 'qwen2.5-coder:7b',   ctx: 8192  },
   { needs: 9,   model: 'qwen2.5-coder:14b',  ctx: 16384 },
   { needs: 18,  model: 'qwen2.5-coder:32b',  ctx: 16384 },
 ];
+// Обратна съвместимост (стари импорти): TIERS сочи към основните (разцензурирани) нива.
+export const TIERS = GEN_TIERS;
 const SUPPORTED_OS = ['linux', 'macos', 'windows'];
 
 function num(v, d = 0) { const n = Number(v); return Number.isFinite(n) ? n : d; }
@@ -45,11 +59,13 @@ export function computePlan(probeIn, opts = {}) {
   const ramBudget = Math.max(0, Math.min(num(p.ram_gb) - 3, Math.floor(num(p.ram_gb) * 0.7)));
   const budget = hasGpu ? num(p.vram_gb) : ramBudget;  // GB, с които моделът реално разполага
 
-  // ── Избор на локален модел ──
-  let tier = null;
-  for (const t of TIERS) if (budget >= t.needs) tier = t;
-  const canRunLocalAI = !!tier;
-  const altBig = budget >= 42 ? 'llama3.3:70b' : null;
+  // ── Избор на локални модели: най-мощният разцензуриран, който пасва на паметта ──
+  let gen = null;
+  for (const t of GEN_TIERS) if (budget >= t.needs) gen = t;
+  const canRunLocalAI = !!gen;
+  // Спътник за код — най-големият qwen-coder по бюджет; слага се само ако дискът стига (виж по-долу).
+  let coder = null;
+  for (const t of CODER_TIERS) if (budget >= t.needs) coder = t;
 
   const warnings = [];
   const blockers = [];
@@ -94,7 +110,7 @@ export function computePlan(probeIn, opts = {}) {
   const offlineBundle = !!opts.offlineBundle || !p.online;
   if (offlineBundle) {
     const i = exclude.indexOf('node_modules'); if (i >= 0) exclude.splice(i, 1);
-    warnings.push(`Офлайн режим — включвам node_modules в пакета${canRunLocalAI ? `; локалният модел дръпни на машина с интернет: "ollama pull ${tier.model}" и пренеси папка ~/.ollama` : ''}.`);
+    warnings.push(`Офлайн режим — включвам node_modules в пакета${canRunLocalAI ? `; локалните модели дръпни на машина с интернет: "ollama pull ${gen.model}"${coder ? ` и "ollama pull ${coder.model}"` : ''}, после пренеси папка ~/.ollama` : ''}.`);
   }
 
   // ── Какво да се инсталира ──
@@ -105,15 +121,22 @@ export function computePlan(probeIn, opts = {}) {
   install.push({ id: 'buildtools', label: 'build tools (за native npm модули)' });
   install.push({ id: 'npm-ci', label: 'npm ci (зависимости на проекта)' });
   install.push({ id: 'claude-code', label: 'Claude Code CLI (@anthropic-ai/claude-code)' });
+  // Спътникът за код се слага само ако дискът побира ОСНОВНИЯ + кодовия модел + сорса + буфер.
+  const installCoder = canRunLocalAI && !!coder &&
+    num(p.disk_free_gb) >= (sourceGB + gen.needs + coder.needs + 3);
+  if (canRunLocalAI && coder && !installCoder)
+    warnings.push(`Дискът не стига за ДВА модела — слагам само разцензурирания ${gen.model} (приоритет: да не отказва задачи). Кодовият ${coder.model} можеш да дръпнеш после с "ollama pull ${coder.model}".`);
   if (canRunLocalAI) {
     if (!p.has_ollama) install.push({ id: 'ollama', label: 'Ollama (локален ИИ двигател)' });
-    install.push({ id: 'model', label: `локален модел ${tier.model}` + (altBig ? ` (+ по избор ${altBig})` : ''), model: tier.model, ctx: tier.ctx, alt: altBig });
+    install.push({ id: 'model', label: `разцензуриран модел ${gen.model} (основен — не отказва задачи)`, model: gen.model, ctx: gen.ctx });
+    if (installCoder) install.push({ id: 'coder', label: `модел за код ${coder.model} (спътник)`, model: coder.model, ctx: coder.ctx });
   }
 
   const impossible = blockers.length > 0;
 
   // оценка нужно място (за информативно предупреждение)
-  const diskNeeded = sourceGB + (p.online ? 0 : nodeModulesGB) + (canRunLocalAI ? tier.needs : 0) + 2;
+  const modelDisk = canRunLocalAI ? (gen.needs + (installCoder ? coder.needs : 0)) : 0;
+  const diskNeeded = sourceGB + (p.online ? 0 : nodeModulesGB) + modelDisk + 2;
   if (!impossible && num(p.disk_free_gb) < diskNeeded)
     warnings.push(`Мястото е на ръба: свободни ${p.disk_free_gb} GB, разчетени ~${diskNeeded} GB (сорс+зависимости+модел). Може да се наложи да пропуснеш модела.`);
 
@@ -123,7 +146,10 @@ export function computePlan(probeIn, opts = {}) {
     transfer: { include_git: includeGit, with_secrets: withSecrets, offline_bundle: offlineBundle, exclude },
     install,
     local_ai: canRunLocalAI
-      ? { engine: 'ollama', model: tier.model, num_ctx: tier.ctx, alt_high_quality: altBig, free: true, offline: true, rate_limited: false, budget_gb: budget, reason: `бюджет ~${budget} GB (${hasGpu ? ('GPU ' + p.gpu + ', ' + p.vram_gb + ' GB VRAM') : ('CPU, ' + p.ram_gb + ' GB RAM')})` }
+      ? { engine: 'ollama', model: gen.model, num_ctx: gen.ctx, uncensored: true,
+          coder: installCoder ? coder.model : null, coder_ctx: installCoder ? coder.ctx : null,
+          free: true, offline: true, rate_limited: false, budget_gb: budget,
+          reason: `бюджет ~${budget} GB (${hasGpu ? ('GPU ' + p.gpu + ', ' + p.vram_gb + ' GB VRAM') : ('CPU, ' + p.ram_gb + ' GB RAM')})` }
       : { engine: 'none', reason: `недостатъчна памет (бюджет ~${budget} GB)` },
     warnings,
     estimates: { source_gb: sourceGB, disk_needed_gb: diskNeeded },
@@ -148,9 +174,10 @@ export function renderPlan(plan) {
   plan.install.forEach(i => L.push('    • ' + i.label));
   L.push('');
   if (plan.feasibility.can_run_local_ai) {
-    L.push('➤ ЛОКАЛЕН ИИ (безплатен, офлайн, без лимити, без цензурен слой от доставчик):');
-    L.push(`    ${plan.local_ai.model}  ·  num_ctx ${plan.local_ai.num_ctx}  ·  ${plan.local_ai.reason}`);
-    if (plan.local_ai.alt_high_quality) L.push(`    по-качествен вариант при желание: ${plan.local_ai.alt_high_quality}`);
+    L.push('➤ ЛОКАЛЕН ИИ (безплатен, офлайн, без лимити на заявки, РАЗЦЕНЗУРИРАН — не отказва задачи):');
+    L.push(`    основен: ${plan.local_ai.model}  ·  num_ctx ${plan.local_ai.num_ctx}  ·  ${plan.local_ai.reason}`);
+    if (plan.local_ai.coder) L.push(`    спътник за код: ${plan.local_ai.coder}  ·  num_ctx ${plan.local_ai.coder_ctx}`);
+    L.push('    (какви задачи върши/не отказва → виж MODELS.md)');
   } else {
     L.push('➤ ЛОКАЛЕН ИИ: пропуснат — ' + plan.local_ai.reason);
   }

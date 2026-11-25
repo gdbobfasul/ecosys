@@ -275,6 +275,22 @@ if [ "${UPDATE_APPS:-0}" = 1 ]; then
   if [ -n "$UPDATE_APPS_LIST" ]; then _upn=0; for _u in $UPDATE_APPS_LIST; do _upn=$((_upn+1)); done; export KCY_PROGRESS_TARGETS="$_upn"
   else export KCY_PROGRESS_TARGETS="всички"; fi
 else export KCY_PROGRESS_TARGETS="0"; fi
+
+# ── Реалистична оценка на БИЛДА (доминиращата секция) — скалира с БРОЯ APK-та ──
+# Билдът = (брой апове) × (брой магазини) APK-та (напр. 58 × 2 = 116). Всяко APK отнема ~еднакво,
+# затова учим СЕКУНДИ/APK и ги множим → „общо ~" отразява реалния обем, а не стар малък резултат.
+# Фиксиран режиен буфер (проверка среда + икони + SendTo/Desk) се държи отделно от сек/APK.
+_PU_FIXED=90
+if [ "${BUILD_APPS:-0}" = 1 ]; then
+  if [ -n "$BUILD_APPS_LIST" ]; then _napps=0; for _a in $BUILD_APPS_LIST; do _napps=$((_napps+1)); done
+  else _napps=$(ls -d "$PROJECT_ROOT"/rustore/*/ 2>/dev/null | wc -l | tr -d ' '); fi
+  [ "${_napps:-0}" -lt 1 ] && _napps=1
+  _units=$(( _napps * _nstores )); [ "$_units" -lt 1 ] && _units=1
+  _PU_FILE="${HOME:-/tmp}/.kcy-progress/perapk-${BUILD_VARIANT:-release}"
+  _perapk=$(cat "$_PU_FILE" 2>/dev/null)
+  case "$_perapk" in ''|*[!0-9]*) _perapk=$([ "${BUILD_VARIANT:-}" = both ] && echo 34 || echo 20); export KCY_PROGRESS_ROUGH=1 ;; esac
+  export KCY_PROGRESS_SEED="0/5=$(( _units * _perapk + _PU_FIXED ))"
+fi
 source "$SCRIPT_DIR/lib/progress.sh" 2>/dev/null && progress_start fullinstall "$_PROG_PLAN" "$_PROG_PROFILE"
 
 # ══ 1/5  DEPLOY (код+.env [+асети], npm ПИТА, бази chat/portals/eco3 [+DROP], chat/eco3/portals услуги) ══
@@ -285,10 +301,18 @@ if [ "$BUILD_APPS" = 1 ]; then
     # ПЪЛЕН билд през единния build-all-clients.sh (точка 97): магазинни + SendTo + Desk.
     # Pupikes Дом се билдва ОТДЕЛНО (BAC_NO_DOM=1 тук) — контролира се от собствения въпрос по-долу.
     step "0/5  ПЪЛЕН билд на приложенията (вариант: ${BUILD_VARIANT} · магазини: ${BUILD_STORES:-rustore huawei} · обхват: $(sdesc "$BUILD_APPS_LIST") + SendTo/Desk)"
+    _bt0=$SECONDS
     if BAC_SCOPE=all BAC_NO_DOM=1 KCY_APPS_ONLY="$BUILD_APPS_LIST" KCY_BUILD_VARIANT="$BUILD_VARIANT" KCY_STORES="${BUILD_STORES:-rustore huawei}" KCY_IN_FULL_INSTALL=1 PUPIKES_DOM_DOMAIN="$_PD_DOM" bash ./deploy-scripts/build-all-clients.sh; then
         echo -e "  ${GREEN}✓ билдът готов (клиенти: apk/ + SendTo/Desk → release/)${NC}"
     else
         echo -e "  ${RED}✗ билдът върна грешка — продължавам с деплоя${NC}"
+    fi
+    # Учене: реални секунди/APK → точна оценка следващия път (без фиксирания режиен буфер).
+    _bt=$(( SECONDS - _bt0 ))
+    if [ "${_units:-0}" -ge 1 ] && [ -n "${_PU_FILE:-}" ] && [ "$_bt" -gt $(( _PU_FIXED + 20 )) ]; then
+        mkdir -p "${HOME:-/tmp}/.kcy-progress" 2>/dev/null
+        _pu=$(( (_bt - _PU_FIXED) / _units )); [ "$_pu" -lt 1 ] && _pu=1
+        echo "$_pu" > "$_PU_FILE" 2>/dev/null || true
     fi
 fi
 # 0b/5  Билд на Pupikes Дом (отделно, по собствен въпрос) — APK за 4 роли + APK/.exe за Център.

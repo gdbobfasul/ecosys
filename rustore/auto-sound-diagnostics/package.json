@@ -18,9 +18,9 @@
     "@capacitor/share": "^6.0.4"
   },
   "devDependencies": {
-    "@capacitor/android": "^6.2.3",
-    "@capacitor/cli": "^6.2.3",
-    "@capacitor/core": "^6.2.3",
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
     "vite": "^5.4.10"
   }
 }
