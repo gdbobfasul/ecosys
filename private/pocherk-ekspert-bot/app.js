@@ -28,6 +28,7 @@ const uid = () => 's' + (seq++);
 
 /* ---------- кратки помощници ---------- */
 const $ = s => document.querySelector(s);
+const TP = (k, p) => (window.PEI18N ? window.PEI18N.t(k, p) : k);  // i18n (15 езика)
 const el = (t, cls) => { const e = document.createElement(t); if (cls) e.className = cls; return e; };
 const sampleById = id => state.samples.find(s => s.id === id);
 const lettersOf = label => state.letters.filter(l => l.label === label);
@@ -89,7 +90,7 @@ function renderSamples() {
   const box = $('#sampleList'); box.innerHTML = '';
   if (!state.samples.length) {
     const e = el('div', 'hint'); e.style.padding = '10px';
-    e.textContent = 'Няма образци. Добави „Тестов образец" и „Сравнителен образец" отгоре.';
+    e.textContent = TP('noSamples');
     box.appendChild(e); return;
   }
   for (const s of state.samples) {
@@ -97,13 +98,13 @@ function renderSamples() {
     const row = el('div', 'row');
     const dot = el('span', 'dot'); dot.style.background = s.color;
     const nm = el('span', 'nm'); nm.textContent = (s.kind === 'test' ? '◆ ' : '') + s.name;
-    nm.title = s.kind === 'test' ? 'Тестов образец' : 'Сравнителен образец';
-    const del = el('button', 'sm'); del.textContent = '✕'; del.title = 'Премахни';
+    nm.title = s.kind === 'test' ? TP('sampleTest') : TP('sampleComp');
+    const del = el('button', 'sm'); del.textContent = '✕'; del.title = TP('remove');
     del.onclick = ev => { ev.stopPropagation(); removeSample(s.id); };
     row.append(dot, nm, del);
     const meta = el('div', 'meta');
     const n = state.letters.filter(l => l.sampleId === s.id).length;
-    meta.textContent = (s.kind === 'test' ? 'тестов' : 'сравнителен') + ' · ' + n + ' букви';
+    meta.textContent = (s.kind === 'test' ? TP('tTest') : TP('tComp')) + ' · ' + n + ' ' + TP('lettersWord');
     const th = el('img', 'thumb'); th.src = s.dataUrl;
     card.append(row, meta, th);
     card.onclick = () => selectSample(s.id);
@@ -267,11 +268,11 @@ function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16)
 $('#btnAuto').onclick = () => {
   const s = sampleById(state.selSample); if (!s) return;
   const boxes = connectedComponents(s);
-  if (!boxes.length) { alert('Не са намерени отделни петна. Настрой прага или очертай ръчно.'); return; }
-  if (boxes.length > 400) { alert('Твърде много петна (' + boxes.length + '). Вдигни прага.'); return; }
+  if (!boxes.length) { alert(TP('noBlobs')); return; }
+  if (boxes.length > 400) { alert(TP('tooManyBlobs', { n: boxes.length })); return; }
   for (const b of boxes) addLetterQuiet(s.id, b.x, b.y, b.w, b.h, '?');
   renderCuts(); renderSamples(); refreshStats(); rebuildCmpLabels(); drawCutCanvas();
-  alert('Намерени ' + boxes.length + ' петна (с надпис „?“). Кликни върху всяко вдясно, за да му зададеш буква.');
+  alert(TP('foundBlobs', { n: boxes.length }));
 };
 function addLetterQuiet(sampleId, x, y, w, h, label) {
   const l = { id: uid(), sampleId, label, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h),
@@ -341,14 +342,14 @@ function renderCuts() {
   const box = $('#cutsList'); box.innerHTML = '';
   const labels = [...new Set(state.letters.map(l => l.label))].sort(labelSort);
   if (!labels.length) {
-    const e = el('div', 'hint'); e.textContent = 'Още няма нарязани букви.'; box.appendChild(e); return;
+    const e = el('div', 'hint'); e.textContent = TP('noCuts'); box.appendChild(e); return;
   }
   for (const lb of labels) {
     const grp = el('div', 'cutGroup');
     const t = el('div', 'gtitle'); t.textContent = '„' + lb + '“ · ' + lettersOf(lb).length; grp.appendChild(t);
     const row = el('div', 'cutRow');
     for (const l of lettersOf(lb)) {
-      const item = el('div', 'cutItem'); item.title = 'Клик: задай буква „' + state.curLabel + '“';
+      const item = el('div', 'cutItem'); item.title = TP('clickSetLetter', { label: state.curLabel });
       const cv = el('canvas'); const t2 = tintLetter(l);
       const sc = Math.min(1, 46 / t2.height); cv.width = Math.round(t2.width * sc); cv.height = Math.round(t2.height * sc);
       const g = cv.getContext('2d'); g.drawImage(t2, 0, 0, cv.width, cv.height); item.appendChild(cv);
@@ -404,17 +405,17 @@ function rebuildCmpLabels() { buildLegend(); drawCmp(); }
 function buildLegend() {
   const box = $('#legend'); box.innerHTML = '';
   const docs = docsInOrder();
-  if (!docs.length) { const e = el('div', 'hint'); e.textContent = 'Нарежи и наименувай букви в таб 1 — документите ще се появят тук.'; box.appendChild(e); return; }
+  if (!docs.length) { const e = el('div', 'hint'); e.textContent = TP('cutFirst'); box.appendChild(e); return; }
   let ci = 0;
   for (const s of docs) {
-    const tag = s.kind === 'test' ? 'изследван' : 'сравнителен ' + (++ci);
+    const tag = s.kind === 'test' ? TP('examined') : TP('comparedWord') + ' ' + (++ci);
     const row = el('div', 'legRow');
     const dot = el('span', 'dot'); dot.style.background = s.color;
     const nm = el('span', 'nm'); nm.textContent = (s.kind === 'test' ? '◆ ' : '') + s.name;
     nm.title = tag + ' · ' + s.name;
-    const vis = el('input'); vis.type = 'checkbox'; vis.checked = s.vis; vis.title = 'видим';
+    const vis = el('input'); vis.type = 'checkbox'; vis.checked = s.vis; vis.title = TP('visible');
     vis.onchange = () => { s.vis = vis.checked; drawCmp(); };
-    const op = el('input'); op.type = 'range'; op.min = 10; op.max = 100; op.value = Math.round(s.op * 100); op.title = 'плътност';
+    const op = el('input'); op.type = 'range'; op.min = 10; op.max = 100; op.value = Math.round(s.op * 100); op.title = TP('density');
     op.oninput = () => { s.op = (+op.value) / 100; drawCmp(); };
     row.append(dot, nm, vis, op);
     box.appendChild(row);
@@ -422,7 +423,7 @@ function buildLegend() {
 }
 function updateAlignSel() {
   const l = state.letters.find(x => x.id === state.selLetter);
-  $('#alignSel').textContent = l ? '— избрана „' + l.label + '“ (' + sampleById(l.sampleId).name + ')' : '';
+  $('#alignSel').textContent = l ? TP('selectedOverlay', { label: l.label, name: sampleById(l.sampleId).name }) : '';
 }
 
 /* ---- рисуване на таблицата за сравнение ---- */
@@ -485,7 +486,7 @@ function drawTable() {
     cmpCanvas.width = 680; cmpCanvas.height = 240;
     mctx.fillStyle = '#fff'; mctx.fillRect(0, 0, 680, 240);
     mctx.fillStyle = '#999'; mctx.font = '16px Segoe UI'; mctx.textAlign = 'center';
-    mctx.fillText('Нарежи и наименувай букви в таб 1.', 340, 120); mctx.textAlign = 'left'; return;
+    mctx.fillText(TP('cutFirst2'), 340, 120); mctx.textAlign = 'left'; return;
   }
 
   const allVis = state.letters.filter(l => l.label !== '?' && sampleById(l.sampleId).vis);
@@ -521,11 +522,11 @@ function drawTable() {
   mctx.textAlign = 'center';
   for (const c of cols) {
     const cx = c.x + c.w / 2;
-    if (c.key === 'label') { mctx.fillStyle = '#333'; mctx.font = 'bold 14px Segoe UI'; mctx.fillText('Буква', cx, headerH / 2 + 5); }
-    else if (c.key === 'overlay') { mctx.fillStyle = '#333'; mctx.font = 'bold 14px Segoe UI'; mctx.fillText('Наслагване', cx, headerH / 2 + 5); }
+    if (c.key === 'label') { mctx.fillStyle = '#333'; mctx.font = 'bold 14px Segoe UI'; mctx.fillText(TP('colLetter'), cx, headerH / 2 + 5); }
+    else if (c.key === 'overlay') { mctx.fillStyle = '#333'; mctx.font = 'bold 14px Segoe UI'; mctx.fillText(TP('colOverlay'), cx, headerH / 2 + 5); }
     else {
       const s = c.s;
-      const tag = s.kind === 'test' ? 'изследван документ' : 'сравнителен документ ' + compIdx.get(s.id);
+      const tag = s.kind === 'test' ? TP('examinedDoc') : TP('comparedDocWord') + ' ' + compIdx.get(s.id);
       mctx.fillStyle = '#8a93a3'; mctx.fillText(fitText(tag, c.w - 10, '11px Segoe UI'), cx, 20);
       const name = fitText(s.name, c.w - 30, 'bold 13px Segoe UI');
       const nameW = mctx.measureText(name).width;
@@ -643,7 +644,7 @@ $('#btnLoad').onclick = () => $('#fileProj').click();
 $('#fileProj').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const txt = await f.text();
-  let data; try { data = JSON.parse(txt); } catch { alert('Невалиден файл.'); return; }
+  let data; try { data = JSON.parse(txt); } catch { alert(TP('invalidFile')); return; }
   state.samples = []; state.letters = [];
   for (const s of data.samples) {
     const img = await loadImg(s.dataUrl);
@@ -657,7 +658,7 @@ $('#fileProj').onchange = async e => {
   renderCuts(); refreshStats(); rebuildCmpLabels();
 };
 $('#btnNew').onclick = () => {
-  if (state.samples.length && !confirm('Да изчистя ли всичко?')) return;
+  if (state.samples.length && !confirm(TP('confirmClear'))) return;
   state.samples = []; state.letters = []; state.selSample = null; state.selLetter = null;
   renderSamples(); drawCutCanvas(); renderCuts(); refreshStats(); rebuildCmpLabels();
 };
@@ -667,3 +668,11 @@ $('#btnNew').onclick = () => {
  * ========================================================================== */
 buildAlphabet(); renderSamples(); renderCuts(); refreshStats(); rebuildCmpLabels();
 setLabel('а');
+
+/* ---------- език (15 езика) — избор горе вдясно; пре-рисува при смяна ---------- */
+function redrawAllI18n() { renderSamples(); renderCuts(); refreshStats(); rebuildCmpLabels(); updateAlignSel(); }
+if (window.PEI18N) {
+  window.onI18n = redrawAllI18n;
+  window.PEI18N.mountPicker(document.getElementById('langbox'));
+  window.PEI18N.apply(window.PEI18N.cur());
+}

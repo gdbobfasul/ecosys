@@ -8,26 +8,27 @@
 <body class="waiting">
   <div class="wrap">
     <div class="lockicon">🔒</div>
-    <div id="big" class="big">Изчаква активиране</div>
-    <div id="sub" class="sub">Машината чака да бъде активирана от оператора.</div>
+    <div id="big" class="big" data-i18n="waitBig">Изчаква активиране</div>
+    <div id="sub" class="sub" data-i18n="waitSub">Машината чака да бъде активирана от оператора.</div>
 
     <div class="meta">
-      <span>Машина №<b id="seq">—</b></span>
+      <span><span data-i18n="machineLabel">Машина №</span><b id="seq">—</b></span>
       <span class="sep">·</span>
-      <span id="conn" class="conn">връзка с оператора…</span>
+      <span id="conn" class="conn" data-i18n="connWait">връзка с оператора…</span>
     </div>
 
-    <div id="remainBox" class="remainBox hidden">остава <b id="remain">00:00:00</b></div>
+    <div id="remainBox" class="remainBox hidden"><span data-i18n="remainWord">остава</span> <b id="remain">00:00:00</b></div>
 
     <form id="keyForm" class="keyform" autocomplete="off">
-      <label>Ключ за отключване</label>
+      <label data-i18n="keyLabel">Ключ за отключване</label>
       <div class="keyrow">
-        <input id="key" type="text" placeholder="въведи ключа" spellcheck="false">
-        <button type="submit">Отключи</button>
+        <input id="key" type="text" data-i18n-ph="keyPh" placeholder="въведи ключа" spellcheck="false">
+        <button type="submit" data-i18n="unlockBtn">Отключи</button>
       </div>
       <div id="keyMsg" class="keymsg"></div>
     </form>
   </div>
+<script src="i18n.js"></script>
 <script src="lock.js"></script>
 </body>
 </html>

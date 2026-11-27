@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Почеркова експертиза — сравнение на букви</title>
+<title data-i18n="docTitle">Почеркова експертиза — сравнение на букви</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>✒️ Почеркова експертиза</h1>
-  <span class="sub">наслагване и сравнение на букви</span>
+  <h1 data-i18n="appTitle">✒️ Почеркова експертиза</h1>
+  <span class="sub" data-i18n="appSub">наслагване и сравнение на букви</span>
   <span class="spacer"></span>
-  <button id="btnAddTest">+ Тестов образец</button>
-  <button id="btnAddComp">+ Сравнителен образец</button>
-  <button id="btnSave" class="sm">💾 Запази проект</button>
-  <button id="btnLoad" class="sm">📂 Зареди проект</button>
-  <button id="btnNew" class="sm">🗑 Нов</button>
+  <span id="langbox"></span>
+  <button id="btnAddTest" data-i18n="btnAddTest">+ Тестов образец</button>
+  <button id="btnAddComp" data-i18n="btnAddComp">+ Сравнителен образец</button>
+  <button id="btnSave" class="sm" data-i18n="btnSave">💾 Запази проект</button>
+  <button id="btnLoad" class="sm" data-i18n="btnLoad">📂 Зареди проект</button>
+  <button id="btnNew" class="sm" data-i18n="btnNew">🗑 Нов</button>
   <input type="file" id="fileImg" accept="image/*" multiple class="hidden">
   <input type="file" id="fileProj" accept="application/json,.json" class="hidden">
 </header>
 
 <div class="tabs">
-  <button id="tabCut" class="active">1 · Нарязване на букви</button>
-  <button id="tabCmp">2 · Сравнение по букви</button>
+  <button id="tabCut" class="active" data-i18n="tabCut">1 · Нарязване на букви</button>
+  <button id="tabCmp" data-i18n="tabCmp">2 · Сравнение по букви</button>
 </div>
 
 <main>
@@ -30,8 +31,8 @@
   <section id="viewCut" class="view active">
     <div class="col-left">
       <div class="head">
-        <strong>Образци</strong>
-        <span class="hint">Тестовият е черен. Всеки сравнителен получава свой цвят.</span>
+        <strong data-i18n="samplesH">Образци</strong>
+        <span class="hint" data-i18n="samplesHint">Тестовият е черен. Всеки сравнителен получава свой цвят.</span>
       </div>
       <div id="sampleList" class="samples"></div>
     </div>
@@ -39,24 +40,24 @@
     <div class="col-mid">
       <div class="toolbar">
         <div class="grp">
-          <span class="hint">Избран образец:</span>
+          <span class="hint" data-i18n="selectedSample">Избран образец:</span>
           <strong id="curSampleName">—</strong>
         </div>
         <div class="grp">
-          <label>Праг</label>
+          <label data-i18n="threshold">Праг</label>
           <input type="range" id="thr" min="40" max="240" value="160" style="width:120px">
           <span id="thrVal" class="hint">160</span>
         </div>
         <div class="grp">
-          <button id="btnAuto" class="sm">⚙ Авто-нарязване</button>
-          <label class="hint"><input type="checkbox" id="showMask"> покажи мастилото</label>
+          <button id="btnAuto" class="sm" data-i18n="btnAuto">⚙ Авто-нарязване</button>
+          <label class="hint"><input type="checkbox" id="showMask"> <span data-i18n="showInk">покажи мастилото</span></label>
         </div>
         <div class="grp">
-          <label>Мащаб</label>
+          <label data-i18n="scale">Мащаб</label>
           <input type="range" id="zoom" min="20" max="300" value="100" style="width:90px">
         </div>
         <span class="spacer" style="flex:1"></span>
-        <span class="hint">Избери буква вдясно → очертай я с мишка върху образеца.</span>
+        <span class="hint" data-i18n="cutHint">Избери буква вдясно → очертай я с мишка върху образеца.</span>
       </div>
       <div class="stage" id="cutStage">
         <canvas id="cutCanvas" width="10" height="10"></canvas>
@@ -65,11 +66,11 @@
 
     <div class="col-right">
       <div class="head" style="padding:8px 10px;border-bottom:1px solid var(--line)">
-        <strong>Активна буква за надпис</strong>
+        <strong data-i18n="activeLetter">Активна буква за надпис</strong>
         <div class="row" style="margin-top:6px">
-          <input id="freeLabel" placeholder="или напиши…" style="width:90px" maxlength="4">
-          <button id="btnFreeLabel" class="sm">задай</button>
-          <span class="hint">сега: <b id="curLabel">а</b></span>
+          <input id="freeLabel" data-i18n-ph="freeLabelPh" placeholder="или напиши…" style="width:90px" maxlength="4">
+          <button id="btnFreeLabel" class="sm" data-i18n="setBtn">задай</button>
+          <span class="hint"><span data-i18n="nowLabel">сега:</span> <b id="curLabel">а</b></span>
         </div>
       </div>
       <div id="alphabet" class="alphabet"></div>
@@ -81,21 +82,21 @@
   <section id="viewCmp" class="view">
     <div class="cmp-side">
       <div class="sect">
-        <h3>Таблица по букви (азбучен ред)</h3>
-        <label class="row" style="gap:6px"><input type="checkbox" id="showOverlayCol" checked> показвай колоната „Наслагване"</label>
+        <h3 data-i18n="cmpTableH">Таблица по букви (азбучен ред)</h3>
+        <label class="row" style="gap:6px"><input type="checkbox" id="showOverlayCol" checked> <span data-i18n="showOverlayCol">показвай колоната „Наслагване“</span></label>
         <div class="row">
-          <label>Височина на буквите</label>
+          <label data-i18n="letterHeight">Височина на буквите</label>
           <input type="range" id="letterH" min="40" max="240" value="120" style="flex:1">
         </div>
       </div>
 
       <div class="sect" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
-        <h3>Документи (колони)</h3>
+        <h3 data-i18n="docsH">Документи (колони)</h3>
         <div id="legend" class="legend"></div>
       </div>
 
       <div class="sect" id="alignSect">
-        <h3>Фино подравняване <span class="hint" id="alignSel"></span></h3>
+        <h3><span data-i18n="fineAlign">Фино подравняване</span> <span class="hint" id="alignSel"></span></h3>
         <div class="align">
           <button data-nudge="up">↑</button><button data-nudge="down">↓</button>
           <button data-nudge="left">←</button><button data-nudge="right">→</button>
@@ -103,13 +104,13 @@
           <button data-nudge="rotl">⟲</button><button data-nudge="rotr">⟳</button>
         </div>
         <div class="row">
-          <button id="btnAutoAlign" class="sm">Нулирай подравняването</button>
+          <button id="btnAutoAlign" class="sm" data-i18n="resetAlign">Нулирай подравняването</button>
         </div>
-        <span class="hint">Кликни буква в колоната „Наслагване" и я местѝ — със стрелките или с влачене.</span>
+        <span class="hint" data-i18n="alignHint">Кликни буква в колоната „Наслагване“ и я местѝ — със стрелките или с влачене.</span>
       </div>
 
       <div class="sect">
-        <button id="btnExport" class="primary">⬇ Запази таблицата (PNG)</button>
+        <button id="btnExport" class="primary" data-i18n="btnExport">⬇ Запази таблицата (PNG)</button>
       </div>
     </div>
 
@@ -120,13 +121,14 @@
 </main>
 
 <footer>
-  <span>Образци: <b id="statSamples">0</b></span>
-  <span>Нарязани букви: <b id="statLetters">0</b></span>
-  <span>Различни знаци: <b id="statLabels">0</b></span>
+  <span><span data-i18n="statSamplesL">Образци:</span> <b id="statSamples">0</b></span>
+  <span><span data-i18n="statLettersL">Нарязани букви:</span> <b id="statLetters">0</b></span>
+  <span><span data-i18n="statLabelsL">Различни знаци:</span> <b id="statLabels">0</b></span>
   <span class="spacer" style="flex:1"></span>
-  <span>DAI GROUP · локален инструмент</span>
+  <span data-i18n="footerNote">DAI GROUP · локален инструмент</span>
 </footer>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

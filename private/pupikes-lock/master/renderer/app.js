@@ -1,17 +1,25 @@
 'use strict';
-/* Мастер интерфейс. Работи и при липсващ window.api (за статичен преглед/снимка). */
+/* Мастер интерфейс. Работи и при липсващ window.api (за статичен преглед/снимка).
+ * Текстовете са през i18n (window.PLI18N) — 15 езика; избор на език горе вдясно. */
 
 const $ = s => document.querySelector(s);
-const STNAME = { active: 'активен', expired: 'заключен', waiting: 'чака активиране', unlocked: 'отключен (с ключ)', offline: 'офлайн' };
-const KIND = { unassigned: 'незададен', office: 'офис', home: 'домашен' };
-const COURSES = [['programming', 'програмиране'], ['english', 'английски'], ['bulgarian', 'български'], ['typing', 'машинопис']];
-const COURSE_BG = Object.fromEntries(COURSES);
-const PERIODS = [['hour', '1 час'], ['m1', '1 месец'], ['m3', '3 месеца'], ['y1', '1 година'], ['y1m3', '1 година и 3 месеца'], ['y1m6', '1 година и половина'], ['y2', '2 години']];
-const PERIOD_BG = Object.fromEntries(PERIODS);
+const T = (k, p) => (window.PLI18N ? window.PLI18N.t(k, p) : k);
+const LANGCUR = () => (window.PLI18N ? window.PLI18N.cur() : 'bg');
+
+const STKEY = { active: 'stActive', expired: 'stExpired', waiting: 'stWaiting', unlocked: 'stUnlocked', offline: 'stOffline' };
+const stName = s => T(STKEY[s] || '') || s;
+const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping' };
+const courseName = c => T(COURSE_KEY[c] || '') || c;
+const PERIOD_KEY = { hour: 'pHour', m1: 'pM1', m3: 'pM3', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2' };
+const periodName = p => T(PERIOD_KEY[p] || '') || p;
+const COURSES = () => Object.keys(COURSE_KEY).map(k => [k, courseName(k)]);
+const PERIODS = () => Object.keys(PERIOD_KEY).map(k => [k, periodName(k)]);
+const dowName = i => T('dow' + i);
+const monthName = i => T('mon' + i);
 
 function fmt(sec) {
   if (sec == null) return '—';
-  if (sec < 0) return '∞ (с ключ)';
+  if (sec < 0) return T('fmtKey');
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
   return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
 }
@@ -59,7 +67,7 @@ function buildRow(code) {
 
   // № — пореден номер (редактируем, отделно от името)
   const tdNum = document.createElement('td');
-  R.numInput = document.createElement('input'); R.numInput.type = 'number'; R.numInput.title = 'пореден номер';
+  R.numInput = document.createElement('input'); R.numInput.type = 'number';
   const nrn = document.createElement('button'); nrn.className = 'rn'; nrn.textContent = '⟳';
   const numBox = document.createElement('div'); numBox.className = 'seqcell'; numBox.append(R.numInput, nrn);
   const doSeq = () => cmd({ action: 'setSeq', code: R.code, value: Number(R.numInput.value) });
@@ -68,7 +76,7 @@ function buildRow(code) {
 
   // Ползвател — човекът, който ползва машината (редактируем)
   const tdUser = document.createElement('td');
-  R.userInput = document.createElement('input'); R.userInput.type = 'text'; R.userInput.placeholder = 'ползвател'; R.userInput.title = 'име на ползвателя (кой ползва машината)';
+  R.userInput = document.createElement('input'); R.userInput.type = 'text';
   const urn = document.createElement('button'); urn.className = 'rn'; urn.textContent = '⟳';
   const userBox = document.createElement('div'); userBox.className = 'seqcell'; userBox.append(R.userInput, urn);
   const doUser = () => cmd({ action: 'setUser', code: R.code, name: R.userInput.value.trim() });
@@ -79,7 +87,7 @@ function buildRow(code) {
 
   // Машина — ИМЕТО на машината (по подр. hostname, напр. ai-agent13), редактируемо
   const tdMachine = document.createElement('td');
-  R.nameInput = document.createElement('input'); R.nameInput.type = 'text'; R.nameInput.placeholder = 'име на машината'; R.nameInput.title = 'име на машината (напр. ai-agent13) — редактируемо';
+  R.nameInput = document.createElement('input'); R.nameInput.type = 'text';
   const rn = document.createElement('button'); rn.className = 'rn'; rn.textContent = '⟳';
   const nameBox = document.createElement('div'); nameBox.className = 'seqcell'; nameBox.append(R.nameInput, rn);
   const doRename = () => { const v = R.nameInput.value.trim(); if (v) cmd({ action: 'rename', code: R.code, value: v }); };
@@ -98,51 +106,62 @@ function buildRow(code) {
 
   // Часове + Купи
   const tdHours = document.createElement('td');
-  R.hoursInput = document.createElement('input'); R.hoursInput.type = 'number'; R.hoursInput.min = 1; R.hoursInput.max = 4; R.hoursInput.step = 1; R.hoursInput.value = 1; R.hoursInput.title = 'часове (1–4)';
-  const buy = document.createElement('button'); buy.className = 'p give'; buy.textContent = 'Купи';
-  buy.onclick = () => cmd({ action: 'buyTime', code: R.code, hours: Number(R.hoursInput.value), name: (R.c && R.c.user) || '' });
-  const hoursBox = document.createElement('div'); hoursBox.className = 'hours'; hoursBox.append(R.hoursInput, buy);
+  R.hoursInput = document.createElement('input'); R.hoursInput.type = 'number'; R.hoursInput.min = 1; R.hoursInput.max = 4; R.hoursInput.step = 1; R.hoursInput.value = 1;
+  R.buyBtn = document.createElement('button'); R.buyBtn.className = 'p give';
+  R.buyBtn.onclick = () => cmd({ action: 'buyTime', code: R.code, hours: Number(R.hoursInput.value), name: (R.c && R.c.user) || '' });
+  const hoursBox = document.createElement('div'); hoursBox.className = 'hours'; hoursBox.append(R.hoursInput, R.buyBtn);
   tdHours.appendChild(hoursBox);
 
   R.tdActions = document.createElement('td');
   tr.append(tdNum, tdUser, R.tdCode, tdMachine, tdType, R.tdSt, R.tdRem, tdHours, R.tdActions);
+  applyRowI18n(R);
   return R;
+}
+
+// Текстове на реда (placeholder/title/бутон) — през i18n; извиква се и при смяна на езика.
+function applyRowI18n(R) {
+  R.numInput.title = T('titleSeq');
+  R.userInput.placeholder = T('phUser'); R.userInput.title = T('titleUser');
+  R.nameInput.placeholder = T('phName'); R.nameInput.title = T('titleName');
+  R.hoursInput.title = T('titleHours');
+  R.buyBtn.textContent = T('btnBuyTime');
 }
 
 function updateRow(R, c) {
   R.c = c;
+  applyRowI18n(R);
   setIfNotFocused(R.numInput, c.seq ?? '');
   setIfNotFocused(R.userInput, c.user || '');
   // име на машината: ако не е зададено — показва hostname (напр. ai-agent13), но е редактируемо
   setIfNotFocused(R.nameInput, (c.name && c.name !== String(c.seq)) ? c.name : (c.host || ''));
   R.tdCode.textContent = c.code;
   if (document.activeElement !== R.sel) {
-    const opts = [['home', 'домашен'], ['office', 'офис']];
-    if (c.kind !== 'home' && c.kind !== 'office') opts.unshift(['unassigned', '— избери —']);
-    const want = opts.map(o => o[0]).join(',');
+    const opts = [['home', T('kHome')], ['office', T('kOffice')]];
+    if (c.kind !== 'home' && c.kind !== 'office') opts.unshift(['unassigned', T('optChoose')]);
+    const want = opts.map(o => o[0]).join(',') + '|' + LANGCUR();
     if (R.sel.__opts !== want) { R.sel.innerHTML = ''; for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; R.sel.appendChild(o); } R.sel.__opts = want; }
     R.sel.value = c.kind;
   }
-  R.tdSt.innerHTML = '<span class="st ' + c.status + '"><span class="dot"></span>' + (STNAME[c.status] || c.status) + '</span>';
+  R.tdSt.innerHTML = '<span class="st ' + c.status + '"><span class="dot"></span>' + stName(c.status) + '</span>';
   R.tdRem.textContent = fmt(c.remainingSec);
   fillActions(R.tdActions, c);
 }
 
 function trainCmd(c) {
   return async () => {
-    const topic = await uiPrompt('Тема на урока (празно = примерен урок)', '');
+    const topic = await uiPrompt(T('promptTopic'), '');
     if (topic === null) return;
     let course, items;
     if (topic) {
       course = topic;
-      items = [{ type: 'text', content: topic + '\n\nПрочети и отговори в полето долу.' },
-               { type: 'task', taskId: 't' + Date.now(), content: 'Отговори на въпроса по темата „' + topic + '“.' }];
+      items = [{ type: 'text', content: topic + '\n\n' + T('lessonReadBelow') },
+               { type: 'task', taskId: 't' + Date.now(), content: T('lessonTaskPrompt', { topic }) }];
     } else {
-      course = 'Клавиатура — урок 1';
+      course = T('lessonKbTitle');
       items = [
-        { type: 'text', content: 'Основи на клавиатурата\n\nПръстите стоят на средния ред: а с д ф — ж в у и. Не гледай клавиатурата.' },
+        { type: 'text', content: T('lessonKbText') },
         { type: 'diagram', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="90"><rect x="4" y="4" width="312" height="82" rx="10" fill="#1b2335"/><g fill="#f7c6d0" font-family="monospace" font-size="20">' + ['а','с','д','ф','ж','в','у','и'].map((k,i)=>'<text x="'+(26+i*36)+'" y="52">'+k+'</text>').join('') + '</g></svg>' },
-        { type: 'task', taskId: 't' + Date.now(), content: 'Напиши думата „работа“ без да гледаш клавишите, после начертай стрелка към буквата „р“.' }
+        { type: 'task', taskId: 't' + Date.now(), content: T('lessonKbTask') }
       ];
     }
     cmd({ action: 'train', code: c.code, payload: { course, items } });
@@ -153,43 +172,44 @@ function fillActions(td, c) {
   td.innerHTML = '';
   const wrap = document.createElement('div'); wrap.className = 'acts';
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; return b; };
-  wrap.appendChild(mk('Заключи', 'lock', () => cmd({ action: 'lock', code: c.code })));
-  wrap.appendChild(mk('Отключи', 'unlock', () => cmd({ action: 'unlock', code: c.code })));
+  wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
+  wrap.appendChild(mk(T('aUnlock'), 'unlock', () => cmd({ action: 'unlock', code: c.code })));
   if (c.kind === 'office') {
-    wrap.appendChild(mk('Бележка', '', async () => {
-      const text = await uiPrompt('Бележка за този компютър (за деня)', ''); if (text == null) return;
+    wrap.appendChild(mk(T('aNote'), '', async () => {
+      const text = await uiPrompt(T('promptNote'), ''); if (text == null) return;
       const d = new Date(); const date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       cmd({ action: 'note', code: c.code, slot: c.slot, date, text });
     }));
-    wrap.appendChild(mk('Инсталирай', '', async () => {
-      const app = await uiPrompt('Кое приложение да инсталира ИИ (безплатно)?'); if (!app) return;
+    wrap.appendChild(mk(T('aInstall'), '', async () => {
+      const app = await uiPrompt(T('promptInstall')); if (!app) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'install', payload: { app } });
     }));
   }
-  wrap.appendChild(mk('Обучение', '', trainCmd(c)));
-  wrap.appendChild(mk('Премахни', 'danger', () => cmd({ action: 'forget', code: c.code })));
+  wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
+  wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code })));
   td.appendChild(wrap);
   for (const st of (c.students || [])) {
     const d = document.createElement('div'); d.className = 'student';
-    d.textContent = '🎓 ' + st.name + ' — ' + (COURSE_BG[st.course] || st.course) + ' (' + (PERIOD_BG[st.period] || st.period) + ')';
+    d.textContent = '🎓 ' + st.name + ' — ' + courseName(st.course) + ' (' + periodName(st.period) + ')';
     td.appendChild(d);
   }
-  if (c.warn) { const w = document.createElement('div'); w.className = 'warn'; w.textContent = '⏳ ' + c.warn.name + ': ~' + c.warn.minutesLeft + ' мин'; td.appendChild(w); }
+  if (c.warn) { const w = document.createElement('div'); w.className = 'warn'; w.textContent = '⏳ ' + c.warn.name + ': ~' + c.warn.minutesLeft + ' ' + T('unitMin'); td.appendChild(w); }
   for (const t of (c.tasks || [])) {
     if (t.kind === 'install' && t.status === 'pending' && t.proposal) {
       const box = document.createElement('div'); box.className = 'approve';
-      box.innerHTML = '<b>Инсталация: ' + (t.app || '') + '</b><br><small>' + (t.proposal.command || '') + '</small>';
-      const ap = document.createElement('button'); ap.textContent = 'Одобри'; ap.className = 'ok'; ap.onclick = () => cmd({ action: 'approveTask', id: t.id });
-      const rj = document.createElement('button'); rj.textContent = 'Откажи'; rj.className = 'danger'; rj.onclick = () => cmd({ action: 'rejectTask', id: t.id });
+      box.innerHTML = '<b>' + T('insWord') + ': ' + (t.app || '') + '</b><br><small>' + (t.proposal.command || '') + '</small>';
+      const ap = document.createElement('button'); ap.textContent = T('btnApprove'); ap.className = 'ok'; ap.onclick = () => cmd({ action: 'approveTask', id: t.id });
+      const rj = document.createElement('button'); rj.textContent = T('btnReject'); rj.className = 'danger'; rj.onclick = () => cmd({ action: 'rejectTask', id: t.id });
       box.append(document.createElement('br'), ap, rj);
       td.appendChild(box);
     } else if (t.kind === 'install') {
-      const s = document.createElement('div'); s.className = 'tstat'; s.textContent = 'Инсталация ' + (t.app || '') + ': ' + t.status; td.appendChild(s);
+      const s = document.createElement('div'); s.className = 'tstat'; s.textContent = T('insWord') + ' ' + (t.app || '') + ': ' + t.status; td.appendChild(s);
     }
   }
 }
 
 function renderClients(list) {
+  window.__lastList = list;
   const rows = $('#rows');
   $('#cnt').textContent = list.filter(c => c.online).length;
   $('#empty').style.display = list.length ? 'none' : 'block';
@@ -205,33 +225,33 @@ function renderClients(list) {
 }
 
 async function buyTrainFlow() {
-  const r = await uiForm('🎓 Покупка обучение', [
-    { key: 'name', label: 'Име на курсиста (задължително)', type: 'text' },
-    { key: 'course', label: 'Курс', type: 'select', options: COURSES.map(([v, l]) => ({ value: v, label: l })) },
-    { key: 'period', label: 'Период', type: 'select', options: PERIODS.map(([v, l]) => ({ value: v, label: l })) },
+  const r = await uiForm(T('tfTitle'), [
+    { key: 'name', label: T('tfName'), type: 'text' },
+    { key: 'course', label: T('tfCourse'), type: 'select', options: COURSES().map(([v, l]) => ({ value: v, label: l })) },
+    { key: 'period', label: T('tfPeriod'), type: 'select', options: PERIODS().map(([v, l]) => ({ value: v, label: l })) },
   ]);
-  if (!r || !r.name.trim()) { if (r) await uiForm('Името е задължително за обучение.', []); return; }
+  if (!r || !r.name.trim()) { if (r) await uiForm(T('tfNameRequired'), []); return; }
   cmd({ action: 'enroll', name: r.name.trim(), payload: { course: r.course, period: r.period } });
 }
 
 function renderRoster(items) {
   const box = $('#roster'); if (!box) return;
-  if (!items || !items.length) { box.innerHTML = '<div class="rtitle">Курсисти — няма записани</div>'; return; }
-  box.innerHTML = '<div class="rtitle">📋 Курсисти (ползвател → машина)</div>';
+  if (!items || !items.length) { box.innerHTML = '<div class="rtitle">' + T('rNoneTitle') + '</div>'; return; }
+  box.innerHTML = '<div class="rtitle">' + T('rTitle') + '</div>';
   for (const e of items) {
     const row = document.createElement('div'); row.className = 'rrow';
-    row.innerHTML = '<b>' + e.name + '</b> — ' + (COURSE_BG[e.course] || e.course) +
-      ' <span class="muted">(' + (PERIOD_BG[e.period] || e.period) + ')</span>' +
-      (e.slot ? ' → машина <b>#' + e.slot + '</b>' : ' → <span class="warn">няма офис машина — назначи</span>');
-    const mv = document.createElement('button'); mv.textContent = 'Смени машина'; mv.className = 'mini';
+    row.innerHTML = '<b>' + e.name + '</b> — ' + courseName(e.course) +
+      ' <span class="muted">(' + periodName(e.period) + ')</span>' +
+      (e.slot ? ' → ' + T('rToMachine') + ' <b>#' + e.slot + '</b>' : ' → <span class="warn">' + T('rNoOffice') + '</span>');
+    const mv = document.createElement('button'); mv.textContent = T('rChangeMachine'); mv.className = 'mini';
     mv.onclick = async () => {
       const offices = (await window.api.getClients()).filter(c => c.kind === 'office').sort((a, b) => a.slot - b.slot);
-      if (!offices.length) { await uiForm('Няма офис машини — задай тип „офис" на поне една.', []); return; }
-      const r = await uiForm('Машина за ' + e.name, [{ key: 'slot', label: 'Офис машина', type: 'select', value: e.slot ? String(e.slot) : undefined, options: offices.map(c => ({ value: String(c.slot), label: '#' + c.slot + (c.name ? ' (' + c.name + ')' : '') })) }]);
+      if (!offices.length) { await uiForm(T('rNoOfficeMachines'), []); return; }
+      const r = await uiForm(T('rMachineFor', { name: e.name }), [{ key: 'slot', label: T('rOfficeMachine'), type: 'select', value: e.slot ? String(e.slot) : undefined, options: offices.map(c => ({ value: String(c.slot), label: '#' + c.slot + (c.name ? ' (' + c.name + ')' : '') })) }]);
       if (r) cmd({ action: 'reassignEnroll', id: e.id, slot: Number(r.slot) });
     };
-    const rm = document.createElement('button'); rm.textContent = 'Премахни'; rm.className = 'mini danger';
-    rm.onclick = async () => { if (await uiConfirm('Да премахна ' + e.name + ' от списъка?')) cmd({ action: 'removeEnroll', id: e.id }); };
+    const rm = document.createElement('button'); rm.textContent = T('aRemove'); rm.className = 'mini danger';
+    rm.onclick = async () => { if (await uiConfirm(T('rRemoveConfirm', { name: e.name }))) cmd({ action: 'removeEnroll', id: e.id }); };
     row.append(' ', mv, ' ', rm);
     box.appendChild(row);
   }
@@ -243,13 +263,13 @@ async function refreshRoster() { if (window.api && window.api.getEnrollments) re
 async function reserveFlow() {
   const list = await window.api.getClients();
   const offices = list.filter(c => c.kind === 'office').sort((a, b) => a.slot - b.slot);
-  if (!offices.length) { await uiForm('Няма офис машини. Задай тип „офис" на поне една машина.', []); return; }
-  const r = await uiForm('🗓 Резервирай (предплатени часове) — само офис', [
-    { key: 'name', label: 'Име на резервиралия', type: 'text' },
-    { key: 'slot', label: 'Офис машина', type: 'select', options: offices.map(c => ({ value: String(c.slot), label: '#' + c.slot + (c.name ? ' (' + c.name + ')' : '') })) },
-    { key: 'dateStr', label: 'Дата (ГГГГ-ММ-ДД, празно = днес)', type: 'text', value: '' },
-    { key: 'when', label: 'Начален час (ЧЧ:ММ)', type: 'text', value: '09:00' },
-    { key: 'hrs', label: 'Часове', type: 'number', value: 1, min: 1 },
+  if (!offices.length) { await uiForm(T('rvNoOffice'), []); return; }
+  const r = await uiForm(T('rvTitle'), [
+    { key: 'name', label: T('rvName'), type: 'text' },
+    { key: 'slot', label: T('rOfficeMachine'), type: 'select', options: offices.map(c => ({ value: String(c.slot), label: '#' + c.slot + (c.name ? ' (' + c.name + ')' : '') })) },
+    { key: 'dateStr', label: T('rvDate'), type: 'text', value: '' },
+    { key: 'when', label: T('rvStart'), type: 'text', value: '09:00' },
+    { key: 'hrs', label: T('rvHours'), type: 'number', value: 1, min: 1 },
   ]);
   if (!r) return;
   const name = (r.name || '').trim(); const slot = Number(r.slot); const dateStr = r.dateStr || ''; const when = r.when;
@@ -260,25 +280,23 @@ async function reserveFlow() {
   cmd({ action: 'reserve', slot, name, fromTs: base.getTime(), hours: hrs });
 }
 
-const DOW = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-const MONTHS = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
 let schYear = null, schMonth = null;
 async function refreshSched() {
   const box = $('#sched'); if (!box || !window.api || !window.api.getSchedule) return;
   const data = await window.api.getSchedule(schYear == null ? {} : { year: schYear, month: schMonth });
   schYear = data.year; schMonth = data.month;
-  let html = '<div class="rtitle">📅 График — ' + MONTHS[schMonth] + ' ' + schYear +
+  let html = '<div class="rtitle">📅 ' + T('schWord') + ' — ' + monthName(schMonth) + ' ' + schYear +
     ' <button class="mini" id="schPrev">◀</button> <button class="mini" id="schNext">▶</button></div>';
-  if (!data.days.length) html += '<div class="rrow muted">Няма заети часове този месец.</div>';
+  if (!data.days.length) html += '<div class="rrow muted">' + T('schNone') + '</div>';
   for (const day of data.days) {
     const ents = day.entries.map(e => {
       if (e.type === 'training') {
         const who = (e.students || []).length ? ' — ' + e.students.map(st => st.name + (st.slot ? ' (#' + st.slot + ')' : '')).join(', ') : '';
-        return '<span class="chip tr">' + e.from + '–' + e.to + ' ' + (COURSE_BG[e.course] || e.course) + who + '</span>';
+        return '<span class="chip tr">' + e.from + '–' + e.to + ' ' + courseName(e.course) + who + '</span>';
       }
-      return '<span class="chip rv">' + e.from + ' (' + e.hours + 'ч) рез.: ' + e.name + ' · маш.#' + e.slot + '</span>';
+      return '<span class="chip rv">' + e.from + ' (' + e.hours + T('unitH') + ') ' + T('schResAbbr') + ' ' + e.name + ' · ' + T('schMachineAbbr') + e.slot + '</span>';
     }).join(' ');
-    html += '<div class="rrow"><b>' + Number(day.date.slice(8)) + ' ' + DOW[day.dow] + '</b> ' + ents + '</div>';
+    html += '<div class="rrow"><b>' + Number(day.date.slice(8)) + ' ' + dowName(day.dow) + '</b> ' + ents + '</div>';
   }
   box.innerHTML = html;
   const pv = $('#schPrev'), nx = $('#schNext');
@@ -286,21 +304,22 @@ async function refreshSched() {
   if (nx) nx.onclick = () => { schMonth++; if (schMonth > 11) { schMonth = 0; schYear++; } refreshSched(); };
 }
 
-const PL_LABELS = {
-  laundry: 'Пералня', base: 'основна', ownDetergent: 'свой препарат', softener: 'омекотител', extraRinse: 'доп. изплакване', hot90: 'на 90°',
-  trainingRates: 'Обучения (цена по период)', programming: 'програмиране', english: 'английски', bulgarian: 'български', typing: 'машинопис',
-  hour: 'на час', month: 'на месец',
-  training: 'Обучения (стар — на час)', new: 'нов [вкъщи, на място]', practice: 'практика [вкъщи, на място]', aiPlatformSetup: 'ИИ-платформа (еднократно)', onsiteSurcharge: 'надбавка „на място"/час',
-  room3: 'Стая за отдих №3', perExtra: 'на всеки следващ', eveningFirst2: 'вечер 1–2 души', holidayEveningFirst2: 'празник вечер 1–2',
-  ps4: 'PS4 (по играчи)', computerHour: 'Час офис компютър',
+const PL_KEY = {
+  laundry: 'plLaundry', base: 'plBase', ownDetergent: 'plOwnDetergent', softener: 'plSoftener', extraRinse: 'plExtraRinse', hot90: 'plHot90',
+  trainingRates: 'plTrainingRates', programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping',
+  hour: 'plHourRate', month: 'plMonthRate',
+  training: 'plTrainingOld', new: 'plNew', practice: 'plPractice', aiPlatformSetup: 'plAiSetup', onsiteSurcharge: 'plOnsite',
+  room3: 'plRoom3', perExtra: 'plPerExtra', eveningFirst2: 'plEvening', holidayEveningFirst2: 'plHolidayEvening',
+  ps4: 'plPs4', computerHour: 'plComputerHour',
 };
+const plLabel = k => (PL_KEY[k] ? T(PL_KEY[k]) : k);
 function plNode(obj, path) {
   let h = '';
   for (const key in obj) {
-    const val = obj[key]; const p = path.concat(key); const label = PL_LABELS[key] || key;
+    const val = obj[key]; const p = path.concat(key); const label = plLabel(key);
     if (Array.isArray(val)) {
       h += '<div class="plrow"><span class="pllab">' + label + '</span>';
-      val.forEach((v, i) => { h += '<input type="number" class="plin" data-path="' + p.concat(i).join('.') + '" value="' + (v == null ? '' : v) + '" placeholder="' + (i === 0 ? 'вкъщи' : 'на място') + '">'; });
+      val.forEach((v, i) => { h += '<input type="number" class="plin" data-path="' + p.concat(i).join('.') + '" value="' + (v == null ? '' : v) + '" placeholder="' + (i === 0 ? T('phHome') : T('phOnsite')) + '">'; });
       h += '</div>';
     } else if (val && typeof val === 'object') {
       h += '<div class="plgroup"><div class="plghead">' + label + '</div>' + plNode(val, p) + '</div>';
@@ -313,7 +332,7 @@ function plNode(obj, path) {
 async function refreshPrices() {
   const box = $('#prices'); if (!box || !window.api || !window.api.getPricelist) return;
   const data = await window.api.getPricelist();
-  box.innerHTML = '<div class="rtitle">💲 Ценоразпис (сом) — админ <button class="mini" id="plSave">Запази</button></div>' + plNode(data.current, []);
+  box.innerHTML = '<div class="rtitle">' + T('plTitle') + ' <button class="mini" id="plSave">' + T('plSave') + '</button></div>' + plNode(data.current, []);
   $('#plSave').onclick = savePrices;
 }
 async function savePrices() {
@@ -329,37 +348,53 @@ async function savePrices() {
   setTimeout(refreshPrices, 250);
 }
 
-const ITEM_BG = { time: 'Време (компютър)', reservation: 'Резервации', laundry: 'Пералня', ps4: 'PS4', room3: 'Стая №3', other: 'Друго' };
+const IT_KEY = { time: 'itTime', reservation: 'itReservation', laundry: 'plLaundry', room3: 'itRoom3', other: 'itOther' };
 function itemLabel(k) {
-  if (ITEM_BG[k]) return ITEM_BG[k];
-  if (k.startsWith('training:')) return 'Обучение — ' + (COURSE_BG[k.slice(9)] || k.slice(9));
+  if (k === 'ps4') return 'PS4';
+  if (IT_KEY[k]) return T(IT_KEY[k]);
+  if (k.startsWith('training:')) return T('itTraining') + ' ' + courseName(k.slice(9));
   return k;
 }
 function acctTable(title, byPeriod) {
   const keys = Object.keys(byPeriod).sort().reverse();
   if (!keys.length) return '';
   let h = '<div class="plghead">' + title + '</div>';
-  for (const k of keys) h += '<div class="plrow"><span class="pllab">' + k + '</span><b>' + byPeriod[k].total + ' сом</b></div>';
+  for (const k of keys) h += '<div class="plrow"><span class="pllab">' + k + '</span><b>' + byPeriod[k].total + ' ' + T('unitSom') + '</b></div>';
   return '<div class="plgroup">' + h + '</div>';
 }
 async function refreshAcct() {
   const box = $('#acct'); if (!box || !window.api || !window.api.getAccounting) return;
   const a = await window.api.getAccounting();
-  let h = '<div class="rtitle">📊 Счетоводство — общо ' + a.total + ' сом (само предплатено)</div>';
+  let h = '<div class="rtitle">' + T('bAcct') + ' — ' + T('acTotalWord') + ' ' + a.total + ' ' + T('unitSom') + ' (' + T('acPrepaidNote') + ')</div>';
   const items = Object.keys(a.byItem || {});
-  if (items.length) { h += '<div class="plgroup"><div class="plghead">По пера</div>'; for (const it of items) h += '<div class="plrow"><span class="pllab">' + itemLabel(it) + '</span><b>' + a.byItem[it] + ' сом</b></div>'; h += '</div>'; }
-  else h += '<div class="rrow muted">Няма вписани плащания още.</div>';
-  h += acctTable('По дни', a.byDay) + acctTable('По месеци', a.byMonth) + acctTable('По години', a.byYear);
+  if (items.length) { h += '<div class="plgroup"><div class="plghead">' + T('acByItemHead') + '</div>'; for (const it of items) h += '<div class="plrow"><span class="pllab">' + itemLabel(it) + '</span><b>' + a.byItem[it] + ' ' + T('unitSom') + '</b></div>'; h += '</div>'; }
+  else h += '<div class="rrow muted">' + T('acNone') + '</div>';
+  h += acctTable(T('acByDay'), a.byDay) + acctTable(T('acByMonth'), a.byMonth) + acctTable(T('acByYear'), a.byYear);
   box.innerHTML = h;
 }
 
+function refreshOpenPanels() {
+  const modalOpen = $('#modal') && $('#modal').style.display !== 'none';
+  if (modalOpen) return;
+  if ($('#roster').style.display !== 'none') refreshRoster();
+  if ($('#sched').style.display !== 'none') refreshSched();
+  if ($('#prices').style.display !== 'none') refreshPrices();
+  if ($('#acct').style.display !== 'none') refreshAcct();
+}
+
 async function init() {
+  // Език: избор горе вдясно + превод на статичните текстове. Работи и без Electron.
+  if (window.PLI18N) {
+    window.onI18n = () => { if (window.__lastList) renderClients(window.__lastList); refreshOpenPanels(); };
+    window.PLI18N.mountPicker($('#langbox'));
+    window.PLI18N.apply(window.PLI18N.cur());
+  }
   if (!window.api) return;                     // статичен режим (без Electron)
   const info = await window.api.getInfo();
   $('#srv').textContent = (info.ips[0] ? info.ips.join(', ') : 'localhost') + ':' + info.port;
   renderClients(await window.api.getClients());
   window.api.onClients(renderClients);   // недеструктивен — не трие активно поле
-  window.api.onServerError(msg => { $('#srv').textContent = 'ГРЕШКА: ' + msg; });
+  window.api.onServerError(msg => { $('#srv').textContent = T('errPrefix') + ' ' + msg; });
   const bt = $('#buyTrain'); if (bt) bt.onclick = buyTrainFlow;
   const rb = $('#reserveBtn'); if (rb) rb.onclick = reserveFlow;
   const sr = $('#showRoster'); if (sr) sr.onclick = () => { const box = $('#roster'); box.style.display = box.style.display === 'none' ? 'block' : 'none'; refreshRoster(); };
@@ -369,10 +404,7 @@ async function init() {
   setInterval(async () => {
     if (window.__paused) return;
     renderClients(await window.api.getClients());   // недеструктивен
-    const modalOpen = $('#modal') && $('#modal').style.display !== 'none';
-    if (!modalOpen && $('#roster').style.display !== 'none') refreshRoster();
-    if (!modalOpen && $('#sched').style.display !== 'none') refreshSched();
-    if (!modalOpen && $('#acct').style.display !== 'none') refreshAcct();
+    refreshOpenPanels();
   }, 1000);
 }
 init();

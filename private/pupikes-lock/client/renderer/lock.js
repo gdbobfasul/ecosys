@@ -1,7 +1,8 @@
 'use strict';
-/* Заключващ екран. applyState е глобална и за статичен преглед/снимка без Electron. */
+/* Заключващ екран. applyState е глобална и за статичен преглед/снимка без Electron.
+ * Текстовете са през i18n (window.CLI18N) — 15 езика; език от localStorage „pl.lang". */
 
-const EXPIRED_MSG = 'а сега яд ли те е?';
+const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
 
 function fmt(sec) {
   if (sec == null || sec < 0) return '00:00:00';
@@ -14,13 +15,11 @@ function applyState(st) {
   const expired = st.kind === 'expired';
   document.body.className = expired ? 'expired' : 'waiting';
 
-  document.getElementById('big').textContent = expired ? EXPIRED_MSG : 'Изчаква активиране';
-  document.getElementById('sub').textContent = expired
-    ? 'Времето за ползване изтече. Машината е заключена.'
-    : 'Машината чака да бъде активирана от оператора.';
+  document.getElementById('big').textContent = expired ? TL('expiredBig') : TL('waitBig');
+  document.getElementById('sub').textContent = expired ? TL('expiredSub') : TL('waitSub');
 
   document.getElementById('seq').textContent = (st.seq != null ? st.seq : '—');
-  document.getElementById('conn').textContent = st.masterConnected ? 'свързана с оператора' : 'няма връзка с оператора…';
+  document.getElementById('conn').textContent = st.masterConnected ? TL('connOn') : TL('connOff');
   document.getElementById('conn').style.color = st.masterConnected ? '' : '#c0143c';
 
   const rb = document.getElementById('remainBox');
@@ -38,13 +37,18 @@ form.addEventListener('submit', e => {
 });
 function keyResult(ok) {
   const msg = document.getElementById('keyMsg');
-  if (ok) { msg.style.color = '#1a7f4b'; msg.textContent = 'Отключено.'; }
+  if (ok) { msg.style.color = '#1a7f4b'; msg.textContent = TL('unlockedMsg'); }
   else {
-    msg.textContent = 'Грешен ключ.';
+    msg.textContent = TL('wrongKey');
     form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
     document.getElementById('key').select();
   }
 }
+
+// превод на статичните текстове при зареждане; след смяна на езика пре-рисува текущото състояние
+if (window.CLI18N) { window.onI18n = () => { if (window.__lastState) applyState(window.__lastState); }; window.CLI18N.apply(window.CLI18N.cur()); }
+const _applyState = applyState;
+applyState = function (st) { window.__lastState = st; return _applyState(st); };
 
 if (window.lock) {
   window.lock.onState(applyState);

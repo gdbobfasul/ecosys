@@ -92,7 +92,7 @@ function evalLock() {
   const w = agent.reservationWarning();
   if (w && w.minutesLeft <= 240) {
     if (lastWarnMin == null || lastWarnMin !== w.minutesLeft) { safeSend({ type: 'warn-reserve', minutesLeft: w.minutesLeft, name: w.name }); lastWarnMin = w.minutesLeft; }
-    showNotice('След ~' + w.minutesLeft + ' мин освободи компютъра — резервиран за ' + w.name + '.');
+    showNotice({ min: w.minutesLeft, name: w.name });
   } else { lastWarnMin = null; hideNotice(); }
   updateTray();
 }
@@ -138,8 +138,8 @@ function showTraining(m) {
 
 /* ---------- лека лента-предупреждение (не заключва) ---------- */
 let noticeWin = null;
-function showNotice(text) {
-  if (DEV) { log('[notice] ' + text); return; }
+function showNotice(data) {
+  if (DEV) { log('[notice] ~' + data.min + ' мин — ' + data.name); return; }
   if (!noticeWin || noticeWin.isDestroyed()) {
     const d = screen.getPrimaryDisplay();
     noticeWin = new BrowserWindow({
@@ -149,8 +149,8 @@ function showNotice(text) {
     });
     try { noticeWin.setAlwaysOnTop(true, 'screen-saver'); } catch {}
     noticeWin.loadFile(path.join(__dirname, 'renderer', 'notice.html'));
-    noticeWin.webContents.on('did-finish-load', () => { try { noticeWin.webContents.send('notice-text', text); } catch {} });
-  } else { try { noticeWin.webContents.send('notice-text', text); noticeWin.showInactive(); } catch {} }
+    noticeWin.webContents.on('did-finish-load', () => { try { noticeWin.webContents.send('notice-text', data); } catch {} });
+  } else { try { noticeWin.webContents.send('notice-text', data); noticeWin.showInactive(); } catch {} }
 }
 function hideNotice() { if (noticeWin && !noticeWin.isDestroyed()) { try { noticeWin.destroy(); } catch {} noticeWin = null; } }
 

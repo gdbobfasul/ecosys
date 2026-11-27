@@ -25,32 +25,35 @@
 </style>
 </head>
 <body>
-<header><b>Обучение</b> <span id="meta">— изчаквам материали…</span></header>
+<header><b data-i18n="trainTitle">Обучение</b> <span id="meta" data-i18n="trainWait">— изчаквам материали…</span></header>
 <main>
-  <section class="pane"><h3>Материал и задачи</h3><div id="items"></div></section>
+  <section class="pane"><h3 data-i18n="paneMaterial">Материал и задачи</h3><div id="items"></div></section>
   <section class="pane">
-    <h3>Твоят отговор</h3>
-    <textarea id="answer" placeholder="Напиши решението тук…"></textarea>
-    <div class="draw"><h3>Скица (по избор)</h3>
+    <h3 data-i18n="paneAnswer">Твоят отговор</h3>
+    <textarea id="answer" data-i18n-ph="answerPh" placeholder="Напиши решението тук…"></textarea>
+    <div class="draw"><h3 data-i18n="sketch">Скица (по избор)</h3>
       <canvas id="cv" width="520" height="220"></canvas>
-      <div class="row"><button class="ghost" id="clear">Изчисти скицата</button></div>
+      <div class="row"><button class="ghost" id="clear" data-i18n="clearSketch">Изчисти скицата</button></div>
     </div>
-    <div class="row"><button id="send">Изпрати отговор</button><span class="ok" id="sent"></span></div>
+    <div class="row"><button id="send" data-i18n="sendAnswer">Изпрати отговор</button><span class="ok" id="sent"></span></div>
   </section>
 </main>
+<script src="i18n.js"></script>
 <script>
+  const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
+  if (window.CLI18N) window.CLI18N.apply(window.CLI18N.cur());
   let curTaskId = null;
   const itemsEl = document.getElementById('items');
   function render(m) {
     const items = (m && m.items) || [];
-    document.getElementById('meta').textContent = '— ' + (m && m.course ? m.course : 'материали') + ' · ' + items.length + ' елемент(а)';
+    document.getElementById('meta').textContent = '— ' + (m && m.course ? m.course : TL('materials')) + ' · ' + items.length + ' ' + TL('elemCount');
     itemsEl.innerHTML = '';
     for (const it of items) {
       const d = document.createElement('div');
       d.className = 'item' + (it.type === 'task' ? ' task' : '');
       if (it.type === 'diagram' && it.src) { const img = document.createElement('img'); img.src = it.src; d.appendChild(img); }
       else if (it.type === 'diagram' && it.svg) { d.innerHTML = it.svg; }
-      else { d.textContent = (it.type === 'task' ? 'ЗАДАЧА: ' : '') + (it.content || it.text || ''); }
+      else { d.textContent = (it.type === 'task' ? TL('taskPrefix') : '') + (it.content || it.text || ''); }
       if (it.type === 'task' && it.taskId != null) curTaskId = it.taskId;
       itemsEl.appendChild(d);
     }
@@ -72,7 +75,7 @@
     const text = document.getElementById('answer').value;
     let drawingData = null; try { const blank = document.createElement('canvas'); blank.width = cv.width; blank.height = cv.height; const b = blank.getContext('2d'); b.fillStyle = '#fff'; b.fillRect(0, 0, blank.width, blank.height); if (cv.toDataURL() !== blank.toDataURL()) drawingData = cv.toDataURL('image/png'); } catch {}
     if (window.train) window.train.sendAnswer({ taskId: curTaskId, text, drawing: drawingData });
-    document.getElementById('sent').textContent = '✓ изпратено';
+    document.getElementById('sent').textContent = TL('sentOk');
     setTimeout(() => document.getElementById('sent').textContent = '', 2500);
   };
 </script>

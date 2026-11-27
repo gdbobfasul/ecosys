@@ -13,8 +13,16 @@
 </head>
 <body>
   <div id="bar"><b>⏳</b><span id="t">…</span></div>
+  <script src="i18n.js"></script>
   <script>
-    if (window.notice) window.notice.onText(t => { document.getElementById('t').textContent = t; });
+    function show(d) {
+      var el = document.getElementById('t');
+      if (d && typeof d === 'object') {
+        el.textContent = window.CLI18N ? window.CLI18N.t('noticeReserve', { min: d.min, name: d.name }) : ('~' + d.min + ' min — ' + d.name);
+      } else { el.textContent = d || ''; }
+    }
+    if (window.CLI18N) window.CLI18N.apply(window.CLI18N.cur());
+    if (window.notice) window.notice.onText(show);
   </script>
 </body>
 </html>
