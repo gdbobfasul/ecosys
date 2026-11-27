@@ -7,12 +7,17 @@ let WebSocket = null; try { WebSocket = require('ws'); } catch {}
 const { startBlocker } = require('./blocker.cjs');
 const state = require('./state.cjs');
 const { Session } = require('./session.cjs');
+const { AgentLogic } = require('./agent-logic.cjs');
+let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
+let updater = null; try { updater = require('../shared/update-check.cjs'); } catch {}
 
 const DEV = !!process.env.PL_DEV;                      // мек режим: заключващите прозорци не са kiosk
 const SAVE_EVERY_MS = 120000;                          // устойчив запис на всеки 2 минути
 const cfgFile = () => path.join(app.getPath('userData'), 'client.json');
 const logFile = () => path.join(app.getPath('userData'), 'client.log');
-let cfg = { code: null, masterUrl: 'ws://127.0.0.1:7711', blocker: { enabled: true, mode: 'log' } };
+// Вграден rendezvous адрес (Р1 zero-touch): по подразбиране relay-ът на KCY сървъра → многото
+// клиенти се включват БЕЗ ръчна настройка. Сменяемо в client.json (masterUrl), напр. LAN тест.
+let cfg = { code: null, masterUrl: 'wss://take.offbitch.com/lock/', updateUrl: 'https://take.offbitch.com/lock/version.json', blocker: { enabled: true, mode: 'log' } };
 
 function log(s) { try { fs.appendFileSync(logFile(), new Date().toISOString() + ' ' + s + '\n'); } catch {} }
 function loadCfg() {
@@ -24,6 +29,7 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
+let agent = null, trainWin = null, lastWarnMin = null;
 
 /* ---------- връзка с мастера ---------- */
 function connect() {
@@ -40,23 +46,132 @@ function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', c
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec }); }
 
 function onMsg(m) {
-  if (m.type === 'welcome' || m.type === 'rename') { seq = m.seq; updateLock(); }
-  else if (m.type === 'grant') { session.grant(m.hours); log('дадено време: ' + m.hours + 'ч'); }
-  else if (m.type === 'lock') { session.lockNow(); log('заключено от мастера'); }
-  else if (m.type === 'unlock') { session.masterUnlock(); log('отключено от мастера'); }
+  switch (m.type) {
+    case 'welcome':
+    case 'rename':
+      seq = m.seq; if (m.kind) agent.setAssign(m.kind, m.slot); updateLock(); evalLock(); break;
+    case 'assign':
+      agent.setAssign(m.kind, m.slot); log('тип: ' + m.kind + (m.slot ? ' #' + m.slot : '')); evalLock(); break;
+    case 'grant':
+      session.grant(m.hours); log('дадено време: ' + m.hours + 'ч'); break;
+    case 'lock':
+      session.lockNow(); log('заключено от мастера'); break;
+    case 'unlock':
+      session.masterUnlock(); log('отключено от мастера'); break;
+    case 'reserve':
+      agent.upsertReservation(m.reservation); log('резервация: ' + (m.reservation && m.reservation.name)); evalLock(); break;
+    case 'enroll':
+      agent.upsertEnrollment(m.enrollment); log('курсист: ' + (m.enrollment && m.enrollment.name)); evalLock(); break;
+    case 'enroll-remove':
+      agent.removeEnrollment(m.id); evalLock(); break;
+    case 'note':
+      log('бележка (' + m.date + '): ' + m.text); break;
+    case 'task':
+      handleTask(m.task); break;
+    case 'task-approved':
+      runInstall(m.id, m.proposal, true); break;
+    case 'task-rejected':
+      agent.setTaskStatus(m.id, 'rejected'); log('задача ' + m.id + ' отказана'); evalLock(); break;
+    case 'train-screen':
+      showTraining(m); break;
+  }
+}
+
+/* ---------- §3 решение за заключване (заменя чисто-времевото) ---------- */
+function evalLock() {
+  if (!agent || !session) return;
+  agent.setSession(session.snapshot());
+  const kind = agent.self.kind;
+  // Заключваме САМО офис по §3 (Р5). Домашни/unassigned — НИКОГА. „unlocked" (ключ) не заключваме.
+  if (kind === 'office' && session.status !== 'unlocked' && agent.shouldLock()) {
+    showLock(session.status === 'expired' ? 'expired' : 'waiting');
+  } else {
+    hideLock();
+  }
+  // Предупреждение за предстояща поименна резервация (≤4ч) — и на клиента, и на сървъра.
+  const w = agent.reservationWarning();
+  if (w && w.minutesLeft <= 240) {
+    if (lastWarnMin == null || lastWarnMin !== w.minutesLeft) { safeSend({ type: 'warn-reserve', minutesLeft: w.minutesLeft, name: w.name }); lastWarnMin = w.minutesLeft; }
+    showNotice('След ~' + w.minutesLeft + ' мин освободи компютъра — резервиран за ' + w.name + '.');
+  } else { lastWarnMin = null; hideNotice(); }
+  updateTray();
+}
+
+/* ---------- задачи (инсталация през ИИ на пренос-бота) ---------- */
+async function handleTask(task) {
+  if (!task) return; agent.upsertTask(task); evalLock();
+  if (task.kind === 'install') {
+    if (!bridge) { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: 'мостът липсва' }); return; }
+    try {
+      const prop = await bridge.propose((task.payload || {}).app, { source: (task.payload || {}).source });
+      safeSend({ type: 'task-result', taskId: task.id, status: prop.status, proposal: prop.proposal || null, ok: prop.ok, log: (prop.reasons || []).join(',') });
+      log('инсталация предложена: ' + prop.status);
+    } catch (e) { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: String(e.message || e) }); }
+  }
+}
+async function runInstall(id, proposal, approved) {
+  agent.setTaskStatus(id, 'approved'); evalLock();
+  if (!bridge || !proposal) { safeSend({ type: 'task-result', taskId: id, status: 'failed', log: 'няма мост/предложение' }); return; }
+  try {
+    const r = await bridge.apply(proposal, { approved });
+    agent.setTaskStatus(id, r.status); evalLock();
+    safeSend({ type: 'task-result', taskId: id, ok: r.ok, status: r.status, log: r.log || '' });
+    log('инсталация ' + r.status);
+  } catch (e) { safeSend({ type: 'task-result', taskId: id, status: 'failed', log: String(e.message || e) }); }
+}
+
+/* ---------- обучителен прозорец (ОБИКНОВЕН, не заключва) ---------- */
+function showTraining(m) {
+  if (!trainWin || trainWin.isDestroyed()) {
+    trainWin = new BrowserWindow({
+      width: 900, height: 640, title: 'Pupikes-Lock — Обучение', backgroundColor: '#0f1420',
+      webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
+    });
+    trainWin.setMenuBarVisibility(false);
+    trainWin.loadFile(path.join(__dirname, 'renderer', 'train.html'));
+    trainWin.on('closed', () => { trainWin = null; });
+    trainWin.webContents.on('did-finish-load', () => { try { trainWin.webContents.send('train-items', m); } catch {} });
+  } else {
+    try { trainWin.webContents.send('train-items', m); trainWin.show(); trainWin.focus(); } catch {}
+  }
+}
+
+/* ---------- лека лента-предупреждение (не заключва) ---------- */
+let noticeWin = null;
+function showNotice(text) {
+  if (DEV) { log('[notice] ' + text); return; }
+  if (!noticeWin || noticeWin.isDestroyed()) {
+    const d = screen.getPrimaryDisplay();
+    noticeWin = new BrowserWindow({
+      x: d.bounds.x + Math.round(d.bounds.width / 2) - 320, y: d.bounds.y + 12, width: 640, height: 56,
+      frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: true, focusable: false, resizable: false,
+      webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
+    });
+    try { noticeWin.setAlwaysOnTop(true, 'screen-saver'); } catch {}
+    noticeWin.loadFile(path.join(__dirname, 'renderer', 'notice.html'));
+    noticeWin.webContents.on('did-finish-load', () => { try { noticeWin.webContents.send('notice-text', text); } catch {} });
+  } else { try { noticeWin.webContents.send('notice-text', text); noticeWin.showInactive(); } catch {} }
+}
+function hideNotice() { if (noticeWin && !noticeWin.isDestroyed()) { try { noticeWin.destroy(); } catch {} noticeWin = null; } }
+
+/* ---------- авто-ъпдейт (§11) ---------- */
+async function checkUpdate() {
+  if (!updater) return;
+  try {
+    let ver = '0.0.0'; try { ver = require('../package.json').version; } catch {}
+    const r = await updater.checkForUpdate(ver, { url: cfg.updateUrl });
+    if (r.available) {
+      log('нова версия ' + r.version + (r.url ? ' → ' + r.url : ''));
+      showNotice('Налична е нова версия ' + r.version + ' — ще се приложи при следващ рестарт.');
+    }
+  } catch (e) { log('update check: ' + (e.message || e)); }
 }
 
 /* ---------- реакция на промяна в сесията ---------- */
 function applySession(s) {
-  if (s.status !== uiStatus) {
-    uiStatus = s.status;
-    if (s.status === 'active' || s.status === 'unlocked') hideLock();
-    else if (s.status === 'expired') showLock('expired');
-    else showLock('waiting');
-    report();                                  // веднага при смяна на състоянието
-  }
+  if (s.status !== uiStatus) { uiStatus = s.status; report(); }  // веднага при смяна на състоянието
+  evalLock();                                  // §3 решава дали/кога да заключи (само офис)
   updateLock();                                // оставащо време към екрана
-  updateTray();
 }
 
 /* ---------- заключващи прозорци (на всеки екран) ---------- */
@@ -118,11 +233,18 @@ ipcMain.on('try-key', (ev, entered) => {
   ev.reply('key-result', ok);
 });
 
+/* ---------- IPC от обучителния прозорец (отговор + рисунка) ---------- */
+ipcMain.on('train-answer', (_ev, payload) => {
+  safeSend({ type: 'train-answer', taskId: (payload && payload.taskId) || null, text: (payload && payload.text) || '', drawing: (payload && payload.drawing) || null });
+  log('отговор от обучаван изпратен');
+});
+
 /* ---------- старт ---------- */
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 else {
   app.whenReady().then(() => {
     loadCfg();
+    agent = new AgentLogic(cfg.code);           // клиентска §3 логика (тип/слот/резервации/задачи)
     state.init(app.getPath('userData'));
     session = new Session({ onChange: applySession });
 
@@ -132,12 +254,16 @@ else {
     session.restore();                          // ← рестарт/ток: продължаваме с оставащото време
     timer = setInterval(() => {
       session.tick();
+      evalLock();                                // §3 преоценка всяка секунда (изтичане/резервации)
       if (++tickCount % 15 === 0) report();      // статус към мастера на всеки 15с
       if (tickCount % Math.round(SAVE_EVERY_MS / 1000) === 0) session.save();  // устойчив запис на 2 мин
     }, 1000);
     setInterval(() => session.save(), SAVE_EVERY_MS);   // запазваме и когато не брои (expired/waiting)
 
     connect();
+    // Авто-ъпдейт (§11): проверка при старт (след 8с) и веднъж седмично.
+    setTimeout(checkUpdate, 8000);
+    setInterval(checkUpdate, 7 * 24 * 3600 * 1000);
     startBlocker(Object.assign({ log }, cfg.blocker));
     log('агент стартиран · код ' + cfg.code + ' · възстановено състояние: ' + session.status + ' / ' + session.remainingSec + 'с');
   });

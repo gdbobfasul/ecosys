@@ -13,16 +13,26 @@
 </header>
 
 <div class="bar">
-  <span class="hint">Агентите се свързват към горния адрес. Поредният номер може да се сменя, уникалният код — не.</span>
+  <button id="buyTrain" class="buy">🎓 Покупка обучение</button>
+  <button id="reserveBtn" class="buy">🗓 Резервирай</button>
+  <button id="showRoster" class="buy ghost">📋 Курсисти</button>
+  <button id="showSched" class="buy ghost">📅 График (месец)</button>
+  <button id="showPrices" class="buy ghost">💲 Ценоразпис</button>
+  <button id="showAcct" class="buy ghost">📊 Счетоводство</button>
+  <span class="hint">Име се сменя, уникалният код — не.</span>
   <div class="spacer"></div>
   <span class="legend"><i class="d on"></i>активен <i class="d exp"></i>заключен <i class="d wait"></i>чака <i class="d off"></i>офлайн</span>
 </div>
+<div id="roster" class="roster" style="display:none"></div>
+<div id="sched" class="roster" style="display:none"></div>
+<div id="prices" class="roster" style="display:none"></div>
+<div id="acct" class="roster" style="display:none"></div>
 
 <main>
   <table id="tbl">
     <thead>
       <tr>
-        <th>№</th><th>Уникален код</th><th>Машина</th><th>Състояние</th><th>Остава</th>
+        <th>№</th><th>Ползвател</th><th>Уникален код</th><th>Машина</th><th>Тип</th><th>Състояние</th><th>Остава</th>
         <th>Време (часове)</th><th>Действия</th>
       </tr>
     </thead>
@@ -37,6 +47,13 @@
   <span>DAI GROUP</span>
 </footer>
 
+<div id="modal" class="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-acts"><button id="modal-cancel" class="buy ghost">Отказ</button><button id="modal-ok" class="buy">ОК</button></div>
+  </div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

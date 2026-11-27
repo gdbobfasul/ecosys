@@ -10,7 +10,9 @@
     "master": "electron . --role=master",
     "client": "electron . --role=client",
     "client:dev": "cross-env PL_DEV=1 electron . --role=client",
-    "start": "electron . --role=master"
+    "start": "electron . --role=master",
+    "test": "node test/run.cjs",
+    "dist": "electron-builder --win nsis portable"
   },
   "dependencies": {
     "ws": "^8.18.0"
@@ -22,8 +24,9 @@
   "build": {
     "appId": "com.daigroup.pupikeslock",
     "productName": "Pupikes-Lock",
-    "directories": { "output": "release" },
+    "directories": { "output": "release", "buildResources": "build" },
+    "icon": "build/icon.png",
     "files": ["launch.cjs", "master/**/*", "client/**/*", "shared/**/*", "package.json", "node_modules/ws/**/*"],
-    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false }
+    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false, "icon": "build/icon.png" }
   }
 }

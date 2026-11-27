@@ -214,6 +214,8 @@ else
     esac
 fi
 RESET=""; [ "$DROP_DB" = 1 ] && RESET=" --reset"
+# Pupikes-Lock сървърна част (relay) — следва избора за по-сложните приложения (по подр. ДА, като Дом).
+INSTALL_LOCK="${INSTALL_DOM:-1}"
 
 # ── Запази отговорите за следващия път (вкл. обхватите на всяка операция) ──
 cat > "$ANSWERS_FILE" <<EOF
@@ -382,6 +384,11 @@ rstep "FBP услуга (kcy-fbp)" "sudo ${REMOTE_BASE}/21-setup-fbp-service.sh"
 if [ "${INSTALL_DOM:-0}" = 1 ]; then
     rstep "Pupikes Дом услуга (kcy-pupikes-dom :3018 + /dom/)" "sudo ${REMOTE_BASE}/35-setup-pupikes-dom-service.sh"
 fi
+# Pupikes-Lock — СЪРВЪРНАТА част: relay kcy-pupikes-lock-relay (ws :7712) + nginx /lock/ (wss).
+# Агентите по машините + операторският GUI се връзват тук (zero-touch, по интернет).
+if [ "${INSTALL_LOCK:-0}" = 1 ]; then
+    rstep "Pupikes-Lock relay (kcy-pupikes-lock-relay ws :7712 + /lock/)" "sudo ${REMOTE_BASE}/36-setup-pupikes-lock-relay.sh"
+fi
 
 # ══ 4/5  ТОКЕН МОНИТОРИ ══
 step "4/5  Токен монитори (token / brch1 / multisig)"
@@ -440,7 +447,7 @@ echo -e "${GREEN}═════════════════════
 echo -e "${GREEN}  ✓ ПЪЛНАТА ИНСТАЛАЦИЯ ЗАВЪРШИ${NC}"
 echo -e "${GREEN}═══════════════════════════════════════════════════${NC}"
 echo ""
-echo -e "  Услуги:   ${CYAN}kcy-chat, kcy-eco3, kcy-portals, kcy-hlb, kcy-wnb, kcy-fbp$([ "${INSTALL_DOM:-0}" = 1 ] && echo ", kcy-pupikes-dom")${NC}"
+echo -e "  Услуги:   ${CYAN}kcy-chat, kcy-eco3, kcy-portals, kcy-hlb, kcy-wnb, kcy-fbp$([ "${INSTALL_DOM:-0}" = 1 ] && echo ", kcy-pupikes-dom")$([ "${INSTALL_LOCK:-0}" = 1 ] && echo ", kcy-pupikes-lock-relay")${NC}"
 echo -e "  Монитори: ${CYAN}kcy-tokmon-token, kcy-tokmon-brch1, kcy-tokmon-multisig${NC}"
 echo -e "            (чакат адрес на токена в .env — бездействат докато не го впишеш)"
 echo ""

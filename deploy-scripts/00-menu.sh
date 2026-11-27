@@ -565,6 +565,11 @@ show_menu() {
         "Инсталира оптимално: Node/git + Claude Code CLI + БЕЗПЛАТЕН локален ИИ (Ollama, модел по RAM/VRAM). Акаунтът НЕ се клонира — влизаш ти на място." \
         "Опции: 1) croc пренос  2) офлайн пакет (USB)  3) само план (probe)  4) самотест. private/migrate-bot/."
 
+    item "99" "Pupikes-Lock — билд (.exe) + сървърна част (relay)" \
+        "Компютърен клуб: заключва офис компютри 1–6 по предплатено време/график, пуска обучения (прозорец), инсталира приложения през локалния ИИ, счетоводство." \
+        "Опции: 1) билд на .exe (мастер+агент, nsis+portable → release/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/)   3) тестове (npm test)." \
+        "Агентите се връзват към relay-а (wss://<домейн>/lock/) без ръчна настройка. Ролята при пускане: мастер (по подр.) / --role=client. private/pupikes-lock/."
+
     echo -e "  ${GRAY}Свободни номера: (няма 87-89 вече)   ·   запазени: 60-64 (FILL DATA), 70-76 (токени), 78 (имейл-бот), 79 (organizer-бот), 80-85 (selflearning/medikit), 86 (job-бот), 87-89 (sendto/desk/turn), 90-92 (ботове), 93 (ads-бот), 94 (Pupikes Дом локален тест), 95 (Pupikes Дом сървър+апове)${NC}"
     echo ""
     echo -e "  ${BOLD}q${NC})  Изход"
@@ -2956,6 +2961,59 @@ run_choice() {
             else
                 echo -e "    ${YELLOW}—${NC} пусни опция 28 (npm install ЛОКАЛНО)"
             fi
+            press_enter
+            ;;
+
+        99)
+            echo ""
+            echo -e "${BOLD}${CYAN}  Pupikes-Lock — компютърен клуб (заключване/обучение/инсталации)${NC}"
+            echo ""
+            cd "$SCRIPT_DIR/.."
+            echo -e "    1) Билд на .exe (мастер+агент · nsis + portable → release/)"
+            echo -e "    2) Деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/)"
+            echo -e "    3) Тестове (npm test)"
+            echo ""
+            read -p "  Избери [1-3]: " PLX
+            case "$PLX" in
+                1)
+                    if ! command -v npm >/dev/null 2>&1; then echo -e "  ${RED}✗ npm липсва — инсталирай Node.js${NC}"; else
+                        ( cd private/pupikes-lock
+                          [ -d node_modules ] || { echo -e "  ${YELLOW}[0/2] npm install (electron + builder, еднократно, дълго)...${NC}"; npm install; }
+                          echo -e "  ${YELLOW}[1/2] Билд (electron-builder)...${NC}"
+                          if npm run dist; then echo -e "  ${GREEN}✓ Готово → private/pupikes-lock/release/${NC}"; ls -1 release/*.exe 2>/dev/null; else echo -e "  ${RED}✗ билдът се провали${NC}"; fi )
+                    fi ;;
+                2)
+                    echo ""; echo -e "${BOLD}${CYAN}  DEPLOY relay (сървърна част) — на кой сървър?${NC}"; echo ""
+                    if pick_target; then
+                        STG="/var/www/deploy"; TARN="kcy-lock-relay-deploy-$(date +%Y%m%d-%H%M%S).tar.gz"; TAR="${HOME}/${TARN}"
+                        echo -e "  ${YELLOW}[1/3] Качвам private/pupikes-lock + скриптовете в staging...${NC}"
+                        tar -czf "$TAR" --exclude='node_modules' --exclude='.git' --exclude='release' \
+                            deploy-scripts/server/03-kcy-admin-sudo.sh \
+                            deploy-scripts/server/36-setup-pupikes-lock-relay.sh \
+                            private/pupikes-lock 2>/dev/null
+                        ssh -o ConnectTimeout=90 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "mkdir -p ${STG}" 2>/dev/null
+                        if scp -o ConnectTimeout=90 -P "$PICK_PORT" -q "$TAR" "${PICK_USER}@${PICK_SRV}:${STG}/${TARN}"; then
+                            rm -f "$TAR"
+                            echo -e "  ${YELLOW}[2/3] sudoers (03) + [3/3] вдигам relay-а (36)...${NC}"; echo ""
+                            ssh -t -o ConnectTimeout=180 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "
+                                set -e
+                                cd ${STG}
+                                tar -xzf '${TARN}'; rm -f '${TARN}'
+                                find deploy-scripts/server -name '36-*.sh' -o -name '03-*.sh' 2>/dev/null | xargs -r sed -i 's/\r\$//' 2>/dev/null || true
+                                chmod +x deploy-scripts/server/03-kcy-admin-sudo.sh deploy-scripts/server/36-setup-pupikes-lock-relay.sh 2>/dev/null || true
+                                sudo ${STG}/deploy-scripts/server/03-kcy-admin-sudo.sh >/dev/null
+                                sudo ${STG}/deploy-scripts/server/36-setup-pupikes-lock-relay.sh
+                            "
+                            RC=$?
+                        else rm -f "$TAR"; echo -e "  ${RED}✗ Качването (scp) не успя${NC}"; RC=1; fi
+                        print_run_summary
+                        echo ""
+                        if [ "${RC:-1}" -eq 0 ]; then echo -e "  ${GREEN}✓ relay готов на ${PICK_SRV} — агентите: wss://<домейн>/lock/${NC}"; else echo -e "  ${RED}✗ грешка (exit ${RC})${NC}"; fi
+                    else echo "  Отказано"; fi ;;
+                3)
+                    ( cd private/pupikes-lock; [ -d node_modules ] || npm install >/dev/null 2>&1; npm test ) ;;
+                *) echo "  Отказано" ;;
+            esac
             press_enter
             ;;
 

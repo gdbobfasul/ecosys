@@ -24,3 +24,20 @@ net_wait() {
     fi
     sleep "$secs"; return 0
 }
+
+# net_probe_tcp HOST PORT [TIMEOUT_SEC]:
+#   Бърза проверка „отговаря ли TCP портът" със СОБСТВЕН таймаут (филтриран/офлайн
+#   порт може да виси дълго, затова не разчитаме на TCP таймаута на ОС-а).
+#   Връща 0 = отворен, 1 = затворен/без отговор до таймаута, 2 = лоши аргументи.
+#   Ползва bash /dev/tcp (налично в Git-Bash/Linux); без нужда от nc.
+net_probe_tcp() {
+    local host="$1" port="$2" to="${3:-4}" pid i=0
+    [ -n "$host" ] && [ -n "$port" ] || return 2
+    ( exec 3<>"/dev/tcp/${host}/${port}" ) 2>/dev/null &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        sleep 1; i=$((i+1))
+        if [ "$i" -ge "$to" ]; then kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; return 1; fi
+    done
+    wait "$pid"
+}

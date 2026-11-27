@@ -1,19 +1,36 @@
-/* Pupikes-Lock — сървърът на мастера (чист, без Electron, за да е тестваем headless).
- * Слуша за клиентски агенти, пази съответствие код→пореден№, препредава команди. */
+/* Pupikes-Lock — сървърът на мастера (чист, без Electron → тестваем headless).
+ * Държи регистъра на машините през споделения модел (shared/model.cjs): офис/вкъщи, резервации,
+ * бележки, задачи, ценоразпис, счетоводство. Препредава команди и състояние към агентите. */
 'use strict';
 const { WebSocketServer } = require('ws');
+const M = require('../shared/model.cjs');
+const SCH = require('../shared/schedule.cjs');
 
 class LockServer {
-  /* store = {nextSeq, clients:{[code]:{seq,name,host}}}; saveStore() записва на диска;
-     onChange(kind, data) се вика при промяна ('list') или грешка ('error'). */
   constructor({ store, saveStore, onChange } = {}) {
-    this.store = store || { nextSeq: 1, clients: {} };
-    this.store.clients = this.store.clients || {};
-    this.store.nextSeq = this.store.nextSeq || 1;
+    this.store = M.ensureStore(store || {});
+    this._migrateLegacy();                 // стар формат {clients} → {computers}
     this.saveStore = saveStore || (() => {});
-    this.onChange = onChange || (() => {});
-    this.live = new Map();                 // code -> {ws, host, online, status, remainingSec}
+    const userOnChange = onChange || (() => {});
+    // Контролните клиенти (операторски GUI по интернет) получават списъка при всяка промяна.
+    this.onChange = (kind, data) => { try { userOnChange(kind, data); } catch {} if (kind === 'list') this._pushControllers(); };
+    this.live = new Map();                  // code -> {ws, host, online, status, remainingSec, warn}
+    this.controllers = new Set();           // ws на операторски контролни връзки
     this.wss = null;
+  }
+
+  _migrateLegacy() {
+    const s = this.store;
+    if (s.clients && Object.keys(s.computers).length === 0) {
+      for (const [code, c] of Object.entries(s.clients)) {
+        s.computers[code] = { code, seq: c.seq, name: c.name || String(c.seq), host: c.host || '', kind: 'unassigned', slot: null };
+        s.nextSeq = Math.max(s.nextSeq, c.seq || 0);
+      }
+      delete s.clients;
+    }
+    // Записи с фиктивна машина (слот без реална офис машина) → без машина (операторът назначава).
+    const real = new Set(M.officeSlots(s));
+    for (const e of (s.enrollments || [])) if (e.slot != null && !real.has(Number(e.slot))) e.slot = null;
   }
 
   start(port) {
@@ -24,50 +41,229 @@ class LockServer {
   }
   stop() { try { this.wss && this.wss.close(); } catch {} }
 
+  // Намира кода на компютъра, назначен на даден офис слот (за адресиране по слот).
+  _codeForSlot(slot) {
+    slot = Number(slot);
+    const c = Object.values(this.store.computers).find(x => x.kind === 'office' && x.slot === slot);
+    return c ? c.code : null;
+  }
+
   _onConn(ws) {
     let code = null;
     ws.on('message', buf => {
       let m; try { m = JSON.parse(buf); } catch { return; }
+      // ── Контролен канал (операторски GUI по интернет) ──
+      if (m.type === 'control-hello') { this.controllers.add(ws); ws.__control = true; this._sendRaw(ws, { type: 'list', list: this.list() }); return; }
+      if (m.type === 'cmd' && ws.__control) { const r = this.cmd(m.cmd || {}); this._sendRaw(ws, { type: 'cmd-result', id: m.id, result: r }); return; }
       if (m.type === 'hello') {
         code = String(m.code || '').trim(); if (!code) return;
-        if (!this.store.clients[code]) { const seq = this.store.nextSeq++; this.store.clients[code] = { seq, name: String(seq), host: m.host || '' }; this.saveStore(); }
-        const c = this.store.clients[code]; if (m.host) { c.host = m.host; this.saveStore(); }
-        this.live.set(code, { ws, host: m.host || c.host || '', online: true, status: m.status || 'waiting', remainingSec: (m.remainingSec ?? null) });
-        this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name });
+        const c = M.registerComputer(this.store, { code, host: m.host }); this.saveStore();
+        this.live.set(code, { ws, host: m.host || c.host || '', online: true, status: m.status || 'waiting', remainingSec: (m.remainingSec ?? null), warn: null });
+        this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot });
+        this._pushStateTo(code);            // текущи резервации/задачи/бележка за слота
         this.onChange('list');
       } else if (m.type === 'status' && code) {
         const l = this.live.get(code) || { ws, online: true };
         l.online = true; l.status = m.status; l.remainingSec = m.remainingSec; if (m.host) l.host = m.host; l.ws = ws;
         this.live.set(code, l); this.onChange('list');
+      } else if (m.type === 'warn-reserve' && code) {
+        const l = this.live.get(code); if (l) { l.warn = { minutesLeft: m.minutesLeft, name: m.name }; this.onChange('list'); }
+      } else if (m.type === 'task-result' && code) {
+        const t = (this.store.tasks || []).find(x => x.id === Number(m.taskId));
+        if (t) {
+          if (m.proposal) t.payload = Object.assign({}, t.payload, { proposal: m.proposal });
+          M.setTaskStatus(this.store, t.id, m.status || (m.ok ? 'done' : 'failed'), m.log);
+          this.saveStore(); this.onChange('list');
+        }
+      } else if (m.type === 'train-answer' && code) {
+        this.onChange('train-answer', { code, taskId: m.taskId, text: m.text, drawing: m.drawing });
       }
     });
-    ws.on('close', () => { if (code) { const l = this.live.get(code); if (l) { l.online = false; l.status = 'offline'; } this.onChange('list'); } });
+    ws.on('close', () => {
+      this.controllers.delete(ws);
+      if (code) { const l = this.live.get(code); if (l) { l.online = false; l.status = 'offline'; } this.onChange('list'); }
+    });
     ws.on('error', () => {});
   }
 
-  _send(code, msg) { const l = this.live.get(code); try { if (l && l.ws && l.ws.readyState === 1) l.ws.send(JSON.stringify(msg)); } catch {} }
+  _send(code, msg) { const l = code && this.live.get(code); try { if (l && l.ws && l.ws.readyState === 1) l.ws.send(JSON.stringify(msg)); } catch {} }
+  _sendRaw(ws, msg) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); } catch {} }
+  _pushControllers() { for (const ws of this.controllers) this._sendRaw(ws, { type: 'list', list: this.list() }); }
+
+  // Изпраща на агента релевантното състояние (активна/предстояща резервация, чакащи задачи, бележка).
+  _pushStateTo(code) {
+    const c = this.store.computers[code]; if (!c || c.kind !== 'office') return;
+    const now = Date.now();
+    const act = M.activeReservation(this.store, c.slot, now);
+    const up = M.upcomingReservation(this.store, c.slot, now, 4 * M.HOUR_MS);
+    if (act) this._send(code, { type: 'reserve', reservation: act });
+    if (up) this._send(code, { type: 'reserve', reservation: up });
+    for (const t of M.tasksForSlot(this.store, c.slot, ['pending', 'approved'])) this._send(code, { type: 'task', task: t });
+    for (const e of (this.store.enrollments || []).filter(e => e.slot === c.slot)) this._send(code, { type: 'enroll', enrollment: e });
+    const today = new Date(now); const dk = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const note = M.getNote(this.store, dk, c.slot);
+    if (note) this._send(code, { type: 'note', date: dk, text: note });
+  }
 
   list() {
-    return Object.entries(this.store.clients).map(([code, c]) => {
-      const l = this.live.get(code) || {};
-      return { code, seq: c.seq, name: c.name, host: l.host || c.host || '',
-               online: !!l.online, status: l.online ? (l.status || 'waiting') : 'offline',
-               remainingSec: (l.remainingSec == null ? null : l.remainingSec) };
+    const now = Date.now();
+    return Object.values(this.store.computers).map(c => {
+      const l = this.live.get(c.code) || {};
+      const tasks = c.kind === 'office' ? M.tasksForSlot(this.store, c.slot, ['pending', 'approved', 'running']) : [];
+      const res = c.kind === 'office' ? (this.store.reservations || []).filter(r => r.slot === c.slot && r.fromTs + r.hours * M.HOUR_MS > now) : [];
+      const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : [];
+      return {
+        code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot,
+        user: c.user || null,
+        online: !!l.online, status: l.online ? (l.status || 'waiting') : 'offline',
+        remainingSec: (l.remainingSec == null ? null : l.remainingSec),
+        warn: l.warn || null,
+        tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null })),
+        reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours })),
+        students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, endTs: e.endTs })),
+      };
     }).sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
   }
 
-  cmd({ action, code, value }) {
-    const c = this.store.clients[code];
-    if (!c && action !== 'forget') return;
+  enrollments() {
+    return (this.store.enrollments || []).map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, slot: e.slot, ts: e.ts, endTs: e.endTs }));
+  }
+
+  pricelist() { return { current: M.currentPricelist(this.store), default: M.DEFAULT_PRICELIST }; }
+
+  // Счетоводен отчет: общо + по пера + по дни/месеци/години (само предплатено, Р5).
+  accounting() {
+    return {
+      total: M.report(this.store).total,
+      byItem: M.report(this.store).byItem,
+      byDay: M.reportByPeriod(this.store, 'day'),
+      byMonth: M.reportByPeriod(this.store, 'month'),
+      byYear: M.reportByPeriod(this.store, 'year'),
+    };
+  }
+
+  // Месечен график: за всеки ден — заетите часове (обучения по плана + резервации).
+  monthSchedule(year, month) {
+    const now = new Date();
+    const Y = Number(year) || now.getFullYear();
+    const Mo = (month == null ? now.getMonth() : Number(month)); // 0..11
+    const days = new Date(Y, Mo + 1, 0).getDate();
+    const sched = this.store.schedule || SCH.DEFAULT_SCHEDULE;
+    const holidays = new Set(this.store.holidays || []);
+    const out = [];
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(Y, Mo, d);
+      const dk = date.getFullYear() + '-' + String(Mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      const enr = this.store.enrollments || [];
+      const training = SCH.blocksForDate(sched, date, holidays)
+        .map(b => ({ type: 'training', from: b.from, to: b.to, course: b.course, kind: b.kind,
+          students: enr.filter(e => e.course === b.course && (e.endTs == null || e.endTs >= date.getTime()))
+            .map(e => ({ name: e.name, slot: e.slot, period: e.period })) }));
+      const dayStart = new Date(Y, Mo, d).getTime(), dayEnd = dayStart + 24 * 3600 * 1000;
+      const reservations = (this.store.reservations || [])
+        .filter(r => r.fromTs >= dayStart && r.fromTs < dayEnd)
+        .map(r => ({ type: 'reservation', slot: r.slot, name: r.name,
+          from: new Date(r.fromTs).toTimeString().slice(0, 5), hours: r.hours }));
+      if (training.length || reservations.length)
+        out.push({ date: dk, dow: date.getDay(), entries: [...training, ...reservations] });
+    }
+    return { year: Y, month: Mo, days: out };
+  }
+
+  cmd({ action, code, slot, value, kind, name, fromTs, hours, date, text, taskKind, payload, id } = {}) {
+    const S = this.store;
     if (action === 'rename') {
-      c.seq = value; c.name = String(value); this.saveStore();
-      this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name });
-      this._send(code, { type: 'rename', seq: c.seq, name: c.name });
-      this.onChange('list');
-    } else if (action === 'hours') { this._send(code, { type: 'grant', hours: Math.max(0, Math.floor(Number(value) || 0)) }); }
-    else if (action === 'lock') { this._send(code, { type: 'lock' }); }
-    else if (action === 'unlock') { this._send(code, { type: 'unlock' }); }
-    else if (action === 'forget') { delete this.store.clients[code]; this.live.delete(code); this.saveStore(); this.onChange('list'); }
+      const r = M.renameComputer(S, code, value != null ? value : name); if (!r.ok) return r;
+      const c = S.computers[code]; this.saveStore();
+      this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot });
+      this._send(code, { type: 'rename', seq: c.seq, name: c.name }); this.onChange('list'); return r;
+    }
+    if (action === 'assign') {
+      const r = M.assignComputer(S, code, kind, slot); if (!r.ok) return r;
+      this.saveStore(); this._send(code, { type: 'assign', kind: r.computer.kind, slot: r.computer.slot });
+      this.onChange('list'); return r;
+    }
+    if (action === 'hours') { this._send(code, { type: 'grant', hours: Math.max(0, Math.floor(Number(value) || 0)) }); return { ok: true }; }
+    if (action === 'setSeq') {
+      // Пореден номер — отделен от името; редактируем.
+      const c = S.computers[code]; if (!c) return { ok: false, error: 'no-such-computer' };
+      c.seq = Math.max(0, Math.floor(Number(value != null ? value : name) || 0));
+      this.saveStore(); this._send(code, { type: 'rename', seq: c.seq, name: c.name }); this.onChange('list'); return { ok: true, seq: c.seq };
+    }
+    if (action === 'setPricelist') {
+      const r = M.setPricelist(S, payload); this.saveStore(); this.onChange('list'); return r;
+    }
+    if (action === 'setUser') {
+      // Редакция на името на ползвателя по всяко време (офис; може празно/„неизвестен").
+      const c = S.computers[code]; if (!c) return { ok: false, error: 'no-such-computer' };
+      c.user = String(name != null ? name : value || '').trim() || null;
+      this.saveStore(); this.onChange('list'); return { ok: true, user: c.user };
+    }
+    if (action === 'buyTime') {
+      // Покупка време (предплатено, Р5): вписва плащане + име на ползвателя (може „неизвестен") + дава часовете.
+      const h = Math.max(1, Math.floor(Number(hours || value) || 1));
+      const c = S.computers[code]; const slotN = c ? c.slot : null;
+      const user = String(name || '').trim() || 'неизвестен';
+      if (c) c.user = user;
+      M.recordPayment(S, { item: 'time', amount: M.timePrice(S.pricelist, h), slot: slotN, name: user });
+      this.saveStore(); this._send(code, { type: 'grant', hours: h }); this.onChange('list');
+      return { ok: true, hours: h, user };
+    }
+    if (action === 'enroll') {
+      // Покупка обучение за ПЕРИОД: записва курсист (авто-слот) + вписва плащане.
+      const r = M.enrollStudent(S, { name, course: (payload && payload.course) || text, period: (payload && payload.period) || 'm1', slot, pricelist: S.pricelist });
+      if (!r.ok) return r; this.saveStore();
+      if (r.enrollment.slot != null) { const cc = this._codeForSlot(r.enrollment.slot); if (cc) this._send(cc, { type: 'enroll', enrollment: r.enrollment }); }
+      this.onChange('list'); return r;
+    }
+    if (action === 'reassignEnroll') {
+      const before = (S.enrollments.find(x => x.id === Number(id)) || {}).slot;
+      const r = M.reassignEnrollment(S, id, slot != null ? slot : value); if (!r.ok) return r; this.saveStore();
+      if (before != null) { const oc = this._codeForSlot(before); if (oc) this._send(oc, { type: 'enroll-remove', id: r.enrollment.id }); }
+      const nc = this._codeForSlot(r.enrollment.slot); if (nc) this._send(nc, { type: 'enroll', enrollment: r.enrollment });
+      this.onChange('list'); return r;
+    }
+    if (action === 'removeEnroll') {
+      const r = M.removeEnrollment(S, id); if (!r.ok) return r; this.saveStore();
+      if (r.enrollment.slot != null) { const cc = this._codeForSlot(r.enrollment.slot); if (cc) this._send(cc, { type: 'enroll-remove', id: r.enrollment.id }); }
+      this.onChange('list'); return r;
+    }
+    if (action === 'train') {
+      this._send(code, { type: 'train-screen', course: (payload && (payload.course || payload.title)) || 'Обучение', items: (payload && payload.items) || [] });
+      return { ok: true };
+    }
+    if (action === 'lock') { this._send(code, { type: 'lock' }); return { ok: true }; }
+    if (action === 'unlock') { this._send(code, { type: 'unlock' }); return { ok: true }; }
+    if (action === 'forget') { delete S.computers[code]; this.live.delete(code); this.saveStore(); this.onChange('list'); return { ok: true }; }
+    if (action === 'reserve') {
+      // Резервация = ПРЕДПЛАТЕНИ часове ползване за поименен човек → вписва и плащане (Р5).
+      // Само за офис машини.
+      if (!M.officeSlots(S).includes(Number(slot))) return { ok: false, error: 'not-office' };
+      const r = M.addReservation(S, { slot, name, fromTs, hours }); if (!r.ok) return r;
+      M.recordPayment(S, { ts: fromTs, item: 'reservation', amount: M.timePrice(S.pricelist, hours), slot, name });
+      this.saveStore(); const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'reserve', reservation: r.reservation });
+      this.onChange('list'); return r;
+    }
+    if (action === 'cancelReserve') { const r = M.cancelReservation(S, id); this.saveStore(); this.onChange('list'); return r; }
+    if (action === 'note') {
+      M.setNote(S, date, slot, text); this.saveStore();
+      const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'note', date, text }); this.onChange('list'); return { ok: true };
+    }
+    if (action === 'task') {
+      const t = M.addTask(S, { slot, kind: taskKind, payload }); this.saveStore();
+      const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'task', task: t }); this.onChange('list'); return { ok: true, task: t };
+    }
+    if (action === 'approveTask') {
+      const r = M.setTaskStatus(S, id, 'approved'); if (!r.ok) return r; this.saveStore();
+      const c = this._codeForSlot(r.task.slot); if (c) this._send(c, { type: 'task-approved', id: r.task.id, proposal: (r.task.payload || {}).proposal || null });
+      this.onChange('list'); return r;
+    }
+    if (action === 'rejectTask') {
+      const r = M.setTaskStatus(S, id, 'rejected'); if (!r.ok) return r; this.saveStore();
+      const c = this._codeForSlot(r.task.slot); if (c) this._send(c, { type: 'task-rejected', id: r.task.id });
+      this.onChange('list'); return r;
+    }
+    return { ok: false, error: 'unknown-action' };
   }
 }
 

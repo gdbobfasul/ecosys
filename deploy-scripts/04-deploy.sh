@@ -148,6 +148,14 @@ YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
 # Прекъсваемо изчакване между мрежови опити (Ctrl+D = спри, Enter = веднага). Fallback: обикновен sleep.
 . "$SCRIPT_DIR/lib/net-retry.sh" 2>/dev/null || true
 command -v net_wait >/dev/null 2>&1 || net_wait() { sleep "${1:-15}"; return 0; }
+command -v net_probe_tcp >/dev/null 2>&1 || net_probe_tcp() {
+    local host="$1" port="$2" to="${3:-4}" pid i=0
+    [ -n "$host" ] && [ -n "$port" ] || return 2
+    ( exec 3<>"/dev/tcp/${host}/${port}" ) 2>/dev/null & pid=$!
+    while kill -0 "$pid" 2>/dev/null; do sleep 1; i=$((i+1));
+        [ "$i" -ge "$to" ] && { kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; return 1; }; done
+    wait "$pid"
+}
 
 # ═══ LOGGING ═══
 # Записва всичко във файл. На екрана се показва нормално.
@@ -445,6 +453,47 @@ else
     die "SSH ключ не е намерен в ~/.ssh/"
 fi
 
+# ═══ ИНТЕЛИГЕНТЕН FALLBACK ═══
+# Ако избраната цел не отговаря (напр. Tailscale IP, паднал от дни), но ДРУГА позната
+# цел отговаря на порта си (напр. публичният ѝ адрес) → предложи превключване вместо
+# вечно висене. На терминал: едно питане. Без терминал: НЕ сменя мълчаливо целта,
+# освен ако KCY_NET_AUTOFAILOVER=1.
+_ALT_DECLINED=0
+_all_target_names() { { list_targets; echo prod; echo vm; } 2>/dev/null | awk 'NF' | sort -u; }
+# Печата "name|user|server|port" на първата ЖИВА цел, различна от текущата; 1 ако няма.
+_find_live_alt() {
+    local t sv uv pv s u p
+    for t in $(_all_target_names); do
+        sv="TARGET_${t}_SERVER"; uv="TARGET_${t}_USER"; pv="TARGET_${t}_PORT"
+        s="${!sv}"; u="${!uv}"; p="${!pv}"
+        [ -n "$s" ] && [ -n "$p" ] || continue
+        [ "$s" = "$SERVER" ] && [ "$p" = "$PORT" ] && continue   # това е текущата цел
+        if net_probe_tcp "$s" "$p" 4; then echo "${t}|${u:-deploy}|${s}|${p}"; return 0; fi
+    done
+    return 1
+}
+# Предложи/превключи към жива алтернатива. 0 = превключено (SERVER/USER/PORT/SSH_OPTS сменени).
+_maybe_failover() {
+    [ "$_ALT_DECLINED" = 1 ] && return 1
+    local alt a_name a_user a_srv a_port _sw l_var
+    alt="$(_find_live_alt)" || return 1
+    IFS='|' read -r a_name a_user a_srv a_port <<<"$alt"
+    log ""
+    log "  ${YELLOW}⚠ ${SERVER}:${PORT} не отговаря, но ‘${a_name}’ (${a_srv}:${a_port}) е ДОСТЪПЕН.${NC}"
+    if [ -t 0 ] && [ "${DEPLOY_NO_PAUSE:-0}" != "1" ]; then
+        read -p "  Да превключа ли деплоя към ‘${a_name}’ (${a_srv}:${a_port})? [Y/n]: " _sw
+        case "${_sw:-y}" in n|N) _ALT_DECLINED=1; log "  Оставам на ${SERVER}:${PORT}."; return 1;; esac
+    elif [ "${KCY_NET_AUTOFAILOVER:-0}" != 1 ]; then
+        _ALT_DECLINED=1; return 1   # без терминал и без разрешение — не сменяме мълчаливо
+    fi
+    SSH_OPTS="${SSH_OPTS/-p ${PORT}/-p ${a_port}}"
+    SERVER="$a_srv"; USER="$a_user"; PORT="$a_port"; TARGET_NAME="$a_name"
+    l_var="TARGET_${a_name}_LABEL"; TARGET_LABEL="${!l_var:-$a_name}"
+    source "$(dirname "$0")/lib/banner.sh" 2>/dev/null && arm_done_banner "$TARGET_NAME" "$SERVER" "$TARGET_LABEL"
+    log "  ${GREEN}✓ Превключих към ‘${a_name}’ → ${USER}@${SERVER}:${PORT}${NC}"
+    return 0
+}
+
 # ═══ STEP 0: CONNECT ═══
 log ""
 log "${GREEN}[0/5] Connecting to ${SERVER}...${NC}"
@@ -468,6 +517,10 @@ while :; do
     # На всеки 5 опита напомни какво да се провери — БЕЗ да спираме:
     if [ $(( ATTEMPT % 5 )) -eq 0 ]; then
         log "  ${CYAN}  Още не се свързвам с ${USER}@${SERVER}:${PORT}. Провери: ключ на сървъра? мрежа (ping ${SERVER})? порт ${PORT}? потребител ${USER}?${NC}"
+    fi
+    # Жива алтернатива? Сканирай на 2-рия опит, после на всеки 6-ти (докато не откажеш).
+    if [ "$_ALT_DECLINED" != 1 ] && { [ "$ATTEMPT" -eq 2 ] || [ $(( ATTEMPT % 6 )) -eq 0 ]; }; then
+        if _maybe_failover; then continue; fi   # нова цел → опитай ВЕДНАГА
     fi
     net_wait "$WAIT"; [ $? -eq 2 ] && { log "  ${YELLOW}Прекъснато (Ctrl+D) — спирам опитите за свързване.${NC}"; break; }
 done

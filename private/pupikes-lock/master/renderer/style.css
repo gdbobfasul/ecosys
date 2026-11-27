@@ -20,6 +20,7 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 td.code{font-family:Consolas,monospace;color:var(--accent);white-space:nowrap}
 .seqcell{display:flex;align-items:center;gap:6px}
 .seqcell input{width:58px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:4px 6px;font:inherit}
+.seqcell input[type=text]{width:170px;min-width:150px}   /* имена/ползвател — широки да се четат */
 .st{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .st .dot{width:10px;height:10px;border-radius:50%}
 .st.active .dot{background:var(--on)}.st.active{color:var(--on)}
@@ -37,3 +38,52 @@ button.danger:hover{border-color:var(--bad);color:var(--bad)}
 .acts{display:flex;gap:5px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:40px}
 footer{position:fixed;bottom:0;left:0;right:0;display:flex;gap:16px;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+
+/* ── Разширения: тип, предупреждения, одобрение на инсталация ── */
+td select { background:#101722; color:#e8eef7; border:1px solid #2a3850; border-radius:6px; padding:4px 6px; font:inherit; }
+.acts { display:flex; flex-wrap:wrap; gap:4px; }
+.acts button { padding:5px 9px; font-size:12px; }
+.warn { margin-top:6px; color:#f0b24a; font-size:12px; }
+.tstat { margin-top:6px; color:#9fb6d6; font-size:12px; }
+.approve { margin-top:6px; padding:8px; background:#15233c; border:1px solid #2f4b8a; border-radius:8px; font-size:12px; }
+.approve small { color:#9fb6d6; word-break:break-all; }
+.approve button { margin-top:6px; margin-right:6px; padding:5px 10px; }
+.approve button.ok { background:#1f7a46; }
+
+/* Покупки + курсов списък */
+.bar .buy { background:#2a3a5c; color:#dfe8f7; border:1px solid #3a5db0; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; margin-right:8px; }
+.bar .buy.ghost { background:#1b2436; }
+.bar .buy:hover { background:#34538f; }
+.roster { margin:8px 16px; padding:10px 12px; background:#141b29; border:1px solid #22314d; border-radius:10px; }
+.roster .rtitle { font-size:13px; color:#9fb6d6; margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em; }
+.roster .rrow { padding:5px 0; border-top:1px solid #1d2a42; font-size:14px; }
+.roster .rrow:first-of-type { border-top:0; }
+button.mini { background:#23324e; color:#dfe8f7; border:0; border-radius:6px; padding:3px 9px; font-size:12px; cursor:pointer; }
+button.mini.danger { background:#5c2630; }
+.student { font-size:12px; color:#8ad6a0; margin-top:3px; }
+
+.using { font-size:12px; color:#9fb6d6; margin-top:3px; }
+
+.userbox { display:flex; align-items:center; gap:4px; margin-top:5px; }
+.userbox input { width:120px; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:6px; padding:3px 6px; font-size:12px; }
+
+/* График (месец) */
+.chip { display:inline-block; padding:2px 8px; margin:2px 3px; border-radius:12px; font-size:12px; }
+.chip.tr { background:#1f3a2a; color:#8ad6a0; border:1px solid #2e5a40; }
+.chip.rv { background:#3a2a1f; color:#e9b98a; border:1px solid #5a432e; }
+
+/* Модален диалог */
+.modal { position:fixed; inset:0; background:rgba(8,12,20,.66); display:flex; align-items:center; justify-content:center; z-index:50; }
+.modal-box { background:#141b29; border:1px solid #2a3a5c; border-radius:12px; padding:18px 20px; min-width:340px; max-width:90vw; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.modal-title { font-size:15px; font-weight:600; margin-bottom:12px; color:#e8eef7; }
+.modal-field { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; font-size:13px; color:#9fb6d6; }
+.modal-field input, .modal-field select { width:100%; box-sizing:border-box; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:7px; padding:7px 9px; font:inherit; }
+.modal-box { min-width:380px; }
+.modal-acts { display:flex; justify-content:flex-end; gap:8px; margin-top:6px; }
+
+/* Ценоразпис */
+.plgroup { margin:8px 0; padding:8px 10px; background:#0f1623; border:1px solid #1d2a42; border-radius:8px; }
+.plghead { font-size:12px; color:#9fb6d6; text-transform:uppercase; letter-spacing:.03em; margin-bottom:6px; }
+.plrow { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:13px; }
+.plrow .pllab { flex:1; color:#c7d4e8; }
+.plrow .plin { width:90px; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:6px; padding:4px 7px; font-size:13px; }

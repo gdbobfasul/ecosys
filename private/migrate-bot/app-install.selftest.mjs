@@ -1,0 +1,42 @@
+/* migrate-bot · app-install selftest (макет ИИ/run, без мрежа). node app-install.selftest.mjs */
+import { classifyFreedom, validateProposal, proposeInstall, applyInstall } from './app-install.mjs';
+
+let pass = 0, fail = 0; const fails = [];
+const check = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; fails.push(name); console.log('  ✗ ' + name); } };
+
+console.log('\n== Free-gate (classifyFreedom) ==');
+check('официален open-source → free', classifyFreedom('VLC official open-source winget').free === true);
+check('trial → отказ', classifyFreedom('IDM 30-day trial').free === false);
+check('пробна версия (кирилица) → отказ', classifyFreedom('Платена пробна версия').free === false);
+check('crack/keygen → отказ', classifyFreedom('Photoshop crack keygen').free === false);
+check('скрити такси → отказ', classifyFreedom('безплатно, но скрити такси за частите').free === false);
+check('цена $29 → отказ', classifyFreedom('Sublime Text $29').free === false);
+check('без ясен сигнал → не-free', classifyFreedom('Някакво приложение').free === false);
+
+console.log('\n== validateProposal ==');
+check('winget официален → ok', validateProposal({ app: 'VLC', method: 'winget', command: 'winget install -e --id VideoLAN.VLC', notes: 'official free open-source', isFree: true }).ok);
+check('url без https → отказ', validateProposal({ app: 'X', method: 'url', url: 'http://x', command: 'x', notes: 'official free' }).ok === false);
+check('url https + demo в бележките → отказ', validateProposal({ app: 'X', method: 'url', url: 'https://x', command: 'x', notes: 'free but demo build' }).ok === false);
+check('непозволен метод → отказ', validateProposal({ app: 'X', method: 'pip', command: 'pip install x' }).ok === false);
+check('без команда → отказ', validateProposal({ app: 'X', method: 'winget' }).ok === false);
+
+console.log('\n== proposeInstall (макет ИИ) ==');
+const aiGood = async () => JSON.stringify({ app: 'VLC', method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, source: 'winget', notes: 'official free open-source' });
+const aiTrial = async () => JSON.stringify({ app: 'IDM', method: 'url', url: 'https://x', command: 'x', isFree: true, notes: '30-day trial' });
+const aiNotFree = async () => JSON.stringify({ app: 'PS', method: 'winget', command: 'winget install Adobe.Photoshop', isFree: false, notes: 'paid' });
+const aiDown = async () => { throw new Error('connect ECONNREFUSED'); };
+
+check('добро предложение → status pending, ok', (await proposeInstall('VLC', { askAI: aiGood })).status === 'pending');
+check('trial → rejected', (await proposeInstall('IDM', { askAI: aiTrial })).status === 'rejected');
+check('ИИ казва isFree:false → rejected', (await proposeInstall('PS', { askAI: aiNotFree })).status === 'rejected');
+check('ИИ недостъпен → failed', (await proposeInstall('X', { askAI: aiDown })).status === 'failed');
+
+console.log('\n== applyInstall (одобрение + макет run) ==');
+const goodProp = { app: 'VLC', method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, notes: 'official free open-source' };
+check('без одобрение → blocked (Р3)', (await applyInstall(goodProp, { approved: false })).status === 'blocked');
+check('одобрено + успех → done', (await applyInstall(goodProp, { approved: true, run: async () => ({ code: 0, out: 'ok' }) })).status === 'done');
+check('одобрено + неуспех → failed', (await applyInstall(goodProp, { approved: true, run: async () => ({ code: 1, out: 'err' }) })).status === 'failed');
+check('одобрено, но невалидно предложение → rejected', (await applyInstall({ app: 'X', method: 'url', url: 'http://x', command: 'x' }, { approved: true, run: async () => ({ code: 0 }) })).status === 'rejected');
+
+console.log(`\n== Общо: ${pass} успешни, ${fail} провалени ==` + (fails.length ? ' → ' + fails.join('; ') : '') + '\n');
+process.exit(fail ? 1 : 0);

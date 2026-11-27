@@ -22,9 +22,12 @@ const qrImg = slot => BASE + '/api/qrcodes/' + slot + '/image?token=' + encodeUR
 // owner/tech приложенията. Ролята се проверява и от СЪРВЪРА (JWT) — тук е само за UX/заключване.
 const APP_ROLE = (typeof window !== 'undefined' && window.PD_APP_ROLE) || null;
 const APP_SELFREG = APP_ROLE === 'owner' || APP_ROLE === 'tech' || APP_ROLE === null;
+// Токенът се пази ОТДЕЛНО за всяко приложение-роля (всичките са на един адрес и иначе
+// биха споделяли един токен → вход в една роля изхвърля останалите). Така си логнат в 5-те наведнъж.
+const TOK_KEY = 'pd_token' + (APP_ROLE ? '_' + APP_ROLE : '');
 const roleAppName = () => (APP_ROLE ? (_tk('role_', APP_ROLE) || '') : '');
 
-let state = { token: localStorage.getItem('pd_token') || '', user: null, settings: null, ws: null, tab: '' };
+let state = { token: localStorage.getItem(TOK_KEY) || '', user: null, settings: null, ws: null, tab: '' };
 
 /* ---------- API ---------- */
 async function api(method, path, body, isForm) {
@@ -61,9 +64,9 @@ function modal(title, html, onMount) {
 async function boot() {
   if (!state.token) return renderAuth();
   try { const me = await api('GET', '/me'); state.user = me.user; }
-  catch { state.token = ''; localStorage.removeItem('pd_token'); return renderAuth(); }
+  catch { state.token = ''; localStorage.removeItem(TOK_KEY); return renderAuth(); }
   // Заключване по приложение: ако акаунтът е с друга роля → изход (не пускаме в чуждо приложение).
-  if (APP_ROLE && state.user && state.user.role !== APP_ROLE) { state.token = ''; localStorage.removeItem('pd_token'); state.user = null; return renderAuth(); }
+  if (APP_ROLE && state.user && state.user.role !== APP_ROLE) { state.token = ''; localStorage.removeItem(TOK_KEY); state.user = null; return renderAuth(); }
   try { state.settings = (await api('GET', '/settings')).settings; } catch {}
   renderApp(); connectWS(); registerPush();
 }
@@ -130,12 +133,16 @@ function renderAuth() {
   };
   const submit = async () => {
     try {
-      const email = $('#email').value.trim(), password = $('#password').value;
+      let email = $('#email').value.trim(); const password = $('#password').value;
+      // Тестово удобство: въведеш ли „1" за имейл, то сочи тестовия акаунт за ТАЗИ роля
+      // (owner=1, tech=2, moderator=3, center=4, admin=5), парола „1". Така 1/1 работи навсякъде.
+      const TEST_EMAIL = { owner: '1', tech: '2', moderator: '3', center: '4', admin: '5' };
+      if (mode === 'login' && email === '1' && APP_ROLE && TEST_EMAIL[APP_ROLE]) email = TEST_EMAIL[APP_ROLE];
       let data;
       if (mode === 'login') data = await api('POST', '/login', { email, password });
       else data = await api('POST', '/register', { role, email, password, username: role === 'owner' ? $('#name').value : null, name: $('#name') ? $('#name').value : null, phone: $('#phone') ? $('#phone').value : null, trade: role === 'tech' && $('#trade') ? $('#trade').value : undefined, rank: role === 'tech' && $('#rank') ? $('#rank').value : undefined });
       if (APP_ROLE && data.user && data.user.role !== APP_ROLE) { $('#err').textContent = t('wrong_role_app', { role: roleAppName() }); return; }
-      state.token = data.token; localStorage.setItem('pd_token', data.token); state.user = data.user;
+      state.token = data.token; localStorage.setItem(TOK_KEY, data.token); state.user = data.user;
       boot();
     } catch (e) { $('#err').textContent = e.message; }
   };
@@ -143,7 +150,7 @@ function renderAuth() {
 }
 
 /* ---------- приложение ---------- */
-function logout() { state.token = ''; localStorage.removeItem('pd_token'); if (state.ws) try { state.ws.close(); } catch {} location.reload(); }
+function logout() { state.token = ''; localStorage.removeItem(TOK_KEY); if (state.ws) try { state.ws.close(); } catch {} location.reload(); }
 
 const TABS = () => ({
   owner: [['props', t('tab_props')], ['signals', t('tab_signals')], ['payments', t('tab_payments')], ['contracts', t('tab_contracts')]],
