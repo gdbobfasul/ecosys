@@ -78,6 +78,24 @@
     "zh-Hant": { cAi:"人工智慧", pM6:"半年", plComputerTime:"電腦租用（套餐）", plPack3:"3 小時套餐", plPack5:"5 小時套餐", plDay:"整天（至多 8 小時）", plInstallPrep:"安裝（準備）", plEasy:"簡單", plMedium:"中等", plHeavy:"繁重", plVeryHeavy:"非常繁重", plPs5:"PS5（依玩家）", plPerPlayer:"每位玩家", plPack3h:"3 小時套餐/玩家", plPack5h:"5 小時套餐/玩家" }
   };
   for (var _l4 in D4) { D[_l4] = D[_l4] || {}; for (var _k4 in D4[_l4]) D[_l4][_k4] = D4[_l4][_k4]; }
+  var D5 = {
+    "bg": { tfPeriodNA:"Този период не се предлага за {course}. Налични: {periods}." },
+    "en": { tfPeriodNA:"This period is not offered for {course}. Available: {periods}." },
+    "ru": { tfPeriodNA:"Этот период не предлагается для {course}. Доступны: {periods}." },
+    "uk": { tfPeriodNA:"Цей період не пропонується для {course}. Доступні: {periods}." },
+    "de": { tfPeriodNA:"Dieser Zeitraum wird für {course} nicht angeboten. Verfügbar: {periods}." },
+    "fr": { tfPeriodNA:"Cette période n'est pas proposée pour {course}. Disponibles : {periods}." },
+    "es": { tfPeriodNA:"Este periodo no se ofrece para {course}. Disponibles: {periods}." },
+    "es-MX": { tfPeriodNA:"Este periodo no se ofrece para {course}. Disponibles: {periods}." },
+    "it": { tfPeriodNA:"Questo periodo non è disponibile per {course}. Disponibili: {periods}." },
+    "pt": { tfPeriodNA:"Este período não é oferecido para {course}. Disponíveis: {periods}." },
+    "ar": { tfPeriodNA:"هذه المدة غير متاحة لـ {course}. المتاح: {periods}." },
+    "hi": { tfPeriodNA:"यह अवधि {course} के लिए उपलब्ध नहीं है। उपलब्ध: {periods}।" },
+    "ja": { tfPeriodNA:"この期間は{course}では提供されていません。利用可能: {periods}。" },
+    "ky": { tfPeriodNA:"Бул мезгил {course} үчүн сунушталбайт. Жеткиликтүү: {periods}." },
+    "zh-Hant": { tfPeriodNA:"{course} 不提供此期間。可選：{periods}。" }
+  };
+  for (var _l5 in D5) { D[_l5] = D[_l5] || {}; for (var _k5 in D5[_l5]) D[_l5][_k5] = D5[_l5][_k5]; }
   function tr(lang, key, params) {
     var s = (D[lang] && D[lang][key] != null) ? D[lang][key] : (D["en"][key] != null ? D["en"][key] : (D["bg"][key] != null ? D["bg"][key] : key));
     if (params) for (var k in params) s = s.split("{" + k + "}").join(params[k]);

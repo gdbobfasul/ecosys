@@ -243,6 +243,9 @@ async function machineOptions() {
 async function buyTrainFlow() {
   const starts = quarterStarts();
   const machines = await machineOptions();
+  // Налични периоди по курс (от ценоразписа) — за да не се избере непредлаган период (цена 0).
+  const pl = (window.api && window.api.getPricelist) ? (await window.api.getPricelist()).current : null;
+  const availFor = c => (pl && pl.trainingPeriods && pl.trainingPeriods[c]) ? Object.keys(pl.trainingPeriods[c]).filter(k => k !== 'aiPlatformSetup') : null;
   const r = await uiForm(T('tfTitle'), [
     { key: 'name', label: T('tfName'), type: 'text' },
     { key: 'course', label: T('tfCourse'), type: 'select', options: COURSES().map(([v, l]) => ({ value: v, label: l })) },
@@ -251,6 +254,8 @@ async function buyTrainFlow() {
     { key: 'machine', label: T('tfMachine'), type: 'select', options: machines },
   ]);
   if (!r || !r.name.trim()) { if (r) await uiForm(T('tfNameRequired'), []); return; }
+  const av = availFor(r.course);
+  if (av && !av.includes(r.period)) { await uiForm(T('tfPeriodNA', { course: courseName(r.course), periods: av.map(k => periodName(k)).join(', ') }), []); return; }
   cmd({ action: 'enroll', name: r.name.trim(), payload: { course: r.course, period: r.period, groupStart: r.groupStart, code: r.machine || undefined } });
 }
 
