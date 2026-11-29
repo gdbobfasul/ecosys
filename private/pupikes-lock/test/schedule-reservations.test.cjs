@@ -115,11 +115,11 @@ test('неделя: същото като събота (уикенд занят�
   assert.strictEqual(by.programming, 'practice'); assert.strictEqual(by.typing, 'new');
   assert.strictEqual(b.length, 5);
 });
-test('blockAt + цена: пн 19:30 = програмиране нов → на място 350', () => {
+test('blockAt + цена: пн 19:30 = програмиране → 1 час на място 2000 (ценоразпис)', () => {
   const ts = new Date(2027, 0, 11, 19, 30).getTime();
   const blk = S.blockAt(null, ts);
   assert.ok(blk); assert.strictEqual(blk.course, 'programming'); assert.strictEqual(blk.kind, 'new');
-  assert.strictEqual(M.trainingHourPrice(null, blk.course, blk.kind, 'onsite'), 350);
+  assert.strictEqual(M.trainingHourPrice(null, blk.course, blk.kind, 'onsite'), 2000);
 });
 test('празник → няма блокове', () => {
   const holidays = new Set(['2027-01-11']);

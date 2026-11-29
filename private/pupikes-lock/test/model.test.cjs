@@ -91,12 +91,13 @@ test('пране — базова/със свой препарат/добавк�
   assert.strictEqual(M.laundryPrice(null, { ownDetergent: true }), 200);
   assert.strictEqual(M.laundryPrice(null, { softener: true, extraRinse: true, hot90: true }), 150 + 30 + 30 + 50);
 });
-test('обучение на час — вкъщи/на място, нов/практикум', () => {
-  assert.strictEqual(M.trainingHourPrice(null, 'programming', 'new', 'home'), 300);
-  assert.strictEqual(M.trainingHourPrice(null, 'programming', 'new', 'onsite'), 350);
-  assert.strictEqual(M.trainingHourPrice(null, 'english', 'practice', 'home'), 125);
-  assert.strictEqual(M.trainingHourPrice(null, 'typing', 'new', 'onsite'), 250);
-  assert.strictEqual(M.trainingHourPrice(null, 'typing', 'practice', 'home'), null); // машинопис няма практикум
+test('обучение 1 час (единично занятие) — на място/от вкъщи (от ценоразписа)', () => {
+  assert.strictEqual(M.trainingHourPrice(null, 'programming', null, 'home'), 1800);
+  assert.strictEqual(M.trainingHourPrice(null, 'programming', null, 'onsite'), 2000);
+  assert.strictEqual(M.trainingHourPrice(null, 'english', null, 'home'), 400);
+  assert.strictEqual(M.trainingHourPrice(null, 'typing', null, 'onsite'), 1000);
+  assert.strictEqual(M.trainingHourPrice(null, 'typing', null, 'home'), 1000); // машинопис е само на място → пада към „на място"
+  assert.strictEqual(M.trainingHourPrice(null, 'ai', null, 'home'), 800);
 });
 test('стая №3 на час — 200 за 1–2 + 200 за всеки следващ', () => {
   assert.strictEqual(M.room3HourPrice(null, 1), 200);
@@ -104,9 +105,15 @@ test('стая №3 на час — 200 за 1–2 + 200 за всеки сле�
   assert.strictEqual(M.room3HourPrice(null, 3), 400);
   assert.strictEqual(M.room3HourPrice(null, 6), 1000);
 });
-test('PS4 по брой играчи', () => {
-  assert.strictEqual(M.ps4Price(null, 1), 150);
-  assert.strictEqual(M.ps4Price(null, 4), 400);
+test('PS5 по брой играчи + пакети (от ценоразписа)', () => {
+  assert.strictEqual(M.ps5Price(null, 1), 100);
+  assert.strictEqual(M.ps5Price(null, 4), 400);
+  assert.strictEqual(M.ps5Price(null, 2, 3), 560); // пакет 3ч, 2 играча × 280
+  assert.strictEqual(M.ps5Price(null, 1, 5), 450); // пакет 5ч
+});
+test('подготовка/инсталиране по сложност', () => {
+  assert.strictEqual(M.installPrepPrice(null, 'easy'), 200);
+  assert.strictEqual(M.installPrepPrice(null, 'veryHeavy'), 2000);
 });
 
 console.log('\n== Счетоводство (само предплатено) ==');
@@ -157,20 +164,27 @@ test('записването вписва плащане (само предпл�
   assert.ok(rep.total > 0);
   assert.ok(rep.byItem['training:bulgarian'] > 0);
 });
-test('цена на обучение по ПЕРИОД (час / месец×брой)', () => {
+test('цена на обучение по ПЕРИОД × МЯСТО (от ценоразписа)', () => {
   const pl = M.DEFAULT_PRICELIST;
-  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'hour'), pl.trainingRates.bulgarian.hour);
-  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'm1'), pl.trainingRates.bulgarian.month);
-  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'm3'), pl.trainingRates.bulgarian.month * 3);
-  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'y1'), pl.trainingRates.bulgarian.month * 12);
-  assert.strictEqual(M.trainingPeriodPrice(pl, 'programming', 'y2'), pl.trainingRates.programming.month * 24);
+  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'hour', 'onsite'), 2000);
+  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'm1', 'home'), 12800);
+  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'm3', 'onsite'), 49650);
+  assert.strictEqual(M.trainingPeriodPrice(pl, 'bulgarian', 'y1', 'home'), 141300);
+  assert.strictEqual(M.trainingPeriodPrice(pl, 'programming', 'y2', 'onsite'), 182350);
+  assert.strictEqual(M.trainingPeriodPrice(pl, 'programming', 'm6', 'home'), 36200);
+  assert.strictEqual(M.trainingPeriodPrice(pl, 'english', 'y1', 'home'), 47100);
 });
-test('записване за период пази period + крайна дата', () => {
+test('записване за период пази period + крайна дата; цена по място', () => {
   const s = M.ensureStore({});
+  // без слот (домашно) → цена „от вкъщи"
   const r = M.enrollStudent(s, { name: 'Иван', course: 'english', period: 'y1' });
   assert.strictEqual(r.enrollment.period, 'y1');
   assert.ok(r.enrollment.endTs > r.enrollment.ts);
-  assert.strictEqual(r.payment.amount, M.DEFAULT_PRICELIST.trainingRates.english.month * 12);
+  assert.strictEqual(r.payment.amount, 47100); // english 1 година от вкъщи
+  // с офис слот → цена „на място"
+  const s2 = M.ensureStore({});
+  const r2 = M.enrollStudent(s2, { name: 'Пешо', course: 'english', period: 'y1', slot: 1 });
+  assert.strictEqual(r2.payment.amount, 94200); // english 1 година на място
 });
 test('операторът сменя машината на курсист', () => {
   const s = withOffice(M.ensureStore({}), 6);
@@ -209,18 +223,22 @@ test('записан курсист по време на своя час → Н�
   assert.strictEqual(ctxOut.trainingNow, false);
   assert.strictEqual(M.shouldLock(c, ctxOut), true);     // извън час, без предплащане → заключва
 });
-test('цена за часове = почасов наем × часове', () => {
+test('наем компютър — ПАКЕТИ (1ч 150, 3ч 400, 5ч 600, ден 900)', () => {
   const pl = M.DEFAULT_PRICELIST;
-  assert.strictEqual(M.timePrice(pl, 1), pl.computerHour);
-  assert.strictEqual(M.timePrice(pl, 4), pl.computerHour * 4);
+  assert.strictEqual(M.timePrice(pl, 1), 150);
+  assert.strictEqual(M.timePrice(pl, 2), 300);
+  assert.strictEqual(M.timePrice(pl, 3), 400);   // пакет 3ч
+  assert.strictEqual(M.timePrice(pl, 4), 400);   // 4ч → пакет 3ч
+  assert.strictEqual(M.timePrice(pl, 5), 600);   // пакет 5ч
+  assert.strictEqual(M.timePrice(pl, 8), 900);   // цял ден
 });
 test('редакция на ценоразписа се пази и ползва', () => {
   const s = M.ensureStore({});
-  assert.strictEqual(M.currentPricelist(s).computerHour, M.DEFAULT_PRICELIST.computerHour); // seed
-  const pl = JSON.parse(JSON.stringify(M.DEFAULT_PRICELIST)); pl.computerHour = 80;
+  assert.strictEqual(M.currentPricelist(s).computerTime.hour, M.DEFAULT_PRICELIST.computerTime.hour); // seed
+  const pl = JSON.parse(JSON.stringify(M.DEFAULT_PRICELIST)); pl.computerTime.hour = 180;
   M.setPricelist(s, pl);
-  assert.strictEqual(M.currentPricelist(s).computerHour, 80);
-  assert.strictEqual(M.timePrice(M.currentPricelist(s), 2), 160); // новата цена се ползва
+  assert.strictEqual(M.currentPricelist(s).computerTime.hour, 180);
+  assert.strictEqual(M.timePrice(M.currentPricelist(s), 2), 360); // новата цена се ползва
 });
 
 console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==\n`);

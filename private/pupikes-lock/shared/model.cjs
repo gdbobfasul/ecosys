@@ -83,27 +83,25 @@ function shouldLock(computer, ctx) {
 }
 
 /* ─────────────────────────── Ценоразпис (seed от DATA-BISHKEK) ─────────────────────────── */
+// Цени — от docs/Tsenorazpisi_Bishkek.pdf (сом). Админът може да ги редактира (store.pricelist).
 const DEFAULT_PRICELIST = {
   laundry: { base: 150, ownDetergent: 200, softener: 30, extraRinse: 30, hot90: 50 },
-  training: {
-    // цена на 1 час в група: [вкъщи, на място]
-    programming: { new: [300, 350], practice: [150, 200] },
-    english:     { new: [250, 300], practice: [125, 175] },
-    bulgarian:   { new: [250, 300], practice: [125, 175] },
-    typing:      { new: [200, 250], practice: [null, null] }, // всички 5 дни са нов материал
-    aiPlatformSetup: 3000,   // еднократно на курсист (ИИ-платформата от пренос-бота)
-    onsiteSurcharge: 50,     // надбавка „на място" / час
+  // Обучение по ПЕРИОД: [на място, от вкъщи] за всеки курс/период. null = не се предлага
+  // (напр. машинопис е САМО на място). 1ч = единично занятие извън курса.
+  trainingPeriods: {
+    programming: { hour: [2000, 1800], m1: [8650, 6500], m3: [24850, 18600], m6: [48250, 36200], y1: [94200, 70650], y1m3: [117550, 88200], y1m6: [139700, 104750], y2: [182350, 136750] },
+    english:     { hour: [500, 400], m1: [8500, 4250], m3: [24850, 12400], m6: [48250, 24150], y1: [94200, 47100] },
+    bulgarian:   { hour: [2000, 1800], m1: [17050, 12800], m3: [49650, 37250], m6: [96500, 72400], y1: [188400, 141300] },
+    typing:      { hour: [1000, null], m1: [10000, null] },     // само на място
+    ai:          { hour: [1000, 800], m1: [10500, 8400] },
+    aiPlatformSetup: 3000,     // еднократно на курсист (ИИ-платформата) — отделно от цената
   },
-  // Цени на обучение по ПЕРИОД (сом): на час и на месец, по курс (месечните×брой месеци).
-  trainingRates: {
-    programming: { hour: 350, month: 3000 },
-    english:     { hour: 300, month: 2500 },
-    bulgarian:   { hour: 300, month: 2500 },
-    typing:      { hour: 250, month: 2000 },
-  },
-  room3: { perExtra: 200, eveningFirst2: 700, holidayEveningFirst2: 1000 }, // стая за отдих №3
-  ps4: { 1: 150, 2: 250, 3: 330, 4: 400 },
-  computerHour: 60,          // почасов наем на офис компютър — АДМИН задава реалната стойност
+  // Наем на офис компютър — ПАКЕТИ: 1ч, пакет 3ч, пакет 5ч, цял ден (до 8ч).
+  computerTime: { hour: 150, pack3: 400, pack5: 600, day: 900 },
+  // Подготовка (инсталиране на програми) по сложност.
+  installPrep: { easy: 200, medium: 500, heavy: 1000, veryHeavy: 2000 },
+  room3: { perExtra: 200, eveningFirst2: 700, holidayEveningFirst2: 1000 }, // стая за отдих №3 (на час)
+  ps5: { perPlayer: 100, pack3h: 280, pack5h: 450 },           // 100/играч; пакети на играч
 };
 
 // Текущ ценоразпис (админ-зададен в store.pricelist, иначе seed DEFAULT_PRICELIST).
@@ -116,6 +114,7 @@ const TRAINING_PERIODS = [
   { key: 'hour', label: '1 час', months: 0, hours: 1 },
   { key: 'm1',   label: '1 месец', months: 1 },
   { key: 'm3',   label: '3 месеца', months: 3 },
+  { key: 'm6',   label: 'половин година', months: 6 },
   { key: 'y1',   label: '1 година', months: 12 },
   { key: 'y1m3', label: '1 година и 3 месеца', months: 15 },
   { key: 'y1m6', label: '1 година и половина', months: 18 },
@@ -123,20 +122,25 @@ const TRAINING_PERIODS = [
 ];
 function trainingPeriod(key) { return TRAINING_PERIODS.find(p => p.key === key) || null; }
 
-// Цена за период обучение: на час → rate.hour; за N месеца → rate.month × N.
-function trainingPeriodPrice(pricelist, course, periodKey) {
-  const r = ((pricelist || DEFAULT_PRICELIST).trainingRates || {})[course];
-  const per = trainingPeriod(periodKey);
-  if (!r || !per) return null;
-  return per.months ? r.month * per.months : r.hour * (per.hours || 1);
+// Цена за период обучение по МЯСТО: place 'onsite' = на място, 'home' = от вкъщи. Ако „вкъщи" не се
+// предлага (напр. машинопис) → пада към цената „на място". null = периодът липсва за този курс.
+function trainingPeriodPrice(pricelist, course, periodKey, place) {
+  const tp = ((pricelist || DEFAULT_PRICELIST).trainingPeriods || {})[course];
+  if (!tp || !tp[periodKey]) return null;
+  const idx = place === 'home' ? 1 : 0;
+  const v = tp[periodKey][idx];
+  return (v == null ? tp[periodKey][0] : v);
 }
 
-// (стар) Цена за 1 час обучение: course∈{...}, kind∈{new,practice}, place∈{home,onsite}
+// (съвместимост) Цена за 1 час единично занятие извън курса, по място; kind се игнорира.
 function trainingHourPrice(pricelist, course, kind, place) {
-  const t = (pricelist || DEFAULT_PRICELIST).training[course];
-  if (!t || !t[kind]) return null;
-  const idx = place === 'onsite' ? 1 : 0;
-  return t[kind][idx];
+  return trainingPeriodPrice(pricelist, course, 'hour', place);
+}
+
+// Цена на подготовка (инсталиране) по сложност: easy|medium|heavy|veryHeavy.
+function installPrepPrice(pricelist, tier) {
+  const p = (pricelist || DEFAULT_PRICELIST).installPrep || {};
+  return p[tier] != null ? p[tier] : null;
 }
 
 function laundryPrice(pricelist, opts) {
@@ -155,15 +159,23 @@ function room3HourPrice(pricelist, people) {
   return p.perExtra * Math.max(1, n - 1);
 }
 
-function ps4Price(pricelist, players) {
-  const p = (pricelist || DEFAULT_PRICELIST).ps4;
-  return p[Math.max(1, Math.min(4, Number(players) || 1))];
+// PS5 — на час: 100/играч (1–4). Пакети: 3ч 280/играч, 5ч 450/играч (pack = 3 или 5).
+function ps5Price(pricelist, players, pack) {
+  const p = (pricelist || DEFAULT_PRICELIST).ps5;
+  const n = Math.max(1, Math.min(4, Number(players) || 1));
+  if (Number(pack) === 3) return p.pack3h * n;
+  if (Number(pack) === 5) return p.pack5h * n;
+  return p.perPlayer * n;
 }
 
-// Цена за N часа ползване на компютър (почасов наем × часове).
+// Наем на офис компютър — ПАКЕТИ: 1ч=150, 3ч=400, 5ч=600, ден(≥8ч)=900; 2ч=2×150; 4ч→пакет 3ч.
 function timePrice(pricelist, hours) {
-  const p = (pricelist || DEFAULT_PRICELIST).computerHour;
-  return p * Math.max(1, Math.floor(Number(hours) || 1));
+  const p = (pricelist || DEFAULT_PRICELIST).computerTime;
+  const h = Math.max(1, Math.floor(Number(hours) || 1));
+  if (h >= 8) return p.day;
+  if (h >= 5) return p.pack5;
+  if (h >= 3) return p.pack3;
+  return p.hour * h;
 }
 
 /* ─────────────────────────── Курсов списък (глобален) ───────────────────────────
@@ -205,7 +217,9 @@ function enrollStudent(store, { name, course, period = 'm1', ts, slot, code, gro
   // по код, за да стигат уроците до всеки — независимо дали е в офиса или вкъщи.
   const e = { id: ++store.enrollSeq, name, course, period: per.key, slot: sl, code: code || null, groupStart: gStart, ts: start, endTs };
   store.enrollments.push(e);
-  const amount = trainingPeriodPrice(pricelist, course, per.key) || 0;
+  // Място за цената: офис (има слот) = „на място"; домашно = „от вкъщи".
+  const place = (sl != null) ? 'onsite' : 'home';
+  const amount = trainingPeriodPrice(pricelist, course, per.key, place) || 0;
   const payment = recordPayment(store, { ts: start, item: 'training:' + course, amount, slot: sl, name });
   return { ok: true, enrollment: e, payment };
 }
@@ -424,7 +438,7 @@ module.exports = {
   addReservation, cancelReservation, activeReservation, upcomingReservation, reservationWarning,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot,
-  DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps4Price, timePrice,
+  DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps5Price, installPrepPrice, timePrice,
   TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice,
   officeSlots, nextCourseSlot, enrollStudent, reassignEnrollment, removeEnrollment, enrollmentForSlot,
   groupActive, releaseEndedOffice, switchEnrollmentToHome, recordAnswer,

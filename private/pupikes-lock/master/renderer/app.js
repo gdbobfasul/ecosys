@@ -9,9 +9,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 
 const STKEY = { active: 'stActive', expired: 'stExpired', waiting: 'stWaiting', unlocked: 'stUnlocked', offline: 'stOffline' };
 const stName = s => T(STKEY[s] || '') || s;
-const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping' };
+const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi' };
 const courseName = c => T(COURSE_KEY[c] || '') || c;
-const PERIOD_KEY = { hour: 'pHour', m1: 'pM1', m3: 'pM3', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2' };
+const PERIOD_KEY = { hour: 'pHour', m1: 'pM1', m3: 'pM3', m6: 'pM6', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2' };
 const periodName = p => T(PERIOD_KEY[p] || '') || p;
 const COURSES = () => Object.keys(COURSE_KEY).map(k => [k, courseName(k)]);
 const PERIODS = () => Object.keys(PERIOD_KEY).map(k => [k, periodName(k)]);
@@ -341,11 +341,13 @@ async function refreshSched() {
 
 const PL_KEY = {
   laundry: 'plLaundry', base: 'plBase', ownDetergent: 'plOwnDetergent', softener: 'plSoftener', extraRinse: 'plExtraRinse', hot90: 'plHot90',
-  trainingRates: 'plTrainingRates', programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping',
-  hour: 'plHourRate', month: 'plMonthRate',
-  training: 'plTrainingOld', new: 'plNew', practice: 'plPractice', aiPlatformSetup: 'plAiSetup', onsiteSurcharge: 'plOnsite',
+  trainingPeriods: 'plTrainingRates', aiPlatformSetup: 'plAiSetup',
+  programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi',
+  hour: 'pHour', m1: 'pM1', m3: 'pM3', m6: 'pM6', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2',
+  computerTime: 'plComputerTime', pack3: 'plPack3', pack5: 'plPack5', day: 'plDay',
+  installPrep: 'plInstallPrep', easy: 'plEasy', medium: 'plMedium', heavy: 'plHeavy', veryHeavy: 'plVeryHeavy',
   room3: 'plRoom3', perExtra: 'plPerExtra', eveningFirst2: 'plEvening', holidayEveningFirst2: 'plHolidayEvening',
-  ps4: 'plPs4', computerHour: 'plComputerHour',
+  ps5: 'plPs5', perPlayer: 'plPerPlayer', pack3h: 'plPack3h', pack5h: 'plPack5h',
 };
 const plLabel = k => (PL_KEY[k] ? T(PL_KEY[k]) : k);
 function plNode(obj, path) {
@@ -354,7 +356,7 @@ function plNode(obj, path) {
     const val = obj[key]; const p = path.concat(key); const label = plLabel(key);
     if (Array.isArray(val)) {
       h += '<div class="plrow"><span class="pllab">' + label + '</span>';
-      val.forEach((v, i) => { h += '<input type="number" class="plin" data-path="' + p.concat(i).join('.') + '" value="' + (v == null ? '' : v) + '" placeholder="' + (i === 0 ? T('phHome') : T('phOnsite')) + '">'; });
+      val.forEach((v, i) => { h += '<input type="number" class="plin" data-path="' + p.concat(i).join('.') + '" value="' + (v == null ? '' : v) + '" placeholder="' + (i === 0 ? T('phOnsite') : T('phHome')) + '">'; });
       h += '</div>';
     } else if (val && typeof val === 'object') {
       h += '<div class="plgroup"><div class="plghead">' + label + '</div>' + plNode(val, p) + '</div>';
