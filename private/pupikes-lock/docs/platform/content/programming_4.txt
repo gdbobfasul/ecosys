@@ -1,0 +1,1011 @@
+# 13 | TypeScript и напреднал дизайн на API
+## Защо TypeScript
+### JavaScript с типове
+- Грешките се хващат преди пускане, редакторът подсказва по-добре
+- Използва се в повечето големи frontend проекти
+```
+npm install -g typescript
+tsc --init
+// hello.ts
+const greet = (name: string): string => `Здравей, ${name}`;
+console.log(greet("Айгерим"));
+tsc hello.ts && node hello.js
+```
+! Инсталирай TypeScript, компилирай hello.ts и предизвикай грешка, като подадеш число вместо текст.
+
+## Типове в TypeScript
+### Основни типове
+```
+let price: number = 150;
+let title: string = "Пране";
+let paid: boolean = false;
+let tags: string[] = ["бързо", "евтино"];
+let id: number | string = 7;          // union
+type Status = "new" | "paid" | "done";
+let s: Status = "paid";
+```
+- any — изключва проверката (избягвай); unknown — по-безопасната алтернатива
+! Опиши с типове данните на една резервация: машина, дата, час, статус (union от 3 стойности).
+
+## Интерфейси и типове на обекти
+### Описание на структура
+```
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  description?: string;      // по избор
+  readonly sku: string;      // не се променя
+}
+interface Drink extends Product { volumeMl: number; }
+const tea: Drink = { id: 1, name: "Чай", price: 60, sku: "T1", volumeMl: 300 };
+```
+! Направи интерфейси Student, Course и Enrollment и масив с 3 записвания.
+
+## Функции с типове и generics
+### Типизирани функции
+```
+function total(items: Product[]): number {
+  return items.reduce((s, p) => s + p.price, 0);
+}
+```
+### Generics — тип като параметър
+```
+function first<T>(arr: T[]): T | undefined { return arr[0]; }
+first<number>([1, 2, 3]);      // number
+first(["a", "b"]);             // string (извежда се сам)
+interface ApiResponse<T> { data: T; total: number; }
+```
+! Напиши generic функция groupBy<T>(items: T[], key: keyof T), която групира обекти по поле.
+
+## Модули, npm и проект с Vite
+### Съвременен frontend проект
+```
+npm create vite@latest shop -- --template vanilla-ts
+cd shop && npm install && npm run dev
+```
+```
+shop/
+├── index.html
+├── src/main.ts
+├── src/api.ts        export function getProducts() {…}
+└── package.json      зависимости и скриптове
+```
+- import { getProducts } from "./api"; npm run build → папка dist за публикуване
+! Създай Vite проект с TypeScript и раздели кода на 2 модула: api.ts и main.ts.
+
+## TypeScript в браузъра
+### DOM с типове
+```
+const input = document.querySelector<HTMLInputElement>("#price")!;
+const out = document.querySelector<HTMLSpanElement>("#total")!;
+input.addEventListener("input", () => {
+  const value = Number(input.value);
+  out.textContent = (value * 1.12).toFixed(2);
+});
+```
+- Изрично посочваме типа на елемента; ! — „сигурен съм, че съществува“
+! Пренапиши калкулатора за пералнята от месец 9 на TypeScript.
+
+## Дизайн на API: версии и пагинация
+### Добри практики
+```
+GET /api/v1/products?page=2&size=20
+{
+  "items": [...],
+  "page": 2, "size": 20, "total": 134, "pages": 7
+}
+```
+- Версия в адреса (v1, v2) — старите клиенти не се чупят
+- Пагинация — никога не връщай хиляди записи наведнъж
+! Добави пагинация (page, size) към GET /students в твоя FastAPI проект.
+
+## Филтри, сортиране и търсене в API
+### Параметри на заявката
+```
+GET /api/v1/products?category=food&min_price=50&sort=-price&q=чай
+```
+```
+@app.get("/api/v1/products")
+def products(category: str | None = None, min_price: int = 0,
+             sort: str = "name", q: str | None = None, db=Depends(get_db)):
+    query = db.query(Product).filter(Product.price >= min_price)
+    if category: query = query.filter(Product.category == category)
+    if q: query = query.filter(Product.name.ilike(f"%{q}%"))
+    ...
+```
+! Добави филтър по град и търсене по име към API на студентите.
+
+## Документация на API
+### OpenAPI / Swagger
+- FastAPI я генерира: описания, примери, статуси
+```
+@app.post("/bookings", status_code=201, summary="Нова резервация",
+          responses={409: {"description": "Часът е зает"}})
+def create_booking(b: BookingIn):
+    """Резервира машина за избран час. Изисква вход."""
+```
+- Добрата документация спестява часове обяснения на колегите
+! Добави summary, описания и примерни данни към всички endpoint-и на API за резервации.
+
+## Качване на файлове
+### UploadFile във FastAPI
+```
+from fastapi import UploadFile, File
+
+@app.post("/upload")
+async def upload(file: UploadFile = File(...)):
+    if file.content_type not in ("image/jpeg", "image/png"):
+        raise HTTPException(400, "Само снимки")
+    data = await file.read()
+    with open(f"uploads/{file.filename}", "wb") as f:
+        f.write(data)
+    return {"name": file.filename, "size": len(data)}
+```
+- Проверявай тип и размер; не вярвай на името на файла
+! Добави качване на снимка на профила към API на студентите с ограничение до 2 MB.
+
+## Фонови задачи
+### Да не чака потребителят
+```
+from fastapi import BackgroundTasks
+
+def send_email(to: str, text: str):
+    ...   # бавна операция
+
+@app.post("/bookings")
+def book(b: BookingIn, tasks: BackgroundTasks):
+    save(b)
+    tasks.add_task(send_email, b.email, "Резервацията е потвърдена")
+    return {"ok": True}
+```
+- Примери: имейли, генериране на PDF, обработка на снимки
+! Добави фонова задача, която записва в лог файл всяка нова резервация.
+
+## Практикум: API клиент на TypeScript
+### Типизиран клиент
+```
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(API_URL + path, {
+    headers: { "Content-Type": "application/json", ...authHeader() }, ...init });
+  if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+  return res.json() as Promise<T>;
+}
+const page = await api<ApiResponse<Student[]>>("/api/v1/students?page=1");
+```
+! Напиши функции getStudents, addStudent, deleteStudent с типове чрез api<T>().
+
+## Практикум: каталог с пагинация
+### Екран „Каталог“
+- Списък с продукти, бутони „предишна/следваща“, търсене, филтър по категория
+- Състояние в адреса: ?page=2&q=чай — за да може връзката да се споделя
+! Направи каталога с TypeScript и твоя API; при смяна на страница адресът да се обновява.
+
+@ Пренапиши To-do приложението от месец 9 на TypeScript с интерфейс Task и типизирани функции.
+@ Добави към твоя API: пагинация, филтри и сортиране за поне един ресурс; документирай ги в /docs.
+@ Добави качване на файлове и фонова задача към проекта си; напиши тест за качването.
+@ Довърши каталога с пагинация и търсене; публикувай frontend-а в GitHub Pages.
+
+# 14 | React основи
+## Защо React
+### Библиотека за интерфейси
+- Интерфейсът се описва като функция от данните: данни → изглед
+- Компоненти за многократна употреба; огромна общност
+```
+npm create vite@latest shop -- --template react-ts
+cd shop && npm install && npm run dev
+```
+```
+src/
+├── main.tsx      стартова точка
+├── App.tsx       главен компонент
+└── components/
+```
+! Създай React проект с Vite и смени текста в App.tsx на „Моят магазин“.
+
+## JSX
+### HTML в JavaScript
+```
+const name = "Айгерим";
+const items = 3;
+return (
+  <div className="card">
+    <h1>Здравей, {name}!</h1>
+    <p>В количката: {items} продукта</p>
+    {items > 0 && <button>Поръчай</button>}
+  </div>
+);
+```
+- className вместо class; един родителски елемент (или <>…</>); {} за изрази
+! Направи компонент „Визитка“ с име, професия и снимка, вземани от променливи.
+
+## Компоненти и props
+### Компонентите получават данни отвън
+```
+type CardProps = { title: string; price: number };
+
+function ProductCard({ title, price }: CardProps) {
+  return <div className="card"><h3>{title}</h3><p>{price} сом</p></div>;
+}
+
+<ProductCard title="Пране" price={150} />
+<ProductCard title="Копие A4" price={5} />
+```
+- Props са само за четене; компонентът не ги променя
+! Направи компонент ServiceCard и покажи 4 услуги от ценоразписа.
+
+## Състояние: useState
+### Данни, които се променят
+```
+import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      Кликнато {count} пъти
+    </button>
+  );
+}
+```
+- При смяна на състоянието React пречертава компонента
+! Направи компонент „Количество“ с бутони − и + (не по-малко от 1) и обща цена.
+
+## Събития и форми
+### Контролирани полета
+```
+const [email, setEmail] = useState("");
+<form onSubmit={e => { e.preventDefault(); send(email); }}>
+  <input value={email} onChange={e => setEmail(e.target.value)} />
+  <button disabled={!email.includes("@")}>Изпрати</button>
+</form>
+```
+- Стойността на полето живее в състоянието — винаги знаем какво е въведено
+! Направи форма за записване в курс с 3 полета и съобщение „Благодарим, <име>!“ след изпращане.
+
+## Списъци и ключове
+### Рисуване на масив
+```
+const [tasks, setTasks] = useState<Task[]>([]);
+<ul>
+  {tasks.map(t => (
+    <li key={t.id}>{t.text}</li>
+  ))}
+</ul>
+setTasks([...tasks, { id: Date.now(), text }]);      // добавяне
+setTasks(tasks.filter(t => t.id !== id));            // изтриване
+```
+- key — уникален и постоянен (id, не индекс)
+- Никога не променяй масива директно — създавай нов
+! Направи списък с бележки: добавяне и изтриване.
+
+## Условно показване
+### Различен изглед според данните
+```
+{loading ? <p>Зареждане…</p> : <ProductList items={items} />}
+{error && <p className="error">{error}</p>}
+{items.length === 0 && <p>Няма продукти</p>}
+```
+- Ранно връщане: if (!user) return <Login />;
+! Добави към бележките: съобщение „Няма бележки“ и превключвател „покажи само важните“.
+
+## Ефекти: useEffect
+### Действия след показване
+```
+useEffect(() => {
+  document.title = `Количка (${count})`;
+}, [count]);            // изпълнява се при промяна на count
+
+useEffect(() => {
+  const id = setInterval(() => setTime(new Date()), 1000);
+  return () => clearInterval(id);   // почистване
+}, []);                 // само веднъж
+```
+! Направи часовник, който се обновява всяка секунда, и запазвай бележките в localStorage с useEffect.
+
+## Данни от API в React
+### Зареждане, грешка, резултат
+```
+const [items, setItems] = useState<Product[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+
+useEffect(() => {
+  fetch(API + "/products")
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(setItems)
+    .catch(() => setError("Грешка при зареждане"))
+    .finally(() => setLoading(false));
+}, []);
+```
+! Покажи студентите от твоя FastAPI сървър в React таблица със „Зареждане…“ и грешка.
+
+## Композиция на компоненти
+### Изграждане от малки части
+```
+<Layout>
+  <Header />
+  <Sidebar categories={cats} onSelect={setCat} />
+  <ProductList items={filtered} />
+</Layout>
+
+function Layout({ children }: { children: React.ReactNode }) {
+  return <div className="layout">{children}</div>;
+}
+```
+- „Вдигане на състоянието“ — общите данни стоят в общия родител
+! Раздели екрана на каталога на 4 компонента и предай избраната категория между тях.
+
+## Стилове в React
+### Възможности
+- Обикновен CSS файл: import "./App.css"
+- CSS модули: Card.module.css → className={styles.card} (без конфликти на имената)
+- Tailwind: className="p-4 rounded-xl shadow"
+- Готови библиотеки с компоненти (напр. Material UI)
+! Оформи каталога с CSS модули; картата да има ефект при посочване с мишката.
+
+## Практикум: каталог с количка — компоненти
+### Структура
+```
+App
+├── Header (брой в количката)
+├── Catalog
+│    └── ProductCard × N  (бутон „Добави“)
+└── Cart
+     └── CartItem × N  (количество, премахване, сума)
+```
+! Направи компонентите със статични данни и работеща количка (useState в App).
+
+## Практикум: каталог — данни от API
+### Свързване с backend
+- Продуктите идват от твоя API; количката се пази в localStorage
+- Бутон „Поръчай“ изпраща POST /orders
+- Съобщения за успех и грешка
+! Свържи каталога с API и направи изпращането на поръчка.
+
+@ Направи React приложение „Тренировки“: форма (дата, вид, минути), списък и обща сума минути за седмицата.
+@ Направи React компонент „Таблица“ с подреждане по колона при клик върху заглавието и търсене.
+@ Направи React приложение, което показва времето за 3 града от Open-Meteo с useEffect и избор на град.
+@ Довърши каталога с количка и поръчка; публикувай го и изпрати връзката.
+
+# 15 | React напреднало и сигурност
+## React Router
+### Няколко страници в едно приложение
+```
+npm install react-router-dom
+<BrowserRouter>
+  <nav><Link to="/">Начало</Link> <Link to="/cart">Количка</Link></nav>
+  <Routes>
+    <Route path="/" element={<Catalog />} />
+    <Route path="/product/:id" element={<ProductPage />} />
+    <Route path="/cart" element={<Cart />} />
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+</BrowserRouter>
+const { id } = useParams();     // в ProductPage
+```
+! Добави страници „Продукт“ (по id) и „Не е намерено“ в каталога.
+
+## Context: общи данни
+### Без предаване през всички нива
+```
+const CartContext = createContext<CartApi | null>(null);
+
+function CartProvider({ children }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const add = (p: Product) => setItems([...items, { ...p, qty: 1 }]);
+  return <CartContext.Provider value={{ items, add }}>{children}</CartContext.Provider>;
+}
+const cart = useContext(CartContext)!;     // във всеки компонент
+```
+- Подходящ за: вход на потребителя, тема, език, количка
+! Премести количката в Context и я използвай от Header и Cart.
+
+## Управление на състоянието със Zustand
+### Просто глобално хранилище
+```
+npm install zustand
+import { create } from "zustand";
+const useCart = create<CartState>(set => ({
+  items: [],
+  add: p => set(s => ({ items: [...s.items, p] })),
+  clear: () => set({ items: [] }),
+}));
+const items = useCart(s => s.items);
+```
+- Redux — за много големи приложения; Zustand — по-малко код за повечето случаи
+! Пренапиши количката със Zustand и сравни с вариантa с Context.
+
+## Собствени hooks
+### Преизползваема логика
+```
+function useFetch<T>(url: string) {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => { fetch(url).then(r => r.json()).then(setData)
+    .catch(() => setError("Грешка")).finally(() => setLoading(false)); }, [url]);
+  return { data, loading, error };
+}
+const { data, loading } = useFetch<Product[]>(API + "/products");
+```
+! Напиши hook useLocalStorage(key, initial), който работи като useState, но запазва стойността.
+
+## Форми с валидация
+### react-hook-form + zod
+```
+const schema = z.object({
+  name: z.string().min(2, "Поне 2 букви"),
+  phone: z.string().regex(/^\+996\d{9}$/, "Формат +996XXXXXXXXX"),
+});
+const { register, handleSubmit, formState: { errors } } =
+  useForm({ resolver: zodResolver(schema) });
+<input {...register("phone")} />
+{errors.phone && <span>{errors.phone.message}</span>}
+```
+! Направи формата за поръчка с валидация на име, телефон (+996) и адрес.
+
+## Вход в React и защитени страници
+### Поток
+```
+Login → POST /login → токен → AuthContext (user, token)
+<Route path="/admin" element={<RequireAuth role="admin"><Admin/></RequireAuth>} />
+```
+```
+function RequireAuth({ children, role }) {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" />;
+  if (role && user.role !== role) return <p>Нямате достъп</p>;
+  return children;
+}
+```
+! Направи страница за вход и защитена страница „Моите поръчки“.
+
+## Сигурност: OWASP Top 10
+### Най-честите уязвимости в уеб
+- Неправилен контрол на достъпа — потребител вижда чужди данни
+- Слабо криптиране, пароли в чист текст
+- Инжекции (SQL, команди), XSS
+- Грешни настройки, стари библиотеки с известни дупки
+- Слаб вход: без ограничение на опитите, слаби пароли
+### Принцип
+- „Никога не вярвай на входа от клиента“ — проверка винаги и на сървъра
+! Прегледай своя Проект 4 по списъка и запиши поне 3 възможни слабости.
+
+## SQL injection и XSS
+### SQL injection
+```
+# ОПАСНО:
+cur.execute(f"SELECT * FROM users WHERE email = '{email}'")
+#  email = "' OR 1=1 --"  → връща всички потребители!
+# ПРАВИЛНО:
+cur.execute("SELECT * FROM users WHERE email = %s", (email,))
+```
+### XSS — чужд скрипт в страницата
+- Никога element.innerHTML = текст_от_потребител; ползвай textContent
+- React екранира автоматично; опасно е само dangerouslySetInnerHTML
+! В учебно приложение покажи как textContent спира XSS, а innerHTML не.
+
+## CSRF, CORS и бисквитки
+### Защити
+- CORS — позволявай само своите домейни, не "*" в продукция
+- Бисквитки: HttpOnly (недостъпни за JS), Secure (само HTTPS), SameSite=Lax
+- CSRF — при бисквитки: токен в формата или SameSite
+- Ограничение на заявките (rate limit) при вход — срещу отгатване на пароли
+! Настрой CORS на API-то си само за адреса на твоя frontend и провери, че друг адрес е отказан.
+
+## Роли и права (RBAC)
+### Кой какво може
+```
+роля       | чете | създава | трие | управлява потребители
+клиент     |  ✓   |   ✓ (свои) |  ✗   |  ✗
+служител   |  ✓   |   ✓     |  ✓   |  ✗
+админ      |  ✓   |   ✓     |  ✓   |  ✓
+```
+```
+def require_role(*roles):
+    def checker(user = Depends(current_user)):
+        if user.role not in roles: raise HTTPException(403, "Забранено")
+        return user
+    return checker
+```
+! Добави роли в API-то си и защити поне 3 endpoint-а според таблицата.
+
+## Лични данни и пароли
+### Добри практики
+- Пази само нужните данни; телефон и адрес — само ако трябват
+- Пароли: bcrypt/argon2, минимум 8 символа, проверка за често срещани пароли
+- Тайните (ключове, пароли за базата) — в .env, никога в Git
+- Резервни копия — криптирани; логове — без пароли и токени
+! Провери историята на Git на проекта си за случайно качени пароли или ключове.
+
+## Практикум: администраторски панел — структура
+### Задание
+- Табло: брой поръчки днес, оборот, нови клиенти
+- Таблици: продукти (CRUD), поръчки (смяна на статус), потребители
+- Достъп само за роля admin
+! Направи страниците и менюто на админ панела със защита по роля.
+
+## Практикум: администраторски панел — действия
+### Довършване
+- Редакция на продукт с валидация; смяна на статус на поръчка
+- Потвърждение преди изтриване; журнал на действията (кой, кога, какво)
+! Довърши CRUD за продуктите в админ панела с потвърждение при изтриване.
+
+@ Добави React Router към проекта си: поне 4 страници, страница 404 и навигация.
+@ Направи AuthContext с вход/изход и защитена страница; токенът да изтича след 8 часа.
+@ Направи одит на сигурността на проекта си по OWASP списъка и поправи поне 3 неща; опиши ги в README.
+@ Добави роли и администраторски права към проекта; напиши тестове, че клиент не може да изтрива.
+@ Довърши админ панела и го покажи на колега за преглед; запиши забележките му.
+
+# 16 | Docker и Linux сървър
+## Защо Docker
+### „При мен работи“ вече не е проблем
+- Контейнерът съдържа приложението и всичко, от което има нужда
+- Еднакво работи на твоя компютър, на колегата и на сървъра
+```
+Образ (image)   — шаблон, „рецепта“   (python:3.12, postgres:16)
+Контейнер       — работещ екземпляр на образа
+Docker Hub      — хранилище с готови образи
+```
+! Инсталирай Docker и пусни docker run hello-world.
+
+## Основни команди
+### Работа с контейнери
+```
+docker run -d --name web -p 8080:80 nginx   # фонов nginx на порт 8080
+docker ps                                    # работещи контейнери
+docker logs web                              # логове
+docker exec -it web bash                     # влизане в контейнера
+docker stop web && docker rm web
+docker images                                # образи
+```
+! Пусни nginx контейнер, отвори localhost:8080 и смени началната страница с docker exec.
+
+## Dockerfile за Python приложение
+### Собствен образ
+```
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+```
+docker build -t myapi .
+docker run -p 8000:8000 myapi
+```
+- .dockerignore: venv, __pycache__, .env, .git
+! Направи Dockerfile за своето FastAPI приложение и го пусни в контейнер.
+
+## Dockerfile за frontend (multi-stage)
+### Строим в един образ, пускаме в друг
+```
+FROM node:20 AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+```
+- Крайният образ е малък — само nginx и готовите файлове
+! Направи multi-stage образ за своя React проект и сравни размера му с node образа.
+
+## Volumes и мрежи
+### Данните да не се губят
+```
+docker volume create pgdata
+docker run -d --name db -e POSTGRES_PASSWORD=secret \
+  -v pgdata:/var/lib/postgresql/data postgres:16
+```
+- Без volume базата изчезва при изтриване на контейнера
+### Мрежи
+```
+docker network create appnet
+docker run --network appnet --name db ...
+docker run --network appnet myapi     # вижда базата по име "db"
+```
+! Пусни PostgreSQL с volume, създай таблица, изтрий контейнера, пусни нов и провери, че данните са там.
+
+## docker compose
+### Цялото приложение с една команда
+```
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: secret, POSTGRES_DB: app }
+    volumes: [pgdata:/var/lib/postgresql/data]
+  api:
+    build: ./backend
+    depends_on: [db]
+    environment: { DATABASE_URL: postgresql+psycopg://postgres:secret@db/app }
+    ports: ["8000:8000"]
+  web:
+    build: ./frontend
+    ports: ["80:80"]
+volumes: { pgdata: {} }
+```
+```
+docker compose up -d --build    docker compose logs -f api    docker compose down
+```
+! Опиши с compose своето API + PostgreSQL и пусни двете заедно.
+
+## Променливи на средата и тайни
+### Настройките извън кода
+```
+# .env  (НЕ се качва в Git — добави го в .gitignore)
+DATABASE_URL=postgresql+psycopg://postgres:secret@db/app
+SECRET_KEY=дълъг-случаен-низ
+```
+```
+import os
+SECRET_KEY = os.environ["SECRET_KEY"]
+```
+- В Git — само .env.example с празни стойности
+! Премести всички пароли и ключове от кода в .env и добави .env.example.
+
+## Сигурност на Linux сървъра
+### Основна защита
+```
+adduser deploy && usermod -aG sudo deploy    # отделен потребител
+# /etc/ssh/sshd_config: PermitRootLogin no, PasswordAuthentication no
+sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
+sudo apt install fail2ban                    # блокира отгатващи пароли
+sudo apt install unattended-upgrades         # автоматични обновления
+```
+! На учебния сървър провери кои портове са отворени (sudo ss -tulpn) и настрой ufw.
+
+## nginx пред контейнерите
+### Reverse proxy
+```
+server {
+  server_name myapp.kg;
+  location /api/ { proxy_pass http://127.0.0.1:8000/; }
+  location /     { proxy_pass http://127.0.0.1:8080/; }
+}
+```
+```
+Интернет → nginx :80/:443 → api :8000
+                         → web :8080
+```
+- Един публичен вход, няколко вътрешни услуги
+! Настрой nginx да разпределя / и /api/ към два контейнера.
+
+## Домейн и HTTPS
+### Стъпки
+- Купуване на домейн (.kg, .com) → A запис към IP на сървъра
+- Проверка: nslookup myapp.kg
+```
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d myapp.kg -d www.myapp.kg
+sudo certbot renew --dry-run      # автоматично подновяване
+```
+- Пренасочване от HTTP към HTTPS
+! На учебния поддомейн включи HTTPS и провери катинарчето в браузъра.
+
+## Резервни копия на базата
+### Без резервно копие няма данни
+```
+docker exec db pg_dump -U postgres app > backup_$(date +%F).sql
+# възстановяване:
+cat backup_2028-04-10.sql | docker exec -i db psql -U postgres app
+```
+```
+# crontab -e   — всеки ден в 03:00
+0 3 * * * /home/deploy/backup.sh
+```
+- Правило 3-2-1: 3 копия, 2 различни носителя, 1 извън сървъра
+! Напиши backup.sh, който прави копие и изтрива копията, по-стари от 7 дни.
+
+## Практикум: проектът в Docker
+### Задание
+- backend, frontend и база в docker compose
+- .env за настройките, volume за базата, healthcheck за базата
+- README: как се пуска с една команда
+! Направи compose файла за своя проект и го пусни на своя компютър.
+
+## Практикум: публикуване с compose на VPS
+### Стъпки
+```
+ssh deploy@server
+git clone https://github.com/ivan/project.git && cd project
+cp .env.example .env && nano .env
+docker compose up -d --build
+```
+- nginx + HTTPS отпред; backup по cron
+! Публикувай проекта на учебния сървър с docker compose и провери от телефона.
+
+@ Направи Dockerfile за два от проектите си (Python и frontend) и ги пусни в контейнери.
+@ Опиши в docker compose приложение с API, база данни и Adminer (уеб интерфейс за базата).
+@ Направи скрипт за резервно копие и възстановяване на базата; изпробвай възстановяването.
+@ Публикувай проекта си в Docker на сървъра с HTTPS и опиши стъпките в README.
+
+# 17 | Тестване, CI/CD и наблюдение
+## Пирамида на тестовете
+### Видове тестове
+```
+        /\        E2E — целият потребителски път (малко, бавни)
+       /  \
+      /----\      Интеграционни — API + база
+     /      \
+    /--------\    Unit — отделни функции (много, бързи)
+```
+- Тестовете са документация и защита при промени
+! За функционалността „резервация“ запиши по 2 примера за unit, интеграционен и E2E тест.
+
+## pytest напреднало
+### Fixtures и parametrize
+```
+import pytest
+
+@pytest.fixture
+def cart():
+    return Cart()
+
+@pytest.mark.parametrize("qty,expected", [(1, 150), (2, 300), (0, 0)])
+def test_total(cart, qty, expected):
+    cart.add("Пране", 150, qty)
+    assert cart.total() == expected
+
+def test_negative(cart):
+    with pytest.raises(ValueError):
+        cart.add("Пране", 150, -1)
+```
+! Пренапиши тестовете си с fixture и parametrize — поне 6 случая.
+
+## Тестове на API с тестова база
+### Отделна база за тестовете
+```
+@pytest.fixture
+def client():
+    engine = create_engine("sqlite:///./test.db")
+    Base.metadata.create_all(engine)
+    app.dependency_overrides[get_db] = lambda: Session(engine)
+    yield TestClient(app)
+    Base.metadata.drop_all(engine)
+
+def test_create_booking(client):
+    r = client.post("/bookings", json={...})
+    assert r.status_code == 201
+```
+! Напиши интеграционни тестове: създаване на резервация и отказ (409) при зает час.
+
+## Тестове на React компоненти
+### Vitest + Testing Library
+```
+import { render, screen, fireEvent } from "@testing-library/react";
+test("брояч се увеличава", () => {
+  render(<Counter />);
+  fireEvent.click(screen.getByRole("button"));
+  expect(screen.getByText(/1/)).toBeInTheDocument();
+});
+```
+- Тестваме това, което вижда потребителят, а не вътрешните детайли
+! Напиши 3 теста за компонента „Количество“ (+, −, не пада под 1).
+
+## End-to-end тестове с Playwright
+### Браузър, управляван от код
+```
+import { test, expect } from "@playwright/test";
+test("вход и поръчка", async ({ page }) => {
+  await page.goto("http://localhost:5173/login");
+  await page.fill("#email", "test@mail.kg");
+  await page.fill("#password", "Test12345");
+  await page.click("text=Вход");
+  await expect(page.getByText("Здравей")).toBeVisible();
+});
+```
+! Напиши E2E тест за добавяне на продукт в количката.
+
+## Покритие на кода
+### Колко от кода е проверен
+```
+pip install pytest-cov
+pytest --cov=app --cov-report=html
+```
+- Целта не е 100%, а важните части: пари, права, данни
+- Непокрити редове → потенциални скрити бъгове
+! Пусни coverage на проекта си, намери непокрит важен модул и добави тест за него.
+
+## GitHub Actions: първи workflow
+### Автоматизация в GitHub
+```
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: pytest
+```
+! Добави този workflow в проекта си и виж резултата в раздела Actions.
+
+## CI: проверки при всеки push
+### Какво проверяваме
+- Тестове на backend и frontend; линтери (ruff, eslint); проверка на типове (mypy, tsc)
+- Pull request не се слива, ако проверките са червени (branch protection)
+```
+push → [lint] → [tests] → [build] → ✓ зелено → merge
+```
+! Добави ruff и eslint в CI и включи защита на клона main.
+
+## CD: автоматичен деплой
+### От commit до сървъра
+```
+- name: Deploy
+  if: github.ref == 'refs/heads/main'
+  run: |
+    ssh deploy@${{ secrets.SERVER }} \
+      "cd project && git pull && docker compose up -d --build"
+```
+- Тайните (ключ, адрес) — в GitHub Secrets
+- Само след успешни тестове; възможност за връщане към предна версия
+! Настрой автоматичен деплой на учебния сървър при push в main.
+
+## Логове
+### Какво се случва в приложението
+```
+import logging
+logging.basicConfig(level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("bookings")
+log.info("Нова резервация: машина %s, час %s", machine_id, hour)
+log.warning("Опит за резервация на зает час")
+log.error("Грешка при плащане", exc_info=True)
+```
+- Нива: DEBUG, INFO, WARNING, ERROR, CRITICAL; без пароли в логовете
+! Добави логове в 5 важни места на API-то си и ги прегледай с docker compose logs.
+
+## Наблюдение: uptime и грешки
+### Знаем преди клиента
+- Uptime проверка (напр. UptimeRobot): сигнал при спиране на сайта
+- Sentry — събира грешките от backend и frontend със стека
+- Метрики: време за отговор, натоварване, свободно място на диска
+- Endpoint /health, който проверява и базата
+! Добави /health в API-то и настрой безплатна uptime проверка за сайта си.
+
+## Code review
+### Как преглеждаме чужд код
+- Разбираем ли е? Има ли тестове? Обработени ли са грешките? Сигурно ли е?
+- Коментарите са към кода, не към човека: „Тук може да има SQL injection, предлагам…“
+- Малки pull request-и (до ~300 реда) се преглеждат по-добре
+! Прегледай примерния pull request, който е на екрана, и напиши поне 3 полезни коментара към кода.
+
+## Практикум: CI/CD за проекта
+### Пълна верига
+```
+commit → PR → CI (lint + тестове + build) → review → merge → CD (деплой) → /health ✓
+```
+! Довърши веригата за проекта си и направи демонстрационна промяна, която стига до сървъра автоматично.
+
+@ Напиши поне 10 unit теста и 3 интеграционни теста за проекта си; качи ги в GitHub.
+@ Напиши 2 E2E теста с Playwright за основните потребителски пътища в проекта.
+@ Настрой CI с линтер и тестове; включи защита на main и направи PR, който минава проверките.
+@ Добави логове, /health и uptime наблюдение; опиши в README как се следи приложението.
+
+# 18 | Изкуствен интелект в разработката
+## AI асистенти за програмиране
+### Какво могат
+- Обясняват код, предлагат решения, пишат тестове и документация, намират грешки
+### Какво не могат (или правят грешно)
+- Измислят несъществуващи функции и библиотеки; не познават твоя проект изцяло
+- Могат да предложат несигурен или остарял код
+### Правило
+- Ти носиш отговорност за всеки ред, който качиш — разбери го, преди да го приемеш
+! Помоли AI асистент да обясни функция от твоя проект и провери дали обяснението е вярно.
+
+## Добри заявки (prompt) за код
+### Структура на добрата заявка
+```
+Контекст: FastAPI + SQLAlchemy 2.0, PostgreSQL.
+Задача: endpoint GET /bookings?date=YYYY-MM-DD, връща резервациите за деня.
+Изисквания: пагинация, 400 при грешна дата, тип на отговора.
+Формат: само кодът на функцията и 2 теста с pytest.
+```
+- Конкретно, с контекст, ограничения и желан формат
+- Давай пример за вход и изход; искай малки стъпки
+! Напиши заявка за функция от домашното и сравни резултата от кратка и от подробна заявка.
+
+## Проверка на генериран код
+### Чеклист
+- Пусни го и напиши тестове — работи ли наистина?
+- Сигурност: SQL с параметри? Проверка на правата? Тайни в кода?
+- Съществуват ли използваните функции във версията, която ползваш?
+- Разбираш ли всеки ред? Ако не — питай и проверявай в документацията
+! Прегледай 3 примера на AI код от екрана на преподавателя и намери грешките в тях.
+
+## LLM API: първа заявка
+### Езиков модел от твоя код
+```
+import os, requests
+r = requests.post(API_URL,
+    headers={"Authorization": f"Bearer {os.environ['LLM_API_KEY']}"},
+    json={"model": MODEL, "messages": [
+        {"role": "system", "content": "Ти си помощник на пералня. Отговаряй кратко."},
+        {"role": "user", "content": "Колко струва пране с омекотител?"}]})
+print(r.json())
+```
+- Ключът — в .env; заявките струват пари — ограничи броя и дължината
+! Изпрати 3 въпроса до учебния LLM API и сравни отговорите при различни системни инструкции.
+
+## Приложение с LLM: помощник за често задавани въпроси
+### Архитектура
+```
+Потребител → React чат → FastAPI /ask → [ЧЗВ текст + въпрос] → LLM → отговор
+```
+- Подаваме на модела нашите правила и цени като контекст
+- Ако отговорът не е в контекста — моделът казва „не знам, обадете се на …“
+! Направи endpoint /ask, който отговаря на въпроси само по ценоразписа, подаден като контекст.
+
+## Етика, лични данни и лицензи
+### Отговорна употреба
+- Не изпращай лични данни на клиенти и тайни към външни AI услуги
+- Проверявай лицензите на кода и библиотеките (MIT, GPL…)
+- Казвай на потребителите, когато говорят с AI, а не с човек
+- Пристрастия: моделът може да греши систематично — проверявай важните решения
+! Напиши кратка политика (5 точки) за използване на AI в твоя екип.
+
+## Проект 5: планиране
+### Самостоятелен проект с всичко научено
+- Full-stack: React + TypeScript, FastAPI, PostgreSQL, Docker, CI
+- По желание — функция с LLM
+- Примери: система за записване в курсове, складова програма, CRM за малка фирма
+! Напиши план: user stories, схема на базата, списък с API адреси, скици на екраните.
+
+## Проект 5: backend
+### Работа
+- Модели, миграции, endpoint-и, роли, валидация, тестове
+- Ежедневни малки commit-и
+! Довърши моделите и основните endpoint-и с тестове.
+
+## Проект 5: frontend
+### Работа
+- Страници с React Router, форми с валидация, вход, защитени страници
+- Съобщения за грешки, зареждане, адаптивен дизайн
+! Свържи основните екрани с API-то.
+
+## Проект 5: тестове и Docker
+### Довършване
+- Unit + интеграционни + 1 E2E тест; CI в GitHub Actions
+- docker compose; README с инструкции и снимки на екраните
+! Пусни целия проект с docker compose up и покажи зелен CI.
+
+## Проект 5: представяне
+### 4 минути на човек
+- Проблем и решение → демонстрация → архитектура → какво научих
+- Въпроси от групата
+! Попълни на екрана формата за представяне на Проект 5: проблем, архитектура, връзка към живата версия, екранни снимки и какво научи.
+
+## Преговор: семестър 3
+### Теми
+```
+TypeScript → API дизайн → React → Router/Context → Сигурност → Docker → Тестове → CI/CD → AI
+```
+### Примерни въпроси
+- Каква е разликата между props и state? Какво е XSS и как се спира?
+- Каква е разликата между образ и контейнер? Какво прави CI?
+! Реши пробен вариант на изпита (15 минути).
+
+## ИЗПИТ: Семестър 3
+### Изпит — 60 минути
+- Част 1 (15 мин): 15 въпроса с избор — TypeScript, React, сигурност, Docker, CI/CD
+- Част 2 (20 мин): React компонент със състояние и данни от API
+- Част 3 (25 мин): Dockerfile + compose за дадено приложение и 2 теста с pytest
+### Правила
+- На компютъра, без AI асистенти и без интернет освен документацията; максимум 100 точки, успешен резултат от 60
+
+@ Използвай AI асистент, за да напишеш тестове за 3 функции от проекта си; провери ги, поправи грешките и опиши какво е сбъркал асистентът.
+@ Направи малко приложение „Помощник за ЧЗВ“ с LLM API и ограничение: отговаря само според подадения текст.
+@ Работи по Проект 5: довърши backend-а с тестове.
+@ Работи по Проект 5: довърши frontend-а и Docker; подготви 4-минутна презентация.
+@ Подготовка за изпита: реши отново домашните от месеци 14–17, които ти бяха най-трудни.

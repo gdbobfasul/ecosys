@@ -10,6 +10,11 @@ contextBridge.exposeInMainWorld('train', {
   onItems: (cb) => ipcRenderer.on('train-items', (_e, d) => cb(d)),
   sendAnswer: (payload) => ipcRenderer.send('train-answer', payload),
 });
+// Авто-презентация по график — получава урока (слайдове+задача) и връща отговор.
+contextBridge.exposeInMainWorld('lesson', {
+  onLesson: (cb) => ipcRenderer.on('lesson-data', (_e, d) => cb(d)),
+  sendAnswer: (payload) => ipcRenderer.send('train-answer', payload),
+});
 // Лека лента-предупреждение.
 contextBridge.exposeInMainWorld('notice', {
   onText: (cb) => ipcRenderer.on('notice-text', (_e, t) => cb(t)),

@@ -103,6 +103,43 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
   ok('график: резервацията е в деня', !!day15 && day15.entries.some(e => e.type === 'reservation' && e.name === 'Иван'));
   ok('резервацията вписа предплатено', M.report(server.store).byItem['reservation'] > 0);
 
+  // 11) записване за обучение → groupStart + качване на course-data към слота
+  server.cmd({ action: 'enroll', name: 'Пешо', payload: { course: 'programming', period: 'm1', groupStart: '2027-01-13' }, slot: 2 });
+  const enr = await waitFor('enroll');
+  ok('enroll стига до агента с groupStart', enr.enrollment && enr.enrollment.groupStart === '2027-01-13');
+  const cd = await waitFor('course-data');
+  ok('course-data: курс+уроци+група', cd.course && cd.course.key === 'programming' && cd.course.lessons.length > 0 && cd.group && cd.group.start === '2027-01-13');
+  ok('course-data: групата не е активна (<6)', cd.active === false);
+  agent.setCourseData(cd);
+  ok('агентът пази course-data', !!(agent.courseData && agent.courseData.course));
+
+  // 12) отговор от обучаван → записва се в сървъра (store.answers)
+  ws.send(JSON.stringify({ type: 'train-answer', course: 'programming', groupStart: '2027-01-13', dateKey: '2027-01-13', lessonNo: 1, taskId: 'l1', text: 'готово' }));
+  await new Promise(r => setTimeout(r, 80));
+  const ans = (server.store.answers || []);
+  ok('train-answer се записа с курс/урок', ans.length === 1 && ans[0].course === 'programming' && ans[0].lessonNo === 1 && ans[0].text === 'готово');
+  ok('server.answers() ги връща', server.answers().length === 1);
+
+  // 13) смяна офис → домашно: освобождава слота, без промяна в дневника
+  const ledgerBefore = M.report(server.store).total;
+  server.cmd({ action: 'switchToHome', id: enr.enrollment.id });
+  const rem = await waitFor('enroll-remove');
+  ok('enroll-remove стига до стария офис слот', rem.id === enr.enrollment.id);
+  const eRow = server.store.enrollments.find(e => e.id === enr.enrollment.id);
+  ok('записът вече е домашен (slot=null)', eRow && eRow.slot === null);
+  ok('дневникът не е променен (цената пази)', M.report(server.store).total === ledgerBefore);
+
+  // 14) активността се опреснява на вече записания офис курсист щом групата стигне 6
+  //     (CODE е офис слот 2; първи запис → active=false; след 6-ия → re-push active=true)
+  server.cmd({ action: 'enroll', name: 'Г1', payload: { course: 'bulgarian', period: 'y1', groupStart: '2027-04-13', code: CODE } });
+  await new Promise(r => setTimeout(r, 90));
+  const cd1 = [...msgs].reverse().find(m => m.type === 'course-data' && m.course && m.course.key === 'bulgarian');
+  ok('нов запис → course-data (български) active=false (сам)', !!cd1 && cd1.active === false);
+  for (let i = 2; i <= 6; i++) server.cmd({ action: 'enroll', name: 'Г' + i, payload: { course: 'bulgarian', period: 'y1', groupStart: '2027-04-13' } });
+  await new Promise(r => setTimeout(r, 150));
+  const lastCd = [...msgs].reverse().find(m => m.type === 'course-data' && m.course && m.course.key === 'bulgarian');
+  ok('след 6-ия запис групата е активна (re-push active=true)', !!lastCd && lastCd.active === true);
+
   ws.close(); server.stop();
   console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==\n`);
   process.exit(failed ? 1 : 0);

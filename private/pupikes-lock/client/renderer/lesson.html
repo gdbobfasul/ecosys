@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Pupikes-Lock — Обучение</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, system-ui, sans-serif; background: #0f1420; color: #e8eef7; height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 8px 14px; background: #182235; border-bottom: 1px solid #22314d; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header b { font-size: 15px; } header .meta { color: #8aa0c0; font-size: 13px; }
+  .spacer { flex: 1; }
+  .phase { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #23324e; }
+  .phase.task { background: #3a5db0; }
+  .timer { font-variant-numeric: tabular-nums; font-size: 15px; color: #9fb6d6; }
+  .langpick { background: #1e2430; color: #e9edf3; border: 1px solid #2a3140; border-radius: 8px; padding: 4px 6px; font: inherit; max-width: 150px; }
+  main { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; padding: 12px; overflow: hidden; }
+  .pane { background: #141b29; border: 1px solid #22314d; border-radius: 10px; padding: 14px; overflow: auto; }
+  .pane h2 { margin: 0 0 10px; font-size: 18px; color: #cfe0f6; }
+  .pane h3 { margin: 0 0 8px; font-size: 13px; color: #9fb6d6; text-transform: uppercase; letter-spacing: .04em; }
+  ul { margin: 0 0 10px; padding-left: 20px; line-height: 1.6; }
+  pre { background: #0f1623; border: 1px solid #1d2a42; border-radius: 8px; padding: 10px; overflow: auto; white-space: pre-wrap; line-height: 1.5; }
+  .nav { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  button { background: #3a5db0; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font: inherit; cursor: pointer; }
+  button.ghost { background: #23324e; }
+  button:disabled { opacity: .4; cursor: default; }
+  textarea { width: 100%; height: 120px; resize: vertical; background: #0f1623; color: #e8eef7; border: 1px solid #22314d; border-radius: 8px; padding: 10px; font: inherit; }
+  canvas { width: 100%; height: 160px; background: #fff; border-radius: 8px; cursor: crosshair; touch-action: none; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .ok { color: #58d68d; font-size: 13px; }
+  .good { color: #58d68d; } .bad { color: #ff8f9e; }
+  .voice { margin-top: 10px; padding: 10px; background: #0f1623; border: 1px solid #1d2a42; border-radius: 8px; }
+  .task { border-color: #3a5db0; }
+  .homework { margin-top: 10px; padding: 8px 10px; background: #1b2335; border-radius: 8px; font-size: 13px; color: #cbd6e6; }
+</style>
+</head>
+<body>
+<header>
+  <b id="title">Обучение</b>
+  <span class="meta" id="meta"></span>
+  <span class="spacer"></span>
+  <span class="phase" id="phase"></span>
+  <span class="timer" id="timer">--:--</span>
+  <span id="langbox"></span>
+</header>
+<main>
+  <section class="pane" id="slidePane">
+    <h2 id="slideTitle"></h2>
+    <div id="slideBody"></div>
+    <div class="nav">
+      <button class="ghost" id="prev"></button>
+      <span class="meta" id="counter"></span>
+      <button class="ghost" id="next"></button>
+      <span class="spacer"></span>
+      <button id="toTask"></button>
+    </div>
+  </section>
+  <section class="pane task" id="taskPane">
+    <h3 id="taskH"></h3>
+    <div id="taskText" style="white-space:pre-wrap;line-height:1.5"></div>
+    <div class="homework" id="homeworkBox" hidden></div>
+    <div class="voice" id="voiceBox" hidden>
+      <div class="row">
+        <button class="ghost" id="readBtn"></button>
+        <button class="ghost" id="listenBtn"></button>
+        <label class="meta">⏩ <input type="range" id="rate" min="0.6" max="1.2" step="0.1" value="0.9" style="width:90px"></label>
+      </div>
+      <div class="meta" id="voiceText" style="margin-top:6px"></div>
+      <div id="voiceResult" style="margin-top:4px"></div>
+    </div>
+    <h3 id="answerH" style="margin-top:12px"></h3>
+    <textarea id="answer"></textarea>
+    <canvas id="cv" width="420" height="160" style="margin-top:8px"></canvas>
+    <div class="row"><button class="ghost" id="clear"></button></div>
+    <div class="row"><button id="send"></button><span class="ok" id="sent"></span></div>
+  </section>
+</main>
+<script src="i18n.js"></script>
+<script>
+  const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const VLANG = { english: 'en-US', bulgarian: 'bg-BG' };
+
+  let L = null;            // текущият урок (lesson-data)
+  let slides = [], si = 0, startedAt = 0, taskForced = false;
+  const MATERIAL_MIN = 45, TASK_MIN = 15, EXAM_MIN = 60;
+
+  function labels() {
+    $('prev').textContent = TL('lPrev'); $('next').textContent = TL('lNext'); $('toTask').textContent = TL('lToTask');
+    $('taskH').textContent = TL('lTask'); $('answerH').textContent = TL('paneAnswer');
+    $('answer').placeholder = TL('answerPh'); $('clear').textContent = TL('clearSketch'); $('send').textContent = TL('sendAnswer');
+    $('readBtn').textContent = TL('lRead'); $('listenBtn').textContent = TL('lListen');
+  }
+
+  function renderSlide() {
+    const s = slides[si] || { title: '', blocks: [] };
+    $('slideTitle').textContent = s.title || '';
+    let h = '';
+    for (const b of (s.blocks || [])) {
+      if (b.type === 'code') h += '<pre>' + esc(b.text || '') + '</pre>';
+      else if (b.type === 'bullets') h += '<ul>' + (b.items || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    }
+    $('slideBody').innerHTML = h;
+    $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length;
+    $('prev').disabled = si === 0; $('next').disabled = si >= slides.length - 1;
+    setupVoice(s);
+  }
+
+  function render(d) {
+    L = d || {}; slides = (L.lesson && L.lesson.slides) || []; si = 0; startedAt = Date.now(); taskForced = false;
+    $('title').textContent = L.courseTitle || TL('trainTitle');
+    $('meta').textContent = (L.no != null ? (TL('lLessonNo') + ' #' + L.no) : '') + (L.date ? ' · ' + L.date : '');
+    $('taskText').textContent = (L.lesson && L.lesson.task) || '';
+    if (L.homework) { $('homeworkBox').hidden = false; $('homeworkBox').textContent = '🏠 ' + TL('lHomework') + ': ' + L.homework; }
+    else $('homeworkBox').hidden = true;
+    labels(); renderSlide();
+  }
+
+  /* ---------- фазов таймер 45 мин материал → 15 мин задача ---------- */
+  function phase() {
+    const exam = L && L.kind === 'exam';
+    const el = (Date.now() - startedAt) / 60000;
+    if (exam) return el < EXAM_MIN ? { label: TL('lTask'), left: EXAM_MIN - el, cls: 'task' } : { label: '', left: 0 };
+    if (el < MATERIAL_MIN) return { label: TL('lMaterial'), left: MATERIAL_MIN - el };
+    if (el < MATERIAL_MIN + TASK_MIN) return { label: TL('lTask'), left: MATERIAL_MIN + TASK_MIN - el, cls: 'task', task: true };
+    return { label: '', left: 0, task: true };
+  }
+  setInterval(() => {
+    if (!L) return;
+    const p = phase();
+    $('phase').textContent = p.label; $('phase').className = 'phase ' + (p.cls || '');
+    const sec = Math.max(0, Math.round((p.left || 0) * 60));
+    $('timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    if ((p.task || taskForced) && $('taskPane').scrollIntoView) { /* задачата е винаги видима вдясно */ }
+  }, 1000);
+
+  /* ---------- глас (само английски/български) ---------- */
+  const synth = window.speechSynthesis;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function voiceLangFor() { return VLANG[L && L.course] || null; }
+  function phrasesOf(slide) {
+    const out = [], L2 = voiceLangFor();
+    const addEn = seg => { seg = seg.replace(/\[[^\]]*\]/g, ' ').replace(/^[✗✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
+      const lat = (seg.match(/[A-Za-z]/g) || []).length, cyr = (seg.match(/[А-Яа-яЁё]/g) || []).length;
+      if (lat >= 3 && cyr === 0 && !out.includes(seg)) out.push(seg); };
+    const addBg = seg => { seg = seg.replace(/\([^)]*\)/g, ' ').replace(/^[✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
+      if ((seg.match(/[А-Яа-я]/g) || []).length >= 3 && !out.includes(seg)) out.push(seg); };
+    (slide.blocks || []).forEach(b => {
+      const lines = b.type === 'code' ? (b.text || '').split('\n') : (b.items || []);
+      lines.forEach(line => line.split(/\s{2,}|\s[—→=]\s|\t|\s\/\s|\|/).forEach(L2 === 'en-US' ? addEn : addBg));
+    });
+    return out;
+  }
+  let voiceList = [], vi = 0;
+  function setupVoice(slide) {
+    const vl = voiceLangFor();
+    if (!vl) { $('voiceBox').hidden = true; return; }
+    voiceList = phrasesOf(slide); vi = 0;
+    $('voiceBox').hidden = voiceList.length === 0;
+    $('voiceText').textContent = voiceList[0] || '';
+    $('voiceResult').innerHTML = '';
+  }
+  function say(text) {
+    if (!synth || !text) return;
+    synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = voiceLangFor() || 'en-US'; u.rate = +$('rate').value; synth.speak(u);
+  }
+  const norm = t => t.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'а-я ]/g, ' ').split(/\s+/).filter(Boolean);
+  function score(said, target) {
+    const s = norm(said), t = norm(target); if (!t.length) return 0;
+    let hit = 0; const pool = [...s]; t.forEach(w => { const k = pool.indexOf(w); if (k >= 0) { hit++; pool.splice(k, 1); } });
+    return Math.round(100 * hit / t.length);
+  }
+  function listen() {
+    const target = voiceList[vi]; if (!target) return;
+    if (!SR) { $('voiceResult').innerHTML = '<span class="bad">' + TL('lNoMic') + '</span>'; return; }
+    const r = new SR(); r.lang = voiceLangFor() || 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
+    $('voiceResult').textContent = '…';
+    r.onresult = e => { const alts = Array.from(e.results[0]).map(a => a.transcript);
+      const best = alts.map(a => ({ a, p: score(a, target) })).sort((x, y) => y.p - x.p)[0];
+      const ok = best.p >= 80;
+      $('voiceResult').innerHTML = TL('lHeard') + ': „' + esc(best.a) + '“<br><span class="' + (ok ? 'good' : 'bad') + '">' + TL('lMatch') + ' ' + best.p + '% — ' + (ok ? TL('lExcellent') : TL('lTryAgain')) + '</span>'; };
+    r.onerror = () => { $('voiceResult').innerHTML = '<span class="bad">' + TL('lNoMic') + '</span>'; };
+    r.start();
+  }
+
+  /* ---------- скица ---------- */
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  function fit() { const r = cv.getBoundingClientRect(); cv.width = r.width; cv.height = r.height; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.strokeStyle = '#123'; ctx.lineWidth = 2; ctx.lineCap = 'round'; }
+  let drawing = false, lx = 0, ly = 0;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { drawing = true;[lx, ly] = pos(e); });
+  cv.addEventListener('pointermove', e => { if (!drawing) return; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke();[lx, ly] = [x, y]; });
+  window.addEventListener('pointerup', () => drawing = false);
+  setTimeout(fit, 40);
+
+  /* ---------- бутони ---------- */
+  $('prev').onclick = () => { if (si > 0) { si--; renderSlide(); } };
+  $('next').onclick = () => { if (si < slides.length - 1) { si++; renderSlide(); } };
+  $('toTask').onclick = () => { taskForced = true; $('taskPane').scrollIntoView({ behavior: 'smooth' }); $('answer').focus(); };
+  $('clear').onclick = fit;
+  $('readBtn').onclick = () => say(voiceList[vi]);
+  $('listenBtn').onclick = listen;
+  $('send').onclick = () => {
+    const text = $('answer').value;
+    let drawingData = null;
+    try { const blank = document.createElement('canvas'); blank.width = cv.width; blank.height = cv.height; const b = blank.getContext('2d'); b.fillStyle = '#fff'; b.fillRect(0, 0, blank.width, blank.height); if (cv.toDataURL() !== blank.toDataURL()) drawingData = cv.toDataURL('image/png'); } catch {}
+    const payload = { course: L.course, groupStart: L.groupStart, dateKey: L.date, lessonNo: L.no, taskId: 'l' + (L.no || 0), text, drawing: drawingData };
+    if (window.lesson) window.lesson.sendAnswer(payload);
+    $('sent').textContent = TL('sentOk');
+    setTimeout(() => { $('sent').textContent = ''; }, 2500);
+  };
+
+  if (window.CLI18N) { window.onI18n = () => { labels(); if (L) { $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length; } }; window.CLI18N.apply(window.CLI18N.cur()); }
+  if (window.CLI18N && window.CLI18N.mountPicker) { /* клиентът няма mountPicker; пропуска */ }
+  if (window.lesson) window.lesson.onLesson(render);
+</script>
+</body>
+</html>

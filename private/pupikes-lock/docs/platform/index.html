@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учебна платформа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Учебна платформа</div>
+  <label>Курс <select id="course"></select></label>
+  <label>Група <select id="group"></select></label>
+  <nav class="tabs">
+    <button data-view="calendar" class="active">Календар</button>
+    <button data-view="lesson">Урок</button>
+    <button data-view="exams">Изпити</button>
+    <button data-view="homework">Домашни</button>
+  </nav>
+  <button id="todayBtn" class="primary">Днешният урок</button>
+  <span id="mode" class="mode"></span>
+</header>
+
+<main>
+  <section id="view-calendar" class="view active">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Търсене по тема…">
+      <label><input type="checkbox" id="onlyExams"> само изпити</label>
+      <button id="printBtn">Печат</button>
+    </div>
+    <div id="calendar"></div>
+  </section>
+
+  <section id="view-lesson" class="view">
+    <div class="lesson-head">
+      <div>
+        <div id="lessonMeta" class="meta"></div>
+        <h1 id="lessonTitle"></h1>
+        <div id="voiceBar" class="voice-bar" hidden>
+          <button id="readBtn" title="Приложението чете английските изречения от слайда">🔊 Чети на английски</button>
+          <button id="practiceBtn" title="Приложението казва изречение, курсистът го повтаря, приложението проверява">🎤 Слушай и повтори</button>
+          <label>скорост <select id="rate"><option value="0.7">бавно</option><option value="0.9" selected>нормално</option><option value="1.05">бързо</option></select></label>
+        </div>
+      </div>
+      <div class="timer-box">
+        <div id="phase" class="phase"></div>
+        <div id="timer" class="timer">--:--</div>
+        <div class="timer-buttons teacher-only">
+          <button id="startBtn">Старт</button>
+          <button id="taskBtn">Задача</button>
+          <button id="resetBtn">Нулиране</button>
+        </div>
+      </div>
+    </div>
+    <div id="slide" class="slide"></div>
+    <div class="slide-nav">
+      <button id="prevLesson" title="Предишен урок">« Урок</button>
+      <button id="prevSlide">‹ Назад</button>
+      <span id="slideNo"></span>
+      <button id="nextSlide">Напред ›</button>
+      <button id="nextLesson" title="Следващ урок">Урок »</button>
+      <button id="fsBtn" title="Цял екран (F)">⛶</button>
+    </div>
+  </section>
+
+  <div id="speakPanel" class="speak-panel" hidden>
+    <div class="speak-box">
+      <div class="meta" id="speakCount"></div>
+      <div id="speakText" class="speak-text"></div>
+      <div class="speak-buttons">
+        <button id="sayBtn">▶ Чуй</button>
+        <button id="listenBtn" class="primary">🎤 Кажи</button>
+        <button id="prevSay">‹</button>
+        <button id="nextSay">Следващо ›</button>
+        <button id="closeSay">Затвори</button>
+      </div>
+      <div id="speakResult" class="speak-result"></div>
+    </div>
+  </div>
+
+  <section id="view-exams" class="view"><div id="exams"></div></section>
+  <section id="view-homework" class="view"><div id="homework"></div></section>
+</main>
+
+<script src="data/courses.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

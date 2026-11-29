@@ -1,0 +1,1108 @@
+# 7 | HTML и CSS
+## Как работи уеб страницата
+### Три езика на уеба
+- HTML — съдържание и структура („скелет“)
+- CSS — външен вид („дрехи“)
+- JavaScript — поведение („мускули“)
+### Структура на документ
+```
+<!DOCTYPE html>
+<html lang="bg">
+  <head>
+    <meta charset="utf-8">
+    <title>Моята страница</title>
+  </head>
+  <body>
+    <h1>Здравей!</h1>
+  </body>
+</html>
+```
+! Създай index.html с горната структура, свое заглавие и параграф за себе си; отвори го в браузъра.
+
+## Текст, списъци и връзки
+### Основни тагове
+```
+<h1>…<h6>     заглавия           <p>     параграф
+<strong>      важно (удебелено)  <em>    наклонено
+<ul><li>      списък с точки     <ol>    номериран списък
+<a href="https://kaktus.media">Новини</a>
+<a href="about.html">За мен</a>
+<br>          нов ред
+```
+- Таговете се затварят: <p> … </p>; вложените се затварят в обратен ред
+! Направи страница „Рецепта“: заглавие, кратко описание, номериран списък със стъпки и списък със съставки.
+
+## Изображения и таблици
+### Изображение
+```
+<img src="photo.jpg" alt="Изглед към Ала-Тоо" width="400">
+```
+- alt — описание за незрящи и при липсваща снимка
+### Таблица
+```
+<table>
+  <tr><th>Услуга</th><th>Цена</th></tr>
+  <tr><td>Пране</td><td>150 сом</td></tr>
+  <tr><td>Копие A4</td><td>5 сом</td></tr>
+</table>
+```
+! Направи ценоразпис като HTML таблица с 5 услуги и снимка над нея.
+
+## Форми
+### Събиране на данни от потребителя
+```
+<form action="/register" method="post">
+  <label for="name">Име</label>
+  <input id="name" name="name" required>
+  <input type="email" name="email" placeholder="Имейл">
+  <select name="course">
+    <option>Програмиране</option><option>Английски</option>
+  </select>
+  <textarea name="note"></textarea>
+  <button type="submit">Запиши ме</button>
+</form>
+```
+- Типове input: text, email, password, number, date, checkbox, radio
+! Направи форма за записване в курс с 6 полета, включително радио бутони за „на място / от вкъщи“.
+
+## Семантичен HTML
+### Тагове със смисъл
+```
+<header>   горна част, лого, меню
+<nav>      навигация
+<main>     основното съдържание
+<section>  раздел     <article> самостоятелна статия
+<aside>    странична информация
+<footer>   долна част, контакти
+```
+### Защо
+- По-добро търсене в Google (SEO), достъпност, по-ясен код
+! Преобразувай страницата си с div-ове в семантична структура: header, nav, main, footer.
+
+## CSS: селектори, цветове, шрифтове
+### Свързване и синтаксис
+```
+<link rel="stylesheet" href="style.css">
+```
+```
+body { font-family: Arial, sans-serif; color: #333; }
+h1   { color: #1a73e8; font-size: 32px; }
+.price { font-weight: bold; }      /* клас */
+#logo  { width: 120px; }           /* id */
+nav a:hover { color: red; }        /* при посочване */
+```
+- Цветове: име (red), hex (#ff0000), rgb(255,0,0)
+! Оформи страницата си: шрифт, цветове на заглавията, различен цвят на връзките при посочване.
+
+## Box model
+### Всяка кутия има 4 слоя
+```
+┌──────────── margin ────────────┐
+│ ┌────────── border ──────────┐ │
+│ │ ┌──────── padding ───────┐ │ │
+│ │ │       съдържание       │ │ │
+│ │ └────────────────────────┘ │ │
+│ └────────────────────────────┘ │
+└────────────────────────────────┘
+```
+```
+.card { width: 300px; padding: 16px; border: 1px solid #ccc;
+        margin: 20px auto; border-radius: 8px; box-sizing: border-box; }
+```
+! Направи 3 „карти“ с услуги, с отстояния, рамка и закръглени ъгли.
+
+## Display и позициониране
+### display
+- block — на нов ред, цялата ширина (div, p); inline — в реда (span, a); none — скрит
+### position
+```
+static    нормален поток (по подразбиране)
+relative  отместване спрямо собственото място
+absolute  спрямо най-близкия позициониран родител
+fixed     спрямо прозореца (меню, което не скролира)
+sticky    „залепва“ при скролиране
+```
+! Направи горно меню, което остава закачено при скролиране (sticky), и бутон „Нагоре“ в долния десен ъгъл (fixed).
+
+## Flexbox
+### Подреждане в ред или колона
+```
+.menu { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+```
+```
+justify-content: flex-start | center | space-between | space-around
+align-items:     stretch | center | flex-start | flex-end
+flex-direction:  row | column        flex-wrap: wrap
+```
+- Идеален за менюта, редове с карти, центриране
+! С flexbox подреди 3-те карти в ред, а при тесен екран — една под друга (flex-wrap).
+
+## CSS Grid
+### Мрежа от редове и колони
+```
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.wide { grid-column: span 2; }
+```
+```
+┌─────┬─────┬─────┐
+│  1  │  2  │  3  │
+├─────┴─────┼─────┤
+│   wide    │  5  │
+└───────────┴─────┘
+```
+- Grid — за цялата страница и галерии; Flexbox — за елементи в един ред
+! Направи галерия от 6 снимки в мрежа 3×2, като първата заема 2 колони.
+
+## Практикум: лична страница — структура
+### План
+```
+header: име, снимка, кратко мото
+nav:    За мен | Умения | Проекти | Контакти
+main:   секции за всяко от горните
+footer: имейл, GitHub, година
+```
+- Всяка секция има id, а менюто води към нея: <a href="#skills">
+! Напиши целия HTML на личната си страница с реално съдържание за себе си.
+
+## Практикум: лична страница — стил
+### Оформление
+- Единна цветова гама (2–3 цвята), един-два шрифта (Google Fonts)
+- Flexbox за менюто, Grid за проектите, карти с box model
+- Еднакви отстояния — например кратни на 8px
+! Довърши CSS на личната страница; провери я с Lighthouse и поправи 2 забележки.
+
+## Публикуване с GitHub Pages
+### Сайт безплатно в интернет
+- Репозиторий с index.html → Settings → Pages → Branch: main → Save
+- Адрес: https://<потребител>.github.io/<репозиторий>/
+### Проверка преди публикуване
+- Работят ли всички връзки и снимки? Има ли правописни грешки?
+- Валидатор: validator.w3.org
+! Публикувай личната си страница в GitHub Pages и изпрати връзката в групата на курса.
+
+@ Направи HTML страница „Моят град“ с поне 3 раздела, таблица с интересни места, 3 снимки и връзки към източниците.
+@ Направи форма за поръчка (име, телефон, продукт, количество, дата за доставка, бележка) и я оформи с CSS.
+@ Направи с Flexbox меню и ред с 4 карти „Услуги“, а с Grid — секция „Галерия“ с 8 снимки.
+@ Довърши и публикувай личната си страница в GitHub Pages; добави секция „Проекти“ с връзки към проектите 1 и 2.
+
+# 8 | Адаптивен дизайн и JavaScript основи
+## Адаптивен дизайн
+### Една страница за телефон, таблет и компютър
+```
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+```
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+```
+- Проверка: DevTools (F12) → иконата с телефон
+! Направи личната си страница адаптивна: 3 колони → 2 → 1 при свиване на прозореца.
+
+## Mobile first и относителни единици
+### Първо за телефона
+- Пишем стиловете за малък екран, после добавяме @media (min-width: …) за по-големи
+### Единици
+```
+px    абсолютни пиксели
+%     спрямо родителя
+em    спрямо шрифта на родителя
+rem   спрямо шрифта на <html> (обикновено 16px)
+vw/vh 1% от ширината/височината на прозореца
+```
+- Шрифтове в rem, ширини в % или fr, снимки: max-width: 100%
+! Пренапиши размерите в style.css от px към rem и %; провери на 3 размера на екрана.
+
+## Bootstrap
+### Готови компоненти
+```
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+<div class="container">
+  <div class="row">
+    <div class="col-md-4">…</div>
+    <div class="col-md-8">…</div>
+  </div>
+  <button class="btn btn-primary">Запиши се</button>
+</div>
+```
+- Мрежа от 12 колони, бутони, карти, менюта, форми
+! С Bootstrap направи страница с меню (navbar), 3 карти и форма за контакт.
+
+## Tailwind CSS накратко
+### Класове за всяко свойство
+```
+<button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+  Запиши се
+</button>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">…</div>
+```
+### Bootstrap или Tailwind
+- Bootstrap — готови компоненти, бърз старт
+- Tailwind — пълна свобода на дизайна, по-малко собствен CSS
+! Направи с Tailwind (CDN) същите 3 карти от вчера и сравни количеството код.
+
+## Достъпност (a11y)
+### Сайтът е за всички
+- alt текст на снимките; label за всяко поле във формата
+- Достатъчен контраст между текст и фон (проверка: WebAIM Contrast Checker)
+- Навигация само с клавиатура (Tab) трябва да работи
+- Размер на шрифта, който може да се увеличава
+! Провери страницата си с Lighthouse (DevTools → Lighthouse → Accessibility) и поправи 3 забележки.
+
+## JavaScript: въведение
+### Езикът на браузъра
+```
+<script src="app.js"></script>    <!-- преди </body> -->
+```
+```
+// app.js
+console.log("Здравей от JavaScript!");
+let name = "Айбек";        // може да се променя
+const year = 2027;         // константа
+alert(`Здравей, ${name}!`);
+```
+- Конзолата: F12 → Console — тук виждаме грешките и console.log
+! Създай app.js, свържи го със страница и изведи в конзолата името си, годината и сбора на две числа.
+
+## JavaScript: типове и оператори
+### Типове
+```
+"текст"   число 42 / 3.14   true / false   null   undefined
+typeof 42          // "number"
+```
+### Оператори
+```
+5 + 2   10 % 3   2 ** 3
+"5" + 2   // "52" — внимание!
+"5" * 2   // 10
+5 == "5"  // true  (сравнява без тип)
+5 === "5" // false (сравнява и типа) — ползвай ===
+```
+! Изпробвай в конзолата 10 израза от екрана на преподавателя и запиши резултата и защо е такъв.
+
+## JavaScript: условия и цикли
+### Сравнение с Python
+```
+if (age >= 18) {
+  console.log("Пълнолетен");
+} else if (age >= 14) {
+  console.log("Тийнейджър");
+} else {
+  console.log("Дете");
+}
+for (let i = 1; i <= 5; i++) { console.log(i); }
+let n = 3;
+while (n > 0) { n--; }
+```
+- Фигурни скоби {} вместо отстъп; ; в края на израза
+! Пренапиши FizzBuzz от месец 3 на JavaScript.
+
+## JavaScript: функции
+### Три начина
+```
+function add(a, b) { return a + b; }
+const mul = function (a, b) { return a * b; };
+const square = x => x * x;          // стрелкова функция
+const greet = (name = "гост") => `Здравей, ${name}`;
+```
+- Функциите могат да се подават като параметри (callback)
+```
+setTimeout(() => console.log("след 2 секунди"), 2000);
+```
+! Напиши функции за цена с отстъпка, конвертиране сом → долар и проверка за четност — като стрелкови функции.
+
+## JavaScript: масиви
+### Основни методи
+```
+const prices = [120, 45, 300, 80];
+prices.push(60);                         // добави
+prices.length                            // 5
+prices.map(p => p * 1.12)                // нов масив с ДДС
+prices.filter(p => p < 100)              // [45, 80, 60]
+prices.reduce((sum, p) => sum + p, 0)    // сума
+prices.find(p => p > 100)                // 120
+prices.forEach(p => console.log(p));
+```
+! От масив с 8 оценки изведи: средна (reduce), оценките над 4 (filter), оценките като текст „Оценка: 5“ (map).
+
+## JavaScript: обекти
+### Обект = ключ: стойност
+```
+const student = {
+  name: "Нурлан",
+  age: 21,
+  courses: ["Python", "JS"],
+  greet() { return `Аз съм ${this.name}`; }
+};
+student.age = 22;
+student["city"] = "Бишкек";
+const { name, age } = student;          // разопаковане
+const json = JSON.stringify(student);   // обект → текст
+const back = JSON.parse(json);          // текст → обект
+```
+! Направи масив от 5 продукта (обекти с име, цена, категория) и изведи само тези от категория „храни“, подредени по цена.
+
+## Практикум: сайт на фирма — структура
+### Задание
+- Измислена фирма (кафене, автосервиз, учебен център) — 3 страници: Начало, Услуги, Контакти
+- Еднакво меню и footer на всички страници
+- Адаптивен дизайн, форма за контакт
+```
+site/
+├── index.html
+├── services.html
+├── contact.html
+├── css/style.css
+├── js/app.js
+└── img/
+```
+! Създай структурата на папките и HTML на трите страници.
+
+## Практикум: сайт на фирма — завършване
+### Довършване
+- CSS за всички размери на екрана; JS: мобилно меню (бутон ☰ показва/скрива менюто)
+- Проверка с Lighthouse; публикуване в GitHub Pages
+### Критерии
+- Работят ли връзките, изглежда ли добре на телефон, има ли грешки в конзолата
+! Добави мобилното меню с JavaScript и публикувай сайта.
+
+@ Направи адаптивна страница „Ценоразпис“ с Bootstrap: таблица с цени, която на телефон става на карти.
+@ Реши на JavaScript: сбор на числата 1…100, най-голямото от 3 числа, обръщане на дума, броене на гласните в изречение.
+@ С масиви и обекти: „Количка за пазаруване“ — масив от продукти, функции за добавяне, премахване и обща сума (в конзолата).
+@ Довърши сайта на фирмата; провери го на телефон и изпрати връзката в GitHub Pages в групата.
+
+# 9 | JavaScript в браузъра
+## DOM: страницата като дърво
+### Document Object Model
+```
+document
+ └── html
+      ├── head → title
+      └── body
+           ├── h1#title
+           └── ul.list → li, li, li
+```
+```
+const title = document.querySelector("#title");
+const items = document.querySelectorAll(".list li");
+console.log(title.textContent, items.length);
+```
+! Направи страница със заглавие и списък от 5 елемента; с JS изведи в конзолата текста на всеки елемент.
+
+## Промяна на съдържание и стилове
+### Промяна от JavaScript
+```
+title.textContent = "Ново заглавие";
+box.innerHTML = "<strong>Удебелен</strong> текст";
+box.style.backgroundColor = "#ffeeaa";
+box.classList.add("active");
+box.classList.toggle("hidden");
+img.setAttribute("src", "new.jpg");
+```
+- По-добре сменяй класове (classList), а стиловете дръж в CSS
+! Направи бутон „Тъмна тема“, който превключва клас dark на body и сменя цветовете.
+
+## Събития
+### Реакция на действията на потребителя
+```
+const btn = document.querySelector("#btn");
+let count = 0;
+btn.addEventListener("click", () => {
+  count++;
+  counter.textContent = count;
+});
+input.addEventListener("input", e => {
+  preview.textContent = e.target.value;
+});
+```
+- Събития: click, input, change, submit, keydown, mouseover
+! Направи брояч с бутони +1, −1 и „нулирай“; числото да е червено, ако е отрицателно.
+
+## Форми и валидация
+### Проверка преди изпращане
+```
+form.addEventListener("submit", e => {
+  e.preventDefault();                 // спира презареждането
+  const email = form.email.value.trim();
+  if (!email.includes("@")) {
+    error.textContent = "Невалиден имейл";
+    return;
+  }
+  error.textContent = "";
+  alert("Изпратено!");
+});
+```
+- Валидация и в HTML (required, type="email", min, max), и в JS, и после на сървъра
+! Добави JS валидация на формата за записване: име ≥ 2 букви, телефон само цифри, избран курс.
+
+## Динамично създаване на елементи
+### Генериране на HTML от данни
+```
+const products = [{name: "Пране", price: 150}, {name: "Копие", price: 5}];
+const list = document.querySelector("#list");
+products.forEach(p => {
+  const li = document.createElement("li");
+  li.textContent = `${p.name} — ${p.price} сом`;
+  list.appendChild(li);
+});
+```
+- Изтриване: element.remove(); изчистване: list.innerHTML = ""
+! Направи форма „добави продукт“ (име, цена), която добавя нов ред в таблица, с бутон „изтрий“ на всеки ред.
+
+## localStorage: данни в браузъра
+### Запазване между посещенията
+```
+localStorage.setItem("theme", "dark");
+localStorage.getItem("theme");          // "dark"
+localStorage.removeItem("theme");
+// само текст — обектите през JSON
+localStorage.setItem("cart", JSON.stringify(cart));
+const cart = JSON.parse(localStorage.getItem("cart")) || [];
+```
+- Пази се само в този браузър; не за пароли и лични данни
+! Запази избраната тема (светла/тъмна) така, че да остава след презареждане.
+
+## Асинхронност: setTimeout и Promise
+### Нещата не стават мигновено
+```
+console.log("1");
+setTimeout(() => console.log("2"), 1000);
+console.log("3");        // изход: 1, 3, 2
+```
+### Promise — „обещание“ за бъдещ резултат
+```
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+wait(2000).then(() => console.log("минаха 2 секунди"));
+```
+- Състояния: чакащо → изпълнено (resolve) или отхвърлено (reject)
+! Направи таймер за обратно броене от 10 до 0 на страницата; накрая — съобщение „Времето изтече!“.
+
+## fetch и JSON
+### Данни от сървъра
+```
+fetch("https://jsonplaceholder.typicode.com/users")
+  .then(response => response.json())
+  .then(users => {
+    users.forEach(u => console.log(u.name, u.email));
+  })
+  .catch(err => console.error("Грешка:", err));
+```
+```
+Браузър ──GET /users──→ Сървър
+        ←── JSON ───────
+```
+! Изтегли списъка с потребители от jsonplaceholder и го покажи като таблица на страницата.
+
+## async / await и грешки
+### По-четим асинхронен код
+```
+async function loadUsers() {
+  try {
+    const res = await fetch("https://jsonplaceholder.typicode.com/users");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const users = await res.json();
+    render(users);
+  } catch (err) {
+    message.textContent = "Неуспешно зареждане";
+  } finally {
+    spinner.hidden = true;
+  }
+}
+```
+! Пренапиши вчерашната задача с async/await, добави „Зареждане…“ и съобщение при грешка.
+
+## DevTools: отстраняване на грешки
+### Инструментите на браузъра (F12)
+- Elements — HTML и CSS на живо; Console — грешки и проби
+- Sources — точки на прекъсване (breakpoint), стъпка по стъпка
+- Network — всички заявки, статуси, време за отговор
+### Как търсим грешка
+- Прочети съобщението → намери реда → провери стойностите → поправи → провери отново
+! Поправи 4-те грешки в кода, който дава преподавателят, като използваш Console и breakpoint.
+
+## Проект 3: To-do приложение — основа
+### Функции
+- Добавяне на задача, отбелязване като изпълнена, изтриване
+- Брояч „остават N задачи“, филтри: всички / активни / изпълнени
+```
+задачи = [{ id, text, done }]
+render() → изчиства списъка и го рисува отново от масива
+```
+! Направи добавянето и показването на задачи с функция render().
+
+## Проект 3: To-do — запазване и филтри
+### Довършване
+- Запазване в localStorage при всяка промяна
+- Филтрите и броячът; редакция с двойно кликване
+- Оформление за телефон
+! Добави localStorage и филтрите; провери, че задачите остават след презареждане.
+
+## Проект 3: Прогноза за времето (външен API)
+### Работа с реален API
+```
+const url = "https://api.open-meteo.com/v1/forecast" +
+  "?latitude=42.87&longitude=74.59&current_weather=true";
+const data = await (await fetch(url)).json();
+temp.textContent = data.current_weather.temperature + " °C";
+```
+- Open-Meteo не изисква ключ; поле за избор на град (Бишкек, Ош, Каракол)
+! Покажи текущата температура и вятъра за избран от списък град.
+
+@ Направи страница „Галерия“: при клик върху малка снимка тя се показва голяма; бутони „напред“/„назад“ и клавиши ← →.
+@ Направи калкулатор на цени за пералнята с полета (препарат, омекотител, 90°C) и автоматично пресмятане при всяка промяна.
+@ Направи „Бележник“: добавяне на бележки със заглавие и текст, търсене, запазване в localStorage.
+@ Довърши To-do приложението и го публикувай в GitHub Pages.
+@ Довърши приложението за времето: добави прогноза за 3 дни и икона според времето; публикувай го.
+
+# 10 | HTTP, бази данни и SQL
+## HTTP подробно
+### Заявка и отговор
+```
+GET /api/products?page=2 HTTP/1.1
+Host: shop.kg
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+[{"id": 1, "name": "Мляко"}]
+```
+### Методи и статуси
+- GET — четене, POST — създаване, PUT/PATCH — промяна, DELETE — изтриване
+- 200 OK, 201 Created, 400 грешна заявка, 401 не си влязъл, 403 забранено, 404 няма го, 500 грешка на сървъра
+! В DevTools → Network разгледай 5 заявки на произволен сайт и запиши метод, статус и тип на отговора.
+
+## REST: ресурси и адреси
+### Правила за API адреси
+```
+GET    /students         списък
+GET    /students/7       един студент
+POST   /students         нов студент
+PUT    /students/7       промяна
+DELETE /students/7       изтриване
+GET    /students/7/grades оценките на студент 7
+```
+- Съществителни имена в множествено число, без глаголи в адреса
+! Проектирай REST адресите за пералня: машини, резервации, плащания (поне 8 адреса).
+
+## Бази данни: таблици, редове, колони
+### Защо база данни
+- Много данни, много потребители едновременно, бързо търсене, сигурност
+```
+students
+┌────┬─────────┬─────┬──────────┐
+│ id │ name    │ age │ city     │
+├────┼─────────┼─────┼──────────┤
+│ 1  │ Айгерим │ 22  │ Бишкек   │
+│ 2  │ Тимур   │ 25  │ Ош       │
+└────┴─────────┴─────┴──────────┘
+```
+- Релационни (PostgreSQL, MySQL, SQLite) и нерелационни (MongoDB, Redis)
+! Начертай таблици за курс: студенти, курсове, записвания — с колоните на всяка.
+
+## PostgreSQL: първи стъпки
+### Създаване на таблица
+```
+sudo apt install postgresql
+sudo -u postgres psql
+CREATE DATABASE school;
+\c school
+CREATE TABLE students (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  age INT CHECK (age > 0),
+  city VARCHAR(50) DEFAULT 'Бишкек',
+  created_at TIMESTAMP DEFAULT now()
+);
+\dt          -- списък на таблиците
+```
+! Създай база school и таблица courses (id, title, price, hours).
+
+## INSERT, SELECT, WHERE
+### Добавяне и четене
+```
+INSERT INTO students (name, age, city) VALUES
+  ('Айгерим', 22, 'Бишкек'), ('Тимур', 25, 'Ош');
+
+SELECT * FROM students;
+SELECT name, age FROM students WHERE age > 21;
+SELECT * FROM students WHERE city = 'Ош' AND age < 30;
+SELECT * FROM students WHERE name LIKE 'А%';
+```
+! Добави 10 студента и напиши 5 заявки с различни условия WHERE.
+
+## Подреждане и агрегатни функции
+### ORDER BY, LIMIT
+```
+SELECT * FROM students ORDER BY age DESC LIMIT 3;
+```
+### Агрегатни функции
+```
+SELECT COUNT(*) FROM students;
+SELECT AVG(age), MIN(age), MAX(age) FROM students;
+SELECT SUM(price) FROM courses;
+```
+! Намери: най-младите 3 студента, средната възраст, броя студенти от Бишкек.
+
+## GROUP BY и HAVING
+### Групиране
+```
+SELECT city, COUNT(*) AS cnt, AVG(age)
+FROM students
+GROUP BY city
+ORDER BY cnt DESC;
+
+SELECT city, COUNT(*) FROM students
+GROUP BY city HAVING COUNT(*) >= 2;
+```
+- WHERE филтрира редовете преди групирането, HAVING — групите след него
+! Изведи брой студенти и средна възраст по град, само за градове с повече от 1 студент.
+
+## Връзки между таблици: ключове
+### Първичен и външен ключ
+```
+students (id PK) ──< enrollments (student_id FK, course_id FK) >── courses (id PK)
+```
+```
+CREATE TABLE enrollments (
+  id SERIAL PRIMARY KEY,
+  student_id INT REFERENCES students(id),
+  course_id INT REFERENCES courses(id),
+  enrolled_on DATE DEFAULT CURRENT_DATE
+);
+```
+- Видове връзки: 1:1, 1:много, много:много (чрез междинна таблица)
+! Създай таблица enrollments и запиши 10 студента в различни курсове.
+
+## JOIN: заявки към няколко таблици
+### Съединяване
+```
+SELECT s.name, c.title
+FROM enrollments e
+JOIN students s ON s.id = e.student_id
+JOIN courses  c ON c.id = e.course_id
+ORDER BY s.name;
+```
+```
+INNER JOIN  само съвпадащите
+LEFT JOIN   всички отляво + съвпадащите отдясно (иначе NULL)
+```
+! Изведи: всеки курс с броя записани студенти (включително курсове без студенти — LEFT JOIN).
+
+## UPDATE, DELETE и транзакции
+### Промяна и изтриване
+```
+UPDATE courses SET price = price * 1.1 WHERE title = 'Английски';
+DELETE FROM students WHERE id = 7;
+```
+- Винаги с WHERE! Без него се променят всички редове
+### Транзакция — всичко или нищо
+```
+BEGIN;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+COMMIT;     -- или ROLLBACK при грешка
+```
+! Направи „превод“ между две сметки в транзакция; опитай и ROLLBACK и провери балансите.
+
+## Индекси и нормализация
+### Индекс — „съдържание“ на книгата
+```
+CREATE INDEX idx_students_city ON students(city);
+EXPLAIN SELECT * FROM students WHERE city = 'Ош';
+```
+- Ускорява търсенето, но забавя записа — слагаме само където търсим често
+### Нормализация
+- Всеки факт се пази на едно място; без повтарящи се групи данни
+- Пример: градът като отделна таблица cities, а в students — city_id
+! Нормализирай таблица „поръчки“, в която клиентът и продуктите се повтарят на всеки ред.
+
+## Проектиране на база данни за магазин
+### Таблици и връзки
+```
+customers ──< orders ──< order_items >── products >── categories
+```
+- customers(id, name, phone), products(id, name, price, stock, category_id)
+- orders(id, customer_id, created_at, status), order_items(order_id, product_id, qty, price)
+! Напиши CREATE TABLE за всичките 5 таблици с ключовете и добави тестови данни.
+
+## Python и PostgreSQL
+### psycopg
+```
+import psycopg
+with psycopg.connect("dbname=school user=postgres") as conn:
+    with conn.cursor() as cur:
+        cur.execute("SELECT name, age FROM students WHERE age > %s", (21,))
+        for name, age in cur.fetchall():
+            print(name, age)
+```
+- Винаги с параметри (%s) — никога с f-низ в SQL (опасност от SQL injection)
+! Напиши Python скрипт, който добавя студент, въведен от клавиатурата, и извежда всички студенти.
+
+@ Създай база „library“ с таблици books, readers, loans; добави по 10 записа и напиши 8 заявки (с WHERE, ORDER BY, GROUP BY, JOIN).
+@ За базата на магазина напиши заявки: топ 5 продукта по продажби, оборот по месеци, клиенти без поръчки.
+@ Начертай схема на база данни за пералня (машини, клиенти, резервации, плащания) и напиши CREATE TABLE.
+@ Напиши Python програма с меню (добави/покажи/търси/изтрий) за таблицата students, работеща с PostgreSQL.
+
+# 11 | Backend с Python (FastAPI)
+## Какво е backend; първи сървър с FastAPI
+### Frontend и backend
+```
+[Браузър / приложение] ──HTTP──→ [Backend: Python] ──SQL──→ [База данни]
+```
+### Първият endpoint
+```
+pip install fastapi uvicorn
+# main.py
+from fastapi import FastAPI
+app = FastAPI()
+
+@app.get("/")
+def home():
+    return {"message": "Здравей от сървъра!"}
+```
+```
+uvicorn main:app --reload     → http://127.0.0.1:8000
+```
+! Направи endpoint /about, който връща JSON с името ти и курса; отвори го в браузъра.
+
+## Параметри в пътя и в заявката
+### Path и query параметри
+```
+@app.get("/students/{student_id}")
+def get_student(student_id: int):
+    return {"id": student_id}
+
+@app.get("/products")
+def products(category: str = "all", limit: int = 10):
+    return {"category": category, "limit": limit}
+```
+```
+/students/5               → student_id = 5
+/products?category=food   → category = "food"
+```
+- Типовете (int, str) се проверяват автоматично; грешка → 422
+! Направи /convert?amount=100&currency=USD, който връща сумата в сомове по зададен курс.
+
+## Pydantic модели и POST
+### Описание на данните
+```
+from pydantic import BaseModel, Field
+
+class StudentIn(BaseModel):
+    name: str = Field(min_length=2)
+    age: int = Field(gt=0, lt=120)
+    email: str
+
+@app.post("/students", status_code=201)
+def create_student(student: StudentIn):
+    return {"created": student}
+```
+- Тялото на заявката (JSON) се проверява и превръща в обект
+! Направи модел Booking (machine_id, date, hour, client_phone) и POST /bookings.
+
+## CRUD в паметта
+### Пълен набор от операции
+```
+students = {}
+next_id = 1
+
+@app.get("/students")            # списък
+@app.get("/students/{id}")       # един
+@app.post("/students")           # създаване
+@app.put("/students/{id}")       # промяна
+@app.delete("/students/{id}")    # изтриване
+```
+- Данните изчезват при рестарт — затова утре свързваме база данни
+! Реализирай всичките 5 операции за students с речник в паметта и ги изпробвай в /docs.
+
+## SQLAlchemy ORM
+### Таблици като класове
+```
+from sqlalchemy import create_engine, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
+
+engine = create_engine("postgresql+psycopg://postgres@localhost/school")
+
+class Base(DeclarativeBase): pass
+
+class Student(Base):
+    __tablename__ = "students"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    age: Mapped[int]
+```
+- ORM: работим с обекти, SQL се генерира автоматично
+! Опиши модел Course с ORM и създай таблицата с Base.metadata.create_all(engine).
+
+## Миграции с Alembic
+### Промени в базата контролирано
+```
+pip install alembic
+alembic init migrations
+alembic revision --autogenerate -m "add phone to students"
+alembic upgrade head
+alembic downgrade -1
+```
+- Всяка промяна в структурата е файл в Git — колегите и сървърът я прилагат еднакво
+! Добави поле phone в модела Student, създай миграция и я приложи.
+
+## CRUD с база данни
+### Endpoint-и, които четат и пишат в PostgreSQL
+```
+@app.get("/students")
+def list_students(db: Session = Depends(get_db)):
+    return db.query(Student).all()
+
+@app.post("/students", status_code=201)
+def add_student(data: StudentIn, db: Session = Depends(get_db)):
+    st = Student(**data.model_dump())
+    db.add(st); db.commit(); db.refresh(st)
+    return st
+```
+- Depends(get_db) — FastAPI отваря и затваря сесията автоматично
+! Пренапиши CRUD от вчера да работи с PostgreSQL чрез ORM.
+
+## Валидация и грешки
+### Правилни отговори при проблем
+```
+from fastapi import HTTPException
+
+@app.get("/students/{id}")
+def get_one(id: int, db: Session = Depends(get_db)):
+    st = db.get(Student, id)
+    if st is None:
+        raise HTTPException(status_code=404, detail="Няма такъв студент")
+    return st
+```
+- 400 — грешни данни, 404 — няма го, 409 — конфликт (напр. зает час)
+! В POST /bookings върни 409, ако машината вече е резервирана за този час.
+
+## Регистрация и пароли
+### Паролите никога не се пазят като текст
+```
+pip install "passlib[bcrypt]"
+from passlib.context import CryptContext
+pwd = CryptContext(schemes=["bcrypt"])
+
+hashed = pwd.hash("moqta_parola")        # пази се това
+pwd.verify("moqta_parola", hashed)       # True
+```
+- Хешът е еднопосочен: от него не може да се възстанови паролата
+! Направи POST /register (email, password), който пази хеша на паролата в таблица users.
+
+## Вход с JWT токен
+### Как работи
+```
+1. POST /login (email, парола) → сървърът проверява
+2. ← отговор: токен (JWT)
+3. Всяка следваща заявка: Authorization: Bearer <токен>
+```
+```
+import jwt, datetime
+token = jwt.encode({"sub": user.email,
+                    "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=8)},
+                   SECRET_KEY, algorithm="HS256")
+```
+! Направи POST /login, който връща JWT при правилна парола и 401 при грешна.
+
+## Защитени маршрути
+### Само за влезли потребители
+```
+from fastapi.security import OAuth2PasswordBearer
+oauth2 = OAuth2PasswordBearer(tokenUrl="login")
+
+def current_user(token: str = Depends(oauth2)):
+    data = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+    return data["sub"]
+
+@app.get("/me")
+def me(user: str = Depends(current_user)):
+    return {"email": user}
+```
+- Роли: обикновен потребител и администратор (само той трие)
+! Защити DELETE /students/{id} така, че да е достъпен само за администратор.
+
+## Документация и тестове на API
+### Автоматична документация
+- /docs (Swagger) и /redoc — генерират се от кода и моделите
+### Тестове с TestClient
+```
+from fastapi.testclient import TestClient
+from main import app
+client = TestClient(app)
+
+def test_home():
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "message" in r.json()
+```
+! Напиши 4 теста за API на студентите: създаване, четене, 404, изтриване.
+
+## Практикум: REST API за резервации
+### Задание
+- Ресурси: машини (перални), резервации, потребители
+- Правила: един час — една резервация на машина; само влезли потребители резервират
+- Справка: заетост по дни
+```
+POST /register  POST /login
+GET  /machines  POST /bookings  GET /bookings?date=2027-11-15
+DELETE /bookings/{id}   (собственикът или администратор)
+```
+! Реализирай GET /machines и POST /bookings с проверка за зает час.
+
+@ Направи API „Бележки“ (в паметта): създаване, списък, търсене по дума, изтриване; изпробвай всичко в /docs.
+@ Свържи API „Бележки“ с PostgreSQL чрез SQLAlchemy и добави поле „дата на създаване“.
+@ Добави регистрация и вход в API „Бележки“: всеки потребител вижда само своите бележки.
+@ Довърши API за резервации с тестове и README; качи го в GitHub.
+
+# 12 | Пълно уеб приложение и публикуване
+## Frontend + backend: CORS
+### Две приложения говорят помежду си
+```
+[frontend: http://localhost:5500] ──fetch──→ [backend: http://localhost:8000]
+```
+- Браузърът блокира заявки към друг адрес, ако сървърът не позволи (CORS)
+```
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5500"],
+                   allow_methods=["*"], allow_headers=["*"])
+```
+! Направи страница, която с fetch взима списъка със студенти от твоя FastAPI сървър.
+
+## Frontend за API: списък и форма
+### CRUD от браузъра
+```
+async function addStudent(data) {
+  const res = await fetch(API + "/students", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+```
+- След всяка промяна — презареждаме списъка (render)
+! Добави форма за нов студент и бутон „изтрий“ до всеки ред, свързани с API.
+
+## Вход от frontend
+### Пазене и изпращане на токена
+```
+const { access_token } = await (await fetch(API + "/login", {...})).json();
+sessionStorage.setItem("token", access_token);
+fetch(API + "/me", { headers: { Authorization: "Bearer " + access_token } });
+```
+- При 401 — пренасочване към страницата за вход
+- Бутон „Изход“ — изтрива токена
+! Направи страница за вход и показвай „Здравей, <email>“ след успешен вход.
+
+## Проект 4: планиране
+### Пълно приложение по избор
+- Примери: резервации за пералня, онлайн меню на кафене, дневник на тренировки, малък магазин
+- Задължително: регистрация/вход, поне 2 свързани таблици, CRUD, адаптивен frontend
+### План
+```
+1. Списък с функции (user stories)  2. Схема на базата
+3. Списък с API адреси               4. Скици на екраните
+```
+! Напиши плана на проекта (4-те точки) и го качи като README в нов репозиторий.
+
+## Проект 4: backend
+### Работа по проекта
+- Модели и миграции; endpoint-и според плана; валидация и грешки
+- Тестове поне за основните сценарии
+### Добра практика
+- Малки commit-и с ясни съобщения: „Добавен endpoint за резервации“
+! Направи моделите и поне 4 endpoint-а на проекта си.
+
+## Проект 4: frontend
+### Екрани
+- Вход/регистрация, основен списък, форма за добавяне/редакция
+- Съобщения за успех и грешка, индикатор „Зареждане…“
+- Работи добре на телефон
+! Свържи поне 2 екрана с backend-а на проекта.
+
+## Сървър в интернет: VPS и SSH
+### Какво е VPS
+- Виртуален сървър под наем (от ~5 $ на месец) с Linux и публичен IP
+### SSH — отдалечен терминал
+```
+ssh-keygen -t ed25519                 # ключ на твоя компютър
+ssh-copy-id ivan@203.0.113.10         # копира публичния ключ
+ssh ivan@203.0.113.10                 # влизане
+sudo apt update && sudo apt upgrade
+```
+- Вход с ключ вместо парола; firewall: ufw allow 22,80,443
+! Влез с SSH в учебния сървър, създай папка със своето име и запиши в нея файл с днешната дата.
+
+## Публикуване на backend: uvicorn и systemd
+### Приложението да работи постоянно
+```
+# /etc/systemd/system/myapp.service
+[Service]
+WorkingDirectory=/home/ivan/myapp
+ExecStart=/home/ivan/myapp/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=always
+```
+```
+sudo systemctl enable --now myapp
+sudo systemctl status myapp
+journalctl -u myapp -f        # логове
+```
+! Пусни учебно FastAPI приложение като systemd услуга и провери, че се рестартира автоматично.
+
+## nginx, домейн и HTTPS
+### nginx пред приложението
+```
+Интернет ──443──→ [nginx] ──→ 127.0.0.1:8000 (FastAPI)
+                     └──→ /var/www/site (статичен frontend)
+```
+```
+location /api/ { proxy_pass http://127.0.0.1:8000/; }
+```
+- Домейн: A запис към IP на сървъра
+- HTTPS безплатно: sudo certbot --nginx -d myapp.kg
+! Настрой nginx да показва статичната ти страница и да препраща /api/ към FastAPI.
+
+## Проект 4: публикуване
+### Чеклист
+- Backend като услуга; frontend през nginx; HTTPS; база с резервно копие
+- Променливи на средата за тайните (.env), не в Git
+- README с връзка към работещото приложение
+! Публикувай проекта си на сървъра и провери от телефона си, че работи.
+
+## Преговор: година 1
+### Какво научихме
+```
+Логика → Python → Алгоритми → ООП → HTML/CSS → JavaScript → SQL → FastAPI → Деплой
+```
+### Примерни въпроси за изпита
+- Каква е разликата между GET и POST? Между INNER и LEFT JOIN?
+- Защо паролите се хешират? Какво прави CORS?
+! Реши пробния вариант на годишния изпит (15 минути).
+
+## Представяне на проектите
+### 3 минути на човек
+- Какъв проблем решава приложението; демонстрация на живо; трудност, която си преодолял
+- Въпроси от групата и преподавателя
+### Обратна връзка
+- Какво е добре, какво да се подобри, следващи стъпки
+! Попълни на екрана формата за представяне на проекта: проблем, функции, технологии, връзка към живата версия и 3 екранни снимки.
+
+## ИЗПИТ: Годишен изпит (година 1)
+### Изпит — 60 минути
+- Част 1 (15 мин): 15 въпроса с избор — Python, алгоритми, HTML/CSS, JS, SQL, HTTP
+- Част 2 (20 мин): SQL заявки върху дадена база (JOIN, GROUP BY) и JS функция за масив
+- Част 3 (25 мин): FastAPI endpoint с валидация и запис в базата
+### Правила
+- На компютъра, без интернет, с документацията; максимум 100 точки, успешен резултат от 60
+
+@ Свържи To-do приложението от месец 9 с твой FastAPI backend вместо localStorage.
+@ Довърши backend-а на Проект 4 и напиши тестове за основните endpoint-и.
+@ Довърши frontend-а на Проект 4 и го направи удобен за телефон.
+@ Публикувай Проект 4 и изпрати връзката; поправи забележките от прегледа.
+@ Подготвка за годишния изпит: реши отново по една задача от всеки месец (по избор) и запиши въпросите си.

@@ -5,6 +5,7 @@
 const $ = s => document.querySelector(s);
 const T = (k, p) => (window.PLI18N ? window.PLI18N.t(k, p) : k);
 const LANGCUR = () => (window.PLI18N ? window.PLI18N.cur() : 'bg');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const STKEY = { active: 'stActive', expired: 'stExpired', waiting: 'stWaiting', unlocked: 'stUnlocked', offline: 'stOffline' };
 const stName = s => T(STKEY[s] || '') || s;
@@ -224,14 +225,33 @@ function renderClients(list) {
   for (const c of [...list].sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0))) { const R = rowCache[c.code]; if (R) rows.appendChild(R.tr); }
 }
 
+// Тримесечните начала (13-то) от днес напред — за избор при записване.
+function isoDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function quarterStarts() {
+  const now = new Date(), y = now.getFullYear(), today = isoDay(now), out = [];
+  for (let yy = y; yy <= y + 2; yy++) for (const m of ['01', '04', '07', '10']) { const s = yy + '-' + m + '-13'; if (s >= today) out.push(s); }
+  return out.length ? out.slice(0, 8) : [y + '-01-13'];
+}
+const KINDLBL = () => ({ office: T('kOffice'), home: T('kHome'), unassigned: T('optChoose') });
+async function machineOptions() {
+  const list = (window.api ? await window.api.getClients() : []).sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
+  const kl = KINDLBL();
+  return [{ value: '', label: T('tfAutoOffice') }].concat(list.map(c => ({
+    value: c.code, label: '№' + (c.seq || '?') + ' ' + (c.name || c.host || c.code) + ' (' + (kl[c.kind] || c.kind) + ')' + (c.online ? '' : ' ⚪'),
+  })));
+}
 async function buyTrainFlow() {
+  const starts = quarterStarts();
+  const machines = await machineOptions();
   const r = await uiForm(T('tfTitle'), [
     { key: 'name', label: T('tfName'), type: 'text' },
     { key: 'course', label: T('tfCourse'), type: 'select', options: COURSES().map(([v, l]) => ({ value: v, label: l })) },
     { key: 'period', label: T('tfPeriod'), type: 'select', options: PERIODS().map(([v, l]) => ({ value: v, label: l })) },
+    { key: 'groupStart', label: T('tfGroupStart'), type: 'select', options: starts.map(s => ({ value: s, label: s })) },
+    { key: 'machine', label: T('tfMachine'), type: 'select', options: machines },
   ]);
   if (!r || !r.name.trim()) { if (r) await uiForm(T('tfNameRequired'), []); return; }
-  cmd({ action: 'enroll', name: r.name.trim(), payload: { course: r.course, period: r.period } });
+  cmd({ action: 'enroll', name: r.name.trim(), payload: { course: r.course, period: r.period, groupStart: r.groupStart, code: r.machine || undefined } });
 }
 
 function renderRoster(items) {
@@ -240,9 +260,11 @@ function renderRoster(items) {
   box.innerHTML = '<div class="rtitle">' + T('rTitle') + '</div>';
   for (const e of items) {
     const row = document.createElement('div'); row.className = 'rrow';
-    row.innerHTML = '<b>' + e.name + '</b> — ' + courseName(e.course) +
-      ' <span class="muted">(' + periodName(e.period) + ')</span>' +
-      (e.slot ? ' → ' + T('rToMachine') + ' <b>#' + e.slot + '</b>' : ' → <span class="warn">' + T('rNoOffice') + '</span>');
+    const place = e.slot ? ' → ' + T('rToMachine') + ' <b>#' + e.slot + '</b>'
+      : (e.code ? ' → <b>' + T('rHome') + '</b> <span class="muted">' + esc(e.code) + '</span>'
+        : ' → <span class="warn">' + T('rNoOffice') + '</span>');
+    row.innerHTML = '<b>' + esc(e.name) + '</b> — ' + courseName(e.course) +
+      ' <span class="muted">(' + periodName(e.period) + (e.groupStart ? ' · ' + e.groupStart : '') + ')</span>' + place;
     const mv = document.createElement('button'); mv.textContent = T('rChangeMachine'); mv.className = 'mini';
     mv.onclick = async () => {
       const offices = (await window.api.getClients()).filter(c => c.kind === 'office').sort((a, b) => a.slot - b.slot);
@@ -253,6 +275,19 @@ function renderRoster(items) {
     const rm = document.createElement('button'); rm.textContent = T('aRemove'); rm.className = 'mini danger';
     rm.onclick = async () => { if (await uiConfirm(T('rRemoveConfirm', { name: e.name }))) cmd({ action: 'removeEnroll', id: e.id }); };
     row.append(' ', mv, ' ', rm);
+    if (e.slot != null) {
+      const hm = document.createElement('button'); hm.textContent = T('rToHome'); hm.className = 'mini';
+      hm.onclick = async () => {
+        if (!(await uiConfirm(T('rToHomeConfirm', { name: e.name })))) return;
+        // Избор на домашната машина (свързани не-офис клиенти); по избор — може и без.
+        const list = (await window.api.getClients()).filter(c => c.kind !== 'office').sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
+        const kl = KINDLBL();
+        const opts = [{ value: '', label: '—' }].concat(list.map(c => ({ value: c.code, label: '№' + (c.seq || '?') + ' ' + (c.name || c.host || c.code) + ' (' + (kl[c.kind] || c.kind) + ')' })));
+        const r = await uiForm(T('rPickHome'), [{ key: 'code', label: T('rPickHome'), type: 'select', options: opts }]);
+        if (r) cmd({ action: 'switchToHome', id: e.id, payload: { code: r.code || undefined } });
+      };
+      row.append(' ', hm);
+    }
     box.appendChild(row);
   }
 }
@@ -373,6 +408,26 @@ async function refreshAcct() {
   box.innerHTML = h;
 }
 
+// Събрани отговори от обучението (v1 — само събиране/преглед; оценяването е стъпка 2).
+async function refreshAnswers() {
+  const box = $('#answers'); if (!box || !window.api || !window.api.getAnswers) return;
+  const list = await window.api.getAnswers();
+  let h = '<div class="rtitle">' + T('bAnswers') + '</div>';
+  if (!list.length) { box.innerHTML = h + '<div class="rrow muted">' + T('ansNone') + '</div>'; return; }
+  for (const a of list) {
+    const when = new Date(a.ts).toLocaleString(LANGCUR());
+    h += '<div class="rrow"><b>' + esc(a.code || '') + '</b>' +
+      (a.course ? ' · ' + esc(courseName(a.course)) : '') +
+      (a.lessonNo != null ? ' · ' + T('ansLesson') + ' #' + a.lessonNo : '') +
+      (a.dateKey ? ' · ' + esc(a.dateKey) : '') +
+      ' <span class="muted">' + esc(when) + '</span>' +
+      (a.text ? '<div class="student">' + esc(a.text) + '</div>' : '') +
+      (a.drawing ? '<div><img src="' + a.drawing + '" style="max-width:220px;border-radius:6px;background:#fff;margin-top:4px"></div>' : '') +
+      '</div>';
+  }
+  box.innerHTML = h;
+}
+
 function refreshOpenPanels() {
   const modalOpen = $('#modal') && $('#modal').style.display !== 'none';
   if (modalOpen) return;
@@ -380,6 +435,7 @@ function refreshOpenPanels() {
   if ($('#sched').style.display !== 'none') refreshSched();
   if ($('#prices').style.display !== 'none') refreshPrices();
   if ($('#acct').style.display !== 'none') refreshAcct();
+  if ($('#answers') && $('#answers').style.display !== 'none') refreshAnswers();
 }
 
 async function init() {
@@ -401,6 +457,7 @@ async function init() {
   const ss = $('#showSched'); if (ss) ss.onclick = () => { const box = $('#sched'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshSched(); };
   const sp = $('#showPrices'); if (sp) sp.onclick = () => { const box = $('#prices'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshPrices(); };
   const sa = $('#showAcct'); if (sa) sa.onclick = () => { const box = $('#acct'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAcct(); };
+  const sn = $('#showAnswers'); if (sn) sn.onclick = () => { const box = $('#answers'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAnswers(); };
   setInterval(async () => {
     if (window.__paused) return;
     renderClients(await window.api.getClients());   // недеструктивен

@@ -18,6 +18,9 @@ class AgentLogic {
   setTaskStatus(id, status) { M.setTaskStatus(this.store, id, status); }
   upsertEnrollment(e) { if (!e) return; this.store.enrollments = this.store.enrollments.filter(x => x.id !== e.id); this.store.enrollments.push(e); }
   removeEnrollment(id) { this.store.enrollments = this.store.enrollments.filter(x => x.id !== Number(id)); }
+  // Курс-данни за авто-презентацията (качени от сървъра): {course, group, active, enrollment}.
+  setCourseData(m) { if (!m || !m.course || !m.group) return; this.courseData = { course: m.course, group: m.group, active: !!m.active, enrollment: m.enrollment || null }; }
+  clearCourseData(enrollmentId) { if (this.courseData && this.courseData.enrollment && this.courseData.enrollment.id === Number(enrollmentId)) this.courseData = null; }
 
   // Контекст и решение за заключване (§3 + Р5). prepaidActive = активна платена сесия.
   ctx(now) { return M.lockContext(this.store, this.self, now || Date.now(), { prepaidActive: this.session.status === 'active' }); }

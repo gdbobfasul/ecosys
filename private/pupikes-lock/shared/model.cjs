@@ -4,6 +4,7 @@
  * Мастерът и клиентът ползват тези чисти функции; персистенцията/UI са отгоре. */
 'use strict';
 const SCH = require('./schedule.cjs');
+const CRS = require('./courses.cjs');
 
 /* ─────────────────────────── Регистър на машини ─────────────────────────── */
 // store = { nextSeq, computers:{ [code]:{code,seq,name,host,kind,slot} } }
@@ -18,8 +19,10 @@ function ensureStore(store) {
   store.tasks = store.tasks || [];                 // [{id,slot,kind,payload,status,log}]
   store.taskSeq = store.taskSeq || 0;
   store.resSeq = store.resSeq || 0;
-  store.enrollments = store.enrollments || [];     // [{id,name,course,kind,place,slot,ts}] — курсов списък
+  store.enrollments = store.enrollments || [];     // [{id,name,course,period,slot,groupStart,ts,endTs}]
   store.enrollSeq = store.enrollSeq || 0;
+  store.answers = store.answers || [];             // [{id,code,course,groupStart,dateKey,lessonNo,taskId,text,drawing,ts}]
+  store.answerSeq = store.answerSeq || 0;
   return store;
 }
 
@@ -185,7 +188,7 @@ function nextCourseSlot(store, course, excludeId) {
 }
 
 // Записване на ползвател в курс за ПЕРИОД: авто-слот + вписване на плащане (само предплатено, Р5).
-function enrollStudent(store, { name, course, period = 'm1', ts, slot, pricelist } = {}) {
+function enrollStudent(store, { name, course, period = 'm1', ts, slot, code, groupStart, pricelist } = {}) {
   ensureStore(store);
   name = String(name || '').trim();
   course = String(course || '').trim();
@@ -193,12 +196,62 @@ function enrollStudent(store, { name, course, period = 'm1', ts, slot, pricelist
   const per = trainingPeriod(period) || trainingPeriod('m1');
   const sl = (slot != null && Number.isInteger(Number(slot))) ? Number(slot) : nextCourseSlot(store, course);
   const start = ts || Date.now();
-  const endTs = per.months ? start + Math.round(per.months * 30.44 * 24 * 3600 * 1000) : start + (per.hours || 1) * HOUR_MS;
-  const e = { id: ++store.enrollSeq, name, course, period: per.key, slot: sl, ts: start, endTs };
+  // Групата започва тримесечно (13-то). Платеният прозорец (endTs) се мери от началото на
+  // групата, за да съвпада презентацията с платения период, а не от деня на плащане.
+  const gStart = groupStart || CRS.nextStart(start);
+  const base = new Date(gStart + 'T00:00:00').getTime();
+  const endTs = per.months ? base + Math.round(per.months * 30.44 * 24 * 3600 * 1000) : base + (per.hours || 1) * HOUR_MS;
+  // code = уникалният код на клиента (офис ИЛИ домашен), на който се доставят уроците. Доставката е
+  // по код, за да стигат уроците до всеки — независимо дали е в офиса или вкъщи.
+  const e = { id: ++store.enrollSeq, name, course, period: per.key, slot: sl, code: code || null, groupStart: gStart, ts: start, endTs };
   store.enrollments.push(e);
   const amount = trainingPeriodPrice(pricelist, course, per.key) || 0;
   const payment = recordPayment(store, { ts: start, item: 'training:' + course, amount, slot: sl, name });
   return { ok: true, enrollment: e, payment };
+}
+
+// Групата е активна (авто-презентацията тръгва) само при ≥6 записани в същия курс+начало, неизтекли.
+function groupActive(store, course, startKey, now) {
+  ensureStore(store); now = now || Date.now();
+  const n = (store.enrollments || []).filter(e =>
+    e.course === course && e.groupStart === startKey && (e.endTs == null || e.endTs >= now)).length;
+  return n >= 6;
+}
+
+// Освобождава офис машини, чийто запис е приключил (endTs < now). При приключил курс всички негови
+// офис компютри са свободни от първия ден след края. Връща списък освободени слотове за push.
+function releaseEndedOffice(store, now) {
+  ensureStore(store); now = now || Date.now();
+  const freed = [];
+  for (const e of store.enrollments) {
+    if (e.slot != null && e.endTs != null && e.endTs < now) { freed.push(Number(e.slot)); e.slot = null; }
+  }
+  return freed;
+}
+
+// Записва отговор на курсист (от обучението). Събиране за v1; оценяването е стъпка 2.
+function recordAnswer(store, a = {}) {
+  ensureStore(store);
+  const rec = {
+    id: ++store.answerSeq, code: a.code || null, course: a.course || null,
+    groupStart: a.groupStart || null, dateKey: a.dateKey || null,
+    lessonNo: (a.lessonNo != null ? a.lessonNo : null), taskId: a.taskId || null,
+    text: a.text || '', drawing: a.drawing || null, ts: a.ts || Date.now(),
+  };
+  store.answers.push(rec);
+  return rec;
+}
+
+// Смяна офис → домашно обучение: освобождава офис слота; цената НЕ се пипа (без запис в дневника).
+// newCode = кодът на домашния клиент, на който занапред се доставят уроците (по избор).
+function switchEnrollmentToHome(store, id, newCode) {
+  ensureStore(store);
+  const e = store.enrollments.find(x => x.id === Number(id));
+  if (!e) return { ok: false, error: 'no-enrollment' };
+  const freedSlot = e.slot;
+  e.slot = null;
+  if (newCode) e.code = String(newCode);
+  return { ok: true, enrollment: e, freedSlot };
 }
 
 // Операторът сменя машината (слота) на даден запис.
@@ -374,6 +427,7 @@ module.exports = {
   DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps4Price, timePrice,
   TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice,
   officeSlots, nextCourseSlot, enrollStudent, reassignEnrollment, removeEnrollment, enrollmentForSlot,
+  groupActive, releaseEndedOffice, switchEnrollmentToHome, recordAnswer,
   recordPayment, report, reportByPeriod,
   HOUR_MS,
 };

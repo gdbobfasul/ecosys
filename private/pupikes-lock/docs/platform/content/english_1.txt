@@ -1,0 +1,802 @@
+# 1 | A1: Първи стъпки
+## Английската азбука
+### 26 букви
+```
+A [ей]  B [би]  C [си]  D [ди]  E [и]   F [еф]  G [джи]
+H [ейч] I [ай]  J [джей] K [кей] L [ел] M [ем]  N [ен]
+O [оу]  P [пи]  Q [кю]  R [а:]  S [ес]  T [ти]  U [ю]
+V [ви]  W [дабъл ю]  X [екс]  Y [уай]  Z [зед]
+```
+- Спелуване: How do you spell your name? — A-I-B-E-K
+! Спелувай на съседа името си, улицата и града; той ги записва и проверявате заедно.
+
+## Звуците на английския
+### Как се чете
+- Буквите не винаги се четат еднакво: cat [кæт], car [ка:], care [кеъ]
+- th: think [θ] (езикът между зъбите), this [ð]
+- Немо e в края: name, home, bike — гласната преди нея се чете „по името си“
+```
+ship [ʃип] — sheep [ʃи:п]     live [лив] — leave [ли:в]
+```
+! Прочети на глас 20-те думи от листа; съседът отбелязва грешките в произношението.
+
+## Поздрави и запознанство
+### Фрази
+```
+Hello! / Hi!               Здравей!
+Good morning / afternoon / evening
+What's your name? — My name is Nurlan.
+Nice to meet you. — Nice to meet you too.
+How are you? — I'm fine, thanks. And you?
+Goodbye! / See you!
+```
+! В двойки: запознайте се с 5 реплики, после сменете партньора и повторете.
+
+## Глаголът to be (съм)
+### Форми
+```
+I am (I'm)          We are (we're)
+You are (you're)    You are
+He/She/It is (he's) They are (they're)
+```
+```
+I am a student.   She is from Osh.   They are at home.
+Отрицание: I'm not tired. He isn't (is not) a doctor.
+Въпрос: Are you ready? — Yes, I am. / No, I'm not.
+```
+! Попълни 15-те изречения на листа с am / is / are.
+
+## Лични и притежателни местоимения
+### Таблица
+```
+I   → my      Аз → мой      I have a car. My car is red.
+you → your
+he  → his     He is Timur. His sister is a teacher.
+she → her
+it  → its
+we  → our
+they→ their
+```
+! Опиши снимка на семейство (от листа) с 6 изречения, като използваш my, his, her, their.
+
+## Членове a / an и множествено число
+### a / an
+- a пред съгласен звук: a book, a university [ю]
+- an пред гласен звук: an apple, an hour [ауъ]
+### Множествено число
+```
+book → books   bus → buses   city → cities
+man → men   woman → women   child → children   person → people
+```
+! Постави a/an и напиши множествено число на 15 думи от листа.
+
+## Числа 0–100
+### Броене
+```
+1 one  2 two  3 three  4 four  5 five  6 six  7 seven  8 eight  9 nine  10 ten
+11 eleven 12 twelve 13 thirteen … 19 nineteen
+20 twenty 30 thirty 40 forty 50 fifty … 100 one hundred
+25 twenty-five   99 ninety-nine
+```
+- How old are you? — I'm 24.  What's your phone number? — It's 0-555-12-34-56.
+! Диктувай на съседа 5 телефонни номера и 5 цени; той ги записва с цифри.
+
+## Държави и националности
+### Примери
+```
+Kyrgyzstan — Kyrgyz         Kazakhstan — Kazakh
+Russia — Russian            Bulgaria — Bulgarian
+Turkey — Turkish            China — Chinese
+the USA — American          the UK — British
+```
+- Where are you from? — I'm from Kyrgyzstan. I'm Kyrgyz.
+- What languages do you speak? — I speak Kyrgyz, Russian and a little English.
+! Попитай 4 съученици откъде са и какви езици говорят; запиши отговорите на английски.
+
+## Професии
+### Думи и въпрос
+```
+teacher  doctor  driver  engineer  programmer  nurse
+shop assistant  cook  builder  accountant  student
+```
+- What do you do? / What's your job? — I'm a programmer. I work in an office.
+- He's an engineer. She's a nurse at a hospital.
+! Опиши професията на 5 души от семейството си с по едно изречение.
+
+## Въпросителни думи
+### Wh- въпроси
+```
+What?  какво        Who?   кой
+Where? къде         When?  кога
+Why?   защо         How?   как
+How old? на колко   How much? колко струва
+```
+```
+Where is the bank?   Who is she?   How much is it? — It's 200 soms.
+```
+! Напиши 8 въпроса с различни въпросителни думи към съседа и запиши отговорите му.
+
+## Предмети около нас: this / that / these / those
+### Близо и далеч
+```
+this book (тази, близо)      these books (тези, близо)
+that car (онази, далеч)      those cars (онези, далеч)
+What's this? — It's a pen.   What are those? — They're keys.
+```
+- Думи: pen, phone, bag, key, chair, table, window, door, computer
+! Посочвай предмети в стаята и питай съседа „What's this/that?“ — 10 предмета.
+
+## Попълване на формуляр
+### Лични данни
+```
+First name: ______   Surname: ______
+Age: ___   Nationality: ______
+Address: ______   Phone: ______
+Email: ______   Occupation (job): ______
+```
+- Въпроси: What's your surname? What's your address? What's your email?
+! Попълни формуляра за себе си, после интервюирай съседа и попълни формуляр за него.
+
+## Преговор на месеца
+### Какво можем
+- Да се представим, да спелуваме, да кажем откъде сме и какво работим
+- to be, местоимения, a/an, числа, въпросителни думи
+### Мини-диалог
+```
+A: Hi, I'm Aibek. What's your name?
+B: I'm Elena. Nice to meet you.
+A: Where are you from, Elena?
+B: I'm from Bulgaria. I'm a teacher. And you?
+```
+! Направи с партньор диалог от 8 реплики с всичко научено и го изиграйте пред групата.
+
+@ Напиши текст от 6–8 изречения за себе си: име, възраст, град, професия, езици, семейство. Използвай am/is/are и my.
+@ Научи числата до 100: запиши с думи 15 числа (напр. 37 — thirty-seven) и 5 цени в сомове.
+@ Направи таблица „държава — националност — език“ за 10 държави и напиши по едно изречение за 3 от тях.
+@ Подготви 10 въпроса за запознанство, които ще зададеш на нов човек в понеделник.
+
+# 2 | A1: Ежедневието ми
+## Present Simple: утвърдителни изречения
+### Навици и факти
+```
+I/you/we/they work      He/she/it works
+I live in Bishkek.      She lives in Osh.
+They play football.     He watches TV.  (watch → watches)
+                        She studies.    (study → studies)
+```
+- Използваме за неща, които правим редовно или са винаги верни
+! Напиши 10 изречения какво правят членовете на семейството ти всеки ден (внимавай с -s).
+
+## Present Simple: отрицание и въпрос
+### do / does
+```
+I don't (do not) smoke.        He doesn't (does not) drive.
+Do you speak English? — Yes, I do. / No, I don't.
+Does she work here? — Yes, she does. / No, she doesn't.
+Where do you live?   What time does the shop open?
+```
+- След does глаголът е без -s: Does he work? (не works)
+! Направи интервю от 8 въпроса със съседа за навиците му и запиши отговорите в 3-то лице.
+
+## Колко е часът
+### Часовник
+```
+What time is it?
+7:00  It's seven o'clock.      7:15  It's quarter past seven.
+7:30  It's half past seven.    7:45  It's quarter to eight.
+7:10  It's ten past seven.     7:50  It's ten to eight.
+at 6 pm — в 18 ч      in the morning / afternoon / evening   at night
+```
+! Кажи на английски 10-те часа от листа; после попитай съседа в колко часа прави 5 неща.
+
+## Дневен режим
+### Глаголи
+```
+get up  have breakfast  go to work  start work  have lunch
+finish work  come home  cook dinner  watch TV  go to bed
+```
+```
+I get up at 7. I have breakfast at half past seven.
+I go to work by bus.
+```
+! Опиши своя обикновен ден с 10 изречения и часове.
+
+## Наречия за честота
+### Колко често
+```
+always 100% → usually → often → sometimes → rarely → never 0%
+I always drink tea in the morning.
+She is never late.        (след to be)
+How often do you go to the gym? — Twice a week.
+```
+- once a week, twice a month, every day
+! Напиши 8 изречения за себе си с различни наречия за честота.
+
+## Дни от седмицата
+### Дни и предлози
+```
+Monday  Tuesday  Wednesday  Thursday  Friday  Saturday  Sunday
+on Monday   on Friday evening   at the weekend
+What do you do on Sundays? — I visit my parents.
+```
+- Работни дни (weekdays) и почивни (the weekend)
+! Направи седмичния си график на английски: какво правиш всеки ден.
+
+## Месеци, сезони и дати
+### Календар
+```
+January February March April May June July August September October November December
+spring  summer  autumn  winter
+in March   in summer   on 5 May (on the fifth of May)
+1st first  2nd second  3rd third  4th fourth  21st twenty-first
+When's your birthday? — It's on 15 October.
+```
+! Попитай 5 съученици кога им е рожденият ден и запиши датите с думи.
+
+## Хобита и свободно време
+### like + -ing
+```
+I like reading.          I love swimming.
+She enjoys cooking.      I don't like running.
+I hate waiting.
+What do you do in your free time? — I play chess and go hiking.
+```
+- Хобита: reading, swimming, hiking, cooking, dancing, playing football, drawing
+! Направи анкета в групата „Какво обичаш да правиш?“ и обобщи резултатите в 5 изречения.
+
+## Can (мога, умея)
+### Умения
+```
+I can swim.     She can't (cannot) drive.
+Can you speak Russian? — Yes, I can. / No, I can't.
+Can I open the window? — Yes, of course.   (молба за разрешение)
+```
+- След can — глаголът без to и без -s: He can cook.
+! Попитай съседа за 8 умения („Can you…?“) и напиши какво може и какво не.
+
+## Предмети вкъщи и в офиса
+### Have got / has got
+```
+I've got a laptop.         He's got two brothers.
+Have you got a car? — Yes, I have. / No, I haven't.
+```
+- Думи: laptop, printer, desk, sofa, fridge, washing machine, bed, lamp
+! Опиши с have got какво има в стаята или офиса ти — 8 изречения.
+
+## Кратки съобщения
+### Писмени поздрави и бележки
+```
+Hi Aisha,
+Can we meet on Saturday at 3 pm at the cafe?
+See you, Timur
+```
+- Начало: Hi / Hello / Dear; край: See you / Thanks / Best wishes
+! Напиши 3 кратки съобщения: покана, отказ с извинение и молба.
+
+## Слушане: един ден от живота
+### Стратегия
+- Първо слушаме за общия смисъл, после — за подробностите (часове, места)
+- Записваме ключови думи, не цели изречения
+### Думи за текста
+```
+early  late  busy  free  usually  after that  then  finally
+```
+! Слушай текста два пъти и отговори на 8-те въпроса от листа.
+
+## Преговор на месеца
+### Какво можем
+- Да разкажем за деня и навиците си, да кажем часа и датата, да говорим за хобита
+- Present Simple (+ - ?), наречия за честота, can, have got
+### Мини-тест в час
+```
+1. She ___ (work) in a bank.   2. ___ you like coffee?
+3. I ___ (never / be) late.    4. What time ___ the bus leave?
+```
+! Реши мини-теста (10 въпроса) и провери отговорите със съседа.
+
+@ Напиши текст „Моят ден“ (80–100 думи) с часове, наречия за честота и поне 3 въпроса към читателя.
+@ Направи таблица с 15 глагола в Present Simple за I и She (напр. go — goes) и напиши изречение с 5 от тях.
+@ Запиши на английски датите на 8 празника или рождени дни, които са важни за теб.
+@ Напиши съобщение до приятел с покана за събота: кога, къде, какво ще правите (40–50 думи).
+
+# 3 | A1: Дом, семейство и град
+## Семейство
+### Думи
+```
+mother  father  parents  sister  brother  son  daughter
+grandmother  grandfather  aunt  uncle  cousin  wife  husband
+```
+- Притежание: my sister's husband (мъжът на сестра ми), my parents' house
+- Have you got any brothers or sisters? — Yes, I've got one sister.
+! Начертай родословното си дърво и опиши 6 роднини с изречения като „Aida is my mother's sister.“
+
+## Present Continuous: сега
+### am/is/are + -ing
+```
+I'm reading.   She's cooking.   They're playing.
+I'm not working now.   Are you listening? — Yes, I am.
+What are you doing? — I'm writing an email.
+```
+- Правопис: make → making, run → running, sit → sitting
+! Опиши какво правят хората на 8-те снимки с Present Continuous.
+
+## Present Simple или Present Continuous
+### Сравнение
+```
+I usually drink tea, but today I'm drinking coffee.
+He works in an office. He's working at home this week.
+```
+- Simple — навик, факт; Continuous — сега, временно
+- Думи-сигнали: always, every day (Simple); now, at the moment, today (Continuous)
+! Избери правилното време в 15 изречения от листа.
+
+## There is / there are
+### Има
+```
+There is a sofa in the living room.
+There are two bedrooms.
+Is there a balcony? — Yes, there is.
+There isn't a garage. There aren't any shops near here.
+```
+! Опиши жилището си с 8 изречения с there is / there are.
+
+## Стаи и мебели
+### Думи
+```
+kitchen  living room  bedroom  bathroom  hall  balcony
+sofa  armchair  wardrobe  shelf  carpet  curtains  cooker  sink
+```
+- In my bedroom there's a big bed and a wardrobe.
+! Нарисувай план на своето жилище и го опиши на съседа; той рисува по описанието ти.
+
+## Предлози за място
+### Къде е
+```
+in    в           on     върху       under  под
+next to до        between между      behind зад
+in front of пред  opposite срещу     near   близо до
+The keys are on the table. The cat is under the bed.
+```
+! По картинката на листа отговори на 10 въпроса „Where is…?“.
+
+## Градът
+### Места
+```
+bank  post office  pharmacy  hospital  supermarket  market
+bus stop  park  school  cafe  museum  police station  bazaar
+```
+- Is there a pharmacy near here? — Yes, there's one opposite the bank.
+! Опиши своя квартал с 8 изречения: какво има и къде.
+
+## Как да стигна до…
+### Посоки
+```
+Excuse me, how can I get to the museum?
+Go straight on. Turn left / right. Take the second street on the left.
+It's on the corner. It's about 5 minutes on foot.
+Take bus number 7 and get off at the third stop.
+```
+! В двойки по картата на листа: обяснете си пътя до 3 различни места.
+
+## Транспорт в града
+### Думи и фрази
+```
+by bus  by taxi  by car  on foot  by marshrutka (minibus)
+How do you get to work? — I go by bus. It takes 20 minutes.
+How much is the ticket? — It's 20 soms.
+```
+! Попитай 4 съученици как стигат до работа/училище и колко време им отнема; обобщи.
+
+## Описание на човек
+### Външност
+```
+tall  short  young  old  slim
+He's got short black hair and brown eyes.
+She's got long hair. She wears glasses.
+What does he look like? — He's tall and slim.
+```
+! Опиши човек от снимка с 5 изречения; съседът трябва да познае кого описваш.
+
+## Писмо до приятел: моят дом
+### Структура
+```
+Dear Asel,
+I've got a new flat! It's in the centre of Bishkek. There are…
+In the living room there's… My favourite room is…
+Come and visit me soon!
+Love, Dinara
+```
+! Напиши писмо (60 думи) до приятел за жилището си по структурата.
+
+## Преговор на месеца
+### Какво можем
+- Да опишем семейство, дом, град; да питаме и обясняваме пътя
+- Present Continuous, there is/are, предлози за място
+! Изиграйте с партньор ситуация „турист пита за пътя“ (8 реплики).
+
+## ТЕСТ: Ниво A1
+### Тест — 60 минути
+- Част 1 (20 мин): граматика — to be, Present Simple, Present Continuous, there is/are, can, предлози (20 въпроса)
+- Част 2 (15 мин): четене на кратък текст и 8 въпроса
+- Част 3 (15 мин): писане — 50 думи за себе си и дома си
+- Част 4 (10 мин): кратък разговор с преподавателя (по 1–2 минути)
+### Оценяване
+- Максимум 100 точки; успешен резултат — от 60 точки
+
+@ Напиши текст „Моето семейство“ (80 думи): кой кой е, какво работят, какво правят сега (Present Continuous).
+@ Опиши пътя от дома си до работата или училището (60–80 думи): транспорт, посоки, време.
+@ Направи 20 изречения: по 10 с Present Simple и Present Continuous за едни и същи хора.
+@ Опиши 3 снимки на стаи (от интернет) с there is/are и предлози за място — по 5 изречения.
+@ Подготви се за теста: прегледай граматиката от месеци 1–3 и реши упражненията от листа за преговор.
+
+# 4 | A2: Храна, пазаруване и пари
+## Изброими и неизброими съществителни
+### Може ли да се броят
+```
+Изброими:   an apple, two apples, a bottle, three eggs
+Неизброими: water, milk, bread, rice, money, information
+a bottle of water   a loaf of bread   a kilo of rice   a cup of tea
+```
+- Неизброимите нямат множествено число и не взимат a/an
+! Раздели 20-те думи от листа в 2 колони и добави подходяща мярка за неизброимите.
+
+## Some / any
+### Колко има
+```
+There's some milk in the fridge.        (+)
+There isn't any bread.                  (−)
+Is there any sugar? / Are there any eggs?  (?)
+Would you like some tea?                (предложение — some)
+```
+! Опиши какво има и няма в хладилника на картинката — 10 изречения.
+
+## Much / many / a lot of
+### Количество
+```
+How much water?   How many eggs?
+We haven't got much time.    There aren't many people.
+There's a lot of snow. She's got a lot of friends.
+a little milk (малко)   a few apples (няколко)
+```
+! Направи 8 въпроса с How much / How many и ги задай на съседа за неговия град.
+
+## Храна и напитки
+### Думи
+```
+meat  chicken  beef  fish  vegetables  potatoes  carrots  onions
+fruit  apples  grapes  melon  bread  rice  soup  salad
+tea  coffee  juice  milk  water  kumys
+```
+- What do you usually have for breakfast? — I have bread, cheese and tea.
+! Опиши любимото си ястие: съставки и как се приготвя (8 изречения).
+
+## В ресторанта
+### Фрази
+```
+Waiter: Are you ready to order?
+You:    Yes, I'd like the soup and a salad, please.
+Waiter: Anything to drink?
+You:    A cup of green tea, please.
+You:    Could we have the bill, please?
+```
+- I'd like = I would like (учтиво „бих искал“)
+! Изиграйте сцена в ресторант с меню от листа (сервитьор и двама клиенти).
+
+## В магазина
+### Фрази
+```
+How much is this? / How much are these?
+Can I try it on? — Sure, the changing room is over there.
+Have you got it in a smaller size / in blue?
+I'll take it. Can I pay by card?
+```
+! Изиграйте 3 кратки сцени „в магазина“ с различни продукти.
+
+## Пари и цени
+### Числа над 100
+```
+150 one hundred and fifty     1 200 one thousand two hundred
+2 500 soms   $35 thirty-five dollars   €9.99 nine euros ninety-nine
+It costs… / It's too expensive / cheap / a good price
+```
+! Диктувайте си 10 цени и обменни курсове; после пресметнете 3 покупки на английски.
+
+## Членът the
+### Определителен член
+```
+I've got a car. The car is red.       (вторият път — the)
+the sun, the moon, the internet       (единствени)
+the centre of Bishkek, the Issyk-Kul Lake
+```
+- Без член: общо — I like music. Dogs are friendly.
+! Постави a, an, the или нищо в текста от 15 празни места.
+
+## Рецепта
+### Повелително наклонение
+```
+Wash the vegetables. Cut the onions. Put them in the pan.
+Add salt. Cook for 10 minutes. Don't add too much water.
+First… Then… After that… Finally…
+```
+! Напиши рецепта за лесно ястие (6–8 стъпки) с повелително наклонение и думи за последователност.
+
+## Списък за пазаруване и обява
+### Писане
+```
+Shopping list: 2 kilos of potatoes, a bottle of oil, some apples…
+For sale: washing machine, 2 years old, good condition, 15 000 soms. Call…
+```
+! Напиши списък за пазаруване за гости (10 позиции с количества) и обява за продажба на вещ.
+
+## Слушане: на пазара
+### Стратегия
+- Слушай за числа и цени; записвай ги веднага
+- Фрази за пазарене: Can you make it cheaper? / What's your best price?
+! Слушай диалога на пазара и попълни таблицата: продукт — количество — цена.
+
+## Говорене: моите любими места за хранене
+### Препоръка
+```
+My favourite cafe is… It's in… It's popular because…
+I usually order… It isn't expensive — about … soms.
+You should try…
+```
+! Препоръчай на групата място за хранене (1 минута); групата задава по 1 въпрос.
+
+## Преговор на месеца
+### Какво можем
+- Да поръчваме, пазаруваме, питаме за цени и количества, пишем рецепта
+- some/any, much/many, a/an/the, изброими/неизброими
+! Реши мини-теста (15 въпроса) и проверете заедно.
+
+@ Напиши текст „Какво ям през деня“ (80 думи) с some, any, a lot of, a few и a little.
+@ Напиши диалог в ресторант (12 реплики) с поръчка, проблем (студена супа) и плащане.
+@ Напиши рецепта на национално ястие (бешбармак, плов, лагман) на английски — 8 стъпки.
+@ Сравни цените на 5 продукта в два магазина и напиши 6 изречения на английски с цените.
+
+# 5 | A2: Пътуване и минало време
+## Past Simple на to be: was / were
+### Бях
+```
+I/he/she/it was      we/you/they were
+I was at home yesterday.   They were in Almaty last week.
+I wasn't tired. Were you at work? — Yes, I was.
+Where were you on Sunday?
+```
+- Думи за време: yesterday, last week, last year, two days ago, in 2020
+! Попитай съседа къде е бил в 8 различни моменти от миналото и запиши отговорите.
+
+## Past Simple: правилни глаголи
+### -ed
+```
+work → worked   live → lived   study → studied   stop → stopped
+I worked late yesterday.   She visited her parents last weekend.
+```
+- Произношение: worked [т], played [д], wanted [ид]
+! Напиши 10 изречения какво си правил миналия уикенд с правилни глаголи.
+
+## Past Simple: неправилни глаголи
+### Най-честите
+```
+go → went     have → had     see → saw     buy → bought
+make → made   take → took    eat → ate     get → got
+come → came   do → did       write → wrote  meet → met
+```
+- Учим ги на групи по звучене: buy-bought, think-thought, bring-brought
+! Научи 15 неправилни глагола и ги използвай в разказ от 8 изречения за вчерашния ден.
+
+## Past Simple: отрицание и въпрос
+### did
+```
+I didn't go to work.   (не: didn't went)
+Did you see the film? — Yes, I did. / No, I didn't.
+Where did you go? What did you buy? When did they arrive?
+```
+! Направи интервю „Твоята последна ваканция“ с 8 въпроса в Past Simple.
+
+## Транспорт и пътуване
+### Думи
+```
+plane  train  bus  taxi  ticket  passport  luggage  suitcase
+departure  arrival  delay  platform  gate  one-way / return ticket
+```
+- I'd like a return ticket to Osh, please. What time does the train leave?
+! Изиграйте разговор на гишето за билети (купуване на билет, час, перон, цена).
+
+## На летището
+### Фрази
+```
+Can I see your passport and boarding pass, please?
+How many bags are you checking in?
+Window or aisle seat?
+Your flight is delayed. Boarding starts at gate 12.
+```
+! Подреди в правилен ред 12-те реплики от разговора на летището и ги изиграй.
+
+## В хотела
+### Фрази
+```
+I have a reservation for two nights. My name is…
+Is breakfast included? What time is check-out?
+The air conditioning doesn't work. Could you help me?
+Could I have another towel, please?
+```
+! Изиграйте настаняване в хотел и оплакване от проблем в стаята.
+
+## Последователност в разказа
+### Свързващи думи
+```
+First, … Then, … After that, … Later, … Finally, …
+when / while / because / so / but
+We arrived late, so we took a taxi.
+```
+! Разкажи история по 6-те картинки на листа с поне 5 свързващи думи.
+
+## Резервация на хотел онлайн
+### Четене
+- Търсим информация: цена, дата, какво е включено, условия за отказ
+```
+Double room, 2 nights, breakfast included, free cancellation until 10 June
+```
+! Прочети 3-те обяви за хотели и избери най-подходящата по условията от листа.
+
+## Пощенска картичка и писмо за пътуване
+### Структура
+```
+Hi Aigerim,
+Greetings from Istanbul! We arrived on Monday. The weather is great.
+Yesterday we visited… and saw… The food is delicious.
+See you soon, Bekzat
+```
+! Напиши картичка (60 думи) от град, който искаш да посетиш, в Past Simple.
+
+## Слушане: съобщения на гарата и летището
+### Стратегия
+- Съобщенията са кратки и бързи — слушай за номер, час, перон, изход
+```
+The train to Balykchy will depart from platform 2 at 14:35.
+```
+! Слушай 6 съобщения и запиши ключовата информация от всяко.
+
+## Говорене: най-интересното ми пътуване
+### План
+```
+Where did you go? When? Who with? How did you travel?
+What did you do / see / eat? What was the best moment?
+```
+! Разкажи за пътуване (1,5 минути) по плана; групата задава въпроси.
+
+## Преговор на месеца
+### Какво можем
+- Да разказваме за миналото, да пътуваме: билети, летище, хотел
+- was/were, Past Simple (+ − ?), неправилни глаголи, свързващи думи
+! Реши мини-теста (15 въпроса) и проверете заедно.
+
+@ Научи 30 неправилни глагола (3 форми) — списъкът е в материалите; напиши изречение с 10 от тях.
+@ Напиши разказ „Моята последна ваканция“ (100 думи) в Past Simple със свързващи думи.
+@ Напиши имейл до хотел (60 думи): резервация, дати, въпрос за закуската и трансфера.
+@ Напиши диалог „на летището“ (12 реплики) и го прочети на глас, като записваш гласа си с телефона.
+
+# 6 | A2: Бъдещето и свободното време
+## Be going to: планове
+### Намерения
+```
+I'm going to visit my grandparents next weekend.
+She's going to learn to drive.
+Are you going to come to the party? — Yes, I am.
+Look at the clouds! It's going to rain.   (виждаме знаци)
+```
+! Напиши 8 изречения за плановете си за следващия месец с going to.
+
+## Will: решения и прогнози
+### Бъдеще с will
+```
+I think it will be sunny tomorrow.     (прогноза)
+The phone is ringing. — I'll answer it! (решение сега)
+I'll help you with your bags.          (предложение)
+I won't (will not) be late. Will you come?
+```
+! Направи 5 прогнози за твоя град след 10 години и 5 предложения за помощ.
+
+## Present Continuous за уговорки
+### Уговорени планове
+```
+I'm meeting Asel at 6 pm tomorrow.
+We're flying to Dubai on Friday.
+What are you doing this weekend?
+```
+- going to — намерение; Present Continuous — уговорено (с час и място)
+! Попълни седмичния си календар и разкажи на съседа уговорките си.
+
+## Времето
+### Думи
+```
+sunny  cloudy  rainy  snowy  windy  foggy  hot  warm  cool  cold
+It's 25 degrees. It's minus 10. What's the weather like today?
+The forecast says it will rain on Thursday.
+```
+! Подготви прогноза за времето за 3 града в Киргизстан и я представи като водещ.
+
+## Покани и уговаряне
+### Фрази
+```
+Would you like to go to the cinema on Saturday?
+How about going to the park? / Let's meet at 7.
+Yes, I'd love to! / Sorry, I can't. I'm busy.
+What time shall we meet? Where?
+```
+! Уговорете с 3 съученици среща в различни дни (покана, приемане/отказ, час, място).
+
+## Свободно време и спорт
+### Думи
+```
+play football / chess / tennis   go swimming / hiking / skiing
+do yoga / judo / exercise   watch films   listen to music
+```
+- play — игри с топка; go — дейности с -ing; do — индивидуални
+! Напиши с play/go/do какво правиш ти и семейството ти в свободното време.
+
+## Празници
+### Думи и фрази
+```
+New Year  Nooruz  birthday  wedding  holiday  celebrate  present (gift)
+Happy New Year!  Happy birthday!  Congratulations!
+On Nooruz we cook sumolok and visit relatives.
+```
+! Опиши любимия си празник с 8 изречения: кога е, какво правите, какво ядете.
+
+## Покана в писмен вид
+### Имейл-покана
+```
+Hi everyone,
+I'm going to have a birthday party on Saturday, 12 June, at 7 pm.
+It's at my flat (address…). Please let me know if you can come.
+See you, Aida
+```
+! Напиши покана за събитие и отговор-отказ с причина (по 40 думи).
+
+## Филми и книги
+### Мнение
+```
+I really liked it. It was exciting / boring / funny / sad.
+It's about a young man who… I recommend it because…
+What's your favourite film? Who's your favourite actor?
+```
+! Разкажи на съседа за филм (без да казваш името) — той трябва да познае кой е.
+
+## Слушане: планове за уикенда
+### Стратегия
+- Различаваме планове (going to) и уговорки (Present Continuous) по контекста
+! Слушай разговора и попълни таблицата: кой — какво — кога — къде.
+
+## Говорене: моите планове за годината
+### План
+```
+This year I'm going to… I'd like to… I hope I'll…
+First… Then… I think it will be…
+```
+! Разкажи за плановете си за година (1,5 минути).
+
+## Преговор за междинния изпит
+### Теми от месеци 1–6
+- to be, Present Simple и Continuous, Past Simple, going to, will
+- Храна, пазаруване, пътуване, свободно време
+### Структура на изпита
+- Граматика и думи, четене, слушане, писане, говорене
+! Реши пробния вариант (15 минути) и проверете заедно.
+
+## ИЗПИТ: Междинен изпит (ниво A2)
+### Изпит — 60 минути
+- Част 1 (15 мин): граматика и думи — 25 въпроса
+- Част 2 (15 мин): четене — 2 текста, 10 въпроса
+- Част 3 (10 мин): слушане — 2 записа, 8 въпроса
+- Част 4 (15 мин): писане — имейл от 70–80 думи
+- Част 5 (5 мин): говорене — разговорът е в друг ден, по график (по 3 минути)
+### Оценяване
+- Максимум 100 точки; успешен резултат — от 60 точки
+
+@ Напиши текст „Следващата година“ (100 думи) с going to, will и Present Continuous за уговорки.
+@ Направи прогноза за времето за седмицата за Бишкек и я запиши като аудио (1 минута).
+@ Напиши имейл-покана за празник и 2 отговора — съгласие и отказ (по 50 думи).
+@ Напиши ревю (80 думи) на филм или книга, която харесваш: за какво е, защо я препоръчваш.
+@ Подготовка за изпита: реши отново тестовете за преговор от месеци 4–6 и запиши въпросите си.

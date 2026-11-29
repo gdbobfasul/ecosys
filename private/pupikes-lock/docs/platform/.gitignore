@@ -1,0 +1,3 @@
+# Генерирани от build.py (източникът е config.json + content/*.txt; приложението ползва ../../shared/courses.json)
+data/
+__pycache__/

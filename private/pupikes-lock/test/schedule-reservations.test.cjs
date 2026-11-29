@@ -89,26 +89,31 @@ test('датите са коректните дни от седмицата', ()
   assert.strictEqual(MON.getDay(), 1); assert.strictEqual(TUE.getDay(), 2);
   assert.strictEqual(SAT.getDay(), 6); assert.strictEqual(SUN.getDay(), 0);
 });
-test('понеделник: машинопис(нов), английски(нов), програмиране(нов)', () => {
+test('понеделник: и 5-те курса нов материал, сортирано по час', () => {
   const b = S.blocksForDate(null, MON);
   const by = Object.fromEntries(b.map(x => [x.course, x.kind]));
-  assert.strictEqual(by.typing, 'new'); assert.strictEqual(by.english, 'new'); assert.strictEqual(by.programming, 'new');
-  assert.strictEqual(b.length, 3);
-  assert.strictEqual(b[0].course, 'typing');        // сортирано по час (09:00 първо)
+  assert.strictEqual(by.bulgarian, 'new'); assert.strictEqual(by.typing, 'new'); assert.strictEqual(by.english, 'new');
+  assert.strictEqual(by.programming, 'new'); assert.strictEqual(by.ai, 'new');
+  assert.strictEqual(b.length, 5);
+  assert.strictEqual(b[0].course, 'bulgarian');     // 08:00 първо
+  assert.strictEqual(b[1].course, 'typing');        // 09:00
 });
-test('вторник: само машинопис (програмиране почива)', () => {
+test('вторник: почивен ден — няма занятия', () => {
   const b = S.blocksForDate(null, TUE);
-  assert.strictEqual(b.length, 1); assert.strictEqual(b[0].course, 'typing');
+  assert.strictEqual(b.length, 0);
 });
-test('събота: програмиране практикум + английски практикум, без машинопис', () => {
+test('събота: програмиране/английски/български практикум + машинопис/ИИ нов', () => {
   const b = S.blocksForDate(null, SAT);
   const by = Object.fromEntries(b.map(x => [x.course, x.kind]));
-  assert.strictEqual(by.programming, 'practice'); assert.strictEqual(by.english, 'practice');
-  assert.strictEqual(by.typing, undefined);
+  assert.strictEqual(by.programming, 'practice'); assert.strictEqual(by.english, 'practice'); assert.strictEqual(by.bulgarian, 'practice');
+  assert.strictEqual(by.typing, 'new'); assert.strictEqual(by.ai, 'new');
+  assert.strictEqual(b.length, 5);
 });
-test('неделя: само програмиране (задачи=практикум)', () => {
+test('неделя: същото като събота (уикенд занятия)', () => {
   const b = S.blocksForDate(null, SUN);
-  assert.strictEqual(b.length, 1); assert.strictEqual(b[0].course, 'programming'); assert.strictEqual(b[0].kind, 'practice');
+  const by = Object.fromEntries(b.map(x => [x.course, x.kind]));
+  assert.strictEqual(by.programming, 'practice'); assert.strictEqual(by.typing, 'new');
+  assert.strictEqual(b.length, 5);
 });
 test('blockAt + цена: пн 19:30 = програмиране нов → на място 350', () => {
   const ts = new Date(2027, 0, 11, 19, 30).getTime();

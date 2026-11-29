@@ -5,6 +5,7 @@
 const { WebSocketServer } = require('ws');
 const M = require('../shared/model.cjs');
 const SCH = require('../shared/schedule.cjs');
+const CRS = require('../shared/courses.cjs');
 
 class LockServer {
   constructor({ store, saveStore, onChange } = {}) {
@@ -76,7 +77,10 @@ class LockServer {
           this.saveStore(); this.onChange('list');
         }
       } else if (m.type === 'train-answer' && code) {
-        this.onChange('train-answer', { code, taskId: m.taskId, text: m.text, drawing: m.drawing });
+        const rec = M.recordAnswer(this.store, { code, course: m.course, groupStart: m.groupStart, dateKey: m.dateKey, lessonNo: m.lessonNo, taskId: m.taskId, text: m.text, drawing: m.drawing });
+        this.saveStore();
+        this.onChange('train-answer', rec);
+        this.onChange('list');
       }
     });
     ws.on('close', () => {
@@ -92,21 +96,54 @@ class LockServer {
 
   // Изпраща на агента релевантното състояние (активна/предстояща резервация, чакащи задачи, бележка).
   _pushStateTo(code) {
-    const c = this.store.computers[code]; if (!c || c.kind !== 'office') return;
+    const c = this.store.computers[code]; if (!c) return;
     const now = Date.now();
+    // Записи/уроци за ТОЗИ клиент (по код — офис ИЛИ домашен) + по офис слот (легаси/авто-офис).
+    for (const e of (this.store.enrollments || []).filter(e => e.code === code || (c.kind === 'office' && e.slot === c.slot)))
+      { this._send(code, { type: 'enroll', enrollment: e }); this._pushCourseData(code, e); }
+    if (c.kind !== 'office') return;            // останалото (резервации/задачи/бележки) е офис-специфично
     const act = M.activeReservation(this.store, c.slot, now);
     const up = M.upcomingReservation(this.store, c.slot, now, 4 * M.HOUR_MS);
     if (act) this._send(code, { type: 'reserve', reservation: act });
     if (up) this._send(code, { type: 'reserve', reservation: up });
     for (const t of M.tasksForSlot(this.store, c.slot, ['pending', 'approved'])) this._send(code, { type: 'task', task: t });
-    for (const e of (this.store.enrollments || []).filter(e => e.slot === c.slot)) this._send(code, { type: 'enroll', enrollment: e });
     const today = new Date(now); const dk = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     const note = M.getNote(this.store, dk, c.slot);
     if (note) this._send(code, { type: 'note', date: dk, text: note });
   }
 
+  // Качва на клиента курс-данните за неговия запис: курс+уроци, групата (дати→урок), активна ли е
+  // групата (≥6) и самия запис (за период-гейта). Клиентът авто-презентира по график.
+  _pushCourseData(code, e) {
+    if (!e || !e.course || !e.groupStart) return;
+    const sub = CRS.subsetFor(e.course, e.groupStart);
+    if (!sub) return;
+    this._send(code, {
+      type: 'course-data', course: sub.course, group: sub.group,
+      active: M.groupActive(this.store, e.course, e.groupStart),
+      enrollment: e,
+    });
+  }
+
+  answers() {
+    return (this.store.answers || []).slice().sort((a, b) => b.ts - a.ts);
+  }
+
+  // Препраща обновени course-data (с активността) на всички офис курсисти в дадена група.
+  _refreshGroupCourseData(course, groupStart) {
+    if (!course || !groupStart) return;
+    for (const e of (this.store.enrollments || [])) {
+      if (e.course === course && e.groupStart === groupStart) {
+        const cc = e.code || (e.slot != null ? this._codeForSlot(e.slot) : null);
+        if (cc) this._pushCourseData(cc, e);
+      }
+    }
+  }
+
   list() {
     const now = Date.now();
+    const freed = M.releaseEndedOffice(this.store, now);   // приключили курсове → офис компютри свободни
+    if (freed.length) this.saveStore();
     return Object.values(this.store.computers).map(c => {
       const l = this.live.get(c.code) || {};
       const tasks = c.kind === 'office' ? M.tasksForSlot(this.store, c.slot, ['pending', 'approved', 'running']) : [];
@@ -120,13 +157,13 @@ class LockServer {
         warn: l.warn || null,
         tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null })),
         reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours })),
-        students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, endTs: e.endTs })),
+        students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, groupStart: e.groupStart, code: e.code, endTs: e.endTs })),
       };
     }).sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
   }
 
   enrollments() {
-    return (this.store.enrollments || []).map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, slot: e.slot, ts: e.ts, endTs: e.endTs }));
+    return (this.store.enrollments || []).map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, slot: e.slot, code: e.code, groupStart: e.groupStart, ts: e.ts, endTs: e.endTs }));
   }
 
   pricelist() { return { current: M.currentPricelist(this.store), default: M.DEFAULT_PRICELIST }; }
@@ -211,9 +248,32 @@ class LockServer {
     }
     if (action === 'enroll') {
       // Покупка обучение за ПЕРИОД: записва курсист (авто-слот) + вписва плащане.
-      const r = M.enrollStudent(S, { name, course: (payload && payload.course) || text, period: (payload && payload.period) || 'm1', slot, pricelist: S.pricelist });
-      if (!r.ok) return r; this.saveStore();
-      if (r.enrollment.slot != null) { const cc = this._codeForSlot(r.enrollment.slot); if (cc) this._send(cc, { type: 'enroll', enrollment: r.enrollment }); }
+      // groupStart = избраното тримесечно начало (13-то) или следващото предстоящо.
+      const gStart = (payload && payload.groupStart) || CRS.nextStart();
+      // Машина на курсиста: ако операторът е посочил код (офис ИЛИ домашен) → ползваме него; ако е
+      // офис машина — вземаме и слота ѝ. Иначе — авто офис слот (легаси поведение).
+      const pickCode = (payload && payload.code) || code || null;
+      let useSlot = slot, useCode = null;
+      if (pickCode && S.computers[pickCode]) { useCode = pickCode; if (S.computers[pickCode].kind === 'office') useSlot = S.computers[pickCode].slot; }
+      const r = M.enrollStudent(S, { name, course: (payload && payload.course) || text, period: (payload && payload.period) || 'm1', slot: useSlot, code: useCode, groupStart: gStart, pricelist: S.pricelist });
+      if (!r.ok) return r;
+      // Ако няма изрично посочен код, но има авто-офис слот → кодът е на тази офис машина.
+      if (!r.enrollment.code && r.enrollment.slot != null) r.enrollment.code = this._codeForSlot(r.enrollment.slot);
+      this.saveStore();
+      if (r.enrollment.code) this._send(r.enrollment.code, { type: 'enroll', enrollment: r.enrollment });
+      // Опресни course-data (вкл. флага active=≥6) на ВСИЧКИ курсисти в групата (офис и домашни),
+      // за да тръгне авто-презентацията щом 6-ият се запише.
+      this._refreshGroupCourseData(r.enrollment.course, r.enrollment.groupStart);
+      this.onChange('list'); return r;
+    }
+    if (action === 'switchToHome') {
+      // Смяна офис → домашно: освобождава офис слота; цената НЕ се променя. payload.code = домашната
+      // машина, на която занапред се доставят уроците (по избор).
+      const before = (S.enrollments.find(x => x.id === Number(id)) || {}).slot;
+      const homeCode = (payload && payload.code) || code || null;
+      const r = M.switchEnrollmentToHome(S, id, homeCode); if (!r.ok) return r; this.saveStore();
+      if (before != null) { const oc = this._codeForSlot(before); if (oc) this._send(oc, { type: 'enroll-remove', id: r.enrollment.id }); }
+      if (r.enrollment.code) { this._send(r.enrollment.code, { type: 'enroll', enrollment: r.enrollment }); this._pushCourseData(r.enrollment.code, r.enrollment); }
       this.onChange('list'); return r;
     }
     if (action === 'reassignEnroll') {
