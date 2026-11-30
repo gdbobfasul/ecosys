@@ -4,6 +4,7 @@
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage } = require('electron');
 const path = require('path'); const fs = require('fs'); const os = require('os'); const crypto = require('crypto');
 let WebSocket = null; try { WebSocket = require('ws'); } catch {}
+const MODEL = require('../shared/model.cjs');   // driveOf / diskFreeGB (проверка за място)
 const { startBlocker } = require('./blocker.cjs');
 const state = require('./state.cjs');
 const { Session } = require('./session.cjs');
@@ -38,15 +39,36 @@ let lessonWin = null, presentedKey = null;     // авто-презентаци�
 function connect() {
   if (!WebSocket) { log('ws липсва'); return; }
   try { ws = new WebSocket(cfg.masterUrl); } catch { return scheduleReconnect(); }
-  ws.on('open', () => { log('свързан към ' + cfg.masterUrl); sendHello(); updateLock(); });
+  ws.on('open', () => { log('свързан към ' + cfg.masterUrl); refreshDisks(() => sendHello()); updateLock(); });
   ws.on('message', buf => { let m; try { m = JSON.parse(buf); } catch { return; } onMsg(m); });
   ws.on('close', () => { updateLock(); scheduleReconnect(); });
   ws.on('error', () => { try { ws.close(); } catch {} });
 }
 function scheduleReconnect() { clearTimeout(reconnectT); reconnectT = setTimeout(connect, 2500); }
 function safeSend(m) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch {} }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', code: cfg.code, host: os.hostname(), status: s.status, remainingSec: s.remainingSec }); }
-function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec }); }
+let lastDisks = [];
+// Докладва локалните дискове (буква, общо/свободно ГБ) — за ръчния режим и проверката за място.
+function refreshDisks(cb) {
+  try {
+    const { exec } = require('child_process');
+    const cmd = 'powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter \\"DriveType=3\\" | Select-Object DeviceID,Size,FreeSpace | ConvertTo-Json -Compress"';
+    exec(cmd, { windowsHide: true, timeout: 15000, maxBuffer: 1024 * 1024 }, (e, out) => {
+      try { let j = JSON.parse(out); if (!Array.isArray(j)) j = [j]; lastDisks = j.map(d => ({ drive: String(d.DeviceID || ''), totalGB: Math.round((Number(d.Size) || 0) / 1073741824), freeGB: Math.round((Number(d.FreeSpace) || 0) / 1073741824) })); } catch {}
+      if (cb) cb();
+    });
+  } catch { if (cb) cb(); }
+}
+// Записва легитимния (купен) ключ до приложението, за да е наличен за активиране. Никакви кейгени.
+function writeLicense(appName, dir, key) {
+  try {
+    if (!key || !dir) return;
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, String(appName || 'app').replace(/[^\w.-]+/g, '_') + '.license.txt'), String(key));
+    log('ключ записан за ' + appName);
+  } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
+}
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', code: cfg.code, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
+function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 function onMsg(m) {
   switch (m.type) {
@@ -78,9 +100,11 @@ function onMsg(m) {
     case 'task':
       handleTask(m.task); break;
     case 'task-approved':
-      runInstall(m.id, m.proposal, true); break;
+      runInstall(m.id, m.proposal, true, m.licenseKey); break;
     case 'task-rejected':
       agent.setTaskStatus(m.id, 'rejected'); log('задача ' + m.id + ' отказана'); evalLock(); break;
+    case 'license':
+      writeLicense(m.app, m.dir, m.licenseKey); break;
     case 'train-screen':
       showTraining(m); break;
   }
@@ -111,16 +135,35 @@ function evalLock() {
 // СЪРВЪРА; тук само маркираме машината заета, а изпълнението на одобрената команда е в runInstall.
 function handleTask(task) {
   if (!task) return; agent.upsertTask(task); evalLock();
-  // install/maintenance само заемат машината (за заключването); реалната инсталация чака
-  // 'task-approved' с готовата команда от сървъра.
+  // install само заема машината (заключване) и чака 'task-approved'. 'scan' = отделен антивирус скан.
+  if (task.kind === 'scan') runScan(task);
 }
-async function runInstall(id, proposal, approved) {
+// Отделно пускане на антивирус (Windows Defender) по заявка на оператора.
+async function runScan(task) {
+  if (!bridge || typeof bridge.scan !== 'function') { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: 'няма скан-функция' }); return; }
+  const target = (task.payload || {}).path || (task.payload || {}).dir || 'C:\\';
+  log('антивирус скан: ' + target);
+  try {
+    const s = await bridge.scan(target);
+    const threat = !!(s && s.threat);
+    agent.setTaskStatus(task.id, threat ? 'failed' : 'done'); evalLock();
+    safeSend({ type: 'task-result', taskId: task.id, ok: !threat, status: threat ? 'failed' : 'done', log: threat ? ('ЗАПЛАХА намерена: ' + (s.out || '')) : 'чисто' });
+  } catch (e) { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: String(e.message || e) }); }
+}
+async function runInstall(id, proposal, approved, licenseKey) {
   agent.setTaskStatus(id, 'approved'); evalLock();
   if (!bridge || !proposal) { safeSend({ type: 'task-result', taskId: id, status: 'failed', log: 'няма мост/предложение' }); return; }
+  // Проверка за свободно място на целевия диск (папка по подр. D:).
+  const drive = MODEL.driveOf(proposal.dir);
+  if (drive) {
+    const free = MODEL.diskFreeGB(lastDisks, drive); const minGB = proposal.minFreeGB || 2;
+    if (free != null && free < minGB) { agent.setTaskStatus(id, 'failed'); evalLock(); safeSend({ type: 'task-result', taskId: id, status: 'failed', log: 'Недостатъчно място на ' + drive + ' (' + free + 'GB < ' + minGB + 'GB)' }); return; }
+  }
   try {
-    // bridge.apply само сваля и изпълнява официалната команда (winget/choco/url) — без ИИ.
-    const r = await bridge.apply(proposal, { approved });
+    // bridge.apply сваля и изпълнява тихо (без ИИ). avScan=false изключва антивирус скана (по избор на оператора).
+    const r = await bridge.apply(proposal, { approved, avScan: proposal.avScan !== false });
     agent.setTaskStatus(id, r.status); evalLock();
+    if (r.ok && licenseKey) writeLicense(proposal.app, proposal.dir, licenseKey);  // легитимен ключ до приложението
     safeSend({ type: 'task-result', taskId: id, ok: r.ok, status: r.status, log: r.log || '' });
     log('инсталация ' + r.status);
   } catch (e) { safeSend({ type: 'task-result', taskId: id, status: 'failed', log: String(e.message || e) }); }
@@ -310,6 +353,7 @@ else {
     }, 1000);
     setInterval(() => session.save(), SAVE_EVERY_MS);   // запазваме и когато не брои (expired/waiting)
 
+    refreshDisks(); setInterval(refreshDisks, 5 * 60 * 1000);   // дискове: при старт + на 5 мин
     connect();
     // Авто-ъпдейт (§11): проверка при старт (след 8с) и веднъж седмично.
     setTimeout(checkUpdate, 8000);

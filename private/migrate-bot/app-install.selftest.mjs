@@ -1,5 +1,5 @@
 /* migrate-bot · app-install selftest (макет ИИ/run, без мрежа). node app-install.selftest.mjs */
-import { classifyFreedom, validateProposal, proposeInstall, applyInstall } from './app-install.mjs';
+import { classifyFreedom, validateProposal, proposeInstall, applyInstall, normalizeCommand, scanPath } from './app-install.mjs';
 
 let pass = 0, fail = 0; const fails = [];
 const check = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; fails.push(name); console.log('  ✗ ' + name); } };
@@ -43,6 +43,21 @@ check('без одобрение → blocked (Р3)', (await applyInstall(goodPro
 check('одобрено + успех → done', (await applyInstall(goodProp, { approved: true, run: async () => ({ code: 0, out: 'ok' }) })).status === 'done');
 check('одобрено + неуспех → failed', (await applyInstall(goodProp, { approved: true, run: async () => ({ code: 1, out: 'err' }) })).status === 'failed');
 check('одобрено, но невалидно предложение → rejected', (await applyInstall({ app: 'X', method: 'url', url: 'http://x', command: 'x' }, { approved: true, run: async () => ({ code: 0 }) })).status === 'rejected');
+
+console.log('\n== normalizeCommand (тих режим + папка + версия) ==');
+check('winget → silent флагове', normalizeCommand({ method: 'winget', id: 'GIMP.GIMP', app: 'gimp' }, {}).includes('--silent'));
+const cc = normalizeCommand({ method: 'choco', app: 'gimp' }, { dir: 'D:\\Apps', version: '2.10' });
+check('choco → -y + папка + версия', cc.includes('-y') && cc.includes('--install-directory=') && cc.includes('--version=2.10'));
+
+console.log('\n== торент (операторски magnet) ==');
+check('торент без magnet → невалиден', validateProposal({ app: 'x', method: 'torrent', magnet: '' }).reasons.includes('torrent-no-magnet'));
+check('торент с magnet → валиден', validateProposal({ app: 'ubuntu', method: 'torrent', magnet: 'magnet:?xt=urn:btih:abc' }).ok);
+
+console.log('\n== антивирус (изключваем + отделен) ==');
+const urlProp = { app: 'x', method: 'url', url: 'https://x', command: 'x', dir: 'D:\\d', notes: 'official free open-source' };
+check('avScan=false → скан се прескача (url)', (await applyInstall(urlProp, { approved: true, avScan: false, run: async () => ({ code: 0, out: 'ok' }), scan: async () => ({ threat: true }) })).status === 'done');
+check('avScan вкл + заплаха → отказ', (await applyInstall(urlProp, { approved: true, run: async () => ({ code: 0, out: 'ok' }), scan: async () => ({ threat: true }) })).status === 'failed');
+check('scanPath (инжектиран скан) връща резултат', (await scanPath('D:\\d', { scan: async () => ({ threat: false, code: 0 }) })).threat === false);
 
 console.log(`\n== Общо: ${pass} успешни, ${fail} провалени ==` + (fails.length ? ' → ' + fails.join('; ') : '') + '\n');
 process.exit(fail ? 1 : 0);

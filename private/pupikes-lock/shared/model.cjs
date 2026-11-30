@@ -23,7 +23,29 @@ function ensureStore(store) {
   store.enrollSeq = store.enrollSeq || 0;
   store.answers = store.answers || [];             // [{id,code,course,groupStart,dateKey,lessonNo,taskId,text,drawing,ts}]
   store.answerSeq = store.answerSeq || 0;
+  store.appInstall = store.appInstall || { dir: 'D:\\Apps', minFreeGB: 2 }; // папка по подр. (D:) + мин. свободно
   return store;
+}
+
+// Папка по подразбиране за инсталиране на клиентски приложения (конфигуриуема; по подр. D:\Apps).
+function appInstallDir(store) {
+  const a = (store || {}).appInstall || {};
+  return a.dir || 'D:\\Apps';
+}
+function appInstallMinFreeGB(store) {
+  const a = (store || {}).appInstall || {};
+  return a.minFreeGB != null ? Number(a.minFreeGB) : 2;
+}
+// Буквата на диска от път (напр. "D:\\Apps" → "D:"); null ако не е локален път с буква.
+function driveOf(dir) {
+  const m = /^([A-Za-z]):/.exec(String(dir || ''));
+  return m ? (m[1].toUpperCase() + ':') : null;
+}
+// Свободни ГБ на даден диск по докладваните от клиента дискове; null ако не е известен.
+function diskFreeGB(disks, drive) {
+  if (!Array.isArray(disks) || !drive) return null;
+  const d = disks.find(x => String(x.drive || '').toUpperCase().replace(/\\$/, '') === String(drive).toUpperCase().replace(/\\$/, ''));
+  return d ? Number(d.freeGB) : null;
 }
 
 const HOUR_MS = 3600 * 1000;
@@ -446,6 +468,7 @@ module.exports = {
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot,
   DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,
+  appInstallDir, appInstallMinFreeGB, driveOf, diskFreeGB,
   TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice, courseNeedsClientAI,
   officeSlots, nextCourseSlot, enrollStudent, reassignEnrollment, removeEnrollment, enrollmentForSlot,
   groupActive, releaseEndedOffice, switchEnrollmentToHome, recordAnswer,

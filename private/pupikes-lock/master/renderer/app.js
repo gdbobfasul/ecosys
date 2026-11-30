@@ -182,12 +182,35 @@ function fillActions(td, c) {
       cmd({ action: 'note', code: c.code, slot: c.slot, date, text });
     }));
     wrap.appendChild(mk(T('aInstall'), '', async () => {
-      const app = await uiPrompt(T('promptInstall')); if (!app) return;
-      cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'install', payload: { app } });
+      let defDir = 'D:\\Apps';
+      if (window.api && window.api.getAppInstall) { try { const ci = await window.api.getAppInstall(); if (ci && ci.dir) defDir = ci.dir; } catch {} }
+      const disksHint = (c.disks || []).map(d => d.drive + ' ' + d.freeGB + '/' + d.totalGB + 'GB').join('  ') || '—';
+      const r = await uiForm(T('insTitle'), [
+        { key: 'app', label: T('promptInstall') },
+        { key: 'version', label: T('insVersion'), value: '' },
+        { key: 'mode', label: T('insMode'), type: 'select', value: 'auto', options: [{ value: 'auto', label: T('insAuto') }, { value: 'manual', label: T('insManual') }] },
+        { key: 'dir', label: T('insDir') + ' — ' + T('insDisks') + ': ' + disksHint, value: defDir },
+        { key: 'license', label: T('insLicense'), value: '' },
+        { key: 'magnet', label: T('insMagnet'), value: '' },
+        { key: 'av', label: T('insAvScan'), type: 'select', value: '1', options: [{ value: '1', label: T('insAvOn') }, { value: '0', label: T('insAvOff') }] },
+      ]);
+      if (!r || !r.app.trim()) return;
+      cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'install', payload: {
+        app: r.app.trim(), version: r.version.trim() || null, mode: r.mode,
+        dir: r.mode === 'manual' ? (r.dir.trim() || null) : null,
+        licenseKey: r.license.trim() || null,
+        magnet: /^magnet:/i.test(r.magnet.trim()) ? r.magnet.trim() : null,
+        avScan: r.av === '1',
+      } });
     }));
     wrap.appendChild(mk(T('aConfigure'), '', async () => {
       const app = await uiPrompt(T('promptConfigure')); if (!app) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'maintenance', payload: { app } });
+    }));
+    wrap.appendChild(mk(T('aScan'), '', async () => {
+      const r = await uiForm(T('scanTitle'), [{ key: 'path', label: T('scanPath'), value: '' }]);
+      if (!r) return;
+      cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'scan', payload: { path: r.path.trim() || null } });
     }));
   }
   wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));

@@ -12,7 +12,30 @@
 const DEFAULT_OLLAMA = process.env.KCY_OLLAMA_URL || 'http://127.0.0.1:11434';
 const DEFAULT_MODEL = process.env.KCY_LOCAL_MODEL || 'kcy-local';
 
-const ALLOWED_METHODS = ['winget', 'choco', 'scoop', 'apt', 'dnf', 'pacman', 'flatpak', 'brew', 'url'];
+const ALLOWED_METHODS = ['winget', 'choco', 'scoop', 'apt', 'dnf', 'pacman', 'flatpak', 'brew', 'url', 'torrent'];
+
+function shq(s) { return '"' + String(s).replace(/"/g, '') + '"'; }
+
+// Сглобява БЕЗОПАСНА, ТИХА команда от метод+id (не се доверяваме на свободния текст от ИИ).
+// opts: { dir, version }. Налага silent-флагове (без бутони/прашки), по избор версия и папка.
+function normalizeCommand(p, opts = {}) {
+  const dir = opts.dir, version = opts.version, id = (p && (p.id || p.app)) || '';
+  if (!p) return '';
+  if (p.method === 'winget') {
+    let c = 'winget install -e --id ' + id + ' --silent --accept-package-agreements --accept-source-agreements';
+    if (version) c += ' --version ' + version;
+    if (dir) c += ' --location ' + shq(dir);
+    return c;
+  }
+  if (p.method === 'choco') {
+    let c = 'choco install ' + id + ' -y --no-progress';
+    if (version) c += ' --version=' + version;
+    if (dir) c += ' --install-directory=' + shq(dir);
+    return c;
+  }
+  if (p.method === 'scoop') return 'scoop install ' + id;
+  return p.command; // apt/dnf/… (операторски хостове) и url/torrent — обработват се отделно
+}
 
 // Маркери, че НЕ е безплатно/официално/легитимно → отказ.
 const REJECT = [
@@ -54,11 +77,14 @@ function validateProposal(p) {
   if (!p || typeof p !== 'object') return { ok: false, reasons: ['no-proposal'] };
   if (!p.app) reasons.push('no-app');
   if (!ALLOWED_METHODS.includes(p.method)) reasons.push('bad-method:' + p.method);
-  if (!p.command) reasons.push('no-command');
+  if (!p.command && p.method !== 'torrent') reasons.push('no-command');
   if (p.method === 'url') {
     if (!/^https:\/\//i.test(p.url || '')) reasons.push('url-not-https');
   }
-  // Пакетен мениджър (winget/choco/apt/...) е силен сигнал за официален безплатен източник.
+  // Торент — само операторски magnet за ЛЕГИТИМНО безплатно съдържание (напр. Linux ISO).
+  // ИИ не избира торенти сам; кейгени/кракове си остават забранени (reject:* по-долу).
+  if (p.method === 'torrent' && !/^magnet:/i.test(p.magnet || p.url || '')) reasons.push('torrent-no-magnet');
+  // Пакетен мениджър (winget/choco/…) и операторски торент = официален/легитимен безплатен източник.
   const pkgMgr = p.method !== 'url';
   const text = [p.app, p.source, p.notes, p.url, p.command, p.isFree ? 'free' : ''].join(' ');
   const gate = classifyFreedom(text);
@@ -113,7 +139,7 @@ const defaultAskAI = makeAskAI();
 
 // ПРЕДЛОЖИ (без да инсталира): пита ИИ, валидира с гейта. status='pending' → чака одобрение (Р3).
 // opts.model / opts.ollamaUrl избират КОЙ ИИ (цензуриран/разцензуриран); opts.askAI го замества (тест).
-async function proposeInstall(app, { source = null, askAI = null, model, ollamaUrl, wantApp } = {}) {
+async function proposeInstall(app, { source = null, askAI = null, model, ollamaUrl, wantApp, dir = null, version = null } = {}) {
   const want = wantApp != null ? wantApp : app;
   const ask = askAI || makeAskAI({ model, ollamaUrl });
   let raw;
@@ -125,28 +151,60 @@ async function proposeInstall(app, { source = null, askAI = null, model, ollamaU
   if (!v.ok) return { ok: false, status: 'rejected', proposal, reasons: v.reasons };
   // Анти-халюцинация: предложеното да отговаря на поисканото (не „ябълка"→„тойота").
   if (!appMatches(want, proposal)) return { ok: false, status: 'rejected', proposal, reasons: ['app-mismatch:' + want] };
+  // Сглоби БЕЗОПАСНА тиха команда от метод+id + папка(D:)+версия (не доверявай свободния текст).
+  proposal.dir = dir || null; proposal.version = version || null;
+  const norm = normalizeCommand(proposal, { dir, version });
+  if (norm) proposal.command = norm;
   return { ok: true, status: 'pending', proposal }; // операторът одобрява, после applyInstall
 }
 
-// ПРИЛОЖИ след одобрение. `run(cmd)` е инжектируем (по подразбиране spawn). Връща лог.
-async function applyInstall(proposal, { approved = false, run = null } = {}) {
+async function defaultRun(cmd) {
+  const { spawn } = await import('node:child_process');
+  return await new Promise((resolve) => {
+    const p = spawn(cmd, { shell: true });
+    let out = '';
+    p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
+    p.on('close', code => resolve({ code, out }));
+  });
+}
+// Антивирус скан (Windows Defender) на свалена папка/файл. threat=true ако е намерена заплаха.
+async function defaultScan(target) {
+  const mp = (process.env.PROGRAMFILES || 'C:\\Program Files') + '\\Windows Defender\\MpCmdRun.exe';
+  const r = await defaultRun(shq(mp) + ' -Scan -ScanType 3 -File ' + shq(target));
+  return { threat: r.code === 2, code: r.code, out: r.out }; // MpCmdRun: 2 = заплаха намерена
+}
+
+// ПРИЛОЖИ след одобрение. `run`/`scan` са инжектируеми (за тест). Налага тих режим; за url/torrent
+// прави АНТИВИРУС скан и ОТКАЗВА при заплаха (кейгени/зловреден код → спира, не се пренебрегва).
+async function applyInstall(proposal, { approved = false, run = null, scan = null, avScan = true } = {}) {
   if (!approved) return { ok: false, status: 'blocked', error: 'needs-operator-approval' };
   const v = validateProposal(proposal);
   if (!v.ok) return { ok: false, status: 'rejected', reasons: v.reasons };
-  const exec = run || (async (cmd) => {
-    const { spawn } = await import('node:child_process');
-    return await new Promise((resolve) => {
-      const p = spawn(cmd, { shell: true });
-      let out = '';
-      p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
-      p.on('close', code => resolve({ code, out }));
-    });
-  });
-  const r = await exec(proposal.command);
-  return { ok: r.code === 0, status: r.code === 0 ? 'done' : 'failed', log: r.out, code: r.code };
+  const exec = run || defaultRun;
+  const dir = proposal.dir || null;
+  let cmd = proposal.command;
+  if (proposal.method === 'torrent') {
+    const magnet = proposal.magnet || proposal.url || '';
+    cmd = 'aria2c --seed-time=0 --summary-interval=0' + (dir ? ' -d ' + shq(dir) : '') + ' ' + shq(magnet);
+  }
+  const r = await exec(cmd);
+  if (r.code !== 0) return { ok: false, status: 'failed', log: r.out, code: r.code };
+  // Антивирус скан за сваляния от url/torrent (пакетните мениджъри са доверени). avScan=false го изключва.
+  if (avScan !== false && (proposal.method === 'url' || proposal.method === 'torrent') && dir) {
+    const doScan = scan || defaultScan;
+    const s = await doScan(dir);
+    if (s && s.threat) return { ok: false, status: 'failed', log: 'АНТИВИРУС: намерена заплаха → отказ (' + (s.out || '') + ')', code: 'av-threat' };
+  }
+  return { ok: true, status: 'done', log: r.out, code: r.code };
 }
 
-export { classifyFreedom, validateProposal, appMatches, buildInstallPrompt, parseProposal, proposeInstall, applyInstall, makeAskAI, ALLOWED_METHODS };
+// Отделно пускане на антивирус по заявка (върху папка/файл/диск). Връща { threat, code, out }.
+async function scanPath(target, { scan = null } = {}) {
+  const doScan = scan || defaultScan;
+  return await doScan(target);
+}
+
+export { classifyFreedom, validateProposal, appMatches, normalizeCommand, buildInstallPrompt, parseProposal, proposeInstall, applyInstall, scanPath, makeAskAI, ALLOWED_METHODS };
 
 // CLI: node app-install.mjs --app "VLC" [--source winget] [--apply] [--yes]
 if (import.meta.url === `file://${process.argv[1]}`.replace(/\\/g, '/')) {

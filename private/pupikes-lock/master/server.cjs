@@ -64,13 +64,13 @@ class LockServer {
       if (m.type === 'hello') {
         code = String(m.code || '').trim(); if (!code) return;
         const c = M.registerComputer(this.store, { code, host: m.host }); this.saveStore();
-        this.live.set(code, { ws, host: m.host || c.host || '', online: true, status: m.status || 'waiting', remainingSec: (m.remainingSec ?? null), warn: null });
+        this.live.set(code, { ws, host: m.host || c.host || '', online: true, status: m.status || 'waiting', remainingSec: (m.remainingSec ?? null), warn: null, disks: m.disks || [] });
         this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot });
         this._pushStateTo(code);            // текущи резервации/задачи/бележка за слота
         this.onChange('list');
       } else if (m.type === 'status' && code) {
         const l = this.live.get(code) || { ws, online: true };
-        l.online = true; l.status = m.status; l.remainingSec = m.remainingSec; if (m.host) l.host = m.host; l.ws = ws;
+        l.online = true; l.status = m.status; l.remainingSec = m.remainingSec; if (m.host) l.host = m.host; if (m.disks) l.disks = m.disks; l.ws = ws;
         this.live.set(code, l); this.onChange('list');
       } else if (m.type === 'warn-reserve' && code) {
         const l = this.live.get(code); if (l) { l.warn = { minutesLeft: m.minutesLeft, name: m.name }; this.onChange('list'); }
@@ -114,7 +114,7 @@ class LockServer {
     for (const t of M.tasksForSlot(this.store, c.slot, ['pending', 'approved'])) {
       if (t.kind === 'install') {
         // Инсталациите чакат одобрение на оператора; клиентът получава само одобрената команда.
-        if (t.status === 'approved') this._send(code, { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null });
+        if (t.status === 'approved') this._send(code, { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null, licenseKey: (t.payload || {}).licenseKey || null });
       } else {
         this._send(code, { type: 'task', task: t });
       }
@@ -146,14 +146,31 @@ class LockServer {
       M.setTaskStatus(this.store, task.id, 'failed', 'няма ИИ-мост на сървъра'); this.saveStore(); this.onChange('list'); return;
     }
     const ai = this.store.ai || {};   // {mode, model, ollamaUrl} — кой ИИ да ползва (виж docs/AI.md)
-    // Авто-старт на избрания ИИ (ако не върви), после питаме за предложение.
-    Promise.resolve().then(() => this._ensureAI()).then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl, wantApp: p.app })).then(prop => {
-      task.payload = Object.assign({}, task.payload, { proposal: (prop && prop.proposal) || null });
+    // Авто-старт на избрания ИИ (ако не върви), после питаме за предложение (с папка D:+версия).
+    Promise.resolve().then(() => this._ensureAI()).then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl, wantApp: p.app, dir: p.dir, version: p.version })).then(prop => {
+      const cfg = this.appInstall(); const proposal = (prop && prop.proposal) || null;
+      if (proposal) { proposal.avScan = (p.avScan != null ? p.avScan : cfg.avScan); proposal.minFreeGB = cfg.minFreeGB; }   // антивирус(вкл/изкл, по задача) + мин. място
+      task.payload = Object.assign({}, task.payload, { proposal });
       M.setTaskStatus(this.store, task.id, (prop && prop.status) || (prop && prop.ok ? 'pending' : 'failed'), ((prop && prop.reasons) || []).join(','));
       this.saveStore(); this.onChange('list');
     }).catch(e => {
       M.setTaskStatus(this.store, task.id, 'failed', String((e && e.message) || e)); this.saveStore(); this.onChange('list');
     });
+  }
+
+  // Операторски легитимен торент (magnet) → предложение без ИИ (ИИ не избира торенти сам).
+  _proposeTorrent(task) {
+    const p = task.payload || {};
+    const cfg = this.appInstall();
+    task.payload = Object.assign({}, p, { proposal: { app: p.app, method: 'torrent', magnet: p.magnet, url: p.magnet, command: '', isFree: true, source: 'operator-magnet', dir: p.dir, version: p.version || null, avScan: (p.avScan != null ? p.avScan : cfg.avScan), minFreeGB: cfg.minFreeGB } });
+    M.setTaskStatus(this.store, task.id, 'pending', 'оператор-подаден magnet (легитимно безплатно съдържание; антивирус скан при сваляне)');
+    this.saveStore(); this.onChange('list');
+  }
+
+  // Конфигурация за инсталиране на приложения (папка по подр. + мин. свободно).
+  appInstall() {
+    const a = this.store.appInstall || {};
+    return { dir: a.dir || 'D:\\Apps', minFreeGB: a.minFreeGB != null ? a.minFreeGB : 2, avScan: a.avScan !== false };
   }
 
   answers() {
@@ -199,7 +216,8 @@ class LockServer {
         online: !!l.online, status: l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: (l.remainingSec == null ? null : l.remainingSec),
         warn: l.warn || null,
-        tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null })),
+        disks: l.disks || [],
+        tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null, mode: (t.payload || {}).mode || null, dir: (t.payload || {}).dir || null, version: (t.payload || {}).version || null, hasLicense: !!(t.payload || {}).licenseKey })),
         reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours })),
         students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, groupStart: e.groupStart, code: e.code, endTs: e.endTs })),
       };
@@ -280,6 +298,17 @@ class LockServer {
       // Бутонът стартира ИИ сам: ако избраната Ollama инстанция не върви — пускаме я.
       this._ensureAI().then(() => this.onChange('list')).catch(() => {});
       this.onChange('list'); return { ok: true, ai: S.ai };
+    }
+    if (action === 'setAppInstall') {
+      // Папка по подразбиране за клиентски приложения (D:) + мин. свободно място.
+      S.appInstall = Object.assign({}, S.appInstall, payload || {}); this.saveStore(); this.onChange('list'); return { ok: true, appInstall: this.appInstall() };
+    }
+    if (action === 'setLicense') {
+      // Повторно въвеждане на легитимен ключ (при печатна грешка) — пре-подава се на клиента.
+      const tk = (S.tasks || []).find(x => x.id === Number(id)); if (!tk) return { ok: false, error: 'no-such-task' };
+      tk.payload = Object.assign({}, tk.payload, { licenseKey: value != null ? value : ((payload && payload.key) || '') }); this.saveStore();
+      const c = this._codeForSlot(tk.slot); if (c) this._send(c, { type: 'license', id: tk.id, app: (tk.payload || {}).app || null, dir: (tk.payload || {}).dir || null, licenseKey: tk.payload.licenseKey });
+      this.onChange('list'); return { ok: true };
     }
     if (action === 'setUser') {
       // Редакция на името на ползвателя по всяко време (офис; може празно/„неизвестен").
@@ -362,6 +391,13 @@ class LockServer {
     }
     if (action === 'task') {
       const t = M.addTask(S, { slot, kind: taskKind, payload });
+      if (t.kind === 'install') {
+        // Режим: auto (папка по подр. D:) / manual (операторът избира папка от дисковете на клиента).
+        const pay = t.payload || (t.payload = {});
+        pay.mode = pay.mode === 'manual' ? 'manual' : 'auto';
+        pay.dir = (pay.mode === 'manual' && pay.dir) ? pay.dir : M.appInstallDir(S);
+        // version / licenseKey / magnet (операторски легитимен торент) остават както са подадени.
+      }
       // Таксуване (Р5 — клиентът плаща за услугата): инсталация 200 / настройка 100 (ценоразпис appService).
       if (t.kind === 'install' || t.kind === 'maintenance') {
         const comp = Object.values(S.computers).find(x => x.kind === 'office' && x.slot === t.slot);
@@ -370,15 +406,15 @@ class LockServer {
       }
       this.saveStore();
       if (t.kind === 'install') {
-        // ИИ-то е САМО на сървъра: тук (не на клиента) се избира официален БЕЗПЛАТЕН инсталатор.
-        // Клиентът получава готовата команда чак след одобрение на оператора (approveTask).
+        // ИИ-то е САМО на сървъра. Операторски торент (magnet) → директно предложение (без ИИ).
+        if ((t.payload || {}).magnet) { this._proposeTorrent(t); this.onChange('list'); return { ok: true, task: t }; }
         this._proposeInstall(t); this.onChange('list'); return { ok: true, task: t };
       }
       const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'task', task: t }); this.onChange('list'); return { ok: true, task: t };
     }
     if (action === 'approveTask') {
       const r = M.setTaskStatus(S, id, 'approved'); if (!r.ok) return r; this.saveStore();
-      const c = this._codeForSlot(r.task.slot); if (c) this._send(c, { type: 'task-approved', id: r.task.id, proposal: (r.task.payload || {}).proposal || null });
+      const c = this._codeForSlot(r.task.slot); if (c) this._send(c, { type: 'task-approved', id: r.task.id, proposal: (r.task.payload || {}).proposal || null, licenseKey: (r.task.payload || {}).licenseKey || null });
       this.onChange('list'); return r;
     }
     if (action === 'rejectTask') {

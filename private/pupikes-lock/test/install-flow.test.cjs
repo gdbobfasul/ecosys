@@ -82,6 +82,37 @@ async function waitProposal(server, app) {
   server.cmd({ action: 'task', slot: 1, taskKind: 'maintenance', payload: { app: 'vlc' } });
   ok('настройката се таксува 100 в дневника', (M.report(server.store).byItem['configure'] || 0) === 100);
 
+  // 8) Автоматичен режим → папка по подразбиране D:\Apps; антивирус по подр. включен
+  server.cmd({ action: 'task', slot: 1, taskKind: 'install', payload: { app: 'audacity' } });
+  const ta = await waitProposal(server, 'audacity');
+  ok('auto режим: папка по подразбиране D:\\Apps', (ta.payload || {}).dir === 'D:\\Apps');
+  ok('антивирус скан по подразбиране включен', !!(ta.payload.proposal && ta.payload.proposal.avScan === true));
+
+  // 9) Ръчен режим + избрана папка + изключен антивирус (по задача)
+  server.cmd({ action: 'task', slot: 1, taskKind: 'install', payload: { app: 'krita', mode: 'manual', dir: 'D:\\Soft', avScan: false } });
+  const tm = await waitProposal(server, 'krita');
+  ok('ръчен режим пази избраната папка (D:\\Soft)', (tm.payload || {}).dir === 'D:\\Soft');
+  ok('антивирус може да се изключи по задача', !!(tm.payload.proposal && tm.payload.proposal.avScan === false));
+
+  // 10) Операторски magnet → торент предложение БЕЗ ИИ
+  server.cmd({ action: 'task', slot: 1, taskKind: 'install', payload: { app: 'Ubuntu ISO', magnet: 'magnet:?xt=urn:btih:abc' } });
+  const tt = (server.store.tasks || []).filter(t => t.kind === 'install' && (t.payload || {}).app === 'Ubuntu ISO').pop();
+  ok('magnet → торент предложение (операторски, без ИИ)', !!(tt && tt.payload.proposal && tt.payload.proposal.method === 'torrent' && tt.payload.proposal.magnet === 'magnet:?xt=urn:btih:abc'));
+
+  // 11) setAppInstall сменя папката по подразбиране
+  server.cmd({ action: 'setAppInstall', payload: { dir: 'D:\\Programs' } });
+  ok('setAppInstall сменя папката по подразбиране', server.appInstall().dir === 'D:\\Programs');
+
+  // 12) Повторно въвеждане на легитимен ключ → записан + пратен на клиента
+  sent = [];
+  server.cmd({ action: 'setLicense', id: ta.id, value: 'KEY-123' });
+  ok('повторно въвеждане на ключ: записан + пратен на клиента', (server.store.tasks.find(t => t.id === ta.id).payload.licenseKey === 'KEY-123') && sent.some(m => m.type === 'license' && m.licenseKey === 'KEY-123'));
+
+  // 13) Отделен антивирус скан (задача scan) стига до клиента
+  sent = [];
+  server.cmd({ action: 'task', slot: 1, taskKind: 'scan', payload: { path: 'D:\\Apps' } });
+  ok('отделен антивирус скан се праща на клиента', sent.some(m => m.type === 'task' && m.task && m.task.kind === 'scan'));
+
   console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`);
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('ГРЕШКА:', e); process.exit(1); });

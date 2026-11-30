@@ -15,7 +15,10 @@ async function _load() { if (!_mod) _mod = await import(pathToFileURL(AI_INSTALL
 // opts: { source, askAI } — askAI е инжектируем (за тест/офлайн).
 async function propose(app, opts = {}) { const m = await _load(); return m.proposeInstall(app, opts); }
 
-// Приложи след одобрение. opts: { approved:true, run }.
+// Приложи след одобрение. opts: { approved:true, run, avScan }.
 async function apply(proposal, opts = {}) { const m = await _load(); return m.applyInstall(proposal, opts); }
 
-module.exports = { propose, apply, _modulePath: AI_INSTALL };
+// Отделен антивирус скан по заявка (върху папка/файл/диск). Връща { threat, code, out }.
+async function scan(target, opts = {}) { const m = await _load(); return m.scanPath(target, opts); }
+
+module.exports = { propose, apply, scan, _modulePath: AI_INSTALL };

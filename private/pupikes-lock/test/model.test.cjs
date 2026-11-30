@@ -116,6 +116,15 @@ test('услуга върху приложение: инсталация 200, н
   assert.strictEqual(M.appServicePrice(null, 'configure'), 100);
   assert.strictEqual(M.appServicePrice(null, 'maintenance'), 100);
 });
+test('папка за инсталиране по подразбиране = D:\\Apps + диск/място помощници', () => {
+  const s = M.ensureStore({});
+  assert.strictEqual(M.appInstallDir(s), 'D:\\Apps');
+  assert.strictEqual(M.driveOf('D:\\Apps\\x'), 'D:');
+  assert.strictEqual(M.driveOf('няма'), null);
+  const disks = [{ drive: 'C:', totalGB: 100, freeGB: 5 }, { drive: 'D:', totalGB: 500, freeGB: 300 }];
+  assert.strictEqual(M.diskFreeGB(disks, 'D:'), 300);
+  assert.strictEqual(M.diskFreeGB(disks, 'E:'), null);
+});
 
 console.log('\n== Счетоводство (само предплатено) ==');
 test('запис на плащане и отчет по пера', () => {
