@@ -8,7 +8,7 @@ header h1{margin:0;font-size:17px}
 .spacer{flex:1}
 .server{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted)}
 .server b{color:var(--accent)}
-.bar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 .hint{color:var(--muted);font-size:12px}
 .legend{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}
 .d{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 2px -1px 8px}
@@ -51,7 +51,9 @@ td select { background:#101722; color:#e8eef7; border:1px solid #2a3850; border-
 .approve button.ok { background:#1f7a46; }
 
 /* Покупки + курсов списък */
-.bar .buy { background:#2a3a5c; color:#dfe8f7; border:1px solid #3a5db0; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; margin-right:8px; }
+.bar .buy { background:#2a3a5c; color:#dfe8f7; border:1px solid #3a5db0; border-radius:8px; padding:5px 9px; font-size:13px; cursor:pointer; margin:0; white-space:nowrap; }
+.bar .hint { display:none; }
+.bar .buy.ghost { font-size:13px; }
 .bar .buy.ghost { background:#1b2436; }
 .bar .buy:hover { background:#34538f; }
 .roster { margin:8px 16px; padding:10px 12px; background:#141b29; border:1px solid #22314d; border-radius:10px; }

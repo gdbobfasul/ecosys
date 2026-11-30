@@ -567,7 +567,7 @@ show_menu() {
 
     item "99" "Pupikes-Lock — билд (.exe) + сървърна част (relay)" \
         "Компютърен клуб: заключва офис компютри 1–6 по предплатено време/график, пуска обучения (прозорец), инсталира приложения през локалния ИИ, счетоводство." \
-        "Опции: 1) билд на .exe (мастер+агент, nsis+portable → release/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/)   3) тестове (npm test)." \
+        "Опции: 1) билд на .exe (мастер+агент, nsis+portable → release/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/)   3) тестове (npm test)   4) настройка на сървърния ИИ (Ollama + нецензуриран модел, отделна инстанция :11435)." \
         "Агентите се връзват към relay-а (wss://<домейн>/lock/) без ръчна настройка. Ролята при пускане: мастер (по подр.) / --role=client. private/pupikes-lock/."
 
     echo -e "  ${GRAY}Свободни номера: (няма 87-89 вече)   ·   запазени: 60-64 (FILL DATA), 70-76 (токени), 78 (имейл-бот), 79 (organizer-бот), 80-85 (selflearning/medikit), 86 (job-бот), 87-89 (sendto/desk/turn), 90-92 (ботове), 93 (ads-бот), 94 (Pupikes Дом локален тест), 95 (Pupikes Дом сървър+апове)${NC}"
@@ -2972,8 +2972,9 @@ run_choice() {
             echo -e "    1) Билд на .exe (мастер+агент · nsis + portable → release/)"
             echo -e "    2) Деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/)"
             echo -e "    3) Тестове (npm test)"
+            echo -e "    4) Настрой сървърния ИИ на ТАЗИ машина (Ollama + нецензуриран модел, отделна инстанция :11435)"
             echo ""
-            read -p "  Избери [1-3]: " PLX
+            read -p "  Избери [1-4]: " PLX
             case "$PLX" in
                 1)
                     if ! command -v npm >/dev/null 2>&1; then echo -e "  ${RED}✗ npm липсва — инсталирай Node.js${NC}"; else
@@ -3012,6 +3013,12 @@ run_choice() {
                     else echo "  Отказано"; fi ;;
                 3)
                     ( cd private/pupikes-lock; [ -d node_modules ] || npm install >/dev/null 2>&1; npm test ) ;;
+                4)
+                    # Провизиране на сървърния ИИ (операторската машина с видеокарта). Скриптът е в git.
+                    echo ""; read -p "  Папка за нецензурираните модели [Enter = E:\\uncensored]: " AIDIR
+                    echo -e "  ${YELLOW}Настройвам сървърния ИИ (Ollama + нецензуриран модел)...${NC}"
+                    ( cd private/pupikes-lock/server-ai && MSYS_NO_PATHCONV=1 cmd //c "setup.cmd ${AIDIR}" )
+                    print_end_banner ;;
                 *) echo "  Отказано" ;;
             esac
             press_enter
