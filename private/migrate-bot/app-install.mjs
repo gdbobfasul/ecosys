@@ -6,8 +6,11 @@
  * Чисто и тестваемо: `askAI` и `run` са инжектируеми (като MockRunner в migrate.mjs). */
 'use strict';
 
-const OLLAMA = process.env.KCY_OLLAMA_URL || 'http://127.0.0.1:11434';
-const MODEL = process.env.KCY_LOCAL_MODEL || 'kcy-local';
+// По подразбиране — от средата. Моделът е ИЗБИРАЕМ за заявка: подай { model, ollamaUrl } на
+// proposeInstall, за да ползваш ЦЕНЗУРИРАН (стандартен, напр. llama3.1:8b) ИЛИ РАЗЦЕНЗУРИРАН
+// (kcy-local/dolphin/abliterated) модел. Виж pupikes-lock/docs/AI.md.
+const DEFAULT_OLLAMA = process.env.KCY_OLLAMA_URL || 'http://127.0.0.1:11434';
+const DEFAULT_MODEL = process.env.KCY_LOCAL_MODEL || 'kcy-local';
 
 const ALLOWED_METHODS = ['winget', 'choco', 'scoop', 'apt', 'dnf', 'pacman', 'flatpak', 'brew', 'url'];
 
@@ -79,21 +82,27 @@ function parseProposal(raw, app) {
   };
 }
 
-// Инжектируем ИИ по подразбиране: Ollama kcy-local. Връща суровия текст.
-async function defaultAskAI(prompt) {
-  const res = await fetch(OLLAMA + '/api/generate', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, prompt, stream: false, format: 'json' }),
-  });
-  if (!res.ok) throw new Error('ollama ' + res.status);
-  const j = await res.json();
-  return j.response || '';
+// Прави „askAI" за конкретен модел/URL (Ollama). model може да е цензуриран или разцензуриран.
+function makeAskAI({ model = DEFAULT_MODEL, ollamaUrl = DEFAULT_OLLAMA } = {}) {
+  return async function askAI(prompt) {
+    const res = await fetch(ollamaUrl + '/api/generate', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model, prompt, stream: false, format: 'json' }),
+    });
+    if (!res.ok) throw new Error('ollama ' + res.status);
+    const j = await res.json();
+    return j.response || '';
+  };
 }
+// Инжектируем ИИ по подразбиране: Ollama с модела от средата (kcy-local).
+const defaultAskAI = makeAskAI();
 
 // ПРЕДЛОЖИ (без да инсталира): пита ИИ, валидира с гейта. status='pending' → чака одобрение (Р3).
-async function proposeInstall(app, { source = null, askAI = defaultAskAI } = {}) {
+// opts.model / opts.ollamaUrl избират КОЙ ИИ (цензуриран/разцензуриран); opts.askAI го замества (тест).
+async function proposeInstall(app, { source = null, askAI = null, model, ollamaUrl } = {}) {
+  const ask = askAI || makeAskAI({ model, ollamaUrl });
   let raw;
-  try { raw = await askAI(buildInstallPrompt(app, source)); }
+  try { raw = await ask(buildInstallPrompt(app, source)); }
   catch (e) { return { ok: false, status: 'failed', error: 'ai-unavailable: ' + (e.message || e) }; }
   const proposal = parseProposal(raw, app);
   const v = validateProposal(proposal);
@@ -120,7 +129,7 @@ async function applyInstall(proposal, { approved = false, run = null } = {}) {
   return { ok: r.code === 0, status: r.code === 0 ? 'done' : 'failed', log: r.out, code: r.code };
 }
 
-export { classifyFreedom, validateProposal, buildInstallPrompt, parseProposal, proposeInstall, applyInstall, ALLOWED_METHODS };
+export { classifyFreedom, validateProposal, buildInstallPrompt, parseProposal, proposeInstall, applyInstall, makeAskAI, ALLOWED_METHODS };
 
 // CLI: node app-install.mjs --app "VLC" [--source winget] [--apply] [--yes]
 if (import.meta.url === `file://${process.argv[1]}`.replace(/\\/g, '/')) {

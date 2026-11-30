@@ -12,8 +12,9 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
 (async () => {
   console.log('\n== Live сървър ⇄ агент (реален ws) ==');
   // ИИ-мостът за инсталации живее на СЪРВЪРА; тук го инжектираме mock (без реален ИИ/Ollama).
+  let lastProposeOpts = null;
   const mockBridge = {
-    propose: async (app) => ({ ok: true, status: 'pending', proposal: { app, method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, source: 'winget' } }),
+    propose: async (app, opts) => { lastProposeOpts = opts || {}; return { ok: true, status: 'pending', proposal: { app, method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, source: 'winget' } }; },
     apply: async () => ({ ok: true, status: 'done', log: 'installed' }),
   };
   const server = new LockServer({ store: {}, saveStore: () => {}, installBridge: mockBridge }).start(0);
@@ -65,10 +66,13 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
   ok('предупреждението стои И на сървъра (list.warn)', (server.list().find(x => x.code === CODE).warn || {}).name === 'Мария');
 
   // 5) задача install → ИИ-предложението се прави НА СЪРВЪРА → одобрение → клиентът изпълнява (без ИИ)
+  server.cmd({ action: 'setAI', payload: { mode: 'uncensored', model: 'kcy-local', ollamaUrl: 'http://127.0.0.1:11434' } });
+  ok('setAI запазва избора на сървърен ИИ', server.store.ai && server.store.ai.model === 'kcy-local' && server.store.ai.mode === 'uncensored');
   server.cmd({ action: 'task', slot: 2, taskKind: 'install', payload: { app: 'VLC' } });
   let instTask = null;
   for (let i = 0; i < 60; i++) { instTask = server.store.tasks.find(t => t.kind === 'install'); if (instTask && (instTask.payload || {}).proposal) break; await new Promise(r => setTimeout(r, 10)); }
   ok('ИИ-предложението се прави на сървъра (не на клиента)', !!(instTask && instTask.payload.proposal && instTask.payload.proposal.command));
+  ok('сървърът подава избрания модел на ИИ-моста', lastProposeOpts && lastProposeOpts.model === 'kcy-local');
   ok('чакащата инсталация НЕ се праща на клиента', !msgs.some(m => m.type === 'task' && m.task && m.task.kind === 'install'));
   agent.upsertTask(instTask);
   ok('задача install блокира заключването', agent.ctx(now + 999 * M.HOUR_MS).installTask === true);

@@ -143,7 +143,8 @@ class LockServer {
     if (!this._bridge || typeof this._bridge.propose !== 'function') {
       M.setTaskStatus(this.store, task.id, 'failed', 'няма ИИ-мост на сървъра'); this.saveStore(); this.onChange('list'); return;
     }
-    Promise.resolve().then(() => this._bridge.propose(p.app, { source: p.source })).then(prop => {
+    const ai = this.store.ai || {};   // {mode, model, ollamaUrl} — кой ИИ да ползва (виж docs/AI.md)
+    Promise.resolve().then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl })).then(prop => {
       task.payload = Object.assign({}, task.payload, { proposal: (prop && prop.proposal) || null });
       M.setTaskStatus(this.store, task.id, (prop && prop.status) || (prop && prop.ok ? 'pending' : 'failed'), ((prop && prop.reasons) || []).join(','));
       this.saveStore(); this.onChange('list');
@@ -256,6 +257,10 @@ class LockServer {
     }
     if (action === 'setPricelist') {
       const r = M.setPricelist(S, payload); this.saveStore(); this.onChange('list'); return r;
+    }
+    if (action === 'setAI') {
+      // Избор КОЙ сървърен ИИ да се ползва: {mode:'censored'|'uncensored', model, ollamaUrl}. docs/AI.md
+      S.ai = Object.assign({}, S.ai, payload || {}); this.saveStore(); this.onChange('list'); return { ok: true, ai: S.ai };
     }
     if (action === 'setUser') {
       // Редакция на името на ползвателя по всяко време (офис; може празно/„неизвестен").
