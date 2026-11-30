@@ -6,10 +6,13 @@ const { WebSocketServer } = require('ws');
 const M = require('../shared/model.cjs');
 const SCH = require('../shared/schedule.cjs');
 const CRS = require('../shared/courses.cjs');
+// ИИ-мостът за инсталации работи САМО на сървъра (клиентските машини са без ИИ). Инжектируем за тест.
+let DEFAULT_BRIDGE = null; try { DEFAULT_BRIDGE = require('../shared/ai-install-bridge.cjs'); } catch {}
 
 class LockServer {
-  constructor({ store, saveStore, onChange } = {}) {
+  constructor({ store, saveStore, onChange, installBridge } = {}) {
     this.store = M.ensureStore(store || {});
+    this._bridge = installBridge || DEFAULT_BRIDGE;   // ИИ-предложение за безплатен официален инсталатор
     this._migrateLegacy();                 // стар формат {clients} → {computers}
     this.saveStore = saveStore || (() => {});
     const userOnChange = onChange || (() => {});
@@ -106,7 +109,14 @@ class LockServer {
     const up = M.upcomingReservation(this.store, c.slot, now, 4 * M.HOUR_MS);
     if (act) this._send(code, { type: 'reserve', reservation: act });
     if (up) this._send(code, { type: 'reserve', reservation: up });
-    for (const t of M.tasksForSlot(this.store, c.slot, ['pending', 'approved'])) this._send(code, { type: 'task', task: t });
+    for (const t of M.tasksForSlot(this.store, c.slot, ['pending', 'approved'])) {
+      if (t.kind === 'install') {
+        // Инсталациите чакат одобрение на оператора; клиентът получава само одобрената команда.
+        if (t.status === 'approved') this._send(code, { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null });
+      } else {
+        this._send(code, { type: 'task', task: t });
+      }
+    }
     const today = new Date(now); const dk = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     const note = M.getNote(this.store, dk, c.slot);
     if (note) this._send(code, { type: 'note', date: dk, text: note });
@@ -122,6 +132,23 @@ class LockServer {
       type: 'course-data', course: sub.course, group: sub.group,
       active: M.groupActive(this.store, e.course, e.groupStart),
       enrollment: e,
+    });
+  }
+
+  // ИИ-предложение за инсталация — РАБОТИ НА СЪРВЪРА (клиентските машини са без локален ИИ).
+  // Пита ИИ-моста за официален безплатен инсталатор, записва предложението в задачата и обновява
+  // списъка (операторът го вижда и одобрява). При липса на мост/ИИ → задачата се маркира failed.
+  _proposeInstall(task) {
+    const p = task.payload || {};
+    if (!this._bridge || typeof this._bridge.propose !== 'function') {
+      M.setTaskStatus(this.store, task.id, 'failed', 'няма ИИ-мост на сървъра'); this.saveStore(); this.onChange('list'); return;
+    }
+    Promise.resolve().then(() => this._bridge.propose(p.app, { source: p.source })).then(prop => {
+      task.payload = Object.assign({}, task.payload, { proposal: (prop && prop.proposal) || null });
+      M.setTaskStatus(this.store, task.id, (prop && prop.status) || (prop && prop.ok ? 'pending' : 'failed'), ((prop && prop.reasons) || []).join(','));
+      this.saveStore(); this.onChange('list');
+    }).catch(e => {
+      M.setTaskStatus(this.store, task.id, 'failed', String((e && e.message) || e)); this.saveStore(); this.onChange('list');
     });
   }
 
@@ -311,6 +338,11 @@ class LockServer {
     }
     if (action === 'task') {
       const t = M.addTask(S, { slot, kind: taskKind, payload }); this.saveStore();
+      if (t.kind === 'install') {
+        // ИИ-то е САМО на сървъра: тук (не на клиента) се избира официален БЕЗПЛАТЕН инсталатор.
+        // Клиентът получава готовата команда чак след одобрение на оператора (approveTask).
+        this._proposeInstall(t); this.onChange('list'); return { ok: true, task: t };
+      }
       const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'task', task: t }); this.onChange('list'); return { ok: true, task: t };
     }
     if (action === 'approveTask') {

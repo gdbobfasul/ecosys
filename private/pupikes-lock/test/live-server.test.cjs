@@ -11,7 +11,12 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
 
 (async () => {
   console.log('\n== Live сървър ⇄ агент (реален ws) ==');
-  const server = new LockServer({ store: {}, saveStore: () => {} }).start(0);
+  // ИИ-мостът за инсталации живее на СЪРВЪРА; тук го инжектираме mock (без реален ИИ/Ollama).
+  const mockBridge = {
+    propose: async (app) => ({ ok: true, status: 'pending', proposal: { app, method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, source: 'winget' } }),
+    apply: async () => ({ ok: true, status: 'done', log: 'installed' }),
+  };
+  const server = new LockServer({ store: {}, saveStore: () => {}, installBridge: mockBridge }).start(0);
   const port = server.wss.address().port;
   const CODE = 'PK-LIVE-0001';
   const agent = new AgentLogic(CODE);
@@ -59,18 +64,20 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
   await new Promise(r => setTimeout(r, 60));
   ok('предупреждението стои И на сървъра (list.warn)', (server.list().find(x => x.code === CODE).warn || {}).name === 'Мария');
 
-  // 5) задача install → блокира заключването → одобрение → резултат
+  // 5) задача install → ИИ-предложението се прави НА СЪРВЪРА → одобрение → клиентът изпълнява (без ИИ)
   server.cmd({ action: 'task', slot: 2, taskKind: 'install', payload: { app: 'VLC' } });
-  const tsk = await waitFor('task');
-  ok('task install стига до агента', tsk.task && tsk.task.kind === 'install');
-  agent.upsertTask(tsk.task);
+  let instTask = null;
+  for (let i = 0; i < 60; i++) { instTask = server.store.tasks.find(t => t.kind === 'install'); if (instTask && (instTask.payload || {}).proposal) break; await new Promise(r => setTimeout(r, 10)); }
+  ok('ИИ-предложението се прави на сървъра (не на клиента)', !!(instTask && instTask.payload.proposal && instTask.payload.proposal.command));
+  ok('чакащата инсталация НЕ се праща на клиента', !msgs.some(m => m.type === 'task' && m.task && m.task.kind === 'install'));
+  agent.upsertTask(instTask);
   ok('задача install блокира заключването', agent.ctx(now + 999 * M.HOUR_MS).installTask === true);
-  server.cmd({ action: 'approveTask', id: tsk.task.id });
+  server.cmd({ action: 'approveTask', id: instTask.id });
   const appr = await waitFor('task-approved');
-  ok('одобрението на задачата стига до агента', appr.id === tsk.task.id);
-  ws.send(JSON.stringify({ type: 'task-result', taskId: tsk.task.id, ok: true, status: 'done', log: 'installed' }));
+  ok('одобрението с готовата команда стига до клиента', appr.id === instTask.id && !!(appr.proposal && appr.proposal.command));
+  ws.send(JSON.stringify({ type: 'task-result', taskId: instTask.id, ok: true, status: 'done', log: 'installed' }));
   await new Promise(r => setTimeout(r, 60));
-  ok('сървърът отбелязва задачата done', server.store.tasks.find(t => t.id === tsk.task.id).status === 'done');
+  ok('сървърът отбелязва задачата done', server.store.tasks.find(t => t.id === instTask.id).status === 'done');
 
   // 6) време / заключи / отключи
   server.cmd({ action: 'hours', code: CODE, value: 2 });

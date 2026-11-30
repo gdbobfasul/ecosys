@@ -106,22 +106,19 @@ function evalLock() {
   updateTray();
 }
 
-/* ---------- задачи (инсталация през ИИ на пренос-бота) ---------- */
-async function handleTask(task) {
+/* ---------- задачи ---------- */
+// Клиентът НЕ ползва ИИ. ИИ-предложението (кой официален безплатен инсталатор) се прави на
+// СЪРВЪРА; тук само маркираме машината заета, а изпълнението на одобрената команда е в runInstall.
+function handleTask(task) {
   if (!task) return; agent.upsertTask(task); evalLock();
-  if (task.kind === 'install') {
-    if (!bridge) { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: 'мостът липсва' }); return; }
-    try {
-      const prop = await bridge.propose((task.payload || {}).app, { source: (task.payload || {}).source });
-      safeSend({ type: 'task-result', taskId: task.id, status: prop.status, proposal: prop.proposal || null, ok: prop.ok, log: (prop.reasons || []).join(',') });
-      log('инсталация предложена: ' + prop.status);
-    } catch (e) { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: String(e.message || e) }); }
-  }
+  // install/maintenance само заемат машината (за заключването); реалната инсталация чака
+  // 'task-approved' с готовата команда от сървъра.
 }
 async function runInstall(id, proposal, approved) {
   agent.setTaskStatus(id, 'approved'); evalLock();
   if (!bridge || !proposal) { safeSend({ type: 'task-result', taskId: id, status: 'failed', log: 'няма мост/предложение' }); return; }
   try {
+    // bridge.apply само сваля и изпълнява официалната команда (winget/choco/url) — без ИИ.
     const r = await bridge.apply(proposal, { approved });
     agent.setTaskStatus(id, r.status); evalLock();
     safeSend({ type: 'task-result', taskId: id, ok: r.ok, status: r.status, log: r.log || '' });
