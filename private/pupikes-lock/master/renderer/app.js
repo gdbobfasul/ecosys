@@ -438,7 +438,7 @@ async function refreshAnswers() {
 // Избор на сървърния ИИ (с цензура / без цензура) — един клик, като останалите панели.
 // Пресетите сочат двете Ollama инстанции: стандартната (11434, C:) и нецензурираната (11435, E:\uncensored).
 const AI_PRESETS = {
-  uncensored: { mode: 'uncensored', model: 'dolphin-mixtral:8x7b', ollamaUrl: 'http://127.0.0.1:11435' },
+  uncensored: { mode: 'uncensored', model: 'dolphin-mixtral:8x7b', ollamaUrl: 'http://127.0.0.1:11435', modelsDir: 'E:\\uncensored' },
   censored:   { mode: 'censored',   model: 'qwen3.5:9b',          ollamaUrl: 'http://127.0.0.1:11434' },
 };
 async function refreshAI() {

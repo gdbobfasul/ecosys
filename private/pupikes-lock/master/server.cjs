@@ -8,11 +8,13 @@ const SCH = require('../shared/schedule.cjs');
 const CRS = require('../shared/courses.cjs');
 // ИИ-мостът за инсталации работи САМО на сървъра (клиентските машини са без ИИ). Инжектируем за тест.
 let DEFAULT_BRIDGE = null; try { DEFAULT_BRIDGE = require('../shared/ai-install-bridge.cjs'); } catch {}
+let DEFAULT_AILAUNCH = null; try { DEFAULT_AILAUNCH = require('../shared/ai-launcher.cjs'); } catch {}
 
 class LockServer {
-  constructor({ store, saveStore, onChange, installBridge } = {}) {
+  constructor({ store, saveStore, onChange, installBridge, aiLauncher } = {}) {
     this.store = M.ensureStore(store || {});
     this._bridge = installBridge || DEFAULT_BRIDGE;   // ИИ-предложение за безплатен официален инсталатор
+    this._ai = aiLauncher || DEFAULT_AILAUNCH;        // авто-старт на избраната Ollama инстанция
     this._migrateLegacy();                 // стар формат {clients} → {computers}
     this.saveStore = saveStore || (() => {});
     const userOnChange = onChange || (() => {});
@@ -144,7 +146,8 @@ class LockServer {
       M.setTaskStatus(this.store, task.id, 'failed', 'няма ИИ-мост на сървъра'); this.saveStore(); this.onChange('list'); return;
     }
     const ai = this.store.ai || {};   // {mode, model, ollamaUrl} — кой ИИ да ползва (виж docs/AI.md)
-    Promise.resolve().then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl })).then(prop => {
+    // Авто-старт на избрания ИИ (ако не върви), после питаме за предложение.
+    Promise.resolve().then(() => this._ensureAI()).then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl })).then(prop => {
       task.payload = Object.assign({}, task.payload, { proposal: (prop && prop.proposal) || null });
       M.setTaskStatus(this.store, task.id, (prop && prop.status) || (prop && prop.ok ? 'pending' : 'failed'), ((prop && prop.reasons) || []).join(','));
       this.saveStore(); this.onChange('list');
@@ -161,6 +164,13 @@ class LockServer {
   aiConfig() {
     const ai = this.store.ai || {};
     return { mode: ai.mode || null, model: ai.model || null, ollamaUrl: ai.ollamaUrl || null };
+  }
+
+  // Грижи се избраната Ollama инстанция да върви (пуска я при нужда). Безопасно при липсващ launcher.
+  _ensureAI() {
+    const ai = this.store.ai || {};
+    if (!this._ai || typeof this._ai.ensureOllama !== 'function' || !ai.ollamaUrl) return Promise.resolve({ ok: true, started: false });
+    return this._ai.ensureOllama({ ollamaUrl: ai.ollamaUrl, modelsDir: ai.modelsDir, exePath: ai.exePath });
   }
 
   // Препраща обновени course-data (с активността) на всички офис курсисти в дадена група.
@@ -265,8 +275,11 @@ class LockServer {
       const r = M.setPricelist(S, payload); this.saveStore(); this.onChange('list'); return r;
     }
     if (action === 'setAI') {
-      // Избор КОЙ сървърен ИИ да се ползва: {mode:'censored'|'uncensored', model, ollamaUrl}. docs/AI.md
-      S.ai = Object.assign({}, S.ai, payload || {}); this.saveStore(); this.onChange('list'); return { ok: true, ai: S.ai };
+      // Избор КОЙ сървърен ИИ да се ползва: {mode, model, ollamaUrl, modelsDir}. docs/AI.md
+      S.ai = Object.assign({}, S.ai, payload || {}); this.saveStore();
+      // Бутонът стартира ИИ сам: ако избраната Ollama инстанция не върви — пускаме я.
+      this._ensureAI().then(() => this.onChange('list')).catch(() => {});
+      this.onChange('list'); return { ok: true, ai: S.ai };
     }
     if (action === 'setUser') {
       // Редакция на името на ползвателя по всяко време (офис; може празно/„неизвестен").

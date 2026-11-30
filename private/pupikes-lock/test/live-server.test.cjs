@@ -17,7 +17,9 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
     propose: async (app, opts) => { lastProposeOpts = opts || {}; return { ok: true, status: 'pending', proposal: { app, method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, source: 'winget' } }; },
     apply: async () => ({ ok: true, status: 'done', log: 'installed' }),
   };
-  const server = new LockServer({ store: {}, saveStore: () => {}, installBridge: mockBridge }).start(0);
+  // no-op авто-стартер на ИИ (в теста не пускаме реален ollama serve)
+  const mockAI = { ensureOllama: async () => ({ ok: true, started: false }) };
+  const server = new LockServer({ store: {}, saveStore: () => {}, installBridge: mockBridge, aiLauncher: mockAI }).start(0);
   const port = server.wss.address().port;
   const CODE = 'PK-LIVE-0001';
   const agent = new AgentLogic(CODE);
