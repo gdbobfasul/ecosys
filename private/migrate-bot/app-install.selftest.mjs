@@ -27,11 +27,15 @@ const aiGood = async () => JSON.stringify({ app: 'VLC', method: 'winget', comman
 const aiTrial = async () => JSON.stringify({ app: 'IDM', method: 'url', url: 'https://x', command: 'x', isFree: true, notes: '30-day trial' });
 const aiNotFree = async () => JSON.stringify({ app: 'PS', method: 'winget', command: 'winget install Adobe.Photoshop', isFree: false, notes: 'paid' });
 const aiDown = async () => { throw new Error('connect ECONNREFUSED'); };
+const aiWrongApp = async () => JSON.stringify({ app: 'toyota yaris', method: 'winget', command: 'winget install Toyota.Yaris', isFree: true, notes: 'official free open-source' });
+const aiGimp = async () => JSON.stringify({ app: 'gimp', method: 'choco', command: 'choco install gimp -y', isFree: true, source: 'chocolatey' });
 
 check('добро предложение → status pending, ok', (await proposeInstall('VLC', { askAI: aiGood })).status === 'pending');
 check('trial → rejected', (await proposeInstall('IDM', { askAI: aiTrial })).status === 'rejected');
 check('ИИ казва isFree:false → rejected', (await proposeInstall('PS', { askAI: aiNotFree })).status === 'rejected');
 check('ИИ недостъпен → failed', (await proposeInstall('X', { askAI: aiDown })).status === 'failed');
+check('анти-халюцинация: искаш "apple", връща Toyota Yaris → rejected (app-mismatch)', (await proposeInstall('apple', { askAI: aiWrongApp })).reasons?.some(r => r.startsWith('app-mismatch')));
+check('съответстващо (искаш gimp, choco install gimp) → ok', (await proposeInstall('gimp', { askAI: aiGimp })).ok === true);
 
 console.log('\n== applyInstall (одобрение + макет run) ==');
 const goodProp = { app: 'VLC', method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, notes: 'official free open-source' };

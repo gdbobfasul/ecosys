@@ -147,7 +147,7 @@ class LockServer {
     }
     const ai = this.store.ai || {};   // {mode, model, ollamaUrl} — кой ИИ да ползва (виж docs/AI.md)
     // Авто-старт на избрания ИИ (ако не върви), после питаме за предложение.
-    Promise.resolve().then(() => this._ensureAI()).then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl })).then(prop => {
+    Promise.resolve().then(() => this._ensureAI()).then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl, wantApp: p.app })).then(prop => {
       task.payload = Object.assign({}, task.payload, { proposal: (prop && prop.proposal) || null });
       M.setTaskStatus(this.store, task.id, (prop && prop.status) || (prop && prop.ok ? 'pending' : 'failed'), ((prop && prop.reasons) || []).join(','));
       this.saveStore(); this.onChange('list');
@@ -361,7 +361,14 @@ class LockServer {
       const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'note', date, text }); this.onChange('list'); return { ok: true };
     }
     if (action === 'task') {
-      const t = M.addTask(S, { slot, kind: taskKind, payload }); this.saveStore();
+      const t = M.addTask(S, { slot, kind: taskKind, payload });
+      // Таксуване (Р5 — клиентът плаща за услугата): инсталация 200 / настройка 100 (ценоразпис appService).
+      if (t.kind === 'install' || t.kind === 'maintenance') {
+        const comp = Object.values(S.computers).find(x => x.kind === 'office' && x.slot === t.slot);
+        const amount = M.appServicePrice(S.pricelist, t.kind);
+        if (amount > 0) M.recordPayment(S, { item: t.kind === 'install' ? 'install' : 'configure', amount, slot: t.slot, name: (comp && comp.user) || 'неизвестен' });
+      }
+      this.saveStore();
       if (t.kind === 'install') {
         // ИИ-то е САМО на сървъра: тук (не на клиента) се избира официален БЕЗПЛАТЕН инсталатор.
         // Клиентът получава готовата команда чак след одобрение на оператора (approveTask).

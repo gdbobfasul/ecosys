@@ -111,9 +111,10 @@ test('PS5 по брой играчи + пакети (от ценоразписа
   assert.strictEqual(M.ps5Price(null, 2, 3), 560); // пакет 3ч, 2 играча × 280
   assert.strictEqual(M.ps5Price(null, 1, 5), 450); // пакет 5ч
 });
-test('подготовка/инсталиране по сложност', () => {
-  assert.strictEqual(M.installPrepPrice(null, 'easy'), 200);
-  assert.strictEqual(M.installPrepPrice(null, 'veryHeavy'), 2000);
+test('услуга върху приложение: инсталация 200, настройка 100', () => {
+  assert.strictEqual(M.appServicePrice(null, 'install'), 200);
+  assert.strictEqual(M.appServicePrice(null, 'configure'), 100);
+  assert.strictEqual(M.appServicePrice(null, 'maintenance'), 100);
 });
 
 console.log('\n== Счетоводство (само предплатено) ==');

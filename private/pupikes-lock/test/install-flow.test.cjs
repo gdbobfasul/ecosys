@@ -43,6 +43,7 @@ async function waitProposal(server, app) {
   ok('ИИ предлага на сървъра (proposal с команда)', !!(t && t.payload.proposal && t.payload.proposal.command));
   ok('задачата изчаква (pending) — НЕ стартира сама', t && t.status === 'pending');
   ok('pending инсталация НЕ се праща на клиента', !sent.some(m => m.type === 'task-approved'));
+  ok('инсталацията се таксува 200 в дневника (Р5)', (M.report(server.store).byItem['install'] || 0) === 200);
 
   // 2) Админът ОДОБРЯВА → онлайн клиентът получава готовата команда
   sent = [];
@@ -76,6 +77,10 @@ async function waitProposal(server, app) {
   const t3 = await waitProposal(server, 'inkscape');
   const busy2 = M.lockContext(server.store, server.store.computers[CODE], Date.now(), {}).installTask;
   ok('приключилите/отказаните задачи не блокират; нова чакаща блокира заключването', busy === false && busy2 === true && !!t3);
+
+  // 7) Настройка (configure) = задача maintenance → таксува се 100 (не 200)
+  server.cmd({ action: 'task', slot: 1, taskKind: 'maintenance', payload: { app: 'vlc' } });
+  ok('настройката се таксува 100 в дневника', (M.report(server.store).byItem['configure'] || 0) === 100);
 
   console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`);
   process.exit(failed ? 1 : 0);

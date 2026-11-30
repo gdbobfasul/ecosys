@@ -38,6 +38,16 @@ function classifyFreedom(text) {
   return { free: ok, reasons: ok ? ['free-signal'] : ['no-free-signal'] };
 }
 
+// Анти-халюцинация: предложеното трябва да СЪОТВЕТСТВА на поисканото приложение.
+// (ако поискаш „ябълка", а ИИ върне „тойота ярис" → отказ). Търси значим токен от името
+// в app/id/url/command на предложението.
+function appMatches(requested, p) {
+  const toks = String(requested || '').toLowerCase().match(/[a-z0-9.+#]{3,}/g) || [];
+  if (!toks.length) return true; // нечетимо/твърде кратко име → не блокирай
+  const hay = [p && p.app, p && p.id, p && p.url, p && p.command].map(x => String(x || '').toLowerCase()).join(' ');
+  return toks.some(t => hay.indexOf(t) >= 0);
+}
+
 // Структурна + free проверка на предложение от ИИ.
 function validateProposal(p) {
   const reasons = [];
@@ -103,7 +113,8 @@ const defaultAskAI = makeAskAI();
 
 // ПРЕДЛОЖИ (без да инсталира): пита ИИ, валидира с гейта. status='pending' → чака одобрение (Р3).
 // opts.model / opts.ollamaUrl избират КОЙ ИИ (цензуриран/разцензуриран); opts.askAI го замества (тест).
-async function proposeInstall(app, { source = null, askAI = null, model, ollamaUrl } = {}) {
+async function proposeInstall(app, { source = null, askAI = null, model, ollamaUrl, wantApp } = {}) {
+  const want = wantApp != null ? wantApp : app;
   const ask = askAI || makeAskAI({ model, ollamaUrl });
   let raw;
   try { raw = await ask(buildInstallPrompt(app, source)); }
@@ -112,6 +123,8 @@ async function proposeInstall(app, { source = null, askAI = null, model, ollamaU
   const v = validateProposal(proposal);
   if (proposal.isFree === false) return { ok: false, status: 'rejected', proposal, reasons: ['ai-says-not-free'] };
   if (!v.ok) return { ok: false, status: 'rejected', proposal, reasons: v.reasons };
+  // Анти-халюцинация: предложеното да отговаря на поисканото (не „ябълка"→„тойота").
+  if (!appMatches(want, proposal)) return { ok: false, status: 'rejected', proposal, reasons: ['app-mismatch:' + want] };
   return { ok: true, status: 'pending', proposal }; // операторът одобрява, после applyInstall
 }
 
@@ -133,7 +146,7 @@ async function applyInstall(proposal, { approved = false, run = null } = {}) {
   return { ok: r.code === 0, status: r.code === 0 ? 'done' : 'failed', log: r.out, code: r.code };
 }
 
-export { classifyFreedom, validateProposal, buildInstallPrompt, parseProposal, proposeInstall, applyInstall, makeAskAI, ALLOWED_METHODS };
+export { classifyFreedom, validateProposal, appMatches, buildInstallPrompt, parseProposal, proposeInstall, applyInstall, makeAskAI, ALLOWED_METHODS };
 
 // CLI: node app-install.mjs --app "VLC" [--source winget] [--apply] [--yes]
 if (import.meta.url === `file://${process.argv[1]}`.replace(/\\/g, '/')) {

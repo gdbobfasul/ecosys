@@ -99,7 +99,7 @@ const DEFAULT_PRICELIST = {
   // Наем на офис компютър — ПАКЕТИ: 1ч, пакет 3ч, пакет 5ч, цял ден (до 8ч).
   computerTime: { hour: 150, pack3: 400, pack5: 600, day: 900 },
   // Подготовка (инсталиране на програми) по сложност.
-  installPrep: { easy: 200, medium: 500, heavy: 1000, veryHeavy: 2000 },
+  appService: { install: 200, configure: 100 },
   room3: { perExtra: 200, eveningFirst2: 700, holidayEveningFirst2: 1000 }, // стая за отдих №3 (на час)
   ps5: { perPlayer: 100, pack3h: 280, pack5h: 450 },           // 100/играч; пакети на играч
 };
@@ -143,9 +143,11 @@ function trainingHourPrice(pricelist, course, kind, place) {
 function courseNeedsClientAI(course) { return String(course || '').trim() === 'ai'; }
 
 // Цена на подготовка (инсталиране) по сложност: easy|medium|heavy|veryHeavy.
-function installPrepPrice(pricelist, tier) {
-  const p = (pricelist || DEFAULT_PRICELIST).installPrep || {};
-  return p[tier] != null ? p[tier] : null;
+// Услуга върху приложение: инсталация (по подр. 200) или настройка/поддръжка (по подр. 100).
+function appServicePrice(pricelist, kind) {
+  const p = (pricelist || DEFAULT_PRICELIST).appService || {};
+  const k = (kind === 'configure' || kind === 'maintenance') ? 'configure' : 'install';
+  return p[k] != null ? p[k] : 0;
 }
 
 function laundryPrice(pricelist, opts) {
@@ -443,7 +445,7 @@ module.exports = {
   addReservation, cancelReservation, activeReservation, upcomingReservation, reservationWarning,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot,
-  DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps5Price, installPrepPrice, timePrice,
+  DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,
   TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice, courseNeedsClientAI,
   officeSlots, nextCourseSlot, enrollStudent, reassignEnrollment, removeEnrollment, enrollmentForSlot,
   groupActive, releaseEndedOffice, switchEnrollmentToHome, recordAnswer,

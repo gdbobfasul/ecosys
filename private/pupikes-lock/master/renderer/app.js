@@ -185,6 +185,10 @@ function fillActions(td, c) {
       const app = await uiPrompt(T('promptInstall')); if (!app) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'install', payload: { app } });
     }));
+    wrap.appendChild(mk(T('aConfigure'), '', async () => {
+      const app = await uiPrompt(T('promptConfigure')); if (!app) return;
+      cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'maintenance', payload: { app } });
+    }));
   }
   wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code })));
@@ -350,7 +354,7 @@ const PL_KEY = {
   programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi',
   hour: 'pHour', m1: 'pM1', m3: 'pM3', m6: 'pM6', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2',
   computerTime: 'plComputerTime', pack3: 'plPack3', pack5: 'plPack5', day: 'plDay',
-  installPrep: 'plInstallPrep', easy: 'plEasy', medium: 'plMedium', heavy: 'plHeavy', veryHeavy: 'plVeryHeavy',
+  appService: 'plAppService', install: 'plInstall', configure: 'plConfigure',
   room3: 'plRoom3', perExtra: 'plPerExtra', eveningFirst2: 'plEvening', holidayEveningFirst2: 'plHolidayEvening',
   ps5: 'plPs5', perPlayer: 'plPerPlayer', pack3h: 'plPack3h', pack5h: 'plPack5h',
 };

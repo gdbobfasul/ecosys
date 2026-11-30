@@ -114,6 +114,24 @@
     "ja": { bAI:"🧠 AI", aiTitle:"サーバーAI（切替）", aiCurrent:"現在", aiNone:"未選択（既定）", aiUseUncensored:"無検閲", aiUseCensored:"標準（検閲あり）", aiNote:"切替時に選択した AI が動いていなければ自動起動します（無検閲版は E:\\uncensored、ポート11435）。起動後の最初の応答は遅くなることがあります。" }
   };
   for (var _l6 in D6) { D[_l6] = D[_l6] || {}; for (var _k6 in D6[_l6]) D[_l6][_k6] = D6[_l6][_k6]; }
+  var D7 = {
+    "bg": { plAppService:"Услуга върху приложение", plInstall:"Инсталация", plConfigure:"Настройка", aConfigure:"⚙ Настрой", promptConfigure:"Кое приложение да се настрои?" },
+    "en": { plAppService:"App service", plInstall:"Install", plConfigure:"Configure", aConfigure:"⚙ Configure", promptConfigure:"Which app to configure?" },
+    "ru": { plAppService:"Услуга по приложению", plInstall:"Установка", plConfigure:"Настройка", aConfigure:"⚙ Настроить", promptConfigure:"Какое приложение настроить?" },
+    "uk": { plAppService:"Послуга для застосунку", plInstall:"Встановлення", plConfigure:"Налаштування", aConfigure:"⚙ Налаштувати", promptConfigure:"Який застосунок налаштувати?" },
+    "ky": { plAppService:"Колдонмо кызматы", plInstall:"Орнотуу", plConfigure:"Жөндөө", aConfigure:"⚙ Жөндө", promptConfigure:"Кайсы колдонмону жөндөө?" },
+    "zh-Hant": { plAppService:"應用服務", plInstall:"安裝", plConfigure:"設定", aConfigure:"⚙ 設定", promptConfigure:"要設定哪個應用程式？" },
+    "hi": { plAppService:"ऐप सेवा", plInstall:"इंस्टॉल", plConfigure:"कॉन्फ़िगर", aConfigure:"⚙ कॉन्फ़िगर", promptConfigure:"कौन-सा ऐप कॉन्फ़िगर करें?" },
+    "ar": { plAppService:"خدمة التطبيق", plInstall:"تثبيت", plConfigure:"إعداد", aConfigure:"⚙ إعداد", promptConfigure:"أي تطبيق تريد إعداده؟" },
+    "de": { plAppService:"App-Dienst", plInstall:"Installation", plConfigure:"Einrichtung", aConfigure:"⚙ Einrichten", promptConfigure:"Welche App einrichten?" },
+    "it": { plAppService:"Servizio app", plInstall:"Installazione", plConfigure:"Configurazione", aConfigure:"⚙ Configura", promptConfigure:"Quale app configurare?" },
+    "es": { plAppService:"Servicio de app", plInstall:"Instalación", plConfigure:"Configuración", aConfigure:"⚙ Configurar", promptConfigure:"¿Qué app configurar?" },
+    "es-MX": { plAppService:"Servicio de app", plInstall:"Instalación", plConfigure:"Configuración", aConfigure:"⚙ Configurar", promptConfigure:"¿Qué app configurar?" },
+    "fr": { plAppService:"Service d'application", plInstall:"Installation", plConfigure:"Configuration", aConfigure:"⚙ Configurer", promptConfigure:"Quelle application configurer ?" },
+    "pt": { plAppService:"Serviço de app", plInstall:"Instalação", plConfigure:"Configuração", aConfigure:"⚙ Configurar", promptConfigure:"Que aplicação configurar?" },
+    "ja": { plAppService:"アプリ対応", plInstall:"インストール", plConfigure:"設定", aConfigure:"⚙ 設定", promptConfigure:"どのアプリを設定しますか？" }
+  };
+  for (var _l7 in D7) { D[_l7] = D[_l7] || {}; for (var _k7 in D7[_l7]) D[_l7][_k7] = D7[_l7][_k7]; }
   function tr(lang, key, params) {
     var s = (D[lang] && D[lang][key] != null) ? D[lang][key] : (D["en"][key] != null ? D["en"][key] : (D["bg"][key] != null ? D["bg"][key] : key));
     if (params) for (var k in params) s = s.split("{" + k + "}").join(params[k]);
