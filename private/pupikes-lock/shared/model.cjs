@@ -137,6 +137,11 @@ function trainingHourPrice(pricelist, course, kind, place) {
   return trainingPeriodPrice(pricelist, course, 'hour', place);
 }
 
+// Клиентски ИИ нужен ли е за курса? САМО за курса по „изкуствен интелект" — там смисълът е да се
+// работи с ИИ инструменти. За останалите (програмиране/английски/български/машинопис) обучението
+// се води без ИИ на клиента — сървърът праща уроците/задачите, а ИИ (ако трябва) е само на сървъра.
+function courseNeedsClientAI(course) { return String(course || '').trim() === 'ai'; }
+
 // Цена на подготовка (инсталиране) по сложност: easy|medium|heavy|veryHeavy.
 function installPrepPrice(pricelist, tier) {
   const p = (pricelist || DEFAULT_PRICELIST).installPrep || {};
@@ -439,7 +444,7 @@ module.exports = {
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot,
   DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps5Price, installPrepPrice, timePrice,
-  TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice,
+  TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice, courseNeedsClientAI,
   officeSlots, nextCourseSlot, enrollStudent, reassignEnrollment, removeEnrollment, enrollmentForSlot,
   groupActive, releaseEndedOffice, switchEnrollmentToHome, recordAnswer,
   recordPayment, report, reportByPeriod,

@@ -96,6 +96,10 @@ test('switchEnrollmentToHome задава новия домашен код и н
   assert.strictEqual(r.enrollment.slot, null);
   assert.strictEqual(r.enrollment.code, 'PK-HOME-9');
 });
+test('клиентски ИИ е нужен само за курса по ИИ', () => {
+  assert.strictEqual(M.courseNeedsClientAI('ai'), true);
+  for (const c of ['programming', 'english', 'bulgarian', 'typing']) assert.strictEqual(M.courseNeedsClientAI(c), false);
+});
 test('recordAnswer: вписва отговор с курс/дата/урок', () => {
   const s = M.ensureStore({});
   const a = M.recordAnswer(s, { code: 'PK-1', course: 'programming', groupStart: G, dateKey: '2027-01-13', lessonNo: 1, text: 'моят отговор' });
