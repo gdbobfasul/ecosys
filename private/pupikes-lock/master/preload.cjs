@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   getPricelist: () => ipcRenderer.invoke('get-pricelist'),
   getAccounting: () => ipcRenderer.invoke('get-accounting'),
   getAnswers: () => ipcRenderer.invoke('get-answers'),
+  getAI: () => ipcRenderer.invoke('get-ai'),
   getInfo: () => ipcRenderer.invoke('get-info'),
   cmd: (p) => ipcRenderer.send('cmd', p),
   onClients: (cb) => ipcRenderer.on('clients', (_e, d) => cb(d)),

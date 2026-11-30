@@ -20,6 +20,7 @@ ipcMain.handle('get-schedule', (_ev, { year, month } = {}) => server.monthSchedu
 ipcMain.handle('get-pricelist', () => server.pricelist());
 ipcMain.handle('get-accounting', () => server.accounting());
 ipcMain.handle('get-answers', () => server.answers());
+ipcMain.handle('get-ai', () => server.aiConfig());
 ipcMain.handle('get-info', () => ({ port: PORT, ips: localIps() }));
 ipcMain.on('cmd', (_ev, p) => server.cmd(p));
 

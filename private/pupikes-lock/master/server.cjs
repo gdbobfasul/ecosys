@@ -157,6 +157,12 @@ class LockServer {
     return (this.store.answers || []).slice().sort((a, b) => b.ts - a.ts);
   }
 
+  // Текущо избраният сървърен ИИ (за UI бутона „ИИ"). Връща {mode, model, ollamaUrl}.
+  aiConfig() {
+    const ai = this.store.ai || {};
+    return { mode: ai.mode || null, model: ai.model || null, ollamaUrl: ai.ollamaUrl || null };
+  }
+
   // Препраща обновени course-data (с активността) на всички офис курсисти в дадена група.
   _refreshGroupCourseData(course, groupStart) {
     if (!course || !groupStart) return;

@@ -119,3 +119,50 @@ server.cmd({ action: 'setAI', payload: { mode: 'uncensored', model: 'kcy-local' 
 ```
 
 Клиентите не се пипат — при тях ИИ няма; те само получават и изпълняват одобрената команда.
+
+---
+
+## 5. Конкретната инсталация на тази машина (две инстанции на Ollama)
+
+За да стои нецензурираният модел на отделен диск, без да пипаме съществуващите модели, има **две
+отделни инстанции** на Ollama:
+
+| Инстанция | Порт | Модели (OLLAMA_MODELS) | Какво има |
+|---|---|---|---|
+| **Стандартна (с цензура)** | `11434` | `C:\Users\ai-ag\.ollama\models` | `qwen3.5:9b`, `qwen3-coder:30b` — стандартни (подравнени) |
+| **Нецензурирана** | `11435` | `E:\uncensored` | `dolphin-mixtral:8x7b` — без цензура, без лимити, офлайн |
+
+### Пускане на нецензурираната инстанция
+Стартовият ѝ сървър трябва да върви, когато ползваш нецензурирания ИИ:
+```
+двоен клик върху  E:\uncensored\start-uncensored-ollama.cmd
+```
+(скриптът задава `OLLAMA_MODELS=E:\uncensored` и `OLLAMA_HOST=127.0.0.1:11435` и пуска `ollama serve`).
+Остави прозореца отворен, докато ползваш модела. Стандартната инстанция (11434) върви сама с Ollama.
+
+### Как се РЕДУВАТ двата ИИ
+
+**а) В pupikes-lock (сървърното приложение)** — само сменяш адреса/модела:
+```js
+// нецензуриран (E:\uncensored, порт 11435):
+server.cmd({ action: 'setAI', payload: { mode: 'uncensored', model: 'dolphin-mixtral:8x7b', ollamaUrl: 'http://127.0.0.1:11435' } });
+// цензуриран (стандартен, порт 11434):
+server.cmd({ action: 'setAI', payload: { mode: 'censored',   model: 'qwen3.5:9b',          ollamaUrl: 'http://127.0.0.1:11434' } });
+```
+
+**б) Директен разговор в конзолата** — избираш инстанцията през `OLLAMA_HOST`:
+```bat
+REM нецензуриран:
+set OLLAMA_HOST=127.0.0.1:11435 && ollama run dolphin-mixtral:8x7b
+REM цензуриран (стандартен):
+set OLLAMA_HOST=127.0.0.1:11434 && ollama run qwen3.5:9b
+```
+(Без зададен `OLLAMA_HOST` командите отиват към стандартната инстанция 11434.)
+
+### Още нецензурирани модели в E: (по избор)
+Докато нецензурираната инстанция върви (или през `start-uncensored-ollama.cmd`):
+```bat
+set OLLAMA_HOST=127.0.0.1:11435 && ollama pull dolphin3:8b          REM по-малък/по-бърз, най-ново dolphin
+set OLLAMA_HOST=127.0.0.1:11435 && ollama list                      REM какво има в E:\uncensored
+```
+Таблица с модели по памет: [`migrate-bot/MODELS.md`](../../migrate-bot/MODELS.md).

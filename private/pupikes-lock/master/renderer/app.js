@@ -435,6 +435,33 @@ async function refreshAnswers() {
   box.innerHTML = h;
 }
 
+// Избор на сървърния ИИ (с цензура / без цензура) — един клик, като останалите панели.
+// Пресетите сочат двете Ollama инстанции: стандартната (11434, C:) и нецензурираната (11435, E:\uncensored).
+const AI_PRESETS = {
+  uncensored: { mode: 'uncensored', model: 'dolphin-mixtral:8x7b', ollamaUrl: 'http://127.0.0.1:11435' },
+  censored:   { mode: 'censored',   model: 'qwen3.5:9b',          ollamaUrl: 'http://127.0.0.1:11434' },
+};
+async function refreshAI() {
+  const box = $('#ai'); if (!box) return;
+  let cur = {};
+  if (window.api && window.api.getAI) { try { cur = (await window.api.getAI()) || {}; } catch {} }
+  let h = '<div class="rtitle">' + T('aiTitle') + '</div>';
+  h += '<div class="rrow">' + T('aiCurrent') + ': <b>' +
+    (cur.model ? esc(cur.model) + ' <span class="muted">(' + esc(cur.ollamaUrl || '') + ')</span>' : T('aiNone')) +
+    '</b></div>';
+  const mk = (key, labelKey) => {
+    const p = AI_PRESETS[key]; const active = cur.mode === p.mode;
+    return '<button class="buy' + (active ? '' : ' ghost') + '" data-ai="' + key + '">' +
+      (active ? '✓ ' : '') + esc(T(labelKey)) + ' — ' + esc(p.model) + '</button>';
+  };
+  h += '<div class="rrow">' + mk('uncensored', 'aiUseUncensored') + ' ' + mk('censored', 'aiUseCensored') + '</div>';
+  h += '<div class="rrow muted">' + esc(T('aiNote')) + '</div>';
+  box.innerHTML = h;
+  box.querySelectorAll('button[data-ai]').forEach(btn => {
+    btn.onclick = () => { cmd({ action: 'setAI', payload: AI_PRESETS[btn.getAttribute('data-ai')] }); setTimeout(refreshAI, 150); };
+  });
+}
+
 function refreshOpenPanels() {
   const modalOpen = $('#modal') && $('#modal').style.display !== 'none';
   if (modalOpen) return;
@@ -443,6 +470,7 @@ function refreshOpenPanels() {
   if ($('#prices').style.display !== 'none') refreshPrices();
   if ($('#acct').style.display !== 'none') refreshAcct();
   if ($('#answers') && $('#answers').style.display !== 'none') refreshAnswers();
+  if ($('#ai') && $('#ai').style.display !== 'none') refreshAI();
 }
 
 async function init() {
@@ -465,6 +493,7 @@ async function init() {
   const sp = $('#showPrices'); if (sp) sp.onclick = () => { const box = $('#prices'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshPrices(); };
   const sa = $('#showAcct'); if (sa) sa.onclick = () => { const box = $('#acct'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAcct(); };
   const sn = $('#showAnswers'); if (sn) sn.onclick = () => { const box = $('#answers'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAnswers(); };
+  const sai = $('#showAI'); if (sai) sai.onclick = () => { const box = $('#ai'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAI(); };
   setInterval(async () => {
     if (window.__paused) return;
     renderClients(await window.api.getClients());   // недеструктивен
