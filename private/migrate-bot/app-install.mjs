@@ -52,7 +52,11 @@ function validateProposal(p) {
   const pkgMgr = p.method !== 'url';
   const text = [p.app, p.source, p.notes, p.url, p.command, p.isFree ? 'free' : ''].join(' ');
   const gate = classifyFreedom(text);
-  const free = pkgMgr ? gate.free !== false : gate.free === true; // при пакетен мениджър приемаме, ако няма reject
+  // Изричен сигнал за платено/trial/демо/crack → твърд отказ (reject:*). Липсата на „безплатен" сигнал
+  // (no-free-signal) НЕ е отказ. Пакетен мениджър (winget/choco/apt…) = официален безплатен източник,
+  // затова приемаме, освен ако има твърд отказ. URL източник е по-рисков → иска положителен „безплатен" сигнал.
+  const hardReject = (gate.reasons || []).some(r => String(r).indexOf('reject:') === 0);
+  const free = pkgMgr ? !hardReject : (gate.free === true);
   if (!free) reasons.push('not-free:' + gate.reasons.join(','));
   return { ok: reasons.length === 0, reasons, gate };
 }

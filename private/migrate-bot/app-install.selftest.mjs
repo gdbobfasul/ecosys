@@ -19,6 +19,8 @@ check('url без https → отказ', validateProposal({ app: 'X', method: 'u
 check('url https + demo в бележките → отказ', validateProposal({ app: 'X', method: 'url', url: 'https://x', command: 'x', notes: 'free but demo build' }).ok === false);
 check('непозволен метод → отказ', validateProposal({ app: 'X', method: 'pip', command: 'pip install x' }).ok === false);
 check('без команда → отказ', validateProposal({ app: 'X', method: 'winget' }).ok === false);
+check('choco без изрична дума "free" → ok (пакетен мениджър = официален безплатен)', validateProposal({ app: 'gimp', method: 'choco', command: 'choco install gimp -y', source: 'chocolatey', isFree: true }).ok === true);
+check('пакетен мениджър + платено в бележките → отказ', validateProposal({ app: 'X', method: 'choco', command: 'choco install x', notes: 'paid premium' }).ok === false);
 
 console.log('\n== proposeInstall (макет ИИ) ==');
 const aiGood = async () => JSON.stringify({ app: 'VLC', method: 'winget', command: 'winget install -e --id VideoLAN.VLC', isFree: true, source: 'winget', notes: 'official free open-source' });
