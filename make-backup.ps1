@@ -7,11 +7,12 @@
 # Пускане:   powershell -ExecutionPolicy Bypass -File .\make-backup.ps1
 #            (по избор)  ... .\make-backup.ps1 -OutDir D:\backups
 #
-# Изисква: WinRAR (rar.exe). Архивите се пишат в G:\wrk по подразбиране.
+# Изисква: WinRAR (rar.exe). Архивите се пишат в РОДИТЕЛСКАТА папка на проекта по подразбиране
+# (напр. проектът е D:\last\wrk\2026-12-17-toks → архивите отиват в D:\last\wrk).
 # Възстановяване: разархивирай и двата на едно място → после .\setup-robot-deps.ps1
 # ─────────────────────────────────────────────────────────────────────────────
 param(
-    [string]$OutDir = 'G:\wrk'   # по подразбиране архивите отиват в G:\wrk
+    [string]$OutDir = (Split-Path $PSScriptRoot -Parent)   # по подразбиране: родителската папка на проекта
 )
 $ErrorActionPreference = 'Stop'
 # ── Изход в UTF-8, за да се четат българските съобщения чисто (иначе конзолата е cp866/OEM и през

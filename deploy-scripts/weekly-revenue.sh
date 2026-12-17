@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # СЕДМИЧЕН обход на приходите (Scheduled Task). БОТЪТ обхожда RuStore + Huawei, сумира, деплойва в pupikes.app.
-cd /g/wrk/2026-06-02-toks
+# Влиза в корена на проекта спрямо мястото на скрипта (deploy-scripts/..) — не зависи от диск/име на папката.
+cd "$(dirname "$0")/.." || exit 1
 LOG="deploy-scripts/.weekly-revenue.log"; echo "[$(date)] START" >> "$LOG"
 # 1) RuStore приходи (--insights чете доход/продажби)
 node deploy-scripts/rustore-release-bot.cjs --insights >> "$LOG" 2>&1

@@ -2,8 +2,9 @@
 # rename-workdir.ps1 — преименува РАБОТНАТА папка на нова (по подразбиране днешна дата),
 # КАТО ПАЗИ паметта/историята на Claude Code (те са вързани за пътя на папката) и връща
 # junction-ите (node_modules2). Прави 3 неща заедно:
-#   1) G:\wrk\<старо>                       → G:\wrk\<ново>
-#   2) ~\.claude\projects\<кодирано-старо>  → <кодирано-ново>   (памет + история)
+#   1) <родител>\<старо>                     → <родител>\<ново>   (напр. D:\last\wrk\…)
+#   2) <claude-config>\projects\<кодирано-старо> → <кодирано-ново>   (памет + история;
+#      <claude-config> = $env:CLAUDE_CONFIG_DIR, напр. D:\claude, иначе ~\.claude)
 #   3) setup-robot-deps.ps1                  (връща node_modules2 junction-ите)
 #
 # ВАЖНО: папката не бива да е ЗАЕТА (затвори Claude Code, бот-браузъра, node/vite).
@@ -16,7 +17,9 @@
 param(
     [string]$NewName        = "$(Get-Date -Format 'yyyy-MM-dd')-toks",
     [string]$SourceDir      = $PSScriptRoot,
-    [string]$ClaudeProjects = (Join-Path $env:USERPROFILE '.claude\projects'),
+    # Паметта на Claude Code е в $env:CLAUDE_CONFIG_DIR\projects (ако е зададен, напр. D:\claude),
+    # иначе в ~\.claude\projects.
+    [string]$ClaudeProjects = $(if ($env:CLAUDE_CONFIG_DIR) { Join-Path $env:CLAUDE_CONFIG_DIR 'projects' } else { Join-Path $env:USERPROFILE '.claude\projects' }),
     [switch]$WaitForUnlock,
     [switch]$DryRun,
     [switch]$SkipRobotDeps,
@@ -43,7 +46,7 @@ Info "Работна папка:  $SourceDir"
 Info "Ново име:       $NewName   ($newDir)"
 
 # ★ КЛЮЧОВО: излез с работната директория ВЪН от папката, която ще преименуваме — иначе ТОЗИ процес
-#   я държи отворена и Rename-Item никога не минава (папката „заета", чака се вечно). $parent е G:\wrk.
+#   я държи отворена и Rename-Item никога не минава (папката „заета", чака се вечно). $parent е родителската папка (напр. D:\last\wrk).
 try { Set-Location -LiteralPath $parent } catch { try { Set-Location -LiteralPath ([System.IO.Path]::GetPathRoot($SourceDir)) } catch {} }
 
 if ($curName -eq $NewName) { Ok "Папката вече се казва '$NewName' — нищо за правене."; exit 0 }
@@ -70,7 +73,7 @@ try {
         ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } catch {} }
 } catch {}
 
-# ── ДИАГНОСТИКА: пиши в лог (G:\wrk\pupikes-rename.log) точната грешка + кой ДЪРЖИ папката ──
+# ── ДИАГНОСТИКА: пиши в лог (<родител>\pupikes-rename.log) точната грешка + кой ДЪРЖИ папката ──
 $DiagLog = Join-Path (Split-Path $SourceDir -Parent) 'pupikes-rename.log'
 function DLog($m){ try { Add-Content -LiteralPath $DiagLog -Value ((Get-Date).ToString('HH:mm:ss') + '  ' + $m) -Encoding UTF8 } catch {} }
 try { Set-Content -LiteralPath $DiagLog -Value ('=== старт ' + (Get-Date) + ' target=' + $SourceDir + ' ===') -Encoding UTF8 } catch {}
