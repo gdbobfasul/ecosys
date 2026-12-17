@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Version: 1.0251
 # СЕДМИЧЕН обход на приходите (Scheduled Task). БОТЪТ обхожда RuStore + Huawei, сумира, деплойва в pupikes.app.
 # Влиза в корена на проекта спрямо мястото на скрипта (deploy-scripts/..) — не зависи от диск/име на папката.
 cd "$(dirname "$0")/.." || exit 1
