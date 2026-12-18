@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0199
+# Version: 1.0251
 ##############################################################################
 # KCY — Отделните приложни домейни + SSL (чете private/configs/domains.conf).
 #
@@ -77,13 +77,15 @@ APK_HTPASSWD="/etc/nginx/pupikes-apk.htpasswd"
 # в build_locations само когато ключът има APKGATE=1). ROOTът на домейна е /var/www/html/apk,
 # затова файловете са на КОРЕНА (pupikes.app/<файл>.apk), не под /apk/ префикс.
 apk_gate_locations() {
-    local catalog="$PROJECT_DIR/app-shared/pupikes-catalog.json"
+    # Живият каталог е водещ: той казва какво реално се предлага за сваляне.
+    local catalog="/var/www/html/apk/catalog.json"
+    [ -f "$catalog" ] || catalog="$PROJECT_DIR/app-shared/pupikes-catalog.json"
     # публичните файлове → без парола (exact-match location, бие regex-а долу)
     if [ -f "$catalog" ] && command -v node >/dev/null 2>&1; then
         node -e '
             const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
             const files=new Set();
-            (c.groups||[]).forEach(g=>(g.apps||[]).forEach(a=>{ if(a.show&&a.download&&a.apk){ if(a.apk.rustore)files.add(a.apk.rustore); if(a.apk.huawei)files.add(a.apk.huawei);} }));
+            (c.groups||[]).forEach(g=>(g.apps||[]).forEach(a=>{ if(a.show&&a.download){ if(a.apk){ if(a.apk.rustore)files.add(a.apk.rustore); if(a.apk.huawei)files.add(a.apk.huawei);} if(a.files&&a.files.windows)files.add(a.files.windows);} }));
             [...files].forEach(f=>process.stdout.write("    location = /"+f+" { auth_basic off; }\n"));
         ' "$catalog" 2>/dev/null
     fi
@@ -337,17 +339,18 @@ sync_pupikes_catalog() {
     [ $? -ne 7 ] && return 0
     local dest="/var/www/html/apk" apks="$PROJECT_DIR/apk"
     mkdir -p "$dest"
+    # cp -u: по-стар файл от репото НЕ презаписва по-нов, качен със sync-apps.
     # 1) каталог страница + данни + лого — ЖИВЕЯТ В apk/ (в git); apk/ е папката на pupikes.app.
     local got=0 cf
     for cf in index.html catalog.json pupikes-logo.svg; do
-        [ -f "$apks/$cf" ] && cp -f "$apks/$cf" "$dest/$cf" 2>/dev/null && got=$((got+1))
+        [ -f "$apks/$cf" ] && cp -u "$apks/$cf" "$dest/$cf" 2>/dev/null && got=$((got+1))
     done
     if [ "$got" -gt 0 ]; then echo -e "  ${GREEN}✓ каталог ($got файла) → $dest${NC}"
     else echo -e "  ${YELLOW}! няма каталог в $apks — качи папката apk/ (index.html/catalog.json/лого) на сървъра${NC}"; fi
     # 2) всички построени APK/EXE → root-а (nginx решава кои са публични/зад парола)
     local n=0 f
     if [ -d "$apks" ]; then
-        for f in "$apks"/*.apk "$apks"/*.exe; do [ -f "$f" ] && { cp -f "$f" "$dest/" && n=$((n+1)); }; done
+        for f in "$apks"/*.apk "$apks"/*.exe; do [ -f "$f" ] && { cp -u "$f" "$dest/" && n=$((n+1)); }; done
     fi
     chmod -R 755 "$dest" 2>/dev/null || true
     if [ "$n" -gt 0 ]; then echo -e "  ${GREEN}✓ $n APK/EXE → $dest (публичните свободно, скритите с парола)${NC}"
@@ -364,6 +367,20 @@ sync_pupikes_catalog
 
 # ── APK потребител/парола от .env (ако са зададени) — .env е източникът на истината ──
 APK_ENV_FILE="$PROJECT_DIR/private/configs/.env"
+# Точка 65 подава потребителя/паролата във временен файл → вписваме ги в .env и трием файла.
+APK_GATE_IN="/var/www/deploy/.apk-gate"
+if [ -f "$APK_GATE_IN" ] && [ ! -L "$APK_GATE_IN" ]; then
+    if [ -f "$APK_ENV_FILE" ]; then
+        _tmp="$(mktemp)"
+        { grep -vE '^APK_GATE_(USER|PASS)=' "$APK_ENV_FILE"; grep -E '^APK_GATE_(USER|PASS)=' "$APK_GATE_IN"; } > "$_tmp"
+        # cat > пази собственика и правата на .env
+        [ -s "$_tmp" ] && cat "$_tmp" > "$APK_ENV_FILE"
+        rm -f "$_tmp"
+    fi
+    APK_GATE_USER="$(grep -E '^APK_GATE_USER=' "$APK_GATE_IN" | tail -1 | cut -d= -f2-)"
+    APK_GATE_PASS="$(grep -E '^APK_GATE_PASS=' "$APK_GATE_IN" | tail -1 | cut -d= -f2-)"
+    rm -f "$APK_GATE_IN"
+fi
 if [ -f "$APK_ENV_FILE" ]; then
     _agu=$(grep -E '^APK_GATE_USER=' "$APK_ENV_FILE" | tail -1 | cut -d= -f2-)
     _agp=$(grep -E '^APK_GATE_PASS=' "$APK_ENV_FILE" | tail -1 | cut -d= -f2-)

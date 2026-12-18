@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version: 1.0000
+# Version: 1.0251
 # 29-setup-desk-server.sh — вдига услугата kcy-desk (private/pupikes-desk, node :3017) + nginx /desk/.
 # Pupikes-Desk (копие на AnyDesk): отдалечена връзка между компютри — споделяне на екран, управление на
 # мишка/клавиатура, трансфер на файлове. Сървърът е САМО сигнализация (сдвоява по 9-цифрен ID + разменя
@@ -72,6 +72,9 @@ WorkingDirectory=${APP_DIR}
 ${ENVFILE_LINE}
 Environment=NODE_ENV=production
 Environment=PORT=${PORT}
+# Папката с данни може да изчезне при пълна инсталация → без нея systemd не пуска услугата
+# (status=226, безкраен рестарт). "+" = преди пясъчника, като root: създава я наново.
+ExecStartPre=+/usr/bin/install -d -o ${SVC_USER} -g ${SVC_GROUP} ${DATA_DIR}
 ExecStart=/usr/bin/node server/signal.cjs
 Restart=always
 RestartSec=10

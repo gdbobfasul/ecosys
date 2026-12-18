@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0001
+# Version: 1.0251
 ##############################################################################
 # Pupikes — Прехвърли САМО приложенията (папката apk/: каталог + инсталационни
 # файлове) към ЕДИН ИЛИ ПОВЕЧЕ сървъра, последователно. Архивира веднъж, качва
@@ -21,7 +21,7 @@ cd "$PROJECT_ROOT"
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
 STAGING="/var/www/deploy"
 PROJECT_DIR="/var/www/kcy-ecosystem"
-REMOTE_SCRIPT="${PROJECT_DIR}/deploy-scripts/server/17-sync-apps.sh"
+REMOTE_SCRIPT="${KCY_REMOTE_SYNC:-${PROJECT_DIR}/deploy-scripts/server/17-sync-apps.sh}"
 
 [ -d apk ] || { echo -e "${RED}Няма папка apk/ в проекта — първо билдни приложенията.${NC}"; exit 1; }
 [ -f apk/index.html ] || echo -e "${YELLOW}! няма apk/index.html (каталожната страница) — качвам каквото има.${NC}"

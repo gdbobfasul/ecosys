@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version: 1.0000
+# Version: 1.0251
 # 28-setup-sendto-server.sh — вдига услугата kcy-sendto (private/pupikes-sendto, node :3016) + nginx /sendto/.
 # PupikesSendTo: трансфер на файлове между устройства (6-цифрен код, P2P/WebRTC). Сървърът раздава уеб-страницата
 # + сигнализация (WebSocket) + заключване по IP (2 безплатни отваряния/IP, после плащане). Файловете НЕ минават
@@ -71,6 +71,9 @@ WorkingDirectory=${APP_DIR}
 ${ENVFILE_LINE}
 Environment=NODE_ENV=production
 Environment=PORT=${PORT}
+# Папката с данни може да изчезне при пълна инсталация → без нея systemd не пуска услугата
+# (status=226, безкраен рестарт). "+" = преди пясъчника, като root: създава я наново.
+ExecStartPre=+/usr/bin/install -d -o ${SVC_USER} -g ${SVC_GROUP} ${DATA_DIR}
 ExecStart=/usr/bin/node server/server.cjs
 Restart=always
 RestartSec=10

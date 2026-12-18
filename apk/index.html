@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Version: 1.0001 -->
+<!-- Version: 1.0251 -->
 <!-- pupikes.app — каталог на екосистемата Pupikes. Data-driven от catalog.json
      (мастер: app-shared/pupikes-catalog.json; деплоят го копира тук като catalog.json).
      Показва САМО приложения с show:true, групирани по семейства. Готовите се свалят
@@ -39,6 +39,7 @@
   .pricerow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:-2px 0 2px}
   .price{font-weight:800;color:var(--acc);font-size:15px}
   .revenue{font-size:12.5px;font-weight:700;color:#59c26b;white-space:nowrap;opacity:.92}
+  .card .cat{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:2px 8px;margin-bottom:-2px}
   .badges{display:flex;gap:6px;flex-wrap:wrap}
   .b{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
   .b.hw{border-color:#c1272d55;color:#e0616a} .b.ru{border-color:#0a84ff55;color:#5aa9ff}
@@ -80,6 +81,7 @@
     tagline:{bg:'Приложения, които ти служат вярно.',ru:'Приложения, которые служат тебе верно.',uk:'Застосунки, що служать тобі вірно.',en:'Apps that serve you faithfully.',de:'Apps, die dir treu dienen.',fr:'Des applis qui te servent fidèlement.',es:'Apps que te sirven con fidelidad.','es-MX':'Apps que te sirven con fidelidad.',it:'App che ti servono fedelmente.',pt:'Apps que te servem com fidelidade.',ar:'تطبيقات تخدمك بإخلاص.',hi:'ऐप्स जो आपकी वफ़ादारी से सेवा करते हैं।',ja:'あなたに忠実に役立つアプリ。',ky:'Сага ишенимдүү кызмат кылган колдонмолор.','zh-Hant':'忠實為你服務的應用程式。'},
     eco:{bg:'Екосистема',ru:'Экосистема',uk:'Екосистема',en:'Ecosystem',de:'Ökosystem',fr:'Écosystème',es:'Ecosistema','es-MX':'Ecosistema',it:'Ecosistema',pt:'Ecossistema',ar:'منظومة',hi:'इकोसिस्टम',ja:'エコシステム',ky:'Экосистема','zh-Hant':'生態系'},
     dl:{bg:'Свали APK',ru:'Скачать APK',uk:'Завантажити APK',en:'Download APK',de:'APK laden',fr:'Télécharger APK',es:'Descargar APK','es-MX':'Descargar APK',it:'Scarica APK',pt:'Baixar APK',ar:'تنزيل APK',hi:'APK डाउनलोड',ja:'APKをダウンロード',ky:'APK жүктөө','zh-Hant':'下載 APK'},
+    dl_win:{bg:'Свали за Windows',ru:'Скачать для Windows',uk:'Завантажити для Windows',en:'Download for Windows',de:'Für Windows laden',fr:'Télécharger pour Windows',es:'Descargar para Windows','es-MX':'Descargar para Windows',it:'Scarica per Windows',pt:'Baixar para Windows',ar:'تنزيل لنظام Windows',hi:'Windows के लिए डाउनलोड',ja:'Windows版をダウンロード',ky:'Windows үчүн жүктөө','zh-Hant':'下載 Windows 版'},
     soon_w:{bg:'скоро',ru:'скоро',uk:'скоро',en:'soon',de:'bald',fr:'bientôt',es:'pronto','es-MX':'pronto',it:'presto',pt:'em breve',ar:'قريبًا',hi:'जल्द',ja:'近日',ky:'жакында','zh-Hant':'即將'},
     soon:{bg:'Очаквайте скоро',ru:'Скоро',uk:'Незабаром',en:'Coming soon',de:'Demnächst',fr:'Bientôt disponible',es:'Próximamente','es-MX':'Próximamente',it:'Prossimamente',pt:'Em breve',ar:'قريبًا',hi:'जल्द आ रहा है',ja:'近日公開',ky:'Жакында','zh-Hant':'即將推出'},
     loading:{bg:'Зареждам каталога…',ru:'Загружаю каталог…',uk:'Завантажую каталог…',en:'Loading catalog…',de:'Katalog wird geladen…',fr:'Chargement du catalogue…',es:'Cargando catálogo…','es-MX':'Cargando catálogo…',it:'Caricamento catalogo…',pt:'A carregar catálogo…',ar:'جارٍ تحميل الكتالوج…',hi:'कैटलॉग लोड हो रहा…',ja:'カタログを読み込み中…',ky:'Каталог жүктөлүүдө…','zh-Hant':'正在載入目錄…'},
@@ -97,6 +99,40 @@
     st_svc:{bg:'Сървиз на приложението',ru:'Сервис приложения',uk:'Сервіс застосунку',en:'App service',de:'App-Dienst',fr:'Service de l’app',es:'Servicio de la app','es-MX':'Servicio de la app',it:'Servizio dell’app',pt:'Serviço do app',ar:'خدمة التطبيق',hi:'ऐप सेवा',ja:'アプリのサービス',ky:'Колдонмонун сервиси','zh-Hant':'應用服務'},
     svc_down:{bg:'Сървизът не отговаря / не е пуснат',ru:'Сервис не отвечает / не запущен',uk:'Сервіс не відповідає / не запущено',en:'Service not responding / not running',de:'Dienst antwortet nicht / läuft nicht',fr:'Service ne répond pas / non lancé',es:'El servicio no responde / no iniciado','es-MX':'El servicio no responde / no iniciado',it:'Servizio non risponde / non avviato',pt:'Serviço não responde / não iniciado',ar:'الخدمة لا تستجيب / غير مشغّلة',hi:'सेवा उत्तर नहीं दे रही / नहीं चल रही',ja:'サービスが応答しません／未起動',ky:'Сервис жооп бербейт / иштебей жатат','zh-Hant':'服務無回應／未執行'}
   };
+  // Категория на всяко приложение (catalog.json → "cat"), показва се най-горе в карето.
+  // Езиците са в реда на CATL; непознат код → показва самия код.
+  var CATL = ['bg','ru','uk','en','de','fr','es','it','pt','ar','hi','ja','ky','zh-Hant'];
+  var CATN = {
+    game:'Игра|Игра|Гра|Game|Spiel|Jeu|Juego|Gioco|Jogo|لعبة|गेम|ゲーム|Оюн|遊戲',
+    medicine:'Медицина|Медицина|Медицина|Medicine|Medizin|Médecine|Medicina|Medicina|Medicina|طب|चिकित्सा|医療|Медицина|醫療',
+    finance:'Финанси|Финансы|Фінанси|Finance|Finanzen|Finances|Finanzas|Finanza|Finanças|مالية|वित्त|ファイナンス|Каржы|財務',
+    remote:'Отдалечен достъп|Удалённый доступ|Віддалений доступ|Remote access|Fernzugriff|Accès à distance|Acceso remoto|Accesso remoto|Acesso remoto|الوصول عن بُعد|रिमोट एक्सेस|リモートアクセス|Алыстан кирүү|遠端存取',
+    files:'Трансфер на файлове|Передача файлов|Передача файлів|File transfer|Dateiübertragung|Transfert de fichiers|Transferencia de archivos|Trasferimento file|Transferência de arquivos|نقل الملفات|फ़ाइल ट्रांसफ़र|ファイル転送|Файл өткөрүү|檔案傳輸',
+    video:'Видео|Видео|Відео|Video|Video|Vidéo|Vídeo|Video|Vídeo|فيديو|वीडियो|動画|Видео|影片',
+    passwords:'Пароли|Пароли|Паролі|Passwords|Passwörter|Mots de passe|Contraseñas|Password|Senhas|كلمات المرور|पासवर्ड|パスワード|Сырсөздөр|密碼',
+    scraper:'Скрапер|Скрапер|Скрапер|Scraper|Scraper|Scraper|Scraper|Scraper|Scraper|استخراج البيانات|स्क्रेपर|スクレイパー|Скрапер|爬蟲',
+    pdf:'PDF|PDF|PDF|PDF|PDF|PDF|PDF|PDF|PDF|PDF|PDF|PDF|PDF|PDF',
+    tools:'Инструменти|Инструменты|Інструменти|Tools|Werkzeuge|Outils|Herramientas|Strumenti|Ferramentas|أدوات|टूल्स|ツール|Куралдар|工具',
+    qr:'QR|QR|QR|QR|QR|QR|QR|QR|QR|QR|QR|QR|QR|QR',
+    '3d':'3D|3D|3D|3D|3D|3D|3D|3D|3D|3D|3D|3D|3D|3D',
+    ai:'ИИ|ИИ|ШІ|AI|KI|IA|IA|IA|IA|ذكاء اصطناعي|AI|AI|ЖИ|AI',
+    text:'Текст|Текст|Текст|Text|Text|Texte|Texto|Testo|Texto|نصوص|टेक्स्ट|テキスト|Текст|文字',
+    photo:'Снимки|Фото|Фото|Photos|Fotos|Photos|Fotos|Foto|Fotos|صور|फ़ोटो|写真|Сүрөттөр|相片',
+    sound:'Звук|Звук|Звук|Sound|Audio|Son|Sonido|Audio|Som|صوت|ध्वनि|サウンド|Үн|聲音',
+    prices:'Цени|Цены|Ціни|Prices|Preise|Prix|Precios|Prezzi|Preços|أسعار|कीमतें|価格|Баалар|價格',
+    news:'Новини|Новости|Новини|News|Nachrichten|Actualités|Noticias|Notizie|Notícias|أخبار|समाचार|ニュース|Жаңылыктар|新聞',
+    monitoring:'Наблюдение|Наблюдение|Спостереження|Monitoring|Überwachung|Surveillance|Monitoreo|Monitoraggio|Monitoramento|مراقبة|निगरानी|モニタリング|Көзөмөл|監控',
+    car:'Автомобил|Автомобиль|Автомобіль|Car|Auto|Voiture|Coche|Auto|Carro|سيارة|कार|車|Унаа|汽車',
+    planner:'Планиране|Планирование|Планування|Planner|Planer|Planning|Planificador|Pianificazione|Planejamento|تخطيط|योजना|プランナー|Пландоо|規劃',
+    business:'Бизнес|Бизнес|Бізнес|Business|Business|Entreprise|Negocios|Business|Negócios|أعمال|व्यापार|ビジネス|Бизнес|商業',
+    chat:'Чат|Чат|Чат|Chat|Chat|Chat|Chat|Chat|Chat|دردشة|चैट|チャット|Чат|聊天',
+    home:'Дом|Дом|Дім|Home|Zuhause|Maison|Hogar|Casa|Casa|منزل|घर|住まい|Үй|居家'
+  };
+  function catName(c){
+    var row=CATN[c]; if(!row) return c||'';
+    var i=CATL.indexOf(lang); if(i<0) i=CATL.indexOf(lang.split('-')[0]); if(i<0) i=CATL.indexOf('en');
+    return row.split('|')[i]||row.split('|')[3];
+  }
   // Сървиси по приложение — от services.json (ЕДИНСТВЕН източник; същия четат админ страницата
   // и check-all-app-services.mjs). SVCMAP: appId → [{name,url,deployed}]. Показва ⚙ на всеки ап
   // с реален бекенд; ❗ ако е долу, ⏳ ако още не е пуснат.
@@ -142,10 +178,15 @@
       var grid=document.createElement('div'); grid.className='grid';
       apps.forEach(function(a){
         var pub=a.published||{}; var badges='';
-        badges += pub.huawei ? '<span class="b hw">Huawei ✓</span>' : '<span class="b hw soon">Huawei '+t('soon_w')+'</span>';
-        badges += pub.rustore ? '<span class="b ru">RuStore ✓</span>' : '<span class="b ru soon">RuStore '+t('soon_w')+'</span>';
+        var win=a.files&&a.files.windows;   // програма за Windows (SendTo, Desk) — без магазини
+        if(a.apk){
+          badges += pub.huawei ? '<span class="b hw">Huawei ✓</span>' : '<span class="b hw soon">Huawei '+t('soon_w')+'</span>';
+          badges += pub.rustore ? '<span class="b ru">RuStore ✓</span>' : '<span class="b ru soon">RuStore '+t('soon_w')+'</span>';
+        }
+        if(win) badges += '<span class="b">Windows</span>';
         var acts='';
         if(a.download && a.apk && a.apk.rustore) acts+='<a class="btn dl" href="/'+a.apk.rustore+'">'+t('dl')+'</a>';
+        if(a.download && win) acts+='<a class="btn dl" href="/'+win+'">'+t('dl_win')+'</a>';
         if(pub.huawei && a.storeUrl && a.storeUrl.huawei) acts+='<a class="btn store" href="'+a.storeUrl.huawei+'">AppGallery</a>';
         if(pub.rustore && a.storeUrl && a.storeUrl.rustore) acts+='<a class="btn store" href="'+a.storeUrl.rustore+'">RuStore</a>';
         if(!acts) acts='<span class="b soon">'+t('soon')+'</span>';
@@ -153,7 +194,7 @@
         // hw-* когато има Huawei издание, иначе rustore-*; сервира се от pupikes.app/privacy/.
         var lid=a.id||''; var _hw=!!(a.apk&&a.apk.huawei);
         var _pf=_hw?'hw-privacy.html':'rustore-privacy.html', _tf=_hw?'hw-terms.html':'rustore-terms.html';
-        var legal=lid?('<div class="legal">'+
+        var legal=(lid&&a.legal!==false)?('<div class="legal">'+
           '<a class="lg" data-lg href="/privacy/'+lid+'/'+_pf+'">'+t('priv')+'</a>'+
           '<a class="lg" data-lg href="/privacy/'+lid+'/'+_tf+'">'+t('terms')+'</a></div>'):'';
         var _iv=(cat&&(cat.updated||cat.version))?encodeURIComponent(cat.updated||cat.version):'1';
@@ -164,7 +205,7 @@
         var stat='<span class="stat sdoc" title="'+t('st_docs')+'">📄</span>'+
           svcs.map(function(s){ return '<span class="stat ssvc" data-svc="'+s.url+'" data-deployed="'+(s.deployed?'1':'0')+'" title="'+t('st_svc')+': '+String(s.name||'').replace(/"/g,'')+'">⚙</span>'; }).join('');
         var card=document.createElement('div'); card.className='card';
-        card.innerHTML='<div class="hd">'+icon+'<h3><span class="num">'+(++__n)+'.</span> '+a.name+'</h3>'+stat+'</div>'+((a.price||a.revenue)?'<div class="pricerow">'+(a.price?'<span class="price">'+a.price+'</span>':'<span></span>')+(a.revenue?'<span class="revenue" title="Приходи от покупки (Huawei + RuStore)">'+a.revenue+'</span>':'')+'</div>':'')+'<div class="badges">'+badges+'</div><div class="actions">'+acts+'</div>'+legal;
+        card.innerHTML=(a.cat?'<div class="cat">'+catName(a.cat)+'</div>':'')+'<div class="hd">'+icon+'<h3><span class="num">'+(++__n)+'.</span> '+a.name+'</h3>'+stat+'</div>'+((a.price||a.revenue)?'<div class="pricerow">'+(a.price?'<span class="price">'+a.price+'</span>':'<span></span>')+(a.revenue?'<span class="revenue" title="Приходи от покупки (Huawei + RuStore)">'+a.revenue+'</span>':'')+'</div>':'')+'<div class="badges">'+badges+'</div><div class="actions">'+acts+'</div>'+legal;
         grid.appendChild(card);
       });
       sec.appendChild(grid); host.appendChild(sec);

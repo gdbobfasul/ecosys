@@ -1,0 +1,93 @@
+#!/bin/bash
+# Version: 1.0251
+##############################################################################
+# Точка 65 — ВЪЗСТАНОВИ pupikes.app (403/404): каталог + приложения + парола +
+# домейни/SSL, без билд и без пълен деплой. Безопасно за повторно пускане.
+#   0) SSH ключът на тази машина → ако сървърът не го познава, пита паролата ВЕДНЪЖ
+#   1) качва сървърните скриптове в staging (както точка 30)
+#   2) sync-apps.sh — каталог + липсващите/променените инсталационни файлове
+#   3) подава APK_GATE_USER/PASS от ЛОКАЛНИЯ private/configs/.env → 08-setup-domain.sh
+#   4) проверява на живо: сайта, всяко приложение от каталога и паролата
+##############################################################################
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR/.." || exit 1
+RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
+step() { echo ""; echo -e "${CYAN}━━━ $* ━━━${NC}"; }
+die()  { echo -e "${RED}✗ $*${NC}"; exit 1; }
+
+STAGING="/var/www/deploy"
+SITE="https://pupikes.app"
+KEY="$HOME/.ssh/id_ed25519"
+ENV_FILE="private/configs/.env"
+
+[ -f .deploy-targets ] || die "Липсва .deploy-targets"
+. ./.deploy-targets
+[ -f apk/index.html ] && [ -f apk/catalog.json ] || die "Липсва каталогът apk/index.html / apk/catalog.json"
+
+env_get() { grep -E "^$1=" "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r'; }
+GATE_USER="$(env_get APK_GATE_USER)"; GATE_USER="${GATE_USER:-pupikes}"
+GATE_PASS="$(env_get APK_GATE_PASS)"
+[ -n "$GATE_PASS" ] || die "Няма APK_GATE_PASS в $ENV_FILE (точка 26 от менюто)"
+
+# Tailscale, ако е пуснат; иначе публичният адрес (същият сървър) — както в sync-apps.sh
+TNAME="prodts"; SERVER="$TARGET_prodts_SERVER"; PORT="${TARGET_prodts_PORT:-2222}"
+if [ -z "$SERVER" ] || ! timeout 4 bash -c "exec 3<>/dev/tcp/${SERVER}/${PORT}" 2>/dev/null; then
+    TNAME="prod"; SERVER="$TARGET_prod_SERVER"; PORT="${TARGET_prod_PORT:-2222}"
+fi
+[ -n "$SERVER" ] || die "Няма production цел в .deploy-targets"
+DEST="deploy@${SERVER}"
+OPTS=(-o ConnectTimeout=30 -o ServerAliveInterval=15 -o StrictHostKeyChecking=accept-new)
+[ -f "$KEY" ] && OPTS+=(-o IdentitiesOnly=yes -i "$KEY")
+key_ok() { ssh -n -o BatchMode=yes "${OPTS[@]}" -p "$PORT" "$DEST" true 2>/dev/null; }
+
+step "0/4 Достъп до сървъра (${DEST}:${PORT})"
+if key_ok; then
+    echo -e "  ${GREEN}✓ ключът на тази машина е приет${NC}"
+else
+    [ -f "$KEY" ] || { mkdir -p "$HOME/.ssh"; ssh-keygen -q -t ed25519 -N "" -f "$KEY"; }
+    [ -f "$KEY.pub" ] || ssh-keygen -y -f "$KEY" > "$KEY.pub"
+    echo -e "  ${YELLOW}Сървърът още не познава този компютър. Ще поиска парола САМО сега.${NC}"
+    echo "    1) имам паролата на root   [по подразбиране]"
+    echo "    2) имам паролата на deploy"
+    read -p "  Избери [1-2, Enter=1]: " WHO
+    PW=(-o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no
+        -o NumberOfPasswordPrompts=2 -o ConnectTimeout=30 -o StrictHostKeyChecking=accept-new -p "$PORT")
+    # Добавя реда само ако го няма; не пипа другите ключове.
+    ADD='umask 077; IFS= read -r K; D="$(getent passwd deploy | cut -d: -f6)/.ssh"; [ "$D" != "/.ssh" ] || exit 1
+         mkdir -p "$D" && touch "$D/authorized_keys" || exit 1
+         [ -z "$(tail -c1 "$D/authorized_keys")" ] || echo >> "$D/authorized_keys"
+         grep -qxF "$K" "$D/authorized_keys" || printf "%s\n" "$K" >> "$D/authorized_keys"
+         chmod 700 "$D"; chmod 600 "$D/authorized_keys"
+         [ "$(id -u)" != 0 ] || chown -R deploy: "$D"'
+    LOGIN="root"; [ "$WHO" = "2" ] && LOGIN="deploy"
+    tr -d '\r' < "$KEY.pub" | ssh "${PW[@]}" "${LOGIN}@${SERVER}" "$ADD" \
+        || die "Не успях да вляза като ${LOGIN}. Нищо на сървъра не е променено."
+    key_ok || die "Ключът е добавен, но входът като deploy още се отказва."
+    echo -e "  ${GREEN}✓ ключът е добавен — повече няма да пита за парола${NC}"
+fi
+
+step "1/4 Сървърни скриптове → staging"
+tar -czf - deploy-scripts/server deploy-scripts/lib | ssh "${OPTS[@]}" -p "$PORT" "$DEST" "
+    set -e; mkdir -p ${STAGING}; cd ${STAGING}; tar -xzf -
+    find deploy-scripts/server deploy-scripts/lib -name '*.sh' -exec sed -i 's/\r\$//' {} +
+    chmod +x deploy-scripts/server/*.sh" || die "Скриптовете не се качиха"
+echo -e "  ${GREEN}✓ качени${NC}"
+
+step "2/4 Каталог + приложения"
+KCY_NO_PAUSE=1 KCY_IN_FULL_INSTALL=1 KCY_STORES="rustore huawei" KCY_APPS_ONLY="" \
+    KCY_REMOTE_SYNC="${STAGING}/deploy-scripts/server/17-sync-apps.sh" \
+    bash "$SCRIPT_DIR/sync-apps.sh" "$TNAME"
+
+step "3/4 Парола + домейни + SSL"
+# През stdin (не като аргумент) → паролата не се вижда в списъка с процеси. 08 я вписва в .env и трие файла.
+printf 'APK_GATE_USER=%s\nAPK_GATE_PASS=%s\n' "$GATE_USER" "$GATE_PASS" \
+    | ssh "${OPTS[@]}" -p "$PORT" "$DEST" "umask 077; cat > ${STAGING}/.apk-gate" || die "Паролата не се предаде"
+ssh -t "${OPTS[@]}" -p "$PORT" "$DEST" "sudo ${STAGING}/deploy-scripts/server/08-setup-domain.sh" \
+    || echo -e "  ${RED}✗ настройката на домейните върна грешка — виж горе${NC}"
+
+step "4/4 Проверка на живо"
+SITE="$SITE" GATE_USER="$GATE_USER" GATE_PASS="$GATE_PASS" node "$SCRIPT_DIR/check-pupikes-app.mjs"
+RC=$?
+[ -f "$SCRIPT_DIR/check-legal-links.mjs" ] && { echo ""; node "$SCRIPT_DIR/check-legal-links.mjs" \
+    || echo -e "  ${YELLOW}⚠ има правни документи с проблем — виж горе${NC}"; }
+exit "$RC"

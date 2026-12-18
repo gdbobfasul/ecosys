@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0218
+# Version: 1.0251
 ##############################################################################
 # KCY Ecosystem - Server Install Script
 # sudo bash 05-server-install.sh
@@ -339,11 +339,14 @@ if [ "$ANYTHING_INSTALLED" = true ]; then
         echo -e "    ${GREEN}✓ .env запазен в паметта${NC}"
     fi
 
+    # ЗАПАЗИ и apk/ (= ЦЕЛИЯТ pupikes.app) + privacy/ (правните документи) + .well-known/ (SSL).
+    # Качват се отделно; докато не бяха в списъка, всяка нова инсталация сваляше pupikes.app (403/404).
     # ЗАПАЗИ assets/ (видеа/анимации, качват се отделно с опция 6) и last-errors/ —
     # rsync по-долу ги изключва, затова ако ги трием тук, изчезват до следващ опция 6.
     find "${WEB_ROOT:?}" -mindepth 1 -maxdepth 1 ! -name 'assets' ! -name 'last-errors' \
+        ! -name 'apk' ! -name 'privacy' ! -name '.well-known' \
         -exec rm -rf {} + 2>/dev/null
-    echo -e "    ${GREEN}✓ ${WEB_ROOT}/ изчистен (запазени: assets, last-errors)${NC}"
+    echo -e "    ${GREEN}✓ ${WEB_ROOT}/ изчистен (запазени: assets, last-errors, apk, privacy)${NC}"
 
     # Изтрий top-level в PROJECT_DIR, но ЗАПАЗИ:
     #   - node_modules (скъпо за преинсталиране)

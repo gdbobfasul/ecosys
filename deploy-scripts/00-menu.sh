@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0219
+# Version: 1.0251
 ##############################################################################
 # KCY Ecosystem — Start Menu
 # Един menu item = един реален скрипт. Параметрите се питат след избор.
@@ -217,6 +217,11 @@ show_menu() {
     item " 6" "Прехвърли само АСЕТИ (видеа/картинки/css)" \
         "Качва само public/assets към живия web root. Пита кой сървър." \
         "Без рестарт, без реконфигурация — nginx сервира статично."
+
+    item "65" "ВЪЗСТАНОВИ pupikes.app (403/404) — приложения + парола + SSL" \
+        "Качва каталога и липсващите приложения, слага паролата от локалния .env, оправя домейните/SSL" \
+        "и накрая проверява всяко приложение на живо. Без билд и без пълен деплой." \
+        "От нов компютър пита ВЕДНЪЖ паролата на сървъра."
 
     item " 3" "SSH връзка към сървър (директно)" \
         "Отваря интерактивна SSH сесия в терминала. След избор питам коя машина:" \
@@ -1726,7 +1731,9 @@ run_choice() {
                 TAR="${HOME}/${TARN}"
                 echo ""
                 echo -e "  ${YELLOW}[2/4] Качвам само файловете на PupikesSendTo + setup-скрипта в staging на ${PICK_SRV}...${NC}"
+                # release/ и android/ (готовите .exe/APK, ~440 MB) не трябват на сървъра — 28 взима само server/web
                 tar -czf "$TAR" --exclude='node_modules' --exclude='.git' --exclude='dist' --exclude='dist-exe' \
+                    --exclude='private/pupikes-sendto/release' --exclude='private/pupikes-sendto/android' \
                     deploy-scripts/server/03-kcy-admin-sudo.sh \
                     deploy-scripts/server/28-setup-sendto-server.sh \
                     private/pupikes-sendto 2>/dev/null
@@ -1780,7 +1787,9 @@ run_choice() {
                 TAR="${HOME}/${TARN}"
                 echo ""
                 echo -e "  ${YELLOW}[2/4] Качвам само файловете на Pupikes-Desk + setup-скрипта в staging на ${PICK_SRV}...${NC}"
+                # release/ и android/ (готовите .exe/APK, ~850 MB) не трябват на сървъра — 29 взима само server/renderer
                 tar -czf "$TAR" --exclude='node_modules' --exclude='.git' --exclude='dist' --exclude='dist-exe' \
+                    --exclude='private/pupikes-desk/release' --exclude='private/pupikes-desk/android' \
                     deploy-scripts/server/03-kcy-admin-sudo.sh \
                     deploy-scripts/server/29-setup-desk-server.sh \
                     private/pupikes-desk 2>/dev/null
@@ -2742,6 +2751,9 @@ run_choice() {
         56)
             bash "$SCRIPT_DIR/install-mobile-env.sh"
             press_enter
+            ;;
+        65)
+            run_cmd bash "$SCRIPT_DIR/restore-pupikes-app.sh"
             ;;
         57)
             # ── Въпроси В НАЧАЛОТО: (1) дали/кои да кача след билда, (2) къде. После билд, после качване. ──

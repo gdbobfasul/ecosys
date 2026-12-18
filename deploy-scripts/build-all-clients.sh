@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0000
+# Version: 1.0251
 ##############################################################################
 # KCY — ЕДИННА компилация на ВСИЧКИ клиентски приложения (един източник на истина).
 #
@@ -75,7 +75,7 @@ fi
 # ─── Хелпър за Electron+Capacitor апп (SendTo / Desk) → <dir>/release/ ───
 # PD_ONLY: "exe" само .exe · "apk" само APK · празно = и двете. Нефатално.
 build_ecap_app() {
-    local dir="$1" label="$2"
+    local dir="$1" label="$2" pub="$3"   # pub = име на .exe в apk/ (каталогът на pupikes.app)
     echo ""
     echo -e "${CYAN}▶ ${label} (${dir})${NC}"
     if ! command -v npm >/dev/null 2>&1; then
@@ -102,12 +102,20 @@ build_ecap_app() {
           echo -e "  ${YELLOW}  APK пропуснат: няма Android SDK (ANDROID_HOME) на тази машина.${NC}"
       fi
       [ -d release ] && { echo -e "  ${GREEN}  Готово в ${dir}/release/:${NC}"; ls -1 release 2>/dev/null | grep -vi '^readme' | sed 's/^/      • /' || true; }
+      # Най-новият portable .exe → apk/<pub> (оттам точка 65 / sync-apps го качва на pupikes.app,
+      # където се сваля от картата на приложението; описан е в apk/catalog.json → files.windows).
+      if [ -n "$pub" ]; then
+          local exe; exe="$(ls -t release/*-portable.exe 2>/dev/null | head -1)"
+          if [ -n "$exe" ] && cp -f "$exe" "$PROJECT_ROOT/apk/$pub"; then
+              echo -e "  ${GREEN}  ✓ .exe → apk/${pub} (за pupikes.app)${NC}"
+          fi
+      fi
     )
     return 0
 }
 
-[ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo"
-[ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"
+[ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo" "PupikesSendTo-portable.exe"
+[ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"   "Pupikes-Desk-portable.exe"
 
 # ─────────────────────── Pupikes Дом (5 роли обвивки) ───────────────────────
 if [ "$DO_DOM" = 1 ]; then
