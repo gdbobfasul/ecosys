@@ -1,8 +1,9 @@
 /* Pupikes-Lock — RELAY (сървърна част, headless). Върви като услуга на KCY сървъра.
  * Това е `LockServer` без Electron: клиентските агенти се връзват тук (вграден адрес → zero-touch,
  * много машини без ръчна настройка), а операторският GUI се връзва като КОНТРОЛНА връзка
- * (`control-hello` → получава списъка, праща `cmd`). Инсталира се от точка 2 (сървърна част).
+ * (`control-hello` + парола → получава списъка, праща `cmd`). Инсталира се от точка 2 (сървърна част).
  *
+ *   PL_CONTROL_PASSWORD — паролата на оператора (мин. 12 знака; без нея контролът е изключен)
  *   PL_RELAY_PORT (7711) · PL_RELAY_DATA (~/.pupikes-lock-relay.json) */
 'use strict';
 const fs = require('fs');
@@ -20,7 +21,8 @@ function saveStore() {
   saveT = setTimeout(() => { try { fs.writeFileSync(DATA, JSON.stringify(server.store)); } catch (e) { console.error('запис:', e.message); } }, 300);
 }
 
-const server = new LockServer({ store: load(), saveStore, onChange: () => {} });
+const server = new LockServer({ store: load(), saveStore, onChange: () => {}, controlPassword: process.env.PL_CONTROL_PASSWORD });
+if (!server._controlHash) console.warn('PL_CONTROL_PASSWORD липсва или е под 12 знака → отдалеченото управление е ИЗКЛЮЧЕНО (агентите работят).');
 server.start(PORT);
 console.log(`Pupikes-Lock relay слуша на :${PORT} · данни: ${DATA}`);
 process.on('SIGINT', () => { try { server.stop(); } catch {} process.exit(0); });

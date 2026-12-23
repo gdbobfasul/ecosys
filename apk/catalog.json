@@ -1,6 +1,6 @@
 {
  "_comment": "Каталог на екосистемата Pupikes. pupikes.app чете groups (мобилни, по семейства); pupikes.com чете web (уеб хъб). show=false → скрито. published/download → виж gen-pupikes-catalog. Регенерира се от scratchpad/gen-pupikes-catalog.mjs.",
- "updated": "2026-09-15",
+ "updated": "2026-12-23",
  "brand": {
   "name": "Pupikes",
   "short": "PuP",
@@ -1239,6 +1239,30 @@
      "legal": false,
      "files": {
       "windows": "Pupikes-Desk-portable.exe"
+     }
+    }
+   ]
+  },
+  {
+   "key": "club",
+   "title": {
+    "bg": "Компютърен клуб и обучения",
+    "en": "Computer club & training"
+   },
+   "note": {
+    "bg": "Заключване по време, обучения, резервации и счетоводство — за Windows",
+    "en": "Timed locking, training, bookings and accounting — for Windows"
+   },
+   "apps": [
+    {
+     "id": "pupikes-lock",
+     "name": "Pupikes Lock",
+     "cat": "business",
+     "show": true,
+     "download": true,
+     "legal": false,
+     "files": {
+      "windows": "Pupikes-Lock-portable.exe"
      }
     }
    ]

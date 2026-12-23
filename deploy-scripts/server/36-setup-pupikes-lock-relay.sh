@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version: 1.0000
+# Version: 1.0251
 # 36-setup-pupikes-lock-relay.sh — вдига СЪРВЪРНАТА част на Pupikes-Lock: relay услугата
 # kcy-pupikes-lock-relay (private/pupikes-lock/relay/relay.cjs, node ws :7712) + nginx /lock/ (wss).
 # Това е LockServer без Electron: клиентските агенти по машините се връзват тук (вграден адрес →
@@ -51,6 +51,19 @@ getent group "$SVC_GROUP" >/dev/null || SVC_GROUP="$SVC_USER"
 mkdir -p "$LOG_DIR" "$NGINX_INC_DIR" "$DATA_DIR"
 chown -R root:"$SVC_GROUP" "$APP_DIR" 2>/dev/null || true; chmod -R a+rX "$APP_DIR"
 chown -R "$SVC_USER":"$SVC_GROUP" "$DATA_DIR" 2>/dev/null || true; chmod -R u+rwX "$DATA_DIR"
+# Парола на оператора: от .env (PUPIKES_LOCK_OPERATOR_PASSWORD), иначе вече записаната, иначе нова.
+# Пази се в root-only файл извън проекта → деплой, който презаписва .env, не я сменя.
+PW_DIR="/etc/kcy"; PW_FILE="$PW_DIR/pupikes-lock.env"; PW_NEW=""
+OP_PW="$(read_env PUPIKES_LOCK_OPERATOR_PASSWORD || true)"
+if [ -n "$OP_PW" ]; then
+  printf '%s' "$OP_PW" | grep -qE '^[A-Za-z0-9._-]{12,}$' || { echo -e "${RED}✗ PUPIKES_LOCK_OPERATOR_PASSWORD: поне 12 знака, само букви, цифри и . _ -${NC}"; exit 1; }
+elif [ ! -s "$PW_FILE" ]; then
+  OP_PW="$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')"; PW_NEW=1
+fi
+if [ -n "$OP_PW" ]; then
+  mkdir -p "$PW_DIR"; ( umask 077; printf 'PL_CONTROL_PASSWORD=%s\n' "$OP_PW" > "$PW_FILE" )
+  chown root:root "$PW_FILE"; chmod 600 "$PW_FILE"
+fi
 echo -e "${GREEN}[2/3] systemd услуга ${SVC} (ws порт ${PORT})...${NC}"
 cat > /etc/systemd/system/${SVC}.service << SVCEOF
 [Unit]
@@ -64,6 +77,7 @@ WorkingDirectory=${APP_DIR}
 Environment=NODE_ENV=production
 Environment=PL_RELAY_PORT=${PORT}
 Environment=PL_RELAY_DATA=${DATA_DIR}/relay.json
+EnvironmentFile=${PW_FILE}
 ExecStart=/usr/bin/node relay/relay.cjs
 Restart=always
 RestartSec=10
@@ -98,4 +112,5 @@ echo -e "  ${GREEN}✓ Записан: ${NGINX_INC}${NC}"
 if nginx -t 2>/dev/null; then systemctl reload nginx; echo -e "  ${GREEN}✓ nginx презаредил${NC}"; else echo -e "  ${RED}✗ nginx -t се провали — махам include-а${NC}"; rm -f "$NGINX_INC"; nginx -t 2>/dev/null && systemctl reload nginx; fi
 nginx -T 2>/dev/null | grep -q 'kcy-apps/pupikes-lock' && echo -e "  ${GREEN}✓ Маршрутът е активен в nginx${NC}" || echo -e "  ${YELLOW}  ! include директивата още не е в основния конфиг — пусни ВЕДНЪЖ опция 2.${NC}"
 show_status
+[ -n "$PW_NEW" ] && echo -e "\n${YELLOW}  НОВА парола на оператора (запиши я в мениджър за пароли): ${OP_PW}${NC}"
 echo -e "\n${GREEN}  Готово: ${SVC}. Агентите/операторът: wss://${MAIN_DOMAIN:-<домейн>}/lock/${NC}"

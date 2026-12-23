@@ -2993,7 +2993,12 @@ run_choice() {
                         ( cd private/pupikes-lock
                           [ -d node_modules ] || { echo -e "  ${YELLOW}[0/2] npm install (electron + builder, еднократно, дълго)...${NC}"; npm install; }
                           echo -e "  ${YELLOW}[1/2] Билд (electron-builder)...${NC}"
-                          if npm run dist; then echo -e "  ${GREEN}✓ Готово → private/pupikes-lock/release/${NC}"; ls -1 release/*.exe 2>/dev/null; else echo -e "  ${RED}✗ билдът се провали${NC}"; fi )
+                          if npm run dist; then echo -e "  ${GREEN}✓ Готово → private/pupikes-lock/release/${NC}"; ls -1 release/*.exe 2>/dev/null
+                              # portable .exe → apk/ (оттам точка 65 го качва на pupikes.app; описан е в apk/catalog.json)
+                              PLEXE="$(ls -t release/*.exe 2>/dev/null | grep -v ' Setup ' | head -1)"
+                              [ -n "$PLEXE" ] && cp -f "$PLEXE" "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe" \
+                                  && echo -e "  ${GREEN}✓ .exe → apk/Pupikes-Lock-portable.exe (за pupikes.app)${NC}"
+                          else echo -e "  ${RED}✗ билдът се провали${NC}"; fi )
                     fi ;;
                 2)
                     echo ""; echo -e "${BOLD}${CYAN}  DEPLOY relay (сървърна част) — на кой сървър?${NC}"; echo ""

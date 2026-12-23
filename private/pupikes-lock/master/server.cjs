@@ -2,16 +2,25 @@
  * Държи регистъра на машините през споделения модел (shared/model.cjs): офис/вкъщи, резервации,
  * бележки, задачи, ценоразпис, счетоводство. Препредава команди и състояние към агентите. */
 'use strict';
+const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
-const M = require('../shared/model.cjs');
+const M =require('../shared/model.cjs');
 const SCH = require('../shared/schedule.cjs');
 const CRS = require('../shared/courses.cjs');
 // ИИ-мостът за инсталации работи САМО на сървъра (клиентските машини са без ИИ). Инжектируем за тест.
 let DEFAULT_BRIDGE = null; try { DEFAULT_BRIDGE = require('../shared/ai-install-bridge.cjs'); } catch {}
 let DEFAULT_AILAUNCH = null; try { DEFAULT_AILAUNCH = require('../shared/ai-launcher.cjs'); } catch {}
 
+// Контролният канал (отдалечен оператор) иска парола. Без парола или с по-къса → каналът е ИЗКЛЮЧЕН.
+const MIN_CONTROL_PASSWORD = 12;
+const MAX_CONTROL_FAILS = 5;                    // грешни опити от един адрес…
+const CONTROL_BLOCK_MS = 15 * 60 * 1000;        // …после адресът чака 15 минути
+
 class LockServer {
-  constructor({ store, saveStore, onChange, installBridge, aiLauncher } = {}) {
+  constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword } = {}) {
+    const pw = String(controlPassword || '');
+    this._controlHash = pw.length >= MIN_CONTROL_PASSWORD ? crypto.createHash('sha256').update(pw).digest() : null;
+    this._controlFails = new Map();         // адрес -> {n, until}
     this.store = M.ensureStore(store || {});
     this._bridge = installBridge || DEFAULT_BRIDGE;   // ИИ-предложение за безплатен официален инсталатор
     this._ai = aiLauncher || DEFAULT_AILAUNCH;        // авто-старт на избраната Ollama инстанция
@@ -41,7 +50,7 @@ class LockServer {
 
   start(port) {
     this.wss = new WebSocketServer({ port });
-    this.wss.on('connection', ws => this._onConn(ws));
+    this.wss.on('connection', (ws, req) => this._onConn(ws, req));
     this.wss.on('error', e => this.onChange('error', String(e.message || e)));
     return this;
   }
@@ -54,12 +63,37 @@ class LockServer {
     return c ? c.code : null;
   }
 
-  _onConn(ws) {
+  // Истинският адрес: X-Real-IP се приема САМО от локалния nginx, иначе може да се подправи.
+  _peer(req) {
+    const a = (req && req.socket && req.socket.remoteAddress) || '';
+    const local = a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1';
+    return (local && req.headers['x-real-ip']) || a;
+  }
+
+  // Проверка на паролата на оператора. Връща null при успех или причината за отказ.
+  _checkControl(password, peer) {
+    if (!this._controlHash) return 'control-disabled';
+    const now = Date.now();
+    for (const [k, v] of this._controlFails) if (v.until <= now) this._controlFails.delete(k);
+    const f = this._controlFails.get(peer);
+    if (f && f.n >= MAX_CONTROL_FAILS) return 'too-many-attempts';
+    const given = crypto.createHash('sha256').update(String(password || '')).digest();
+    if (crypto.timingSafeEqual(given, this._controlHash)) { this._controlFails.delete(peer); return null; }
+    this._controlFails.set(peer, { n: (f ? f.n : 0) + 1, until: now + CONTROL_BLOCK_MS });
+    return 'bad-password';
+  }
+
+  _onConn(ws, req) {
+    const peer = this._peer(req);
     let code = null;
     ws.on('message', buf => {
       let m; try { m = JSON.parse(buf); } catch { return; }
       // ── Контролен канал (операторски GUI по интернет) ──
-      if (m.type === 'control-hello') { this.controllers.add(ws); ws.__control = true; this._sendRaw(ws, { type: 'list', list: this.list() }); return; }
+      if (!m || typeof m !== 'object') return;
+      if (m.type === 'control-hello') {
+        const error = this._checkControl(m.password, peer);
+        if (error) { this._sendRaw(ws, { type: 'control-denied', error }); ws.close(); return; }
+        this.controllers.add(ws); ws.__control = true; this._sendRaw(ws, { type: 'list', list: this.list() }); return; }
       if (m.type === 'cmd' && ws.__control) { const r = this.cmd(m.cmd || {}); this._sendRaw(ws, { type: 'cmd-result', id: m.id, result: r }); return; }
       if (m.type === 'hello') {
         code = String(m.code || '').trim(); if (!code) return;
