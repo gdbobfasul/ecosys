@@ -29,6 +29,7 @@ if (times.length) {
   for (const line of out.split('\n')) {
     if (/^@\d+$/.test(line)) { t = Number(line.slice(1)); continue; }
     const m = line.match(/^[^/]+\/([^/]+)\/(src\/|public\/|index\.html$|package\.json$|capacitor\.config\.json$|android-permissions\.txt$)/);
+    if (line.endsWith('/src/version.js')) continue;   // самият билд я вдига → не е промяна
     if (m && built[m[1]] && t > built[m[1]]) pending.add(m[1]);
   }
 }
