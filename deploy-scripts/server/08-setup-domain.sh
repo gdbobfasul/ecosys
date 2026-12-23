@@ -322,6 +322,19 @@ sync_privacy_pages() {
     done <<EOF
 $(find "$PROJECT_DIR" -type f \( -name '*-privacy.html' -o -name '*-terms.html' \) -path '*/publish/*' 2>/dev/null)
 EOF
+    # Точка 65 качва public/privacy/<приложение>/*.html тук (deploy няма права върху dest_root) → копираме и чистим.
+    local in="/var/www/deploy/legal-pages"
+    if [ -d "$in/privacy" ] && [ ! -L "$in" ] && [ ! -L "$in/privacy" ]; then
+        while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            app="$(basename "$(dirname "$f")")"
+            mkdir -p "$dest_root/$app"
+            cp -f "$f" "$dest_root/$app/" && n=$((n+1))
+        done <<EOF
+$(find "$in/privacy" -mindepth 2 -maxdepth 2 -type f -name "*.html" 2>/dev/null)
+EOF
+        rm -rf "$in"
+    fi
     chmod -R 755 "$dest_root" 2>/dev/null || true
     if [ "$n" -gt 0 ]; then
         echo -e "  ${GREEN}✓ публикувани $n правни страници (privacy + terms) в $dest_root${NC}"

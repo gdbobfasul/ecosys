@@ -1,4 +1,4 @@
-// Version: 1.0014
+// Version: 1.0251
 // legal.js — УНИВЕРСАЛЕН правен модул за ВСЯКО приложение (еднакъв файл навсякъде).
 // Слага в ЕДИННАТА долна лента (core/pupikes-bar.js) бутоните „Поверителност" и „Условия", които
 // отварят СПЕЦИФИЧНИТЕ за апа хостнати документи — Huawei/RuStore искат линкове, ДОСТЪПНИ ВЪТРЕ
@@ -15,7 +15,7 @@
 import { pupikesBarButton } from './pupikes-bar.js';
 
 const PRIVACY_BASE = 'https://pupikes.app/privacy';
-const PRIVACY_FILE = 'hw-privacy.html';           // заменя се при инжектиране (по магазин)
+const PRIVACY_FILE = 'ru-privacy.html';           // заменя се при инжектиране (по магазин)
 const TERMS_FILE = PRIVACY_FILE.indexOf('hw') === 0 ? 'hw-terms.html' : 'rustore-terms.html';
 const REPORT_ENDPOINT = 'https://pupikes.app/api/portals/bug-report/anon';
 

@@ -1,4 +1,4 @@
-// Version: 1.0001
+// Version: 1.0251
 // gen-privacy.mjs — генератор на privacy политики за ВСИЧКИ приложения (Huawei + RuStore).
 //
 // За всяко приложение записва:
@@ -793,7 +793,7 @@ const APPS = [
 
   // ── chat (обвивка към сървър) ──
   {
-    id: 'chat', name: 'Pupikes Chat', hwPkg: 'com.pupikes.chat.hw', ruPkg: 'com.pupikes.chat.rustore',
+    id: 'chat', name: 'Pupikes Chat', hwPkg: 'com.pupikes.chat.hw', ruPkg: 'com.pupikes.chat3.rustore',
     serverWrapper: {
       domain: 'my.girl.place',
       content_en: 'the messages you send, and profile/service details you choose to add',

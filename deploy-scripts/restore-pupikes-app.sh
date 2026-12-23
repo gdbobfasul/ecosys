@@ -72,6 +72,10 @@ tar -czf - deploy-scripts/server deploy-scripts/lib | ssh "${OPTS[@]}" -p "$PORT
     find deploy-scripts/server deploy-scripts/lib -name '*.sh' -exec sed -i 's/\r\$//' {} +
     chmod +x deploy-scripts/server/*.sh" || die "Скриптовете не се качиха"
 echo -e "  ${GREEN}✓ качени${NC}"
+# Правните страници (public/privacy) → staging; 08 (root) ги слага в /var/www/html/privacy.
+if tar -czf - -C public privacy | ssh "${OPTS[@]}" -p "$PORT" "$DEST" "rm -rf ${STAGING}/legal-pages && mkdir -p ${STAGING}/legal-pages && tar -xzf - -C ${STAGING}/legal-pages"; then
+    echo -e "  ${GREEN}✓ правните страници са качени${NC}"
+else echo -e "  ${YELLOW}⚠ правните страници не се качиха — пусни точката пак${NC}"; fi
 
 step "2/4 Каталог + приложения"
 KCY_NO_PAUSE=1 KCY_IN_FULL_INSTALL=1 KCY_STORES="rustore huawei" KCY_APPS_ONLY="" \
