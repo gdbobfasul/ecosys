@@ -1,4 +1,4 @@
-// Version: 1.0139
+// Version: 1.0252
 // Плащане в приложението — САМО с карта (Stripe). Без крипто (стандарти за магазините).
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView } from 'react-native';
@@ -36,7 +36,7 @@ export default function PaymentScreen({ navigation }) {
         ApiService.setAuthToken(response.token);
         updatePaymentStatus(true);
 
-        Toast.show({ type: 'success', text1: 'Success!', text2: 'Welcome to AMS Chat' });
+        Toast.show({ type: 'success', text1: 'Success!', text2: 'Welcome to Pupikes Chat' });
         setTimeout(() => navigation.replace('Home'), 1500);
       }
     } catch (error) {

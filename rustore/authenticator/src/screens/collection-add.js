@@ -1,4 +1,4 @@
-// Version: 1.0003
+// Version: 1.0252
 // collection-add.js — добавяне в таб „Колекция": качване или сканиране на QR код,
 // + заглавие (до 256 знака). Пази се картинката (за повторно показване/сканиране)
 // и декодираният текст. Полезно за QR от устройства (видеокамери и пр.).
@@ -24,7 +24,7 @@ function shrinkToDataURL(img) {
   return c.toDataURL('image/png');
 }
 
-async function loadJsQR() {
+export async function loadJsQR() {
   let jsQR = null;
   try { jsQR = (await import('jsqr')).default; } catch (e) { jsQR = window.jsQR || null; }
   return jsQR;

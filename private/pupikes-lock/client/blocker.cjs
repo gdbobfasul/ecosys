@@ -15,6 +15,7 @@ const DEFAULT_ALLOW = [
   'applicationframehost.exe', 'textinputhost.exe', 'systemsettings.exe', 'lockapp.exe',
   'msiexec.exe', 'unins000.exe', 'uninstall.exe',
   'pupikes-club-manager.exe', 'pupikes-lock.exe', 'electron.exe',                      // самият агент (dev + билд)
+  'pupikes-learn.exe', 'pupikes-learn-portable.exe',                                  // уроците на платилия курсист
 ];
 
 let timer = null, opt = null;

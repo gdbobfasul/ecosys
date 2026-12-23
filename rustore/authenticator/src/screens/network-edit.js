@@ -1,9 +1,10 @@
-// Version: 1.0001
+// Version: 1.0252
 // network-edit.js — добавяне/редакция на EVM мрежа (таб „Мрежи"). Полетата са като в MetaMask
 // „Add network": Network Name, RPC URL, Chain ID, Currency Symbol, Block Explorer URL.
 // Всичко в шифрования сейф — само на устройството.
 import { h, mount, toast, copyText } from '../ui/dom.js';
 import { t } from '../core/i18n.js';
+import { altsBlock } from '../ui/fields.js';
 import { addNetwork, updateNetwork, deleteNetwork } from '../core/storage.js';
 
 export function renderNetworkEdit(root, nav, item) {
@@ -45,6 +46,7 @@ export function renderNetworkEdit(root, nav, item) {
     h('label', { text: t('net_symbol') }), currencySymbol,
     h('label', { text: t('net_explorer') }), copyField(blockExplorer),
     h('label', { text: t('note') }), note,
+    altsBlock(item, { name: t('net_name'), rpcUrl: t('net_rpc'), currencySymbol: t('net_symbol'), blockExplorer: t('net_explorer'), note: t('note') }),
     err,
     h('button', { class: 'btn accent', onclick: save, text: t('save') })
   ];

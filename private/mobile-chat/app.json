@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AMS Chat",
+    "name": "Pupikes Chat",
     "slug": "ams-chat",
     "version": "2.0.0",
     "orientation": "portrait",
@@ -19,9 +19,9 @@
       "bundleIdentifier": "com.amschat.app",
       "buildNumber": "1.0.0",
       "infoPlist": {
-        "NSCameraUsageDescription": "AMS Chat needs camera access to send photos.",
-        "NSMicrophoneUsageDescription": "AMS Chat needs microphone access for voice messages.",
-        "NSPhotoLibraryUsageDescription": "AMS Chat needs photo library access to send images."
+        "NSCameraUsageDescription": "Pupikes Chat needs camera access to send photos.",
+        "NSMicrophoneUsageDescription": "Pupikes Chat needs microphone access for voice messages.",
+        "NSPhotoLibraryUsageDescription": "Pupikes Chat needs photo library access to send images."
       }
     },
     "android": {

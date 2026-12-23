@@ -123,8 +123,6 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
   const cd = await waitFor('course-data');
   ok('course-data: курс+уроци+група', cd.course && cd.course.key === 'programming' && cd.course.lessons.length > 0 && cd.group && cd.group.start === '2027-01-13');
   ok('course-data: групата не е активна (<6)', cd.active === false);
-  agent.setCourseData(cd);
-  ok('агентът пази course-data', !!(agent.courseData && agent.courseData.course));
 
   // 12) отговор от обучаван → записва се в сървъра (store.answers)
   ws.send(JSON.stringify({ type: 'train-answer', course: 'programming', groupStart: '2027-01-13', dateKey: '2027-01-13', lessonNo: 1, taskId: 'l1', text: 'готово' }));

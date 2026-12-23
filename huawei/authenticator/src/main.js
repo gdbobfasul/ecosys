@@ -2,7 +2,7 @@ import { mountLangGate as __mountLangGate } from './core/lang-gate.js';
 import { LANGUAGES as __LG_L, getLang as __LG_G, setLang as __LG_S } from './core/i18n.js';
 __mountLangGate({ languages: __LG_L, current: __LG_G(), setLang: __LG_S });
 enforceLicense('authenticator', 'huawei'); // лог на инсталация СЛЕД езика (huawei билд)
-// Version: 1.0025
+// Version: 1.0252
 import { enforceLock } from './core/lock.js';
 import { mountEcosystem } from './core/ecosystem.js';
 import { playIntro } from './core/intro.js';
@@ -64,6 +64,9 @@ import { renderUrlCheck } from './screens/urlcheck.js';
 import { renderLegacy } from './screens/legacy.js';
 // 19.09.2026 — таб „Инструменти": офлайн средства за сигурност (сила на парола, генератор, списък).
 import { renderTools } from './screens/tools.js';
+// Синхронизиране с друго такова приложение (по избор, шифровано от край до край).
+import { renderSync } from './screens/sync.js';
+import { syncAuto, syncStop } from './core/sync-manager.js';
 
 // --- Инжектиране на стилове + цветовете на темата като CSS променливи ---
 function injectStyles() {
@@ -103,7 +106,8 @@ const SCREENS = {
   audit: renderAudit,
   urlcheck: renderUrlCheck,
   legacy: renderLegacy,
-  tools: renderTools
+  tools: renderTools,
+  sync: renderSync
 };
 
 // Навигационен обект, подаван на всеки екран.
@@ -114,6 +118,7 @@ export const nav = {
     const root = document.getElementById('app');
     const fn = SCREENS[screen];
     if (fn) fn(root, this, data);
+    syncAuto(this);
     resetLockTimer();
   },
   // Решава кой екран да покаже според състоянието.
@@ -124,6 +129,7 @@ export const nav = {
     return this.go('list');
   },
   lock() {
+    syncStop();
     lock();
     this.go('unlock');
   }

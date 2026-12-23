@@ -1,4 +1,4 @@
-// Version: 1.0251
+// Version: 1.0252
 // gen-privacy.mjs — генератор на privacy политики за ВСИЧКИ приложения (Huawei + RuStore).
 //
 // За всяко приложение записва:
@@ -335,8 +335,8 @@ const APPS = [
       ru: 'Pupikes Toolkit Authenticator — приложение двухфакторной аутентификации (2FA): генерирует одноразовые коды TOTP/HOTP/Steam и хранит все секреты в зашифрованном хранилище на устройстве, защищённом биометрией.'
     },
     device: {
-      en: 'All 2FA secrets, your master password verifier, imported browser passwords and any wallet notes you add are stored <strong>only in an encrypted vault on your device</strong>. Nothing is uploaded to any server by us. This data is removed when you uninstall the app.',
-      ru: 'Все секреты 2FA, проверочные данные мастер-пароля, импортированные пароли браузера и любые заметки о кошельках хранятся <strong>только в зашифрованном хранилище на устройстве</strong>. Мы ничего не выгружаем на сервер. Эти данные удаляются при удалении приложения.'
+      en: 'All 2FA secrets, your master password verifier, imported browser passwords and any wallet notes you add are stored <strong>only in an encrypted vault on your device</strong>. By default nothing is sent anywhere. If you turn on the optional synchronisation, the vault is sent to your other copy of the app through our server, encrypted end to end: the keys exist only on your two devices, so the server forwards data it cannot read and does not store it. For this feature the server keeps only the 10-digit number of your app and the public fingerprint of its key. Data on the device is removed when you uninstall the app.',
+      ru: 'Все секреты 2FA, проверочные данные мастер-пароля, импортированные пароли браузера и любые заметки о кошельках хранятся <strong>только в зашифрованном хранилище на устройстве</strong>. По умолчанию ничего никуда не отправляется. Если вы включите необязательную синхронизацию, хранилище передаётся на вторую копию приложения через наш сервер со сквозным шифрованием: ключи есть только на двух ваших устройствах, поэтому сервер пересылает данные, которые не может прочитать, и не хранит их. Для этой функции на сервере остаются только 10-значный номер вашего приложения и открытый отпечаток его ключа. Данные на устройстве удаляются при удалении приложения.'
     },
     thirdParties: [],
     permissions: [

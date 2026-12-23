@@ -1,9 +1,10 @@
-// Version: 1.0001
+// Version: 1.0252
 // ssh-edit.js — добавяне/редакция на SSH достъп (таб „SSH").
 // Полета: име, хост/IP, порт, потребител, парола, частен ключ, бележка. Тайните с „око".
 // Всичко в шифрования сейф — само на устройството, нищо не се качва навън.
 import { h, mount, toast, copyText } from '../ui/dom.js';
 import { t } from '../core/i18n.js';
+import { altsBlock } from '../ui/fields.js';
 import { addSsh, updateSsh, deleteSsh } from '../core/storage.js';
 
 export function renderSshEdit(root, nav, item) {
@@ -50,6 +51,7 @@ export function renderSshEdit(root, nav, item) {
     h('label', { text: t('password') }), pwdRow,
     h('label', { text: t('ssh_key') }), privateKey,
     h('label', { text: t('note') }), note,
+    altsBlock(item, { name: t('ssh_name'), user: t('ssh_user'), password: t('password'), privateKey: t('ssh_key'), note: t('note') }),
     err,
     h('button', { class: 'btn accent', onclick: save, text: t('save') })
   ];

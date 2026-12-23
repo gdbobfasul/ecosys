@@ -1,0 +1,9 @@
+{
+  "name": "pupikes-authsync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Препращач за синхронизиране между два Pupikes-Authenticator (данните са шифровани от край до край)",
+  "main": "server.cjs",
+  "scripts": { "start": "node server.cjs", "test": "node test/sync.test.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}

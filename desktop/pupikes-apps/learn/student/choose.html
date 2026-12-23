@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="bg">
+<head><meta charset="utf-8"><title>Pupikes-Learn</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<h1 data-t="who"></h1>
+<button class="role" id="teacher"><b data-t="teacher"></b><span data-t="teacherD"></span></button>
+<button class="role" id="student"><b data-t="student"></b><span data-t="studentD"></span></button>
+<script src="texts.js"></script>
+<script>for (const r of ['teacher', 'student']) document.getElementById(r).onclick = () => window.student.role(r);</script>
+</body>
+</html>

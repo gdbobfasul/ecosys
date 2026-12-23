@@ -3,6 +3,8 @@
  * Текстовете са през i18n (window.PLI18N) — 15 езика; избор на език горе вдясно. */
 
 const $ = s => document.querySelector(s);
+// Същият екран служи и на Pupikes-Learn (копира се при билд): там са обученията, в клуба — всичко останало.
+const LEARN = document.body.dataset.app === 'learn';
 const T = (k, p) => (window.PLI18N ? window.PLI18N.t(k, p) : k);
 const LANGCUR = () => (window.PLI18N ? window.PLI18N.cur() : 'bg');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -173,9 +175,9 @@ function fillActions(td, c) {
   td.innerHTML = '';
   const wrap = document.createElement('div'); wrap.className = 'acts';
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; return b; };
-  wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
-  wrap.appendChild(mk(T('aUnlock'), 'unlock', () => cmd({ action: 'unlock', code: c.code })));
-  if (c.kind === 'office') {
+  if (!LEARN) wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
+  if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => cmd({ action: 'unlock', code: c.code })));
+  if (c.kind === 'office' && !LEARN) {
     wrap.appendChild(mk(T('aNote'), '', async () => {
       const text = await uiPrompt(T('promptNote'), ''); if (text == null) return;
       const d = new Date(); const date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -213,7 +215,7 @@ function fillActions(td, c) {
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'scan', payload: { path: r.path.trim() || null } });
     }));
   }
-  wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
+  if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code })));
   td.appendChild(wrap);
   for (const st of (c.students || [])) {
@@ -401,7 +403,8 @@ function plNode(obj, path) {
 async function refreshPrices() {
   const box = $('#prices'); if (!box || !window.api || !window.api.getPricelist) return;
   const data = await window.api.getPricelist();
-  box.innerHTML = '<div class="rtitle">' + T('plTitle') + ' <button class="mini" id="plSave">' + T('plSave') + '</button></div>' + plNode(data.current, []);
+  const shown = Object.fromEntries(Object.entries(data.current).filter(([k]) => (k === 'trainingPeriods') === LEARN));   // обученията се водят в Pupikes-Learn
+  box.innerHTML = '<div class="rtitle">' + T('plTitle') + ' <button class="mini" id="plSave">' + T('plSave') + '</button></div>' + plNode(shown, []);
   $('#plSave').onclick = savePrices;
 }
 async function savePrices() {

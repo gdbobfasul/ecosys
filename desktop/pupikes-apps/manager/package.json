@@ -1,0 +1,42 @@
+{
+  "name": "pupikes-manager",
+  "productName": "Pupikes-Manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Една страница с бутони, които пускат програмите Pupikes",
+  "main": "main.cjs",
+  "author": "DAI GROUP",
+  "build": {
+    "appId": "com.daigroup.pupikesmanager",
+    "productName": "Pupikes-Manager",
+    "electronVersion": "31.7.7",
+    "npmRebuild": false,
+    "icon": "icon.png",
+    "directories": {
+      "output": "release",
+      "buildResources": "."
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "apps.cjs",
+      "index.html",
+      "icon.png",
+      "pupikes-updater/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    }
+  }
+}

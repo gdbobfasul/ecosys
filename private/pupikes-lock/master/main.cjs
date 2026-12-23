@@ -3,6 +3,7 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path'); const fs = require('fs'); const os = require('os');
 const { LockServer } = require('./server.cjs');
+const { link } = require('./learn-link.cjs');
 
 const PORT = 7711;
 let win = null, server = null;
@@ -36,7 +37,7 @@ function createWin() {
 
 app.whenReady().then(() => {
   server = new LockServer({
-    store: loadStore(), saveStore,
+    store: loadStore(), saveStore, lessons: false,
     onChange: (kind, data) => {
       if (kind === 'list') pushList();
       else if (kind === 'error' && win) win.webContents.send('server-error', data);
@@ -44,5 +45,7 @@ app.whenReady().then(() => {
   });
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   createWin();
+  const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Learn', 'learn.json'));
+  sync(); setInterval(sync, 10000);
 });
 app.on('window-all-closed', () => app.quit());

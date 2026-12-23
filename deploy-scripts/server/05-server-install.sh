@@ -896,6 +896,14 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/36-setup-pupikes-lock-relay.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/36-setup-pupikes-lock-relay.sh *
 
+# Синхронизиране на Pupikes-Authenticator (ws :7714 + nginx /authsync/) — точка 99.2. Приема --status.
+deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh
+deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh *
+deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh
+deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh *
+deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh
+deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh *
+
 # Selflearning Friend — свързване на робот към сървър (точка 39); приема --deploy/--transfer.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh *

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="bg">
+<head><meta charset="utf-8"><title>Pupikes-Learn</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<h1>Pupikes-Learn</h1>
+<label for="addr" data-t="addr"></label>
+<div class="row"><input id="addr" type="text" placeholder="192.168.1.5" spellcheck="false"><button id="go" class="main" data-t="connect"></button></div>
+<div id="status" role="status"></div>
+<div class="muted"><span data-t="code"></span>: <b id="code"></b></div>
+<label class="check"><input id="auto" type="checkbox"><span data-t="auto"></span></label>
+<button id="role" data-t="change"></button>
+<script src="texts.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+function draw(s) {
+  if (document.activeElement !== $('addr')) $('addr').value = s.address;
+  $('code').textContent = s.code; $('auto').checked = s.autostart;
+  $('status').className = s.connected ? 'on' : ''; $('status').textContent = !s.address ? t.none : s.connected ? t.on : t.off;
+}
+$('go').onclick = async () => { if (!(await window.student.connect($('addr').value))) { $('status').className = 'bad'; $('status').textContent = t.bad; } };
+$('addr').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
+$('auto').onchange = () => window.student.autostart($('auto').checked);
+$('role').onclick = () => window.student.changeRole();
+window.student.onState(draw); window.student.state().then(draw);
+</script>
+</body>
+</html>

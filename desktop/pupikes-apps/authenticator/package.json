@@ -1,0 +1,40 @@
+{
+  "name": "pupikes-authenticator",
+  "productName": "Pupikes-Authenticator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Пароли и кодове за вход в шифрован сейф, със синхронизиране между устройства",
+  "main": "main.cjs",
+  "author": "DAI GROUP",
+  "build": {
+    "appId": "com.daigroup.pupikesauthenticator",
+    "productName": "Pupikes-Authenticator",
+    "electronVersion": "31.7.7",
+    "npmRebuild": false,
+    "icon": "icon.png",
+    "directories": {
+      "output": "release",
+      "buildResources": "."
+    },
+    "files": [
+      "main.cjs",
+      "icon.png",
+      "web/**/*",
+      "pupikes-updater/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    }
+  }
+}

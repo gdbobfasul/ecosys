@@ -1,4 +1,4 @@
-// Version: 1.0025
+// Version: 1.0252
 // storage.js — устойчиво съхранение + сесийно състояние.
 // 11.09.2026: паролите носят at (създаване) и pwAt (последна смяна на паролата) — за одита
 // „възраст на паролата"; записите могат да носят sample:true (примерни, махат се с един бутон).
@@ -7,6 +7,7 @@
 // • Разшифрованите записи и master паролата живеят САМО в паметта, докато сейфът
 //   е отключен (за да можем да пишем нови записи и да ги шифроваме отново).
 import { encryptVault, decryptVault } from './vault.js';
+import { cleanAlts } from './sync-merge.js';
 
 const VAULT_KEY = 'pupikesauth.vault';
 const SETTINGS_KEY = 'pupikesauth.settings';
@@ -33,6 +34,7 @@ export const session = {
   seeds: [],             // таб „Портфейли": крипто акаунти (seed/ключове + addressPairs) — виж SEED_FIELDS
   ssh: [],               // таб „SSH": [{ id, name, host, port, user, password, privateKey, note }]
   networks: [],          // таб „Мрежи": [{ id, name, rpcUrl, chainId, currencySymbol, blockExplorer, note }]
+  sync: null,            // номер и ключ за синхронизиране (само ако е включено) — виж core/sync-manager.js
   tokens: []             // таб „Токени": [{ id, name, contractAddress, symbol, decimals, network, note }]
 };
 
@@ -72,6 +74,7 @@ export async function createVault(password) {
   session.ssh = [];
   session.networks = [];
   session.tokens = [];
+  session.sync = null;
   session.password = password;
   session.unlocked = true;
   await persist();
@@ -88,6 +91,7 @@ export async function unlockVault(password) {
   session.ssh = Array.isArray(data.ssh) ? data.ssh : [];
   session.networks = Array.isArray(data.networks) ? data.networks : [];
   session.tokens = Array.isArray(data.tokens) ? data.tokens : [];
+  session.sync = data.sync && data.sync.id && data.sync.key ? data.sync : null;
   session.password = password;
   session.unlocked = true;
 }
@@ -103,7 +107,8 @@ export async function persist() {
     seeds: session.seeds,
     ssh: session.ssh,
     networks: session.networks,
-    tokens: session.tokens
+    tokens: session.tokens,
+    sync: session.sync || undefined
   }, session.password);
   localStorage.setItem(VAULT_KEY, JSON.stringify(blob));
 }
@@ -125,6 +130,7 @@ export function lock() {
   session.ssh = [];
   session.networks = [];
   session.tokens = [];
+  session.sync = null;
 }
 
 // Изтрива целия сейф (нужна е парола за пресъздаване).
@@ -175,6 +181,9 @@ export async function incrementCounter(id) {
   await persist();
 }
 
+// Допълнителните стойности на полетата (парола 2, 3…) — пазят се и при импорт/възстановяване.
+function withAlts(it, item) { const a = cleanAlts(item && item.alts, it); if (a) it.alts = a; return it; }
+
 // Ограничава текстово поле до 256 знака (заглавия/логин/парола/описание).
 function cap256(s) { return String(s == null ? '' : s).slice(0, 256); }
 
@@ -194,7 +203,7 @@ export async function addCollectionItem(item) {
     password: cap256(item && item.password),        // парола за това приложение
     note: cap256(item && item.note)                 // свободна бележка
   };
-  session.collection.push(it);
+  session.collection.push(withAlts(it, item));
   await persist();
   return it;
 }
@@ -219,21 +228,25 @@ export async function addPassword(item) {
     login: cap256(item && item.login),        // логин/имейл
     password: cap256(item && item.password),
     otherCode: cap256(item && item.otherCode),// „друг код" (PIN, втора парола, код за възстановяване…)
+    email: cap256(item && item.email),
+    keyword: cap256(item && item.keyword),
+    qr: String(item && item.qr || '').slice(0, 4000),   // съдържанието на QR кода
     note: cap256(item && item.note),
     at: (item && typeof item.at === 'number') ? item.at : Date.now(),   // кога е създаден (одит: възраст)
     pwAt: (item && typeof item.pwAt === 'number') ? item.pwAt : ((item && typeof item.at === 'number') ? item.at : Date.now())
   };
   if (item && item.sample) it.sample = true;   // примерен запис (виж core/samples.js)
-  session.passwords.push(it);
+  session.passwords.push(withAlts(it, item));
   await persist();
   return it;
 }
 export async function updatePassword(id, patch) {
   const x = session.passwords.find((p) => p.id === id);
   if (!x) return;
-  ['title', 'url', 'login', 'password', 'otherCode', 'note'].forEach((k) => { if (patch[k] != null) patch[k] = cap256(patch[k]); });
+  ['title', 'url', 'login', 'password', 'otherCode', 'note', 'email', 'keyword'].forEach((k) => { if (patch[k] != null) patch[k] = cap256(patch[k]); });
   if (patch.password != null && patch.password !== x.password) patch.pwAt = Date.now();   // сменена парола → нова възраст
   Object.assign(x, patch);
+  if (patch.alts) { x.alts = cleanAlts(patch.alts, x); if (!x.alts) delete x.alts; }
   await persist();
 }
 export async function deletePassword(id) {
@@ -260,7 +273,7 @@ export async function addSeed(item) {
   for (const k of SEED_FIELDS) it[k] = capField(k, item && item[k]);
   it.addressPairs = sanitizePairs(item && item.addressPairs);
   if (item && item.sample) it.sample = true;
-  session.seeds.push(it);
+  session.seeds.push(withAlts(it, item));
   await persist();
   return it;
 }
@@ -289,7 +302,7 @@ export async function addSsh(item) {
   const it = { id: newId(), at: Date.now() };
   for (const k of SSH_FIELDS) it[k] = capSsh(k, item && item[k]);
   if (item && item.sample) it.sample = true;
-  session.ssh.push(it);
+  session.ssh.push(withAlts(it, item));
   await persist();
   return it;
 }
@@ -309,7 +322,7 @@ export const NETWORK_FIELDS = ['name', 'rpcUrl', 'chainId', 'currencySymbol', 'b
 export async function addNetwork(item) {
   const it = { id: newId(), at: Date.now() };
   for (const k of NETWORK_FIELDS) it[k] = cap256(item && item[k]);
-  session.networks.push(it);
+  session.networks.push(withAlts(it, item));
   await persist();
   return it;
 }
@@ -329,7 +342,7 @@ export const TOKEN_FIELDS = ['name', 'contractAddress', 'symbol', 'decimals', 'n
 export async function addToken(item) {
   const it = { id: newId(), at: Date.now() };
   for (const k of TOKEN_FIELDS) it[k] = cap256(item && item[k]);
-  session.tokens.push(it);
+  session.tokens.push(withAlts(it, item));
   await persist();
   return it;
 }

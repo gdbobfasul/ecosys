@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// Version: 1.0252
+// Билд на програмите в тази папка: node build.cjs [име …] [--prepare] [--dir]
+//   без име = всички; --prepare = само подготвя кода; --dir = без инсталатор (бърза проба, нищо не публикува)
+// Готовите .exe отиват в <име>/release и в apk/ (оттам точка 65 ги качва на pupikes.app).
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { execFileSync, spawnSync } = require('child_process');
+const HERE = __dirname, ROOT = path.join(HERE, '../..');
+const ALL = ['manager', 'authenticator', 'organizer', 'chat', 'learn'];
+const args = process.argv.slice(2);
+const only = args.filter((a) => !a.startsWith('--'));
+const names = only.length ? only : ALL;
+for (const n of names) if (!ALL.includes(n)) { console.error('✗ непозната програма: ' + n + ' (има: ' + ALL.join(', ') + ')'); process.exit(1); }
+const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit' });
+const npm = (cwd, a) => execFileSync('npm ' + a, { cwd, stdio: 'inherit', shell: true });
+const replaceDir = (from, to) => { fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(from, to, { recursive: true }); };
+
+// Какво се взема от другаде в проекта (копията не са в git, не ги редактирай).
+const PREPARE = {
+  authenticator() {                                    // същото приложение като на телефона
+    const src = path.join(ROOT, 'rustore/authenticator');
+    if (!fs.existsSync(path.join(src, 'node_modules/vite'))) npm(src, 'install --no-audit --no-fund');
+    node(path.join(src, 'node_modules/vite/bin/vite.js'), 'build', src, '--logLevel', 'warn', '--config', path.join(src, 'vite.config.js'), '--outDir', path.join(HERE, 'authenticator/web'), '--emptyOutDir');
+  },
+  learn() {                                            // общите правила за групи, графици и цени живеят при клуба
+    const club = path.join(ROOT, 'private/pupikes-lock'), to = path.join(HERE, 'learn/engine');
+    fs.rmSync(to, { recursive: true, force: true });
+    for (const f of ['shared/model.cjs', 'shared/schedule.cjs', 'shared/courses.cjs', 'shared/courses.json', 'master/server.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
+      fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
+      fs.copyFileSync(path.join(club, f), path.join(to, f));
+    }
+    if (!fs.existsSync(path.join(HERE, 'learn/node_modules/ws'))) npm(path.join(HERE, 'learn'), 'install --omit=dev --no-audit --no-fund');
+  }
+};
+
+if (!fs.existsSync(path.join(HERE, 'node_modules/electron-builder'))) npm(HERE, 'install --no-audit --no-fund');
+let bad = 0;
+for (const n of names) {
+  const dir = 'desktop/pupikes-apps/' + n, pub = JSON.parse(fs.readFileSync(path.join(HERE, n, 'package.json'), 'utf8')).build.productName;
+  console.log('▶ ' + pub);
+  try {
+    if (PREPARE[n]) PREPARE[n]();
+    if (args.includes('--prepare')) continue;
+    if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update/update-ui.js'), path.join(HERE, n, 'pupikes-updater/update-ui.js'));
+    else node('deploy-scripts/desktop-prebuild.cjs', dir, 'pupikes-updater');
+    const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : ['nsis', 'portable'])], { cwd: HERE, encoding: 'utf8' });
+    if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
+    if (!args.includes('--dir')) node('deploy-scripts/publish-desktop.cjs', dir, 'release', 'pupikes-' + n, pub);
+    console.log('  ✓ ' + pub);
+  } catch (e) { bad++; console.error('  ✗ ' + pub + ': ' + e.message); }
+}
+process.exit(bad ? 1 : 0);

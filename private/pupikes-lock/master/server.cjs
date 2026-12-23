@@ -17,7 +17,8 @@ const MAX_CONTROL_FAILS = 5;                    // грешни опити от 
 const CONTROL_BLOCK_MS = 15 * 60 * 1000;        // …после адресът чака 15 минути
 
 class LockServer {
-  constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword } = {}) {
+  constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword, lessons = true } = {}) {
+    this._lessons = lessons;                // false = само кой е платил; уроците ги праща Pupikes-Learn
     const pw = String(controlPassword || '');
     this._controlHash = pw.length >= MIN_CONTROL_PASSWORD ? crypto.createHash('sha256').update(pw).digest() : null;
     this._controlFails = new Map();         // адрес -> {n, until}
@@ -48,8 +49,8 @@ class LockServer {
     for (const e of (s.enrollments || [])) if (e.slot != null && !real.has(Number(e.slot))) e.slot = null;
   }
 
-  start(port) {
-    this.wss = new WebSocketServer({ port });
+  start(port, host) {
+    this.wss = new WebSocketServer(host ? { port, host } : { port });
     this.wss.on('connection', (ws, req) => this._onConn(ws, req));
     this.wss.on('error', e => this.onChange('error', String(e.message || e)));
     return this;
@@ -161,7 +162,7 @@ class LockServer {
   // Качва на клиента курс-данните за неговия запис: курс+уроци, групата (дати→урок), активна ли е
   // групата (≥6) и самия запис (за период-гейта). Клиентът авто-презентира по график.
   _pushCourseData(code, e) {
-    if (!e || !e.course || !e.groupStart) return;
+    if (!this._lessons || !e || !e.course || !e.groupStart) return;
     const sub = CRS.subsetFor(e.course, e.groupStart);
     if (!sub) return;
     this._send(code, {

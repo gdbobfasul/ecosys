@@ -303,7 +303,10 @@
       "huawei": "Authenticator-Passwords-huawei-release.apk"
      },
      "download": true,
-     "price": "$50"
+     "price": "$50",
+     "files": {
+      "windows": "Pupikes-Authenticator-portable.exe"
+     }
     }
    ]
   },
@@ -918,7 +921,10 @@
       "huawei": "Pupikes-Chat-huawei-release.apk"
      },
      "download": true,
-     "price": "$10"
+     "price": "$10",
+     "files": {
+      "windows": "Pupikes-Chat-portable.exe"
+     }
     },
     {
      "id": "houselookbook",
@@ -1220,6 +1226,17 @@
    },
    "apps": [
     {
+     "id": "pupikes-manager",
+     "name": "Pupikes Manager",
+     "cat": "tools",
+     "show": true,
+     "download": true,
+     "legal": false,
+     "files": {
+      "windows": "Pupikes-Manager-portable.exe"
+     }
+    },
+    {
      "id": "pupikes-sendto",
      "name": "Pupikes SendTo",
      "cat": "files",
@@ -1229,7 +1246,9 @@
      "files": {
       "windows": "PupikesSendTo-portable.exe"
      },
-     "updateFiles": ["PupikesSendTo-android-release.apk"]
+     "updateFiles": [
+      "PupikesSendTo-android-release.apk"
+     ]
     },
     {
      "id": "pupikes-desk",
@@ -1241,7 +1260,20 @@
      "files": {
       "windows": "Pupikes-Desk-portable.exe"
      },
-     "updateFiles": ["Pupikes-Desk-android-release.apk"]
+     "updateFiles": [
+      "Pupikes-Desk-android-release.apk"
+     ]
+    },
+    {
+     "id": "pupikes-organizer",
+     "name": "Pupikes Organizer",
+     "cat": "files",
+     "show": true,
+     "download": true,
+     "legal": false,
+     "files": {
+      "windows": "Pupikes-Organizer-portable.exe"
+     }
     }
    ]
   },
@@ -1265,6 +1297,17 @@
      "legal": false,
      "files": {
       "windows": "Pupikes-Club-Manager-portable.exe"
+     }
+    },
+    {
+     "id": "pupikes-learn",
+     "name": "Pupikes Learn",
+     "cat": "learning",
+     "show": true,
+     "download": true,
+     "legal": false,
+     "files": {
+      "windows": "Pupikes-Learn-portable.exe"
      }
     }
    ]

@@ -1,6 +1,6 @@
 # Pupikes Toolkit Authenticator — как функционира
 
-Двуфакторен автентикатор (като Google Authenticator / Aegis), напълно офлайн. Налично като мобилно приложение (RUStore + Huawei AppGallery) и като уеб услуга в Portal Services (`/portals/services/authenticator.html`). Една и съща логика и на трите цели.
+Двуфакторен автентикатор (като Google Authenticator / Aegis), офлайн; по избор синхронизира два сейфа, шифровано от край до край (`private/pupikes-authsync`). Налично като мобилно приложение (RUStore + Huawei AppGallery) и като уеб услуга в Portal Services (`/portals/services/authenticator.html`). Една и съща логика и на трите цели.
 
 ## Сигурност
 - Всички тайни се пазят **шифровани**: AES-GCM с ключ, изведен от master паролата през **PBKDF2 (SHA-256, 210 000 итерации)**. Без паролата сейфът е недостъпен.

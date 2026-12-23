@@ -10,10 +10,11 @@
 # Така „навсякъде, където деплой изисква билд" минава ПРЕЗ ТУК — няма дублирана логика.
 #
 # Обхват (BAC_SCOPE):
-#   all      магазинни (rustore/huawei) + SendTo + Desk + Дом            [по подразбиране]
+#   all      магазинни (rustore/huawei) + SendTo + Desk + Дом + новите .exe   [по подразбиране]
 #   store    само магазинните апове
-#   private  само частните (SendTo + Desk + Дом)
-#   exe      само десктоп .exe-тата (SendTo + Desk + Дом-Център)
+#   private  само частните (SendTo + Desk + Дом + новите .exe)
+#   exe      само десктоп .exe-тата (SendTo + Desk + Дом-Център + новите)
+#            новите = Club-Manager, Manager, Authenticator, Organizer, Chat, Learn (desktop/pupikes-apps)
 #   apk      само APK-тата (магазинни + частни)
 #   sendto   само SendTo (.exe + APK)
 #   desk     само Desk (.exe + APK)
@@ -39,17 +40,17 @@ SCOPE="${BAC_SCOPE:-all}"
 DOM_DOMAIN="${PUPIKES_DOM_DOMAIN:-take.offbitch.com}"
 
 # Какво да билдна според обхвата
-DO_STORE=0; DO_SENDTO=0; DO_DESK=0; DO_DOM=0; PRIV_ONLY=""
+DO_STORE=0; DO_SENDTO=0; DO_DESK=0; DO_DOM=0; DO_APPS=0; PRIV_ONLY=""
 case "$SCOPE" in
-    all)     DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1 ;;
+    all)     DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1 ;;
     store)   DO_STORE=1 ;;
-    private) DO_SENDTO=1; DO_DESK=1; DO_DOM=1 ;;
-    exe)     DO_SENDTO=1; DO_DESK=1; DO_DOM=1; PRIV_ONLY="exe" ;;   # магазинните са само APK → извън exe
+    private) DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1 ;;
+    exe)     DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1; PRIV_ONLY="exe" ;;   # магазинните са само APK → извън exe
     apk)     DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; PRIV_ONLY="apk" ;;
     sendto)  DO_SENDTO=1 ;;
     desk)    DO_DESK=1 ;;
     dom)     DO_DOM=1 ;;
-    *)       echo -e "${YELLOW}! Непознат BAC_SCOPE='$SCOPE' — ползвам 'all'${NC}"; DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1 ;;
+    *)       echo -e "${YELLOW}! Непознат BAC_SCOPE='$SCOPE' — ползвам 'all'${NC}"; DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1 ;;
 esac
 # Ръчен override на формата за частните (exe|apk), независимо от обхвата — ползва се от 87/88.
 [ -n "${BAC_PRIV_ONLY:-}" ] && PRIV_ONLY="$BAC_PRIV_ONLY"
@@ -120,6 +121,23 @@ build_ecap_app() {
 
 [ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo" "PupikesSendTo"
 [ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"   "Pupikes-Desk"
+
+# ─── Club-Manager + Manager, Authenticator, Organizer, Chat, Learn (само .exe; сами се копират в apk/) ───
+# Pupikes-Manager инсталира всички останали от pupikes.app → затова се билдват заедно.
+if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
+    echo ""
+    if command -v node >/dev/null 2>&1; then
+        echo -e "${CYAN}▶ Pupikes-Club-Manager (private/pupikes-lock)${NC}"
+        ( cd "$PROJECT_ROOT/private/pupikes-lock" || exit 1
+          [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 1
+          npm run dist >release-build.log 2>&1 || { tail -5 release-build.log; exit 1; }
+          rm -f release-build.log "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe"   # старото име
+          node "$SCRIPT_DIR/publish-desktop.cjs" private/pupikes-lock release pupikes-lock Pupikes-Club-Manager
+        ) || echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"
+        node "$PROJECT_ROOT/desktop/pupikes-apps/build.cjs" || echo -e "  ${YELLOW}  ! някоя от програмите не се билдна — виж горе${NC}"
+    else echo -e "  ${YELLOW}! node липсва — прескачам desktop/pupikes-apps.${NC}"; fi
+fi
 
 # ─────────────────────── Pupikes Дом (5 роли обвивки) ───────────────────────
 if [ "$DO_DOM" = 1 ]; then

@@ -1,4 +1,4 @@
-// Version: 1.0025
+// Version: 1.0252
 // list.js — главният екран след отключване. 08.09.2026 (по искане) — ДВА главни таба:
 //   1) „Authenticator" — въртящите се 2FA кодове (всичко досегашно, непроменено);
 //   2) „Passwords" — всичко за пазене на тайни, с ПОД-ТАБОВЕ:
@@ -39,6 +39,7 @@ export function renderList(root, nav, data) {
   const topbar = h('div', { class: 'topbar' },
     h('h1', { text: THEME.appName, style: 'font-size:1.05em' }),
     h('button', { class: 'icon-btn', title: t('search_all_title') || 'Търсене', onclick: () => nav.go('search') }, '🔎'),
+    h('button', { class: 'icon-btn', id: 'openSync', title: t('sync_title'), 'aria-label': t('sync_title'), onclick: () => nav.go('sync') }, '🔄'),
     h('button', { class: 'icon-btn', title: t('settings_title'), onclick: () => nav.go('settings') }, '⚙️')
   );
   const container = h('div', { class: 'content' });

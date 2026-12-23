@@ -1,0 +1,46 @@
+{
+  "name": "pupikes-learn",
+  "productName": "Pupikes-Learn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Обучения: курсисти, график, уроци и отговори",
+  "main": "launch.cjs",
+  "author": "DAI GROUP",
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "build": {
+    "appId": "com.daigroup.pupikeslearn",
+    "productName": "Pupikes-Learn",
+    "electronVersion": "31.7.7",
+    "npmRebuild": false,
+    "icon": "icon.png",
+    "directories": {
+      "output": "release",
+      "buildResources": "."
+    },
+    "files": [
+      "launch.cjs",
+      "icon.png",
+      "operator/**/*",
+      "student/**/*",
+      "engine/**/*",
+      "node_modules/ws/**/*",
+      "pupikes-updater/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+// Version: 1.0252
+// Pupikes-Manager — страница с бутони за останалите програми Pupikes.
+'use strict';
+const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const A = require('./apps.cjs');
+
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  let win = null; const busy = new Set();
+  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-manager', busy: () => busy.size > 0 });
+  // apps.json: exe = откъде е пусната последно, done = веднъж е инсталирана от нас (ако после я махнеш, не я връщаме насила)
+  const memoFile = () => path.join(app.getPath('userData'), 'apps.json');
+  const memo = () => { try { return Object.assign({ exe: {}, done: {} }, JSON.parse(fs.readFileSync(memoFile(), 'utf8'))); } catch { return { exe: {}, done: {} }; } };
+  const remember = (k, id, v) => { const m = memo(); m[k][id] = v; fs.writeFileSync(memoFile(), JSON.stringify(m, null, 1)); };
+  const dirs = () => [process.env.PORTABLE_EXECUTABLE_DIR, app.getPath('desktop'), app.getPath('downloads')].filter(Boolean);
+  const find = () => A.locate({ dirs: dirs(), memo: memo().exe });
+  const tell = (id, o) => { if (win && !win.isDestroyed()) win.webContents.send('app-state', Object.assign({ id }, o)); };
+  const code = (e) => (/^(offline|missing|damaged|install)$/.test(e.code) ? e.code : 'launch');
+  // по една наведнъж: инсталаторите и диска не се бият, а бутонът само изчаква реда си
+  let line = Promise.resolve();
+  const setup = (a) => {
+    busy.add(a.id); tell(a.id, { step: 'wait' });
+    const job = line.then(async () => {
+      const f = (await find())[a.id]; if (f.installed) return f.exe;
+      return A.install(a, path.join(app.getPath('temp'), 'pupikes-setup'), (p) => tell(a.id, p < 100 ? { step: 'load', progress: p } : { step: 'install' }));
+    }).then((exe) => { remember('done', a.id, true); tell(a.id, { step: 'done' }); return exe; }, (e) => { tell(a.id, { step: 'error', error: code(e) }); throw e; }).finally(() => busy.delete(a.id));
+    line = job.catch(() => {});
+    return job;
+  };
+  // Инсталиран ли е Manager, инсталирани са и програмите му: липсващите се слагат сами, при прекъсване — при следващото пускане.
+  const installAll = async () => { const f = await find(), d = memo().done; for (const a of A.APPS) if (!f[a.id].installed && !d[a.id] && !busy.has(a.id)) setup(a).catch(() => {}); };
+
+  ipcMain.handle('apps', async () => {
+    const f = await find();
+    if (process.env.PUPIKES_NO_AUTOINSTALL !== '1') installAll();
+    return { lang: app.getLocale(), apps: A.APPS.map((a) => ({ id: a.id, name: a.name, icon: a.icon, ready: !!f[a.id].exe })) };
+  });
+  ipcMain.handle('open-app', async (_e, id) => {
+    const a = A.APPS.find((x) => x.id === id);
+    if (!a || busy.has(id)) return { ok: false, error: 'busy' };
+    try {
+      const exe = (await find())[id].exe || await setup(a);
+      await A.launch(exe); remember('exe', id, exe);
+      return { ok: true };
+    } catch (e) { return { ok: false, error: code(e) }; }
+  });
+
+  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+  app.whenReady().then(() => {
+    Menu.setApplicationMenu(null);
+    win = new BrowserWindow({ width: 760, height: 640, minWidth: 340, minHeight: 420, title: 'Pupikes-Manager', backgroundColor: '#f7f1e8', icon: path.join(__dirname, 'icon.png'),
+      webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true } });
+    win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+    win.webContents.on('will-navigate', (e) => e.preventDefault());
+    win.loadFile(path.join(__dirname, 'index.html'));
+  });
+  app.on('window-all-closed', () => app.quit());
+}

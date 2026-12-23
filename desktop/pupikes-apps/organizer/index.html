@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Version: 1.0252 -->
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Pupikes-Organizer</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:28px 28px 72px;background:#f7f1e8;color:#3d2a1c;font:16px/1.45 'Segoe UI',system-ui,sans-serif}
+  h1{margin:0 0 20px;font-size:26px;color:#6b4226}
+  h2{margin:22px 0 8px;font-size:16px}
+  button{font:inherit;padding:9px 16px;border:1px solid #a8713f;border-radius:8px;background:#fffdf9;color:#6b4226;cursor:pointer}
+  button:hover{background:#fff}
+  button.main{background:#8a5527;border-color:#8a5527;color:#fff;font-weight:600}
+  button.main:hover{background:#744519}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,input:focus-visible{outline:3px solid #a8713f;outline-offset:2px}
+  .path{display:flex;align-items:center;gap:10px;padding:6px 0;overflow-wrap:anywhere}
+  .path button{padding:2px 10px}
+  label.opt{display:flex;gap:10px;align-items:baseline;padding:4px 0;cursor:pointer}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  #msg{margin-top:18px;font-weight:600;min-height:1.5em}
+  #msg.bad{color:#a32a1c}
+  .group{border-top:1px solid #dccab5;padding:12px 0}
+  .group ul{margin:4px 0 0 28px;padding:0;font-size:14px;color:#5e4a3a;overflow-wrap:anywhere}
+  .link{all:unset;cursor:pointer;text-decoration:underline dotted}
+  .muted{color:#755f4d;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Pupikes-Organizer</h1>
+<h2 id="hFrom"></h2><div id="dirs"></div><button id="addDir"></button>
+<h2 id="hOut"></h2><div class="path"><span id="out" class="muted"></span></div><button id="pickOut"></button>
+<h2 id="hWhat"></h2>
+<label class="opt"><input type="radio" name="mode" value="exact" checked><span id="mExact"></span></label>
+<label class="opt"><input type="radio" name="mode" value="similar"><span id="mSimilar"></span></label>
+<div class="row"><button id="scan" class="main"></button><button id="stop" hidden></button><button id="move" class="main" hidden></button><button id="undo" hidden></button></div>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+<script>
+const D = {
+  bg: { from: 'Къде да търся', add: 'Добави папка', out: 'Къде да събера намерените', pick: 'Избери папка', none: 'не е избрана', what: 'Какво да намеря', exact: 'Напълно еднакви файлове', similar: 'Подобни картинки и текстове (намалени копия, малко променени документи)', scan: 'Намери', stop: 'Спри', move: 'Премести избраните', undo: 'Върни последното местене', remove: 'Махни',
+    hash: 'Проверявам файл', read: 'Чета файл', compare: 'Сравнявам', moving: 'Местя файл', of: 'от', found: (g, f, s) => 'Намерих ' + g + ' групи с ' + f + ' файла (прегледани ' + s + '). Още нищо не е преместено.', nothing: (s) => 'Няма такива файлове (прегледани ' + s + ').', first: 'Показани са първите 300 групи. Преместват се всички.', done: (n) => 'Преместени файлове: ' + n + '. Нищо не е изтрито.', back: (n) => 'Върнати файлове: ' + n + '.', errors: 'Не станаха', stopped: 'Спряно. Нищо не е преместено.',
+    choose: 'Избери поне една папка за търсене и папка за намерените.', system: 'Тази папка съдържа Windows или програми, или е цял диск. Избери по-тясна папка.', same: 'Папката за намерените не може да е същата или да съдържа папката за търсене.', busy: 'Изчакай текущата работа.' },
+  ru: { from: 'Где искать', add: 'Добавить папку', out: 'Куда собрать найденное', pick: 'Выбрать папку', none: 'не выбрана', what: 'Что найти', exact: 'Полностью одинаковые файлы', similar: 'Похожие картинки и тексты (уменьшенные копии, немного изменённые документы)', scan: 'Найти', stop: 'Остановить', move: 'Переместить выбранные', undo: 'Вернуть последнее перемещение', remove: 'Убрать',
+    hash: 'Проверяю файл', read: 'Читаю файл', compare: 'Сравниваю', moving: 'Перемещаю файл', of: 'из', found: (g, f, s) => 'Найдено групп: ' + g + ', файлов: ' + f + ' (просмотрено ' + s + '). Пока ничего не перемещено.', nothing: (s) => 'Таких файлов нет (просмотрено ' + s + ').', first: 'Показаны первые 300 групп. Переместятся все.', done: (n) => 'Перемещено файлов: ' + n + '. Ничего не удалено.', back: (n) => 'Возвращено файлов: ' + n + '.', errors: 'Не удалось', stopped: 'Остановлено. Ничего не перемещено.',
+    choose: 'Выберите хотя бы одну папку для поиска и папку для найденного.', system: 'В этой папке Windows или программы, либо это целый диск. Выберите папку поуже.', same: 'Папка для найденного не может совпадать с папкой поиска или содержать её.', busy: 'Дождитесь окончания текущей работы.' },
+  en: { from: 'Where to look', add: 'Add folder', out: 'Where to collect what is found', pick: 'Choose folder', none: 'not chosen', what: 'What to find', exact: 'Identical files', similar: 'Similar pictures and texts (smaller copies, slightly changed documents)', scan: 'Find', stop: 'Stop', move: 'Move selected', undo: 'Undo last move', remove: 'Remove',
+    hash: 'Checking file', read: 'Reading file', compare: 'Comparing', moving: 'Moving file', of: 'of', found: (g, f, s) => 'Found ' + g + ' groups with ' + f + ' files (' + s + ' checked). Nothing has been moved yet.', nothing: (s) => 'No such files (' + s + ' checked).', first: 'The first 300 groups are shown. All will be moved.', done: (n) => 'Files moved: ' + n + '. Nothing was deleted.', back: (n) => 'Files returned: ' + n + '.', errors: 'Failed', stopped: 'Stopped. Nothing was moved.',
+    choose: 'Choose at least one folder to search and a folder for the results.', system: 'This folder holds Windows or programs, or is a whole drive. Choose a narrower folder.', same: 'The results folder cannot be the search folder or contain it.', busy: 'Wait for the current job to finish.' }
+};
+const code = navigator.language.slice(0, 2), t = D[code] || D.en, $ = (id) => document.getElementById(id);
+document.documentElement.lang = D[code] ? code : 'en';
+for (const [id, k] of Object.entries({ hFrom: 'from', addDir: 'add', hOut: 'out', pickOut: 'pick', out: 'none', hWhat: 'what', mExact: 'exact', mSimilar: 'similar', scan: 'scan', stop: 'stop', move: 'move', undo: 'undo' })) $(id).textContent = t[k];
+let dirs = [], out = '', working = false;
+const say = (x, bad) => { $('msg').textContent = x || ''; $('msg').classList.toggle('bad', !!bad); };
+const clear = () => { $('list').replaceChildren(); $('move').hidden = true; };
+function drawDirs() {
+  $('dirs').replaceChildren(...dirs.map((d) => { const r = document.createElement('div'); r.className = 'path'; const s = document.createElement('span'); s.textContent = d; const b = document.createElement('button'); b.textContent = '×'; b.setAttribute('aria-label', t.remove + ' ' + d); b.onclick = () => { dirs = dirs.filter((x) => x !== d); clear(); drawDirs(); }; r.append(s, b); return r; }));
+}
+async function work(fn) {
+  working = true; for (const id of ['scan', 'move', 'undo', 'addDir', 'pickOut']) $(id).disabled = true;
+  let r; try { r = await fn(); } finally { working = false; for (const id of ['scan', 'move', 'undo', 'addDir', 'pickOut']) $(id).disabled = false; $('stop').hidden = true; $('undo').hidden = !(await organizer.canUndo()); }
+  return r;
+}
+const problem = (r) => { if (r.error) { say(t[r.error] || r.error, true); return true; } return false; };
+const result = (r, line) => { if (problem(r)) return; say(line(r.done) + (r.errors.length ? ' ' + t.errors + ': ' + r.errors.length : ''), r.errors.length); $('list').replaceChildren(...r.errors.slice(0, 50).map((e) => { const p = document.createElement('div'); p.className = 'muted'; p.textContent = e; return p; })); };
+$('addDir').onclick = async () => { for (const d of await organizer.pick(true)) if (!dirs.includes(d)) dirs.push(d); clear(); drawDirs(); };
+$('pickOut').onclick = async () => { const [d] = await organizer.pick(false); if (d) { out = d; $('out').textContent = d; $('out').className = ''; clear(); } };
+document.querySelectorAll('input[name=mode]').forEach((i) => { i.onchange = clear; });
+$('stop').onclick = () => organizer.stop();
+$('scan').onclick = async () => {
+  clear(); say(''); $('stop').hidden = false;
+  const r = await work(() => organizer.scan({ dirs, out, mode: document.querySelector('input[name=mode]:checked').value }));
+  if (problem(r)) return; if (r.stopped) return say(t.stopped); if (!r.total) return say(t.nothing(r.scanned));
+  say(t.found(r.total, r.files, r.scanned) + (r.total > r.groups.length ? ' ' + t.first : ''));
+  $('list').replaceChildren(...r.groups.map((g, i) => {
+    const box = document.createElement('div'); box.className = 'group';
+    const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = true; c.dataset.i = i; l.append(c, ' → ' + g[0].to.replace(/[^\\/]+$/, ''));
+    const ul = document.createElement('ul');
+    for (const f of g) { const li = document.createElement('li'), b = document.createElement('button'); b.className = 'link'; b.textContent = f.from; b.onclick = () => organizer.show(f.from); li.append(b); ul.append(li); }
+    box.append(l, ul); return box;
+  }));
+  $('move').hidden = false;
+};
+$('move').onclick = async () => { const skip = [...document.querySelectorAll('#list input:not(:checked)')].map((c) => Number(c.dataset.i)); $('move').hidden = true; result(await work(() => organizer.move(skip)), t.done); };
+$('undo').onclick = async () => { clear(); result(await work(() => organizer.undo()), t.back); };
+organizer.onProgress((p) => { if (working) say((p.step === 'move' ? t.moving : t[p.step]) + ' ' + p.n + ' ' + t.of + ' ' + p.total); });
+organizer.canUndo().then((y) => { $('undo').hidden = !y; });
+</script>
+</body>
+</html>

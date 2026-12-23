@@ -1,4 +1,4 @@
-// Version: 1.0093
+// Version: 1.0252
 import React, { useState } from 'react';
 import {
   View,
@@ -67,7 +67,7 @@ export default function LoginScreen({ navigation }) {
           resizeMode="contain"
         />
         
-        <Text style={styles.title}>AMS Chat</Text>
+        <Text style={styles.title}>Pupikes Chat</Text>
         <Text style={styles.subtitle}>Secure Anonymous Messaging</Text>
 
         <View style={styles.form}>

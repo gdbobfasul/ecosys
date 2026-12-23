@@ -1,4 +1,4 @@
-// Version: 1.0014
+// Version: 1.0252
 // passwords-io.js — импорт/експорт на ПАРОЛИ към/от браузърите Chrome, Microsoft Edge и Firefox.
 // Всички работят с CSV (стандартният формат за експорт на пароли):
 //   • Chrome / Edge (Chromium): заглавен ред `name,url,username,password,note`
@@ -71,10 +71,17 @@ export function parseBrowserCsv(text) {
   return { ok: true, format, entries };
 }
 
+// Запис с няколко пароли → по един ред за всяка (браузърите пазят само една на ред).
+function eachPassword(list) {
+  const out = [];
+  for (const p of list || []) { out.push(p); for (const pw of (p.alts && p.alts.password) || []) out.push({ ...p, id: '', password: pw }); }
+  return out;
+}
+
 // Строи CSV за Chrome/Edge (същият Chromium формат): name,url,username,password,note
 export function buildChromiumCsv(passwords) {
   const lines = ['name,url,username,password,note'];
-  for (const p of passwords || []) {
+  for (const p of eachPassword(passwords)) {
     lines.push(csvRow([p.title || hostFromUrl(p.url) || '', p.url || '', p.login || '', p.password || '', p.note || '']));
   }
   return lines.join('\n') + '\n';
@@ -84,7 +91,7 @@ export function buildChromiumCsv(passwords) {
 export function buildFirefoxCsv(passwords) {
   const cols = ['url', 'username', 'password', 'httpRealm', 'formActionOrigin', 'guid', 'timeCreated', 'timeLastUsed', 'timePasswordChanged'];
   const lines = [cols.map((c) => '"' + c + '"').join(',')];
-  for (const p of passwords || []) {
+  for (const p of eachPassword(passwords)) {
     const guid = '{' + (p.id || Math.random().toString(16).slice(2)) + '}';
     lines.push([p.url || '', p.login || '', p.password || '', '', p.url || '', guid, '', '', ''].map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(','));
   }

@@ -1,6 +1,7 @@
-// Version: 1.0025
+// Version: 1.0252
 // i18n.js — преводен слой за „Pupikes Authenticator" на 15-те езика на екосистемата.
 // Език по подразбиране: руски (до избор от потребителя при първо стартиране).
+import { SYNC_STR } from './sync-i18n.js';
 import { LANGUAGES, languageByCode, RTL_CODES } from './languages.js';
 
 const LS_KEY = 'pupikesauth.lang';
@@ -391,6 +392,7 @@ const STR = {
   legacy_pw_min: { bg:'Паролата на пакета: поне 8 знака', ru:'Пароль пакета: не менее 8 символов', uk:'Пароль пакета: щонайменше 8 символів', en:'Package password: at least 8 characters', de:'Paketpasswort: mindestens 8 Zeichen', fr:'Mot de passe du paquet : au moins 8 caractères', es:'Contraseña del paquete: mínimo 8 caracteres', 'es-MX':'Contraseña del paquete: mínimo 8 caracteres', it:'Password del pacchetto: almeno 8 caratteri', pt:'Senha do pacote: pelo menos 8 caracteres', ar:'كلمة مرور الحزمة: 8 أحرف على الأقل', hi:'पैकेज पासवर्ड: कम से कम 8 अक्षर', ja:'パッケージのパスワード：8文字以上', ky:'Пакеттин сырсөзү: кеминде 8 белги', 'zh-Hant':'套件密碼：至少 8 個字元' }
 };
 
+Object.assign(STR, SYNC_STR);
 let current = detect();
 
 // Език по локала на устройството (навигатора) → наш код от 15-те; '' ако няма съвпадение.

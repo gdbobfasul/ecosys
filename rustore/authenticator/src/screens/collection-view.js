@@ -1,8 +1,9 @@
-// Version: 1.0001
+// Version: 1.0252
 // collection-view.js — преглед на запазен QR от колекцията: картинката (за повторно
 // сканиране), заглавието (може да се смени) и декодираният текст (с копиране). + триене.
 import { h, mount, toast, copyText } from '../ui/dom.js';
 import { t } from '../core/i18n.js';
+import { altsBlock } from '../ui/fields.js';
 import { updateCollectionItem, deleteCollectionItem } from '../core/storage.js';
 
 export function renderCollectionView(root, nav, item) {
@@ -47,6 +48,7 @@ export function renderCollectionView(root, nav, item) {
       h('button', { class: 'copy-btn', title: t('copy'), onclick: () => { copyText(item.content); toast(t('copied')); } }, '⧉')
     ));
   }
+  content.push(altsBlock(item, { title: t('title'), appName: t('col_appname'), login: t('col_login'), password: t('col_password'), note: t('col_note') }));
   content.push(h('button', { class: 'btn accent', onclick: save, text: t('save') }));
   content.push(h('button', { class: 'btn danger', onclick: remove, text: t('delete') }));
 

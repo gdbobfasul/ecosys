@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Version: 1.0252 -->
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<title>Pupikes-Learn</title>
+<link rel="stylesheet" href="../engine/master/renderer/style.css">
+<style>
+  /* Остава / Време: понятия на клуба, не на обученията */
+  #tbl th:nth-child(7),#tbl td:nth-child(7),#tbl th:nth-child(8),#tbl td:nth-child(8){display:none}
+  main{padding-bottom:48px}
+  .seqcell input[type=text]{width:120px;min-width:90px}
+</style>
+</head>
+<body data-app="learn">
+<header>
+  <h1>🎓 Pupikes-Learn</h1>
+  <div class="spacer"></div>
+  <div id="langbox" class="langbox"></div>
+  <div id="server" class="server"><span data-i18n="srvLabel">Сървър:</span> <b id="srv">…</b></div>
+</header>
+<div class="bar">
+  <button id="buyTrain" class="buy" data-i18n="bBuyTrain">🎓 Покупка обучение</button>
+  <button id="showRoster" class="buy ghost" data-i18n="bRoster">📋 Курсисти</button>
+  <button id="showSched" class="buy ghost" data-i18n="bSched">📅 График (месец)</button>
+  <button id="showAnswers" class="buy ghost" data-i18n="bAnswers">📝 Отговори</button>
+  <button id="showPrices" class="buy ghost" data-i18n="bPrices">💲 Ценоразпис</button>
+  <button id="showAcct" class="buy ghost" data-i18n="bAcct">📊 Счетоводство</button>
+  <div class="spacer"></div>
+  <button id="role" class="buy ghost" data-i18n="bRole">Аз съм курсист</button>
+</div>
+<div id="roster" class="roster" style="display:none"></div>
+<div id="sched" class="roster" style="display:none"></div>
+<div id="prices" class="roster" style="display:none"></div>
+<div id="acct" class="roster" style="display:none"></div>
+<div id="answers" class="roster" style="display:none"></div>
+<div id="ai" class="roster" style="display:none"></div>
+<main>
+  <table id="tbl">
+    <thead><tr>
+      <th data-i18n="thNo">№</th><th data-i18n="thUser">Ползвател</th><th data-i18n="thCode">Уникален код</th><th data-i18n="thMachine">Машина</th><th data-i18n="thType">Тип</th><th data-i18n="thState">Състояние</th><th></th><th></th><th data-i18n="thActions">Действия</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="empty" class="empty" data-i18n="emptyLearn">Още няма свързани курсисти. Пусни Pupikes-Learn на компютъра на курсиста и напиши там адреса горе вдясно.</div>
+</main>
+<footer><span><span data-i18n="connected">Свързани:</span> <b id="cnt">0</b></span><span class="spacer"></span><span>DAI GROUP</span></footer>
+<div id="modal" class="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-acts"><button id="modal-cancel" class="buy ghost" data-i18n="mCancel">Отказ</button><button id="modal-ok" class="buy" data-i18n="mOk">ОК</button></div>
+  </div>
+</div>
+<script src="../engine/master/renderer/i18n.js"></script>
+<script src="../engine/master/renderer/app.js"></script>
+<script>document.getElementById('role').onclick = () => window.api.changeRole();</script>
+</body>
+</html>

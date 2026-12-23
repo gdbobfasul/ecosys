@@ -1,8 +1,9 @@
-// Version: 1.0001
+// Version: 1.0252
 // edit.js — редакция на съществуващ акаунт: издател/акаунт, подредба и изтриване.
 import { h, mount } from '../ui/dom.js';
 import { t } from '../core/i18n.js';
 import { updateEntry, deleteEntry, moveEntry } from '../core/storage.js';
+import { altsBlock } from '../ui/fields.js';
 
 export function renderEdit(root, nav, entry) {
   if (!entry) return nav.go('list');
@@ -28,6 +29,7 @@ export function renderEdit(root, nav, entry) {
   mount(root, topbar, h('div', { class: 'content' },
     h('label', { text: t('issuer') }), issuer,
     h('label', { text: t('account') }), account,
+    altsBlock(entry, { issuer: t('issuer'), account: t('account') }),
     h('div', { class: 'row' },
       h('button', { class: 'btn ghost', onclick: async () => { await moveEntry(entry.id, -1); nav.go('list'); } }, '↑'),
       h('button', { class: 'btn ghost', onclick: async () => { await moveEntry(entry.id, 1); nav.go('list'); } }, '↓')

@@ -1,4 +1,4 @@
-// Version: 1.0024
+// Version: 1.0252
 // seed-edit.js — добавяне/редакция на КРИПТО акаунт (таб „Портфейли").
 // Полета: портфейл (или свободно име при „Други"), етикет, акаунт/имейл, seed фраза,
 // скрита дума (passphrase/25-та), парола, PIN, частен ключ, публичен адрес, деривационен път,
@@ -6,6 +6,7 @@
 // устройството — нищо не се качва навън (виж storage.persist).
 import { h, mount, toast, copyText } from '../ui/dom.js';
 import { t } from '../core/i18n.js';
+import { altsBlock } from '../ui/fields.js';
 import { addSeed, updateSeed, deleteSeed, seedCountFor } from '../core/storage.js';
 import { WALLETS, walletByKey, maxForWallet } from '../core/wallets.js';
 
@@ -116,6 +117,7 @@ export function renderSeedEdit(root, nav, item) {
     h('p', { class: 'muted', style: 'font-size:.78em;margin:0 0 4px', text: t('crypto_address_table_hint') }),
     pairsWrap, addPairBtn,
     h('label', { text: t('note') }), note,
+    altsBlock(item, { label: t('crypto_label'), account: t('crypto_account'), seedPhrase: t('crypto_seed'), passphrase: t('crypto_passphrase'), password: t('crypto_wallet_password'), pin: t('crypto_pin'), privateKey: t('crypto_private_key'), publicAddress: t('crypto_public_address'), derivationPath: t('crypto_derivation'), note: t('note') }),
     err,
     h('button', { class: 'btn accent', onclick: save, text: t('save') })
   );

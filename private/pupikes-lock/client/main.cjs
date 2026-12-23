@@ -9,8 +9,6 @@ const { startBlocker } = require('./blocker.cjs');
 const state = require('./state.cjs');
 const { Session } = require('./session.cjs');
 const { AgentLogic } = require('./agent-logic.cjs');
-const SCH = require('../shared/schedule.cjs');
-const CRS = require('../shared/courses.cjs');
 let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
 const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
 global.__plBusy = () => !!session && session.status === 'active';
@@ -33,8 +31,7 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
-let agent = null, trainWin = null, lastWarnMin = null;
-let lessonWin = null, presentedKey = null;     // авто-презентация по график (един път на урок/ден)
+let agent = null, lastWarnMin = null;
 
 /* ---------- връзка с мастера ---------- */
 function connect() {
@@ -89,13 +86,7 @@ function onMsg(m) {
     case 'enroll':
       agent.upsertEnrollment(m.enrollment); log('курсист: ' + (m.enrollment && m.enrollment.name)); evalLock(); break;
     case 'enroll-remove':
-      agent.removeEnrollment(m.id); agent.clearCourseData(m.id); evalLock(); break;
-    case 'course-data':
-      agent.setCourseData(m);                 // курс+уроци+група+активна+запис
-      cfg.courseData = { course: m.course, group: m.group, active: m.active, enrollment: m.enrollment };
-      saveCfg();
-      maybePresentLesson();
-      break;
+      agent.removeEnrollment(m.id); evalLock(); break;
     case 'note':
       log('бележка (' + m.date + '): ' + m.text); break;
     case 'task':
@@ -106,8 +97,6 @@ function onMsg(m) {
       agent.setTaskStatus(m.id, 'rejected'); log('задача ' + m.id + ' отказана'); evalLock(); break;
     case 'license':
       writeLicense(m.app, m.dir, m.licenseKey); break;
-    case 'train-screen':
-      showTraining(m); break;
   }
 }
 
@@ -168,62 +157,6 @@ async function runInstall(id, proposal, approved, licenseKey) {
     safeSend({ type: 'task-result', taskId: id, ok: r.ok, status: r.status, log: r.log || '' });
     log('инсталация ' + r.status);
   } catch (e) { safeSend({ type: 'task-result', taskId: id, status: 'failed', log: String(e.message || e) }); }
-}
-
-/* ---------- обучителен прозорец (ОБИКНОВЕН, не заключва) ---------- */
-function showTraining(m) {
-  if (!trainWin || trainWin.isDestroyed()) {
-    trainWin = new BrowserWindow({
-      width: 900, height: 640, title: 'Pupikes-Club-Manager — Обучение', backgroundColor: '#0f1420',
-      webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
-    });
-    trainWin.setMenuBarVisibility(false);
-    trainWin.loadFile(path.join(__dirname, 'renderer', 'train.html'));
-    trainWin.on('closed', () => { trainWin = null; });
-    trainWin.webContents.on('did-finish-load', () => { try { trainWin.webContents.send('train-items', m); } catch {} });
-  } else {
-    try { trainWin.webContents.send('train-items', m); trainWin.show(); trainWin.focus(); } catch {}
-  }
-}
-
-/* ---------- авто-презентация по график (не заключва) ---------- */
-// Проверява: активна група (≥6) + сега е учебен час на моя курс + днес има урок + в платения период.
-// Отваря презентацията веднъж на урок/ден. Ползва курс-данните, качени от сървъра (или кеша).
-function maybePresentLesson() {
-  const cd = agent && agent.courseData;
-  if (!cd || !cd.active || !cd.enrollment || !cd.course || !cd.group) return;
-  const now = (process.env.PL_NOW ? Number(process.env.PL_NOW) : Date.now());   // PL_NOW = тестова дата (ms)
-  const blk = SCH.blockAt(SCH.DEFAULT_SCHEDULE, now, new Set());                 // учебен час ли е сега?
-  if (!blk || blk.course !== cd.course.key) return;
-  const dk = CRS.dateKey(new Date(now));
-  if (!CRS.paidThrough(cd.enrollment, dk)) return;                               // извън платения период
-  const lf = CRS.lessonForGroup(cd.course, cd.group, dk);                       // има ли урок днес?
-  if (!lf) return;
-  const key = dk + '#' + lf.no;
-  if (presentedKey === key) return;                                             // вече показан този урок днес
-  presentedKey = key;
-  presentLesson(lf, cd);
-}
-
-function presentLesson(lf, cd) {
-  const msg = {
-    course: cd.course.key, courseTitle: cd.course.title, time: cd.course.time,
-    groupStart: cd.enrollment.groupStart, date: lf.date, no: lf.no, kind: lf.kind,
-    lesson: lf.lesson, homework: lf.homework,
-  };
-  log('авто-презентация: ' + cd.course.key + ' урок #' + lf.no + ' (' + lf.date + ')');
-  if (!lessonWin || lessonWin.isDestroyed()) {
-    lessonWin = new BrowserWindow({
-      width: 1000, height: 700, title: 'Pupikes-Club-Manager — Обучение', backgroundColor: '#0f1420',
-      webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
-    });
-    lessonWin.setMenuBarVisibility(false);
-    lessonWin.loadFile(path.join(__dirname, 'renderer', 'lesson.html'));
-    lessonWin.on('closed', () => { lessonWin = null; });
-    lessonWin.webContents.on('did-finish-load', () => { try { lessonWin.webContents.send('lesson-data', msg); } catch {} });
-  } else {
-    try { lessonWin.webContents.send('lesson-data', msg); lessonWin.show(); lessonWin.focus(); } catch {}
-  }
 }
 
 /* ---------- лека лента-предупреждение (не заключва) ---------- */
@@ -311,21 +244,12 @@ ipcMain.on('try-key', (ev, entered) => {
   ev.reply('key-result', ok);
 });
 
-/* ---------- IPC от обучителния прозорец (отговор + рисунка) ---------- */
-ipcMain.on('train-answer', (_ev, p) => {
-  p = p || {};
-  safeSend({ type: 'train-answer', taskId: p.taskId || null, text: p.text || '', drawing: p.drawing || null,
-    course: p.course || null, groupStart: p.groupStart || null, dateKey: p.dateKey || null, lessonNo: (p.lessonNo != null ? p.lessonNo : null) });
-  log('отговор от обучаван изпратен');
-});
-
 /* ---------- старт ---------- */
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 else {
   app.whenReady().then(() => {
     loadCfg();
     agent = new AgentLogic(cfg.code);           // клиентска §3 логика (тип/слот/резервации/задачи)
-    if (cfg.courseData) try { agent.setCourseData(cfg.courseData); } catch {}   // кеширан курс (офлайн)
     state.init(app.getPath('userData'));
     session = new Session({ onChange: applySession });
 
@@ -342,8 +266,7 @@ else {
     timer = setInterval(() => {
       session.tick();
       evalLock();                                // §3 преоценка всяка секунда (изтичане/резервации)
-      if (++tickCount % 10 === 0) maybePresentLesson();   // авто-презентация по график (на 10с)
-      if (tickCount % 15 === 0) report();        // статус към мастера на всеки 15с
+      if (++tickCount % 15 === 0) report();        // статус към мастера на всеки 15с
       if (tickCount % Math.round(SAVE_EVERY_MS / 1000) === 0) session.save();  // устойчив запис на 2 мин
     }, 1000);
     setInterval(() => session.save(), SAVE_EVERY_MS);   // запазваме и когато не брои (expired/waiting)

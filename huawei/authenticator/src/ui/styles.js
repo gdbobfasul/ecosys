@@ -1,4 +1,4 @@
-// Version: 1.0018
+// Version: 1.0252
 // styles.js — инжектира CSS-а на приложението. Цветовете идват от THEME през
 // CSS променливи (зададени на :root в main.js), за да съвпадат с магазина.
 export const CSS = `
@@ -72,6 +72,17 @@ input:focus, select:focus { border-color: var(--primary); }
   box-shadow: 0 6px 18px rgba(0,0,0,.4); z-index: 6;
 }
 @media (max-width: 600px) { .fab { right: 20px; } }
+
+/* синхронизиране: двата номера са еднакви по размер */
+.syncnum { font: 700 1.7em ui-monospace, monospace; letter-spacing: 3px; text-align: center; padding: 14px 6px; }
+.syncmid { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 16px 0 2px; }
+.syncmid .btn { width: auto; }
+.syncmid .btn:disabled { opacity: .5; cursor: default; }
+.syncarrow { font-size: 2.4em; line-height: 1; color: var(--accent); }
+.syncover { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.syncbox { width: 100%; max-width: 380px; background: var(--bgCard); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.synccode { font: 800 2.4em ui-monospace, monospace; letter-spacing: 4px; text-align: center; color: var(--accent); direction: ltr; }
+.btn.more { width: auto; margin: 8px 0 0; padding: 6px 12px; font-size: .85em; }
 
 .row { display: flex; gap: 10px; }
 .row > * { flex: 1; }

@@ -1,9 +1,10 @@
-// Version: 1.0001
+// Version: 1.0252
 // token-edit.js — добавяне/редакция на custom токен (таб „Токени"). Полетата са като в
 // MetaMask „Import tokens": Token Contract Address, Token Symbol, Token Decimals. Плюс по избор
 // име и към коя мрежа е (връзка с таб „Мрежи"). Всичко в шифрования сейф — само на устройството.
 import { h, mount, toast, copyText } from '../ui/dom.js';
 import { t } from '../core/i18n.js';
+import { altsBlock } from '../ui/fields.js';
 import { addToken, updateToken, deleteToken, session } from '../core/storage.js';
 
 export function renderTokenEdit(root, nav, item) {
@@ -53,6 +54,7 @@ export function renderTokenEdit(root, nav, item) {
     h('label', { text: t('tok_decimals') }), decimals,
     h('label', { text: t('tok_network') }), network,
     h('label', { text: t('note') }), note,
+    altsBlock(item, { note: t('note') }),
     err,
     h('button', { class: 'btn accent', onclick: save, text: t('save') })
   ];

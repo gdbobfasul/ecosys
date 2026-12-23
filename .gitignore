@@ -226,3 +226,13 @@ apk/promo.json
 update-auth.txt
 pupikes-update-auth.txt
 apk/other/
+
+# програмите в desktop/pupikes-apps: копия и готови файлове от build.cjs
+desktop/pupikes-apps/**/node_modules/
+desktop/pupikes-apps/**/package-lock.json
+desktop/pupikes-apps/*/release/
+desktop/pupikes-apps/*/pupikes-updater/
+desktop/pupikes-apps/authenticator/web/
+desktop/pupikes-apps/learn/engine/
+# сървърът за синхронизиране: само номера и отпечатъци, но не са за git
+private/pupikes-authsync/data/

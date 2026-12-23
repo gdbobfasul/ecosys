@@ -388,6 +388,7 @@ fi
 # Агентите по машините + операторският GUI се връзват тук (zero-touch, по интернет).
 if [ "${INSTALL_LOCK:-0}" = 1 ]; then
     rstep "Pupikes-Club-Manager relay (kcy-pupikes-lock-relay ws :7712 + /lock/)" "sudo ${REMOTE_BASE}/36-setup-pupikes-lock-relay.sh"
+    rstep "Pupikes-Authenticator синхронизиране (kcy-pupikes-authsync ws :7714 + /authsync/)" "sudo ${REMOTE_BASE}/37-setup-pupikes-authsync.sh"
 fi
 
 # ══ 4/5  ТОКЕН МОНИТОРИ ══
@@ -447,7 +448,7 @@ echo -e "${GREEN}═════════════════════
 echo -e "${GREEN}  ✓ ПЪЛНАТА ИНСТАЛАЦИЯ ЗАВЪРШИ${NC}"
 echo -e "${GREEN}═══════════════════════════════════════════════════${NC}"
 echo ""
-echo -e "  Услуги:   ${CYAN}kcy-chat, kcy-eco3, kcy-portals, kcy-hlb, kcy-wnb, kcy-fbp$([ "${INSTALL_DOM:-0}" = 1 ] && echo ", kcy-pupikes-dom")$([ "${INSTALL_LOCK:-0}" = 1 ] && echo ", kcy-pupikes-lock-relay")${NC}"
+echo -e "  Услуги:   ${CYAN}kcy-chat, kcy-eco3, kcy-portals, kcy-hlb, kcy-wnb, kcy-fbp$([ "${INSTALL_DOM:-0}" = 1 ] && echo ", kcy-pupikes-dom")$([ "${INSTALL_LOCK:-0}" = 1 ] && echo ", kcy-pupikes-lock-relay, kcy-pupikes-authsync")${NC}"
 echo -e "  Монитори: ${CYAN}kcy-tokmon-token, kcy-tokmon-brch1, kcy-tokmon-multisig${NC}"
 echo -e "            (чакат адрес на токена в .env — бездействат докато не го впишеш)"
 echo ""
