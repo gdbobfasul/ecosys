@@ -2756,6 +2756,43 @@ run_choice() {
             run_cmd bash "$SCRIPT_DIR/restore-pupikes-app.sh"
             ;;
         57)
+            # ── 1) Java/Android: проверка и (по желание) инсталация тук. 2) Бърз избор: само променените апове. ──
+            . "$SCRIPT_DIR/lib/android-env.sh"
+            echo ""
+            B57="manual"
+            if ! ensure_android_env; then B57="stop"
+            else
+                PEND_RU="$(node "$SCRIPT_DIR/pending-rebuild.mjs" rustore 2>/dev/null)"
+                PEND_HW="$(node "$SCRIPT_DIR/pending-rebuild.mjs" huawei 2>/dev/null)"
+                if [ -n "$PEND_RU$PEND_HW" ]; then
+                    echo ""
+                    echo "  Какво да билдна?"
+                    echo "    1) Променените след последния билд (подписани, за магазина)"
+                    [ -n "$PEND_RU" ] && echo -e "         ${GRAY}RuStore ($(echo $PEND_RU | wc -w)): ${PEND_RU}${NC}"
+                    [ -n "$PEND_HW" ] && echo -e "         ${GRAY}Huawei ($(echo $PEND_HW | wc -w)): ${PEND_HW}${NC}"
+                    echo "    2) Сам ще избера приложения, вариант и магазин"
+                    read -p "  Избери [1-2, Enter=1]: " _b
+                    [ "$_b" = "2" ] || B57="pending"
+                fi
+            fi
+            case "$B57" in
+            stop) press_enter ;;
+            pending)
+                read -p "  Да ги кача ли след това и в pupikes.app? [Y/n]: " _u
+                for _st in rustore huawei; do
+                    [ "$_st" = rustore ] && _want="$PEND_RU" || _want="$PEND_HW"
+                    [ -n "$_want" ] || continue
+                    KCY_NO_LEGAL_SYNC=1 KCY_NO_PAUSE=1 KCY_APPS_ONLY="$_want" KCY_STORES="$_st" KCY_BUILD_VARIANT=release bash "$SCRIPT_DIR/release-apks.sh"
+                    # Билднати = тези, които вече не са в списъка на чакащите.
+                    _left=" $(node "$SCRIPT_DIR/pending-rebuild.mjs" "$_st" 2>/dev/null || echo "$_want") "; _ok=""; _bad=""
+                    for _n in $_want; do case "$_left" in *" $_n "*) _bad="$_bad $_n" ;; *) _ok="$_ok $_n" ;; esac; done
+                    echo ""
+                    [ -n "$_ok" ]  && echo -e "  ${GREEN}✓ ${_st}: билднати $(echo $_ok | wc -w) → apk/${_st}/release/${NC}"
+                    [ -n "$_bad" ] && echo -e "  ${RED}✗ ${_st}: не се билднаха:${_bad}${NC}"
+                    case "$_u" in n|N|н|Н) ;; *) [ -n "$_ok" ] && KCY_NO_PAUSE=1 KCY_APPS_ONLY="${_ok# }" KCY_STORES="$_st" bash "$SCRIPT_DIR/sync-apps.sh" prodts ;; esac
+                done
+                press_enter ;;
+            *)
             # ── Въпроси В НАЧАЛОТО: (1) дали/кои да кача след билда, (2) къде. После билд, после качване. ──
             echo ""
             echo "  Да кача ли аповете на сървъра?"
@@ -2826,7 +2863,8 @@ run_choice() {
                 echo -e "  ${CYAN}→ Качване на сървъра (${UP_TARGETS}${UP_APPS:+ · само: $UP_APPS})...${NC}"
                 KCY_NO_PAUSE=1 KCY_APPS_ONLY="$UP_APPS" KCY_STORES="${UP_STORES:-rustore huawei}" bash "$SCRIPT_DIR/sync-apps.sh" $UP_TARGETS
             fi
-            press_enter
+            press_enter ;;
+            esac
             ;;
         97)
             # ── Компилирай ВСИЧКИ приложения локално (чрез споделения build-all-clients.sh). БЕЗ деплой. ──
