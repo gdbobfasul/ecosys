@@ -359,7 +359,9 @@ sync_pupikes_catalog() {
         [ -f "$apks/$cf" ] && cp -u "$apks/$cf" "$dest/$cf" 2>/dev/null && got=$((got+1))
     done
     if [ "$got" -gt 0 ]; then echo -e "  ${GREEN}✓ каталог ($got файла) → $dest${NC}"
-    else echo -e "  ${YELLOW}! няма каталог в $apks — качи папката apk/ (index.html/catalog.json/лого) на сървъра${NC}"; fi
+    # точки 57/65 качват направо в $dest → празно $apks не е проблем, ако файловете вече са там
+    elif [ -s "$dest/index.html" ] && [ -s "$dest/catalog.json" ]; then echo -e "  ${GREEN}✓ каталогът е на място в $dest${NC}"
+    else echo -e "  ${YELLOW}! няма каталог в $dest — качи папката apk/ (index.html/catalog.json/лого) на сървъра${NC}"; fi
     # 2) всички построени APK/EXE → root-а (nginx решава кои са публични/зад парола)
     local n=0 f
     if [ -d "$apks" ]; then
@@ -367,7 +369,8 @@ sync_pupikes_catalog() {
     fi
     chmod -R 755 "$dest" 2>/dev/null || true
     if [ "$n" -gt 0 ]; then echo -e "  ${GREEN}✓ $n APK/EXE → $dest (публичните свободно, скритите с парола)${NC}"
-    else echo -e "  ${YELLOW}! няма построени APK в $apks — каталогът зарежда, но свалянето ще е 404, докато не билднеш+качиш${NC}"; fi
+    elif n=$(find "$dest" -type f \( -name "*.apk" -o -name "*.exe" \) 2>/dev/null | wc -l); [ "$n" -gt 0 ]; then echo -e "  ${GREEN}✓ $n APK/EXE вече са в $dest${NC}"
+    else echo -e "  ${YELLOW}! няма построени APK в $dest — каталогът зарежда, но свалянето ще е 404, докато не билднеш+качиш${NC}"; fi
 }
 
 # ── Публикувай правните страници (privacy + terms) за магазините ──
