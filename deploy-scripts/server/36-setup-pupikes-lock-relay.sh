@@ -112,5 +112,6 @@ echo -e "  ${GREEN}✓ Записан: ${NGINX_INC}${NC}"
 if nginx -t 2>/dev/null; then systemctl reload nginx; echo -e "  ${GREEN}✓ nginx презаредил${NC}"; else echo -e "  ${RED}✗ nginx -t се провали — махам include-а${NC}"; rm -f "$NGINX_INC"; nginx -t 2>/dev/null && systemctl reload nginx; fi
 nginx -T 2>/dev/null | grep -q 'kcy-apps/pupikes-lock' && echo -e "  ${GREEN}✓ Маршрутът е активен в nginx${NC}" || echo -e "  ${YELLOW}  ! include директивата още не е в основния конфиг — пусни ВЕДНЪЖ опция 2.${NC}"
 show_status
-[ -n "$PW_NEW" ] && echo -e "\n${YELLOW}  НОВА парола на оператора (запиши я в мениджър за пароли): ${OP_PW}${NC}"
+# Паролата НЕ се печата — изходът на менюто отива в лог.
+[ -n "$PW_NEW" ] && echo -e "\n${YELLOW}  Създадена е НОВА парола на оператора. Виж я като root на сървъра: cat ${PW_FILE}${NC}"
 echo -e "\n${GREEN}  Готово: ${SVC}. Агентите/операторът: wss://${MAIN_DOMAIN:-<домейн>}/lock/${NC}"
