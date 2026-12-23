@@ -572,7 +572,7 @@
   "pdfd.choose": "Choose a PDF file",
   "pdfd.choose_msg": "Choose a PDF file.",
   "pdfd.pagebreaks": "New Word page for every PDF page",
-  "pdfd.hint": "The text is read page by page and arranged into paragraphs. Works for PDFs with real text. Scanned documents (photos of pages) contain no text — the result would be empty. Formatting (fonts, tables, images) is not carried over — the text is.",
+  "pdfd.hint": "The text is read page by page and arranged into paragraphs. Works for PDFs with real text. Scanned documents (photos of pages) contain no text — the result would be empty. In “Editable text” mode tables, lists, sizes and bold/italic are kept; images are not carried over.",
   "pdfd.convert": "Make Word file",
   "pdfd.processing": "Processing… (large files may take a while)",
   "pdfd.done": "Done! The Word file (.docx) was downloaded: ",

@@ -572,7 +572,7 @@
   "pdfd.choose": "Choisis un fichier PDF",
   "pdfd.choose_msg": "Choisis un fichier PDF.",
   "pdfd.pagebreaks": "Nouvelle page Word pour chaque page du PDF",
-  "pdfd.hint": "Le texte est lu page par page et organisé en paragraphes. Fonctionne pour les PDF avec du vrai texte. Les documents scannés (photos de pages) n’ont pas de texte — le résultat serait vide. La mise en forme (polices, tableaux, images) n’est pas transférée — le texte l’est.",
+  "pdfd.hint": "Le texte est lu page par page et organisé en paragraphes. Fonctionne pour les PDF avec du vrai texte. Les documents scannés (photos de pages) n’ont pas de texte — le résultat serait vide. En mode « Texte modifiable », les tableaux, listes, tailles et gras/italique sont conservés ; les images ne sont pas transférées.",
   "pdfd.convert": "Créer le fichier Word",
   "pdfd.processing": "Traitement… (les gros fichiers peuvent prendre du temps)",
   "pdfd.done": "Terminé ! Le fichier Word (.docx) a été téléchargé : ",

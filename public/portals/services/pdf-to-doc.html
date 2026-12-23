@@ -1,4 +1,4 @@
-<!-- Version: 1.0003 -->
+<!-- Version: 1.0251 -->
 <!DOCTYPE html>
 <html lang="bg">
 <head>
@@ -55,7 +55,7 @@
     <p class="hint" data-i18n="pdfd.hint">
       Текстът се чете страница по страница и се подрежда в абзаци. Работи за PDF-и с ИСТИНСКИ текст.
       Сканирани документи (снимки на страници) нямат текст за извличане — за тях резултатът ще е празен.
-      Форматирането (шрифтове, таблици, картинки) не се пренася — пренася се текстът.
+      В режим „Редактируем текст“ се запазват таблиците, списъците, размерът и удебеленият/курсивният текст; картинките не се пренасят.
     </p>
 
     <button class="btn" id="goBtn" onclick="convert()" data-i18n="pdfd.convert">Направи Word файл</button>
@@ -114,196 +114,364 @@ function zipStore(files) {
   ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
   return new Blob([].concat(parts, central, [eocd]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
-// ── Извличане С ФОРМАТ: страница → модел { blocks: [ {type:'p',runs}|{type:'table',rows} ] }
-function pageToModel(textContent) {
-  var styles = textContent.styles || {};
-  // 1) редове по y (толеранс 3)
-  var lineMap = {};
-  for (var ii = 0; ii < textContent.items.length; ii++) {
-    var it = textContent.items[ii];
-    if (!it.str || !it.str.trim()) continue;
-    var key = Math.round(it.transform[5] / 3) * 3;
-    if (!lineMap[key]) lineMap[key] = { y: it.transform[5], items: [] };
-    var st = styles[it.fontName] || {};
-    var fam = String(st.fontFamily || '');
-    var size = Math.abs(it.transform[3]) || Math.abs(it.transform[0]) || 11;
-    lineMap[key].items.push({
-      x: it.transform[4],
-      w: it.width || 0,
-      str: it.str,
-      size: size,
-      bold: /bold|black|heavy/i.test((it.realFont || '') + ' ' + it.fontName + ' ' + fam),
-      italic: /italic|oblique/i.test((it.realFont || '') + ' ' + it.fontName + ' ' + fam),
-      font: (it.realFont ? String(it.realFont).replace(/^[A-Z]{6}\+/, '').replace(/[-,](Bold|Italic|Oblique|Regular|Light|Medium).*$/i, '') : '') || fam.replace(/^["']|["']$/g, '').split(',')[0] || null
-    });
-  }
-  var lines = Object.keys(lineMap).map(function (k) { return lineMap[k]; });
-  lines.sort(function (a, b) { return b.y - a.y; });
-  lines.forEach(function (ln) { ln.items.sort(function (a, b) { return a.x - b.x; }); });
+// ── Извличане С ФОРМАТ (v4): страница → блокове [ {type:'p',lines} | {type:'grid',rows} | {type:'table',grid} ]
+// Таблиците се строят по ЛИНИИТЕ, начертани в PDF-а (клетки, слети клетки, пренесен текст);
+// таблици без линии — по подравняването на колоните. Точките на списъците също се разпознават.
+var PDFD_FONTS = /^(Arial|Calibri|Cambria|Candara|Consolas|Constantia|Corbel|Courier|Georgia|Helvetica|Impact|Segoe|Tahoma|Times|Trebuchet|Verdana|Garamond|Palatino|Century|Book|Comic|Franklin|Gill)/i;
+function wordFont(raw, fam) {
+  // Вградените в PDF шрифтове често ги няма на компютъра → най-близкият стандартен (иначе Word смесва заместители)
+  var n = String(raw || '').replace(/^[A-Z]{6}\+/, '').replace(/[-,](Bold|Semi|Demi|Italic|Oblique|Regular|Light|Medium|Black|Roman).*$/i, '').replace(/(PS)?MT$/, '');
+  if (/^TimesNewRoman/i.test(n)) return 'Times New Roman';
+  if (/^CourierNew/i.test(n)) return 'Courier New';
+  if (/^SegoeUI/i.test(n)) return 'Segoe UI';
+  if (PDFD_FONTS.test(n) && !/^(Helvetica|Courier|Times)$/i.test(n)) return n.replace(/([a-z])([A-Z])/g, '$1 $2');
+  var all = n + ' ' + String(fam || '');
+  if (/mono|courier|code|consol/i.test(all)) return 'Courier New';
+  if (/sans|helvet/i.test(all)) return 'Arial';
+  if (/serif|times|roman|garamond/i.test(all)) return 'Times New Roman';
+  return 'Arial';
+}
 
-  // 2) „клетки" в реда: разцепваме при ХОРИЗОНТАЛНА дупка ≥ 12 (координати на PDF)
-  function lineCells(ln) {
-    var cells = []; var cur = null; var prevEnd = null;
-    for (var i2 = 0; i2 < ln.items.length; i2++) {
-      var t2 = ln.items[i2];
-      if (cur && prevEnd != null && (t2.x - prevEnd) < 12) {
-        cur.items.push(t2);
-      } else {
-        cur = { x: t2.x, items: [t2] }; cells.push(cur);
-      }
-      prevEnd = t2.x + (t2.w || t2.str.length * t2.size * 0.5);
+// Линии и точки от графиката на страницата, в координатите на текста.
+function pageGraphics(ol, OPS) {
+  var h = [], v = [], dots = [], m = [1, 0, 0, 1, 0, 0], stack = [], white = false;
+  function mul(a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; }
+  function pt(x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+  function seg(p, q) {
+    var dx = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]);
+    if (dy <= 1 && dx > 4) h.push({ y: (p[1] + q[1]) / 2, a: Math.min(p[0], q[0]), b: Math.max(p[0], q[0]) });
+    else if (dx <= 1 && dy > 4) v.push({ x: (p[0] + q[0]) / 2, a: Math.min(p[1], q[1]), b: Math.max(p[1], q[1]) });
+  }
+  function box(p, q, filled) {
+    var x0 = Math.min(p[0], q[0]), x1 = Math.max(p[0], q[0]), y0 = Math.min(p[1], q[1]), y1 = Math.max(p[1], q[1]);
+    var w = x1 - x0, hh = y1 - y0;
+    if (filled) {
+      if (hh <= 3 && w > 4 && w > hh * 2) h.push({ y: (y0 + y1) / 2, a: x0, b: x1 });
+      else if (w <= 3 && hh > 4) v.push({ x: (x0 + x1) / 2, a: y0, b: y1 });
+      else if (w >= 1.5 && w <= 7 && hh >= 1.5 && hh <= 7) dots.push({ x: x1, y: (y0 + y1) / 2 });
+    } else { seg([x0, y0], [x1, y0]); seg([x0, y1], [x1, y1]); seg([x0, y0], [x0, y1]); seg([x1, y0], [x1, y1]); }
+  }
+  function draw(ops, c, fill, stroke) {
+    var k = 0, cur = null, start = null, xs = [], ys = [], curved = false, add = function (p) { xs.push(p[0]); ys.push(p[1]); };
+    var flush = function () {
+      if (fill && xs.length > 2) box([Math.min.apply(null, xs), Math.min.apply(null, ys)], [Math.max.apply(null, xs), Math.max.apply(null, ys)], true);
+      xs = []; ys = [];
+    };
+    for (var i = 0; i < ops.length; i++) {
+      var o = ops[i], p;
+      if (o === OPS.rectangle) {
+        var a = pt(c[k], c[k + 1]), b = pt(c[k] + c[k + 2], c[k + 1] + c[k + 3]); k += 4;
+        if (fill) box(a, b, true); if (stroke) box(a, b, false);
+      } else if (o === OPS.moveTo) { flush(); cur = start = pt(c[k], c[k + 1]); k += 2; add(cur); }
+      else if (o === OPS.lineTo) { p = pt(c[k], c[k + 1]); k += 2; if (stroke && cur) seg(cur, p); add(p); cur = p; }
+      else if (o === OPS.curveTo) { cur = pt(c[k + 4], c[k + 5]); k += 6; add(cur); }
+      else if (o === OPS.curveTo2 || o === OPS.curveTo3) { cur = pt(c[k + 2], c[k + 3]); k += 4; add(cur); }
+      else if (o === OPS.closePath) { if (stroke && cur && start) seg(cur, start); cur = start; }
     }
+    flush();
+  }
+  var FILL = [OPS.fill, OPS.eoFill], STROKE = [OPS.stroke, OPS.closeStroke], BOTH = [OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke];
+  for (var i = 0; i < ol.fnArray.length; i++) {
+    var f = ol.fnArray[i], g = ol.argsArray[i];
+    if (f === OPS.save) stack.push([m, white]);
+    else if (f === OPS.restore || f === OPS.paintFormXObjectEnd) { var s = stack.pop(); if (s) { m = s[0]; white = s[1]; } }
+    else if (f === OPS.transform) m = mul(m, g);
+    else if (f === OPS.paintFormXObjectBegin) { stack.push([m, white]); if (g && g[0]) m = mul(m, g[0]); }
+    else if (f === OPS.setFillRGBColor) white = g[0] === 255 && g[1] === 255 && g[2] === 255;
+    else if (f === OPS.constructPath) {
+      var nx = ol.fnArray[i + 1], fl = FILL.indexOf(nx) >= 0 || BOTH.indexOf(nx) >= 0, st = STROKE.indexOf(nx) >= 0 || BOTH.indexOf(nx) >= 0;
+      if (fl && white && !st) continue;               // бял фон — не е линия
+      if (fl || st) draw(g[0], g[1], fl, st);         // изрязванията (clip) се пропускат
+    }
+  }
+  return { h: h, v: v, dots: dots };
+}
+
+// Свързаните линии → решетки: { xs, ys, rows:[[{c0,c1,vm,items}]] } (vm: 1 = начало на вертикално сливане, 2 = продължение)
+function findGrids(gfx) {
+  var T = 3, all = [], i, j;
+  if (!gfx) return [];
+  gfx.h.forEach(function (l) { all.push({ x0: l.a, x1: l.b, y0: l.y, y1: l.y, h: true, l: l }); });
+  gfx.v.forEach(function (l) { all.push({ x0: l.x, x1: l.x, y0: l.a, y1: l.b, h: false, l: l }); });
+  var par = all.map(function (_, k) { return k; });
+  function root(k) { while (par[k] !== k) k = par[k] = par[par[k]]; return k; }
+  for (i = 0; i < all.length; i++) for (j = i + 1; j < all.length; j++) {
+    var a = all[i], b = all[j];
+    if (a.x0 - T <= b.x1 && b.x0 - T <= a.x1 && a.y0 - T <= b.y1 && b.y0 - T <= a.y1) par[root(i)] = root(j);
+  }
+  var groups = {};
+  all.forEach(function (o, k) { var r = root(k); (groups[r] = groups[r] || []).push(o); });
+  function uniq(arr) { arr.sort(function (p, q) { return p - q; }); var out = []; arr.forEach(function (x) { if (!out.length || x - out[out.length - 1] > T + 1) out.push(x); }); return out; }
+  var grids = [];
+  Object.keys(groups).forEach(function (k) {
+    var g = groups[k], H = g.filter(function (o) { return o.h; }), V = g.filter(function (o) { return !o.h; });
+    if (!H.length || V.length < 2) return;
+    var xs = uniq(V.map(function (o) { return o.x0; }));
+    var yy = H.map(function (o) { return o.y0; });
+    yy.push(Math.min.apply(null, V.map(function (o) { return o.y0; })), Math.max.apply(null, V.map(function (o) { return o.y1; })));
+    var ys = uniq(yy).reverse();                       // отгоре надолу
+    if (xs.length < 2 || ys.length < 2 || (xs.length < 3 && ys.length < 3)) return;
+    function hasV(x, y) { return V.some(function (o) { return Math.abs(o.x0 - x) <= T + 1 && o.y0 - 1 <= y && o.y1 + 1 >= y; }); }
+    function hasH(y, x) { return H.some(function (o) { return Math.abs(o.y0 - y) <= T + 1 && o.x0 - 1 <= x && o.x1 + 1 >= x; }); }
+    var rows = [];
+    for (var r = 0; r + 1 < ys.length; r++) {
+      var mid = (ys[r] + ys[r + 1]) / 2, cells = [], c0 = 0;
+      for (var c = 1; c < xs.length; c++) if (c === xs.length - 1 || hasV(xs[c], mid)) { cells.push({ c0: c0, c1: c, vm: 0, items: [] }); c0 = c; }
+      if (r > 0) cells.forEach(function (cell) {
+        if (hasH(ys[r], (xs[cell.c0] + xs[cell.c1]) / 2)) return;
+        var up = rows[r - 1].filter(function (u) { return u.c0 === cell.c0 && u.c1 === cell.c1; })[0];
+        if (up) { cell.vm = 2; if (!up.vm) up.vm = 1; }
+      });
+      rows.push(cells);
+    }
+    grids.push({ xs: xs, ys: ys, rows: rows });
+  });
+  return grids;
+}
+
+function textItems(textContent) {
+  var styles = textContent.styles || {}, out = [], blank = false;
+  (textContent.items || []).forEach(function (it) {
+    if (!it.str || !it.str.trim()) { if (it.str) blank = true; return; }
+    var fam = String((styles[it.fontName] || {}).fontFamily || ''), nm = (it.realFont || '') + ' ' + it.fontName;
+    var size = Math.abs(it.transform[3]) || Math.abs(it.transform[0]) || 11;
+    out.push({
+      x: it.transform[4], y: it.transform[5], w: it.width || it.str.length * size * 0.5, str: it.str, size: size, sp: blank,
+      bold: /bold|black|heavy/i.test(nm + ' ' + fam), italic: /italic|oblique/i.test(nm + ' ' + fam), font: wordFont(it.realFont, fam)
+    });
+    blank = false;
+  });
+  return out;
+}
+function itemsToLines(items) {
+  var lines = [];
+  items.slice().sort(function (a, b) { return b.y - a.y; }).forEach(function (t2) {
+    var last = lines[lines.length - 1];
+    if (last && Math.abs(last.y - t2.y) <= Math.max(2, t2.size * 0.25)) last.items.push(t2);
+    else lines.push({ y: t2.y, items: [t2] });
+  });
+  lines.forEach(function (ln) {
+    ln.items.sort(function (a, b) { return a.x - b.x; });
+    var f = ln.items[0], e = ln.items[ln.items.length - 1];
+    ln.x = f.x; ln.r = e.x + e.w; ln.size = Math.max.apply(null, ln.items.map(function (q) { return q.size; }));
+    ln.bold = ln.items.every(function (q) { return q.bold; });
+  });
+  return lines;
+}
+function needSpace(prev, cur) {
+  if (/\s$/.test(prev.str) || /^\s/.test(cur.str)) return false;
+  var gap = cur.x - (prev.x + prev.w);
+  return gap > cur.size * 0.12 || (cur.sp && gap > -cur.size * 0.05);
+}
+function lineText(ln) { var o = '', p = null; ln.items.forEach(function (q) { o += (p && needSpace(p, q) ? ' ' : '') + q.str; p = q; }); return o; }
+function gluedToNext(txt) { return /[^\s\-–—][\-]$/.test(txt) || /\d–$/.test(txt); }   // „по-|дълго", „40–|60"
+
+function pageToModel(textContent, gfx, skip) {
+  var grids = findGrids(gfx), dots = (gfx && gfx.dots) || [], free = [];
+  textItems(textContent).forEach(function (t2) {
+    var cx = t2.x + t2.w / 2, cy = t2.y + t2.size * 0.3;
+    for (var g = 0; g < grids.length; g++) {
+      var G = grids[g];
+      if (cx < G.xs[0] || cx > G.xs[G.xs.length - 1] || cy > G.ys[0] || cy < G.ys[G.ys.length - 1]) continue;
+      for (var r = 0; r + 1 < G.ys.length; r++) if (cy <= G.ys[r] && cy >= G.ys[r + 1]) {
+        var cell = G.rows[r].filter(function (c) { return cx >= G.xs[c.c0] && cx <= G.xs[c.c1]; })[0];
+        if (cell) { cell.items.push(t2); G.used = true; return; }
+      }
+    }
+    free.push(t2);
+  });
+  grids = grids.filter(function (G) { return G.used; });
+  var lines = itemsToLines(free);
+  if (skip) lines = lines.filter(function (ln) { return !skip(ln); });
+
+  // точка на списък: начертана вляво от реда или знак „•" в началото му
+  lines.forEach(function (ln) {
+    var f = ln.items[0];
+    if (/^[•▪◦‣●■○]/.test(f.str)) {
+      var rest = f.str.replace(/^[•▪◦‣●■○]\s*/, '');
+      if (rest) { f.str = rest; ln.bullet = true; }
+      else if (ln.items.length > 1) { ln.items.shift(); ln.x = ln.items[0].x; ln.bullet = true; }
+    } else if (dots.some(function (d) { return ln.x - d.x > 2 && ln.x - d.x < 24 && d.y > ln.y - 1 && d.y < ln.y + ln.size; })) ln.bullet = true;
+  });
+
+  function lineCells(ln) {
+    var cells = [], cur = null, end = null;
+    ln.items.forEach(function (t2) {
+      if (cur && t2.x - end < Math.max(12, t2.size)) cur.items.push(t2); else { cur = { x: t2.x, items: [t2] }; cells.push(cur); }
+      end = t2.x + t2.w;
+    });
     return cells;
   }
-
-  // 3) ТАБЛИЦИ чрез КОЛОННА РЕКОНСТРУКЦИЯ (v3): последователните редове с ≥2 клетки
-  // се събират в блок; от ВСИЧКИ техни клетки се клъстерират началните x-та → колоните
-  // на таблицата; всяка клетка отива в най-близката колона. Така работи и с OCR слой
-  // (сканирани документи), където колоните не са идеално подравнени, а клетка може да
-  // се пренася на следващ ред (влиза като отделен ред от таблицата — приемливо).
   var pageLeft = Infinity, pageRight = 0;
-  for (var pl = 0; pl < lines.length; pl++) {
-    var ln0 = lines[pl];
-    var first = ln0.items[0], last = ln0.items[ln0.items.length - 1];
-    if (first.x < pageLeft) pageLeft = first.x;
-    var re2 = last.x + (last.w || last.str.length * last.size * 0.5);
-    if (re2 > pageRight) pageRight = re2;
-  }
-  if (!isFinite(pageLeft)) { pageLeft = 0; pageRight = 612; }
-
-  function clusterColumns(rows) {
-    var xs = [];
-    rows.forEach(function (cells) { cells.forEach(function (c) { xs.push(c.x); }); });
-    xs.sort(function (a, b) { return a - b; });
-    var cols = [];
-    for (var xi = 0; xi < xs.length; xi++) {
-      if (!cols.length || xs[xi] - cols[cols.length - 1].sum / cols[cols.length - 1].n > 22) {
-        cols.push({ sum: xs[xi], n: 1 });
-      } else { cols[cols.length - 1].sum += xs[xi]; cols[cols.length - 1].n++; }
-    }
-    return cols.map(function (c) { return c.sum / c.n; });
-  }
-
+  lines.forEach(function (ln) { pageLeft = Math.min(pageLeft, ln.x); pageRight = Math.max(pageRight, ln.r); });
+  grids.forEach(function (G) { pageLeft = Math.min(pageLeft, G.xs[0]); pageRight = Math.max(pageRight, G.xs[G.xs.length - 1]); });
   function lineAlign(ln) {
-    var first = ln.items[0], last = ln.items[ln.items.length - 1];
-    var leftGap = first.x - pageLeft;
-    var rightGap = pageRight - (last.x + (last.w || last.str.length * last.size * 0.5));
-    if (leftGap > 40 && rightGap > 40 && Math.abs(leftGap - rightGap) < Math.max(30, (leftGap + rightGap) * 0.25)) return 'center';
-    if (rightGap < 25 && leftGap > 120) return 'right';
+    var lg = ln.x - pageLeft, rg = pageRight - ln.r;
+    if (ln.bullet) return null;
+    if (lg > 40 && rg > 40 && Math.abs(lg - rg) < Math.max(30, (lg + rg) * 0.1)) return 'center';
+    if (rg < 25 && lg > 120) return 'right';
     return null;
   }
+  // най-честата стъпка между редовете (за границите на абзаците) и основният размер на текста
+  var hist = {}, sizes = {}, step = 0, body = 11, k;
+  lines.forEach(function (ln, n) {
+    var sk = Math.round(ln.size * 2) / 2; sizes[sk] = (sizes[sk] || 0) + lineText(ln).length;
+    if (!n) return; var q = (lines[n - 1].y - ln.y) / ln.size; if (q > 0.8 && q < 2.2) { var kk = Math.round(q * 20) / 20; hist[kk] = (hist[kk] || 0) + 1; }
+  });
+  for (k in hist) if (!step || hist[k] > hist[step] || (hist[k] === hist[step] && +k < +step)) step = +k;
+  for (k in sizes) if (!sizes[body] || sizes[k] > sizes[body]) body = +k;
+  step = step || 1.4;
 
-  var blocks = [];
-  var i3 = 0;
-  var gaps = [];
-  for (var g = 1; g < lines.length; g++) gaps.push(lines[g - 1].y - lines[g].y);
-  var sortedG = gaps.slice().sort(function (a, b) { return a - b; });
-  var median = sortedG.length ? sortedG[Math.floor((sortedG.length - 1) / 2)] : 14;
+  function newPara(a, b) {
+    if (b.bullet || Math.abs(a.size - b.size) > 0.8 || a.bold !== b.bold && (a.bold || b.bold) && (a.y - b.y) / b.size > step * 1.08) return true;
+    if ((a.y - b.y) / Math.max(a.size, b.size) > step * 1.2) return true;
+    if (Math.abs(a.x - b.x) > 14 && !lineAlign(a)) return true;
+    // предният ред свършва рано, а следващата дума е щяла да се събере → нов абзац
+    var right = 0; lines.forEach(function (ln) { if (Math.abs(ln.x - a.x) < 4) right = Math.max(right, ln.r); });
+    var word = 0; for (var n = 0; n < b.items.length; n++) { if (n && needSpace(b.items[n - 1], b.items[n])) break; var w0 = b.items[n].str.trim().split(/\s/)[0]; word += b.items[n].w * w0.length / b.items[n].str.length; if (w0 !== b.items[n].str.trim()) break; }
+    return right - a.r > word + a.size * 1.2;
+  }
 
-  while (i3 < lines.length) {
-    var cells0 = lineCells(lines[i3]);
-    if (cells0.length >= 2) {
-      // събери блока от последователни многоклетъчни редове
-      var rawRows = [cells0]; var j3 = i3 + 1;
-      while (j3 < lines.length) {
-        var cj = lineCells(lines[j3]);
-        if (cj.length >= 2) { rawRows.push(cj); j3++; }
-        else if (cj.length === 1 && j3 + 1 < lines.length && lineCells(lines[j3 + 1]).length >= 2) {
-          // единичен ред МЕЖДУ табличните (пренесена клетка, напр. втори ред от име) —
-          // влиза като ред на таблицата в своята колона, без да я къса
-          rawRows.push(cj); j3++;
-        }
-        else break;
+  var blocks = [], i = 0, gi = 0;
+  grids.sort(function (a, b) { return b.ys[0] - a.ys[0]; });
+  function gridsAbove(y) { while (gi < grids.length && grids[gi].ys[0] > y) { blocks.push({ type: 'grid', xs: grids[gi].xs, rows: grids[gi].rows }); gi++; } }
+  function gridBetween(a, b) { return grids.some(function (G) { return G.ys[0] <= a.y + 2 && G.ys[0] > b.y; }); }
+  while (i < lines.length) {
+    gridsAbove(lines[i].y);
+    var c0 = lines[i].bullet ? [] : lineCells(lines[i]);
+    if (c0.length >= 2) {                               // таблица без линии
+      var raw = [c0], j = i + 1;
+      while (j < lines.length && !lines[j].bullet && !gridBetween(lines[j - 1], lines[j]) && (lines[j - 1].y - lines[j].y) < lines[j].size * 4) {
+        var cj = lineCells(lines[j]);
+        if (cj.length >= 2 || (j + 1 < lines.length && !lines[j + 1].bullet && lineCells(lines[j + 1]).length >= 2 && cj[0].x > pageLeft + 5)) { raw.push(cj); j++; } else break;
       }
-      if (rawRows.length >= 2) {
-        var colXs = clusterColumns(rawRows);
-        if (colXs.length >= 2) {
-          var grid = rawRows.map(function (cells) {
-            var row = new Array(colXs.length);
+      if (raw.length >= 2) {
+        var xs2 = [], cols = [];
+        raw.forEach(function (cells) { cells.forEach(function (c) { xs2.push(c.x); }); });
+        xs2.sort(function (a, b) { return a - b; });
+        xs2.forEach(function (x) { var L = cols[cols.length - 1]; if (!L || x - L.sum / L.n > 22) cols.push({ sum: x, n: 1 }); else { L.sum += x; L.n++; } });
+        cols = cols.map(function (c) { return c.sum / c.n; });
+        if (cols.length >= 2) {
+          blocks.push({ type: 'table', nCols: cols.length, grid: raw.map(function (cells) {
+            var row = new Array(cols.length);
             cells.forEach(function (c) {
               var best = 0, bd = Infinity;
-              for (var ci = 0; ci < colXs.length; ci++) {
-                var d = Math.abs(c.x - colXs[ci]);
-                if (d < bd) { bd = d; best = ci; }
-              }
-              if (row[best]) row[best].items = row[best].items.concat(c.items);
-              else row[best] = { x: c.x, items: c.items };
+              cols.forEach(function (x, ci) { var d = Math.abs(c.x - x); if (d < bd) { bd = d; best = ci; } });
+              if (row[best]) row[best].items = row[best].items.concat(c.items); else row[best] = { x: c.x, items: c.items };
             });
             return row;
-          });
-          blocks.push({ type: 'table', grid: grid, nCols: colXs.length });
-          i3 = j3; continue;
+          }) });
+          i = j; continue;
         }
       }
     }
-    // обикновен ред → абзац (слепване по вертикалната дупка), с подравняване
-    var para = { type: 'p', lines: [lines[i3]], align: lineAlign(lines[i3]) };
-    var k3 = i3 + 1;
-    while (k3 < lines.length) {
-      var gap = lines[k3 - 1].y - lines[k3].y;
-      if (gap > median * 1.8) break;
-      if (lineCells(lines[k3]).length >= 2) break;
-      para.lines.push(lines[k3]); k3++;
-    }
-    blocks.push(para);
-    i3 = k3;
+    var first = lines[i], p = { type: 'p', lines: [first], align: lineAlign(first), bullet: !!first.bullet, level: first.size >= body * 1.6 ? 1 : first.size >= body * 1.12 ? 2 : 0 };
+    i++;
+    while (i < lines.length && !gridBetween(lines[i - 1], lines[i]) && !newPara(lines[i - 1], lines[i]) && lineCells(lines[i]).length < 2) p.lines.push(lines[i++]);
+    blocks.push(p);
   }
+  gridsAbove(-Infinity);
   return blocks;
+}
+
+// pages = [{tc, gfx}] → блокове по страници. flow=true (без нова страница): маха повтарящите се
+// колонтитули и съединява таблиците и абзаците, прекъснати от края на страницата.
+function pagesToModel(pages, flow) {
+  var skip = null;
+  if (flow && pages.length > 2) {
+    var seen = {}, norm = function (ln) { return lineText(ln).replace(/\d+/g, '#').trim() + '@' + Math.round(ln.y / 6); };
+    pages.forEach(function (pg) {
+      var L = itemsToLines(textItems(pg.tc)); if (!L.length) return;
+      [L[0], L[L.length - 1]].forEach(function (ln) { var n = norm(ln); seen[n] = (seen[n] || 0) + 1; });
+    });
+    skip = function (ln) { return seen[norm(ln)] >= Math.max(3, pages.length * 0.6); };
+  }
+  var out = pages.map(function (pg) { return pageToModel(pg.tc, pg.gfx, skip); });
+  if (!flow) return out;
+  var cellTxt = function (row) { return row.map(function (c) { return itemsToLines(c.items).map(lineText).join(' '); }).join('|'); };
+  var all = [];
+  out.forEach(function (blocks) {
+    blocks.forEach(function (b, n) {
+      var a = all[all.length - 1];
+      if (!n && a && a.type === 'grid' && b.type === 'grid' && a.xs.length === b.xs.length && a.xs.every(function (x, q) { return Math.abs(x - b.xs[q]) < 5; })) {
+        a.rows = a.rows.concat(cellTxt(a.rows[0]) === cellTxt(b.rows[0]) ? b.rows.slice(1) : b.rows); return;
+      }
+      if (!n && a && a.type === 'p' && b.type === 'p' && !b.bullet && !a.level && !b.level) {
+        var tail = lineText(a.lines[a.lines.length - 1]), head = lineText(b.lines[0]);
+        if (!/[.!?:;…]\s*$/.test(tail) && head[0] === head[0].toLowerCase()) { a.lines = a.lines.concat(b.lines); return; }
+      }
+      all.push(b);
+    });
+  });
+  return [all];
 }
 
 // ── WordprocessingML ──
 function xmlEsc(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
 }
-function runXml(t2) {
-  var sz = Math.max(2, Math.round(t2.size * 2));     // половин пунктове
-  var pr = '<w:rPr>' +
-    (t2.font ? '<w:rFonts w:ascii="' + xmlEsc(t2.font) + '" w:hAnsi="' + xmlEsc(t2.font) + '"/>' : '') +
-    (t2.bold ? '<w:b/>' : '') + (t2.italic ? '<w:i/>' : '') +
-    '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr>';
-  return '<w:r>' + pr + '<w:t xml:space="preserve">' + xmlEsc(t2.str) + '</w:t></w:r>';
-}
-function itemsToRuns(items) {
-  // съседни парчета с еднакъв стил → един пас; интервал между отдалечени
-  var out = ''; var prev = null;
-  for (var i4 = 0; i4 < items.length; i4++) {
-    var t3 = items[i4];
-    if (prev && !/\s$/.test(prev.str) && !/^\s/.test(t3.str)) {
-      out += runXml({ str: ' ', size: t3.size, bold: false, italic: false, font: t3.font });
-    }
-    out += runXml(t3); prev = t3;
+function linesToRuns(lines) {
+  // един шрифт за целия абзац (PDF-ите сменят вградения шрифт между букви и цифри)
+  var fonts = {}, main = 'Arial', most = 0;
+  lines.forEach(function (ln) { ln.items.forEach(function (q) { fonts[q.font] = (fonts[q.font] || 0) + (q.str.match(/[^\s\d.,:;()\-–—]/g) || []).length + 0.01; }); });
+  Object.keys(fonts).forEach(function (n) { if (fonts[n] > most) { most = fonts[n]; main = n; } });
+  // съседни парчета с еднакъв вид → един пас, за да се редактира и търси нормално
+  var runs = [];
+  function push(str, q) {
+    var L = runs[runs.length - 1], sz = Math.max(2, Math.round(q.size * 2));
+    if (L && L.bold === q.bold && L.italic === q.italic && L.sz === sz) L.str += str;
+    else runs.push({ str: str, bold: q.bold, italic: q.italic, sz: sz });
   }
-  return out;
+  lines.forEach(function (ln, n) {
+    var prev = null;
+    ln.items.forEach(function (q) {
+      if (!prev && n && runs.length && !gluedToNext(lineText(lines[n - 1]))) runs[runs.length - 1].str += ' ';
+      if (prev && needSpace(prev, q)) runs[runs.length - 1].str += ' ';
+      push(q.str, q); prev = q;
+    });
+  });
+  return runs.map(function (r) {
+    var f = xmlEsc(main);
+    return '<w:r><w:rPr><w:rFonts w:ascii="' + f + '" w:hAnsi="' + f + '" w:cs="' + f + '"/>' + (r.bold ? '<w:b/>' : '') + (r.italic ? '<w:i/>' : '') +
+      '<w:sz w:val="' + r.sz + '"/><w:szCs w:val="' + r.sz + '"/></w:rPr><w:t xml:space="preserve">' + xmlEsc(r.str) + '</w:t></w:r>';
+  }).join('');
 }
-function paraXml(lines, align) {
-  // редовете на един абзац се сливат; всеки ред пази своите стилови пасове
-  var runs = '';
-  for (var i5 = 0; i5 < lines.length; i5++) {
-    if (i5 > 0) runs += runXml({ str: ' ', size: lines[i5].items[0].size, bold: false, italic: false, font: null });
-    runs += itemsToRuns(lines[i5].items);
-  }
-  var pr = align ? '<w:pPr><w:jc w:val="' + align + '"/></w:pPr>' : '';
-  return '<w:p>' + pr + runs + '</w:p>';
+function paraXml(b) {
+  var pr = (b.level ? '<w:keepNext/>' : '') + (b.bullet ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : '') +
+    '<w:spacing w:before="' + (b.level ? 240 : 0) + '" w:after="' + (b.bullet ? 60 : 120) + '"/>' +
+    (b.align ? '<w:jc w:val="' + b.align + '"/>' : '') + (b.level ? '<w:outlineLvl w:val="' + (b.level - 1) + '"/>' : '');
+  return '<w:p><w:pPr>' + pr + '</w:pPr>' + linesToRuns(b.lines) + '</w:p>';
 }
-function tableXml(grid, nCols) {
-  var xml = '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/>' +
-    '<w:tblBorders><w:top w:val="single" w:sz="4" w:color="999999"/><w:left w:val="single" w:sz="4" w:color="999999"/>' +
-    '<w:bottom w:val="single" w:sz="4" w:color="999999"/><w:right w:val="single" w:sz="4" w:color="999999"/>' +
-    '<w:insideH w:val="single" w:sz="4" w:color="999999"/><w:insideV w:val="single" w:sz="4" w:color="999999"/></w:tblBorders></w:tblPr>';
-  grid.forEach(function (row) {
-    xml += '<w:tr>';
-    for (var c5 = 0; c5 < nCols; c5++) {
-      var cell = row[c5];
-      xml += '<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr><w:p>' +
-        (cell ? itemsToRuns(cell.items) : '') + '</w:p></w:tc>';
-    }
+function tableXml(widths, rows) {
+  var side = function (n) { return '<w:' + n + ' w:val="single" w:sz="4" w:space="0" w:color="999999"/>'; };
+  var sum = widths.reduce(function (a, b) { return a + b; }, 0);
+  var xml = '<w:tbl><w:tblPr><w:tblW w:w="' + sum + '" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(side).join('') +
+    '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
+    widths.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>';
+  rows.forEach(function (row, n) {
+    xml += '<w:tr><w:trPr><w:cantSplit/>' + (n || rows.length < 4 ? '' : '<w:tblHeader/>') + '</w:trPr>';
+    row.forEach(function (c) {
+      var w = 0; for (var q = c.c0; q < c.c1; q++) w += widths[q];
+      xml += '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (c.c1 - c.c0 > 1 ? '<w:gridSpan w:val="' + (c.c1 - c.c0) + '"/>' : '') +
+        (c.vm ? '<w:vMerge' + (c.vm === 1 ? ' w:val="restart"' : '') + '/>' : '') + '</w:tcPr><w:p>' + linesToRuns(itemsToLines(c.items)) + '</w:p></w:tc>';
+    });
     xml += '</w:tr>';
   });
-  xml += '</w:tbl><w:p/>';
-  return xml;
+  return xml + '</w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>';
 }
-
+function blockXml(b, pageW) {
+  if (b.type === 'p') return paraXml(b);
+  if (b.type === 'grid') {
+    var span = b.xs[b.xs.length - 1] - b.xs[0], total = Math.min(pageW, Math.round(span * 20));
+    return tableXml(b.xs.slice(1).map(function (x, n) { return Math.round((x - b.xs[n]) / span * total); }), b.rows);
+  }
+  var widths = [], rows = b.grid.map(function (row) {
+    var o = []; for (var c = 0; c < b.nCols; c++) o.push({ c0: c, c1: c + 1, vm: 0, items: row[c] ? row[c].items : [] }); return o;
+  });
+  for (var n = 0; n < b.nCols; n++) widths.push(Math.floor(pageW / b.nCols));
+  return tableXml(widths, rows);
+}
 // ── Сглобяване на .docx (двата режима). images = [{data:Uint8Array,wPx,hPx}] при 'exact'.
 function buildDocx2(opts) {
   var enc = new TextEncoder();
@@ -314,6 +482,7 @@ function buildDocx2(opts) {
   var docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
   var body = '';
+  var pw = Math.round((opts.width || 595.3) * 20), ph = Math.round((opts.height || 841.9) * 20);   // размерът на листа от PDF-а
   if (opts.mode === 'exact') {
     for (var p5 = 0; p5 < opts.images.length; p5++) {
       var img = opts.images[p5];
@@ -341,28 +510,31 @@ function buildDocx2(opts) {
       var blocks = opts.pages[p6];
       for (var b6 = 0; b6 < blocks.length; b6++) {
         var blk = blocks[b6];
-        body += blk.type === 'table' ? tableXml(blk.grid, blk.nCols) : paraXml(blk.lines, blk.align);
+        body += blockXml(blk, pw - 2268);
       }
     }
   }
   if (!body) body = '<w:p/>';
-  docRels += '</Relationships>';
+  docRels += '<Relationship Id="rIdNum" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>';
+  var numbering = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>';
   var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
     'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
     'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-    '<w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>';
+    '<w:body>' + body + '<w:sectPr><w:pgSz w:w="' + pw + '" w:h="' + ph + '"' + (pw > ph ? ' w:orient="landscape"' : '') + '/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
   var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
     '<Default Extension="xml" ContentType="application/xml"/>' +
     '<Default Extension="png" ContentType="image/png"/>' +
     '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>' +
     '</Types>';
   files.unshift({ name: '[Content_Types].xml', data: enc.encode(contentTypes) });
   files.push({ name: '_rels/.rels', data: enc.encode(rels) });
   files.push({ name: 'word/_rels/document.xml.rels', data: enc.encode(docRels) });
   files.push({ name: 'word/document.xml', data: enc.encode(documentXml) });
+  files.push({ name: 'word/numbering.xml', data: enc.encode(numbering) });
   return files;   // подава се на zipStore(...)
 }
 
@@ -397,18 +569,19 @@ async function convert() {
       }
       filesOut = buildDocx2({ mode: 'exact', images: images });
     } else {
-      var pages = []; var total = 0;
+      var pages = []; var total = 0; var size = {};
       for (var j = 1; j <= pdf.numPages; j++) {
         var pg = await pdf.getPage(j);
         var tc = await pg.getTextContent();
-        try { await pg.getOperatorList(); } catch (e) {}   // зарежда шрифтовете в commonObjs (за bold/името)
+        var gfx = null;
+        try { gfx = pageGraphics(await pg.getOperatorList(), pdfjsLib.OPS); } catch (e) {}   // зарежда шрифтовете в commonObjs (за bold/името)
         try { for (var q6 = 0; q6 < tc.items.length; q6++) { var it6 = tc.items[q6]; if (it6.fontName && pg.commonObjs.has(it6.fontName)) { var fo = pg.commonObjs.get(it6.fontName); if (fo && fo.name) it6.realFont = fo.name; } } } catch (e) {}
-        var blocks = pageToModel(tc);
-        total += blocks.length; pages.push(blocks);
+        total += tc.items.filter(function (it) { return it.str && it.str.trim(); }).length; pages.push({ tc: tc, gfx: gfx });
+        if (j === 1) { var vp1 = pg.getViewport({ scale: 1 }); size = { width: vp1.width, height: vp1.height }; }
         bar.style.width = Math.round(j / pdf.numPages * 100) + '%';
       }
       if (!total) { setStatus('err', T('pdfd.empty', 'В този PDF няма текст за извличане.')); btn.disabled = false; return; }
-      filesOut = buildDocx2({ mode: 'editable', pages: pages, pageBreaks: pageBreaks });
+      filesOut = buildDocx2({ mode: 'editable', pages: pagesToModel(pages, !pageBreaks), pageBreaks: pageBreaks, width: size.width, height: size.height });
     }
     var blob = zipStore(filesOut);
     var a = document.createElement('a');

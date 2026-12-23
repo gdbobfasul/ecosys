@@ -572,7 +572,7 @@
   "pdfd.choose": "PDF-Datei wählen",
   "pdfd.choose_msg": "PDF-Datei wählen.",
   "pdfd.pagebreaks": "Neue Word-Seite für jede PDF-Seite",
-  "pdfd.hint": "Der Text wird Seite für Seite gelesen und in Absätze gegliedert. Funktioniert bei PDFs mit echtem Text. Gescannte Dokumente (Seitenfotos) enthalten keinen Text — das Ergebnis wäre leer. Formatierung (Schriften, Tabellen, Bilder) wird nicht übernommen — der Text schon.",
+  "pdfd.hint": "Der Text wird Seite für Seite gelesen und in Absätze gegliedert. Funktioniert bei PDFs mit echtem Text. Gescannte Dokumente (Seitenfotos) enthalten keinen Text — das Ergebnis wäre leer. Im Modus „Bearbeitbarer Text“ bleiben Tabellen, Listen, Größen und Fett/Kursiv erhalten; Bilder werden nicht übernommen.",
   "pdfd.convert": "Word-Datei erstellen",
   "pdfd.processing": "Verarbeitung… (große Dateien können dauern)",
   "pdfd.done": "Fertig! Die Word-Datei (.docx) wurde heruntergeladen: ",

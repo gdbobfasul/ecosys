@@ -572,7 +572,7 @@
   "pdfd.choose": "Escolhe um ficheiro PDF",
   "pdfd.choose_msg": "Escolhe um ficheiro PDF.",
   "pdfd.pagebreaks": "Nova página Word para cada página do PDF",
-  "pdfd.hint": "O texto é lido página a página e organizado em parágrafos. Funciona com PDF de texto real. Documentos digitalizados (fotos de páginas) não têm texto — o resultado ficaria vazio. A formatação (fontes, tabelas, imagens) não é transferida — o texto é.",
+  "pdfd.hint": "O texto é lido página a página e organizado em parágrafos. Funciona com PDF de texto real. Documentos digitalizados (fotos de páginas) não têm texto — o resultado ficaria vazio. No modo «Texto editável», tabelas, listas, tamanhos e negrito/itálico são mantidos; as imagens não são transferidas.",
   "pdfd.convert": "Criar ficheiro Word",
   "pdfd.processing": "A processar… (ficheiros grandes podem demorar)",
   "pdfd.done": "Pronto! O ficheiro Word (.docx) foi descarregado: ",

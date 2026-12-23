@@ -572,7 +572,7 @@
   "pdfd.choose": "Elige un archivo PDF",
   "pdfd.choose_msg": "Elige un archivo PDF.",
   "pdfd.pagebreaks": "Nueva página de Word por cada página del PDF",
-  "pdfd.hint": "El texto se lee página por página y se organiza en párrafos. Funciona con PDF de texto real. Los documentos escaneados (fotos de páginas) no tienen texto — el resultado sería vacío. El formato (fuentes, tablas, imágenes) no se transfiere — el texto sí.",
+  "pdfd.hint": "El texto se lee página por página y se organiza en párrafos. Funciona con PDF de texto real. Los documentos escaneados (fotos de páginas) no tienen texto — el resultado sería vacío. En el modo «Texto editable» se conservan tablas, listas, tamaños y negrita/cursiva; las imágenes no se transfieren.",
   "pdfd.convert": "Crear archivo Word",
   "pdfd.processing": "Procesando… (los archivos grandes pueden tardar)",
   "pdfd.done": "¡Listo! El archivo Word (.docx) se descargó: ",
