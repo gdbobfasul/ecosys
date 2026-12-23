@@ -1,6 +1,6 @@
 // Version: 1.0252
-// Pupikes-Learn — обученията, отделени от Pupikes-Club-Manager. Една програма за двете страни:
-// преподавател (курсисти, график, цени, отговори) и курсист (уроци и задачи; никога не заключва компютъра).
+// Pupikes-Install-n-Learn — обученията, отделени от Pupikes-Club-Manager. Една програма за двете страни:
+// преподавател (курсисти, график, цени, отговори, инсталиране и настройване) и курсист (уроци, задачи; инсталира само след съгласие).
 'use strict';
 const { app, BrowserWindow, ipcMain } = require('electron');
 const fs = require('fs');
@@ -11,7 +11,7 @@ else {
   const file = path.join(app.getPath('userData'), 'role.json');
   const arg = (process.argv.find((a) => a.startsWith('--role=')) || '').split('=')[1];
   let role = arg; if (!role) try { role = JSON.parse(fs.readFileSync(file, 'utf8')).role; } catch {}
-  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-learn', busy: () => !!(global.__learnBusy && global.__learnBusy()) });
+  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-install-n-learn', busy: () => !!(global.__learnBusy && global.__learnBusy()) });
   const save = (r) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify({ role: r })); };
   const go = () => require(role === 'student' ? './student/main.cjs' : './operator/main.cjs');
 
@@ -22,7 +22,7 @@ else {
   });
   if (role === 'student' || role === 'teacher') go();
   else app.whenReady().then(() => {
-    const w = new BrowserWindow({ width: 560, height: 420, title: 'Pupikes-Learn', backgroundColor: '#12151b', icon: path.join(__dirname, 'icon.png'),
+    const w = new BrowserWindow({ width: 560, height: 420, title: 'Pupikes-Install-n-Learn', backgroundColor: '#12151b', icon: path.join(__dirname, 'icon.png'),
       webPreferences: { preload: path.join(__dirname, 'student/preload.cjs') } });
     w.setMenuBarVisibility(false);
     w.loadFile(path.join(__dirname, 'student/choose.html'));

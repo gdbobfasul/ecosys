@@ -25,6 +25,8 @@
     store:  { bg:'Отвори магазина', ru:'Открыть магазин', uk:'Відкрити магазин', en:'Open the store', de:'Store öffnen', fr:'Ouvrir la boutique', es:'Abrir la tienda', it:'Apri lo store', pt:'Abrir a loja', ar:'افتح المتجر', hi:'स्टोर खोलें', ja:'ストアを開く', ky:'Дүкөндү ачуу', 'zh-Hant':'開啟商店' },
     error:  { bg:'Не стана. Ще опитам пак по-късно.', ru:'Не получилось. Попробую позже.', uk:'Не вдалося. Спробую пізніше.', en:'That did not work. I will try again later.', de:'Hat nicht geklappt. Neuer Versuch später.', fr:'Échec. Nouvel essai plus tard.', es:'No funcionó. Lo intentaré más tarde.', it:'Non riuscito. Riproverò più tardi.', pt:'Não resultou. Tento mais tarde.', ar:'لم ينجح ذلك. سأحاول لاحقًا.', hi:'नहीं हो पाया। बाद में फिर कोशिश होगी।', ja:'失敗しました。後で再試行します。', ky:'Болбой калды. Кийин кайра аракет кылам.', 'zh-Hant':'未成功，稍後再試。' },
     later:  { bg:'По-късно', ru:'Позже', uk:'Пізніше', en:'Later', de:'Später', fr:'Plus tard', es:'Más tarde', it:'Più tardi', pt:'Mais tarde', ar:'لاحقًا', hi:'बाद में', ja:'後で', ky:'Кийин', 'zh-Hant':'稍後' },
+    managed:{ bg:'Задава се от Pupikes-Manager за всички програми.', ru:'Задаётся в Pupikes-Manager для всех программ.', uk:'Задається в Pupikes-Manager для всіх програм.', en:'Set in Pupikes-Manager for all programs.', de:'Wird in Pupikes-Manager für alle Programme festgelegt.', fr:'Réglé dans Pupikes-Manager pour tous les programmes.', es:'Se ajusta en Pupikes-Manager para todos los programas.', it:'Si imposta in Pupikes-Manager per tutti i programmi.', pt:'Definido no Pupikes-Manager para todos os programas.', ar:'يُضبط من Pupikes-Manager لجميع البرامج.', hi:'सभी प्रोग्रामों के लिए Pupikes-Manager में सेट होता है।', ja:'すべてのプログラムについて Pupikes-Manager で設定します。', ky:'Бардык программалар үчүн Pupikes-Manager ичинде коюлат.', 'zh-Hant':'由 Pupikes-Manager 為所有程式統一設定。' },
+    global: { bg:'Важи за всички програми в Pupikes-Manager.', ru:'Действует для всех программ в Pupikes-Manager.', uk:'Діє для всіх програм у Pupikes-Manager.', en:'Applies to all programs in Pupikes-Manager.', de:'Gilt für alle Programme in Pupikes-Manager.', fr:'S’applique à tous les programmes de Pupikes-Manager.', es:'Se aplica a todos los programas de Pupikes-Manager.', it:'Vale per tutti i programmi in Pupikes-Manager.', pt:'Aplica-se a todos os programas do Pupikes-Manager.', ar:'يسري على جميع البرامج في Pupikes-Manager.', hi:'Pupikes-Manager के सभी प्रोग्रामों पर लागू।', ja:'Pupikes-Manager のすべてのプログラムに適用されます。', ky:'Pupikes-Manager ичиндеги бардык программаларга тиешелүү.', 'zh-Hant':'適用於 Pupikes-Manager 中的所有程式。' },
     close:  { bg:'Затвори', ru:'Закрыть', uk:'Закрити', en:'Close', de:'Schließen', fr:'Fermer', es:'Cerrar', it:'Chiudi', pt:'Fechar', ar:'إغلاق', hi:'बंद करें', ja:'閉じる', ky:'Жабуу', 'zh-Hant':'關閉視窗' }
   };
   function norm(l) {
@@ -60,7 +62,7 @@
     var s = info();
     if (panel) {
       msg.textContent = statusText(s);
-      var can = s.status === 'ready' || s.status === 'store', busy = /^(checking|downloading|installing)$/.test(s.status);
+      var can = s.status === 'ready' || s.status === 'store', busy = /^(checking|downloading|installing)$/.test(s.status) || (s.managed && s.mode === 'off');
       act.textContent = can ? t(s.status === 'store' ? 'store' : 'install') : t('check');
       act.disabled = busy; act.style.opacity = busy ? '.5' : '1';
       act.onclick = function () { if (can) U.install(); else U.check(); setTimeout(refresh, 150); };
@@ -95,11 +97,12 @@
     box.append(el('div', 'font-size:19px;font-weight:700;margin-bottom:12px', t('title')));
     ['daily', 'weekly', 'monthly', 'off'].forEach(function (m) {
       var l = el('label', 'display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer'), r = el('input', 'width:20px;height:20px;margin:0;flex:none;accent-color:#8bd450');
-      r.type = 'radio'; r.name = 'pupikes-upd'; r.checked = s.mode === m;
+      r.type = 'radio'; r.name = 'pupikes-upd'; r.checked = s.mode === m; r.disabled = !!s.managed; if (s.managed) l.style.cssText += s.mode === m ? ';font-weight:700;color:#8bd450' : ';opacity:.45';
       r.onchange = function () { U.setMode(m); refresh(); };
       l.append(r, el('span', '', t(m))); box.append(l);
     });
     box.append(el('div', 'font-size:13px;line-height:1.45;color:#9aa4b2;margin:6px 0 14px', t('when')));
+    if (s.managed || s.global) box.append(el('div', 'font-size:14px;line-height:1.45;font-weight:600;margin:0 0 14px', t(s.managed ? 'managed' : 'global')));
     msg = el('div', 'font-size:14px;min-height:20px;margin-bottom:12px'); msg.setAttribute('aria-live', 'polite');
     var row = el('div', 'display:flex;gap:8px'), x = el('button', BTN + 'background:#30363d;color:#e6edf3', t('close'));
     act = el('button', BTN + 'background:#8bd450;color:#0d1117'); x.onclick = close; row.append(x, act);

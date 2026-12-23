@@ -71,6 +71,9 @@ function appMatches(requested, p) {
   return toks.some(t => hay.indexOf(t) >= 0);
 }
 
+// id влиза в команда → само букви, цифри и . _ + - (ИИ не бива да може да вмъкне втора команда).
+const badId = (p) => ['winget', 'choco', 'scoop'].includes(p.method) && !/^[A-Za-z0-9][\w.+-]*$/.test(p.id || p.app || '');
+
 // Структурна + free проверка на предложение от ИИ.
 function validateProposal(p) {
   const reasons = [];
@@ -151,6 +154,7 @@ async function proposeInstall(app, { source = null, askAI = null, model, ollamaU
   if (!v.ok) return { ok: false, status: 'rejected', proposal, reasons: v.reasons };
   // Анти-халюцинация: предложеното да отговаря на поисканото (не „ябълка"→„тойота").
   if (!appMatches(want, proposal)) return { ok: false, status: 'rejected', proposal, reasons: ['app-mismatch:' + want] };
+  if (badId(proposal)) return { ok: false, status: 'rejected', proposal, reasons: ['bad-id'] };
   // Сглоби БЕЗОПАСНА тиха команда от метод+id + папка(D:)+версия (не доверявай свободния текст).
   proposal.dir = dir || null; proposal.version = version || null;
   const norm = normalizeCommand(proposal, { dir, version });
@@ -180,6 +184,7 @@ async function applyInstall(proposal, { approved = false, run = null, scan = nul
   if (!approved) return { ok: false, status: 'blocked', error: 'needs-operator-approval' };
   const v = validateProposal(proposal);
   if (!v.ok) return { ok: false, status: 'rejected', reasons: v.reasons };
+  if (badId(proposal)) return { ok: false, status: 'rejected', reasons: ['bad-id'] };
   const exec = run || defaultRun;
   const dir = proposal.dir || null;
   let cmd = proposal.command;

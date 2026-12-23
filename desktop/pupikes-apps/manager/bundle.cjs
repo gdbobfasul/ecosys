@@ -11,7 +11,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const HERE = path.join(__dirname, '..'), ROOT = path.join(HERE, '../..'), OUT = path.join(__dirname, 'bundle');
 const EB = path.join(HERE, 'node_modules/electron-builder/cli.js');
 const APPS = [   // [папка, подпапка на ъпдейтъра]; редът е като бутоните
-  ['private/pupikes-lock', 'shared/pupikes-updater'], ['desktop/pupikes-apps/learn'], ['private/pupikes-desk', 'electron/pupikes-updater'], ['private/pupikes-sendto', 'electron/pupikes-updater'],
+  ['private/pupikes-lock', 'shared/pupikes-updater'], ['desktop/pupikes-apps/install-n-learn'], ['private/pupikes-desk', 'electron/pupikes-updater'], ['private/pupikes-sendto', 'electron/pupikes-updater'],
   ['desktop/pupikes-apps/authenticator'], ['desktop/pupikes-apps/organizer'], ['desktop/pupikes-apps/chat']
 ];
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');

@@ -18,7 +18,7 @@ const CONTROL_BLOCK_MS = 15 * 60 * 1000;        // …после адресът 
 
 class LockServer {
   constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword, lessons = true } = {}) {
-    this._lessons = lessons;                // false = само кой е платил; уроците ги праща Pupikes-Learn
+    this._lessons = lessons;                // false = само кой е платил; уроците ги праща Pupikes-Install-n-Learn
     const pw = String(controlPassword || '');
     this._controlHash = pw.length >= MIN_CONTROL_PASSWORD ? crypto.createHash('sha256').update(pw).digest() : null;
     this._controlFails = new Map();         // адрес -> {n, until}
@@ -26,6 +26,7 @@ class LockServer {
     this._bridge = installBridge || DEFAULT_BRIDGE;   // ИИ-предложение за безплатен официален инсталатор
     this._ai = aiLauncher || DEFAULT_AILAUNCH;        // авто-старт на избраната Ollama инстанция
     this._migrateLegacy();                 // стар формат {clients} → {computers}
+    this._migrateReservations();
     this.saveStore = saveStore || (() => {});
     const userOnChange = onChange || (() => {});
     // Контролните клиенти (операторски GUI по интернет) получават списъка при всяка промяна.
@@ -47,6 +48,17 @@ class LockServer {
     // Записи с фиктивна машина (слот без реална офис машина) → без машина (операторът назначава).
     const real = new Set(M.officeSlots(s));
     for (const e of (s.enrollments || [])) if (e.slot != null && !real.has(Number(e.slot))) e.slot = null;
+  }
+
+  // Старите резервации са вписани в дневника още при записването. Тези, чийто час не е минал, минават по новото правило.
+  _migrateReservations() {
+    const s = this.store, now = Date.now();
+    for (const r of s.reservations) {
+      if (r.amount != null) continue;
+      const i = s.ledger.findIndex(e => e.item === 'reservation' && e.ts === r.fromTs && e.slot === r.slot && e.name === r.name);
+      r.amount = i < 0 ? 0 : s.ledger[i].amount; r.posted = i < 0 || r.fromTs + r.hours * M.HOUR_MS <= now;
+      if (!r.posted) s.ledger.splice(i, 1);
+    }
   }
 
   start(port, host) {
@@ -130,6 +142,8 @@ class LockServer {
     ws.on('error', () => {});
   }
 
+  _codeForTask(t) { return t.code || this._codeForSlot(t.slot); }
+
   _send(code, msg) { const l = code && this.live.get(code); try { if (l && l.ws && l.ws.readyState === 1) l.ws.send(JSON.stringify(msg)); } catch {} }
   _sendRaw(ws, msg) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); } catch {} }
   _pushControllers() { for (const ws of this.controllers) this._sendRaw(ws, { type: 'list', list: this.list() }); }
@@ -141,7 +155,9 @@ class LockServer {
     // Записи/уроци за ТОЗИ клиент (по код — офис ИЛИ домашен) + по офис слот (легаси/авто-офис).
     for (const e of (this.store.enrollments || []).filter(e => e.code === code || (c.kind === 'office' && e.slot === c.slot)))
       { this._send(code, { type: 'enroll', enrollment: e }); this._pushCourseData(code, e); }
-    if (c.kind !== 'office') return;            // останалото (резервации/задачи/бележки) е офис-специфично
+    for (const t of M.tasksForComputer(this.store, c, ['approved'])) if (t.code && t.kind === 'install') this._send(code, { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null, licenseKey: (t.payload || {}).licenseKey || null });
+    if (c.kind !== 'office') return;            // останалото (резервации/бележки/задачи по място) е офис-специфично
+    this._sendReservations(c.slot);
     const act = M.activeReservation(this.store, c.slot, now);
     const up = M.upcomingReservation(this.store, c.slot, now, 4 * M.HOUR_MS);
     if (act) this._send(code, { type: 'reserve', reservation: act });
@@ -240,9 +256,11 @@ class LockServer {
     const now = Date.now();
     const freed = M.releaseEndedOffice(this.store, now);   // приключили курсове → офис компютри свободни
     if (freed.length) this.saveStore();
+    this._postRooms();
     return Object.values(this.store.computers).map(c => {
       const l = this.live.get(c.code) || {};
-      const tasks = c.kind === 'office' ? M.tasksForSlot(this.store, c.slot, ['pending', 'approved', 'running']) : [];
+      const tasks = M.tasksForComputer(this.store, c, ['pending', 'approved', 'running']);
+      const ended = M.tasksForComputer(this.store, c, ['done', 'failed', 'rejected']).filter(t => (t.kind === 'install' || t.kind === 'maintenance') && t.at > now - 15 * 60 * 1000);
       const res = c.kind === 'office' ? (this.store.reservations || []).filter(r => r.slot === c.slot && r.fromTs + r.hours * M.HOUR_MS > now) : [];
       const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : [];
       return {
@@ -253,6 +271,7 @@ class LockServer {
         warn: l.warn || null,
         disks: l.disks || [],
         tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null, mode: (t.payload || {}).mode || null, dir: (t.payload || {}).dir || null, version: (t.payload || {}).version || null, hasLicense: !!(t.payload || {}).licenseKey })),
+        ended: ended.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, log: t.log || '' })),
         reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours })),
         students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, groupStart: e.groupStart, code: e.code, endTs: e.endTs })),
       };
@@ -265,9 +284,39 @@ class LockServer {
 
   pricelist() { return { current: M.currentPricelist(this.store), default: M.DEFAULT_PRICELIST }; }
 
+  // Всички предстоящи записвания на компютъра наведнъж: така той знае и за далечните часове, и за отменените.
+  _sendReservations(slot) {
+    const code = this._codeForSlot(slot), now = Date.now(); if (!code) return;
+    const l = this.live.get(code); if (l) l.warn = null;
+    this._send(code, { type: 'reservations', list: this.store.reservations.filter(r => r.slot === Number(slot) && r.fromTs + r.hours * M.HOUR_MS > now) });
+  }
+  // Докога е платен компютърът от човека, който е на него в момента (0 = свободен).
+  _usedUntil(slot) {
+    const l = this.live.get(this._codeForSlot(Number(slot)));
+    return l && l.online && l.status === 'active' && l.remainingSec > 0 ? Date.now() + l.remainingSec * 1000 : 0;
+  }
+  _postRooms() { if (M.postEndedRooms(this.store).length) this.saveStore(); }   // минал час → в счетоводството
+  // Органайзер: записванията, които засягат [from, to); за залата — и обученията, и заетите в момента компютри.
+  rooms({ from, to } = {}) {
+    this._postRooms(); from = Number(from); to = Number(to);
+    const S = this.store, inside = b => M.overlaps(b, from, to), hall = S.reservations.filter(inside).map(b => ({ ...b, room: 'hall' }));
+    const slots = [...new Set([...M.officeSlots(S), ...hall.map(b => b.slot)])].sort((a, b) => a - b);
+    for (const slot of M.officeSlots(S)) {
+      for (const d = new Date(from); d.getTime() < to; d.setDate(d.getDate() + 1)) for (const t of M.trainingsOn(S, slot, d.getTime(), d.getTime() + 24 * M.HOUR_MS)) hall.push({ ...t, room: 'hall' });
+      const until = this._usedUntil(slot), h = new Date(); h.setMinutes(0, 0, 0);
+      const now = { kind: 'now', room: 'hall', slot, name: (S.computers[this._codeForSlot(slot)] || {}).user || '', fromTs: h.getTime(), hours: Math.ceil((until - h.getTime()) / M.HOUR_MS) };
+      if (until && inside(now) && !hall.some(b => b.slot === slot && b.fromTs <= Date.now() && M.overlaps(b, Date.now(), Date.now() + 1))) hall.push(now);
+    }
+    return { rooms: M.ROOMS, open: M.ROOM_OPEN, close: M.ROOM_CLOSE, pending: M.roomsPending(S),
+      computers: slots.map(slot => ({ slot, name: (S.computers[this._codeForSlot(slot)] || {}).name || '' })),
+      bookings: [...hall, ...S.roomBookings.filter(inside)].sort((a, b) => a.fromTs - b.fromTs) };
+  }
+
   // Счетоводен отчет: общо + по пера + по дни/месеци/години (само предплатено, Р5).
   accounting() {
+    this._postRooms();
     return {
+      roomsPending: M.roomsPending(this.store),
       total: M.report(this.store).total,
       byItem: M.report(this.store).byItem,
       byDay: M.reportByPeriod(this.store, 'day'),
@@ -314,7 +363,7 @@ class LockServer {
     }
     if (action === 'assign') {
       const r = M.assignComputer(S, code, kind, slot); if (!r.ok) return r;
-      this.saveStore(); this._send(code, { type: 'assign', kind: r.computer.kind, slot: r.computer.slot });
+      this.saveStore(); this._send(code, { type: 'assign', kind: r.computer.kind, slot: r.computer.slot }); if (r.computer.slot != null) this._sendReservations(r.computer.slot);
       this.onChange('list'); return r;
     }
     if (action === 'hours') { this._send(code, { type: 'grant', hours: Math.max(0, Math.floor(Number(value) || 0)) }); return { ok: true }; }
@@ -414,18 +463,26 @@ class LockServer {
       // Резервация = ПРЕДПЛАТЕНИ часове ползване за поименен човек → вписва и плащане (Р5).
       // Само за офис машини.
       if (!M.officeSlots(S).includes(Number(slot))) return { ok: false, error: 'not-office' };
-      const r = M.addReservation(S, { slot, name, fromTs, hours }); if (!r.ok) return r;
-      M.recordPayment(S, { ts: fromTs, item: 'reservation', amount: M.timePrice(S.pricelist, hours), slot, name });
+      const h = Math.max(1, Math.floor(Number(hours) || 1));
+      if (S.reservations.some(x => x.slot === Number(slot) && M.overlaps(x, Number(fromTs), Number(fromTs) + h * M.HOUR_MS))) return { ok: false, error: 'busy' };
+      const r = M.addReservation(S, { slot, name, fromTs, hours: h, amount: M.timePrice(S.pricelist, h) }); if (!r.ok) return r;   // в дневника влиза след часа
       this.saveStore(); const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'reserve', reservation: r.reservation });
       this.onChange('list'); return r;
     }
-    if (action === 'cancelReserve') { const r = M.cancelReservation(S, id); this.saveStore(); this.onChange('list'); return r; }
+    if (action === 'quoteRoom') return M.quoteRoom(S, payload || {}, Date.now(), this._usedUntil((payload || {}).slot));
+    if (action === 'bookRoom' || action === 'cancelRoom') {
+      const r = action === 'bookRoom' ? M.bookRoom(S, payload || {}, Date.now(), this._usedUntil((payload || {}).slot)) : M.cancelRoom(S, payload || {});
+      if (r.ok) { this.saveStore(); if (r.booking.slot != null) this._sendReservations(r.booking.slot); this.onChange('list'); }
+      return r;
+    }
+    if (action === 'cancelReserve') return this.cmd({ action: 'cancelRoom', payload: { room: 'hall', id } });
     if (action === 'note') {
       M.setNote(S, date, slot, text); this.saveStore();
       const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'note', date, text }); this.onChange('list'); return { ok: true };
     }
     if (action === 'task') {
-      const t = M.addTask(S, { slot, kind: taskKind, payload });
+      const pc = code && S.computers[code];
+      const t = M.addTask(S, { slot, code: pc && pc.kind !== 'office' ? code : null, kind: taskKind, payload });
       if (t.kind === 'install') {
         // Режим: auto (папка по подр. D:) / manual (операторът избира папка от дисковете на клиента).
         const pay = t.payload || (t.payload = {});
@@ -435,7 +492,7 @@ class LockServer {
       }
       // Таксуване (Р5 — клиентът плаща за услугата): инсталация 200 / настройка 100 (ценоразпис appService).
       if (t.kind === 'install' || t.kind === 'maintenance') {
-        const comp = Object.values(S.computers).find(x => x.kind === 'office' && x.slot === t.slot);
+        const comp = t.code ? pc : Object.values(S.computers).find(x => x.kind === 'office' && x.slot === t.slot);
         const amount = M.appServicePrice(S.pricelist, t.kind);
         if (amount > 0) M.recordPayment(S, { item: t.kind === 'install' ? 'install' : 'configure', amount, slot: t.slot, name: (comp && comp.user) || 'неизвестен' });
       }
@@ -445,16 +502,17 @@ class LockServer {
         if ((t.payload || {}).magnet) { this._proposeTorrent(t); this.onChange('list'); return { ok: true, task: t }; }
         this._proposeInstall(t); this.onChange('list'); return { ok: true, task: t };
       }
-      const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'task', task: t }); this.onChange('list'); return { ok: true, task: t };
+      const c = this._codeForTask(t); if (c) this._send(c, { type: 'task', task: t }); this.onChange('list'); return { ok: true, task: t };
     }
     if (action === 'approveTask') {
       const r = M.setTaskStatus(S, id, 'approved'); if (!r.ok) return r; this.saveStore();
-      const c = this._codeForSlot(r.task.slot); if (c) this._send(c, { type: 'task-approved', id: r.task.id, proposal: (r.task.payload || {}).proposal || null, licenseKey: (r.task.payload || {}).licenseKey || null });
+      const c = this._codeForTask(r.task); if (c) this._send(c, { type: 'task-approved', id: r.task.id, proposal: (r.task.payload || {}).proposal || null, licenseKey: (r.task.payload || {}).licenseKey || null });
       this.onChange('list'); return r;
     }
+    if (action === 'finishTask') { const r = M.setTaskStatus(S, id, 'done'); this.saveStore(); this.onChange('list'); return r; }   // настройката я върши човек
     if (action === 'rejectTask') {
       const r = M.setTaskStatus(S, id, 'rejected'); if (!r.ok) return r; this.saveStore();
-      const c = this._codeForSlot(r.task.slot); if (c) this._send(c, { type: 'task-rejected', id: r.task.id });
+      const c = this._codeForTask(r.task); if (c) this._send(c, { type: 'task-rejected', id: r.task.id });
       this.onChange('list'); return r;
     }
     return { ok: false, error: 'unknown-action' };

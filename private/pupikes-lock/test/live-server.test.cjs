@@ -109,12 +109,12 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
   ok('buyTime: записан ползвател + плащане', rowU.user === 'Петър' && repT.byItem['time'] > 0);
 
   // 10) резервация (предплатена) + месечен график я показва
-  const when = new Date(); when.setDate(15); when.setHours(14, 0, 0, 0);
+  const when = new Date(); when.setMonth(when.getMonth() + 1, 15); when.setHours(14, 0, 0, 0);
   server.cmd({ action: 'reserve', slot: 2, name: 'Иван', fromTs: when.getTime(), hours: 2 });
   const sch = server.monthSchedule(when.getFullYear(), when.getMonth());
   const day15 = sch.days.find(d => d.date.endsWith('-15'));
   ok('график: резервацията е в деня', !!day15 && day15.entries.some(e => e.type === 'reservation' && e.name === 'Иван'));
-  ok('резервацията вписа предплатено', M.report(server.store).byItem['reservation'] > 0);
+  ok('резервацията е предплатена и чака часа си', server.accounting().roomsPending > 0);
 
   // 11) записване за обучение → groupStart + качване на course-data към слота
   server.cmd({ action: 'enroll', name: 'Пешо', payload: { course: 'programming', period: 'm1', groupStart: '2027-01-13' }, slot: 2 });

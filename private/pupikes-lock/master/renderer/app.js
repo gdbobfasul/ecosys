@@ -3,7 +3,7 @@
  * Текстовете са през i18n (window.PLI18N) — 15 езика; избор на език горе вдясно. */
 
 const $ = s => document.querySelector(s);
-// Същият екран служи и на Pupikes-Learn (копира се при билд): там са обученията, в клуба — всичко останало.
+// Същият екран служи и на Pupikes-Install-n-Learn (копира се при билд): там са обученията, в клуба — всичко останало.
 const LEARN = document.body.dataset.app === 'learn';
 const T = (k, p) => (window.PLI18N ? window.PLI18N.t(k, p) : k);
 const LANGCUR = () => (window.PLI18N ? window.PLI18N.cur() : 'bg');
@@ -177,12 +177,16 @@ function fillActions(td, c) {
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; return b; };
   if (!LEARN) wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
   if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => cmd({ action: 'unlock', code: c.code })));
-  if (c.kind === 'office' && !LEARN) {
+  if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
+  const office = c.kind === 'office' && !LEARN;
+  if (office) {
     wrap.appendChild(mk(T('aNote'), '', async () => {
       const text = await uiPrompt(T('promptNote'), ''); if (text == null) return;
       const d = new Date(); const date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       cmd({ action: 'note', code: c.code, slot: c.slot, date, text });
     }));
+  }
+  if (office || LEARN) {                        // инсталиране и настройване: и в клуба, и в Install-n-Learn
     wrap.appendChild(mk(T('aInstall'), '', async () => {
       let defDir = 'D:\\Apps';
       if (window.api && window.api.getAppInstall) { try { const ci = await window.api.getAppInstall(); if (ci && ci.dir) defDir = ci.dir; } catch {} }
@@ -193,29 +197,30 @@ function fillActions(td, c) {
         { key: 'mode', label: T('insMode'), type: 'select', value: 'auto', options: [{ value: 'auto', label: T('insAuto') }, { value: 'manual', label: T('insManual') }] },
         { key: 'dir', label: T('insDir') + ' — ' + T('insDisks') + ': ' + disksHint, value: defDir },
         { key: 'license', label: T('insLicense'), value: '' },
-        { key: 'magnet', label: T('insMagnet'), value: '' },
-        { key: 'av', label: T('insAvScan'), type: 'select', value: '1', options: [{ value: '1', label: T('insAvOn') }, { value: '0', label: T('insAvOff') }] },
+        ...(LEARN ? [] : [{ key: 'magnet', label: T('insMagnet'), value: '' },
+          { key: 'av', label: T('insAvScan'), type: 'select', value: '1', options: [{ value: '1', label: T('insAvOn') }, { value: '0', label: T('insAvOff') }] }]),
       ]);
       if (!r || !r.app.trim()) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'install', payload: {
         app: r.app.trim(), version: r.version.trim() || null, mode: r.mode,
         dir: r.mode === 'manual' ? (r.dir.trim() || null) : null,
         licenseKey: r.license.trim() || null,
-        magnet: /^magnet:/i.test(r.magnet.trim()) ? r.magnet.trim() : null,
-        avScan: r.av === '1',
+        magnet: r.magnet && /^magnet:/i.test(r.magnet.trim()) ? r.magnet.trim() : null,
+        avScan: r.av !== '0',
       } });
     }));
     wrap.appendChild(mk(T('aConfigure'), '', async () => {
       const app = await uiPrompt(T('promptConfigure')); if (!app) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'maintenance', payload: { app } });
     }));
+  }
+  if (office) {
     wrap.appendChild(mk(T('aScan'), '', async () => {
       const r = await uiForm(T('scanTitle'), [{ key: 'path', label: T('scanPath'), value: '' }]);
       if (!r) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'scan', payload: { path: r.path.trim() || null } });
     }));
   }
-  if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code })));
   td.appendChild(wrap);
   for (const st of (c.students || [])) {
@@ -227,14 +232,23 @@ function fillActions(td, c) {
   for (const t of (c.tasks || [])) {
     if (t.kind === 'install' && t.status === 'pending' && t.proposal) {
       const box = document.createElement('div'); box.className = 'approve';
-      box.innerHTML = '<b>' + T('insWord') + ': ' + (t.app || '') + '</b><br><small>' + (t.proposal.command || '') + '</small>';
+      box.innerHTML = '<b>' + T('insWord') + ': ' + esc(t.app) + '</b><br><small>' + esc(t.proposal.command) + '</small>';
       const ap = document.createElement('button'); ap.textContent = T('btnApprove'); ap.className = 'ok'; ap.onclick = () => cmd({ action: 'approveTask', id: t.id });
       const rj = document.createElement('button'); rj.textContent = T('btnReject'); rj.className = 'danger'; rj.onclick = () => cmd({ action: 'rejectTask', id: t.id });
       box.append(document.createElement('br'), ap, rj);
       td.appendChild(box);
     } else if (t.kind === 'install') {
-      const s = document.createElement('div'); s.className = 'tstat'; s.textContent = T('insWord') + ' ' + (t.app || '') + ': ' + t.status; td.appendChild(s);
+      const s = document.createElement('div'); s.className = 'tstat'; s.textContent = LEARN ? '⏳ ' + T('insWord') + ': ' + (t.app || '') : T('insWord') + ' ' + (t.app || '') + ': ' + t.status; td.appendChild(s);
+    } else if (LEARN && t.kind === 'maintenance') {
+      const s = document.createElement('div'); s.className = 'tstat'; s.textContent = T('plConfigure') + ': ' + (t.app || '') + ' ';
+      const b = document.createElement('button'); b.textContent = '✓'; b.title = T('mOk'); b.onclick = () => cmd({ action: 'finishTask', id: t.id });
+      s.appendChild(b); td.appendChild(s);
     }
+  }
+  if (LEARN) for (const t of (c.ended || [])) {
+    const s = document.createElement('div'); s.className = 'tstat';
+    s.textContent = (t.status === 'done' ? '✓ ' : '✗ ') + T(t.kind === 'install' ? 'insWord' : 'plConfigure') + ': ' + (t.app || '') + (t.status !== 'done' && t.log ? ' — ' + t.log : '');
+    td.appendChild(s);
   }
 }
 
@@ -328,25 +342,73 @@ function renderRoster(items) {
 
 async function refreshRoster() { if (window.api && window.api.getEnrollments) renderRoster(await window.api.getEnrollments()); }
 
-// Глобална резервация = предплатени часове ползване за поименен човек. САМО офис машини.
-async function reserveFlow() {
-  const list = await window.api.getClients();
-  const offices = list.filter(c => c.kind === 'office').sort((a, b) => a.slot - b.slot);
-  if (!offices.length) { await uiForm(T('rvNoOffice'), []); return; }
-  const r = await uiForm(T('rvTitle'), [
+/* ── Записвания: кой кога е записан. Зала = един ден, колона за всеки компютър; стая = седем дни ── */
+const ROOM_KEY = { hall: 'rmHall', room3: 'plRoom3', ps5: 'rmPs' };
+let rmRoom = 'hall', rmFrom = null, rmPick = 0, rmHtml = '';
+const rmDay = (i) => { const d = rmFrom ? new Date(rmFrom) : new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + (i || 0)); return d; };
+async function refreshRooms() {
+  const box = $('#rooms'); if (!box || !window.api || !window.api.getRooms) return;
+  const D = await window.api.getRooms({ from: rmDay(0).getTime(), to: rmDay(7).getTime() }), now = Date.now(), H = 3600 * 1000, today = isoDay(new Date()), hall = rmRoom === 'hall';
+  const dayName = d => dowName(d.getDay()) + ' ' + d.getDate() + '.' + (d.getMonth() + 1), tab = (on, data, text) => '<button class="buy' + (on ? ' p' : '') + '" ' + data + '>' + esc(text) + '</button>';
+  let h = '<div class="rtitle rooms-h">' + Object.keys(D.rooms).map(k => tab(k === rmRoom, 'data-room="' + k + '"', T(ROOM_KEY[k]))).join('') +
+    (D.pending ? '<span>' + esc(T('rmPending')) + ': <b>' + D.pending + ' ' + T('unitSom') + '</b></span>' : '') + '</div><div class="rtitle rooms-h"><button class="mini" data-move="-7">◀</button>' +
+    (hall ? [0, 1, 2, 3, 4, 5, 6].map(i => tab(i === rmPick, 'data-day="' + i + '"', dayName(rmDay(i)))).join('') : '<b>' + isoDay(rmDay(0)) + ' – ' + isoDay(rmDay(6)) + '</b>') + '<button class="mini" data-move="7">▶</button></div>';
+  // колона = компютър (залата) или ден (стаите)
+  const cols = hall ? D.computers.map(c => ({ day: rmPick, slot: c.slot, head: '№' + c.slot + (c.name ? ' ' + c.name : '') }))
+    : [0, 1, 2, 3, 4, 5, 6].map(i => ({ day: i, slot: null, head: dayName(rmDay(i)), now: isoDay(rmDay(i)) === today }));
+  for (const c of cols) { c.list = D.bookings.filter(b => b.room === rmRoom && (!hall || b.slot === c.slot)); c.skip = 0; }
+  const at = (c, hr) => { const d = rmDay(c.day); d.setHours(hr); return d.getTime(); }, hit = (c, ts) => c.list.find(x => x.fromTs < ts + H && ts < x.fromTs + x.hours * H);
+  if (!cols.length) h += '<div class="rrow muted">' + esc(T('rvNoOffice')) + '</div>';
+  else {
+    h += '<table class="rooms-t"><tr><th></th>' + cols.map(c => '<th class="' + (c.now ? 'now' : '') + '">' + esc(c.head) + '</th>').join('') + '</tr>';
+    for (let hr = D.open; hr < D.close; hr++) {
+      h += '<tr><th>' + String(hr).padStart(2, '0') + ':00</th>';
+      for (const c of cols) {
+        if (c.skip > 0) { c.skip--; continue; }
+        const ts = at(c, hr), b = hit(c, ts);
+        if (b) {
+          const rows = Math.max(1, Math.min(D.close - hr, Math.ceil((b.fromTs + b.hours * H - ts) / H))); c.skip = rows - 1;
+          const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) : b.kind === 'now' ? T('rmNow') : (hall ? '' : b.people + ' 👤 · ') + b.amount + ' ' + T('unitSom') + (b.posted ? ' ✓' : '');
+          h += '<td class="bk' + (b.kind === 'training' ? ' tr' : b.kind === 'now' ? ' use' : b.posted ? ' done' : '') + '" rowspan="' + rows + '"><b>' + esc(b.name) + '</b> · ' + esc(extra) +
+            (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
+        } else if (ts + H <= now) h += '<td class="past"></td>';
+        else {
+          let max = 1; while (hr + max < D.close && max < (D.rooms[rmRoom].hours || 24) && !hit(c, at(c, hr + max))) max++;
+          h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" data-max="' + max + '" title="' + esc(T('bReserve')) + '">+</button></td>';
+        }
+      }
+      h += '</tr>';
+    }
+    h += '</table>';
+  }
+  if (h !== rmHtml || !box.firstChild) { rmHtml = h; box.innerHTML = h; }        // същото → не пипай, за да не бяга бутонът
+  box.onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.room) rmRoom = b.dataset.room;
+    else if (b.dataset.day) rmPick = Number(b.dataset.day);
+    else if (b.dataset.move) rmFrom = rmDay(Number(b.dataset.move)).getTime();
+    else if (b.dataset.ts) await bookRoomFlow({ room: rmRoom, slot: Number(b.dataset.slot) || null, fromTs: Number(b.dataset.ts) }, Number(b.dataset.max), D.rooms[rmRoom].max);
+    else if (b.dataset.cancel) {
+      const room = rmRoom, x = D.bookings.find(y => !y.kind && y.room === room && y.id === Number(b.dataset.cancel));
+      if (x && await uiConfirm(T('rmCancel', { name: x.name, sum: x.amount }))) { const r = await window.api.ask({ action: 'cancelRoom', payload: { room, id: x.id } }); if (!r.ok) await uiConfirm(T('rmError')); }
+    }
+    refreshRooms();
+  };
+}
+async function bookRoomFlow({ room, slot, fromTs }, maxHours, maxPeople) {
+  const upTo = (n) => Array.from({ length: n }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), d = new Date(fromTs);
+  const r = await uiForm(T(ROOM_KEY[room]) + (slot ? ' №' + slot : '') + ' — ' + isoDay(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':00', [
     { key: 'name', label: T('rvName'), type: 'text' },
-    { key: 'slot', label: T('rOfficeMachine'), type: 'select', options: offices.map(c => ({ value: String(c.slot), label: '#' + c.slot + (c.name ? ' (' + c.name + ')' : '') })) },
-    { key: 'dateStr', label: T('rvDate'), type: 'text', value: '' },
-    { key: 'when', label: T('rvStart'), type: 'text', value: '09:00' },
-    { key: 'hrs', label: T('rvHours'), type: 'number', value: 1, min: 1 },
+    ...(slot ? [] : [{ key: 'people', label: T('rmPeople'), type: 'select', options: upTo(maxPeople) }]),
+    { key: 'hours', label: T('rvHours'), type: 'select', options: upTo(maxHours) },
   ]);
-  if (!r) return;
-  const name = (r.name || '').trim(); const slot = Number(r.slot); const dateStr = r.dateStr || ''; const when = r.when;
-  if (!name || !slot || !when || !/^\d{1,2}:\d{2}$/.test(when)) return;
-  const hrs = Number(r.hrs) || 1;
-  const base = dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? new Date(dateStr) : new Date();
-  const [h, m] = when.split(':').map(Number); base.setHours(h, m, 0, 0);
-  cmd({ action: 'reserve', slot, name, fromTs: base.getTime(), hours: hrs });
+  if (!r || !r.name.trim()) return;
+  const payload = { room, slot, fromTs, name: r.name, people: Number(r.people || 1), hours: Number(r.hours) };
+  const q = await window.api.ask({ action: 'quoteRoom', payload });
+  if (!q.ok) { await uiConfirm(T(q.error === 'busy' ? 'rmBusy' : 'rmError')); return; }
+  if (!(await uiConfirm(T('rmPaid', { name: q.booking.name, sum: q.booking.amount })))) return;    // без плащане няма записване
+  const done = await window.api.ask({ action: 'bookRoom', payload: { ...payload, paid: true, amount: q.booking.amount } });
+  if (!done.ok) await uiConfirm(T(done.error === 'busy' ? 'rmBusy' : 'rmError'));
 }
 
 let schYear = null, schMonth = null;
@@ -403,7 +465,7 @@ function plNode(obj, path) {
 async function refreshPrices() {
   const box = $('#prices'); if (!box || !window.api || !window.api.getPricelist) return;
   const data = await window.api.getPricelist();
-  const shown = Object.fromEntries(Object.entries(data.current).filter(([k]) => (k === 'trainingPeriods') === LEARN));   // обученията се водят в Pupikes-Learn
+  const shown = Object.fromEntries(Object.entries(data.current).filter(([k]) => (k === 'trainingPeriods') === LEARN || k === 'appService'));   // обученията се водят в Pupikes-Install-n-Learn
   box.innerHTML = '<div class="rtitle">' + T('plTitle') + ' <button class="mini" id="plSave">' + T('plSave') + '</button></div>' + plNode(shown, []);
   $('#plSave').onclick = savePrices;
 }
@@ -420,7 +482,7 @@ async function savePrices() {
   setTimeout(refreshPrices, 250);
 }
 
-const IT_KEY = { time: 'itTime', reservation: 'itReservation', laundry: 'plLaundry', room3: 'itRoom3', other: 'itOther' };
+const IT_KEY = { install: 'plInstall', configure: 'plConfigure', time: 'itTime', reservation: 'itReservation', laundry: 'plLaundry', room3: 'itRoom3', ps5: 'rmPs', other: 'itOther' };
 function itemLabel(k) {
   if (k === 'ps4') return 'PS4';
   if (IT_KEY[k]) return T(IT_KEY[k]);
@@ -438,6 +500,7 @@ async function refreshAcct() {
   const box = $('#acct'); if (!box || !window.api || !window.api.getAccounting) return;
   const a = await window.api.getAccounting();
   let h = '<div class="rtitle">' + T('bAcct') + ' — ' + T('acTotalWord') + ' ' + a.total + ' ' + T('unitSom') + ' (' + T('acPrepaidNote') + ')</div>';
+  if (a.roomsPending) h += '<div class="rrow">' + T('rmPending') + ': <b>' + a.roomsPending + ' ' + T('unitSom') + '</b></div>';
   const items = Object.keys(a.byItem || {});
   if (items.length) { h += '<div class="plgroup"><div class="plghead">' + T('acByItemHead') + '</div>'; for (const it of items) h += '<div class="plrow"><span class="pllab">' + itemLabel(it) + '</span><b>' + a.byItem[it] + ' ' + T('unitSom') + '</b></div>'; h += '</div>'; }
   else h += '<div class="rrow muted">' + T('acNone') + '</div>';
@@ -492,12 +555,13 @@ async function refreshAI() {
   });
 }
 
-function refreshOpenPanels() {
+function refreshOpenPanels(tick) {
   const modalOpen = $('#modal') && $('#modal').style.display !== 'none';
   if (modalOpen) return;
   if ($('#roster').style.display !== 'none') refreshRoster();
-  if ($('#sched').style.display !== 'none') refreshSched();
-  if ($('#prices').style.display !== 'none') refreshPrices();
+  if ($('#sched') && $('#sched').style.display !== 'none') refreshSched();
+  if (!tick && $('#prices').style.display !== 'none') refreshPrices();      // не всяка секунда: триеше цената, докато се пише
+  if ($('#rooms') && $('#rooms').style.display !== 'none') refreshRooms();
   if ($('#acct').style.display !== 'none') refreshAcct();
   if ($('#answers') && $('#answers').style.display !== 'none') refreshAnswers();
   if ($('#ai') && $('#ai').style.display !== 'none') refreshAI();
@@ -517,17 +581,22 @@ async function init() {
   window.api.onClients(renderClients);   // недеструктивен — не трие активно поле
   window.api.onServerError(msg => { $('#srv').textContent = T('errPrefix') + ' ' + msg; });
   const bt = $('#buyTrain'); if (bt) bt.onclick = buyTrainFlow;
-  const rb = $('#reserveBtn'); if (rb) rb.onclick = reserveFlow;
   const sr = $('#showRoster'); if (sr) sr.onclick = () => { const box = $('#roster'); box.style.display = box.style.display === 'none' ? 'block' : 'none'; refreshRoster(); };
   const ss = $('#showSched'); if (ss) ss.onclick = () => { const box = $('#sched'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshSched(); };
+  const srm = $('#showRooms'); if (srm) srm.onclick = () => { const box = $('#rooms'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshRooms(); };
   const sp = $('#showPrices'); if (sp) sp.onclick = () => { const box = $('#prices'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshPrices(); };
   const sa = $('#showAcct'); if (sa) sa.onclick = () => { const box = $('#acct'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAcct(); };
   const sn = $('#showAnswers'); if (sn) sn.onclick = () => { const box = $('#answers'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAnswers(); };
   const sai = $('#showAI'); if (sai) sai.onclick = () => { const box = $('#ai'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshAI(); };
+  // В клуба е отворен само един раздел: таблицата със записванията е дълга и би скрила другите под себе си.
+  if (!LEARN) document.querySelector('.bar').addEventListener('click', (e) => {
+    const id = e.target.id && e.target.id.replace(/^show/, '').toLowerCase(), mine = id && document.getElementById(id);
+    if (mine && mine.style.display !== 'none') for (const x of document.querySelectorAll('.roster')) if (x !== mine) x.style.display = 'none';
+  });
   setInterval(async () => {
     if (window.__paused) return;
     renderClients(await window.api.getClients());   // недеструктивен
-    refreshOpenPanels();
+    refreshOpenPanels(true);
   }, 1000);
 }
 init();

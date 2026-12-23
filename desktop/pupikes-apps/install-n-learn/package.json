@@ -1,17 +1,17 @@
 {
-  "name": "pupikes-learn",
-  "productName": "Pupikes-Learn",
-  "version": "1.0.1",
+  "name": "pupikes-install-n-learn",
+  "productName": "Pupikes-Install-n-Learn",
+  "version": "1.0.0",
   "private": true,
-  "description": "Обучения: курсисти, график, уроци и отговори",
+  "description": "Обучения и инсталиране на програми: курсисти, график, уроци, отговори, инсталиране и настройване",
   "main": "launch.cjs",
   "author": "DAI GROUP",
   "dependencies": {
     "ws": "^8.18.0"
   },
   "build": {
-    "appId": "com.daigroup.pupikeslearn",
-    "productName": "Pupikes-Learn",
+    "appId": "com.daigroup.pupikesinstallnlearn",
+    "productName": "Pupikes-Install-n-Learn",
     "electronVersion": "31.7.7",
     "npmRebuild": false,
     "icon": "icon.png",
@@ -21,6 +21,7 @@
     },
     "files": [
       "launch.cjs",
+      "install.cjs",
       "icon.png",
       "operator/**/*",
       "student/**/*",

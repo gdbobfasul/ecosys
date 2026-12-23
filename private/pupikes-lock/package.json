@@ -1,7 +1,7 @@
 {
   "name": "pupikes-lock",
   "productName": "Pupikes-Club-Manager",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Pupikes-Club-Manager — лицензиране и заключване на наети компютри: 1 мастер програма + неограничен брой клиентски агенти. Операторът задава време на активност (кратно на час) за всяка машина; при изтичане машината се заключва. От DAI GROUP.",
   "main": "launch.cjs",
@@ -26,7 +26,7 @@
     "productName": "Pupikes-Club-Manager",
     "directories": { "output": "release", "buildResources": "build" },
     "icon": "build/icon.png",
-    "files": ["launch.cjs", "master/**/*", "client/**/*", "shared/**/*", "package.json", "node_modules/ws/**/*"],
+    "files": ["launch.cjs", "master/**/*", "client/**/*", "shared/**/*", "package.json", "node_modules/ws/**/*", { "from": "../migrate-bot", "to": "shared", "filter": ["app-install.mjs"] }],
     "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false, "icon": "build/icon.png" },
     "nsis": { "artifactName": "${productName}-Setup-${version}.${ext}" },
     "portable": { "artifactName": "${productName}-${version}-portable.${ext}" }

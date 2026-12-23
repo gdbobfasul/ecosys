@@ -89,3 +89,20 @@ button.mini.danger { background:#5c2630; }
 .plrow { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:13px; }
 .plrow .pllab { flex:1; color:#c7d4e8; }
 .plrow .plin { width:90px; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:6px; padding:4px 7px; font-size:13px; }
+
+/* Органайзер по стаи */
+#rooms { overflow-x:auto; padding-bottom:14px; margin-bottom:40px; }
+.rooms-h { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.rooms-h .buy { padding:4px 9px; font-size:12px; }
+.rooms-h .buy.p { background:var(--accent); color:#1a1200; }
+.rooms-t { table-layout:fixed; min-width:760px; }
+.rooms-t th, .rooms-t td { padding:2px 4px; border:1px solid #1d2a42; text-align:center; font-size:12px; height:25px; text-transform:none; }
+.rooms-t th:first-child { width:52px; }
+.rooms-t th.now { color:var(--accent); }
+.rooms-t td.past { background:#10151f; }
+.rooms-t td.free button { width:100%; padding:0; border:0; background:transparent; color:#4d6285; }
+.rooms-t td.free button:hover, .rooms-t td.free button:focus-visible { background:#23324e; color:#dfe8f7; }
+.rooms-t td.bk { background:#3a2a1f; color:#f3cfa8; vertical-align:top; overflow-wrap:anywhere; }
+.rooms-t td.bk.tr { background:#1c2f4d; color:#bcd6ff; }
+.rooms-t td.bk.use { background:#2b3140; color:#d5dbe6; }
+.rooms-t td.bk.done { background:#1f3a2a; color:#a6e0b7; }

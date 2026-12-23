@@ -1300,14 +1300,14 @@
      }
     },
     {
-     "id": "pupikes-learn",
-     "name": "Pupikes Learn",
+     "id": "pupikes-install-n-learn",
+     "name": "Pupikes Install-n-Learn",
      "cat": "learning",
      "show": true,
      "download": true,
      "legal": false,
      "files": {
-      "windows": "Pupikes-Learn-portable.exe"
+      "windows": "Pupikes-Install-n-Learn-portable.exe"
      }
     }
    ]

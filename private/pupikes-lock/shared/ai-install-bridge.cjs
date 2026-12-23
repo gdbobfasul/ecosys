@@ -5,9 +5,12 @@
  * оператора (Р3) — инсталира. CJS мост към ESM модула чрез динамичен import. */
 'use strict';
 const path = require('path');
+const fs = require('fs');
 const { pathToFileURL } = require('url');
 
-const AI_INSTALL = path.join(__dirname, '..', '..', 'migrate-bot', 'app-install.mjs');
+// В готовата програма модулът е до моста (слага го билдът); в проекта е при пренос-бота.
+const NEAR = path.join(__dirname, 'app-install.mjs');
+const AI_INSTALL = fs.existsSync(NEAR) ? NEAR : path.join(__dirname, '..', '..', 'migrate-bot', 'app-install.mjs');
 let _mod = null;
 async function _load() { if (!_mod) _mod = await import(pathToFileURL(AI_INSTALL).href); return _mod; }
 

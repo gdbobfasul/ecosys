@@ -24,6 +24,8 @@ ipcMain.handle('get-answers', () => server.answers());
 ipcMain.handle('get-ai', () => server.aiConfig());
 ipcMain.handle('get-app-install', () => server.appInstall());
 ipcMain.handle('get-info', () => ({ port: PORT, ips: localIps() }));
+ipcMain.handle('get-rooms', (_ev, q) => server.rooms(q || {}));
+ipcMain.handle('ask', (_ev, p) => server.cmd(p));          // като cmd, но с отговор
 ipcMain.on('cmd', (_ev, p) => server.cmd(p));
 
 function createWin() {
@@ -45,7 +47,7 @@ app.whenReady().then(() => {
   });
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   createWin();
-  const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Learn', 'learn.json'));
+  const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Install-n-Learn', 'learn.json'));
   sync(); setInterval(sync, 10000);
 });
 app.on('window-all-closed', () => app.quit());

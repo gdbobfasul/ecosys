@@ -14,7 +14,7 @@
 #   store    само магазинните апове
 #   private  само частните (SendTo + Desk + Дом + новите .exe)
 #   exe      само десктоп .exe-тата (SendTo + Desk + Дом-Център + новите)
-#            новите = Club-Manager, Manager, Authenticator, Organizer, Chat, Learn (desktop/pupikes-apps)
+#            новите = Club-Manager, Manager, Authenticator, Organizer, Chat, Install-n-Learn (desktop/pupikes-apps)
 #   apk      само APK-тата (магазинни + частни)
 #   sendto   само SendTo (.exe + APK)
 #   desk     само Desk (.exe + APK)

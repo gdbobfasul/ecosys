@@ -31,6 +31,25 @@ let n = 0; const ok = (name, c) => { assert(c, name); n++; console.log('  ✓ ' 
   ok('подменен файл → отказ, ще опита пак', !(await U._test.check(reply(list('1.0.2', 'a'.repeat(64)), body))) && !S.ready && S.lastCheck === 0);
   ok('нова версия → изтеглена', await U._test.check(reply(list('1.0.2'), body)) && S.ready.version === '1.0.2' && fs.readFileSync(S.ready.path).equals(body));
 
+  // общата настройка на Pupikes-Manager
+  const was = process.env.APPDATA; process.env.APPDATA = path.join(dir, 'roaming');
+  const pf = path.join(process.env.APPDATA, 'Pupikes-Manager', 'updates-global.json'), mgr = path.join(dir, 'Manager.exe'); fs.writeFileSync(mgr, 'x');
+  const E = { app: { getVersion: () => '1.0.1', quit() { throw new Error('quit'); } } }, asApp = (id, st) => U._test.init(E, { id }, data, st), asManager = (st) => U._test.init(E, { id: 'pupikes-manager', manages: ['t', 'u'] }, data, st);
+  const M = { mode: 'daily', lastCheck: 0, ready: null, tries: 0 }, A = { ...M };
+  asApp('t', A); ok('без Manager всяка програма решава сама', U._test.setMode('weekly') && U._test.info().mode === 'weekly' && !U._test.info().managed);
+  asManager(M); U._test.setMode('monthly');
+  asApp('t', A); ok('срокът от Manager важи в програмата', U._test.info().mode === 'monthly' && U._test.info().managed && A.mode === 'monthly');
+  ok('в програмата не може да се смени', !U._test.setMode('daily') && U._test.info().mode === 'monthly');
+  asManager(M); U._test.setMode('off');
+  let net = 0; asApp('t', A); A.ready = { version: '9.9.9', path: mgr, sha256: 'x' };
+  ok('изключено от Manager → нито проверка, нито ръчно слагане', !(await U._test.check(async () => { net++; throw new Error('мрежа'); })) && net === 0 && U._test.install() === undefined && A.tries === 0);
+  ok('графикът също мълчи', !U.isDue(U._test.mode(), 0, Date.now()));
+  asApp('чужда', { ...M, mode: 'weekly' }); ok('програма извън Manager не се засяга', U._test.info().mode === 'weekly' && !U._test.info().managed);
+  const good = fs.readFileSync(pf, 'utf8'); fs.writeFileSync(pf, '{счупен'); asApp('t', A); ok('повреден файл → последният избор остава', U._test.info().mode === 'off'); fs.writeFileSync(pf, good);
+  const j = JSON.parse(good); fs.writeFileSync(pf, JSON.stringify({ ...j, managers: [path.join(dir, 'няма.exe')] }));
+  ok('Manager е махнат → изборът остава, но програмата пак може да го смени', U._test.info().mode === 'off' && !U._test.info().managed && U._test.setMode('daily') && U._test.info().mode === 'daily');
+  process.env.APPDATA = was;
+
   if (process.platform === 'win32') {
     // истинска смяна: „програма" (копие на node.exe), която работи, докато я сменяме
     const target = path.join(dir, 'Прог рама.exe'), next = path.join(data, 'update.exe'), mark = path.join(dir, 'пусната.txt');

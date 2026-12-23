@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const HERE = __dirname, ROOT = path.join(HERE, '../..');
-const ALL = ['authenticator', 'organizer', 'chat', 'learn', 'manager'];   // Manager е последен: носи всички останали в себе си
+const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'manager'];   // Manager е последен: носи всички останали в себе си
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));
 const names = only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];
@@ -24,14 +24,15 @@ const PREPARE = {
     if (!fs.existsSync(path.join(src, 'node_modules/vite'))) npm(src, 'install --no-audit --no-fund');
     node(path.join(src, 'node_modules/vite/bin/vite.js'), 'build', src, '--logLevel', 'warn', '--config', path.join(src, 'vite.config.js'), '--outDir', path.join(HERE, 'authenticator/web'), '--emptyOutDir');
   },
-  learn() {                                            // общите правила за групи, графици и цени живеят при клуба
-    const club = path.join(ROOT, 'private/pupikes-lock'), to = path.join(HERE, 'learn/engine');
+  'install-n-learn'() {                                            // общите правила за групи, графици и цени живеят при клуба
+    const club = path.join(ROOT, 'private/pupikes-lock'), to = path.join(HERE, 'install-n-learn/engine');
     fs.rmSync(to, { recursive: true, force: true });
-    for (const f of ['shared/model.cjs', 'shared/schedule.cjs', 'shared/courses.cjs', 'shared/courses.json', 'master/server.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
+    for (const f of ['shared/model.cjs', 'shared/schedule.cjs', 'shared/courses.cjs', 'shared/courses.json', 'shared/ai-install-bridge.cjs', 'shared/ai-launcher.cjs', 'master/server.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
       fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
       fs.copyFileSync(path.join(club, f), path.join(to, f));
     }
-    if (!fs.existsSync(path.join(HERE, 'learn/node_modules/ws'))) npm(path.join(HERE, 'learn'), 'install --omit=dev --no-audit --no-fund');
+    fs.copyFileSync(path.join(ROOT, 'private/migrate-bot/app-install.mjs'), path.join(to, 'shared/app-install.mjs'));
+    if (!fs.existsSync(path.join(HERE, 'install-n-learn/node_modules/ws'))) npm(path.join(HERE, 'install-n-learn'), 'install --omit=dev --no-audit --no-fund');
   }
 };
 

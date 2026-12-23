@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('api', {
   getPricelist: () => ipcRenderer.invoke('get-pricelist'),
   getAccounting: () => ipcRenderer.invoke('get-accounting'),
   getAnswers: () => ipcRenderer.invoke('get-answers'),
+  getAI: () => ipcRenderer.invoke('get-ai'),
+  getAppInstall: () => ipcRenderer.invoke('get-app-install'),
   getInfo: () => ipcRenderer.invoke('get-info'),
   cmd: (p) => ipcRenderer.send('cmd', p),
   changeRole: () => ipcRenderer.send('change-role'),

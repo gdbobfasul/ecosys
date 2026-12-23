@@ -14,7 +14,9 @@ function ensureStore(store) {
   store.computers = store.computers || {};
   store.nextSeq = store.nextSeq || 0;
   store.ledger = store.ledger || [];
-  store.reservations = store.reservations || [];   // [{id,slot,name,fromTs,hours}]
+  store.reservations = store.reservations || [];   // [{id,slot,name,fromTs,hours,amount,posted}]
+  store.roomBookings = store.roomBookings || [];   // [{id,room,name,people,fromTs,hours,amount,posted}]
+  store.roomSeq = store.roomSeq || 0;
   store.notes = store.notes || {};                 // {date:{slot:text}}
   store.tasks = store.tasks || [];                 // [{id,slot,kind,payload,status,log}]
   store.taskSeq = store.taskSeq || 0;
@@ -372,19 +374,14 @@ function reportByPeriod(store, period) {
 
 /* ─────────────────────────── Резервации (поименни, предплатени) ─────────────────────────── */
 // Резервация за офис слот: {slot, name, fromTs, hours}. Блокира заключването за часа си (§3).
-function addReservation(store, { slot, name, fromTs, hours } = {}) {
+function addReservation(store, { slot, name, fromTs, hours, amount } = {}) {
   ensureStore(store);
   const r = { id: ++store.resSeq, slot: Number(slot), name: String(name || '').trim(),
               fromTs: Number(fromTs) || 0, hours: Math.max(1, Math.floor(Number(hours) || 1)) };
   if (!r.slot || !r.name || !r.fromTs) return { ok: false, error: 'bad-reservation' };
+  if (amount != null) Object.assign(r, { amount: Number(amount) || 0, posted: false });   // платено; в дневника влиза след часа
   store.reservations.push(r);
   return { ok: true, reservation: r };
-}
-function cancelReservation(store, id) {
-  ensureStore(store);
-  const n = store.reservations.length;
-  store.reservations = store.reservations.filter(r => r.id !== Number(id));
-  return { ok: store.reservations.length < n };
 }
 // Активна резервация за слот в момента `now` (now ∈ [fromTs, fromTs+hours)).
 function activeReservation(store, slot, now) {
@@ -407,6 +404,82 @@ function reservationWarning(store, slot, now, withinMs) {
            minutesLeft: Math.max(0, Math.round((r.fromTs - now) / 60000)) };
 }
 
+/* ─────────────────────────── Компютърна зала и стаи: предварително записване с предплащане ───────────────────────────
+ * Записва се само платен час. Парите влизат в счетоводния дневник, след като часът мине (postEndedRooms).
+ * Залата (hall) пази записванията в store.reservations — по тях компютърът знае да не се заключва; стаите са в roomBookings. */
+const ROOMS = { hall: { max: 1, hours: 8 }, room3: { max: 6 }, ps5: { max: 4 } };
+const ROOM_OPEN = 8, ROOM_CLOSE = 24;                     // цели часове; вечер до 22, празнична вечер до 24 (DATA-BISHKEK §3)
+
+// Цена за целия престой. Стая 3: 18–22 = вечер, 18–24 = празнична вечер, иначе на час. PS5: най-изгодните пакети.
+function roomPrice(pricelist, { room, people, fromTs, hours } = {}) {
+  const pl = pricelist || DEFAULT_PRICELIST, n = Number(people), h = Number(hours);
+  if (room === 'hall') return timePrice(pl, h);
+  if (room === 'ps5') {
+    const best = [0];
+    for (let i = 1; i <= h; i++) best[i] = Math.min(...[[1, 0], [3, 3], [5, 5]].filter(([k]) => k <= i).map(([k, pack]) => best[i - k] + ps5Price(pl, n, pack)));
+    return best[h];
+  }
+  const groups = Math.max(1, n - 1), evening = new Date(fromTs).getHours() === 18;
+  if (evening && h === 4) return pl.room3.eveningFirst2 * groups;
+  if (evening && h === 6) return pl.room3.holidayEveningFirst2 * groups;
+  return room3HourPrice(pl, n) * h;
+}
+const roomList = (store, room) => (room === 'hall' ? store.reservations : store.roomBookings.filter(b => b.room === room));
+const overlaps = (x, from, to) => x.fromTs < to && from < x.fromTs + x.hours * HOUR_MS;
+// Обученията, които заемат компютър `slot` в [from, to) на един ден (платен курс, чиято група е започнала).
+function trainingsOn(store, slot, from, to) {
+  ensureStore(store); const out = [];
+  for (const b of SCH.blocksForDate(store.schedule || SCH.DEFAULT_SCHEDULE, from, new Set(store.holidays || []))) {
+    if (b.fromTs >= to || b.toTs <= from) continue;
+    for (const e of store.enrollments) if (e.slot === Number(slot) && e.course === b.course && (e.endTs == null || e.endTs >= b.fromTs) && (!e.groupStart || new Date(e.groupStart + 'T00:00:00').getTime() <= b.fromTs))
+      out.push({ kind: 'training', slot: Number(slot), name: e.name, course: e.course, fromTs: b.fromTs, hours: (b.toTs - b.fromTs) / HOUR_MS });
+  }
+  return out;
+}
+// Проверка + цена, без да записва нищо. usedUntil = докога компютърът е платен от човека, който е на него сега.
+function quoteRoom(store, { room, slot, name, people, fromTs, hours } = {}, now, usedUntil) {
+  ensureStore(store); now = now || Date.now();
+  const b = { room: String(room || ''), name: String(name || '').trim().slice(0, 80), people: Number(people), fromTs: Number(fromTs), hours: Number(hours) };
+  if (b.room === 'hall') { b.slot = Number(slot); b.people = 1; if (!officeSlots(store).includes(b.slot)) return { ok: false, error: 'bad-booking' }; }
+  const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs), end = b.fromTs + b.hours * HOUR_MS;
+  if (!R || !b.name || !Number.isInteger(b.people) || b.people < 1 || b.people > R.max) return { ok: false, error: 'bad-booking' };
+  if (!Number.isInteger(b.hours) || b.hours < 1 || b.hours > (R.hours || 24) || !(b.fromTs > 0) || d.getMinutes() || d.getSeconds() || d.getMilliseconds()
+    || d.getHours() < ROOM_OPEN || d.getHours() + b.hours > ROOM_CLOSE) return { ok: false, error: 'bad-time' };
+  if (b.fromTs + HOUR_MS <= now) return { ok: false, error: 'past' };
+  if (roomList(store, b.room).some(x => (b.room !== 'hall' || x.slot === b.slot) && overlaps(x, b.fromTs, end))
+    || (b.room === 'hall' && (trainingsOn(store, b.slot, b.fromTs, end).length || usedUntil > b.fromTs))) return { ok: false, error: 'busy' };
+  const amount = roomPrice(store.pricelist, b);
+  if (!(amount > 0)) return { ok: false, error: 'no-price' };
+  return { ok: true, booking: { ...b, amount } };
+}
+// amount = сумата, която операторът е видял и взел; ако цената междувременно е сменена → отказ.
+function bookRoom(store, o = {}, now, usedUntil) {
+  const q = quoteRoom(store, o, now, usedUntil); if (!q.ok) return q;
+  if (o.paid !== true || Number(o.amount) !== q.booking.amount) return { ok: false, error: 'not-paid' };
+  const hall = q.booking.room === 'hall', b = { id: hall ? ++store.resSeq : ++store.roomSeq, ...q.booking, posted: false };
+  (hall ? store.reservations : store.roomBookings).push(b);
+  return { ok: true, booking: b };
+}
+// Отмяна само преди началото (сумата се връща на човека; в счетоводството още не е влизала).
+function cancelRoom(store, { room, id } = {}, now) {
+  ensureStore(store);
+  const b = roomList(store, room).find(x => x.id === Number(id));
+  if (!b) return { ok: false, error: 'no-booking' };
+  if (b.posted || b.fromTs <= (now || Date.now())) return { ok: false, error: 'started' };
+  const k = room === 'hall' ? 'reservations' : 'roomBookings';
+  store[k] = store[k].filter(x => x !== b);
+  return { ok: true, booking: b };
+}
+const unposted = (store) => [...store.reservations, ...store.roomBookings].filter(b => b.amount != null && !b.posted);
+// Минал час → в дневника, веднъж. Датата е денят на ползването (и когато свършва точно в полунощ).
+function postEndedRooms(store, now) {
+  ensureStore(store); now = now || Date.now();
+  const done = unposted(store).filter(b => b.fromTs + b.hours * HOUR_MS <= now);
+  for (const b of done) { recordPayment(store, { ts: b.fromTs + b.hours * HOUR_MS - 1, item: b.slot != null ? 'reservation' : b.room, amount: b.amount, slot: b.slot, room: b.slot != null ? null : b.room, name: b.name }); b.posted = true; }
+  return done;
+}
+const roomsPending = (store) => unposted(ensureStore(store)).reduce((s, b) => s + b.amount, 0);
+
 /* ─────────────────────────── Бележки по компютър (за деня) ─────────────────────────── */
 function setNote(store, date, slot, text) {
   ensureStore(store); date = String(date); slot = String(Number(slot));
@@ -423,10 +496,12 @@ function getNote(store, date, slot) {
 /* ─────────────────────────── Дистанционни задачи ─────────────────────────── */
 // kind: 'install' | 'maintenance' | 'report' | 'lock' | 'unlock' | 'grant' | 'train'
 // status: 'pending' | 'approved' | 'running' | 'done' | 'failed' | 'rejected'
-function addTask(store, { slot, kind, payload } = {}) {
+// code = задача за точно този компютър (Install-n-Learn: курсистите нямат офис място)
+function addTask(store, { slot, code, kind, payload } = {}) {
   ensureStore(store);
   const t = { id: ++store.taskSeq, slot: slot == null ? null : Number(slot),
               kind: String(kind || ''), payload: payload || {}, status: 'pending', log: '' };
+  if (code) t.code = String(code);
   store.tasks.push(t);
   return t;
 }
@@ -434,7 +509,7 @@ function setTaskStatus(store, id, status, log) {
   ensureStore(store);
   const t = store.tasks.find(x => x.id === Number(id));
   if (!t) return { ok: false, error: 'no-such-task' };
-  t.status = status;
+  t.status = status; t.at = Date.now();
   if (log != null) t.log = String(log);
   return { ok: true, task: t };
 }
@@ -442,6 +517,11 @@ function tasksForSlot(store, slot, statuses) {
   ensureStore(store); slot = Number(slot);
   const set = statuses && statuses.length ? new Set(statuses) : null;
   return store.tasks.filter(t => t.slot === slot && (!set || set.has(t.status)));
+}
+
+function tasksForComputer(store, c, statuses) {
+  ensureStore(store);
+  return store.tasks.filter(t => (t.code ? t.code === c.code : c.kind === 'office' && t.slot === c.slot) && statuses.includes(t.status));
 }
 
 /* ─────────────────────────── Контекст за заключване (§3) ───────────────────────────
@@ -464,9 +544,10 @@ function lockContext(store, computer, now, opts) {
 module.exports = {
   ensureStore, registerComputer, renameComputer, assignComputer,
   shouldLock, lockContext,
-  addReservation, cancelReservation, activeReservation, upcomingReservation, reservationWarning,
+  addReservation, activeReservation, upcomingReservation, reservationWarning,
+  overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
-  addTask, setTaskStatus, tasksForSlot,
+  addTask, setTaskStatus, tasksForSlot, tasksForComputer,
   DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,
   appInstallDir, appInstallMinFreeGB, driveOf, diskFreeGB,
   TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice, courseNeedsClientAI,

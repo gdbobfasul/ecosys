@@ -81,6 +81,8 @@ function onMsg(m) {
       session.lockNow(); log('заключено от мастера'); break;
     case 'unlock':
       session.masterUnlock(); log('отключено от мастера'); break;
+    case 'reservations':
+      agent.setReservations(m.list); evalLock(); break;
     case 'reserve':
       agent.upsertReservation(m.reservation); log('резервация: ' + (m.reservation && m.reservation.name)); evalLock(); break;
     case 'enroll':
@@ -228,12 +230,13 @@ function updateTray() {
 function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
   tray = new Tray(img);
-  tray.setContextMenu(Menu.buildFromTemplate([
+  const menu = () => tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Pupikes-Club-Manager агент', enabled: false },
     { type: 'separator' },
-    updater.trayItem(),
+    updater.trayItem(menu),
     { label: 'Изход (оператор)', click: () => { app.__allowQuit = true; app.quit(); } },
   ]));
+  menu();
   updateTray();
 }
 

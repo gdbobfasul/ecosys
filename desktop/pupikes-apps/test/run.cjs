@@ -1,6 +1,6 @@
 // Version: 1.0252
 // node test/run.cjs — проверява логиката на Manager, Organizer и Learn без прозорци. Работи само във временна папка.
-// Преди това веднъж: node build.cjs learn --prepare
+// Преди това веднъж: node build.cjs install-n-learn --prepare
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const assert = require('assert');
@@ -52,9 +52,9 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     const e = M.cleanEnv({ PORTABLE_EXECUTABLE_FILE: 'm', PORTABLE_EXECUTABLE_DIR: 'd', ELECTRON_RUN_AS_NODE: '1', PATH: 'p' }); assert.deepEqual(e, { PATH: 'p' });
   });
 
-  const S = require('../learn/operator/store.cjs'), { Lessons, toUrl } = require('../learn/student/logic.cjs');
-  const { LockServer } = require('../learn/engine/master/server.cjs'), WebSocket = require('../learn/node_modules/ws');
-  const L = require('../../../private/pupikes-lock/master/learn-link.cjs'), CRS = require('../learn/engine/shared/courses.cjs'), SCH = require('../learn/engine/shared/schedule.cjs'), MODEL = require('../learn/engine/shared/model.cjs');
+  const S = require('../install-n-learn/operator/store.cjs'), { Lessons, toUrl } = require('../install-n-learn/student/logic.cjs');
+  const { LockServer } = require('../install-n-learn/engine/master/server.cjs'), WebSocket = require('../install-n-learn/node_modules/ws');
+  const L = require('../../../private/pupikes-lock/master/learn-link.cjs'), CRS = require('../install-n-learn/engine/shared/courses.cjs'), SCH = require('../install-n-learn/engine/shared/schedule.cjs'), MODEL = require('../install-n-learn/engine/shared/model.cjs');
   const clubF = put(T + '/club/clients.json', JSON.stringify({ computers: { 'PK-1': { code: 'PK-1', seq: 1, name: 'маса 1', kind: 'office', slot: 2 } }, enrollments: [{ id: 5, name: 'Анна', course: 'english', code: 'PK-1', slot: 2, endTs: Date.now() + 9e9 }], enrollSeq: 5, ledger: [{ item: 'training:english', amount: 8500 }, { item: 'time', amount: 150 }] })), learnF = T + '/learn/learn.json';
   await ok('learn: взема обученията от клуба, без да пипа файла му; пази копие', async () => {
     const was = fs.readFileSync(clubF, 'utf8'), st = S.load(learnF, clubF);
@@ -77,6 +77,40 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
       assert.deepEqual([...seen].sort(), ['english', 'programming']);
       ws.send(JSON.stringify({ type: 'train-answer', course: first.course, dateKey: first.date, lessonNo: first.no, text: 'готово' })); await wait(() => srv.answers().length === 1); assert.equal(srv.answers()[0].text, 'готово');
     } finally { ws.close(); srv.stop(); }
+  });
+  const I = require('../install-n-learn/install.cjs'), disk = [{ drive: 'C:', totalGB: 100, freeGB: 50 }], vlc = { app: 'VLC', method: 'winget', id: 'VideoLAN.VLC', command: 'winget install x & calc', isFree: true };
+  await ok('инсталиране: само winget/choco от проверени части, свободният текст не се изпълнява', async () => {
+    const c = I.command({ ...vlc, dir: 'D:\\Apps' }, disk); assert.equal(c.file, 'winget'); assert(!c.args.join(' ').includes('calc') && !c.args.includes('--location'));
+    assert(I.command({ ...vlc, dir: 'C:\\Мои програми' }, disk).args.includes('C:\\Мои програми'));
+    for (const p of [{ ...vlc, id: 'a & calc' }, { ...vlc, id: '--override' }, { ...vlc, version: '1 | x' }, { ...vlc, method: 'url', url: 'https://x' }, { ...vlc, method: 'torrent' }, null]) assert.equal(I.command(p, disk), null);
+  });
+  await ok('инсталиране: без съгласие на място нищо не се пуска', async () => {
+    const cp = require('child_process'), real = cp.execFile, ran = []; let code = 0; cp.execFile = (f, a, o, cb) => { ran.push(f); cb(code ? Object.assign(new Error('x'), { code }) : null, 'ред\r\nГрешка при инсталиране', ''); };
+    try {
+      const go = (yes, o) => I.run({ proposal: vlc, disks: disk, lang: 'bg', documents: T, ask: async (d) => { assert.match(d.message, /„VLC“/); assert.equal(d.defaultId, 0); return yes; }, ...o });
+      assert.equal((await go(false)).status, 'rejected'); assert.deepEqual(ran, []);
+      const r = await go(true, { licenseKey: 'K-1' }); assert.equal(r.status, 'done'); assert.equal(fs.readFileSync(T + '/VLC.license.txt', 'utf8'), 'K-1');
+      code = 5; const bad = await go(true); assert.equal(bad.status, 'failed'); assert.match(bad.log, /Грешка/);
+      code = -1978335189; assert.equal((await go(true)).status, 'done');
+      assert.equal((await go(true, { proposal: { ...vlc, id: 'x;y' } })).status, 'rejected'); assert.equal(ran.length, 3);
+    } finally { cp.execFile = real; }
+  });
+  await ok('инсталиране: от преподавателя до компютър без офис място, одобрение, резултат, цена', async () => {
+    const bridge = I.limit({ propose: async (app, o) => app === 'zip' ? { ok: true, status: 'pending', proposal: { app, method: 'url', url: 'https://x' } } : { ok: true, status: 'pending', proposal: { ...vlc, dir: o.dir } } });
+    const srv = new LockServer({ store: {}, saveStore() {}, installBridge: bridge, aiLauncher: {} }), sent = []; srv._send = (c, m) => sent.push([c, m.type, m.id]);
+    MODEL.registerComputer(srv.store, { code: 'PL-9', host: 'дом' }); const row = () => srv.list()[0], cmd = (o) => srv.cmd({ code: 'PL-9', slot: null, ...o });
+    const a = cmd({ action: 'task', taskKind: 'install', payload: { app: 'VLC' } }).task; await wait(() => row().tasks[0].proposal);
+    assert.deepEqual(sent, []); cmd({ action: 'approveTask', id: a.id }); assert.deepEqual(sent, [['PL-9', 'task-approved', a.id]]);
+    srv._pushStateTo('PL-9'); assert.equal(sent.length, 2);
+    MODEL.setTaskStatus(srv.store, a.id, 'done'); assert.equal(row().tasks.length, 0); assert.equal(row().ended[0].status, 'done');
+    cmd({ action: 'task', taskKind: 'install', payload: { app: 'zip' } }); await wait(() => row().ended.some((t) => t.app === 'zip' && t.status === 'rejected'));
+    const m = cmd({ action: 'task', taskKind: 'maintenance', payload: { app: 'Word' } }).task; assert.equal(row().tasks[0].kind, 'maintenance'); cmd({ action: 'finishTask', id: m.id }); assert.equal(row().tasks.length, 0);
+    const by = srv.accounting().byItem; assert(by.install > 0 && by.configure > 0, JSON.stringify(by));
+  });
+  await ok('инсталиране: модулът е вътре в програмата и ИИ предложението минава през проверката', async () => {
+    const B = require('../install-n-learn/engine/shared/ai-install-bridge.cjs'); assert.match(B._modulePath, /install-n-learn/);
+    const ai = (id) => ({ askAI: async () => JSON.stringify({ app: 'VLC', method: 'winget', id, command: 'x', isFree: true }) });
+    assert.equal((await B.propose('VLC', ai('VideoLAN.VLC'))).ok, true); assert.equal((await B.propose('VLC', ai('VideoLAN.VLC & calc'))).ok, false);
   });
   await ok('клуб: познава платилия от Learn, не заключва в часа му, не праща уроци, пази старите записи', async () => {
     const sent = [], srv = new LockServer({ store: JSON.parse(fs.readFileSync(clubF, 'utf8')), saveStore() {}, installBridge: {}, aiLauncher: {}, lessons: false }); srv._send = (c, m) => sent.push([c, m.type]);

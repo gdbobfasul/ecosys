@@ -13,6 +13,7 @@ class AgentLogic {
   }
   setAssign(kind, slot) { M.assignComputer(this.store, this.code, kind, slot); this.self = this.store.computers[this.code]; }
   setSession(s) { if (s) this.session = { status: s.status, remainingSec: s.remainingSec }; }
+  setReservations(list) { if (Array.isArray(list)) this.store.reservations = list; }   // пълният списък: отменените изчезват
   upsertReservation(r) { if (!r) return; this.store.reservations = this.store.reservations.filter(x => x.id !== r.id); this.store.reservations.push(r); }
   upsertTask(t) { if (!t) return; this.store.tasks = this.store.tasks.filter(x => x.id !== t.id); this.store.tasks.push(t); }
   setTaskStatus(id, status) { M.setTaskStatus(this.store, id, status); }

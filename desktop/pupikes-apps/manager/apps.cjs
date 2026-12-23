@@ -9,7 +9,7 @@ const { execFile, spawn } = require('child_process');
 // exe = името на програмата (и началото на името на portable файла)
 const APPS = [
   { id: 'pupikes-lock', name: 'Pupikes-Club-Manager', exe: 'Pupikes-Club-Manager', icon: '🖥️' },
-  { id: 'pupikes-learn', name: 'Pupikes-Learn', exe: 'Pupikes-Learn', icon: '🎓' },
+  { id: 'pupikes-install-n-learn', name: 'Pupikes-Install-n-Learn', exe: 'Pupikes-Install-n-Learn', icon: '🎓' },
   { id: 'pupikes-desk', name: 'Pupikes-Desk', exe: 'Pupikes-Desk', icon: '🖱️' },
   { id: 'pupikes-sendto', name: 'Pupikes-SendTo', exe: 'PupikesSendTo', icon: '📤' },
   { id: 'pupikes-authenticator', name: 'Pupikes-Authenticator', exe: 'Pupikes-Authenticator', icon: '🔐' },
