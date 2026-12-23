@@ -123,7 +123,7 @@ build_ecap_app() {
 [ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"   "Pupikes-Desk"
 
 # ─── Club-Manager + Manager, Authenticator, Organizer, Chat, Learn (само .exe; сами се копират в apk/) ───
-# Pupikes-Manager инсталира всички останали от pupikes.app → затова се билдват заедно.
+# Pupikes-Manager носи всички останали в инсталатора си → билдва се последен.
 if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
     echo ""
     if command -v node >/dev/null 2>&1; then

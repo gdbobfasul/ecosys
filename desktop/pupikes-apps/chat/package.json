@@ -1,7 +1,7 @@
 {
   "name": "pupikes-chat",
   "productName": "Pupikes-Chat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Pupikes Chat за компютър",
   "main": "main.cjs",

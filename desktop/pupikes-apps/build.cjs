@@ -8,11 +8,11 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const HERE = __dirname, ROOT = path.join(HERE, '../..');
-const ALL = ['manager', 'authenticator', 'organizer', 'chat', 'learn'];
+const ALL = ['authenticator', 'organizer', 'chat', 'learn', 'manager'];   // Manager е последен: носи всички останали в себе си
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));
-const names = only.length ? only : ALL;
-for (const n of names) if (!ALL.includes(n)) { console.error('✗ непозната програма: ' + n + ' (има: ' + ALL.join(', ') + ')'); process.exit(1); }
+const names = only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];
+for (const n of only) if (!ALL.includes(n)) { console.error('✗ непозната програма: ' + n + ' (има: ' + ALL.join(', ') + ')'); process.exit(1); }
 const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit' });
 const npm = (cwd, a) => execFileSync('npm ' + a, { cwd, stdio: 'inherit', shell: true });
 const replaceDir = (from, to) => { fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(from, to, { recursive: true }); };
@@ -45,8 +45,10 @@ for (const n of names) {
     if (args.includes('--prepare')) continue;
     if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update/update-ui.js'), path.join(HERE, n, 'pupikes-updater/update-ui.js'));
     else node('deploy-scripts/desktop-prebuild.cjs', dir, 'pupikes-updater');
+    if (n === 'manager') require('./manager/bundle.cjs')(built);
     const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : ['nsis', 'portable'])], { cwd: HERE, encoding: 'utf8' });
     if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
+    built.push(dir);
     if (!args.includes('--dir')) node('deploy-scripts/publish-desktop.cjs', dir, 'release', 'pupikes-' + n, pub);
     console.log('  ✓ ' + pub);
   } catch (e) { bad++; console.error('  ✗ ' + pub + ': ' + e.message); }

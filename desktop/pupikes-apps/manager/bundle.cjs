@@ -1,0 +1,74 @@
+// Version: 1.0252
+// Чантата на Pupikes-Manager: седемте програми в един инсталатор, без никакво теглене после.
+// Всички ползват един и същ Electron, затова в manager/bundle/ влизат малки инсталатори само със собствената част на
+// всяка програма; двигателя си взимат от инсталирания до тях Manager. Иначе те са истински: същите папка, ярлик,
+// деинсталиране и собствен автоматичен ъпдейт като при обикновения инсталатор.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFileSync, spawnSync } = require('child_process');
+const HERE = path.join(__dirname, '..'), ROOT = path.join(HERE, '../..'), OUT = path.join(__dirname, 'bundle');
+const EB = path.join(HERE, 'node_modules/electron-builder/cli.js');
+const APPS = [   // [папка, подпапка на ъпдейтъра]; редът е като бутоните
+  ['private/pupikes-lock', 'shared/pupikes-updater'], ['desktop/pupikes-apps/learn'], ['private/pupikes-desk', 'electron/pupikes-updater'], ['private/pupikes-sendto', 'electron/pupikes-updater'],
+  ['desktop/pupikes-apps/authenticator'], ['desktop/pupikes-apps/organizer'], ['desktop/pupikes-apps/chat']
+];
+const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+function eb(dir, args) {
+  const r = spawnSync(process.execPath, [EB, '--projectDir', dir, '--win', ...args], { cwd: HERE, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 6).join('\n') || 'electron-builder ' + r.status);
+}
+// Двигателят: всичко в папката без resources и самия .exe на програмата (той е същият electron.exe с друго име)
+const engine = (u, exe) => fs.readdirSync(u, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(u, path.join(e.parentPath, e.name)).replace(/\\/g, '/'))
+  .filter((f) => !f.startsWith('resources/')).map((f) => (f === exe ? 'exe' : f) + ':' + sha(path.join(u, f))).sort().join('\n');
+
+const RUNTIME = `  SetOverwrite on
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\*.dll" "$INSTDIR"
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\*.pak" "$INSTDIR"
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\*.bin" "$INSTDIR"
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\*.dat" "$INSTDIR"
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\*.json" "$INSTDIR"
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\LICENSE*" "$INSTDIR"
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\locales" "$INSTDIR"
+  CopyFiles /SILENT "$EXEDIR\\..\\..\\Pupikes-Manager.exe" "$INSTDIR\\\${APP_EXECUTABLE_FILENAME}"
+  IfErrors 0 +3
+  SetErrorLevel 3
+  Quit
+`;
+
+// built = папките, вече билднати в това пускане (техният win-unpacked е пресен)
+module.exports = function bundle(built) {
+  fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
+  const tmp = path.join(__dirname, 'release/slim'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+  let same = '', nsh = '!macro customInstall\n';
+  for (const [rel, upd] of APPS) {
+    const dir = path.join(ROOT, rel);
+    if (!built.includes(rel)) {
+      if (rel.startsWith('private/')) {
+        if (!fs.existsSync(path.join(dir, 'node_modules'))) execFileSync('npm install --no-audit --no-fund', { cwd: dir, stdio: 'inherit', shell: true });
+        if (fs.existsSync(path.join(dir, 'build-tools/stamp-version.cjs'))) execFileSync(process.execPath, ['build-tools/stamp-version.cjs'], { cwd: dir, stdio: 'inherit' });
+      }
+      execFileSync(process.execPath, ['deploy-scripts/desktop-prebuild.cjs', rel, upd || 'pupikes-updater'], { cwd: ROOT, stdio: 'inherit' });
+      eb(dir, ['--dir']);
+    }
+    const p = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')), name = p.build.productName, exe = name + '.exe';
+    const unpacked = path.join(dir, 'release/win-unpacked'), e = engine(unpacked, exe);
+    if (same && e !== same) throw new Error(name + ' ползва друга версия на Electron — всички трябва да са с една и съща');
+    same = e;
+    const pre = path.join(tmp, p.name); fs.cpSync(path.join(unpacked, 'resources'), path.join(pre, 'resources'), { recursive: true });
+    // собствените стъпки на програмата (автостарт, услуга) остават; преди тях идва двигателят
+    const own = p.build.nsis.include ? fs.readFileSync(path.join(dir, p.build.nsis.include), 'utf8') : '!macro customInstall\n!macroend\n';
+    const inc = own.replace(/!macro customInstall\s*\r?\n/, () => '!macro customInstall\n' + RUNTIME); if (inc === own) throw new Error(name + ': няма customInstall');
+    const incFile = path.join(tmp, p.name + '.nsh'); fs.writeFileSync(incFile, '\ufeff' + inc.replace(/^\ufeff/, ''));
+    eb(dir, ['nsis', '--prepackaged', pre, '-c.directories.output=' + path.join(tmp, 'out'), '-c.nsis.include=' + incFile, '-c.nsis.artifactName=' + name + '.exe', '-c.nsis.createDesktopShortcut=false', '-c.nsis.differentialPackage=false']);
+    fs.copyFileSync(path.join(tmp, 'out', exe), path.join(OUT, exe));
+    console.log('  + ' + name + ' ' + p.version + ' (' + (fs.statSync(path.join(OUT, exe)).size / 1048576).toFixed(1) + ' MB)');
+    // при ъпдейт на Manager вече инсталираните не се пипат: те се обновяват сами и може точно тогава да работят
+    nsh += '  IfFileExists "$LOCALAPPDATA\\Programs\\' + p.name + '\\' + exe + '" +2\n  nsExec::Exec \'"$INSTDIR\\resources\\bundle\\' + exe + '" /S\'\n';
+  }
+  fs.writeFileSync(path.join(__dirname, 'bundle.nsh'), '\ufeff' + nsh + '!macroend\n');
+  fs.rmSync(tmp, { recursive: true, force: true });
+  return { engine: same };
+};
+module.exports.engine = engine;

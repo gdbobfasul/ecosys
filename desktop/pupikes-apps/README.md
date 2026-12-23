@@ -2,7 +2,7 @@
 
 | Папка | Програма | Какво прави |
 |---|---|---|
-| `manager` | Pupikes-Manager | Страница с бутони. Като се инсталира, сам инсталира и останалите седем (тегли ги от pupikes.app). |
+| `manager` | Pupikes-Manager | Страница с бутони. Носи останалите седем в себе си: един инсталатор слага всичко, без интернет (`manager/bundle.cjs`). |
 | `authenticator` | Pupikes-Authenticator | Същото приложение като на телефона; екранът идва от `rustore/authenticator`. |
 | `organizer` | Pupikes-Organizer | Еднакви и подобни файлове: преглед, местене, връщане. |
 | `chat` | Pupikes-Chat | Прозорец към чата. |

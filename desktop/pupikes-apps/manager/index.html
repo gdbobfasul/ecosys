@@ -27,13 +27,13 @@
 <script>
 const D = {
   bg: { 'pupikes-lock': 'Компютърен клуб: време, резервации, сметки', 'pupikes-learn': 'Обучения: курсисти, уроци, отговори', 'pupikes-desk': 'Отдалечена връзка с друг компютър', 'pupikes-sendto': 'Пращане на файлове', 'pupikes-authenticator': 'Пароли и кодове за вход', 'pupikes-organizer': 'Подреждане на файлове', 'pupikes-chat': 'Чат',
-    first: 'още не е инсталирана', wait: 'Чака ред за инсталиране', install: 'Инсталирам…', failed: 'Инсталацията не стана. Натисни, за да опитам пак.', opening: 'Пускам…', loading: 'Тегля… ', opened: 'Пусната', offline: 'Няма връзка с pupikes.app. Опитай пак.', missing: 'Още не е качена на pupikes.app.', damaged: 'Файлът пристигна повреден. Опитай пак.', launch: 'Не можа да се пусне. Опитай пак.' },
+    first: 'още не е инсталирана', wait: 'Чака ред за инсталиране', install: 'Инсталирам…', failed: 'Инсталацията не стана. Натисни, за да опитам пак.', opening: 'Пускам…', opened: 'Пусната', launch: 'Не можа да се пусне. Опитай пак.' },
   ru: { 'pupikes-lock': 'Компьютерный клуб: время, бронь, счета', 'pupikes-learn': 'Обучение: ученики, уроки, ответы', 'pupikes-desk': 'Удалённое подключение к компьютеру', 'pupikes-sendto': 'Отправка файлов', 'pupikes-authenticator': 'Пароли и коды для входа', 'pupikes-organizer': 'Порядок в файлах', 'pupikes-chat': 'Чат',
-    first: 'ещё не установлена', wait: 'Ждёт установки', install: 'Устанавливаю…', failed: 'Установка не удалась. Нажмите, чтобы повторить.', opening: 'Запускаю…', loading: 'Скачиваю… ', opened: 'Запущена', offline: 'Нет связи с pupikes.app. Попробуйте ещё раз.', missing: 'Ещё не загружена на pupikes.app.', damaged: 'Файл пришёл повреждённым. Попробуйте ещё раз.', launch: 'Не удалось запустить. Попробуйте ещё раз.' },
+    first: 'ещё не установлена', wait: 'Ждёт установки', install: 'Устанавливаю…', failed: 'Установка не удалась. Нажмите, чтобы повторить.', opening: 'Запускаю…', opened: 'Запущена', launch: 'Не удалось запустить. Попробуйте ещё раз.' },
   ky: { 'pupikes-lock': 'Компьютердик клуб: убакыт, брондоо, эсеп', 'pupikes-learn': 'Окуу: окуучулар, сабактар, жооптор', 'pupikes-desk': 'Башка компьютерге алыстан туташуу', 'pupikes-sendto': 'Файл жөнөтүү', 'pupikes-authenticator': 'Сырсөздөр жана кирүү коддору', 'pupikes-organizer': 'Файлдарды иреттөө', 'pupikes-chat': 'Чат',
-    first: 'али орнотула элек', wait: 'Орнотууну күтүүдө', install: 'Орнотулууда…', failed: 'Орнотулган жок. Кайталоо үчүн басыңыз.', opening: 'Ачылууда…', loading: 'Жүктөлүүдө… ', opened: 'Ачылды', offline: 'pupikes.app менен байланыш жок. Кайра аракет кылыңыз.', missing: 'pupikes.app сайтына али жүктөлө элек.', damaged: 'Файл бузулуп келди. Кайра аракет кылыңыз.', launch: 'Ачылган жок. Кайра аракет кылыңыз.' },
+    first: 'али орнотула элек', wait: 'Орнотууну күтүүдө', install: 'Орнотулууда…', failed: 'Орнотулган жок. Кайталоо үчүн басыңыз.', opening: 'Ачылууда…', opened: 'Ачылды', launch: 'Ачылган жок. Кайра аракет кылыңыз.' },
   en: { 'pupikes-lock': 'Computer club: time, bookings, accounts', 'pupikes-learn': 'Training: students, lessons, answers', 'pupikes-desk': 'Remote connection to another computer', 'pupikes-sendto': 'Send files', 'pupikes-authenticator': 'Passwords and sign-in codes', 'pupikes-organizer': 'Tidy up files', 'pupikes-chat': 'Chat',
-    first: 'not installed yet', wait: 'Waiting to install', install: 'Installing…', failed: 'It was not installed. Press to try again.', opening: 'Opening…', loading: 'Downloading… ', opened: 'Opened', offline: 'Can’t reach pupikes.app. Try again.', missing: 'Not on pupikes.app yet.', damaged: 'The file arrived damaged. Try again.', launch: 'It could not be opened. Try again.' }
+    first: 'not installed yet', wait: 'Waiting to install', install: 'Installing…', failed: 'It was not installed. Press to try again.', opening: 'Opening…', opened: 'Opened', launch: 'It could not be opened. Try again.' }
 };
 (async () => {
   const early = []; let rows = null;
@@ -50,16 +50,15 @@ const D = {
     const say = (x, bad) => { ds.textContent = x; ds.classList.toggle('bad', !!bad); };
     made[a.id] = (s) => {
       if (s.step === 'wait' || s.step === 'install') say(t[s.step]);
-      else if (s.step === 'load') say(t.loading + s.progress + '%');
       else if (s.step === 'done') { a.ready = true; say(idle()); }
-      else say(s.error === 'install' ? t.failed : t[s.error] || t.launch, true);
-      b.disabled = /^(wait|load|install)$/.test(s.step);
+      else say(s.error === 'install' ? t.failed : t.launch, true);
+      b.disabled = /^(wait|install)$/.test(s.step);
     };
     b.onclick = async () => {
       b.disabled = true; if (a.ready) say(t.opening);
       const r = await manager.open(a.id);
       b.disabled = false;
-      if (!r.ok) return r.error !== 'busy' && say(r.error === 'install' ? t.failed : t[r.error] || t.launch, true);
+      if (!r.ok) return r.error !== 'busy' && say(r.error === 'install' ? t.failed : t.launch, true);
       a.ready = true; say(t.opened); setTimeout(() => { if (ds.textContent === t.opened) say(idle()); }, 4000);
     };
     document.getElementById('apps').appendChild(b);

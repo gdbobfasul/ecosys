@@ -2,7 +2,7 @@
 // node test/run.cjs — проверява логиката на Manager, Organizer и Learn без прозорци. Работи само във временна папка.
 // Преди това веднъж: node build.cjs learn --prepare
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), crypto = require('crypto');
+const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const assert = require('assert');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'pupikes-apps-'));
 const put = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, d); return f; };
@@ -47,21 +47,6 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     put(T + '/d1/PupikesSendTo-1.0.2-portable.exe', 'x'); put(T + '/d1/PupikesSendTo-1.0.10-portable.exe', 'x'); put(T + '/d1/Pupikes-Desk-portable.exe', 'x');
     assert.match(M.portableExe([T + '/d1'], send), /1\.0\.10/);
     put(T + '/own/PupikesSendTo-portable.exe', 'x'); assert.match(M.portableExe([T + '/own', T + '/d1'], send), /own/);
-  });
-  await ok('manager: тегли, проверява отпечатъка и отказва повреден или липсващ файл', async () => {
-    const data = crypto.randomBytes(300000), sha = crypto.createHash('sha256').update(data).digest('hex');
-    const win = { 'pupikes-sendto': { setup: { file: 's.exe', size: data.length, sha256: sha } }, 'pupikes-lock': { setup: { file: 's.exe', size: data.length, sha256: '0'.repeat(64) } }, 'pupikes-desk': { setup: { file: '..\\x.exe', sha256: sha } } };
-    const srv = http.createServer((q, r) => { if (q.url.startsWith('/updates.json')) r.end(JSON.stringify({ windows: win })); else if (q.url === '/s.exe') r.end(data); else { r.statusCode = 404; r.end(); } });
-    await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const o = { site: 'http://127.0.0.1:' + srv.address().port + '/' };
-    try {
-      const seen = []; const f = await M.download(send, T + '/dl', (p) => seen.push(p), o);
-      assert(fs.readFileSync(f).equals(data)); assert.equal(seen.at(-1), 100);
-      await assert.rejects(M.download(club, T + '/dl', () => {}, o), { code: 'damaged' });
-      await assert.rejects(M.download(M.APPS.find((a) => a.id === 'pupikes-desk'), T + '/dl', () => {}, o), { code: 'missing' });
-      await assert.rejects(M.download(M.APPS.find((a) => a.id === 'pupikes-chat'), T + '/dl', () => {}, o), { code: 'missing' });
-      assert.deepEqual(fs.readdirSync(T + '/dl'), ['PupikesSendTo-Setup.exe']);
-    } finally { srv.close(); }
-    await assert.rejects(M.download(send, T + '/dl2', () => {}, o), { code: 'offline' });
   });
   await ok('manager: пуснатата програма не наследява средата на Manager', async () => {
     const e = M.cleanEnv({ PORTABLE_EXECUTABLE_FILE: 'm', PORTABLE_EXECUTABLE_DIR: 'd', ELECTRON_RUN_AS_NODE: '1', PATH: 'p' }); assert.deepEqual(e, { PATH: 'p' });

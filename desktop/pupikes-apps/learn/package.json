@@ -1,7 +1,7 @@
 {
   "name": "pupikes-learn",
   "productName": "Pupikes-Learn",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Обучения: курсисти, график, уроци и отговори",
   "main": "launch.cjs",

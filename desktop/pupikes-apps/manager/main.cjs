@@ -17,24 +17,28 @@ else {
   const dirs = () => [process.env.PORTABLE_EXECUTABLE_DIR, app.getPath('desktop'), app.getPath('downloads')].filter(Boolean);
   const find = () => A.locate({ dirs: dirs(), memo: memo().exe });
   const tell = (id, o) => { if (win && !win.isDestroyed()) win.webContents.send('app-state', Object.assign({ id }, o)); };
-  const code = (e) => (/^(offline|missing|damaged|install)$/.test(e.code) ? e.code : 'launch');
+  const code = (e) => (e.code === 'install' ? e.code : 'launch');
   // по една наведнъж: инсталаторите и диска не се бият, а бутонът само изчаква реда си
   let line = Promise.resolve();
   const setup = (a) => {
     busy.add(a.id); tell(a.id, { step: 'wait' });
     const job = line.then(async () => {
       const f = (await find())[a.id]; if (f.installed) return f.exe;
-      return A.install(a, path.join(app.getPath('temp'), 'pupikes-setup'), (p) => tell(a.id, p < 100 ? { step: 'load', progress: p } : { step: 'install' }));
+      tell(a.id, { step: 'install' });
+      return A.install(a, path.join(process.resourcesPath, 'bundle'));
     }).then((exe) => { remember('done', a.id, true); tell(a.id, { step: 'done' }); return exe; }, (e) => { tell(a.id, { step: 'error', error: code(e) }); throw e; }).finally(() => busy.delete(a.id));
     line = job.catch(() => {});
     return job;
   };
-  // Инсталиран ли е Manager, инсталирани са и програмите му: липсващите се слагат сами, при прекъсване — при следващото пускане.
-  const installAll = async () => { const f = await find(), d = memo().done; for (const a of A.APPS) if (!f[a.id].installed && !d[a.id] && !busy.has(a.id)) setup(a).catch(() => {}); };
+  // Инсталаторът на Manager слага всичките; тук се слагат само при portable или ако нещо е прекъснало инсталацията.
+  const installAll = async () => {
+    const f = await find(), d = memo().done;
+    for (const a of A.APPS) { if (f[a.id].installed) { if (!d[a.id]) remember('done', a.id, true); } else if (!d[a.id] && !busy.has(a.id)) setup(a).catch(() => {}); }
+  };
 
   ipcMain.handle('apps', async () => {
     const f = await find();
-    if (process.env.PUPIKES_NO_AUTOINSTALL !== '1') installAll();
+    if (app.isPackaged && process.env.PUPIKES_NO_AUTOINSTALL !== '1') installAll();
     return { lang: app.getLocale(), apps: A.APPS.map((a) => ({ id: a.id, name: a.name, icon: a.icon, ready: !!f[a.id].exe })) };
   });
   ipcMain.handle('open-app', async (_e, id) => {

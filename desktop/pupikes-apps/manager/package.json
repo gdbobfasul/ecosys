@@ -1,9 +1,9 @@
 {
   "name": "pupikes-manager",
   "productName": "Pupikes-Manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Една страница с бутони, които пускат програмите Pupikes",
+  "description": "Една страница с бутони; носи в себе си и инсталира всички програми Pupikes за компютър",
   "main": "main.cjs",
   "author": "DAI GROUP",
   "build": {
@@ -33,10 +33,17 @@
       "signAndEditExecutable": false
     },
     "nsis": {
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "include": "bundle.nsh"
     },
     "portable": {
       "artifactName": "${productName}-${version}-portable.${ext}"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "bundle",
+        "to": "bundle"
+      }
+    ]
   }
 }

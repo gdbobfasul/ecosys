@@ -24,7 +24,8 @@ if (process.argv.includes('--gated')) {          // файлът на сайта
   else console.log('  ! няма APK_GATE_PASS в .env — приложението няма да може да си тегли новите версии');
 }
 
-const SKIP = new Set(['node_modules', 'release', 'dist', 'dist-exe', 'android', 'server', 'relay', 'test', 'docs', 'server-ai', 'package-lock.json', '.build-hash', 'build-info.js', 'update-auth.txt', 'capacitor.config.json', 'url.json']);
+const SKIP = new Set(['node_modules', 'release', 'bundle', 'bundle.nsh', 'dist', 'dist-exe', 'android', 'server', 'relay', 'test', 'docs', 'server-ai', 'package-lock.json', '.build-hash', 'build-info.js', 'update-auth.txt', 'capacitor.config.json', 'url.json',
+  'service-b64.txt', 'PupikesDeskService.exe']);   // услугата на Desk се прекомпилира при всеки билд; брои се изходният ѝ код
 const h = crypto.createHash('sha256');
 (function walk(d) {
   for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
