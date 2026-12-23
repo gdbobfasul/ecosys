@@ -3012,6 +3012,13 @@ run_choice() {
                         ssh -o ConnectTimeout=90 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "mkdir -p ${STG}" 2>/dev/null
                         if scp -o ConnectTimeout=90 -P "$PICK_PORT" -q "$TAR" "${PICK_USER}@${PICK_SRV}:${STG}/${TARN}"; then
                             rm -f "$TAR"
+                            # Паролата на оператора: само нейният ред от общия private/configs/.env (през stdin) → 36 я вписва в .env на сървъра.
+                            if grep -q '^PUPIKES_LOCK_OPERATOR_PASSWORD=.' private/configs/.env 2>/dev/null; then
+                                grep '^PUPIKES_LOCK_OPERATOR_PASSWORD=.' private/configs/.env | tail -1 | tr -d '\r' \
+                                    | ssh -o ConnectTimeout=90 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "umask 077; cat > ${STG}/.lock-operator" \
+                                    && echo -e "  ${GREEN}✓ паролата на оператора: от private/configs/.env${NC}" \
+                                    || echo -e "  ${RED}✗ паролата на оператора не се предаде — пусни точката пак${NC}"
+                            else echo -e "  ${YELLOW}! няма PUPIKES_LOCK_OPERATOR_PASSWORD в private/configs/.env — остава тази от .env на сървъра${NC}"; fi
                             echo -e "  ${YELLOW}[2/3] sudoers (03) + [3/3] вдигам relay-а (36)...${NC}"; echo ""
                             ssh -t -o ConnectTimeout=180 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "
                                 set -e
