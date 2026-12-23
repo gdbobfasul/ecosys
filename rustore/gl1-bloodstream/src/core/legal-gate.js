@@ -1,4 +1,4 @@
-// Version: 1.0013
+// Version: 1.0251
 // legal-gate.js — УНИВЕРСАЛЕН „ЕКРАН 3" (стандарт за ВСИЧКИ апове/билдове):
 //   Екран 1 = Pupikes интро (intro.js) · Екран 2 = избор на език · ЕКРАН 3 = ТУК:
 //   задължителните предупреждения/обяснения/политики, изисквани от Huawei/RuStore, ПРЕДИ апа.
@@ -9,8 +9,8 @@
 //
 // opts.finance:true → добавя ЗАДЪЛЖИТЕЛНИЯ финансов disclaimer (крипто/финанси апове).
 const BASE = 'https://pupikes.app/privacy';
-const PRIVACY_FILE = 'hw-privacy.html';   // заменя се по магазин при инжектиране
-const TERMS_FILE = 'hw-terms.html';       // заменя се по магазин при инжектиране
+const PRIVACY_FILE = 'ru-privacy.html';   // заменя се по магазин при инжектиране
+const TERMS_FILE = 'rustore-terms.html';       // заменя се по магазин при инжектиране
 
 const L = {
   title:   { bg:'Преди да започнеш', ru:'Прежде чем начать', uk:'Перш ніж почати', en:'Before you start', de:'Bevor du beginnst', fr:'Avant de commencer', es:'Antes de empezar', 'es-MX':'Antes de empezar', it:'Prima di iniziare', pt:'Antes de começar', ar:'قبل أن تبدأ', hi:'शुरू करने से पहले', ja:'始める前に', ky:'Баштоодон мурун', 'zh-Hant':'開始之前' },

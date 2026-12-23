@@ -1,4 +1,4 @@
-// Version: 1.0001
+// Version: 1.0251
 // check-legal-links.mjs — проверява ПРАВНИТЕ линкове (Privacy/Terms), които всяко
 // приложение реално отваря, за: (1) 404/недостъпни, (2) хостнато съдържание от ДРУГО
 // приложение (грешен пакетен id). Изисквано е от RuStore/Huawei; тук се хваща ПРЕДИ подаване.
@@ -167,6 +167,8 @@ async function main() {
         // Локален източник (файлът, който ще се качи) — трябва да съществува.
         const lf = localFor(appDir, url);
         const bn = path.basename(lf);
+        // Страница за ДРУГИЯ магазин (името на пакета може да съвпада, затова се гледа файлът).
+        if (/^hw-/.test(bn) !== (store === 'huawei')) problems.push(`ДРУГ МАГАЗИН: ${bn}  (${srcs.join(',')})`);
         if (!fs.existsSync(lf)) {
           problems.push(`ЛИПСВА локален източник: publish/${bn}  (${srcs.join(',')})`);
         } else {
