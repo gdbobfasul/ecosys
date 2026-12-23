@@ -20,6 +20,8 @@ cd "$PROJECT_ROOT"
 
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
 STAGING="/var/www/deploy"
+# Прогресът (проценти) отива ПРАВО на екрана: изходът на менюто минава през tee (лог) и там scp мълчи.
+TTY=/dev/null; { : > /dev/tty; } 2>/dev/null && TTY=/dev/tty
 PROJECT_DIR="/var/www/kcy-ecosystem"
 REMOTE_SCRIPT="${KCY_REMOTE_SYNC:-${PROJECT_DIR}/deploy-scripts/server/17-sync-apps.sh}"
 
@@ -153,7 +155,7 @@ for TNAME in "${VALID[@]}"; do
     for f in "${FILES[@]}"; do
         ni=$((ni+1)); b="$(basename "$f")"; sz="$(du -h "$f" 2>/dev/null | cut -f1)"; up=false
         echo -e "    ${CYAN}↑ [${ni}/${ntot}] ${b} (${sz})…${NC}"
-        for a in 1 2 3; do $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" && { up=true; break; }; echo -e "      ${YELLOW}опит $a неуспешен, чакам 5с…${NC}"; sleep 5; done
+        for a in 1 2 3; do $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" > "$TTY" && { up=true; break; }; echo -e "      ${YELLOW}опит $a неуспешен, чакам 5с…${NC}"; sleep 5; done
         $up || { echo -e "      ${RED}✗ ${b} не се качи${NC}"; nfail=$((nfail+1)); }
     done
     [ "$nfail" -gt 0 ] && echo -e "  ${YELLOW}⚠ ${nfail} файла не се качиха — прилагам качените; липсващите ще се доизкачат при следващо пускане${NC}"
@@ -163,11 +165,15 @@ for TNAME in "${VALID[@]}"; do
     # затова тук отделен трансфер със запазен път apk/icons/.
     if [ -d apk/icons ]; then
         $SSH "${USER}@${SERVER}" "mkdir -p '${STAGE}/apk/icons'" >/dev/null 2>&1
-        _ic=0
-        for f in apk/icons/*; do
-            [ -f "$f" ] || continue; b="$(basename "$f")"
-            for a in 1 2 3; do $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/icons/${b}" && { _ic=$((_ic+1)); break; }; sleep 3; done
+        _ic=0; ICONS=(); for f in apk/icons/*; do [ -f "$f" ] && ICONS+=("$f"); done; _it=${#ICONS[@]}
+        # По 10 в една връзка (една по една = ~5 с на икона) + процент на екрана.
+        for ((i=0; i<_it; i+=10)); do
+            part=("${ICONS[@]:i:10}")
+            printf '\r  ↑ икони: %d%% (%d/%d)…   ' $((i*100/_it)) "$i" "$_it" > "$TTY"
+            for a in 1 2 3; do $SCP -q "${part[@]}" "${USER}@${SERVER}:${STAGE}/apk/icons/" && { _ic=$((_ic+${#part[@]})); break; }; sleep 3; done
         done
+        printf '\r%50s\r' '' > "$TTY"
+        [ "$_ic" -lt "$_it" ] && echo -e "  ${YELLOW}⚠ $((_it-_ic)) икони не се качиха — пусни пак${NC}"
         echo -e "  ${CYAN}↑ икони: ${_ic} файла → apk/icons/${NC}"
     fi
 
