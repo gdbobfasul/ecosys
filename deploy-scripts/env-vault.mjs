@@ -12,11 +12,10 @@ import { fileURLToPath } from 'node:url';
 const DIR = process.env.ENV_VAULT_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'private', 'configs');
 const ENV = path.join(DIR, '.env');
 const VAULT = path.join(DIR, 'env.vault');
-const MIN = 12;
-const KDF = { N: 2 ** 17, r: 8, p: 1 };
+const KDF = { N: 2 ** 19, r: 8, p: 1 };
 
 const die = (m) => { console.error('✗ ' + m); process.exit(1); };
-const keyFrom = (pw, salt, k) => crypto.scryptSync(pw.normalize('NFC'), salt, 32, { ...k, maxmem: 256 * 1024 * 1024 });
+const keyFrom = (pw, salt, k) => crypto.scryptSync(pw.normalize('NFC'), salt, 32, { ...k, maxmem: 1024 * 1024 * 1024 });
 
 // Пита за парола, без да я показва. Ако входът не е терминал (тест) — чете по един ред.
 let piped = null;
@@ -69,8 +68,8 @@ if (cmd === 'lock') {
   if (!fs.existsSync(ENV)) die('Няма ' + ENV);
   const plain = fs.readFileSync(ENV);
   if (!plain.some((b) => b !== 0)) die('.env е празен или повреден — старото копие остава.');
-  const pw = await ask(`Парола за копието (поне ${MIN} знака; не се вижда, докато пишеш): `);
-  if ([...pw].length < MIN) die(`Паролата е под ${MIN} знака.`);
+  const pw = await ask(`Парола за копието (не се вижда, докато пишеш): `);
+  if (!pw.trim()) die('Празна парола.');
   if (pw !== await ask('Същата парола още веднъж: ')) die('Двете пароли са различни.');
   const out = encrypt(plain, pw);
   if (!decrypt(out, pw).equals(plain)) die('Проверката не мина — нищо не е записано.');
