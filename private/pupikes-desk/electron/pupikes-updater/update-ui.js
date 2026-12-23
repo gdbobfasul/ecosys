@@ -97,7 +97,7 @@
     box.append(el('div', 'font-size:19px;font-weight:700;margin-bottom:12px', t('title')));
     ['daily', 'weekly', 'monthly', 'off'].forEach(function (m) {
       var l = el('label', 'display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer'), r = el('input', 'width:20px;height:20px;margin:0;flex:none;accent-color:#8bd450');
-      r.type = 'radio'; r.name = 'pupikes-upd'; r.checked = s.mode === m; r.disabled = !!s.managed;
+      r.type = 'radio'; r.name = 'pupikes-upd'; r.checked = s.mode === m; r.disabled = !!s.managed; if (s.managed) l.style.cssText += s.mode === m ? ';font-weight:700;color:#8bd450' : ';opacity:.45';
       r.onchange = function () { U.setMode(m); refresh(); };
       l.append(r, el('span', '', t(m))); box.append(l);
     });
