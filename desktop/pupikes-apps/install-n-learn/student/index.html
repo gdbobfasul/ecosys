@@ -1,24 +1,58 @@
 <!doctype html>
+<!-- Version: 1.0252 -->
 <html lang="bg">
-<head><meta charset="utf-8"><title>Pupikes-Install-n-Learn</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="utf-8"><title>Pupikes-Install-n-Learn</title><link rel="stylesheet" href="style.css">
+<style>
+  .card { background: #1e2430; border: 1px solid #2a3140; border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+  .card h2 { margin: 0 0 4px; font-size: 16px; } .card p { margin: 4px 0; } .card button { margin-top: 6px; }
+  [hidden] { display: none !important; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+</style></head>
 <body>
 <h1>Pupikes-Install-n-Learn</h1>
 <label for="addr" data-t="addr"></label>
-<div class="row"><input id="addr" type="text" placeholder="192.168.1.5" spellcheck="false"><button id="go" class="main" data-t="connect"></button></div>
+<div class="row"><input id="addr" type="text" placeholder="192.168.1.5" spellcheck="false"><button id="go" data-t="connect"></button></div>
 <div id="status" role="status"></div>
+<form id="login" hidden>
+  <label for="user" data-t="user"></label><div class="row"><input id="user" type="text" autocomplete="off" spellcheck="false"></div>
+  <label for="pass" data-t="pass"></label><div class="row"><input id="pass" type="password" autocomplete="off"><button class="main" data-t="login"></button></div>
+  <label class="check" id="keepRow"><input id="keep" type="checkbox"><span data-t="keep"></span></label>
+  <div id="loginErr" class="bad" role="alert"></div>
+</form>
+<div id="me" class="bar" hidden><b id="who"></b><button id="out" data-t="logout"></button></div>
+<div id="list"></div>
 <div class="muted"><span data-t="code"></span>: <b id="code"></b></div>
 <label class="check"><input id="auto" type="checkbox"><span data-t="auto"></span></label>
 <button id="role" data-t="change"></button>
 <script src="texts.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
+const fill = (s, p) => s.replace(/\{(\w+)\}/g, (_m, k) => p[k] == null ? '' : p[k]);
+const day = (d) => d ? d.split('-').reverse().join('.') : '';
+let first = true;
 function draw(s) {
   if (document.activeElement !== $('addr')) $('addr').value = s.address;
   $('code').textContent = s.code; $('auto').checked = s.autostart;
   $('status').className = s.connected ? 'on' : ''; $('status').textContent = !s.address ? t.none : s.connected ? t.on : t.off;
+  $('login').hidden = !!s.user || !s.connected; $('me').hidden = !s.user;
+  $('keepRow').hidden = !s.home;   // на общия компютър в клуба не се помни
+  if (first) { first = false; $('keep').checked = s.home; }
+  $('who').textContent = s.user ? s.name || s.user : '';
+  $('loginErr').textContent = s.loginError ? t[s.loginError === 'wait' ? 'errWait' : 'errLogin'] : '';
+  $('list').replaceChildren(...s.courses.map((c) => {
+    const d = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p'); d.className = 'card';
+    h.textContent = c.title + (c.no ? ' — ' + fill(t.lesson, c) : '');
+    p.textContent = fill(t['s_' + c.state], { ...c, start: day(c.start), next: day(c.next), count: (c.waiting || {}).count, min: (c.waiting || {}).min }) + (c.club ? ' ' + fill(t.club, c) : '');
+    d.append(h, p);
+    if (c.lesson) { const l = document.createElement('p'); l.className = 'muted'; l.textContent = c.lesson; d.append(l); }
+    if (c.state === 'today' || c.state === 'again') { const b = document.createElement('button'); b.className = c.state === 'today' ? 'main' : ''; b.textContent = t[c.state === 'today' ? 'begin' : 'again']; b.onclick = () => window.student.open(c.id); d.append(b); }
+    return d;
+  }));
 }
 $('go').onclick = async () => { if (!(await window.student.connect($('addr').value))) { $('status').className = 'bad'; $('status').textContent = t.bad; } };
 $('addr').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
+$('login').onsubmit = (e) => { e.preventDefault(); if (!$('user').value.trim() || !$('pass').value) return; window.student.login($('user').value, $('pass').value, $('keep').checked); $('pass').value = ''; };
+$('out').onclick = () => window.student.logout();
 $('auto').onchange = () => window.student.autostart($('auto').checked);
 $('role').onclick = () => window.student.changeRole();
 window.student.onState(draw); window.student.state().then(draw);

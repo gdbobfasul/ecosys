@@ -10,9 +10,11 @@
   data/courses.json     — същите данни за други програми
   data/calendar_*.csv   — график по дати за всяка група (за Excel)
   data/exams.csv        — всички изпити с дати
+  ../../shared/courses.json — уроците за програмите (без дати: те смятат датите сами от началото на всеки курс)
 
 Стартиране:  python3 build.py
 """
+import copy
 import csv
 import datetime as dt
 import json
@@ -26,25 +28,36 @@ OUT = ROOT / "data"
 WD = {"понеделник": 0, "вторник": 1, "сряда": 2, "четвъртък": 3,
       "петък": 4, "събота": 5, "неделя": 6}
 WD_NAME = ["понеделник", "вторник", "сряда", "четвъртък", "петък", "събота", "неделя"]
+LANGS = ("english", "italian", "bulgarian")
 EXAM_PREFIXES = ("ИЗПИТ:", "ТЕСТ:", "ЗАЩИТА:")
 
 PRACTICE_TASK = {
     "programming": "Реши отново задачата от урок {n} „{t}“ без да гледаш решението и добави едно подобрение по избор: проверка на входа, още един случай или по-ясен изход.",
     "english": "Упражнение „Слушай и повтори“ (бутон 🎤 в платформата): мини през изреченията от урок {n} „{t}“, после напиши 5 свои изречения с нови думи от седмицата и ги кажи на глас.",
+    "italian": "Упражнение „Слушай и повтори“ (бутон 🎤 в платформата): мини през италианските изречения от урок {n} „{t}“, после напиши 5 свои изречения с нови думи от седмицата и ги кажи на глас.",
     "bulgarian": "Упражнение „Слушай и повтори“ (бутон 🎤 в платформата): мини през болгарските фрази от урок {n} „{t}“, после напиши 5 свои изречения на български с нови думи от седмицата и ги кажи на глас.",
     "ai": "Приложи наученото в урок {n} „{t}“ върху своя реална задача от работата или живота и сравни резултата с предишния си опит.",
 }
 REVIEW_TASK = {
     "programming": "Изпълни поне 4 от задачите за упражнение на екрана и качи решенията в GitHub в папка за седмицата.",
     "english": "Мини-тест: отговори на 5 от въпросите за преговор с примерни изречения на английски и ги кажи на глас в упражнението „Слушай и повтори“.",
+    "italian": "Мини-тест: отговори на 5 от въпросите за преговор с примерни изречения на италиански и ги кажи на глас в упражнението „Слушай и повтори“.",
     "bulgarian": "Мини-тест: отговори на 5 от въпросите за преговор с примерни изречения на български и ги кажи на глас в упражнението „Слушай и повтори“.",
     "ai": "Мини-тест: отговори писмено на 5 от въпросите за преговор и покажи с един асистент пример за един от тях.",
 }
 
 
-def parse(files):
-    """Формат: # месец | заглавие, ## урок, ### слайд, - точка, ```код```, ! задача, @ домашно."""
+def parse(files, pool=None):
+    """Формат: # месец | заглавие, ## урок, ### слайд, - точка, ```код```, ! задача, @ домашно.
+    С pool (вече прочетени месеци):  # 14 | = 101 взема цял месец,  ## = Заглавие взема един урок."""
     months, lesson, slide, code = [], None, None, None
+    by_month = {m["month"]: m for m in pool or []}
+    by_title = {}
+    for m in pool or []:
+        for les in m["lessons"]:
+            if les["title"] in by_title:
+                raise ValueError(f"два урока с едно заглавие: {les['title']}")
+            by_title[les["title"]] = les
     for name in files:
         for raw in (CONTENT / name).read_text(encoding="utf-8").splitlines():
             line = raw.rstrip("\n")
@@ -62,7 +75,16 @@ def parse(files):
                 code = []
             elif line.startswith("# "):
                 num, title = line[2:].split("|", 1)
+                if title.strip().startswith("= "):
+                    months.append(dict(copy.deepcopy(by_month[int(title.strip()[2:])]), month=int(num)))
+                    lesson = slide = None
+                    continue
                 months.append({"month": int(num), "title": title.strip(), "lessons": [], "homework": [], "weekend": []})
+                lesson = slide = None
+            elif line.startswith("## = "):
+                if line[5:].strip() not in by_title:
+                    raise ValueError(f"{name}: няма такъв урок: {line[5:]}")
+                months[-1]["lessons"].append(copy.deepcopy(by_title[line[5:].strip()]))
                 lesson = slide = None
             elif line.startswith("## "):
                 title = line[3:].strip()
@@ -136,7 +158,7 @@ def weekend_lessons(key, week_core, core, day_name, month):
             last = study[-1]
             task = PRACTICE_TASK.get(key, PRACTICE_TASK["programming"]).format(n=last["n"], t=last["title"])
         kind = "practice"
-    elif key not in ("english", "bulgarian"):
+    elif key not in LANGS:
         rng = f"{nums[0]}–{nums[-1]}" if len(nums) > 1 else str(nums[0])
         title = f"Задачи за упражнение: уроци {rng}"
         items = []
@@ -232,7 +254,8 @@ def schedule(key, start, core, ccfg, holidays, pools, wpools):
 
 
 def build_course(key, ccfg, cfg):
-    months = parse(ccfg["files"])
+    months = parse(ccfg["files"], parse(ccfg["pool"]) if ccfg.get("pool") else None)
+    kind = ccfg.get("kind", key)
     errors, warnings, core = [], [], []
     for m in months:
         if len(m["lessons"]) != ccfg["lessons_per_month"]:
@@ -252,7 +275,7 @@ def build_course(key, ccfg, cfg):
         until = dt.date.fromisoformat(g["repeat_until"]) if g.get("repeat_until") else start
         while start <= until:
             hol = holiday_set(cfg, start.year)
-            entries, warn = schedule(key, start, core, ccfg, hol, pools, wpools)
+            entries, warn = schedule(kind, start, core, ccfg, hol, pools, wpools)
             warnings += warn
             name = g["name"] if not g.get("repeat_until") else f"Курс от {dt.date.fromisoformat(entries[0]['date']):%d.%m.%Y}"
             groups.append({"name": name, "start": g["start"] if not g.get("repeat_until") else entries[0]["date"], "entries": entries})
@@ -263,7 +286,10 @@ def build_course(key, ccfg, cfg):
             if not g.get("repeat_until"):
                 break
     return {"key": key, "title": ccfg["title"], "time": ccfg["time"], "weekdays": ccfg["weekdays"],
-            "weekend": ccfg.get("weekend", []), "lessons": core, "groups": groups}, errors, warnings
+            "weekend": ccfg.get("weekend", []), "lessons": core, "groups": groups,
+            "_club": {"language": kind in LANGS, "homework": pools, "weekendLessons": wpools,
+                      "practiceTask": PRACTICE_TASK.get(kind, PRACTICE_TASK["programming"]),
+                      "reviewTask": REVIEW_TASK.get(kind, REVIEW_TASK["programming"])}}, errors, warnings
 
 
 def main():
@@ -275,6 +301,11 @@ def main():
     for key, ccfg in cfg["courses"].items():
         c, e, w = build_course(key, ccfg, cfg)
         courses.append(c); errors += e; warnings += w
+    club = {"holidays": cfg["holidays"], "extraHolidays": cfg.get("extra_holidays", []), "courses": []}
+    for c in courses:
+        extra = c.pop("_club")
+        club["courses"].append({**{k: v for k, v in c.items() if k != "groups"}, **extra})
+    (ROOT.parents[1] / "shared" / "courses.json").write_text(json.dumps(club, ensure_ascii=False), encoding="utf-8")
     data = {"generated": dt.datetime.now().isoformat(timespec="seconds"),
             "restDays": cfg["rest_days"], "courses": courses}
     js = json.dumps(data, ensure_ascii=False)

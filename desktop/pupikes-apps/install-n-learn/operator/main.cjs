@@ -29,11 +29,14 @@ ipcMain.handle('get-answers', () => server.answers());
 ipcMain.handle('get-ai', () => server.aiConfig());
 ipcMain.handle('get-app-install', () => server.appInstall());
 ipcMain.handle('get-info', () => ({ port: PORT, ips: ips() }));
+ipcMain.handle('get-groups', () => server.groups());
+ipcMain.handle('ask', (_e, p) => server.cmd(p || {}));
 ipcMain.on('cmd', (_e, p) => server.cmd(p));
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 app.whenReady().then(() => {
   server = new LockServer({
+    club: () => S.read(clubFile),        // местата в залата и записаните часове; само се чете
     store: S.load(file, clubFile), saveStore, installBridge: bridge,
     onChange: (kind, data) => {
       if (!win || win.isDestroyed()) return;

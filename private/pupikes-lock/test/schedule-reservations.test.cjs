@@ -2,7 +2,6 @@
 'use strict';
 const assert = require('assert');
 const M = require('../shared/model.cjs');
-const S = require('../shared/schedule.cjs');
 
 let passed = 0, failed = 0;
 function test(name, fn) { try { fn(); passed++; console.log('  ✓ ' + name); } catch (e) { failed++; console.log('  ✗ ' + name + ' — ' + e.message); } }
@@ -78,52 +77,6 @@ test('офис + нищо → ЗАКЛЮЧВА; домашен → не', () => 
   M.registerComputer(s, { code: 'B' }); M.assignComputer(s, 'B', 'home');
   const ctxH = M.lockContext(s, s.computers['B'], now, {});
   assert.strictEqual(M.shouldLock(s.computers['B'], ctxH), false);
-});
-
-console.log('\n== График (seed от DATA-BISHKEK) ==');
-const MON = new Date(2027, 0, 11);  // понеделник
-const TUE = new Date(2027, 0, 12);  // вторник (почивен за програмиране)
-const SAT = new Date(2027, 0, 16);  // събота
-const SUN = new Date(2027, 0, 17);  // неделя
-test('датите са коректните дни от седмицата', () => {
-  assert.strictEqual(MON.getDay(), 1); assert.strictEqual(TUE.getDay(), 2);
-  assert.strictEqual(SAT.getDay(), 6); assert.strictEqual(SUN.getDay(), 0);
-});
-test('понеделник: и 5-те курса нов материал, сортирано по час', () => {
-  const b = S.blocksForDate(null, MON);
-  const by = Object.fromEntries(b.map(x => [x.course, x.kind]));
-  assert.strictEqual(by.bulgarian, 'new'); assert.strictEqual(by.typing, 'new'); assert.strictEqual(by.english, 'new');
-  assert.strictEqual(by.programming, 'new'); assert.strictEqual(by.ai, 'new');
-  assert.strictEqual(b.length, 5);
-  assert.strictEqual(b[0].course, 'bulgarian');     // 08:00 първо
-  assert.strictEqual(b[1].course, 'typing');        // 09:00
-});
-test('вторник: почивен ден — няма занятия', () => {
-  const b = S.blocksForDate(null, TUE);
-  assert.strictEqual(b.length, 0);
-});
-test('събота: програмиране/английски/български практикум + машинопис/ИИ нов', () => {
-  const b = S.blocksForDate(null, SAT);
-  const by = Object.fromEntries(b.map(x => [x.course, x.kind]));
-  assert.strictEqual(by.programming, 'practice'); assert.strictEqual(by.english, 'practice'); assert.strictEqual(by.bulgarian, 'practice');
-  assert.strictEqual(by.typing, 'new'); assert.strictEqual(by.ai, 'new');
-  assert.strictEqual(b.length, 5);
-});
-test('неделя: същото като събота (уикенд занятия)', () => {
-  const b = S.blocksForDate(null, SUN);
-  const by = Object.fromEntries(b.map(x => [x.course, x.kind]));
-  assert.strictEqual(by.programming, 'practice'); assert.strictEqual(by.typing, 'new');
-  assert.strictEqual(b.length, 5);
-});
-test('blockAt + цена: пн 19:30 = програмиране → 1 час на място 2000 (ценоразпис)', () => {
-  const ts = new Date(2027, 0, 11, 19, 30).getTime();
-  const blk = S.blockAt(null, ts);
-  assert.ok(blk); assert.strictEqual(blk.course, 'programming'); assert.strictEqual(blk.kind, 'new');
-  assert.strictEqual(M.trainingHourPrice(null, blk.course, blk.kind, 'onsite'), 2000);
-});
-test('празник → няма блокове', () => {
-  const holidays = new Set(['2027-01-11']);
-  assert.strictEqual(S.blocksForDate(null, MON, holidays).length, 0);
 });
 
 console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==\n`);

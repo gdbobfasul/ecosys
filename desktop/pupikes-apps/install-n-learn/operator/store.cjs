@@ -28,4 +28,4 @@ function save(file, store) {
   try { if (read(file)) fs.copyFileSync(file, file + '.bak'); } catch {}
   fs.renameSync(file + '.tmp', file);
 }
-module.exports = { load, save, fromClub };
+module.exports = { read, load, save, fromClub };

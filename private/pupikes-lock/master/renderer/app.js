@@ -11,12 +11,11 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 
 const STKEY = { active: 'stActive', expired: 'stExpired', waiting: 'stWaiting', unlocked: 'stUnlocked', offline: 'stOffline' };
 const stName = s => T(STKEY[s] || '') || s;
-const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi' };
+const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', italian: 'cItalian', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi' };
 const courseName = c => T(COURSE_KEY[c] || '') || c;
 const PERIOD_KEY = { hour: 'pHour', m1: 'pM1', m3: 'pM3', m6: 'pM6', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2' };
 const periodName = p => T(PERIOD_KEY[p] || '') || p;
 const COURSES = () => Object.keys(COURSE_KEY).map(k => [k, courseName(k)]);
-const PERIODS = () => Object.keys(PERIOD_KEY).map(k => [k, periodName(k)]);
 const dowName = i => T('dow' + i);
 const monthName = i => T('mon' + i);
 
@@ -57,6 +56,11 @@ function uiForm(title, fields) {
   });
 }
 async function uiPrompt(label, def) { const r = await uiForm(label, [{ key: 'v', label, value: def }]); return r ? r.v : null; }
+// Сложност на инсталирането с цената ѝ (точка 12 от ценоразписа).
+async function levelOptions() {
+  const p = ((await window.api.getPricelist()).current || {}).appService || {};
+  return ['easy', 'medium', 'heavy', 'veryHeavy'].map(k => ({ value: k, label: T('lv_' + k) + ' — ' + (p[k] || 0) + ' ' + T('unitSom') }));
+}
 async function uiConfirm(msg) { const r = await uiForm(msg, []); return r !== null; }
 
 // ── Недеструктивен рендер: редът се гради ВЕДНЪЖ, после се обновява на място,
@@ -194,6 +198,7 @@ function fillActions(td, c) {
       const r = await uiForm(T('insTitle'), [
         { key: 'app', label: T('promptInstall') },
         { key: 'version', label: T('insVersion'), value: '' },
+        { key: 'level', label: T('plAppService'), type: 'select', value: 'medium', options: await levelOptions() },
         { key: 'mode', label: T('insMode'), type: 'select', value: 'auto', options: [{ value: 'auto', label: T('insAuto') }, { value: 'manual', label: T('insManual') }] },
         { key: 'dir', label: T('insDir') + ' — ' + T('insDisks') + ': ' + disksHint, value: defDir },
         { key: 'license', label: T('insLicense'), value: '' },
@@ -202,7 +207,7 @@ function fillActions(td, c) {
       ]);
       if (!r || !r.app.trim()) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'install', payload: {
-        app: r.app.trim(), version: r.version.trim() || null, mode: r.mode,
+        app: r.app.trim(), level: r.level, version: r.version.trim() || null, mode: r.mode,
         dir: r.mode === 'manual' ? (r.dir.trim() || null) : null,
         licenseKey: r.license.trim() || null,
         magnet: r.magnet && /^magnet:/i.test(r.magnet.trim()) ? r.magnet.trim() : null,
@@ -268,79 +273,88 @@ function renderClients(list) {
   for (const c of [...list].sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0))) { const R = rowCache[c.code]; if (R) rows.appendChild(R.tr); }
 }
 
-// Тримесечните начала (13-то) от днес напред — за избор при записване.
 function isoDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+// Следващите начала на годишните курсове: 13-о на януари, април, юли, октомври.
 function quarterStarts() {
-  const now = new Date(), y = now.getFullYear(), today = isoDay(now), out = [];
-  for (let yy = y; yy <= y + 2; yy++) for (const m of ['01', '04', '07', '10']) { const s = yy + '-' + m + '-13'; if (s >= today) out.push(s); }
-  return out.length ? out.slice(0, 8) : [y + '-01-13'];
+  const now = new Date(), y = now.getFullYear(), today = isoDay(now);
+  return [y, y + 1, y + 2].flatMap(yy => ['01', '04', '07', '10'].map(m => yy + '-' + m + '-13')).filter(s => s >= today).slice(0, 8);
 }
 const KINDLBL = () => ({ office: T('kOffice'), home: T('kHome'), unassigned: T('optChoose') });
-async function machineOptions() {
-  const list = (window.api ? await window.api.getClients() : []).sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
-  const kl = KINDLBL();
-  return [{ value: '', label: T('tfAutoOffice') }].concat(list.map(c => ({
-    value: c.code, label: '№' + (c.seq || '?') + ' ' + (c.name || c.host || c.code) + ' (' + (kl[c.kind] || c.kind) + ')' + (c.online ? '' : ' ⚪'),
-  })));
-}
+const trError = (e) => uiForm(T({ 'user-taken': 'tfUserTaken', 'bad-login': 'tfBadLogin', 'no-computer': 'tfNoComputer', 'hour-taken': 'tfHourTaken', 'only-13': 'tfOnly13', 'bad-date': 'tfBadDate', started: 'tfStarted' }[e] || 'rmError'), []);
+const placeName = (p) => T(p === 'club' ? 'plcClub' : 'plcHome');
+const hourOptions = () => Array.from({ length: 14 }, (_, i) => String(i + 8).padStart(2, '0') + ':00').map(h => ({ value: h, label: h + '–' + String(Number(h.slice(0, 2)) + 1).padStart(2, '0') + ':00' }));
+// Записване: кой и какъв курс → срок, място и цена → потребител и парола. Парите се вземат преди записването.
 async function buyTrainFlow() {
-  const starts = quarterStarts();
-  const machines = await machineOptions();
-  // Налични периоди по курс (от ценоразписа) — за да не се избере непредлаган период (цена 0).
-  const pl = (window.api && window.api.getPricelist) ? (await window.api.getPricelist()).current : null;
-  const availFor = c => (pl && pl.trainingPeriods && pl.trainingPeriods[c]) ? Object.keys(pl.trainingPeriods[c]).filter(k => k !== 'aiPlatformSetup') : null;
-  const r = await uiForm(T('tfTitle'), [
+  const a = await uiForm(T('tfTitle'), [
     { key: 'name', label: T('tfName'), type: 'text' },
     { key: 'course', label: T('tfCourse'), type: 'select', options: COURSES().map(([v, l]) => ({ value: v, label: l })) },
-    { key: 'period', label: T('tfPeriod'), type: 'select', options: PERIODS().map(([v, l]) => ({ value: v, label: l })) },
-    { key: 'groupStart', label: T('tfGroupStart'), type: 'select', options: starts.map(s => ({ value: s, label: s })) },
-    { key: 'machine', label: T('tfMachine'), type: 'select', options: machines },
   ]);
-  if (!r || !r.name.trim()) { if (r) await uiForm(T('tfNameRequired'), []); return; }
-  const av = availFor(r.course);
-  if (av && !av.includes(r.period)) { await uiForm(T('tfPeriodNA', { course: courseName(r.course), periods: av.map(k => periodName(k)).join(', ') }), []); return; }
-  cmd({ action: 'enroll', name: r.name.trim(), payload: { course: r.course, period: r.period, groupStart: r.groupStart, code: r.machine || undefined } });
+  if (!a) return; if (!a.name.trim()) { await uiForm(T('tfNameRequired'), []); return; }
+  const ask = (action, payload) => window.api.ask({ action, payload });
+  const O = await ask('trainOptions', { course: a.course });
+  const som = (n) => n + ' ' + T('unitSom');
+  const b = await uiForm(a.name.trim() + ' — ' + courseName(a.course), [
+    { key: 'opt', label: T('tfPeriod'), type: 'select', options: O.options.map((o, i) => ({ value: String(i), label: periodName(o.period) + ', ' + placeName(o.place) + ' — ' + som(o.price) + ' · ' + (o.quarter ? T('tfFrom13') : T('tfGather', { min: o.min, n: o.waiting })) })) },
+  ]);
+  if (!b) return; const o = O.options[Number(b.opt)], ai = a.course === 'ai' && o.place === 'home';
+  const setup = ((await window.api.getPricelist()).current.trainingPeriods || {}).aiPlatformSetup || 0;
+  const c = await uiForm(courseName(a.course) + ', ' + periodName(o.period) + ', ' + placeName(o.place), [
+    ...(o.quarter ? [{ key: 'start', label: T('tfGroupStart'), type: 'select', options: quarterStarts().map(s => ({ value: s, label: s })) }] : []),
+    ...(o.place === 'club' ? [{ key: 'from', label: T('tfHour'), type: 'select', value: O.time[0], options: hourOptions() }] : []),
+    { key: 'user', label: T('tfUser'), value: a.name.trim().split(/\s+/)[0].toLowerCase() + Math.floor(100 + Math.random() * 900) },
+    { key: 'pass', label: T('tfPass'), value: O.pass },
+    ...(ai ? [{ key: 'setup', label: T('plAiSetup'), type: 'select', options: [{ value: '1', label: T('mYes') + ' — ' + som(setup) }, { value: '', label: T('mNo') }] }] : []),
+  ]);
+  if (!c) return; const sum = o.price + (c.setup ? setup : 0);
+  if (!(await uiConfirm(T('rmPaid', { name: a.name.trim(), sum })))) return;                            // без плащане няма записване
+  const enroll = (pass) => ask('enroll', { name: a.name.trim(), course: a.course, period: o.period, place: o.place, start: c.start, from: c.from, user: c.user, pass, aiSetup: !!c.setup });
+  let r = await enroll(c.pass), shown = c.pass;
+  if (!r.ok && r.error === 'user-taken') {                                                             // същият човек с втори курс: паролата му остава
+    if (!(await uiConfirm(T('tfUserTaken')))) return;
+    r = await enroll(''); shown = T('tfOldPass');
+  }
+  if (!r.ok) { await trError(r.error); return; }
+  const e = r.enrollment;
+  await uiForm(T('tfReady'), [{ key: 'u', label: T('tfUser'), value: e.user }, { key: 'p', label: T('tfPass'), value: shown },
+    { key: 'i', label: placeName(e.place), value: e.place === 'club' ? r.group.from + '–' + r.group.to + ', №' + e.slot : (r.group.start || T('tfGather', { min: o.min, n: r.group.go ? o.min : o.waiting + 1 })) }]);
+  refreshRoster();
 }
 
-function renderRoster(items) {
+// Списъкът по курсове: кога, колко души, на кой урок е днес, после хората в него.
+function renderRoster(items, groups) {
   const box = $('#roster'); if (!box) return;
   if (!items || !items.length) { box.innerHTML = '<div class="rtitle">' + T('rNoneTitle') + '</div>'; return; }
-  box.innerHTML = '<div class="rtitle">' + T('rTitle') + '</div>';
-  for (const e of items) {
-    const row = document.createElement('div'); row.className = 'rrow';
-    const place = e.slot ? ' → ' + T('rToMachine') + ' <b>#' + e.slot + '</b>'
-      : (e.code ? ' → <b>' + T('rHome') + '</b> <span class="muted">' + esc(e.code) + '</span>'
-        : ' → <span class="warn">' + T('rNoOffice') + '</span>');
-    row.innerHTML = '<b>' + esc(e.name) + '</b> — ' + courseName(e.course) +
-      ' <span class="muted">(' + periodName(e.period) + (e.groupStart ? ' · ' + e.groupStart : '') + ')</span>' + place;
-    const mv = document.createElement('button'); mv.textContent = T('rChangeMachine'); mv.className = 'mini';
-    mv.onclick = async () => {
-      const offices = (await window.api.getClients()).filter(c => c.kind === 'office').sort((a, b) => a.slot - b.slot);
-      if (!offices.length) { await uiForm(T('rNoOfficeMachines'), []); return; }
-      const r = await uiForm(T('rMachineFor', { name: e.name }), [{ key: 'slot', label: T('rOfficeMachine'), type: 'select', value: e.slot ? String(e.slot) : undefined, options: offices.map(c => ({ value: String(c.slot), label: '#' + c.slot + (c.name ? ' (' + c.name + ')' : '') })) }]);
-      if (r) cmd({ action: 'reassignEnroll', id: e.id, slot: Number(r.slot) });
-    };
-    const rm = document.createElement('button'); rm.textContent = T('aRemove'); rm.className = 'mini danger';
-    rm.onclick = async () => { if (await uiConfirm(T('rRemoveConfirm', { name: e.name }))) cmd({ action: 'removeEnroll', id: e.id }); };
-    row.append(' ', mv, ' ', rm);
-    if (e.slot != null) {
-      const hm = document.createElement('button'); hm.textContent = T('rToHome'); hm.className = 'mini';
-      hm.onclick = async () => {
-        if (!(await uiConfirm(T('rToHomeConfirm', { name: e.name })))) return;
-        // Избор на домашната машина (свързани не-офис клиенти); по избор — може и без.
-        const list = (await window.api.getClients()).filter(c => c.kind !== 'office').sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
-        const kl = KINDLBL();
-        const opts = [{ value: '', label: '—' }].concat(list.map(c => ({ value: c.code, label: '№' + (c.seq || '?') + ' ' + (c.name || c.host || c.code) + ' (' + (kl[c.kind] || c.kind) + ')' })));
-        const r = await uiForm(T('rPickHome'), [{ key: 'code', label: T('rPickHome'), type: 'select', options: opts }]);
-        if (r) cmd({ action: 'switchToHome', id: e.id, payload: { code: r.code || undefined } });
-      };
-      row.append(' ', hm);
+  box.innerHTML = '<div class="rtitle">' + T('rTitle') + ' — ' + groups.filter(g => !g.done).length + '</div>';
+  const btn = (label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; b.className = 'mini' + (cls || ''); b.onclick = fn; return b; };
+  const ask = async (p) => { const r = await window.api.ask(p); if (!r.ok) await trError(r.error); refreshRoster(); };
+  for (const g of groups) {
+    const head = document.createElement('div'); head.className = 'rrow'; head.dataset.group = g.id;
+    head.innerHTML = '<b>🎓 ' + courseName(g.course) + ', ' + periodName(g.period) + '</b> · ' + g.count + '/' + g.min + ' 👤 · ' +
+      (g.done ? '✓ ' + g.last : g.go ? (g.start || '') + ' → ' + g.last + (g.lesson ? ' · <b>' + T('ansLesson') + ' ' + g.lesson + '/' + g.total + '</b>' : '') : '<span class="warn">' + (g.start ? g.start + ' · ' : '') + T('tfWaiting') + '</span>') +
+      (g.club ? ' · ' + g.from + '–' + g.to : '');
+    if (!g.done) {
+      if (!g.go) head.append(' ', btn(T('grGo'), async () => { if (await uiConfirm(T('grGoAsk', { n: g.count, min: g.min }))) ask({ action: 'setGroup', payload: { id: g.id, go: true } }); }));
+      if (!g.go || !g.lesson) head.append(' ', btn(T(g.quarter ? 'tfGroupStart' : 'grStart'), async () => {
+        const r = await uiForm(T(g.quarter ? 'tfGroupStart' : 'grStart'), [g.quarter ? { key: 'start', label: T('tfGroupStart'), type: 'select', value: g.start, options: quarterStarts().map(s => ({ value: s, label: s })) } : { key: 'start', label: T('grStart'), type: 'date', value: g.start || isoDay(new Date(Date.now() + 864e5)) }]);
+        if (r && r.start) ask({ action: 'setGroup', payload: { id: g.id, start: r.start } });
+      }));
+      if (g.club) head.append(' ', btn(T('tfHour'), async () => { const r = await uiForm(T('tfHour'), [{ key: 'from', label: T('tfHour'), type: 'select', value: g.from, options: hourOptions() }]); if (r) ask({ action: 'setGroup', payload: { id: g.id, from: r.from } }); }));
     }
-    box.appendChild(row);
+    box.appendChild(head);
+    for (const e of items.filter(x => x.group === g.id)) {
+      const row = document.createElement('div'); row.className = 'rrow'; row.style.paddingLeft = '28px';
+      row.innerHTML = '<b>' + esc(e.name) + '</b> <span class="muted">' + esc(e.user || e.code || '') + '</span> · ' + (e.place === 'club' ? T('plcClub') + (e.slot ? ', №' + e.slot : ' <span class="warn">' + T('rNoOffice') + '</span>') : T('plcHome')) +
+        (e.place !== 'club' && g.go && g.lesson > 2 && !g.done ? ' · ☎ ' + T('grConsult') : '');
+      row.append(' ', btn(T('rChangeMachine'), async () => { const r = await uiForm(T('rMachineFor', { name: e.name }), [{ key: 'slot', label: T('rOfficeMachine'), type: 'number', min: 1, value: e.slot || 1 }]); if (r) ask({ action: 'reassignEnroll', id: e.id, slot: Number(r.slot) }); }));
+      if (e.place === 'club') row.append(' ', btn(T('rToHome'), async () => { if (await uiConfirm(T('rToHomeConfirm', { name: e.name }))) ask({ action: 'switchToHome', id: e.id }); }));
+      if (e.user) row.append(' ', btn(T('tfNewPass'), async () => { const s = await window.api.ask({ action: 'trainOptions', payload: { course: e.course } }), r = await uiForm(e.user, [{ key: 'pass', label: T('tfNewPass'), value: s.pass }]); if (r) ask({ action: 'newPassword', payload: { user: e.user, pass: r.pass } }); }));
+      row.append(' ', btn(T('aRemove'), async () => { if (await uiConfirm(T('rRemoveConfirm', { name: e.name }))) ask({ action: 'removeEnroll', id: e.id }); }, ' danger'));
+      box.appendChild(row);
+    }
   }
 }
 
-async function refreshRoster() { if (window.api && window.api.getEnrollments) renderRoster(await window.api.getEnrollments()); }
+async function refreshRoster() { if (window.api && window.api.getEnrollments) renderRoster(await window.api.getEnrollments(), window.api.getGroups ? await window.api.getGroups() : []); }
 
 /* ── Записвания: кой кога е записан. Зала = един ден, колона за всеки компютър; стая = седем дни ── */
 const ROOM_KEY = { hall: 'rmHall', room3: 'plRoom3', ps5: 'rmPs' };
@@ -436,19 +450,23 @@ async function refreshSched() {
 }
 
 const PL_KEY = {
-  laundry: 'plLaundry', base: 'plBase', ownDetergent: 'plOwnDetergent', softener: 'plSoftener', extraRinse: 'plExtraRinse', hot90: 'plHot90',
+  laundry: 'plLaundry', base: 'plBase', repeat: 'plRepeat', softener: 'plSoftener', hot90: 'plHot90',
+  easy: 'lv_easy', medium: 'lv_medium', heavy: 'lv_heavy', veryHeavy: 'lv_veryHeavy', pcService: 'plPcService', windows: 'plWindows', linux: 'plLinux', assembly: 'plAssembly', inspection: 'plInspection', callout: 'plCallout',
+  printer: 'plPrinter', copy: 'plCopy', print: 'plPrint', scan: 'plScan', color: 'plColor', minOrder: 'plMinOrder',
   trainingPeriods: 'plTrainingRates', aiPlatformSetup: 'plAiSetup',
-  programming: 'cProgramming', english: 'cEnglish', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi',
+  programming: 'cProgramming', english: 'cEnglish', italian: 'cItalian', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi',
   hour: 'pHour', m1: 'pM1', m3: 'pM3', m6: 'pM6', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2',
   computerTime: 'plComputerTime', pack3: 'plPack3', pack5: 'plPack5', day: 'plDay',
   appService: 'plAppService', install: 'plInstall', configure: 'plConfigure',
-  room3: 'plRoom3', perExtra: 'plPerExtra', eveningFirst2: 'plEvening', holidayEveningFirst2: 'plHolidayEvening',
-  ps5: 'plPs5', perPlayer: 'plPerPlayer', pack3h: 'plPack3h', pack5h: 'plPack5h',
+  room3: 'plRoom3', evening: 'plEve', holidayEvening: 'plHolEve',
+  ps5: 'plPs5', pack3h: 'plPack3h', pack5h: 'plPack5h',
 };
-const plLabel = k => (PL_KEY[k] ? T(PL_KEY[k]) : k);
+const PL_SIGN = { p1: '1 👤', p2: '2 👤', p3: '3 👤', p4: '4 👤', p5: '5 👤', p6: '6 👤', t20: '1–20', t100: '21–100', more: '101+' };
+const plLabel = k => PL_SIGN[k] || (PL_KEY[k] ? T(PL_KEY[k]) : k);
 function plNode(obj, path) {
   let h = '';
   for (const key in obj) {
+    if (key === 'v') continue;
     const val = obj[key]; const p = path.concat(key); const label = plLabel(key);
     if (Array.isArray(val)) {
       h += '<div class="plrow"><span class="pllab">' + label + '</span>';
@@ -482,7 +500,7 @@ async function savePrices() {
   setTimeout(refreshPrices, 250);
 }
 
-const IT_KEY = { install: 'plInstall', configure: 'plConfigure', time: 'itTime', reservation: 'itReservation', laundry: 'plLaundry', room3: 'itRoom3', ps5: 'rmPs', other: 'itOther' };
+const IT_KEY = { install: 'plInstall', configure: 'plConfigure', time: 'itTime', reservation: 'itReservation', laundry: 'plLaundry', room3: 'itRoom3', ps5: 'rmPs', other: 'itOther', aiPlatform: 'plAiSetup' };
 function itemLabel(k) {
   if (k === 'ps4') return 'PS4';
   if (IT_KEY[k]) return T(IT_KEY[k]);
@@ -517,7 +535,7 @@ async function refreshAnswers() {
   for (const a of list) {
     const when = new Date(a.ts).toLocaleString(LANGCUR());
     h += '<div class="rrow"><b>' + esc(a.code || '') + '</b>' +
-      (a.course ? ' · ' + esc(courseName(a.course)) : '') +
+      (a.name ? ' ' + esc(a.name) : '') + (a.course ? ' · ' + esc(courseName(a.course)) : '') +
       (a.lessonNo != null ? ' · ' + T('ansLesson') + ' #' + a.lessonNo : '') +
       (a.dateKey ? ' · ' + esc(a.dateKey) : '') +
       ' <span class="muted">' + esc(when) + '</span>' +

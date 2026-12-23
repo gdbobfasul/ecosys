@@ -1,0 +1,1089 @@
+# 101 | Паскал: първи език
+## Паскал: първа програма
+### Защо Паскал
+- Създаден е, за да се учи програмиране: ясен, строг, чете се почти като изречение
+- Free Pascal и Lazarus са безплатни; файловете са с разширение .pas
+```
+program Zdravei;
+begin
+  writeln('Здравей, свят!');
+end.
+```
+- Всяка команда завършва с ; а програмата — с end.
+! Напиши програма, която показва името ти, града и любимото ти занимание на три реда.
+
+## Паскал: променливи и типове
+### Кутийки с име и вид
+```
+var
+  age: integer;        { цяло число }
+  price: real;         { дробно число }
+  name: string;        { текст }
+  paid: boolean;       { true или false }
+begin
+  age := 20;
+  price := 149.50;
+  writeln(name, ' ', price:0:2);
+end.
+```
+- := записва стойност; = само сравнява; price:0:2 показва 2 знака след запетаята
+! Опиши с променливи една стока (име, цена, брой, има ли я) и покажи общата стойност.
+
+## Паскал: вход и изход
+### Разговор с човека
+```
+write('Как се казваш? ');
+readln(name);
+write('На колко години си? ');
+readln(age);
+writeln('След 10 години ще си на ', age + 10);
+```
+! Програма, която пита за дължина и ширина на стая и показва лицето и обиколката.
+
+## Паскал: аритметика
+### Действия с числа
+```
+17 div 5   → 3     (цяла част)
+17 mod 5   → 2     (остатък)
+17 / 5     → 3.4   (винаги real)
+sqr(4) → 16    sqrt(16) → 4    round(2.6) → 3    trunc(2.6) → 2
+```
+! Въведи секунди и ги покажи като часове, минути и секунди (3725 → 1 ч 2 мин 5 сек).
+
+## Паскал: условия if и case
+### Избор
+```
+if age >= 18 then
+  writeln('Пълнолетен')
+else
+  writeln('Непълнолетен');
+
+case day of
+  1: writeln('понеделник');
+  6, 7: writeln('почивка');
+else
+  writeln('друг ден');
+end;
+```
+- Преди else няма ;    Няколко команди се ограждат с begin … end
+! Калкулатор: две числа и знак (+ - * /); при деление на нула покажи съобщение.
+
+## Паскал: цикъл for
+### Повтори точно толкова пъти
+```
+for i := 1 to 10 do
+  writeln(i, ' x 7 = ', i * 7);
+
+sum := 0;
+for i := 1 to 100 do
+  sum := sum + i;      { 5050 }
+```
+! Покажи таблицата за умножение от 1 до 9 с вложени цикли.
+
+## Паскал: while и repeat
+### Повтаряй, докато…
+```
+while n > 0 do          { проверява преди }
+begin
+  sum := sum + n mod 10;
+  n := n div 10;
+end;
+
+repeat                  { проверява след }
+  readln(x);
+until x > 0;
+```
+! Игра „Познай числото“: програмата избира с random(100), а човекът познава с подсказки „по-голямо“ и „по-малко“.
+
+## Паскал: масиви
+### Много стойности с едно име
+```
+var temp: array[1..7] of real;
+...
+for i := 1 to 7 do readln(temp[i]);
+max := temp[1];
+for i := 2 to 7 do
+  if temp[i] > max then max := temp[i];
+```
+! Въведи 7 температури и покажи най-високата, най-ниската и средната.
+
+## Паскал: процедури и функции
+### Малки парчета код
+```
+function Max(a, b: integer): integer;
+begin
+  if a > b then Max := a else Max := b;
+end;
+
+procedure Line(n: integer);
+var i: integer;
+begin
+  for i := 1 to n do write('-');
+  writeln;
+end;
+```
+- Функцията връща стойност, процедурата само прави нещо; var пред параметър позволява да бъде променен
+! Напиши функция IsPrime(n): boolean и покажи простите числа до 100.
+
+## Паскал: низове
+### Работа с текст
+```
+length(s)          { дължина }
+copy(s, 1, 3)      { първите 3 знака }
+pos('a', s)        { къде е 'a' (0 = няма) }
+upcase(s[1])       { главна латинска буква }
+s := s + '!';      { залепване }
+```
+! Провери дали дума на латиница се чете еднакво отпред и отзад и преброй гласните в нея.
+
+## Паскал: записи (record)
+### Свързани данни заедно
+```
+type
+  TStudent = record
+    name: string;
+    grade: real;
+  end;
+var group: array[1..5] of TStudent;
+...
+group[1].name := 'Aibek';
+group[1].grade := 5.5;
+```
+! Въведи 5 курсисти с оценки и покажи имената на тези над средния успех.
+
+## Паскал: сортиране и файлове
+### Подреди и запази
+```
+for i := 1 to n - 1 do
+  for j := 1 to n - i do
+    if a[j] > a[j + 1] then
+    begin t := a[j]; a[j] := a[j + 1]; a[j + 1] := t; end;
+
+assign(f, 'rezultat.txt');  rewrite(f);
+for i := 1 to n do writeln(f, a[i]);
+close(f);
+```
+! Въведи 10 числа, подреди ги и ги запиши във файл; после ги прочети с reset(f) и eof(f).
+
+## Паскал: проект „Дневник с оценки“
+### Какво трябва да може
+- Меню: 1) добави курсист  2) покажи всички  3) среден успех  4) запази  0) изход
+- Записи в масив, отделна процедура за всяка точка, данните остават във файл
+! Направи дневника; започни с менюто и добавяй точките една по една.
+
+@ Направи 5 малки програми: лице на кръг, обмяна на валута, четно/нечетно, най-голямо от три, високосна година.
+@ Обърни число наобратно (1234 → 4321) и провери дали е палиндром.
+@ Напиши програма за сметка в магазин: въвеждаш цени до 0 и получаваш сума, брой и средна цена.
+@ Добави в дневника търсене по име и сортиране по оценка.
+
+# 102 | PHP: първи стъпки
+## Въведение в PHP
+### Какво е PHP
+- Език, който работи на сървъра и прави уеб страници; WordPress и хиляди магазини са на PHP
+- Пробваме без сървър: php file.php; със сървър: php -S localhost:8000
+```
+<?php
+echo "Здравей, свят!";
+echo date("d.m.Y");
+```
+```
+Браузър → заявка → сървър (PHP) → готов HTML → браузър
+```
+! Инсталирай PHP, пусни php -v и направи страница, която показва името ти и днешната дата.
+
+## PHP: променливи и типове
+### Името започва с $
+```
+$name = "Айгерим";
+$price = 150;
+$rate = 1.5;
+$paid = true;
+echo "Здравей, $name! Цена: {$price} сом";
+echo 'Тук $name не се заменя';
+echo $price * 2 . " сом";      // точката залепва текст
+```
+- var_dump($x) показва стойност и тип
+! Опиши пране с 4 променливи (вид, цена, добавка, платено) и покажи сметката с едно изречение.
+
+## PHP: условия
+### if, elseif, match
+```
+if ($age >= 18) {
+    echo "Може сам";
+} elseif ($age >= 16) {
+    echo "С бележка";
+} else {
+    echo "Само с придружител";
+}
+$price = match (true) {
+    $pages <= 20  => 15,
+    $pages <= 100 => 13,
+    default       => 10,
+};
+```
+- === сравнява и стойност, и тип; 0 == "0" е вярно, 0 === "0" не е
+! Направи сметка за принтиране: брой страници → цена за страница → общо.
+
+## PHP: цикли
+### for, while, foreach
+```
+for ($i = 1; $i <= 5; $i++) echo "$i ";
+
+$n = 10;
+while ($n > 0) { echo $n--; }
+
+foreach (["ябълка", "круша"] as $fruit) echo "<li>$fruit</li>";
+```
+! Покажи HTML таблица за умножение 10 × 10 с вложени цикли.
+
+## PHP: функции
+### Напиши веднъж, ползвай много пъти
+```
+function total(float $price, int $qty = 1, float $discount = 0): float {
+    return $price * $qty * (1 - $discount / 100);
+}
+echo total(100, 3);          // 300
+echo total(100, 2, 10);      // 180
+```
+- Типовете пред параметрите и след : пазят от грешки
+! Напиши функции cToF и fToC за температура и таблица от -10 до 40 градуса.
+
+## PHP: масиви
+### Списъци и речници
+```
+$nums = [3, 1, 2];
+$prices = ["чай" => 60, "кафе" => 90];
+$prices["вода"] = 40;
+foreach ($prices as $item => $price) echo "$item: $price<br>";
+sort($nums);   count($nums);   in_array(3, $nums);
+$cheap = array_filter($prices, fn($p) => $p < 80);
+```
+! Направи меню на кафене в масив и покажи артикулите под 80 сома, подредени по цена (asort).
+
+## PHP: низове и дати
+### Най-нужните функции
+```
+mb_strlen("Бишкек")          // 6 букви
+mb_strtoupper("здрасти")     // ЗДРАСТИ
+str_replace("a", "b", $s)    explode(",", "a,b,c")    implode(" / ", $arr)
+trim("  текст  ")
+$d = new DateTime("2027-01-13");
+$d->modify("+3 months");  echo $d->format("d.m.Y");
+```
+- За кирилица ползвай mb_ функциите
+! Въведи рожден ден и покажи колко дни остават до следващия.
+
+## PHP: форми (GET и POST)
+### Човекът изпраща данни
+```
+<form method="post">
+  <input name="name"> <button>Изпрати</button>
+</form>
+<?php
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    echo "Здравей, " . htmlspecialchars($_POST["name"] ?? "");
+}
+```
+- GET се вижда в адреса (търсене), POST — не (записване)
+- htmlspecialchars пази страницата от чужд код
+! Направи форма за сметка на пране: брой, омекотител (отметка), 90° (отметка) → крайна цена.
+
+## PHP: проверка на входа
+### Никога не вярвай на това, което идва отвън
+```
+$errors = [];
+$name = trim($_POST["name"] ?? "");
+$email = filter_var($_POST["email"] ?? "", FILTER_VALIDATE_EMAIL);
+$people = filter_var($_POST["people"] ?? "", FILTER_VALIDATE_INT,
+    ["options" => ["min_range" => 1, "max_range" => 6]]);
+if ($name === "") $errors[] = "Напиши име";
+if (!$email)      $errors[] = "Грешен имейл";
+if (!$people)     $errors[] = "От 1 до 6 души";
+```
+! Направи форма за записване на стая с 4 полета и ясни съобщения за всяка грешка.
+
+## PHP: файлове и JSON
+### Данните остават
+```
+file_put_contents("log.txt", date("c") . "\n", FILE_APPEND);
+$text = file_get_contents("log.txt");
+
+$list = is_file("data.json") ? json_decode(file_get_contents("data.json"), true) : [];
+$list[] = ["name" => $name, "at" => time()];
+file_put_contents("data.json", json_encode($list, JSON_UNESCAPED_UNICODE), LOCK_EX);
+```
+! Направи брояч на посещенията и списък с последните 10.
+
+## PHP: разделяне на файлове
+### Общи части
+```
+site/
+├── index.php        require "parts/header.php";
+├── contact.php
+├── parts/header.php
+├── parts/footer.php
+└── lib/functions.php
+```
+- require спира при липсващ файл; require_once не го зарежда два пъти
+! Направи сайт с 3 страници, общо меню и функции в отделен файл.
+
+## PHP: класове и обекти
+### ООП в PHP
+```
+class Booking {
+    public function __construct(
+        private string $name, private int $hours, private int $price) {}
+    public function total(): int { return $this->hours * $this->price; }
+    public function label(): string { return "{$this->name}: {$this->total()} сом"; }
+}
+$b = new Booking("Нурлан", 3, 80);
+echo $b->label();
+```
+! Направи клас Cart с методи add, remove и total и го изпробвай с 4 стоки.
+
+## PHP: практикум „Книга за гости“
+### Изисквания
+- Форма с име и текст, проверка на входа, запис в JSON, показване от най-новото
+- Пази се от чужд HTML (htmlspecialchars) и от празни съобщения
+- След записване — header("Location: index.php"); exit;
+! Направи книгата за гости и добави броя на съобщенията и страници по 5.
+
+@ Направи страница-визитка с PHP: име, възраст (смята се от рождената дата), списък с умения от масив.
+@ Направи калкулатор за ксерокс по ценоразпис с форма и отстъпка според броя страници.
+@ Направи анкета с 3 въпроса: отговорите се пазят в JSON, резултатите се показват в проценти.
+@ Добави в книгата за гости търсене по дума и бутон за изтриване с парола.
+
+# 103 | PHP с база данни
+## PHP и база данни: PDO
+### Връзка и заявка
+```
+$db = new PDO("pgsql:host=localhost;dbname=shop", $user, $pass,
+    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$st = $db->prepare("SELECT * FROM products WHERE price < ?");
+$st->execute([$max]);
+foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) echo $row["name"];
+```
+- prepare + execute пази от SQL injection — никога не лепи вход в заявката
+! Свържи се с учебната база и покажи продуктите под избрана цена в HTML таблица.
+
+## PHP: CRUD приложение
+### Създай, покажи, промени, изтрий
+```
+INSERT:  $db->prepare("INSERT INTO tasks(title) VALUES (?)")->execute([$title]);
+UPDATE:  $db->prepare("UPDATE tasks SET done = true WHERE id = ?")->execute([$id]);
+DELETE:  $db->prepare("DELETE FROM tasks WHERE id = ?")->execute([$id]);
+```
+- Промените винаги с POST, след тях пренасочване към списъка
+! Направи списък със задачи с добавяне, отмятане и изтриване.
+
+## PHP: вход и сесии
+### Кой е влязъл
+```
+session_start();
+$hash = password_hash($pass, PASSWORD_DEFAULT);       // при регистрация
+if (password_verify($pass, $user["hash"])) {           // при вход
+    session_regenerate_id(true);
+    $_SESSION["user_id"] = $user["id"];
+}
+if (empty($_SESSION["user_id"])) { header("Location: login.php"); exit; }
+```
+- Паролата никога не се пази в чист вид
+! Добави регистрация, вход и изход към списъка със задачи; всеки вижда само своите.
+
+## PHP: REST API
+### Отговор в JSON
+```
+header("Content-Type: application/json; charset=utf-8");
+$method = $_SERVER["REQUEST_METHOD"];
+$body = json_decode(file_get_contents("php://input"), true) ?? [];
+if ($method === "GET")  echo json_encode(all($db));
+if ($method === "POST") { http_response_code(201); echo json_encode(add($db, $body)); }
+```
+! Направи API за задачите (GET, POST, DELETE) и го извикай от страница с fetch.
+
+# 104 | Изпити за кратките курсове
+## ИЗПИТ: Програмиране 3 месеца
+### Изпит — 60 минути
+- Част 1 (15 мин): логика — таблица на истинност за (A И B) ИЛИ НЕ A и блок-схема „най-голямо от три числа“
+- Част 2 (20 мин): Паскал — въведи 10 числа и покажи сумата, средното и колко са над средното
+- Част 3 (25 мин): PHP — форма за сметка: стока, брой, отстъпка над 5 броя; проверка на входа и крайна цена
+### Правила
+- На компютъра; може документацията, без готов чужд код; максимум 100 точки, успешен резултат от 60
+
+## ТЕСТ: JavaScript и PHP
+### Тест — 60 минути
+- Част 1 (20 мин): JavaScript — функция, която групира масив от покупки по категория и връща сумите
+- Част 2 (15 мин): SQL — 3 заявки: филтър, GROUP BY и JOIN върху учебната база
+- Част 3 (25 мин): PHP — страница, която записва и показва коментари с проверка на входа и PDO
+### Правила
+- Може документацията; максимум 100 точки, успешен резултат от 60
+
+## ИЗПИТ: Програмиране 6 месеца
+### Изпит — 60 минути
+- Част 1 (15 мин): JavaScript — данни от API с fetch, филтър и показване, съобщение при грешка
+- Част 2 (20 мин): PHP — форма с проверка и запис в база с PDO
+- Част 3 (25 мин): Node.js — Express API с GET, POST и DELETE, проверка на входа и правилни кодове
+### Правила
+- Може документацията; максимум 100 точки, успешен резултат от 60
+
+# 105 | Node.js: сървър с JavaScript
+## Какво е Node.js
+### JavaScript извън браузъра
+- Един и същ език за страницата и за сървъра; една нишка, която не чака, а продължава
+```
+node -v
+// hello.js
+const os = require("node:os");
+console.log("Здравей от", os.hostname(), "ядра:", os.cpus().length);
+```
+```
+node hello.js
+```
+! Инсталирай Node.js и направи скрипт, който показва часа, системата и свободната памет.
+
+## Node.js: модули и npm
+### Свой код и чужд код
+```
+// price.js
+export const total = (p, q) => p * q;
+// main.js
+import { total } from "./price.js";
+```
+```
+npm init -y          (в package.json: "type": "module")
+npm install dayjs
+npm run start
+```
+- node_modules не се качва в Git; package-lock.json — да
+! Раздели програма за сметка на 3 модула и добави един пакет от npm.
+
+## Node.js: файлове и асинхронност
+### Не чакай — await
+```
+import { readFile, writeFile } from "node:fs/promises";
+try {
+  const list = JSON.parse(await readFile("tasks.json", "utf8"));
+  list.push({ title: "Нова", done: false });
+  await writeFile("tasks.json", JSON.stringify(list, null, 2));
+} catch (e) {
+  console.error("Грешка:", e.message);
+}
+```
+- await Promise.all([a(), b()]) пуска две неща едновременно
+! Направи скрипт, който прочита 3 файла едновременно и записва общия им текст в четвърти.
+
+## Node.js: команден инструмент
+### Програма за терминала
+```
+const [, , cmd, ...rest] = process.argv;
+if (cmd === "add")  await add(rest.join(" "));
+else if (cmd === "list") await list();
+else { console.log("Ползване: node todo.js add|list"); process.exit(1); }
+```
+! Направи todo.js с команди add, list, done и remove, който пази задачите в JSON.
+
+## Node.js: собствен HTTP сървър
+### Без допълнителни пакети
+```
+import { createServer } from "node:http";
+createServer((req, res) => {
+  if (req.url === "/time") {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ now: new Date() }));
+  } else { res.statusCode = 404; res.end("Няма такава страница"); }
+}).listen(3000, () => console.log("http://localhost:3000"));
+```
+! Добави адреси / (HTML страница), /time и /random и правилен код 404.
+
+## Express: първи сървър
+### По-кратко и по-ясно
+```
+import express from "express";
+const app = express();
+app.use(express.static("public"));
+app.get("/hello", (req, res) => res.send("Здравей!"));
+app.listen(3000);
+```
+- node --watch server.js рестартира при промяна
+! Направи сървър, който показва статичен сайт от public/ и адрес /about с JSON за теб.
+
+## Express: маршрути и параметри
+### Адресът носи данни
+```
+app.get("/products/:id", (req, res) => {
+  const p = products.find(x => x.id === Number(req.params.id));
+  if (!p) return res.status(404).json({ error: "Няма такъв продукт" });
+  res.json(p);
+});
+app.get("/products", (req, res) => {
+  const max = Number(req.query.max) || Infinity;      // /products?max=100
+  res.json(products.filter(x => x.price <= max));
+});
+```
+! Направи API за книги: всички, една по номер и търсене по автор.
+
+## Express: POST и JSON
+### Приемане на данни
+```
+app.use(express.json());
+app.post("/tasks", (req, res) => {
+  const task = { id: ++lastId, title: req.body.title, done: false };
+  tasks.push(task);
+  res.status(201).json(task);
+});
+app.delete("/tasks/:id", (req, res) => { … res.sendStatus(204); });
+```
+! Добави POST, PUT и DELETE към API-то за книги и го изпробвай с curl или Postman.
+
+## Express: middleware
+### Код преди отговора
+```
+app.use((req, res, next) => {
+  const t = Date.now();
+  res.on("finish", () => console.log(req.method, req.url, res.statusCode, Date.now() - t + "ms"));
+  next();
+});
+const onlyAdmin = (req, res, next) =>
+  req.get("x-key") === process.env.ADMIN_KEY ? next() : res.sendStatus(403);
+app.delete("/books/:id", onlyAdmin, removeBook);
+```
+! Добави дневник на заявките и защити изтриването с ключ.
+
+## Express: проверка и грешки
+### Ясен отговор при проблем
+```
+app.post("/books", (req, res) => {
+  const { title, year } = req.body ?? {};
+  const errors = [];
+  if (!title?.trim()) errors.push("title е задължително");
+  if (!Number.isInteger(year)) errors.push("year е цяло число");
+  if (errors.length) return res.status(400).json({ errors });
+  …
+});
+app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: "Вътрешна грешка" }); });
+```
+! Добави проверки за всички полета и пробвай 5 грешни заявки.
+
+## Node.js: настройки и структура
+### Подреден проект
+```
+app/
+├── server.js        пуска сървъра
+├── routes/books.js  адресите
+├── services/books.js логиката
+├── .env             PORT=3000  (НЕ се качва в Git)
+└── package.json
+```
+```
+node --env-file=.env server.js        process.env.PORT
+```
+! Подреди API-то за книги по тази структура и изнеси порта и ключа в .env.
+
+## Node.js: страница към твоето API
+### Всичко заедно
+```
+const res = await fetch("/books");
+const books = await res.json();
+list.replaceChildren(...books.map(b => {
+  const li = document.createElement("li"); li.textContent = `${b.title} (${b.year})`; return li;
+}));
+```
+- textContent вместо innerHTML — чуждият текст не може да стане код
+! Направи страница със списък, форма за добавяне и бутон за изтриване към своето API.
+
+## Node.js: практикум „Записване за стая“
+### Изисквания
+- API: свободни часове за ден, записване (име, час, брой хора), отказ
+- Два записа за един час не се приемат (код 409); данните се пазят във файл
+! Направи API-то и проста страница към него.
+
+@ Направи скрипт, който обхожда папка и показва 5-те най-големи файла.
+@ Довърши todo.js: дати за срок и команда за просрочените задачи.
+@ Направи API „Дневник на разходите“: добавяне, списък по месец, сума по категория.
+@ Направи страница за дневника на разходите и я свържи с API-то.
+
+# 106 | Node.js: пълно приложение
+## Node.js и PostgreSQL
+### Данни в база
+```
+import pg from "pg";
+const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const { rows } = await db.query("SELECT * FROM books WHERE year > $1", [2000]);
+await db.query("INSERT INTO books(title, year) VALUES ($1, $2)", [title, year]);
+```
+- $1, $2 — параметри; никога не лепи вход в текста на заявката
+! Премести данните на API-то за книги от масив в таблица.
+
+## Node.js: регистрация и вход
+### Пароли и сесия
+```
+import { scryptSync, randomBytes, timingSafeEqual } from "node:crypto";
+const salt = randomBytes(16);
+const hash = scryptSync(password, salt, 32);           // пазим salt + hash
+const ok = timingSafeEqual(hash, scryptSync(input, salt, 32));
+```
+- След вход — бисквитка httpOnly със случаен номер на сесия; ограничи броя опити
+! Добави регистрация, вход и изход; записите се виждат само от своя собственик.
+
+## Node.js: реално време с WebSocket
+### Сървърът се обажда сам
+```
+import { WebSocketServer } from "ws";
+const wss = new WebSocketServer({ port: 8080 });
+wss.on("connection", ws => ws.on("message", m => {
+  for (const c of wss.clients) if (c.readyState === 1) c.send(String(m));
+}));
+```
+! Направи прост чат в два прозореца на браузъра.
+
+## Node.js: тестове
+### Вграденият инструмент
+```
+import test from "node:test";
+import assert from "node:assert/strict";
+import { total } from "./price.js";
+test("сметка с отстъпка", () => assert.equal(total(100, 2, 10), 180));
+```
+```
+node --test
+```
+! Напиши 6 теста за логиката на записването за стая: свободен час, зает час, грешен брой хора…
+
+## Сигурност на уеб приложенията
+### Петте най-чести дупки
+```
+SQL injection      → параметри в заявките
+XSS                → htmlspecialchars / textContent
+Чужд запис         → проверявай собственика на всеки запис
+Слаби пароли       → хеш със сол, ограничение на опитите
+Тайни в кода       → .env, никога в Git
+```
+! Провери проекта си по петте точки и запиши какво поправи.
+
+## Публикуване на Node.js приложение
+### Да работи постоянно
+```
+[Service]
+WorkingDirectory=/srv/app
+ExecStart=/usr/bin/node --env-file=.env server.js
+Restart=always
+```
+```
+location / { proxy_pass http://127.0.0.1:3000; }        # nginx
+```
+! Опиши стъпките за публикуване на своето приложение и ги изпълни на учебния сървър.
+
+## Проект 6 месеца: план
+### Избор и план
+- Примери: записване за услуги, малък магазин, дневник на разходите, обяви
+- Задължително: вход, поне 2 таблици, страница на JavaScript, сървър на Node.js или PHP
+! Напиши екраните, таблиците и адресите на API-то.
+
+## Проект 6 месеца: сървър
+### Работа
+- Таблици, адреси, проверка на входа, вход, тестове за основните случаи
+! Довърши сървъра и го изпробвай с поне 10 заявки.
+
+## Проект 6 месеца: страница
+### Работа
+- Списък, форма, съобщения за грешки, удобно на телефон
+! Свържи всички екрани със сървъра.
+
+## Проект 6 месеца: представяне
+### Какво се показва
+- Какъв проблем решава, как работи, най-трудното, какво следва
+! Попълни на екрана представянето: описание, снимки на екрана, връзка към кода.
+
+## Преговор: курс 6 месеца
+### Теми
+```
+HTML/CSS → JavaScript → PHP → SQL → Node.js → публикуване
+```
+! Реши по една задача от всеки месец, без да гледаш старото решение.
+
+@ Премести „Дневник на разходите“ в база данни и добави вход.
+@ Довърши сървъра на проекта и тестовете.
+@ Довърши страницата на проекта и я пробвай на телефон.
+@ Подготви се за изпита: по една форма на PHP и едно API на Node.js без да гледаш.
+
+# 107 | Java: обектно-ориентирано програмиране
+## Java: първа програма
+### Строг и бърз език
+- Банки, големи фирми, Android; кодът се компилира и работи навсякъде с JVM
+```
+public class Main {
+    public static void main(String[] args) {
+        String name = "Айбек";
+        int age = 20;
+        System.out.println("Здравей, " + name + ", " + age);
+    }
+}
+```
+```
+java Main.java
+```
+! Инсталирай JDK и напиши програма, която пресмята сметка от 3 стоки.
+
+## Java: типове, условия и цикли
+### Сравнение с Python
+```
+int n = 5;  double p = 2.5;  boolean ok = true;  String s = "текст";
+if (n > 3 && ok) { … } else { … }
+for (int i = 0; i < n; i++) System.out.println(i);
+for (String x : List.of("а", "б")) System.out.println(x);
+String size = switch (n) { case 1, 2 -> "малко"; default -> "много"; };
+```
+- Текстове се сравняват с equals, не с ==
+! Напиши играта „Познай числото“ с Scanner и броене на опитите.
+
+## Java: методи и масиви
+### Функции в клас
+```
+static double average(int[] nums) {
+    int sum = 0;
+    for (int n : nums) sum += n;
+    return nums.length == 0 ? 0 : (double) sum / nums.length;
+}
+```
+! Методи за най-голямо, най-малко, средно и брой четни в масив.
+
+## Java: класове и обекти
+### Данни + поведение
+```
+public class Account {
+    private double balance;
+    private final String owner;
+    public Account(String owner) { this.owner = owner; }
+    public void deposit(double sum) {
+        if (sum <= 0) throw new IllegalArgumentException("Сумата е грешна");
+        balance += sum;
+    }
+    public double getBalance() { return balance; }
+}
+```
+! Добави теглене с проверка и история на движенията.
+
+## Java: наследяване и полиморфизъм
+### Общо и различно
+```
+abstract class Shape { abstract double area(); }
+class Circle extends Shape {
+    double r; Circle(double r) { this.r = r; }
+    @Override double area() { return Math.PI * r * r; }
+}
+for (Shape s : shapes) System.out.println(s.area());
+```
+! Добави Rectangle и Triangle и намери фигурата с най-голямо лице.
+
+## Java: интерфейси
+### Договор какво може обектът
+```
+interface Payment { boolean pay(double sum); }
+class Cash implements Payment { … }
+class Card implements Payment { … }
+void checkout(Payment p, double sum) { if (p.pay(sum)) print("Платено"); }
+```
+- Кодът зависи от интерфейса, не от конкретния клас — лесно се добавя нов вид
+! Направи интерфейс Notifier с два вида съобщения и ги смени без промяна на останалия код.
+
+## Java: колекции
+### List, Set, Map
+```
+List<String> names = new ArrayList<>();
+Set<Integer> unique = new HashSet<>();
+Map<String, Integer> prices = new HashMap<>();
+prices.merge("чай", 1, Integer::sum);
+for (var e : prices.entrySet()) System.out.println(e.getKey() + ": " + e.getValue());
+```
+! Преброй колко пъти се среща всяка дума в текст и покажи 5-те най-чести.
+
+## Java: streams и records
+### Кратко и четимо
+```
+record Product(String name, double price, String category) {}
+var cheap = products.stream()
+    .filter(p -> p.price() < 100)
+    .sorted(Comparator.comparing(Product::price))
+    .map(Product::name)
+    .toList();
+```
+! Намери средната цена по категория с Collectors.groupingBy.
+
+## Java: изключения и файлове
+### Когато нещо се обърка
+```
+try (var lines = Files.lines(Path.of("data.csv"))) {
+    lines.skip(1).map(l -> l.split(",")).forEach(…);
+} catch (IOException e) {
+    System.err.println("Файлът не се чете: " + e.getMessage());
+}
+```
+! Прочети CSV със стоки, пропусни грешните редове и ги изброй накрая.
+
+## Java: SOLID накратко
+### Пет правила за добри класове
+- Един клас — една работа
+- Добавяй ново, без да чупиш старото
+- Наследникът може да замести родителя
+- Малки интерфейси
+- Зависи от интерфейси, не от конкретни класове
+! Вземи клас, който прави 3 неща, и го раздели на 3 класа.
+
+## Java: тестове с JUnit
+### Проверка на всеки случай
+```
+@Test void withdrawTooMuch() {
+    var a = new Account("Иван"); a.deposit(100);
+    assertThrows(IllegalArgumentException.class, () -> a.withdraw(200));
+}
+```
+! Напиши 6 теста за класа Account.
+
+## Java: проект „Склад“ — модел
+### Класове
+- Product, Warehouse, Movement (приход/разход), Report
+! Направи класовете и добавяне, продажба и наличност.
+
+## Java: проект „Склад“ — завършване
+### Довършване
+- Меню в терминала, запис във файл, справка за стоки под минимума, тестове
+! Завърши проекта и го качи в GitHub с README.
+
+@ Пренапиши на Java 5 свои задачи от Python и сравни кода.
+@ Направи йерархия „превозни средства“ с абстрактен клас и интерфейс.
+@ Направи справка от CSV със streams: общо, средно, най-скъпо по категория.
+@ Добави към „Склад“ търсене и тестове за грешните случаи.
+
+# 108 | Kotlin: приложения за телефон
+## Kotlin: първи стъпки
+### Езикът на Android
+- Кратък и сигурен; работи заедно с Java; официалният език за Android
+```
+fun main() {
+    val name = "Айгерим"        // не се променя
+    var count = 0               // променя се
+    count += 1
+    println("Здравей, $name ($count)")
+}
+```
+! Пробвай в play.kotlinlang.org: сметка с 3 стоки и отстъпка.
+
+## Kotlin: null и функции
+### Без изненади
+```
+var phone: String? = null
+println(phone?.length ?: 0)          // 0, ако няма телефон
+fun total(price: Double, qty: Int = 1) = price * qty
+val label = when { total(80.0, 3) > 200 -> "много"; else -> "малко" }
+```
+! Напиши функция, която приема име или null и връща поздрав.
+
+## Kotlin: класове и колекции
+### data class
+```
+data class Task(val id: Int, val title: String, val done: Boolean = false)
+val tasks = listOf(Task(1, "Мляко"), Task(2, "Хляб", true))
+val open = tasks.filter { !it.done }.sortedBy { it.title }
+val updated = tasks.map { if (it.id == 1) it.copy(done = true) else it }
+```
+! Направи списък с 6 книги и покажи непрочетените, групирани по автор.
+
+## Android Studio и първо приложение
+### Инструментът
+```
+New Project → Empty Activity → Run
+app/
+├── manifests/AndroidManifest.xml    права и екрани
+├── java/…/MainActivity.kt           кодът
+└── res/                             картинки, текстове, икони
+```
+- Тества се на емулатор или на истински телефон с включено USB debugging
+! Създай проект, смени текста и иконата и го пусни.
+
+## Jetpack Compose: екран
+### Екранът е функция
+```
+@Composable
+fun Greeting(name: String) {
+    Column(Modifier.padding(16.dp)) {
+        Text("Здравей, $name", fontSize = 24.sp)
+        Button(onClick = { }) { Text("Натисни") }
+    }
+}
+```
+- Column — едно под друго, Row — едно до друго, Box — едно върху друго
+! Направи визитка: снимка, име, професия, два бутона.
+
+## Compose: състояние
+### Екранът се променя сам
+```
+var count by remember { mutableIntStateOf(0) }
+Button(onClick = { count++ }) { Text("Натиснат $count пъти") }
+
+var text by remember { mutableStateOf("") }
+TextField(value = text, onValueChange = { text = it }, label = { Text("Име") })
+```
+! Направи калкулатор за сметка: цена, брой, бакшиш в % → общо.
+
+## Compose: списъци
+### LazyColumn
+```
+LazyColumn {
+    items(tasks, key = { it.id }) { task ->
+        Row {
+            Checkbox(task.done, onCheckedChange = { onToggle(task) })
+            Text(task.title)
+        }
+    }
+}
+```
+! Направи списък за пазаруване с добавяне и отмятане.
+
+## Навигация между екрани
+### NavHost
+```
+NavHost(nav, startDestination = "list") {
+    composable("list") { ListScreen(onOpen = { nav.navigate("item/$it") }) }
+    composable("item/{id}") { ItemScreen(it.arguments?.getString("id")) }
+}
+```
+! Добави екран с подробности за всеки елемент и връщане назад.
+
+## ViewModel: данните отделно от екрана
+### Данните преживяват завъртането
+```
+class TasksViewModel : ViewModel() {
+    private val _tasks = MutableStateFlow(listOf<Task>())
+    val tasks = _tasks.asStateFlow()
+    fun add(title: String) = _tasks.update { it + Task(it.size + 1, title) }
+}
+```
+! Премести списъка в ViewModel и провери със завъртане на телефона.
+
+## Запазване на телефона: Room
+### Малка база в приложението
+```
+@Entity data class TaskRow(@PrimaryKey(autoGenerate = true) val id: Int = 0, val title: String)
+@Dao interface TaskDao {
+    @Query("SELECT * FROM TaskRow") fun all(): Flow<List<TaskRow>>
+    @Insert suspend fun add(t: TaskRow)
+}
+```
+! Запази списъка, така че да остава след затваряне.
+
+## Данни от интернет
+### Retrofit
+```
+interface Api { @GET("books") suspend fun books(): List<Book> }
+viewModelScope.launch {
+    state = try { State.Ok(api.books()) } catch (e: IOException) { State.Error }
+}
+```
+- В манифеста: разрешение INTERNET; винаги показвай „Зареждане…“ и грешка
+! Покажи данните от своето API за книги на телефона.
+
+## Мобилен проект: изработка
+### По избор
+- Дневник на разходите, списък за пазаруване, клиент на твоето API; поне 2 екрана и запазване
+! Направи основните екрани.
+
+## Мобилен проект: издаване
+### Към магазина
+```
+Build → Generate Signed App Bundle → .aab
+```
+- Ключът за подпис се пази на две места: без него няма обновления
+- Име, икона, описание, снимки, политика за лични данни
+! Направи подписан файл и страница с описание и снимки за магазина.
+
+@ Реши 10 кратки задачи на Kotlin: низове, списъци, when, data class.
+@ Добави към калкулатора история на сметките.
+@ Направи списъка за пазаруване с Room и ViewModel.
+@ Довърши мобилния проект и го пробвай на 2 различни размера екран.
+
+# 109 | Модели и основи на езиковите модели
+## Какво е модел
+### Опростено копие на действителността
+- Карта, макет, формула: пази важното, пропуска останалото
+```
+Действителност: пералня с опашка от хора
+Модел: пристига човек на всеки 20 мин, прането трае 60 мин
+Въпрос: колко машини трябват?   60 / 20 = 3
+```
+- Всеки модел е приблизителен; добрият е достатъчно точен за въпроса
+! Направи модел в код за опашка пред принтер и пробвай с 1, 2 и 3 принтера.
+
+## Модели на данни и на процеси
+### Схеми преди код
+```
+[Курсист] 1 ── * [Записване] * ── 1 [Курс]          модел на данни
+
+нов → платен → започнал → завършен                    модел на състояния
+         └──→ отказан
+```
+- Моделът на състояния показва кои преходи са позволени и кои — не
+! Нарисувай двата модела за библиотека и провери дали кодът ти позволява забранен преход.
+
+## Езиков модел: броене на думи
+### Коя дума е вероятна
+- Езиковият модел дава вероятност на следващата дума според предишните
+```
+from collections import Counter
+words = text.lower().split()
+freq = Counter(words)
+p = freq["чай"] / len(words)      # вероятност за „чай“
+```
+! Вземи текст от поне 500 думи и покажи 10-те най-чести думи с вероятностите им.
+
+## Езиков модел: следващата дума (n-грами)
+### Гледаме предишната дума
+```
+from collections import defaultdict, Counter
+import random
+model = defaultdict(Counter)
+for a, b in zip(words, words[1:]):
+    model[a][b] += 1
+
+def next_word(w):
+    c = model[w]
+    return random.choices(list(c), weights=c.values())[0] if c else "."
+```
+! Генерирай 5 изречения с двойки думи, после с тройки и сравни кои звучат по-добре.
+
+## Токени и числа вместо думи
+### Как компютърът вижда текста
+```
+„програмиране“ → [програм] [иране]            токени
+дума → вектор:  котка [0.9, 0.1]   куче [0.8, 0.2]   влак [0.1, 0.9]
+близост = косинус между векторите: котка–куче голяма, котка–влак малка
+```
+! Направи вектори от броя срещания на думите в 5 кратки текста и намери двата най-подобни.
+
+## Колко е добър един езиков модел
+### Проверка и граници
+- Раздели текста: 80% за учене, 20% за проверка — никога не проверявай с наученото
+- Перплексност: колко „изненадан“ е моделът; по-малко е по-добре
+- Граници: повтаря грешките от текстовете, не знае какво е вярно, само какво е вероятно
+! Измери на какъв дял от проверочния текст твоят модел познава следващата дума (от 3 опита).
+
+## Преговор: година 2, първа част
+### Теми
+```
+TypeScript → React → Сигурност → PHP → Node.js → Docker → Тестове и CI → Модели
+```
+- Каква е разликата между props и state? Какво е XSS и как се спира?
+- Кога PHP и кога Node.js? Какво прави CI?
+! Реши по една кратка задача за всяка тема.
+
+## ИЗПИТ: Година 2, първа част
+### Изпит — 60 минути
+- Част 1 (15 мин): 15 кратки въпроса — TypeScript, React, сигурност, PHP, Docker, CI, модели
+- Част 2 (20 мин): React компонент със състояние и данни от API
+- Част 3 (25 мин): Express адрес с проверка на входа, Dockerfile за него и 2 теста
+### Правила
+- На компютъра, без интернет освен документацията; максимум 100 точки, успешен резултат от 60
+
+@ Направи модел на домашен бюджет: какво става, ако доходът падне с 10%, 20%, 30%.
+@ Подобри генератора на текст: начало и край на изречение, без повторения.
+@ Работи по Проект 5: довърши сървъра с тестове.
+@ Работи по Проект 5: довърши страниците и Docker; подготви 4-минутна презентация.

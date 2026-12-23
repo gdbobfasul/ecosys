@@ -27,7 +27,7 @@ const PREPARE = {
   'install-n-learn'() {                                            // общите правила за групи, графици и цени живеят при клуба
     const club = path.join(ROOT, 'private/pupikes-lock'), to = path.join(HERE, 'install-n-learn/engine');
     fs.rmSync(to, { recursive: true, force: true });
-    for (const f of ['shared/model.cjs', 'shared/schedule.cjs', 'shared/courses.cjs', 'shared/courses.json', 'shared/ai-install-bridge.cjs', 'shared/ai-launcher.cjs', 'master/server.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
+    for (const f of ['shared/model.cjs', 'shared/courses.cjs', 'shared/trainings.cjs', 'shared/login.cjs', 'shared/courses.json', 'shared/ai-install-bridge.cjs', 'shared/ai-launcher.cjs', 'master/server.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
       fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
       fs.copyFileSync(path.join(club, f), path.join(to, f));
     }

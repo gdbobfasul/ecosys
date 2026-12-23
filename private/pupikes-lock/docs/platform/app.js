@@ -24,7 +24,8 @@
   };
   const lesson = () => lessonAt(st.lesson);
   const dateOf = i => entries()[i];
-  const LANG = { english: "en-US", bulgarian: "bg-BG" };
+  const LANG = { english: "en-US", italian: "it-IT", bulgarian: "bg-BG" };
+  const LANG_NAME = { english: "английски", italian: "италиански", bulgarian: "български" };
   const kindName = t => ({ practice: "практикум", review: LANG[course().key] ? "преговор и консултация" : "задачи за упражнение" })[t];
   const parseD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const fmtD = s => { const d = parseD(s); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
@@ -115,7 +116,7 @@
       <p>${isExam ? `Изпит — ${EXAM_MIN} минути` : `${MATERIAL_MIN} минути материал · ${TASK_MIN} минути задача в час`}</p>` });
     if (l.reviewText) slides.push({ cls: "hw", html: `<h2>Проверка на домашното</h2><p>Домашното от четвъртък:</p><p class="big">${esc(l.reviewText)}</p><p>Показваме резултатите — около 5 минути.</p>` });
     l.slides.forEach(s => {
-      const en = c.key === "english" ? englishOf(s) : c.key === "bulgarian" ? bulgarianOf(s) : [];
+      const en = c.key === "english" || c.key === "italian" ? englishOf(s) : c.key === "bulgarian" ? bulgarianOf(s) : [];
       let h = s.title ? `<h2>${esc(s.title)}</h2>` : "";
       s.blocks.forEach(b => {
         if (b.type === "bullets") h += "<ul>" + b.items.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>";
@@ -123,7 +124,7 @@
       });
       slides.push({ cls: isExam ? "exam" : "", html: h, en });
     });
-    const homeNote = LANG[c.key] ? `<p>От вкъщи: вместо партньор използвайте „🎤 Слушай и повтори“ — приложението казва репликите на ${c.key === "bulgarian" ? "български" : "английски"}, слуша вашия отговор и проверява произношението.</p>` : "";
+    const homeNote = LANG[c.key] ? `<p>От вкъщи: вместо партньор използвайте „🎤 Слушай и повтори“ — приложението казва репликите на ${LANG_NAME[c.key]}, слуша вашия отговор и проверява произношението.</p>` : "";
     if (l.task) slides.push({ cls: "task", task: true, html: `<h2>Задача в час — ${TASK_MIN} минути</h2><p class="big">${esc(l.task)}</p>${homeNote}` });
     if (l.homework) slides.push({ cls: "hw", html: `<h2>Домашно</h2><p class="big">${esc(l.homework)}</p><p>Срок: понеделник. В събота и неделя — практикум и консултация. Проверка в понеделник.</p>` });
     return slides;
@@ -142,7 +143,7 @@
     voice.current = s.en || [];
     voice.all = [...new Set(slides.flatMap(x => x.en || []))];
     $("voiceBar").hidden = voice.all.length === 0;
-    $("readBtn").textContent = c.key === "bulgarian" ? "🔊 Чети на български" : "🔊 Чети на английски";
+    $("readBtn").textContent = "🔊 Чети на " + (LANG_NAME[c.key] || "глас");
     $("readBtn").disabled = voice.current.length === 0;
     tick();
   }
@@ -192,7 +193,7 @@
     const add = seg => {
       seg = seg.replace(/\[[^\]]*\]/g, " ").replace(/\([^)]*[А-Яа-яЁё][^)]*\)/g, " ")
                .replace(/^[✗✓•\-\d\.\s]+/, "").replace(/^[A-Z][a-z]*:\s+/, "").replace(/\s+/g, " ").trim();
-      const lat = (seg.match(/[A-Za-z]/g) || []).length, cyr = (seg.match(/[А-Яа-яЁё]/g) || []).length;
+      const lat = (seg.match(/[A-Za-zÀ-ÿ]/g) || []).length, cyr = (seg.match(/[А-Яа-яЁё]/g) || []).length;
       if (lat >= 3 && cyr === 0 && !out.includes(seg)) out.push(seg);
     };
     slide.blocks.forEach(b => {
@@ -231,7 +232,7 @@
     synth.cancel();
     list.forEach(t => { const u = new SpeechSynthesisUtterance(t); u.lang = lang(); u.rate = +$("rate").value; const v = enVoice(); if (v) u.voice = v; synth.speak(u); });
   }
-  const norm = t => t.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'а-яѝ ]/g, " ").split(/\s+/).filter(Boolean);
+  const norm = t => t.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9à-ÿ'а-яѝ ]/g, " ").split(/\s+/).filter(Boolean);
   function score(said, target) {
     const s = norm(said), t = norm(target);
     if (!t.length) return 0;

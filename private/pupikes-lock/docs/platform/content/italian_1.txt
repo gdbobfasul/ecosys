@@ -1,0 +1,905 @@
+# 1 | A1: Първи стъпки
+## Италианската азбука
+### 21 букви + 5 чужди
+```
+A [а]  B [би]  C [чи]  D [ди]  E [е]  F [ефе]  G [джи]
+H [ака]  I [и]  L [еле]  M [еме]  N [ене]  O [о]  P [пи]
+Q [ку]  R [ере]  S [есе]  T [ти]  U [у]  V [ву]  Z [дзета]
+Чужди: J [и лунга]  K [капа]  W [допия ву]  X [икс]  Y [ипсилон]
+```
+- Спелуване: Come si scrive? — A-I-B-E-K
+! Спелувай на глас името си, улицата и града си; запиши ги буква по буква с италианските имена на буквите.
+
+## Как се чете: C, G, SC, GN, GL
+### Правила
+```
+ca, co, cu  [к]   casa, cosa, cuore     ce, ci   [ч]    cena, ciao
+che, chi    [к]   che, chiave           ge, gi   [дж]   gelato, giorno
+ghe, ghi    [г]   spaghetti, laghi      gn       [нь]   bagno, signora
+gli         [ли]  famiglia, figlio      sce, sci [ш]    pesce, sci
+```
+- H никога не се чете: ho [о], hotel [отел]
+- Двойните съгласни се чуват по-дълго: nono (девети) — nonno (дядо)
+! Прочети на глас 12-те думи от таблицата, после напиши с български букви как се четат: chiesa, giacca, gnocchi, scena, maglia.
+
+## Поздрави и запознанство
+### Фрази
+```
+Ciao! — Здравей! / Чао!
+Buongiorno — Добър ден
+Buonasera — Добър вечер
+Come ti chiami? — Как се казваш?
+Mi chiamo Nurlan — Казвам се Нурлан
+Piacere! — Приятно ми е!
+Come stai? — Как си?
+Bene, grazie. E tu? — Добре, благодаря. А ти?
+Arrivederci! — Довиждане!
+```
+- Lei (Вие, учтиво): Come si chiama? Come sta?
+! Напиши диалог от 8 реплики: двама души се запознават, единият говори на „ти“, другият на „Вие“.
+
+## Глаголът essere (съм)
+### Форми
+```
+io sono — аз съм          noi siamo — ние сме
+tu sei — ти си            voi siete — вие сте
+lui / lei è — той / тя е    loro sono — те са
+```
+```
+Sono uno studente.   Lei è di Osh.   Siamo a casa.
+Non sono stanco.     Sei pronto? — Sì, sono pronto.
+```
+- Отрицание: non пред глагола. Въпросът е със същия словоред, но с въпросителен тон.
+! Попълни: Io ___ Aibek. Tu ___ di Biskek? Noi ___ amici. Loro non ___ a casa. Maria ___ italiana. Voi ___ pronti?
+
+## Глаголът avere (имам)
+### Форми
+```
+io ho — имам        noi abbiamo — имаме
+tu hai — имаш       voi avete — имате
+lui / lei ha — има    loro hanno — имат
+```
+### С avere, а не с essere
+```
+Ho 24 anni — На 24 години съм
+Ho fame — Гладен съм
+Ho sete — Жаден съм
+Ho freddo — Студено ми е
+Ho fretta — Бързам
+```
+! Напиши 8 изречения: по 4 с essere и avere, поне 2 от тях отрицателни.
+
+## Род и членове: il, lo, la, l'
+### Мъжки и женски род
+- Думите на -o обикновено са мъжки, на -a — женски; на -e могат да са и двете
+```
+il libro — книгата         un libro — една книга
+lo studente — студентът    uno studente
+la casa — къщата           una casa
+l'amico — приятелят        un amico
+l'amica — приятелката      un'amica
+```
+- lo / uno — пред s + съгласна, z, gn, ps: lo zaino, lo sport
+! Сложи определителен и неопределителен член пред: tavolo, sedia, zaino, amica, studente, porta, albergo, zio.
+
+## Множествено число
+### Окончания
+```
+-o → -i   il libro → i libri
+-a → -e   la casa → le case
+-e → -i   il ristorante → i ristoranti
+lo → gli  lo studente → gli studenti
+l' → gli  l'amico → gli amici
+l' → le   l'amica → le amiche
+```
+- Думи с ударение накрая не се променят: la città → le città, il caffè → i caffè
+! Постави в множествено число: il giorno, la porta, lo zaino, l'albero, la chiave, la città, l'ora, il pesce.
+
+## Числа 0–100
+### Броене
+```
+0 zero  1 uno  2 due  3 tre  4 quattro  5 cinque  6 sei  7 sette  8 otto  9 nove  10 dieci
+11 undici  12 dodici  13 tredici  14 quattordici  15 quindici  16 sedici  17 diciassette
+18 diciotto  19 diciannove  20 venti  21 ventuno  28 ventotto  30 trenta  40 quaranta
+50 cinquanta  60 sessanta  70 settanta  80 ottanta  90 novanta  100 cento
+```
+- Пред uno и otto десетицата губи гласната: ventuno, trentotto
+! Напиши с думи: 7, 16, 21, 38, 45, 59, 67, 72, 88, 100 и ги кажи на глас.
+
+## Държави и националности
+### Примери
+```
+Il Kirghizistan — kirghiso       L'Italia — italiano
+La Russia — russo                La Bulgaria — bulgaro
+Il Kazakistan — kazako           La Turchia — turco
+La Francia — francese            Gli Stati Uniti — americano
+```
+```
+Di dove sei? — Sono di Biskek.
+Che lingue parli? — Parlo russo e un po' di italiano.
+```
+- Прилагателното следва рода: Lui è italiano. Lei è italiana. Lei è francese.
+! Напиши за 5 известни личности откъде са и какъв език говорят.
+
+## Професии
+### Думи и въпрос
+```
+insegnante — учител         medico — лекар
+autista — шофьор            cuoco — готвач
+programmatore — програмист  commesso — продавач
+infermiera — медицинска сестра   impiegato — служител
+```
+```
+Che lavoro fai? — Faccio il cuoco. / Sono cuoco.
+Dove lavori? — Lavoro in un ufficio.
+```
+! Опиши професията на 5 души от семейството си или познати с по 2 изречения.
+
+## Въпросителни думи
+### Седемте най-важни
+```
+chi? — кой?        che cosa? — какво?
+dove? — къде?      quando? — кога?
+come? — как?       perché? — защо?
+quanto? — колко?   quale? — кой, коя (от няколко)?
+```
+```
+Dov'è la banca?   Chi è lei?   Quanto costa?   Quando parti?
+```
+! Напиши 8 въпроса с различни въпросителни думи и кратък отговор на всеки.
+
+## Попълване на формуляр
+### Лични данни
+```
+Nome — Име               Cognome — Фамилия
+Data di nascita — Дата на раждане
+Indirizzo — Адрес        Città — Град
+Nazionalità — Гражданство
+Numero di telefono — Телефон    Firma — Подпис
+```
+! Напиши и попълни на италиански формуляр за записване в курс със свои (или измислени) данни.
+
+## Преговор на месеца
+### Какво можем
+- Азбука и четене, essere и avere, членове, множествено число, числа, държави, професии, въпроси
+### Проверка
+```
+Mi chiamo Aigul. Ho 23 anni. Sono di Osh, ma abito a Biskek.
+Sono infermiera e parlo russo e kirghiso.
+```
+! Напиши представяне за себе си по модела (8 изречения) и го кажи на глас без да гледаш.
+
+@ Напиши 10 реда за себе си: име, възраст, град, професия, езици, какво имаш и какво нямаш.
+@ Научи числата до 100 и напиши с думи телефонния си номер, възрастта на 5 роднини и 5 цени.
+@ Напиши 15 предмета вкъщи с определителен член в единствено и множествено число.
+@ Измисли диалог в приемна на училище: поздрав, име, адрес, телефон (12 реплики).
+@ Преговори думите от месеца и направи 15 изречения с essere и avere.
+
+# 2 | A1: Моят ден
+## Сегашно време: глаголи на -are
+### Parlare — говоря
+```
+io parlo         noi parliamo
+tu parli         voi parlate
+lui / lei parla    loro parlano
+```
+```
+lavorare — работя    abitare — живея    studiare — уча
+mangiare — ям        guardare — гледам  ascoltare — слушам
+```
+- Местоимението обикновено се изпуска: Parlo italiano.
+! Спрегни lavorare и studiare и напиши 6 изречения за своя ден.
+
+## Сегашно време: глаголи на -ere и -ire
+### Prendere — вземам, dormire — спя
+```
+io prendo      io dormo
+tu prendi      tu dormi
+lui prende     lui dorme
+noi prendiamo  noi dormiamo
+voi prendete   voi dormite
+loro prendono  loro dormono
+```
+### С -isc-: capire — разбирам
+```
+io capisco   tu capisci   lui capisce   noi capiamo   voi capite   loro capiscono
+```
+! Състави по едно изречение с: leggere, scrivere, vedere, aprire, partire, preferire, finire, capire.
+
+## Колко е часът
+### Che ore sono?
+```
+È l'una — Един часът е
+Sono le tre — Три часът е
+Sono le tre e dieci — Три и десет
+Sono le tre e un quarto — Три и четвърт
+Sono le tre e mezza — Три и половина
+Sono le quattro meno venti — Четири без двайсет
+A che ora? — Alle otto.
+È mezzogiorno — Обяд е
+```
+! Напиши с думи: 1:00, 2:15, 4:30, 6:40, 7:05, 9:50, 12:00, 11:25.
+
+## Дневен режим и възвратни глаголи
+### Alzarsi — ставам
+```
+io mi alzo   tu ti alzi   lui si alza   noi ci alziamo   voi vi alzate   loro si alzano
+```
+```
+Mi sveglio alle sette — Събуждам се в седем
+Mi lavo e mi vesto — Измивам се и се обличам
+Faccio colazione — Закусвам
+Vado al lavoro — Отивам на работа
+Torno a casa — Връщам се вкъщи
+Mi addormento — Заспивам
+```
+! Опиши своя ден от сутрин до вечер с 10 изречения и часове.
+
+## Наречия за честота
+### Колко често
+```
+sempre — винаги       di solito — обикновено
+spesso — често        qualche volta — понякога
+raramente — рядко     non … mai — никога
+```
+```
+Bevo sempre il caffè.   Non guardo mai la televisione.
+```
+- Наречието обикновено стои след глагола; mai иска и non пред глагола
+! Напиши 8 изречения за навиците си, по едно с всяко наречие и още 2 по избор.
+
+## Дни, месеци и дати
+### Календар
+```
+lunedì  martedì  mercoledì  giovedì  venerdì  sabato  domenica
+gennaio  febbraio  marzo  aprile  maggio  giugno
+luglio  agosto  settembre  ottobre  novembre  dicembre
+```
+```
+Che giorno è oggi? — Oggi è mercoledì.
+Oggi è il 13 gennaio.   Il primo maggio — първи май
+Il lunedì studio italiano — в понеделник (всеки) уча италиански
+```
+! Напиши рождените дати на 5 близки хора и какво правиш всеки ден от седмицата.
+
+## Неправилни глаголи: andare, fare, venire
+### Форми
+```
+andare — отивам:  vado  vai  va  andiamo  andate  vanno
+fare — правя:     faccio  fai  fa  facciamo  fate  fanno
+venire — идвам:   vengo  vieni  viene  veniamo  venite  vengono
+```
+```
+Vado al cinema.   Faccio la spesa.   Vieni con noi?
+```
+! Попълни с правилната форма: (andare) noi ___ a scuola; (fare) tu che cosa ___?; (venire) loro ___ domani; и още 5 твои изречения.
+
+## Искам, мога, трябва: volere, potere, dovere
+### Форми
+```
+volere:  voglio  vuoi  vuole  vogliamo  volete  vogliono
+potere:  posso  puoi  può  possiamo  potete  possono
+dovere:  devo  devi  deve  dobbiamo  dovete  devono
+```
+```
+Voglio imparare l'italiano.   Puoi ripetere, per favore?   Devo lavorare domani.
+```
+- След тях глаголът е в основна форма (инфинитив)
+! Напиши 9 изречения: по 3 с voglio, posso и devo.
+
+## Хобита и свободно време
+### Piacere — харесвам
+```
+Mi piace la musica — Харесвам музиката
+Mi piacciono i film — Харесвам филмите
+Non mi piace correre — Не обичам да тичам
+Ti piace il calcio? — Харесваш ли футбол?
+```
+- piace + единствено число или глагол; piacciono + множествено число
+! Напиши 5 неща, които харесваш, и 5, които не харесваш; използвай и piace, и piacciono.
+
+## Предмети вкъщи и в офиса
+### Questo и quello
+```
+questo libro — тази книга (тук)     quel libro — онази книга (там)
+questa sedia — този стол            quella sedia
+questi libri                        quei libri
+```
+```
+il computer  la chiave  il telefono  la penna  la finestra  la lampada  lo schermo
+```
+! Опиши 10 предмета около себе си с questo/questa/questi/queste и цвят или размер.
+
+## Кратки съобщения
+### Телефон и чат
+```
+Ciao, dove sei? — Здрасти, къде си?
+Arrivo tra dieci minuti — Идвам след 10 минути
+Sono in ritardo, scusa! — Закъснявам, извинявай!
+A dopo! — До после!     A domani! — До утре!
+```
+! Напиши 5 кратки съобщения: закъсняваш; питаш къде е приятел; каниш на кафе; отказваш учтиво; благодариш.
+
+## Слушане: един ден от живота
+### Текст за слушане
+```
+Marco si sveglia alle sei e mezza.
+Fa colazione con caffè e cornetto.
+Prende l'autobus alle sette e un quarto.
+Lavora in banca fino alle cinque.
+La sera cucina e guarda un film.
+```
+- Слушай с „🔊 Чети“ без да гледаш, после повтори всяко изречение
+! Отговори с пълни изречения: A che ora si sveglia Marco? Che cosa mangia? Come va al lavoro? Dove lavora? Che cosa fa la sera?
+
+## Преговор на месеца
+### Какво можем
+- Сегашно време, часът, дни и месеци, възвратни глаголи, andare/fare/venire, volere/potere/dovere, piacere
+! Напиши интервю с известен човек за неговия ден: 10 въпроса и 10 отговора.
+
+@ Напиши текст „Моят ден“ (12 изречения) с часове и поне 4 възвратни глагола.
+@ Спрегни писмено 10 глагола: 4 на -are, 3 на -ere, 3 на -ire.
+@ Направи седмичен план на италиански: за всеки ден по 2 дейности и час.
+@ Напиши за двама приятели какво харесват и какво не (10 изречения с piace/piacciono).
+@ Измисли 10 изречения с voglio, posso, devo и отрицание.
+
+# 3 | A1: Дом, семейство и град
+## Семейство
+### Роднини
+```
+la madre — майка      il padre — баща
+la sorella — сестра   il fratello — брат
+la figlia — дъщеря    il figlio — син
+i nonni — баба и дядо   gli zii — леля и чичо
+la moglie — съпруга   il marito — съпруг
+```
+```
+Hai fratelli o sorelle? — Ho una sorella e due fratelli.
+```
+! Нарисувай родословно дърво и опиши 6 роднини с по едно изречение.
+
+## Притежателни местоимения
+### Мой, твой, негов
+```
+il mio libro   la mia casa   i miei amici   le mie chiavi
+il tuo  la tua  i tuoi  le tue
+il suo  la sua  i suoi  le sue — негов и неин
+il nostro  il vostro  il loro
+```
+- За един роднина без член: mia madre, tuo fratello; в множествено — с член: i miei fratelli
+! Преведи: моята къща, твоят телефон, нейната сестра, нашите приятели, моите родители, техният син.
+
+## Какво правиш сега: stare + -ando / -endo
+### Действие в момента
+```
+sto parlando — говоря (сега)     stai leggendo — четеш (сега)
+sta dormendo — спи               stiamo mangiando — ядем
+-are → -ando    -ere, -ire → -endo    fare → facendo
+```
+! Опиши какво правят в момента 8 души (в семейството, на улицата или на снимка).
+
+## Има: c'è и ci sono
+### Едно или повече
+```
+C'è un parco — Има парк
+Ci sono due finestre — Има два прозореца
+Non c'è latte — Няма мляко
+C'è una farmacia qui vicino? — Има ли аптека наблизо?
+```
+! Опиши своята стая с 8 изречения с c'è и ci sono.
+
+## Стаи и мебели
+### Домът
+```
+la cucina — кухня      il bagno — баня
+la camera da letto — спалня    il soggiorno — хол
+il letto — легло       l'armadio — гардероб
+il frigorifero — хладилник     lo specchio — огледало
+```
+! Опиши апартамента си: колко стаи има и какво има във всяка (10 изречения).
+
+## Предлози за място
+### Къде е
+```
+su — върху        sotto — под
+in — в            tra — между
+davanti a — пред  dietro — зад
+accanto a — до    vicino a — близо до
+```
+### Предлог + член се сливат
+```
+in + il = nel    su + il = sul    a + il = al    di + il = del    da + il = dal
+nella borsa   sulla sedia   al bar   dello studente   dalla stazione
+```
+! Напиши къде се намират 10 предмета в стаята ти, поне 5 със слят предлог.
+
+## Градът
+### Места
+```
+la banca — банка       l'ospedale — болница
+la farmacia — аптека   la stazione — гара
+il supermercato — супермаркет   la piazza — площад
+la scuola — училище    il mercato — пазар
+```
+```
+Vado in banca.  Vado al supermercato.  Vado alla stazione.
+```
+! Опиши своя квартал: 8 места и къде се намират едно спрямо друго.
+
+## Как да стигна до…
+### Посоки
+```
+Scusi, dov'è la stazione? — Извинете, къде е гарата?
+Vada dritto — Вървете направо
+Giri a destra — Завийте надясно
+Giri a sinistra — Завийте наляво
+Attraversi la strada — Пресечете улицата
+È lontano? — Далече ли е?     A cinque minuti a piedi — на 5 минути пеша
+```
+! Напиши упътване от дома си до най-близкия магазин или спирка с 6 изречения.
+
+## Транспорт в града
+### С какво пътуваш
+```
+in autobus  in macchina  in treno  in metropolitana  in bicicletta  a piedi
+Dove si compra il biglietto? — Къде се купува билет?
+A che ora parte il prossimo autobus? — Кога тръгва следващият автобус?
+Devo cambiare? — Трябва ли да се прекача?
+```
+! Напиши диалог на спирка (8 реплики): билет, номер на автобус, къде да слезеш.
+
+## Описание на човек
+### Външност и характер
+```
+alto — висок     basso — нисък     giovane — млад     anziano — възрастен
+capelli lunghi — дълга коса        occhi verdi — зелени очи
+simpatico — симпатичен   gentile — любезен   timido — срамежлив
+```
+- Прилагателното следва рода и числото: una ragazza alta, due ragazzi alti
+! Опиши 2 души с по 5 изречения; не казвай имената им.
+
+## Писмо до приятел: моят дом
+### Структура
+```
+Cara Anna, / Caro Marco,
+come stai? Ti scrivo dalla mia nuova casa.
+La casa è piccola, ma luminosa. Ci sono due camere e una cucina.
+Vieni a trovarmi!
+Un abbraccio, / A presto,
+```
+! Напиши писмо (60–80 думи) за своя дом по структурата.
+
+## Преговор на месеца
+### Какво можем
+- Семейство, притежателни, stare + -ando, c'è/ci sono, слети предлози, град, посоки, описание
+! Реши: 1) двама описват домовете си — напиши диалог от 10 реплики; 2) поправи грешките: „La mia madre è alto. Ci sono un letto. Vado a il bar.“
+
+## ТЕСТ: Ниво A1
+### Тест — 60 минути
+- Част 1 (20 мин): граматика — essere, avere, сегашно време, членове, множествено число, предлози: напиши 20 изречения, по 2 за всяка тема
+- Част 2 (15 мин): четене — прочети текста и отговори на въпросите с пълни изречения
+```
+Mi chiamo Giulia e abito a Bologna con mio marito e due figli.
+La nostra casa è vicino alla stazione. Lavoro in una farmacia.
+La mattina mi alzo alle sei e vado al lavoro in bicicletta.
+Il sabato facciamo la spesa al mercato e la domenica andiamo dai nonni.
+```
+- Dove abita Giulia? Con chi? Dov'è la casa? Che lavoro fa? Come va al lavoro? Che cosa fanno il sabato? E la domenica?
+- Част 3 (15 мин): писане — 50–60 думи за себе си и дома си
+- Част 4 (10 мин): кажи на глас текста от част 3 с „Слушай и повтори“
+### Оценяване
+- Максимум 100 точки; успешен резултат — от 60 точки
+
+@ Напиши текст „Моето семейство“ (80 думи): кой кой е, какво работи, какъв е.
+@ Опиши пътя от дома си до работата или училището (60–80 думи).
+@ Направи 20 изречения: по 10 със сегашно време и със stare + -ando за едни и същи хора.
+@ Опиши 3 снимки на стаи с c'è / ci sono и предлози за място — по 5 изречения.
+@ Подготви се за теста: прегледай граматиката от месеци 1–3 и направи свой лист с 10 правила.
+
+# 4 | A2: Храна, пазаруване и пари
+## Храна и напитки
+### Основни думи
+```
+il pane — хляб       il formaggio — сирене    la carne — месо
+il pesce — риба      le verdure — зеленчуци   la frutta — плодове
+l'acqua — вода       il tè — чай              il latte — мляко
+le uova — яйца       il riso — ориз           lo zucchero — захар
+```
+! Раздели 20 храни в три колони: ям всеки ден / понякога / никога, и напиши 5 изречения.
+
+## Някакво количество: del, della, dei
+### Член за част (partitivo)
+```
+del pane — (малко) хляб     della frutta — (малко) плодове
+dell'acqua — (малко) вода   dello zucchero — (малко) захар
+dei pomodori — домати       delle mele — ябълки
+```
+- В отрицание без член: Non mangio carne.
+! Напиши какво има в хладилника ти (8 изречения с del/della/dei/delle) и 3 неща, които няма.
+
+## Количества и мерки
+### Колко
+```
+un chilo di mele — кило ябълки      un etto di prosciutto — 100 г шунка
+un litro di latte — литър мляко     una bottiglia d'acqua — бутилка вода
+un pacco di pasta — пакет паста     una scatola di tè — кутия чай
+molto — много   poco — малко   troppo — прекалено   abbastanza — достатъчно
+```
+- Molto пред съществително се променя: molta acqua, molti amici; пред прилагателно — не: molto buono
+! Напиши списък за пазаруване от 10 неща с мярка и 4 изречения с molto, poco, troppo.
+
+## В магазина
+### Разговор
+```
+Buongiorno, desidera? — Добър ден, какво желаете?
+Vorrei un chilo di pomodori — Бих искал кило домати
+Quanto costa? / Quanto costano? — Колко струва? / Колко струват?
+Altro? — Нещо друго?    Basta così, grazie — Това е всичко
+Ecco il resto — Ето рестото
+```
+! Напиши диалог в магазин (10 реплики) с поне 4 продукта, количества и обща сума.
+
+## Пари и цени
+### Числа над 100
+```
+100 cento   200 duecento   500 cinquecento   1000 mille   2000 duemila   10 000 diecimila
+2,50 € — due euro e cinquanta
+È caro — Скъпо е     È economico — Евтино е     C'è uno sconto? — Има ли отстъпка?
+Posso pagare con la carta? — Мога ли да платя с карта?
+```
+! Напиши с думи: 150, 365, 1200, 2027, 8500 и цените на 5 стоки.
+
+## В бара и ресторанта
+### Поръчка
+```
+Un tavolo per due, per favore — Маса за двама, моля
+Il menù, per favore — Менюто, моля
+Per me gli spaghetti al pomodoro — За мен спагети с домати
+Da bere? — За пиене?     Un caffè, per favore
+Il conto, per favore — Сметката, моля
+```
+- Vorrei… е по-учтиво от Voglio…
+! Напиши диалог между сервитьор и двама гости: поръчка, въпрос за ястие, сметка (12 реплики).
+
+## Местоимения lo, la, li, le
+### Него, нея, тях
+```
+Compri il pane? — Sì, lo compro.
+Vedi Anna? — Sì, la vedo.
+Prendi i biglietti? — Sì, li prendo.
+Mangi le mele? — No, non le mangio.
+```
+- Местоимението стои пред глагола; с voglio/posso/devo може и накрая: Voglio comprarlo.
+! Отговори с местоимение: Conosci Marco? Bevi il caffè? Compri le uova? Leggi i giornali? Vuoi vedere il film?
+
+## Има ми, трябва ми: ne и ci
+### Две малки думи
+```
+Quante mele vuoi? — Ne voglio tre — Искам три (от тях)
+Vai al mercato? — Sì, ci vado — Да, отивам (там)
+Quanti fratelli hai? — Ne ho due.
+```
+! Отговори с ne или ci: Quanti caffè bevi al giorno? Vai spesso al cinema? Quanti libri hai? Quando vai a Roma?
+
+## Рецепта
+### Паста с домати
+```
+Ingredienti: 400 g di pasta, 500 g di pomodori, uno spicchio d'aglio, olio, sale
+1. Taglia i pomodori — Нарежи доматите
+2. Scalda l'olio con l'aglio — Загрей олиото с чесъна
+3. Aggiungi i pomodori e il sale — Добави доматите и солта
+4. Cuoci la pasta — Свари пастата
+5. Mescola e servi — Разбъркай и сервирай
+```
+! Напиши рецепта за свое любимо ястие: съставки с мерки и 5–6 стъпки.
+
+## Повелително наклонение
+### Направи! / Направете!
+```
+tu:   parla!  prendi!  apri!       non parlare! — не говори!
+Lei:  parli!  prenda!  apra!       non parli!
+voi:  parlate!  prendete!  aprite!
+Vieni qui!  Fa' attenzione!  Dimmi!  Vada dritto!
+```
+- За „ти“ отрицанието е non + инфинитив
+! Напиши 10 съвета към приятел, който учи италиански (5 положителни и 5 с non).
+
+## Слушане: на пазара
+### Диалог за слушане
+```
+Buongiorno signora, che cosa le do?
+Vorrei due chili di arance, per favore.
+Sono dolci, vengono dalla Sicilia. Altro?
+Anche un'insalata. Quant'è?
+Sono cinque euro e venti.
+Ecco a lei. Buona giornata!
+```
+! Чуй диалога два пъти без текста, после отговори: какво купува, колко, откъде са портокалите, колко плаща?
+
+## Говорене: моите любими места за хранене
+### Опорни фрази
+```
+Il mio ristorante preferito è… — Любимият ми ресторант е…
+Si trova in via… — Намира се на улица…
+Di solito prendo… — Обикновено вземам…
+È buono e non costa molto — Вкусно е и не е скъпо
+```
+! Напиши и кажи на глас 8 изречения за любимото си място за хранене.
+
+## Преговор на месеца
+### Какво можем
+- Храна, partitivo, количества, цени, поръчка, lo/la/li/le, ne/ci, повелително
+! Напиши сценка от 14 реплики: на пазара и после в ресторанта; използвай поне 4 местоимения.
+
+@ Напиши меню на свой ресторант: 4 предястия, 4 основни, 3 десерта, 5 напитки с цени с думи.
+@ Запиши какво си ял 3 дни подред (15 изречения с количества).
+@ Състави 12 двойки въпрос — отговор с lo, la, li, le, ne, ci.
+@ Напиши рецепта за кухнята на твоя край на италиански (80 думи).
+@ Напиши диалог на пазара с пазарлък (12 реплики).
+
+# 5 | A2: Пътуване и минало време
+## Минало време с avere
+### Passato prossimo
+```
+ho parlato — говорих       ho venduto — продадох      ho dormito — спах
+-are → -ato     -ere → -uto     -ire → -ito
+Ieri ho lavorato fino alle sei.   Non ho capito.   Hai mangiato?
+```
+- avere (сегашно) + минало причастие
+! Постави в минало: Parlo con Anna. Vendiamo la macchina. Finisci il lavoro? Non dormo bene. Comprano il pane.
+
+## Минало време с essere
+### Движение и промяна
+```
+sono andato / sono andata — отидох
+sei arrivato / arrivata — пристигна
+siamo partiti / partite — заминахме
+```
+- С essere: andare, venire, arrivare, partire, tornare, uscire, entrare, nascere, restare и всички възвратни
+- Причастието се съгласува: Maria è andata; i ragazzi sono andati
+! Разкажи с 8 изречения къде си ходил миналата седмица.
+
+## Неправилни причастия
+### Най-важните
+```
+fare → fatto     dire → detto      scrivere → scritto   leggere → letto
+vedere → visto   prendere → preso  mettere → messo      aprire → aperto
+bere → bevuto    venire → venuto   essere → stato       rispondere → risposto
+```
+! Напиши по едно изречение в минало време с 10 от глаголите.
+
+## Кога се случи
+### Изрази за време
+```
+ieri — вчера              l'altro ieri — онзи ден
+la settimana scorsa — миналата седмица
+due anni fa — преди две години
+già — вече     non ancora — още не     appena — току-що
+Ho già mangiato.   Non ho ancora finito.
+```
+! Напиши 5 неща, които вече си направил днес, и 5, които още не си.
+
+## Транспорт и пътуване
+### На гарата
+```
+Un biglietto per Roma, per favore — Билет за Рим, моля
+Solo andata o andata e ritorno? — Еднопосочен или двупосочен?
+Da quale binario parte? — От кой коловоз тръгва?
+Il treno è in ritardo — Влакът закъснява
+```
+! Напиши диалог на гише за билети (10 реплики).
+
+## На летището
+### Думи и фрази
+```
+il volo — полет       la valigia — куфар      il bagaglio a mano — ръчен багаж
+la carta d'imbarco — бордна карта    il passaporto — паспорт    l'uscita — изход
+Ho perso la valigia — Загубих си куфара
+Ha qualcosa da dichiarare? — Имате ли нещо за деклариране?
+```
+! Напиши какво правиш на летището стъпка по стъпка (8 изречения).
+
+## В хотела
+### Настаняване
+```
+Ho prenotato una camera — Резервирал съм стая
+Una camera singola / doppia — единична / двойна стая
+La colazione è inclusa? — Включена ли е закуската?
+Non funziona il riscaldamento — Не работи отоплението
+A che ora devo lasciare la camera? — Кога трябва да освободя стаята?
+```
+! Напиши диалог на рецепция: резервация, проблем със стаята и решение (12 реплики).
+
+## Последователност в разказа
+### Свързващи думи
+```
+prima — първо    poi — после    dopo — след това
+mentre — докато  alla fine — накрая    all'improvviso — изведнъж
+Prima abbiamo visitato il museo, poi siamo andati al mare.
+```
+! Разкажи една екскурзия с 8 изречения и поне 5 свързващи думи.
+
+## Резервация онлайн
+### Имейл до хотел
+```
+Gentili signori,
+vorrei prenotare una camera doppia dal 10 al 14 luglio.
+Vorrei sapere il prezzo e se c'è il parcheggio.
+In attesa di una vostra risposta, porgo cordiali saluti.
+```
+! Напиши имейл до хотел: дати, вид стая, 2 въпроса.
+
+## Картичка от пътуване
+### Структура
+```
+Cara Elena,
+saluti da Venezia! Siamo arrivati ieri. Il tempo è bello.
+Abbiamo visto piazza San Marco e abbiamo mangiato un gelato buonissimo.
+Un bacio, Aibek
+```
+! Напиши картичка (50–60 думи) от град по избор с поне 4 глагола в минало време.
+
+## Слушане: съобщения на гарата
+### Съобщения
+```
+Il treno regionale per Firenze è in partenza dal binario sette.
+Il volo per Istanbul parte con trenta minuti di ritardo.
+Attenzione: allontanarsi dalla linea gialla.
+I passeggeri sono pregati di presentarsi all'uscita dodici.
+```
+! Чуй съобщенията и запиши: накъде, откъде, кога, с какво закъснение.
+
+## Говорене: най-интересното ми пътуване
+### Опорни въпроси
+- Dove sei andato? Quando? Con chi? Come avete viaggiato? Che cosa avete visto? Che cosa ti è piaciuto?
+! Подготви разказ (10 изречения) и го кажи на глас без да четеш.
+
+## Преговор на месеца
+### Какво можем
+- Passato prossimo с avere и essere, неправилни причастия, гара, летище, хотел, разказ
+! Поправи: „Ho andato a Roma. Maria è arrivato. Abbiamo prendito il treno. Non ho ancora mangiata.“ и напиши 8 свои изречения.
+
+@ Напиши дневник за миналата седмица: по 2 изречения за всеки ден.
+@ Научи 12-те неправилни причастия и направи въпрос и отговор с всяко.
+@ Планирай 3-дневно пътуване до италиански град: транспорт, хотел, 3 забележителности (100 думи).
+@ Напиши имейл с оплакване до хотел за проблем със стаята (70 думи).
+@ Разкажи писмено една случка от детството си (100 думи).
+
+# 6 | A2: Бъдещето и свободното време
+## Бъдеще време: правилни глаголи
+### Futuro semplice
+```
+parlerò  parlerai  parlerà  parleremo  parlerete  parleranno
+prenderò  prenderai  prenderà  …        dormirò  dormirai  dormirà  …
+```
+- Глаголите на -are сменят a с e: parlare → parlerò
+! Напиши 8 изречения какво ще правиш следващата седмица.
+
+## Бъдеще време: неправилни глаголи
+### Най-важните
+```
+essere → sarò    avere → avrò     andare → andrò   fare → farò
+venire → verrò   volere → vorrò   potere → potrò   dovere → dovrò
+vedere → vedrò   stare → starò
+```
+! Постави в бъдеще: Vado a Milano. Ho tempo. Siamo stanchi. Fai i compiti? Devono partire. Vengo con te.
+
+## Планове и намерения
+### Как казваме какво предстои
+```
+Domani parto — Утре заминавам (сегашно време за сигурен план)
+Penso di cambiare lavoro — Мисля да сменя работата
+Ho intenzione di studiare in Italia — Възнамерявам да уча в Италия
+Stasera esco con gli amici — Тази вечер излизам с приятели
+```
+! Напиши 9 изречения: 3 сигурни плана, 3 намерения, 3 прогнози.
+
+## Времето
+### Che tempo fa?
+```
+Fa caldo — Топло е       Fa freddo — Студено е
+C'è il sole — Слънчево е  C'è vento — Ветровито е
+Piove — Вали дъжд        Nevica — Вали сняг
+È nuvoloso — Облачно е   Domani pioverà — Утре ще вали
+```
+! Напиши прогноза за времето за 3 дни в 3 града (9 изречения в бъдеще време).
+
+## Покани и уговаряне
+### Да се видим
+```
+Ti va di andare al cinema? — Ходи ли ти се на кино?
+Volentieri! — С удоволствие!
+Mi dispiace, non posso — Съжалявам, не мога
+Che ne dici di sabato? — Какво ще кажеш за събота?
+Ci vediamo alle otto davanti al teatro — Ще се видим в 8 пред театъра
+```
+! Напиши 2 диалога: в единия приемат поканата, в другия отказват и предлагат друг ден.
+
+## Свободно време и спорт
+### Giocare, fare, andare
+```
+giocare a calcio — играя футбол     giocare a carte — играя карти
+fare yoga — правя йога              fare una passeggiata — разхождам се
+andare in bicicletta — карам колело   suonare la chitarra — свиря на китара
+```
+! Опиши какво правиш в свободното си време през лятото и през зимата (10 изречения).
+
+## Празници
+### В Италия и у дома
+```
+Buon Natale! — Весела Коледа!       Buona Pasqua! — Честит Великден!
+Buon anno! — Честита Нова година!   Buon compleanno! — Честит рожден ден!
+Tanti auguri! — Много поздрави!     Ferragosto — 15 август
+```
+! Опиши любимия си празник: кога е, какво се яде, какво се прави (10 изречения).
+
+## Покана в писмен вид
+### Образец
+```
+Ciao a tutti!
+Sabato 20 marzo festeggio il mio compleanno.
+Vi aspetto alle 19 a casa mia, in via Kievskaja 12.
+Fatemi sapere se venite!
+Gulnara
+```
+! Напиши покана за празник (50 думи) и един отговор с „да“ и един с „не“.
+
+## Филми и книги
+### Говорим за история
+```
+Il film parla di… — Филмът е за…
+Il protagonista è… — Главният герой е…
+È divertente / noioso / commovente — забавен / скучен / трогателен
+Te lo consiglio — Препоръчвам ти го
+```
+! Представи филм или книга с 8 изречения, без да издаваш края.
+
+## Непряко допълнение: mi, ti, gli, le
+### На мен, на теб, на него
+```
+mi — ми   ti — ти   gli — му   le — ѝ   ci — ни   vi — ви   gli — им
+Gli telefono stasera — Ще му се обадя довечера
+Le regalo un libro — Подарявам ѝ книга
+Ti piace? — Харесва ли ти?
+```
+! Напиши какво ще подариш на 6 души и защо: Gli regalo… perché…
+
+## Слушане: планове за уикенда
+### Диалог
+```
+Che cosa fai questo fine settimana?
+Sabato andrò in montagna con mio fratello.
+E se piove?
+Se piove, resteremo a casa e guarderemo un film.
+Posso venire anch'io?
+Certo! Partiamo alle sette.
+```
+! Чуй два пъти и отговори: къде, с кого, кога, какво ще правят при дъжд?
+
+## Преговор за междинния изпит
+### Теми
+- Сегашно, минало (avere/essere), бъдеще; членове и слети предлози; lo/la/li/le, gli/le, ne/ci; храна, пътуване, покани
+! Напиши по 3 изречения за вчера, днес и утре за един и същи човек; размени 5 съществителни с местоимения.
+
+## ИЗПИТ: Междинен изпит (ниво A2)
+### Изпит — 60 минути
+- Част 1 (15 мин): граматика — напиши по 3 изречения в сегашно, минало и бъдеще време и 6 с местоимения
+- Част 2 (15 мин): четене — прочети и отговори на въпросите
+```
+L'estate scorsa Paolo e Laura sono andati in Sardegna.
+Hanno viaggiato in nave perché Laura ha paura dell'aereo.
+Hanno affittato una piccola casa vicino al mare.
+Ogni mattina facevano una passeggiata sulla spiaggia.
+L'anno prossimo torneranno, ma porteranno anche i nonni.
+```
+- Dove sono andati? Come? Perché? Dove hanno dormito? Che cosa facevano la mattina? Quando torneranno? Con chi?
+- Част 3 (10 мин): слушане — пусни „🔊 Чети“ за текста и запиши 5 изречения по памет
+- Част 4 (20 мин): писане — имейл до приятел за минало пътуване и планове за следващото (100 думи)
+### Оценяване
+- Максимум 100 точки; успешен резултат — от 60 точки
+
+@ Напиши текст „След пет години“ (100 думи) в бъдеще време.
+@ Напиши отзив за филм (80 думи) и 5 въпроса към приятел за него.
+@ Направи прогноза за времето за цяла седмица в твоя град.
+@ Състави 15 изречения с mi, ti, gli, le, ci, vi.
+@ Подготви се за изпита: реши отново задачите от месеци 4–6, които те затрудниха.

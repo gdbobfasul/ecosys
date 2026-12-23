@@ -957,8 +957,7 @@ print(r.json())
 
 ## Проект 5: планиране
 ### Самостоятелен проект с всичко научено
-- Full-stack: React + TypeScript, FastAPI, PostgreSQL, Docker, CI
-- По желание — функция с LLM
+- Full-stack: React + TypeScript; сървър по избор — FastAPI, Node.js или PHP; PostgreSQL, Docker, CI
 - Примери: система за записване в курсове, складова програма, CRM за малка фирма
 ! Напиши план: user stories, схема на базата, списък с API адреси, скици на екраните.
 

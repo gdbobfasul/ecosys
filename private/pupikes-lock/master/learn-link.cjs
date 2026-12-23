@@ -3,11 +3,14 @@
 // за да не заключва офис машината по време на неговия курс. Файлът на Pupikes-Install-n-Learn не се променя.
 'use strict';
 const fs = require('fs');
+const CRS = require('../shared/courses.cjs');
 
 function mapEnrollments(learn, computers, now) {
+  // Мястото в залата е това, което е избрано при записването; старите записи са по кода на компютъра.
   return (learn.enrollments || []).filter((e) => e.endTs == null || e.endTs >= now).map((e) => {
-    const c = e.code && computers[e.code];
-    return Object.assign({}, e, { slot: c && c.kind === 'office' ? c.slot : null });
+    const at = e.place === 'club' && Object.values(computers).find((c) => c.kind === 'office' && Number(c.slot) === Number(e.slot)), c = at || (e.code && computers[e.code]);
+    const office = !!c && c.kind === 'office' && e.place !== 'home', cal = office && e.groupStart && CRS.calendar(e.course, e.period, e.groupStart, learn.holidays);
+    return Object.assign({}, e, { slot: office ? c.slot : null, code: office ? c.code : e.code, dates: cal ? cal.dates : [] });
   });
 }
 

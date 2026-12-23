@@ -11,12 +11,16 @@ const book = (s, o, now = NOW) => { const p = { room: 'room3', name: 'Анна',
 
 console.log('\n== Стаи ==');
 test('стая 3: на час, вечер, празнична вечер', () => {
-  assert.deepStrictEqual([1, 2, 3, 6].map(n => price('room3', n, 10, 1)), [200, 200, 400, 1000]);
-  assert.deepStrictEqual([2, 3, 6].map(n => price('room3', n, 18, 4)), [700, 1400, 3500]);
-  assert.deepStrictEqual([2, 6].map(n => price('room3', n, 18, 6)), [1000, 5000]);
-  assert.strictEqual(price('room3', 2, 17, 4), 800);
+  assert.deepStrictEqual([1, 2, 3, 6].map(n => price('room3', n, 10, 1)), [80, 80, 150, 800]);
+  assert.deepStrictEqual([2, 3, 4, 5, 6].map(n => price('room3', n, 18, 4)), [200, 400, 500, 500, 700]);
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6].map(n => price('room3', n, 18, 6)), [1000, 1000, 2000, 2000, 2500, 5000]);
+  assert.strictEqual(price('room3', 2, 17, 4), 320);
 });
-test('PlayStation: най-изгодните пакети', () => assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 8].map(h => price('ps5', 1, 10, h)), [100, 200, 280, 380, 450, 550, 730]));
+test('PlayStation: по брой играчи; пакетите са на човек и само до двама', () => {
+  assert.deepStrictEqual([1, 2, 3, 4].map(n => price('ps5', n, 10, 1)), [200, 300, 400, 400]);
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(h => price('ps5', 1, 10, h)), [200, 400, 400, 600, 600]);
+  assert.deepStrictEqual([[2, 3], [2, 5], [3, 3], [4, 5]].map(([n, h]) => price('ps5', n, 10, h)), [800, 1200, 1200, 2000]);
+});
 test('един час не се дава два пъти; другата стая и съседният час са свободни', () => {
   const s = {}; assert(book(s, { hours: 3 }).ok);
   for (const o of [{}, { fromTs: at(11, 12) }, { fromTs: at(11, 9), hours: 2 }, { fromTs: at(11, 8), hours: 10 }]) assert.strictEqual(book(s, o).error, 'busy');
@@ -24,7 +28,7 @@ test('един час не се дава два пъти; другата ста�
 });
 test('без плащане или при сменена цена няма записване', () => {
   const s = {}, p = { room: 'ps5', name: 'Б', people: 1, fromTs: at(11, 10), hours: 1 };
-  for (const x of [{}, { paid: true }, { paid: true, amount: 50 }, { amount: 100 }]) assert.strictEqual(M.bookRoom(s, { ...p, ...x }, NOW).error, 'not-paid');
+  for (const x of [{}, { paid: true }, { paid: true, amount: 50 }, { amount: 200 }]) assert.strictEqual(M.bookRoom(s, { ...p, ...x }, NOW).error, 'not-paid');
   assert.strictEqual(s.roomBookings.length, 0);
 });
 test('грешни данни', () => {
@@ -40,20 +44,20 @@ test('в счетоводството: едва след края, веднъж,
   assert.strictEqual(s.roomBookings.length, 1, 'остава в органайзера');
 });
 test('по-късна смяна на цените не променя платеното', () => {
-  const s = {}; book(s, { room: 'ps5', people: 1 }); const pl = JSON.parse(JSON.stringify(M.DEFAULT_PRICELIST)); pl.ps5.perPlayer = 999; M.setPricelist(s, pl);
-  M.postEndedRooms(s, at(12, 0)); assert.strictEqual(M.report(s).total, 100);
+  const s = {}; book(s, { room: 'ps5', people: 1 }); const pl = JSON.parse(JSON.stringify(M.DEFAULT_PRICELIST)); pl.ps5.p1 = 999; M.setPricelist(s, pl);
+  M.postEndedRooms(s, at(12, 0)); assert.strictEqual(M.report(s).total, 200);
 });
 test('отмяна само преди началото', () => {
   const s = {}, id = book(s, {}).booking.id; assert.strictEqual(M.cancelRoom(s, { room: 'room3', id }, at(11, 10)).error, 'started');
   assert(M.cancelRoom(s, { room: 'room3', id }, at(11, 9)).ok); M.postEndedRooms(s, at(12, 0)); assert.strictEqual(s.ledger.length, 0); assert(book(s, {}).ok);
 });
 const hallStore = () => { const s = M.ensureStore({}); for (const n of [1, 2]) { M.registerComputer(s, { code: 'K' + n }); M.assignComputer(s, 'K' + n, 'office', n); } return s; };
-test('зала: всеки компютър отделно, само съществуващ, до 8 часа, пакетни цени', () => {
-  const s = hallStore(), o = { room: 'hall', slot: 1, hours: 3 }, r = book(s, o); assert.strictEqual(r.booking.amount, 400);
+test('зала: всеки компютър отделно, само съществуващ, до 10 часа, пакетни цени', () => {
+  const s = hallStore(), o = { room: 'hall', slot: 1, hours: 3 }, r = book(s, o); assert.strictEqual(r.booking.amount, 200);
   assert.strictEqual(book(s, { ...o, fromTs: at(11, 12) }).error, 'busy'); assert(book(s, { ...o, slot: 2 }).ok && book(s, { ...o, fromTs: at(11, 13), hours: 8 }).ok && book(s, { room: 'room3' }).ok);
-  assert.strictEqual(book(s, { ...o, slot: 9 }).ok, false); assert.strictEqual(book(s, { ...o, fromTs: at(12, 8), hours: 9 }).error, 'bad-time');
+  assert.strictEqual(book(s, { ...o, slot: 9 }).ok, false); assert.strictEqual(book(s, { ...o, fromTs: at(12, 8), hours: 11 }).error, 'bad-time');
   assert.strictEqual(M.lockContext(s, s.computers.K1, at(11, 11)).reservedNamed, true); assert.strictEqual(M.lockContext(s, s.computers.K1, at(11, 9)).reservedNamed, false);
-  M.postEndedRooms(s, at(11, 14)); assert.deepStrictEqual(M.report(s).byItem, { reservation: 800, room3: 200 }); assert.strictEqual(s.ledger[0].slot != null, true);
+  M.postEndedRooms(s, at(11, 14)); assert.deepStrictEqual(M.report(s).byItem, { reservation: 400, room3: 80 }); assert.strictEqual(s.ledger[0].slot != null, true);
 });
 test('зала: часът на платен курс и компютър, на който има човек, са заети', () => {
   const s = hallStore(); s.enrollments.push({ id: 1, name: 'Ива', course: 'programming', slot: 1, groupStart: '2027-01-13', endTs: at(30, 0) });   // пн 19–20
@@ -65,7 +69,7 @@ test('зала: часът на платен курс и компютър, на 
 test('зала: компютърът научава и далечните часове, и отмяната', () => {
   const srv = new LockServer({ store: hallStore(), saveStore() {}, installBridge: {}, aiLauncher: {} }), sent = []; srv._send = (c, m) => sent.push([c, m]);
   const { AgentLogic } = require('../client/agent-logic.cjs'), d = new Date(); d.setHours(10, 0, 0, 0); d.setDate(d.getDate() + 3);
-  const p = { room: 'hall', slot: 2, name: 'Б', fromTs: d.getTime(), hours: 1 }, r = srv.cmd({ action: 'bookRoom', payload: { ...p, paid: true, amount: 150 } }); assert(r.ok);
+  const p = { room: 'hall', slot: 2, name: 'Б', fromTs: d.getTime(), hours: 1 }, r = srv.cmd({ action: 'bookRoom', payload: { ...p, paid: true, amount: 80 } }); assert(r.ok);
   sent.length = 0; srv._pushStateTo('K2'); const m = sent.find(x => x[1].type === 'reservations'); assert.strictEqual(m[0], 'K2'); assert.strictEqual(m[1].list[0].name, 'Б');
   const g = srv.rooms({ from: d.getTime(), to: d.getTime() + 86400000 }); assert.strictEqual(g.bookings.length, 1); assert.deepStrictEqual(g.computers.map(c => c.slot), [1, 2]);
   sent.length = 0; assert(srv.cmd({ action: 'cancelRoom', payload: { room: 'hall', id: r.booking.id } }).ok); assert.deepStrictEqual(sent.find(x => x[1].type === 'reservations')[1].list, []);
@@ -79,12 +83,12 @@ test('стари резервации: бъдещите излизат от дн
 test('сървърът: записва на диска, наваксва, ако програмата е била затворена', () => {
   let saved = 0; const d = new Date(); d.setHours(10, 0, 0, 0); d.setDate(d.getDate() + 1);
   const srv = new LockServer({ store: {}, saveStore: () => saved++, installBridge: {}, aiLauncher: {} }), p = { room: 'ps5', name: 'Б', people: 2, fromTs: d.getTime(), hours: 3 };
-  const q = srv.cmd({ action: 'quoteRoom', payload: p }); assert.strictEqual(q.booking.amount, 560); assert.strictEqual(saved, 0);
-  assert(srv.cmd({ action: 'bookRoom', payload: { ...p, paid: true, amount: 560 } }).ok); assert.strictEqual(saved, 1);
-  assert.strictEqual(srv.accounting().total, 0); assert.strictEqual(srv.accounting().roomsPending, 560);
+  const q = srv.cmd({ action: 'quoteRoom', payload: p }); assert.strictEqual(q.booking.amount, 800); assert.strictEqual(saved, 0);
+  assert(srv.cmd({ action: 'bookRoom', payload: { ...p, paid: true, amount: 800 } }).ok); assert.strictEqual(saved, 1);
+  assert.strictEqual(srv.accounting().total, 0); assert.strictEqual(srv.accounting().roomsPending, 800);
   const later = JSON.parse(JSON.stringify(srv.store)); later.roomBookings[0].fromTs -= 5 * 24 * 3600 * 1000;
   const again = new LockServer({ store: later, saveStore: () => saved++, installBridge: {}, aiLauncher: {} }); again.list(); again.list();
-  assert.strictEqual(saved, 2); assert.strictEqual(again.accounting().byItem.ps5, 560);
+  assert.strictEqual(saved, 2); assert.strictEqual(again.accounting().byItem.ps5, 800);
 });
 console.log('\n== Общо: ' + passed + ' успешни, ' + failed + ' провалени ==\n');
 process.exit(failed ? 1 : 0);

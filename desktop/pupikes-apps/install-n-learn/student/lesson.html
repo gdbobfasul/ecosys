@@ -80,7 +80,7 @@
   const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const VLANG = { english: 'en-US', bulgarian: 'bg-BG' };
+  const VLANG = { english: 'en-US', italian: 'it-IT', bulgarian: 'bg-BG' };
 
   let L = null;            // текущият урок (lesson-data)
   let slides = [], si = 0, startedAt = 0, taskForced = false;
@@ -135,20 +135,20 @@
     if ((p.task || taskForced) && $('taskPane').scrollIntoView) { /* задачата е винаги видима вдясно */ }
   }, 1000);
 
-  /* ---------- глас (само английски/български) ---------- */
+  /* ---------- глас (езиковите курсове) ---------- */
   const synth = window.speechSynthesis;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function voiceLangFor() { return VLANG[L && L.course] || null; }
   function phrasesOf(slide) {
     const out = [], L2 = voiceLangFor();
     const addEn = seg => { seg = seg.replace(/\[[^\]]*\]/g, ' ').replace(/^[✗✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
-      const lat = (seg.match(/[A-Za-z]/g) || []).length, cyr = (seg.match(/[А-Яа-яЁё]/g) || []).length;
+      const lat = (seg.match(/[A-Za-zÀ-ÿ]/g) || []).length, cyr = (seg.match(/[А-Яа-яЁё]/g) || []).length;
       if (lat >= 3 && cyr === 0 && !out.includes(seg)) out.push(seg); };
     const addBg = seg => { seg = seg.replace(/\([^)]*\)/g, ' ').replace(/^[✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
       if ((seg.match(/[А-Яа-я]/g) || []).length >= 3 && !out.includes(seg)) out.push(seg); };
     (slide.blocks || []).forEach(b => {
       const lines = b.type === 'code' ? (b.text || '').split('\n') : (b.items || []);
-      lines.forEach(line => line.split(/\s{2,}|\s[—→=]\s|\t|\s\/\s|\|/).forEach(L2 === 'en-US' ? addEn : addBg));
+      lines.forEach(line => line.split(/\s{2,}|\s[—→=]\s|\t|\s\/\s|\|/).forEach(L2 === 'bg-BG' ? addBg : addEn));
     });
     return out;
   }
@@ -165,7 +165,7 @@
     if (!synth || !text) return;
     synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = voiceLangFor() || 'en-US'; u.rate = +$('rate').value; synth.speak(u);
   }
-  const norm = t => t.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'а-я ]/g, ' ').split(/\s+/).filter(Boolean);
+  const norm = t => t.toLowerCase().replace(/[’']/g, "'").replace(/[^\p{L}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
   function score(said, target) {
     const s = norm(said), t = norm(target); if (!t.length) return 0;
     let hit = 0; const pool = [...s]; t.forEach(w => { const k = pool.indexOf(w); if (k >= 0) { hit++; pool.splice(k, 1); } });

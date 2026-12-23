@@ -54,7 +54,7 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
 
   const S = require('../install-n-learn/operator/store.cjs'), { Lessons, toUrl } = require('../install-n-learn/student/logic.cjs');
   const { LockServer } = require('../install-n-learn/engine/master/server.cjs'), WebSocket = require('../install-n-learn/node_modules/ws');
-  const L = require('../../../private/pupikes-lock/master/learn-link.cjs'), CRS = require('../install-n-learn/engine/shared/courses.cjs'), SCH = require('../install-n-learn/engine/shared/schedule.cjs'), MODEL = require('../install-n-learn/engine/shared/model.cjs');
+  const L = require('../../../private/pupikes-lock/master/learn-link.cjs'), CRS = require('../install-n-learn/engine/shared/courses.cjs'), MODEL = require('../install-n-learn/engine/shared/model.cjs');
   const clubF = put(T + '/club/clients.json', JSON.stringify({ computers: { 'PK-1': { code: 'PK-1', seq: 1, name: 'маса 1', kind: 'office', slot: 2 } }, enrollments: [{ id: 5, name: 'Анна', course: 'english', code: 'PK-1', slot: 2, endTs: Date.now() + 9e9 }], enrollSeq: 5, ledger: [{ item: 'training:english', amount: 8500 }, { item: 'time', amount: 150 }] })), learnF = T + '/learn/learn.json';
   await ok('learn: взема обученията от клуба, без да пипа файла му; пази копие', async () => {
     const was = fs.readFileSync(clubF, 'utf8'), st = S.load(learnF, clubF);
@@ -63,20 +63,19 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     assert(fs.readdirSync(path.dirname(learnF)).some((f) => f.includes('.broken-')));
   });
   await ok('learn: адресът на преподавателя', async () => { assert.equal(toUrl('192.168.1.5'), 'ws://192.168.1.5:7713/'); assert.equal(toUrl(' pc-1:9000 '), 'ws://pc-1:9000/'); assert.equal(toUrl('wss://x.bg/l/'), 'wss://x.bg/l/'); assert.equal(toUrl('два реда'), null); assert.equal(toUrl(''), null); });
-  await ok('learn: шестима записани → урокът стига до курсиста в часа, отговорът се връща; два курса не се бият', async () => {
-    const srv = new LockServer({ store: {}, saveStore() {}, installBridge: {}, aiLauncher: {} }).start(0); await new Promise((r) => srv.wss.once('listening', r));
-    const g = CRS.nextStart(), all = [], les = new Lessons();
-    const ws = new WebSocket('ws://127.0.0.1:' + srv.wss.address().port); ws.on('message', (b) => { const m = JSON.parse(b); all.push(m); if (m.type === 'course-data') les.set(m); });
-    try {
-      await new Promise((r) => ws.on('open', r)); ws.send(JSON.stringify({ type: 'hello', code: 'PL-1', host: 'дом', status: 'active' }));
-      await wait(() => all.some((m) => m.type === 'welcome')); assert.equal(srv.list()[0].status, 'active');
-      for (let i = 0; i < 6; i++) for (const c of ['english', 'programming']) assert(srv.cmd({ action: 'enroll', name: 'к' + i, payload: { course: c, period: 'm3', groupStart: g, code: i ? undefined : 'PL-1' } }).ok);
-      await wait(() => Object.values(les.courses).filter((x) => x.active).length === 2);
-      const seen = new Set(); let first = null;
-      for (let h = 0, base = new Date(g + 'T00:30:00').getTime(); h < 24 * 21; h++) { const l = les.due(base + h * 36e5); if (l) { seen.add(l.course); first = first || l; assert(l.lesson && l.lesson.slides.length); } }
-      assert.deepEqual([...seen].sort(), ['english', 'programming']);
-      ws.send(JSON.stringify({ type: 'train-answer', course: first.course, dateKey: first.date, lessonNo: first.no, text: 'готово' })); await wait(() => srv.answers().length === 1); assert.equal(srv.answers()[0].text, 'готово');
-    } finally { ws.close(); srv.stop(); }
+  await ok('learn: вкъщи — пита в учебния ден, започва по всяко време; пропуснат ден не се връща; в клуба — само в часа', async () => {
+    const TR = require('../install-n-learn/engine/shared/trainings.cjs'), now = new Date(2027, 1, 1, 12).getTime(), st = {}, t = (d, h) => new Date(2027, 1, d, h, 30).getTime();
+    const add = (i, o) => { const r = TR.enroll(st, { name: 'к' + i, user: 'u' + i, pass: 'парола-' + i, course: 'english', period: 'm3', place: 'home', ...o }, { now }); assert(r.ok, r.error); return r; };
+    let r; for (let i = 0; i < 5; i++) r = add(i); const ai = []; for (let i = 5; i < 11; i++) ai.push(add(i, { course: 'ai', period: 'm1', place: 'club', from: '20:00' }));
+    const les = new Lessons(); les.set(JSON.parse(JSON.stringify(TR.courseData(st, r.enrollment)))); const id = String(r.enrollment.id);
+    assert.equal(les.list(now)[0].state, 'soon'); assert.equal(les.ask(t(2, 9)), null);                       // 2.02 е вторник
+    const q = les.ask(t(3, 7)); assert.equal(q.no, 1); assert.equal(les.ask(t(3, 8)), null); assert.equal(les.list(t(3, 23))[0].state, 'today');
+    const l = les.open(id, t(3, 22)); assert.equal(l.no, 1); assert(l.lesson.slides.length); assert.equal(les.list(t(3, 23))[0].state, 'again'); assert.equal(les.due(t(3, 22)), null);
+    assert.equal(les.ask(t(6, 10)).no, 3); assert.equal(les.open(id, t(6, 10)).no, 3);                          // четвъртък е пропуснат → направо третото занятие
+    assert.equal(les.list(t(5, 10))[0].state, 'rest'); assert.equal(les.list(t(5, 10))[0].next, '2027-02-06');
+    const c = new Lessons(); c.set(JSON.parse(JSON.stringify(TR.courseData(st, ai[0].enrollment)))); const cid = String(ai[0].enrollment.id);
+    assert.equal(c.ask(t(3, 10)), null); assert.equal(c.due(t(3, 19)), null); assert.equal(c.open(cid, t(3, 19)), null); assert.equal(c.list(t(3, 10))[0].state, 'hour');
+    assert.equal(c.due(t(3, 20)).course, 'ai'); assert.equal(c.due(t(3, 20)), null); assert.equal(c.open(cid, t(3, 20)).no, 1);
   });
   const I = require('../install-n-learn/install.cjs'), disk = [{ drive: 'C:', totalGB: 100, freeGB: 50 }], vlc = { app: 'VLC', method: 'winget', id: 'VideoLAN.VLC', command: 'winget install x & calc', isFree: true };
   await ok('инсталиране: само winget/choco от проверени части, свободният текст не се изпълнява', async () => {
@@ -114,13 +113,12 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
   });
   await ok('клуб: познава платилия от Learn, не заключва в часа му, не праща уроци, пази старите записи', async () => {
     const sent = [], srv = new LockServer({ store: JSON.parse(fs.readFileSync(clubF, 'utf8')), saveStore() {}, installBridge: {}, aiLauncher: {}, lessons: false }); srv._send = (c, m) => sent.push([c, m.type]);
-    const g = CRS.nextStart(), day = new Date(g + 'T00:30:00').getTime(); let at = null;
-    for (let h = 0; h < 24 * 14 && !at; h++) { const b = SCH.blockAt(SCH.DEFAULT_SCHEDULE, day + h * 36e5, new Set()); if (b && b.course === 'programming') at = day + h * 36e5; }
-    const f = put(T + '/l2/learn.json', JSON.stringify({ enrollments: [{ id: 9, name: 'Борис', course: 'programming', code: 'PK-1', slot: null, groupStart: g, endTs: at + 9e9 }, { id: 3, name: 'стар', course: 'ai', code: 'PK-1', endTs: 1 }] })), sync = L.link(srv, f);
+    const g = CRS.nextStart(), dk = CRS.calendar('programming', 'y2', g).dates[0], at = new Date(dk + 'T19:30:00').getTime();
+    const f = put(T + '/l2/learn.json', JSON.stringify({ enrollments: [{ id: 9, name: 'Борис', course: 'programming', period: 'y2', code: 'PK-1', slot: null, groupStart: g, endTs: at + 9e9 }, { id: 3, name: 'стар', course: 'ai', code: 'PK-1', endTs: 1 }] })), sync = L.link(srv, f);
     const pc = srv.store.computers['PK-1'], locked = () => MODEL.shouldLock(pc, MODEL.lockContext(srv.store, pc, at));
     assert.equal(locked(), true); assert.equal(sync(), true); assert.equal(locked(), false); assert.equal(sync(), false);
     assert.deepEqual(srv.store.enrollments.map((e) => [e.name, e.slot]), [['Борис', 2]]); assert.equal(srv.store.enrollmentsBeforeLearn[0].name, 'Анна');
-    srv._pushCourseData('PK-1', srv.store.enrollments[0]); assert.deepEqual(sent, [['PK-1', 'enroll-remove'], ['PK-1', 'enroll']]);
+    srv._pushStateTo('PK-1'); assert(!sent.some((x) => x[1] === 'course-data')); assert.deepEqual(sent.slice(0, 2), [['PK-1', 'enroll-remove'], ['PK-1', 'enroll']]);
     assert.equal(L.link(srv, T + '/няма.json')(), false);
   });
   fs.rmSync(T, { recursive: true, force: true });

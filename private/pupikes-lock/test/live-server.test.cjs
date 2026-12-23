@@ -116,40 +116,29 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
   ok('график: резервацията е в деня', !!day15 && day15.entries.some(e => e.type === 'reservation' && e.name === 'Иван'));
   ok('резервацията е предплатена и чака часа си', server.accounting().roomsPending > 0);
 
-  // 11) записване за обучение → groupStart + качване на course-data към слота
-  server.cmd({ action: 'enroll', name: 'Пешо', payload: { course: 'programming', period: 'm1', groupStart: '2027-01-13' }, slot: 2 });
-  const enr = await waitFor('enroll');
-  ok('enroll стига до агента с groupStart', enr.enrollment && enr.enrollment.groupStart === '2027-01-13');
-  const cd = await waitFor('course-data');
-  ok('course-data: курс+уроци+група', cd.course && cd.course.key === 'programming' && cd.course.lessons.length > 0 && cd.group && cd.group.start === '2027-01-13');
-  ok('course-data: групата не е активна (<6)', cd.active === false);
-
-  // 12) отговор от обучаван → записва се в сървъра (store.answers)
-  ws.send(JSON.stringify({ type: 'train-answer', course: 'programming', groupStart: '2027-01-13', dateKey: '2027-01-13', lessonNo: 1, taskId: 'l1', text: 'готово' }));
-  await new Promise(r => setTimeout(r, 80));
-  const ans = (server.store.answers || []);
-  ok('train-answer се записа с курс/урок', ans.length === 1 && ans[0].course === 'programming' && ans[0].lessonNo === 1 && ans[0].text === 'готово');
-  ok('server.answers() ги връща', server.answers().length === 1);
-
-  // 13) смяна офис → домашно: освобождава слота, без промяна в дневника
-  const ledgerBefore = M.report(server.store).total;
-  server.cmd({ action: 'switchToHome', id: enr.enrollment.id });
-  const rem = await waitFor('enroll-remove');
-  ok('enroll-remove стига до стария офис слот', rem.id === enr.enrollment.id);
-  const eRow = server.store.enrollments.find(e => e.id === enr.enrollment.id);
-  ok('записът вече е домашен (slot=null)', eRow && eRow.slot === null);
-  ok('дневникът не е променен (цената пази)', M.report(server.store).total === ledgerBefore);
-
-  // 14) активността се опреснява на вече записания офис курсист щом групата стигне 6
-  //     (CODE е офис слот 2; първи запис → active=false; след 6-ия → re-push active=true)
-  server.cmd({ action: 'enroll', name: 'Г1', payload: { course: 'bulgarian', period: 'y1', groupStart: '2027-04-13', code: CODE } });
-  await new Promise(r => setTimeout(r, 90));
-  const cd1 = [...msgs].reverse().find(m => m.type === 'course-data' && m.course && m.course.key === 'bulgarian');
-  ok('нов запис → course-data (български) active=false (сам)', !!cd1 && cd1.active === false);
-  for (let i = 2; i <= 6; i++) server.cmd({ action: 'enroll', name: 'Г' + i, payload: { course: 'bulgarian', period: 'y1', groupStart: '2027-04-13' } });
-  await new Promise(r => setTimeout(r, 150));
-  const lastCd = [...msgs].reverse().find(m => m.type === 'course-data' && m.course && m.course.key === 'bulgarian');
-  ok('след 6-ия запис групата е активна (re-push active=true)', !!lastCd && lastCd.active === true);
+  // 11) вход на курсист: курсът идва само при него, грешна парола не минава, отговорът носи името му
+  const LOGIN = require('../shared/login.cjs'), day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
+  const buy = (i, extra) => server.cmd({ action: 'enroll', payload: { name: 'Г' + i, course: 'italian', period: 'm3', place: 'home', user: 'g' + i, pass: 'тайна-' + i, ...extra } });
+  for (let i = 1; i <= 4; i++) buy(i);
+  const until = async (f) => { for (let i = 0; i < 100; i++) { if (f()) return true; await new Promise(r => setTimeout(r, 20)); } return false; };
+  const login = async (user, pass) => {
+    msgs.length = 0; ws.send(JSON.stringify({ type: 'login', user })); await until(() => msgs.some(m => m.type === 'login-challenge' || m.type === 'login-fail'));
+    const c = msgs.find(m => m.type === 'login-challenge'); if (!c) return msgs.find(m => m.type === 'login-fail').error;
+    ws.send(JSON.stringify({ type: 'login-proof', proof: LOGIN.proof(LOGIN.makeKey(pass, c.salt), c.nonce) }));
+    await until(() => msgs.some(m => m.type === 'login-ok' || m.type === 'login-fail')); const f = msgs.find(m => m.type === 'login-fail'); return f ? f.error : 'ok';
+  };
+  ok('грешна парола → отказ', await login('g1', 'грешна') === 'bad'); ok('непознат потребител → същият отказ', await login('няма', 'x') === 'bad');
+  ok('без вход курсът не идва', !msgs.some(m => m.type === 'course-data'));
+  ok('верен вход', await login('G1 ', 'тайна-1') === 'ok'); await until(() => msgs.some(m => m.type === 'course-data'));
+  let cd = msgs.filter(m => m.type === 'course-data'); ok('идва само неговият курс, още чака хора', cd.length === 1 && cd[0].enrollment.name === 'Г1' && cd[0].active === false && cd[0].waiting.count === 4);
+  msgs.length = 0; buy(5); await until(() => msgs.some(m => m.type === 'course-data')); cd = msgs.filter(m => m.type === 'course-data');
+  ok('петият се записа → курсът тръгва веднага и при вече влезлия', cd.length === 1 && cd[0].active && cd[0].group.entries.length > 60 && cd[0].course.lessons.length === 39);
+  ws.send(JSON.stringify({ type: 'train-answer', course: 'italian', dateKey: '2027-01-13', lessonNo: 1, taskId: 'l1', text: 'готово' })); await until(() => server.answers().length === 1);
+  ok('отговорът е с името на курсиста', server.answers()[0].name === 'Г1' && server.answers()[0].text === 'готово');
+  const sc = server.monthSchedule(day(10).getFullYear(), day(10).getMonth()).days.flatMap(d => d.entries).filter(e => e.type === 'training');
+  ok('месечният график показва курса с хората му', sc.length > 0 && sc[0].students.length === 5);
+  msgs.length = 0; server.cmd({ action: 'removeEnroll', id: server.store.enrollments[0].id }); await until(() => msgs.some(m => m.type === 'enroll-remove')); ok('премахнат → курсът изчезва при него', msgs.some(m => m.type === 'enroll-remove'));
+  for (let i = 0; i < 5; i++) await login('g2', 'грешна'); ok('след 5 грешки този потребител чака', await login('g2', 'тайна-2') === 'wait'); ok('другите могат да влязат', await login('g3', 'тайна-3') === 'ok');
 
   ws.close(); server.stop();
   console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==\n`);

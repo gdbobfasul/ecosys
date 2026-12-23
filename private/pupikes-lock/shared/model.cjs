@@ -3,7 +3,6 @@
  * предплатено), ценоразпис (seed от docs/DATA-BISHKEK.md) и предплатен счетоводен дневник.
  * Мастерът и клиентът ползват тези чисти функции; персистенцията/UI са отгоре. */
 'use strict';
-const SCH = require('./schedule.cjs');
 const CRS = require('./courses.cjs');
 
 /* ─────────────────────────── Регистър на машини ─────────────────────────── */
@@ -21,7 +20,7 @@ function ensureStore(store) {
   store.tasks = store.tasks || [];                 // [{id,slot,kind,payload,status,log}]
   store.taskSeq = store.taskSeq || 0;
   store.resSeq = store.resSeq || 0;
-  store.enrollments = store.enrollments || [];     // [{id,name,course,period,slot,groupStart,ts,endTs}]
+  store.enrollments = store.enrollments || [];     // курсисти; водят се в shared/trainings.cjs
   store.enrollSeq = store.enrollSeq || 0;
   store.answers = store.answers || [];             // [{id,code,course,groupStart,dateKey,lessonNo,taskId,text,drawing,ts}]
   store.answerSeq = store.answerSeq || 0;
@@ -107,58 +106,46 @@ function shouldLock(computer, ctx) {
 }
 
 /* ─────────────────────────── Ценоразпис (seed от DATA-BISHKEK) ─────────────────────────── */
-// Цени — от docs/Tsenorazpisi_Bishkek.pdf (сом). Админът може да ги редактира (store.pricelist).
+// Цени — от docs/Tsenorazpisi_Bishkek.odt (сом), 23.12.2026. Операторът може да ги редактира (store.pricelist).
+// При нова наредба на цените v се увеличава: старите записани цени се пазят настрана и важат тези.
 const DEFAULT_PRICELIST = {
-  laundry: { base: 150, ownDetergent: 200, softener: 30, extraRinse: 30, hot90: 50 },
-  // Обучение по ПЕРИОД: [на място, от вкъщи] за всеки курс/период. null = не се предлага
-  // (напр. машинопис е САМО на място). 1ч = единично занятие извън курса.
+  v: 2,
+  laundry: { base: 150, repeat: 100, softener: 30, hot90: 50 },               // hot90: 90° или над 3 часа
+  // Обучение: [на място, от вкъщи]; null = не се предлага.
   trainingPeriods: {
-    programming: { hour: [2000, 1800], m1: [8650, 6500], m3: [24850, 18600], m6: [48250, 36200], y1: [94200, 70650], y1m3: [117550, 88200], y1m6: [139700, 104750], y2: [182350, 136750] },
-    english:     { hour: [500, 400], m1: [8500, 4250], m3: [24850, 12400], m6: [48250, 24150], y1: [94200, 47100] },
-    bulgarian:   { hour: [2000, 1800], m1: [17050, 12800], m3: [49650, 37250], m6: [96500, 72400], y1: [188400, 141300] },
-    typing:      { hour: [1000, null], m1: [10000, null] },     // само на място
-    ai:          { hour: [1000, 800], m1: [10500, 8400] },
-    aiPlatformSetup: 3000,     // еднократно на курсист (ИИ-платформата) — отделно от цената
+    programming: { m3: [null, 18600], m6: [null, 36200], y2: [182350, 136750] },
+    english:     { m3: [null, 12400], m6: [null, 24150], y1: [94200, 47100] },
+    italian:     { m3: [null, 12400], m6: [null, 24150], y1: [94200, 47100] },
+    bulgarian:   { m3: [null, 37250], m6: [null, 72400], y1: [188400, 141300] },
+    typing:      { m1: [10000, null] },
+    ai:          { m1: [10500, 8400] },
+    aiPlatformSetup: 3000,                                                     // само курсът по ИИ, на компютъра вкъщи
   },
-  // Наем на офис компютър — ПАКЕТИ: 1ч, пакет 3ч, пакет 5ч, цял ден (до 8ч).
-  computerTime: { hour: 150, pack3: 400, pack5: 600, day: 900 },
-  // Подготовка (инсталиране на програми) по сложност.
-  appService: { install: 200, configure: 100 },
-  room3: { perExtra: 200, eveningFirst2: 700, holidayEveningFirst2: 1000 }, // стая за отдих №3 (на час)
-  ps5: { perPlayer: 100, pack3h: 280, pack5h: 450 },           // 100/играч; пакети на играч
+  computerTime: { hour: 80, pack3: 200, pack5: 500, day: 800 },                // ден = до 10 часа
+  appService: { easy: 100, medium: 200, heavy: 1000, veryHeavy: 2000, configure: 100 },   // инсталирането включва и настройване
+  pcService: { windows: 500, linux: 700, assembly: 500, inspection: 300, callout: 500 },
+  room3: {                                                                     // стая 3, по брой хора (p2 = 1–2)
+    hour: { p2: 80, p3: 150, p4: 300, p5: 500, p6: 800 },
+    evening: { p2: 200, p3: 400, p4: 500, p5: 500, p6: 700 },                  // 18–22
+    holidayEvening: { p2: 1000, p3: 2000, p4: 2000, p5: 2500, p6: 5000 },      // 18–24
+  },
+  ps5: { p1: 200, p2: 300, p3: 400, p4: 400, pack3h: 400, pack5h: 600 },       // пакетите са на човек, до 2 души
+  printer: { copy: { t20: 15, t100: 13, more: 10 }, print: { t20: 15, t100: 13, more: 10 }, scan: { t20: 10, t100: 8, more: 7 }, color: { t20: 30, t100: 27, more: 23 }, minOrder: 15 },
 };
 
 // Текущ ценоразпис (админ-зададен в store.pricelist, иначе seed DEFAULT_PRICELIST).
-function currentPricelist(store) { ensureStore(store); return store.pricelist || DEFAULT_PRICELIST; }
+function currentPricelist(store) {
+  ensureStore(store);
+  if (store.pricelist && store.pricelist.v !== DEFAULT_PRICELIST.v) { store.pricelistOld = store.pricelist; store.pricelist = null; }
+  return store.pricelist || DEFAULT_PRICELIST;
+}
 // Админът записва нов ценоразпис (цялата структура от UI).
 function setPricelist(store, pl) { ensureStore(store); if (pl && typeof pl === 'object') store.pricelist = pl; return { ok: true, pricelist: store.pricelist }; }
 
-// Периоди на покупка на обучение (ключ, етикет, месеци; 'hour' = 1 час).
-const TRAINING_PERIODS = [
-  { key: 'hour', label: '1 час', months: 0, hours: 1 },
-  { key: 'm1',   label: '1 месец', months: 1 },
-  { key: 'm3',   label: '3 месеца', months: 3 },
-  { key: 'm6',   label: 'половин година', months: 6 },
-  { key: 'y1',   label: '1 година', months: 12 },
-  { key: 'y1m3', label: '1 година и 3 месеца', months: 15 },
-  { key: 'y1m6', label: '1 година и половина', months: 18 },
-  { key: 'y2',   label: '2 години', months: 24 },
-];
-function trainingPeriod(key) { return TRAINING_PERIODS.find(p => p.key === key) || null; }
-
-// Цена за период обучение по МЯСТО: place 'onsite' = на място, 'home' = от вкъщи. Ако „вкъщи" не се
-// предлага (напр. машинопис) → пада към цената „на място". null = периодът липсва за този курс.
+// Цена за обучение по МЯСТО: 'onsite' = на място, 'home' = от вкъщи. null = не се предлага.
 function trainingPeriodPrice(pricelist, course, periodKey, place) {
-  const tp = ((pricelist || DEFAULT_PRICELIST).trainingPeriods || {})[course];
-  if (!tp || !tp[periodKey]) return null;
-  const idx = place === 'home' ? 1 : 0;
-  const v = tp[periodKey][idx];
-  return (v == null ? tp[periodKey][0] : v);
-}
-
-// (съвместимост) Цена за 1 час единично занятие извън курса, по място; kind се игнорира.
-function trainingHourPrice(pricelist, course, kind, place) {
-  return trainingPeriodPrice(pricelist, course, 'hour', place);
+  const p = (((pricelist || DEFAULT_PRICELIST).trainingPeriods || {})[course] || {})[periodKey];
+  return p ? p[place === 'home' ? 1 : 0] : null;
 }
 
 // Клиентски ИИ нужен ли е за курса? САМО за курса по „изкуствен интелект" — там смисълът е да се
@@ -166,101 +153,40 @@ function trainingHourPrice(pricelist, course, kind, place) {
 // се води без ИИ на клиента — сървърът праща уроците/задачите, а ИИ (ако трябва) е само на сървъра.
 function courseNeedsClientAI(course) { return String(course || '').trim() === 'ai'; }
 
-// Цена на подготовка (инсталиране) по сложност: easy|medium|heavy|veryHeavy.
-// Услуга върху приложение: инсталация (по подр. 200) или настройка/поддръжка (по подр. 100).
-function appServicePrice(pricelist, kind) {
+// Инсталиране по сложност: easy | medium | heavy | veryHeavy (по подразбиране medium), или настройка.
+function appServicePrice(pricelist, kind, level) {
   const p = (pricelist || DEFAULT_PRICELIST).appService || {};
-  const k = (kind === 'configure' || kind === 'maintenance') ? 'configure' : 'install';
-  return p[k] != null ? p[k] : 0;
+  return Number(kind === 'install' ? p[['easy', 'medium', 'heavy', 'veryHeavy'].includes(level) ? level : 'medium'] : p.configure) || 0;
 }
 
 function laundryPrice(pricelist, opts) {
   const p = (pricelist || DEFAULT_PRICELIST).laundry; opts = opts || {};
-  let sum = opts.ownDetergent ? p.ownDetergent : p.base;
-  if (opts.softener) sum += p.softener;
-  if (opts.extraRinse) sum += p.extraRinse;
-  if (opts.hot90) sum += p.hot90;
-  return sum;
+  return (opts.repeat ? p.repeat : p.base) + (opts.softener ? p.softener : 0) + (opts.hot90 ? p.hot90 : 0);
 }
 
-// Стая за отдих №3 — на час: 200 за 1–2 души + 200 за всеки следващ.
-function room3HourPrice(pricelist, people) {
-  const p = (pricelist || DEFAULT_PRICELIST).room3;
-  const n = Math.max(1, Math.min(6, Number(people) || 1));
-  return p.perExtra * Math.max(1, n - 1);
-}
+const byPeople = (table, n, lo, hi) => Number(table['p' + Math.max(lo, Math.min(hi, Number(n) || 1))]) || 0;
+const room3HourPrice = (pricelist, people) => byPeople((pricelist || DEFAULT_PRICELIST).room3.hour, people, 2, 6);
 
-// PS5 — на час: 100/играч (1–4). Пакети: 3ч 280/играч, 5ч 450/играч (pack = 3 или 5).
+// PS5 на час по брой играчи; пакет 3 или 5 часа е на човек и е само до 2 души (иначе null).
 function ps5Price(pricelist, players, pack) {
-  const p = (pricelist || DEFAULT_PRICELIST).ps5;
-  const n = Math.max(1, Math.min(4, Number(players) || 1));
-  if (Number(pack) === 3) return p.pack3h * n;
-  if (Number(pack) === 5) return p.pack5h * n;
-  return p.perPlayer * n;
+  const p = (pricelist || DEFAULT_PRICELIST).ps5, n = Math.max(1, Math.min(4, Number(players) || 1));
+  if (pack) return n <= 2 ? p[Number(pack) === 5 ? 'pack5h' : 'pack3h'] * n : null;
+  return byPeople(p, n, 1, 4);
 }
 
-// Наем на офис компютър — ПАКЕТИ: 1ч=150, 3ч=400, 5ч=600, ден(≥8ч)=900; 2ч=2×150; 4ч→пакет 3ч.
+// Наем на компютър: най-големият побран пакет + останалите часове по единичната цена, но не повече от цял ден.
 function timePrice(pricelist, hours) {
-  const p = (pricelist || DEFAULT_PRICELIST).computerTime;
-  const h = Math.max(1, Math.floor(Number(hours) || 1));
-  if (h >= 8) return p.day;
-  if (h >= 5) return p.pack5;
-  if (h >= 3) return p.pack3;
-  return p.hour * h;
+  const p = (pricelist || DEFAULT_PRICELIST).computerTime, h = Math.max(1, Math.floor(Number(hours) || 1));
+  const sum = h >= 5 ? p.pack5 + (h - 5) * p.hour : h >= 3 ? p.pack3 + (h - 3) * p.hour : h * p.hour;
+  return Math.min(sum, p.day);
 }
 
-/* ─────────────────────────── Курсов списък (глобален) ───────────────────────────
- * Записан ползвател за курс → автоматично получава офис-машина (най-малкия свободен
- * слот). Операторът може ръчно да смени машината (за даден час/курсист). */
-
+/* ─────────────────────────── Залата и отговорите на курсистите ─────────────────────────── */
 // Слотовете на РЕАЛНО съществуващите офис машини (възходящо). Без фиктивни номера.
 function officeSlots(store) {
   ensureStore(store);
   return Object.values(store.computers).filter(c => c.kind === 'office' && c.slot != null)
     .map(c => Number(c.slot)).sort((a, b) => a - b);
-}
-
-// Най-малката свободна РЕАЛНА офис машина за курс (незаета от друг запис в СЪЩИЯ курс).
-// Ако няма свободна/няма офис машини → null (операторът назначава после).
-function nextCourseSlot(store, course, excludeId) {
-  const taken = new Set(store.enrollments
-    .filter(e => e.course === course && e.id !== excludeId && e.slot != null)
-    .map(e => Number(e.slot)));
-  for (const sl of officeSlots(store)) if (!taken.has(sl)) return sl;
-  return null;
-}
-
-// Записване на ползвател в курс за ПЕРИОД: авто-слот + вписване на плащане (само предплатено, Р5).
-function enrollStudent(store, { name, course, period = 'm1', ts, slot, code, groupStart, pricelist } = {}) {
-  ensureStore(store);
-  name = String(name || '').trim();
-  course = String(course || '').trim();
-  if (!name || !course) return { ok: false, error: 'bad-enrollment' };
-  const per = trainingPeriod(period) || trainingPeriod('m1');
-  const sl = (slot != null && Number.isInteger(Number(slot))) ? Number(slot) : nextCourseSlot(store, course);
-  const start = ts || Date.now();
-  // Групата започва тримесечно (13-то). Платеният прозорец (endTs) се мери от началото на
-  // групата, за да съвпада презентацията с платения период, а не от деня на плащане.
-  const gStart = groupStart || CRS.nextStart(start);
-  const base = new Date(gStart + 'T00:00:00').getTime();
-  const endTs = per.months ? base + Math.round(per.months * 30.44 * 24 * 3600 * 1000) : base + (per.hours || 1) * HOUR_MS;
-  // code = уникалният код на клиента (офис ИЛИ домашен), на който се доставят уроците. Доставката е
-  // по код, за да стигат уроците до всеки — независимо дали е в офиса или вкъщи.
-  const e = { id: ++store.enrollSeq, name, course, period: per.key, slot: sl, code: code || null, groupStart: gStart, ts: start, endTs };
-  store.enrollments.push(e);
-  // Място за цената: офис (има слот) = „на място"; домашно = „от вкъщи".
-  const place = (sl != null) ? 'onsite' : 'home';
-  const amount = trainingPeriodPrice(pricelist, course, per.key, place) || 0;
-  const payment = recordPayment(store, { ts: start, item: 'training:' + course, amount, slot: sl, name });
-  return { ok: true, enrollment: e, payment };
-}
-
-// Групата е активна (авто-презентацията тръгва) само при ≥6 записани в същия курс+начало, неизтекли.
-function groupActive(store, course, startKey, now) {
-  ensureStore(store); now = now || Date.now();
-  const n = (store.enrollments || []).filter(e =>
-    e.course === course && e.groupStart === startKey && (e.endTs == null || e.endTs >= now)).length;
-  return n >= 6;
 }
 
 // Освобождава офис машини, чийто запис е приключил (endTs < now). При приключил курс всички негови
@@ -278,47 +204,13 @@ function releaseEndedOffice(store, now) {
 function recordAnswer(store, a = {}) {
   ensureStore(store);
   const rec = {
-    id: ++store.answerSeq, code: a.code || null, course: a.course || null,
+    id: ++store.answerSeq, code: a.code || null, name: a.name || null, course: a.course || null,
     groupStart: a.groupStart || null, dateKey: a.dateKey || null,
     lessonNo: (a.lessonNo != null ? a.lessonNo : null), taskId: a.taskId || null,
     text: a.text || '', drawing: a.drawing || null, ts: a.ts || Date.now(),
   };
   store.answers.push(rec);
   return rec;
-}
-
-// Смяна офис → домашно обучение: освобождава офис слота; цената НЕ се пипа (без запис в дневника).
-// newCode = кодът на домашния клиент, на който занапред се доставят уроците (по избор).
-function switchEnrollmentToHome(store, id, newCode) {
-  ensureStore(store);
-  const e = store.enrollments.find(x => x.id === Number(id));
-  if (!e) return { ok: false, error: 'no-enrollment' };
-  const freedSlot = e.slot;
-  e.slot = null;
-  if (newCode) e.code = String(newCode);
-  return { ok: true, enrollment: e, freedSlot };
-}
-
-// Операторът сменя машината (слота) на даден запис.
-function reassignEnrollment(store, id, newSlot) {
-  ensureStore(store);
-  const e = store.enrollments.find(x => x.id === Number(id));
-  if (!e) return { ok: false, error: 'no-enrollment' };
-  e.slot = Number(newSlot);
-  return { ok: true, enrollment: e };
-}
-
-function removeEnrollment(store, id) {
-  ensureStore(store);
-  const i = store.enrollments.findIndex(x => x.id === Number(id));
-  if (i < 0) return { ok: false, error: 'no-enrollment' };
-  const [e] = store.enrollments.splice(i, 1);
-  return { ok: true, enrollment: e };
-}
-
-function enrollmentForSlot(store, slot, course) {
-  ensureStore(store); slot = Number(slot);
-  return store.enrollments.find(e => e.slot === slot && (course == null || e.course === course)) || null;
 }
 
 /* ─────────────────────────── Счетоводство (САМО предплатено, Р5) ─────────────────────────── */
@@ -407,7 +299,7 @@ function reservationWarning(store, slot, now, withinMs) {
 /* ─────────────────────────── Компютърна зала и стаи: предварително записване с предплащане ───────────────────────────
  * Записва се само платен час. Парите влизат в счетоводния дневник, след като часът мине (postEndedRooms).
  * Залата (hall) пази записванията в store.reservations — по тях компютърът знае да не се заключва; стаите са в roomBookings. */
-const ROOMS = { hall: { max: 1, hours: 8 }, room3: { max: 6 }, ps5: { max: 4 } };
+const ROOMS = { hall: { max: 1, hours: 10 }, room3: { max: 6 }, ps5: { max: 4 } };
 const ROOM_OPEN = 8, ROOM_CLOSE = 24;                     // цели часове; вечер до 22, празнична вечер до 24 (DATA-BISHKEK §3)
 
 // Цена за целия престой. Стая 3: 18–22 = вечер, 18–24 = празнична вечер, иначе на час. PS5: най-изгодните пакети.
@@ -416,23 +308,23 @@ function roomPrice(pricelist, { room, people, fromTs, hours } = {}) {
   if (room === 'hall') return timePrice(pl, h);
   if (room === 'ps5') {
     const best = [0];
-    for (let i = 1; i <= h; i++) best[i] = Math.min(...[[1, 0], [3, 3], [5, 5]].filter(([k]) => k <= i).map(([k, pack]) => best[i - k] + ps5Price(pl, n, pack)));
+    for (let i = 1; i <= h; i++) best[i] = Math.min(...[[1, 0], [3, 3], [5, 5]].filter(([k]) => k <= i && (k === 1 || n <= 2)).map(([k, pack]) => best[i - k] + ps5Price(pl, n, pack)));
     return best[h];
   }
-  const groups = Math.max(1, n - 1), evening = new Date(fromTs).getHours() === 18;
-  if (evening && h === 4) return pl.room3.eveningFirst2 * groups;
-  if (evening && h === 6) return pl.room3.holidayEveningFirst2 * groups;
+  const evening = new Date(fromTs).getHours() === 18;
+  if (evening && h === 4) return byPeople(pl.room3.evening, n, 2, 6);
+  if (evening && h === 6) return byPeople(pl.room3.holidayEvening, n, 2, 6);
   return room3HourPrice(pl, n) * h;
 }
 const roomList = (store, room) => (room === 'hall' ? store.reservations : store.roomBookings.filter(b => b.room === room));
 const overlaps = (x, from, to) => x.fromTs < to && from < x.fromTs + x.hours * HOUR_MS;
-// Обученията, които заемат компютър `slot` в [from, to) на един ден (платен курс, чиято група е започнала).
+// Обученията, които заемат компютър `slot` в [from, to) на един ден — по датите и часа на всеки отделен курс.
 function trainingsOn(store, slot, from, to) {
-  ensureStore(store); const out = [];
-  for (const b of SCH.blocksForDate(store.schedule || SCH.DEFAULT_SCHEDULE, from, new Set(store.holidays || []))) {
-    if (b.fromTs >= to || b.toTs <= from) continue;
-    for (const e of store.enrollments) if (e.slot === Number(slot) && e.course === b.course && (e.endTs == null || e.endTs >= b.fromTs) && (!e.groupStart || new Date(e.groupStart + 'T00:00:00').getTime() <= b.fromTs))
-      out.push({ kind: 'training', slot: Number(slot), name: e.name, course: e.course, fromTs: b.fromTs, hours: (b.toTs - b.fromTs) / HOUR_MS });
+  ensureStore(store); const out = [], dk = CRS.dateKey(new Date(from));
+  for (const e of store.enrollments) {
+    if (e.slot == null || Number(e.slot) !== Number(slot)) continue;
+    const s = CRS.sessionOn(e, dk, store.holidays);
+    if (s && s.fromTs < to && s.toTs > from) out.push({ kind: 'training', slot: Number(slot), name: e.name, course: e.course, fromTs: s.fromTs, hours: (s.toTs - s.fromTs) / HOUR_MS });
   }
   return out;
 }
@@ -448,7 +340,7 @@ function quoteRoom(store, { room, slot, name, people, fromTs, hours } = {}, now,
   if (b.fromTs + HOUR_MS <= now) return { ok: false, error: 'past' };
   if (roomList(store, b.room).some(x => (b.room !== 'hall' || x.slot === b.slot) && overlaps(x, b.fromTs, end))
     || (b.room === 'hall' && (trainingsOn(store, b.slot, b.fromTs, end).length || usedUntil > b.fromTs))) return { ok: false, error: 'busy' };
-  const amount = roomPrice(store.pricelist, b);
+  const amount = roomPrice(currentPricelist(store), b);
   if (!(amount > 0)) return { ok: false, error: 'no-price' };
   return { ok: true, booking: { ...b, amount } };
 }
@@ -532,9 +424,10 @@ function lockContext(store, computer, now, opts) {
   if (!computer || computer.kind !== 'office') return { prepaidActive: false, reservedNamed: false, installTask: false };
   const slot = computer.slot;
   // Поименна резервация в момента ИЛИ записан курсист, чийто курс тече по график сега.
-  const block = SCH.blockAt(store.schedule || SCH.DEFAULT_SCHEDULE, now, new Set(store.holidays || []));
-  const trainingNow = !!block && (store.enrollments || []).some(e =>
-    e.slot === slot && e.course === block.course && (e.endTs == null || e.endTs >= now));
+  const trainingNow = (store.enrollments || []).some(e => {
+    const s = e.go !== false && Number(e.slot) === Number(slot) && e.slot != null && CRS.sessionOn(e, CRS.dateKey(new Date(now)), store.holidays);
+    return !!s && now >= s.fromTs && now < s.toTs;
+  });
   const reservedNamed = !!activeReservation(store, slot, now) || trainingNow;
   const installTask = tasksForSlot(store, slot, ['pending', 'approved', 'running'])
     .some(t => t.kind === 'install' || t.kind === 'maintenance');
@@ -548,11 +441,10 @@ module.exports = {
   overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,
-  DEFAULT_PRICELIST, currentPricelist, setPricelist, trainingHourPrice, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,
+  DEFAULT_PRICELIST, currentPricelist, setPricelist, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,
   appInstallDir, appInstallMinFreeGB, driveOf, diskFreeGB,
-  TRAINING_PERIODS, trainingPeriod, trainingPeriodPrice, courseNeedsClientAI,
-  officeSlots, nextCourseSlot, enrollStudent, reassignEnrollment, removeEnrollment, enrollmentForSlot,
-  groupActive, releaseEndedOffice, switchEnrollmentToHome, recordAnswer,
+  trainingPeriodPrice, courseNeedsClientAI,
+  officeSlots, releaseEndedOffice, recordAnswer,
   recordPayment, report, reportByPeriod,
   HOUR_MS,
 };

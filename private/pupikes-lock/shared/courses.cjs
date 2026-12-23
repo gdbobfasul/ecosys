@@ -1,9 +1,8 @@
+// Version: 1.0252
+// Pupikes-Club-Manager / Pupikes-Install-n-Learn — курсов слой: правила за всеки курс и кой урок е на коя дата.
+// Датите НЕ са записани предварително: смятат се от началото на всеки отделен курс, затова едновременно могат
+// да вървят колкото трябва курсове с различни начала. Уроците са в courses.json (прави го docs/platform/build.py).
 'use strict';
-/* Pupikes-Club-Manager — курсов слой. Чете генерирания от учебната платформа courses.json
- * (lessons[] + groups[].entries[]) и дава: кой урок пада на дадена дата за дадена група,
- * кога започват групите (тримесечно, 13-то) и дали датата е в платения период.
- * Работи headless (тестваем). Мастерът ползва вградения courses.json; клиентът подава
- * подмножеството, което сървърът му е качил (course + group). */
 
 let BUNDLED = null;
 function loadBundled() {
@@ -12,61 +11,140 @@ function loadBundled() {
   return BUNDLED;
 }
 
+/* ───────────── Правила (Tsenorazpisi_Bishkek, 23.12.2026) ───────────── */
+const COURSES = ['programming', 'english', 'italian', 'bulgarian', 'typing', 'ai'];
+const PERIODS = { programming: ['m3', 'm6', 'y2'], english: ['m3', 'm6', 'y1'], italian: ['m3', 'm6', 'y1'], bulgarian: ['m3', 'm6', 'y1'], typing: ['m1'], ai: ['m1'] };
+const MONTHS = { m1: 1, m3: 3, m6: 6, y1: 12, y1m3: 15, y1m6: 18, y2: 24 };
+// places = къде може; min = от колко души тръгва; quarter = тръгва само на 13-о (яну/апр/юли/окт), иначе щом се съберат;
+// alone = в клуба иска час без друг курс.
+function rule(course, period) {
+  if (!(PERIODS[course] || []).includes(period)) return null;
+  if (course === 'typing') return { places: ['club'], min: 5, quarter: false, alone: false };
+  if (course === 'ai') return { places: ['home', 'club'], min: 6, quarter: false, alone: true };
+  if (period === 'm3' || period === 'm6') return { places: ['home'], min: 5, quarter: false, alone: false };
+  return { places: ['home', 'club'], min: 6, quarter: true, alone: false };
+}
+// Кои уроци: кратките курсове по програмиране имат своя програма; при езиците 3/6 месеца са началото на годишната.
+const contentKey = (course, period) => (course === 'programming' && (period === 'm3' || period === 'm6') ? course + '_' + period : course);
+
+/* ───────────── Дати ───────────── */
+const DAY = 24 * 3600 * 1000;
+const WD = ['неделя', 'понеделник', 'вторник', 'сряда', 'четвъртък', 'петък', 'събота'];
 function dateKey(d) {
   if (d == null) return '';
   if (typeof d === 'string') return d.slice(0, 10);
-  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
-  return y + '-' + m + '-' + day;
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+// Сметките с дни са в UTC, за да не ги мести лятното време.
+const utc = (dk) => Date.UTC(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10));
+const addDays = (dk, n) => new Date(utc(dk) + n * DAY).toISOString().slice(0, 10);
+const weekday = (dk) => new Date(utc(dk)).getUTCDay();
+const isDate = (dk) => /^\d{4}-\d\d-\d\d$/.test(dk) && !isNaN(utc(dk)) && new Date(utc(dk)).toISOString().slice(0, 10) === dk;
 
-// Тримесечни начала — ТОЧНО 13-то (без отлагане при празник/уикенд).
 function quarterlyStarts(year) { return ['01', '04', '07', '10'].map(m => year + '-' + m + '-13'); }
-
-// Следващото предстоящо 13-то (или текущото, ако днес е ≥ 13-то на тримесечния месец).
+// Следващото предстоящо 13-о (или днешното).
 function nextStart(fromTs) {
-  const now = new Date(fromTs || Date.now());
-  const todayKey = dateKey(now);
-  const y = now.getFullYear();
-  for (let yy = y; yy <= y + 1; yy++) for (const s of quarterlyStarts(yy)) if (s >= todayKey) return s;
-  return quarterlyStarts(y)[0];
+  const now = new Date(fromTs || Date.now()), today = dateKey(now), y = now.getFullYear();
+  return [...quarterlyStarts(y), ...quarterlyStarts(y + 1)].find(s => s >= today);
 }
 
-function courseByKey(key, data) { data = data || loadBundled(); return (data.courses || []).find(c => c.key === key) || null; }
-function groupFor(course, startKey) { return course ? (course.groups || []).find(g => g.start === startKey) || null : null; }
-function courseTime(key, data) { const c = courseByKey(key, data); return c ? c.time : null; }
+function courseByKey(key, data) { return ((data || loadBundled()).courses || []).find(c => c.key === key) || null; }
+function courseTime(course) { const c = courseByKey(course); return c ? c.time : null; }
 
-// Урокът за дата dk в дадена група: за core — от course.lessons[e.i]; за weekend/exam — e.lesson.
-function lessonForGroup(course, group, dk) {
-  if (!course || !group) return null;
-  const e = (group.entries || []).find(x => x.date === dk);
+// Събота = практикум върху уроците от седмицата, неделя = преговор (същото като weekend_lessons в build.py).
+function weekendLesson(c, core, saturday, month) {
+  const exam = core.find(l => l.type === 'exam'), some = core.filter(l => l.type !== 'exam'), study = some.length ? some : core;
+  const nums = core.map(l => l.n), rng = nums.length > 1 ? nums[0] + '–' + nums[nums.length - 1] : String(nums[0]);
+  const bullets = (title, items) => ({ title, blocks: [{ type: 'bullets', items }] });
+  const titles = (f) => study.flatMap(l => l.slides.filter(s => s.title).map(s => f(s, l))).slice(0, 8);
+  const out = (title, type, slides, task) => ({ title, type, slides, task, month, monthTitle: core[core.length - 1].monthTitle, sources: nums });
+  if (saturday && exam) return out('Разбор: ' + exam.title.slice(exam.title.indexOf(':') + 1).trim(), 'practice',
+    [bullets('Разбор на резултатите', ['Резултатите и честите грешки — общо за групата', 'Разбор на всяка част на изпита/теста стъпка по стъпка', 'Какво да се повтори преди следващия етап']), ...exam.slides],
+    'Поправи своите грешки от изпита/теста и запиши правилното решение с кратко обяснение.');
+  if (saturday) {
+    const last = study[study.length - 1], slides = [bullets('Какво учихме тази седмица', core.map(l => 'Урок ' + l.n + ': ' + l.title))];
+    for (const l of study) {
+      const s = l.slides.find(x => x.blocks.some(b => b.type === 'code')) || l.slides.find(x => x.blocks.length);
+      if (s) slides.push({ title: 'Повторение: ' + l.title, blocks: s.blocks });
+    }
+    slides.push(bullets('Практика: задачите от седмицата', study.filter(l => l.task).map(l => 'Урок ' + l.n + ': ' + l.task)));
+    return out('Практикум на седмицата: ' + study.map(l => l.title).join('; '), 'practice', slides, c.practiceTask.replace('{n}', last.n).replace('{t}', () => last.title));
+  }
+  if (!c.language) return out('Задачи за упражнение: уроци ' + rng, 'review', [
+    bullets('Задачи за упражнение (изпълняват се на компютъра)', titles((s, l) => (l.title.startsWith('Хардуер') ? 'Опиши в таблица или схема на компютъра: ' : 'Напиши кратък пример с код, който показва: ') + s.title + ' (урок ' + l.n + ')')),
+    bullets('Домашното от четвъртък', ['Работа по домашното на компютъра', 'Въпросите се изпращат писмено в чата на курса', 'Проверка на домашното — в понеделник'])], c.reviewTask);
+  return out('Преговор и консултация: уроци ' + rng, 'review', [
+    bullets('Въпроси за преговор', titles((s, l) => 'Обясни със свои думи: ' + s.title + ' (урок ' + l.n + ')')),
+    bullets('Консултация', ['Въпроси по материала от седмицата', 'Помощ за домашното от четвъртък (проверка в понеделник)', 'Кратко обобщение: 3 неща, които запомних тази седмица'])], c.reviewTask);
+}
+
+// Целият календар на един курс от началната му дата: [{date, kind, no, i | lesson, homework, reviewText}].
+// Учебен ден, който падне на празник, се отлага за следващия.
+const CACHE = new Map();
+function calendar(course, period, start, holidays, data) {
+  const D = data || loadBundled(), c = courseByKey(contentKey(course, period), D);
+  if (!c || !isDate(String(start))) return null;
+  const id = [course, period, start, (holidays || []).join()].join('|');
+  if (!data && CACHE.has(id)) return CACHE.get(id);
+  const off = new Set([...(D.extraHolidays || []), ...(holidays || [])]), yearly = new Set(D.holidays || []);
+  const isOff = (dk) => off.has(dk) || yearly.has(dk.slice(5));
+  const core = c.lessons.filter(l => l.month <= (MONTHS[period] || 99)), days = c.weekdays.map(w => WD.indexOf(w)), wk = (c.weekend || []).map(w => WD.indexOf(w));
+  const hw = {}, own = {}; for (const m in c.homework) hw[m] = c.homework[m].slice(); for (const m in c.weekendLessons) own[m] = c.weekendLessons[m].slice();
+  const entries = []; let i = 0;
+  for (let week = addDays(start, -((weekday(start) + 6) % 7)); i < core.length; week = addDays(week, 7)) {
+    const first = i, dayOf = (n) => addDays(week, (n + 6) % 7), sorted = (a) => a.map(dayOf).sort();
+    for (const date of sorted(days)) {
+      if (date < start || isOff(date) || i >= core.length) continue;
+      const les = core[i];
+      entries.push({ date, kind: 'core', i, homework: weekday(date) === 4 && (hw[les.month] || []).length ? hw[les.month].shift() : null, reviewText: null });
+      i++;
+    }
+    if (i === first || i >= core.length) continue;
+    const week3 = core.slice(first, i), month = core[i - 1].month;
+    for (const date of sorted(wk)) {
+      if (isOff(date)) continue;
+      const lesson = (own[month] || []).length ? { ...own[month].shift(), month, monthTitle: core[i - 1].monthTitle } : weekendLesson(c, week3, weekday(date) === 6, month);
+      entries.push({ date, kind: 'weekend', lesson, homework: null, reviewText: null });
+    }
+  }
+  // Домашни, за които месецът не е имал достатъчно четвъртъци → към последното домашно до този месец.
+  for (const m in hw) {
+    if (!hw[m].length) continue;
+    const e = entries.filter(x => x.homework && core[x.i].month <= m).pop();
+    if (e) e.homework += ' Допълнително: ' + hw[m].join(' ');
+  }
+  let pending = null;
+  for (const e of entries) if (e.kind === 'core') { e.reviewText = pending; pending = e.homework; }
+  entries.forEach((e, n) => { e.no = n + 1; });
+  const res = { course, period, start, entries, lessons: core, dates: entries.map(e => e.date), last: entries.length ? entries[entries.length - 1].date : start };
+  if (!data) { if (CACHE.size > 300) CACHE.delete(CACHE.keys().next().value); CACHE.set(id, res); }
+  return res;
+}
+
+// Урокът за дата dk: броят учебни дни от началото на ТОЗИ курс. Почивен ден → null.
+// Пропуснатият ден не се връща: всяка дата има точно един свой урок.
+function lessonOn(cal, dk) {
+  const e = cal && cal.entries.find(x => x.date === dk);
   if (!e) return null;
-  const lesson = e.kind === 'core' ? course.lessons[e.i] : e.lesson;
-  if (!lesson) return null;
-  return { no: e.no, kind: e.kind, course: course.key, date: dk, lesson, homework: e.homework || null, reviewText: e.reviewText || null };
+  return { no: e.no, kind: e.kind, date: dk, lesson: e.kind === 'core' ? cal.lessons[e.i] : e.lesson, homework: e.homework, reviewText: e.reviewText };
 }
-function lessonForDate(courseKey, startKey, dk, data) {
-  const c = courseByKey(courseKey, data); if (!c) return null;
-  return lessonForGroup(c, groupFor(c, startKey), dk);
-}
+const nextDate = (cal, dk) => (cal && cal.entries.find(e => e.date > dk) || {}).date || null;
+// Денят е в срока на записването (endTs липсва = няма край).
+const paidThrough = (e, dk) => !!e && (e.endTs == null || dk <= dateKey(new Date(e.endTs)));
+// До коя поредна лекция е стигнал курсът към деня dk (0 = още не е започнал).
+const lessonNo = (cal, dk) => (cal ? cal.dates.filter(d => d <= dk).length : 0);
 
-// Платеният прозорец: денят dk е ≤ деня на изтичане (endTs). Ако endTs липсва → неограничено.
-function paidThrough(enrollment, dk) {
-  if (!enrollment) return false;
-  if (enrollment.endTs == null) return true;
-  return dateKey(dk) <= dateKey(new Date(enrollment.endTs));
-}
-
-// Мастерът гради малкия пакет за клиента: един курс (с уроците) + една група (с entries).
-function subsetFor(courseKey, startKey, data) {
-  const c = courseByKey(courseKey, data); if (!c) return null;
-  const g = groupFor(c, startKey); if (!g) return null;
-  return {
-    course: { key: c.key, title: c.title, time: c.time, weekdays: c.weekdays, weekend: c.weekend, lessons: c.lessons },
-    group: { name: g.name, start: g.start, entries: g.entries },
-  };
+// Часът на записан курсист в деня dk: {fromTs, toTs} или null. e.dates идва готово при клиента на клуба.
+function sessionOn(e, dk, holidays) {
+  const t = e.from ? [e.from, e.to] : courseTime(e.course);
+  if (!e.groupStart || !t) return null;
+  const dates = e.dates || (calendar(e.course, e.period, e.groupStart, holidays) || { dates: [] }).dates;
+  if (!dates.includes(dk)) return null;
+  const s = { fromTs: new Date(dk + 'T' + t[0] + ':00').getTime(), toTs: new Date(dk + 'T' + t[1] + ':00').getTime() };
+  return e.endTs != null && e.endTs < s.fromTs ? null : s;
 }
 
 module.exports = {
-  loadBundled, dateKey, quarterlyStarts, nextStart,
-  courseByKey, groupFor, courseTime, lessonForGroup, lessonForDate, paidThrough, subsetFor,
+  loadBundled, sessionOn, COURSES, PERIODS, MONTHS, rule, contentKey, dateKey, addDays, isDate, quarterlyStarts, nextStart,
+  courseByKey, courseTime, calendar, lessonOn, nextDate, lessonNo, paidThrough,
 };
