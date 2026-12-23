@@ -216,3 +216,6 @@ private/medikit-harvester/emb-cache/
 # билд-междинни файлове (nsis пакет) — да не влизат в git
 private/pupikes-desk/release/*.7z
 private/pupikes-sendto/release/*.7z
+# old plain copies of .env (env-vault.mjs unlock); only env.vault goes to git
+.env.replaced-*
+env.vault.tmp
