@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version: 1.0001
+# Version: 1.0251
 # run-logger.sh — централно ЛОГВАНЕ + СУМА НА ГРЕШКИТЕ за старт менюто.
 #
 # Изисквания на потребителя:
@@ -31,14 +31,14 @@ slog_run() {
         echo "# начало: $(date '+%F %T')"
         echo "# ============================================================"
     } > "$log"
-    local ofd efd opid epid
-    exec {ofd}> >(stdbuf -o0 tee -a "$log"); opid=$!
-    exec {efd}> >(stdbuf -o0 tee -a "$log" >&2); epid=$!
+    # ЕДИН общ поток за stdout+stderr: с два отделни tee въпросите (read -p пише в stderr) изпреварваха редовете над тях.
+    local ofd
+    exec {ofd}> >(stdbuf -o0 tee -a "$log")
     export KCY_NO_PAUSE=1              # точката да НЕ прави своята пауза — тя е СЛЕД обобщението (за да се вижда банерът)
-    run_choice "$choice" >&$ofd 2>&$efd
+    run_choice "$choice" >&$ofd 2>&1
     local rc=$?
     unset KCY_NO_PAUSE
-    exec {ofd}>&- {efd}>&-
+    exec {ofd}>&-
     # НЕ чакаме tee процесите: билд-демони (gradle) остават на заден фон и държат fd-а отворен →
     # `wait` би висял вечно и обобщението нямаше да се стигне. stdbuf -o0 вече е записал всичко.
     sleep 0.2   # микропауза само да флъшне последният ред към лога
