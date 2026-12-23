@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0251
+# Version: 1.0252
 ##############################################################################
 # KCY — Отделните приложни домейни + SSL (чете private/configs/domains.conf).
 #
@@ -85,7 +85,7 @@ apk_gate_locations() {
         node -e '
             const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
             const files=new Set();
-            (c.groups||[]).forEach(g=>(g.apps||[]).forEach(a=>{ if(a.show&&a.download){ if(a.apk){ if(a.apk.rustore)files.add(a.apk.rustore); if(a.apk.huawei)files.add(a.apk.huawei);} if(a.files&&a.files.windows)files.add(a.files.windows);} }));
+            (c.groups||[]).forEach(g=>(g.apps||[]).forEach(a=>{ if(a.show&&a.download){ if(a.apk){ if(a.apk.rustore)files.add(a.apk.rustore); if(a.apk.huawei)files.add(a.apk.huawei);} if(a.files&&a.files.windows){files.add(a.files.windows);files.add(a.files.windows.replace("-portable.exe","-Setup.exe"));} (a.updateFiles||[]).forEach(f=>files.add(f));} }));
             [...files].forEach(f=>process.stdout.write("    location = /"+f+" { auth_basic off; }\n"));
         ' "$catalog" 2>/dev/null
     fi
@@ -97,6 +97,8 @@ apk_gate_locations() {
 # (публичните свободно, скритите зад парола). БЕЗ портали/чат/нищо друго.
 catalog_locations() {
     apk_gate_locations
+    # Версиите за автоматичния ъпдейт — винаги прясно, четимо и от приложенията.
+    printf '    location ~ ^/(updates|promo)\\.json$ { default_type application/json; add_header Cache-Control "no-cache"; add_header Access-Control-Allow-Origin "*"; }\n'
     # ПРАВНИ ДОКУМЕНТИ (Privacy/Terms) — ПУБЛИЧНИ, изисквани от RuStore/Huawei. Аповете ги
     # отварят от <pupikes.app>/privacy/<ап>/... (виж app-shared/legal-domain.json). root тук е
     # /var/www/html/apk (каталогът), затова изрично сервираме /privacy/ от /var/www/html/privacy.

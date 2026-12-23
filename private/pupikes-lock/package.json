@@ -1,9 +1,9 @@
 {
   "name": "pupikes-lock",
-  "productName": "Pupikes-Lock",
-  "version": "1.0.0",
+  "productName": "Pupikes-Club-Manager",
+  "version": "1.0.2",
   "private": true,
-  "description": "Pupikes-Lock — лицензиране и заключване на наети компютри: 1 мастер програма + неограничен брой клиентски агенти. Операторът задава време на активност (кратно на час) за всяка машина; при изтичане машината се заключва. От DAI GROUP.",
+  "description": "Pupikes-Club-Manager — лицензиране и заключване на наети компютри: 1 мастер програма + неограничен брой клиентски агенти. Операторът задава време на активност (кратно на час) за всяка машина; при изтичане машината се заключва. От DAI GROUP.",
   "main": "launch.cjs",
   "author": "DAI GROUP",
   "scripts": {
@@ -23,10 +23,12 @@
   },
   "build": {
     "appId": "com.daigroup.pupikeslock",
-    "productName": "Pupikes-Lock",
+    "productName": "Pupikes-Club-Manager",
     "directories": { "output": "release", "buildResources": "build" },
     "icon": "build/icon.png",
     "files": ["launch.cjs", "master/**/*", "client/**/*", "shared/**/*", "package.json", "node_modules/ws/**/*"],
-    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false, "icon": "build/icon.png" }
+    "win": { "target": ["nsis", "portable"], "signAndEditExecutable": false, "icon": "build/icon.png" },
+    "nsis": { "artifactName": "${productName}-Setup-${version}.${ext}" },
+    "portable": { "artifactName": "${productName}-${version}-portable.${ext}" }
   }
 }

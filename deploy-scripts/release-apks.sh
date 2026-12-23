@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version: 1.0220
+# Version: 1.0252
 # Release билд на мобилните апове: ключ по ап + подписан APK за rustore И huawei.
 #
 # Какво прави за ВСЕКИ ап:
@@ -153,7 +153,7 @@ for app in "${NAMES[@]}"; do
     node deploy-scripts/inject-signing.mjs "$d/android/app/build.gradle" || { FAIL+=("$app-$store (инжекция)"); continue; }
     ( cd "$d/android" && \
       KCY_KS="$ROOT/keystores/${app}-release.jks" KCY_KS_PW="$KS_PW" KCY_KS_ALIAS="$app" \
-      ./gradlew assembleRelease -q ) || { FAIL+=("$app-$store (assembleRelease)"); continue; }
+      ./gradlew assembleRelease assembleSite -q ) || { FAIL+=("$app-$store (assembleRelease)"); continue; }
     out="$d/android/app/build/outputs/apk/release/app-release.apk"
     if [ -f "$out" ]; then
       # НОВА структура: apk/<магазин>/release/<файл>  (локално; сървърът взима плоско само release)
@@ -179,6 +179,12 @@ for app in "${NAMES[@]}"; do
       app_lc="$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]')"
       [ "$slug_lc" != "$app_lc" ] && rm -f "apk/${store}/release/${app}-${store}-release.apk"
       echo -e "  ${GREEN}✓ ${dest}${NC}"
+      # Издание за pupikes.app (сам се обновява): СЪЩОТО име, друга папка. В магазин се качва само release/.
+      site="$d/android/app/build/outputs/apk/site/app-site.apk"
+      if [ -f "$site" ]; then
+        mkdir -p "apk/${store}/site" && cp "$site" "apk/${store}/site/${slug}-${store}-release.apk" \
+          && echo -e "  ${GREEN}✓ apk/${store}/site/${slug}-${store}-release.apk (за pupikes.app)${NC}"
+      else FAIL+=("$app-$store (няма издание за pupikes.app)"); fi
       OK+=("${slug}-${store}")
     else
       FAIL+=("$app-$store (няма изходен APK)")
@@ -199,7 +205,8 @@ fi
 #    не сме ги строили сега). Информативно — не проваля билда. ──
 echo ""
 node deploy-scripts/apk-coverage.mjs --summary 2>/dev/null || true
-echo -e "\n  Подписаните APK-та са в: ${BOLD}apk/<магазин>/release/<Име>-<магазин>-release.apk${NC}"
+echo -e "\n  За магазините: ${BOLD}apk/<магазин>/release/<Име>-<магазин>-release.apk${NC}"
+echo -e "  За pupikes.app (сами се обновяват, НЕ ги качвай в магазин): ${BOLD}apk/<магазин>/site/${NC} — качва ги точка 65"
 echo -e "  Ключовете и паролите: ${BOLD}keystores/${NC} (влизат в резервните копия — НЕ ги губи)"
 
 # ── ЗАДЪЛЖИТЕЛНО: качи правната документация на всички билднати сега апове (накуп, веднъж) ──

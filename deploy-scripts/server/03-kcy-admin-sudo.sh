@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0218
+# Version: 1.0252
 ##############################################################################
 # KCY Ecosystem - Limited sudo за deploy потребителя
 #
@@ -269,7 +269,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/35-setup-pupikes-dom-service.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/35-setup-pupikes-dom-service.sh *
 
-# Pupikes-Lock relay (сървърна част — ws :7712 + nginx /lock/) — точка 2. Приема --status.
+# Pupikes-Club-Manager relay (сървърна част — ws :7712 + nginx /lock/) — точка 2. Приема --status.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/36-setup-pupikes-lock-relay.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/36-setup-pupikes-lock-relay.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/36-setup-pupikes-lock-relay.sh

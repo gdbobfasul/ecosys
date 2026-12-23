@@ -1,4 +1,4 @@
-/* Pupikes-Lock — RELAY (сървърна част, headless). Върви като услуга на KCY сървъра.
+/* Pupikes-Club-Manager — RELAY (сървърна част, headless). Върви като услуга на KCY сървъра.
  * Това е `LockServer` без Electron: клиентските агенти се връзват тук (вграден адрес → zero-touch,
  * много машини без ръчна настройка), а операторският GUI се връзва като КОНТРОЛНА връзка
  * (`control-hello` + парола → получава списъка, праща `cmd`). Инсталира се от точка 2 (сървърна част).
@@ -24,7 +24,7 @@ function saveStore() {
 const server = new LockServer({ store: load(), saveStore, onChange: () => {}, controlPassword: process.env.PUPIKES_LOCK_OPERATOR_PASSWORD });
 if (!server._controlHash) console.warn('PUPIKES_LOCK_OPERATOR_PASSWORD липсва или е под 12 знака → отдалеченото управление е ИЗКЛЮЧЕНО (агентите работят).');
 server.start(PORT);
-console.log(`Pupikes-Lock relay слуша на :${PORT} · данни: ${DATA}`);
+console.log(`Pupikes-Club-Manager relay слуша на :${PORT} · данни: ${DATA}`);
 process.on('SIGINT', () => { try { server.stop(); } catch {} process.exit(0); });
 process.on('SIGTERM', () => { try { server.stop(); } catch {} process.exit(0); });
 

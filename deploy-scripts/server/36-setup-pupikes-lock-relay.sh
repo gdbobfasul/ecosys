@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Version: 1.0251
-# 36-setup-pupikes-lock-relay.sh — вдига СЪРВЪРНАТА част на Pupikes-Lock: relay услугата
+# Version: 1.0252
+# 36-setup-pupikes-lock-relay.sh — вдига СЪРВЪРНАТА част на Pupikes-Club-Manager: relay услугата
 # kcy-pupikes-lock-relay (private/pupikes-lock/relay/relay.cjs, node ws :7712) + nginx /lock/ (wss).
 # Това е LockServer без Electron: клиентските агенти по машините се връзват тук (вграден адрес →
 # zero-touch за МНОГО машини), а операторският GUI се връзва като КОНТРОЛНА връзка (control-hello).
@@ -29,7 +29,7 @@ show_status() {
 }
 if [ "$STATUS_ONLY" = true ]; then show_status; exit 0; fi
 echo -e "\n${CYAN}════════════════════════════════════════${NC}"
-echo -e "${CYAN}  Setup услуга: ${SVC}  (Pupikes-Lock — relay за агентите)${NC}"
+echo -e "${CYAN}  Setup услуга: ${SVC}  (Pupikes-Club-Manager — relay за агентите)${NC}"
 echo -e "${CYAN}════════════════════════════════════════${NC}"
 # Файловете идват от STAGING (качени с деплой опция 4) → живата папка. ПАЗИМ data/ + node_modules.
 STAGE_DIR="/var/www/deploy/private/$APP_NAME"
@@ -71,7 +71,7 @@ ENVFILE_LINE=""; [ -f "$GLOBAL_ENV" ] && ENVFILE_LINE="EnvironmentFile=-${GLOBAL
 echo -e "${GREEN}[2/3] systemd услуга ${SVC} (ws порт ${PORT})...${NC}"
 cat > /etc/systemd/system/${SVC}.service << SVCEOF
 [Unit]
-Description=KCY Pupikes-Lock relay (headless LockServer: агенти + операторски контрол)
+Description=KCY Pupikes-Club-Manager relay (headless LockServer: агенти + операторски контрол)
 After=network.target
 [Service]
 Type=simple

@@ -14,7 +14,7 @@ const DEFAULT_ALLOW = [
   'searchhost.exe', 'searchapp.exe', 'startmenuexperiencehost.exe', 'shellexperiencehost.exe',
   'applicationframehost.exe', 'textinputhost.exe', 'systemsettings.exe', 'lockapp.exe',
   'msiexec.exe', 'unins000.exe', 'uninstall.exe',
-  'pupikes-lock.exe', 'electron.exe',                      // самият агент (dev + билд)
+  'pupikes-club-manager.exe', 'pupikes-lock.exe', 'electron.exe',                      // самият агент (dev + билд)
 ];
 
 let timer = null, opt = null;

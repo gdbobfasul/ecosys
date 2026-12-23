@@ -1,5 +1,5 @@
 'use strict';
-// i18n за Pupikes-Lock (мастер) — 15 езика, като другите апове. Превежда по data-i18n / data-i18n-ph /
+// i18n за Pupikes-Club-Manager (мастер) — 15 езика, като другите апове. Превежда по data-i18n / data-i18n-ph /
 // data-i18n-title, а динамичните низове през PLI18N.t(key, params). Избор на език горе вдясно (localStorage).
 (function (root) {
   var LANGS = [["bg","Български"],["en","English"],["ru","Русский"],["uk","Українська"],["de","Deutsch"],["fr","Français"],["es","Español"],["es-MX","Español (México)"],["it","Italiano"],["pt","Português"],["ar","العربية"],["hi","हिन्दी"],["ja","日本語"],["ky","Кыргызча"],["zh-Hant","繁體中文"]];

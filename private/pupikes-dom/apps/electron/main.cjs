@@ -27,6 +27,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
+require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-dom-center' });   // автоматичен ъпдейт
 app.whenReady().then(() => {
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

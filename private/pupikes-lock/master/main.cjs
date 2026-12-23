@@ -1,4 +1,4 @@
-/* Pupikes-Lock — МАСТЕР (Electron обвивка около server.cjs). */
+/* Pupikes-Club-Manager — МАСТЕР (Electron обвивка около server.cjs). */
 'use strict';
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path'); const fs = require('fs'); const os = require('os');
@@ -27,7 +27,7 @@ ipcMain.on('cmd', (_ev, p) => server.cmd(p));
 
 function createWin() {
   win = new BrowserWindow({
-    width: 1040, height: 700, title: 'Pupikes-Lock — Мастер', backgroundColor: '#12151b',
+    width: 1040, height: 700, title: 'Pupikes-Club-Manager — Мастер', backgroundColor: '#12151b',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });
   win.setMenuBarVisibility(false);

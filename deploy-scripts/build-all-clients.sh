@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0251
+# Version: 1.0252
 ##############################################################################
 # KCY — ЕДИННА компилация на ВСИЧКИ клиентски приложения (един източник на истина).
 #
@@ -75,7 +75,7 @@ fi
 # ─── Хелпър за Electron+Capacitor апп (SendTo / Desk) → <dir>/release/ ───
 # PD_ONLY: "exe" само .exe · "apk" само APK · празно = и двете. Нефатално.
 build_ecap_app() {
-    local dir="$1" label="$2" pub="$3"   # pub = име на .exe в apk/ (каталогът на pupikes.app)
+    local dir="$1" label="$2" pub="$3"   # pub = начало на имената в apk/ (каталогът на pupikes.app)
     echo ""
     echo -e "${CYAN}▶ ${label} (${dir})${NC}"
     if ! command -v npm >/dev/null 2>&1; then
@@ -88,6 +88,7 @@ build_ecap_app() {
       [ -f build-tools/stamp-version.cjs ] && node build-tools/stamp-version.cjs || true
       echo -e "  ${GRAY}  npm install…${NC}"
       npm install --no-audit --no-fund 2>&1 | tail -3 || echo -e "  ${YELLOW}  ! npm install даде грешка${NC}"
+      node "$SCRIPT_DIR/desktop-prebuild.cjs" "$dir" electron/pupikes-updater   # ъпдейтър + версия (вдига я само при променен код)
       if [ "${PRIV_ONLY}" != "apk" ]; then
           echo -e "  ${GRAY}  Windows .exe (electron-builder) → release/…${NC}"
           npm run dist 2>&1 | tail -4 || echo -e "  ${YELLOW}  ! .exe билдът се провали — пропуснато${NC}"
@@ -97,6 +98,8 @@ build_ecap_app() {
       elif [ -n "${ANDROID_HOME:-}" ] || [ -n "${ANDROID_SDK_ROOT:-}" ]; then
           echo -e "  ${GRAY}  Android APK → release/…${NC}"
           npm run android:add >/dev/null 2>&1 || true
+          _v="$(node -p "require('./package.json').version")"
+          node "$SCRIPT_DIR/inject-updater.mjs" android --all --version "$_v"
           npm run android:apk 2>&1 | tail -4 || echo -e "  ${YELLOW}  ! APK билдът се провали — пропуснато${NC}"
       else
           echo -e "  ${YELLOW}  APK пропуснат: няма Android SDK (ANDROID_HOME) на тази машина.${NC}"
@@ -105,17 +108,18 @@ build_ecap_app() {
       # Най-новият portable .exe → apk/<pub> (оттам точка 65 / sync-apps го качва на pupikes.app,
       # където се сваля от картата на приложението; описан е в apk/catalog.json → files.windows).
       if [ -n "$pub" ]; then
-          local exe; exe="$(ls -t release/*-portable.exe 2>/dev/null | head -1)"
-          if [ -n "$exe" ] && cp -f "$exe" "$PROJECT_ROOT/apk/$pub"; then
-              echo -e "  ${GREEN}  ✓ .exe → apk/${pub} (за pupikes.app)${NC}"
+          [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pub"
+          local apk; apk="$(ls -t release/*-"$(node -p "require('./package.json').version")"-android-*.apk 2>/dev/null | head -1)"
+          if [ -n "$apk" ] && mkdir -p "$PROJECT_ROOT/apk/other/site" && cp -f "$apk" "$PROJECT_ROOT/apk/other/site/${pub}-android-release.apk"; then
+              echo -e "  ${GREEN}  ✓ APK → apk/other/site/${pub}-android-release.apk (за автоматичния ъпдейт)${NC}"
           fi
       fi
     )
     return 0
 }
 
-[ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo" "PupikesSendTo-portable.exe"
-[ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"   "Pupikes-Desk-portable.exe"
+[ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo" "PupikesSendTo"
+[ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"   "Pupikes-Desk"
 
 # ─────────────────────── Pupikes Дом (5 роли обвивки) ───────────────────────
 if [ "$DO_DOM" = 1 ]; then
@@ -128,6 +132,7 @@ if [ "$DO_DOM" = 1 ]; then
     else
         ( cd "$PROJECT_ROOT/private/pupikes-dom/apps" || exit 0
           [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
+          node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-dom/apps electron/pupikes-updater --gated
           case "$PRIV_ONLY" in
               exe) node build.cjs --only exe --domain "$DOM_DOMAIN" ;;
               apk) node build.cjs --only apk --domain "$DOM_DOMAIN" ;;

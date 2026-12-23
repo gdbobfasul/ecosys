@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0251
+# Version: 1.0252
 ##############################################################################
 # Pupikes — Прехвърли САМО приложенията (папката apk/: каталог + инсталационни
 # файлове) към ЕДИН ИЛИ ПОВЕЧЕ сървъра, последователно. Архивира веднъж, качва
@@ -72,6 +72,8 @@ echo ""
 WEB_APK="/var/www/html/apk"
 # НОВА структура: release APK са в apk/<магазин>/release/ ; каталог + .exe са в apk/ (най-горе).
 # СЪРВЪРЪТ получава ПЛОСКО (само release, по basename) — затова качваме apk/*/release/*.apk + каталога.
+# Списъкът „Още от Pupikes" (лапата) с цените: приложенията го теглят от https://pupikes.app/promo.json
+[ -f app-shared/promo-catalog.json ] && cp -f app-shared/promo-catalog.json apk/promo.json
 declare -a CAND_CAT=() CAND_BIN=()
 while IFS= read -r f; do CAND_CAT+=("$f"); done < <(find apk -maxdepth 1 -type f ! -name '*.apk' ! -name '*.exe')
 # САМО избраните магазини (KCY_STORES): избереш Huawei → нула RuStore в качването. По подр. двата.
@@ -99,6 +101,16 @@ if [ "${#CAND_BIN[@]}" -gt 0 ]; then
     for f in "${CAND_BIN[@]}"; do b="$(basename "$f")"; [ -n "${_seen_bn[$b]:-}" ] && continue; _seen_bn["$b"]=1; _uniq_bin+=("$f"); done
     CAND_BIN=("${_uniq_bin[@]}")
 fi
+
+# За сайта върви изданието, което само се обновява (apk/<магазин>/site/) — ако е построено; иначе магазинното.
+for i in "${!CAND_BIN[@]}"; do
+    s="${CAND_BIN[$i]/\/release\//\/site\/}"; [ -f "$s" ] && CAND_BIN[$i]="$s"
+done
+# Телефонните версии на частните приложения (Desk/SendTo/Дом) — от точки 87/88/95/97.
+if [ -z "$KCY_APPS_ONLY" ]; then for f in apk/other/site/*-release.apk; do [ -f "$f" ] && CAND_BIN+=("$f"); done; fi
+# Списъкът с версии, по който приложенията разбират, че има ъпдейт (apk/updates.json).
+node deploy-scripts/gen-updates.mjs "${CAND_BIN[@]}" || { echo -e "${RED}✗ списъкът с версиите не се направи — спирам, за да не остане разминат със сайта${NC}"; exit 1; }
+[[ " ${CAND_CAT[*]} " == *" apk/updates.json "* ]] || CAND_CAT+=("apk/updates.json")
 
 # локални sha1 на бинарните кандидати (за сравнение със сървъра)
 declare -A LH=()

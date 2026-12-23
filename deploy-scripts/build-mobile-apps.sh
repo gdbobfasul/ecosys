@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0220
+# Version: 1.0252
 ##############################################################################
 # KCY — Билд/компилация на мобилните апове от /rustore и /huawei.
 #
@@ -649,6 +649,7 @@ build_one() {
       inject_version               # versionCode (монотонен) + versionName → Android вижда ъпдейт
       inject_app_icon              # икона от store/icon.svg → android/res (sharp), ако има
       inject_installer_bridge      # нативен мост PupikesNative.getInstaller() (магазин vs sideload)
+      node "$ROOT/deploy-scripts/inject-updater.mjs" android || exit 9   # автоматичен ъпдейт (app-shared/auto-update)
       # ВАРИАНТ: при „само Релийз" (KCY_BUILD_VARIANT=release) пропускаме дебъг APK — assembleRelease
       # го прави release-apks.sh. Така не се билдва два пъти (дебъг+релийз). debug/both → правим дебъг.
       if [ "${KCY_BUILD_VARIANT:-debug}" = "release" ]; then
@@ -697,14 +698,9 @@ build_desktop_slf() {
       echo -e "  ${CYAN}→ npm install…${NC}"; npm install || { echo -e "  ${RED}✗ npm install се провали${NC}"; exit 2; }
     fi
     echo -e "  ${CYAN}→ npm run dist:portable (electron-builder, ~145MB, бавно)…${NC}"
+    node "$ROOT/deploy-scripts/desktop-prebuild.cjs" "$d" electron/pupikes-updater --gated || exit 4
     npm run dist:portable || { echo -e "  ${RED}✗ electron-builder се провали${NC}"; exit 3; }
-    EXE=$(ls -t dist-exe/*-portable.exe 2>/dev/null | head -1)
-    if [ -n "$EXE" ] && [ -f "$EXE" ]; then
-      mkdir -p "$ROOT/apk"
-      if cp -f "$EXE" "$ROOT/apk/selflearning-friend-desktop-portable.exe"; then
-        echo -e "  ${GREEN}✓ .exe → apk/selflearning-friend-desktop-portable.exe${NC}"
-      else echo -e "  ${YELLOW}! не копирах .exe в /apk${NC}"; fi
-    else echo -e "  ${YELLOW}! portable .exe не е намерен в dist-exe/${NC}"; fi
+    node "$ROOT/deploy-scripts/publish-desktop.cjs" "$d" dist-exe selflearning-friend selflearning-friend-desktop || exit 5
   )
   local rc=$?
   [ "$rc" -eq 0 ] && RESULTS+=("${GREEN}✓${NC} desktop/selflearning-friend (.exe)") || RESULTS+=("${RED}✗${NC} desktop/selflearning-friend (.exe) (код $rc)")

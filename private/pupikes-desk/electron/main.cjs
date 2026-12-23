@@ -108,6 +108,8 @@ if (!app.requestSingleInstanceLock()) {
     } catch (e) { appLog('second-instance ГРЕШКА: ' + (e && e.message || e)); try { createWindow(); } catch (_) {} }
   });
 
+// Автоматичен ъпдейт. Докато някой е свързан към този компютър (прозорецът е скрит заради връзката) — не рестартираме.
+require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-desk', busy: () => remoteBusy });
 app.whenReady().then(() => {
   appLog('whenReady → създавам прозореца');
   license.recordUse();                 // брои тази употреба (освен ако вече е активирано)
@@ -146,8 +148,9 @@ app.whenReady().then(() => {
 // ── Авто-старт при вход в Windows (чрез планирана задача — виж wintask.cjs) ──
 // Като AnyDesk: при свързване към този компютър скриваме прозореца на Pupikes-Desk (за да не пречи на
 // отдалечения екран), а при прекъсване го връщаме. backgroundThrottling:false пази споделянето живо.
-ipcMain.on('win-minimize', () => { try { if (win) win.minimize(); } catch (_) {} });
-ipcMain.on('win-restore', () => { try { if (win) { if (win.isMinimized()) win.restore(); win.show(); } } catch (_) {} });
+let remoteBusy = false;
+ipcMain.on('win-minimize', () => { remoteBusy = true; try { if (win) win.minimize(); } catch (_) {} });
+ipcMain.on('win-restore', () => { remoteBusy = false; try { if (win) { if (win.isMinimized()) win.restore(); win.show(); } } catch (_) {} });
 // Истината за състоянието е самата планирана задача (а не само запомненият флаг).
 ipcMain.handle('autostart-get', async () => { try { return await wintask.isEnabled(); } catch (_) { return false; } });
 ipcMain.handle('autostart-set', async (_e, on) => {

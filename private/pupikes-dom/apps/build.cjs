@@ -127,11 +127,15 @@ if (wantApk) {
           copyGoogleServices(); applyGoogleServicesGradle();
           setApplicationId(role.appId);
           setAppLabel(role.appName);
+          run(`node ../../../deploy-scripts/inject-updater.mjs android --all --gated --version ${VERSION}`);   // автоматичен ъпдейт
           run(`${gradlew} assembleDebug`, ANDROID);
           const apk = newestApk();
           if (apk) {
             const dest = path.join(RELEASE, `Pupikes-Dom-${role.role}-${VERSION}-debug.apk`);
             fs.copyFileSync(apk, dest);
+            const pub = path.join(ROOT, '../../../apk/other/site');   // за автоматичния ъпдейт (качва го точка 65)
+            fs.mkdirSync(pub, { recursive: true });
+            fs.copyFileSync(apk, path.join(pub, `Pupikes-Dom-${role.role}-release.apk`));
             summary.push(`${C.g}✓${C.x} APK ${role.role} → release/${path.basename(dest)}`);
           } else summary.push(`${C.r}✗${C.x} APK ${role.role}: не намерих .apk`);
         } catch (e) { summary.push(`${C.r}✗${C.x} APK ${role.role}: ${String(e.message || e).split('\n')[0]}`); }
@@ -151,6 +155,7 @@ if (wantExe) {
       run('npx electron-builder --win');
       const outs = fs.existsSync(RELEASE) ? fs.readdirSync(RELEASE).filter(f => /\.exe$/i.test(f)) : [];
       outs.forEach(o => summary.push(`${C.g}✓${C.x} .exe Център → release/${o}`));
+      if (outs.length) run('node ../../../deploy-scripts/publish-desktop.cjs private/pupikes-dom/apps release pupikes-dom-center Pupikes-Dom-Center');
       if (!outs.length) summary.push(`${C.y}◦${C.x} .exe: не намерих .exe в release/`);
     } catch (e) { summary.push(`${C.r}✗${C.x} .exe Център: ${String(e.message || e).split('\n')[0]}`); }
   }

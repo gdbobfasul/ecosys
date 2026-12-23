@@ -1,5 +1,5 @@
 'use strict';
-// i18n за Pupikes-Lock (клиент: заключващ екран + обучение + предупреждение) — 15 езика.
+// i18n за Pupikes-Club-Manager (клиент: заключващ екран + обучение + предупреждение) — 15 езика.
 // data-i18n / data-i18n-ph превеждат статичните текстове; CLI18N.t(key,params) — динамичните.
 (function (root) {
   var LANGS = [["bg","Български"],["en","English"],["ru","Русский"],["uk","Українська"],["de","Deutsch"],["fr","Français"],["es","Español"],["es-MX","Español (México)"],["it","Italiano"],["pt","Português"],["ar","العربية"],["hi","हिन्दी"],["ja","日本語"],["ky","Кыргызча"],["zh-Hant","繁體中文"]];

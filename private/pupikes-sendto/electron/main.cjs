@@ -54,6 +54,9 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 
+  // Автоматичен ъпдейт. При жива връзка с друго устройство (трансфер) — не рестартираме.
+  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-sendto',
+    busy: () => !!win && !win.isDestroyed() && win.webContents.executeJavaScript("typeof pc !== 'undefined' && !!pc && (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected')") });
   app.whenReady().then(() => {
     // Камерата (QR скенер) — разрешаваме заявките за media вътре в приложението.
     try { session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media')); } catch (_) {}

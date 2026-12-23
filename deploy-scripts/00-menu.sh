@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0251
+# Version: 1.0252
 ##############################################################################
 # KCY Ecosystem — Start Menu
 # Един menu item = един реален скрипт. Параметрите се питат след избор.
@@ -570,7 +570,7 @@ show_menu() {
         "Инсталира оптимално: Node/git + Claude Code CLI + БЕЗПЛАТЕН локален ИИ (Ollama, модел по RAM/VRAM). Акаунтът НЕ се клонира — влизаш ти на място." \
         "Опции: 1) croc пренос  2) офлайн пакет (USB)  3) само план (probe)  4) самотест. private/migrate-bot/."
 
-    item "99" "Pupikes-Lock — билд (.exe) + сървърна част (relay)" \
+    item "99" "Pupikes-Club-Manager — билд (.exe) + сървърна част (relay)" \
         "Компютърен клуб: заключва офис компютри 1–6 по предплатено време/график, пуска обучения (прозорец), инсталира приложения през локалния ИИ, счетоводство." \
         "Опции: 1) билд на .exe (мастер+агент, nsis+portable → release/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/)   3) тестове (npm test)   4) настройка на сървърния ИИ (Ollama + нецензуриран модел, отделна инстанция :11435)." \
         "Агентите се връзват към relay-а (wss://<домейн>/lock/) без ръчна настройка. Ролята при пускане: мастер (по подр.) / --role=client. private/pupikes-lock/."
@@ -3016,7 +3016,7 @@ run_choice() {
 
         99)
             echo ""
-            echo -e "${BOLD}${CYAN}  Pupikes-Lock — компютърен клуб (заключване/обучение/инсталации)${NC}"
+            echo -e "${BOLD}${CYAN}  Pupikes-Club-Manager — компютърен клуб (заключване/обучение/инсталации)${NC}"
             echo ""
             cd "$SCRIPT_DIR/.."
             echo -e "    1) Билд на .exe (мастер+агент · nsis + portable → release/)"
@@ -3031,11 +3031,11 @@ run_choice() {
                         ( cd private/pupikes-lock
                           [ -d node_modules ] || { echo -e "  ${YELLOW}[0/2] npm install (electron + builder, еднократно, дълго)...${NC}"; npm install; }
                           echo -e "  ${YELLOW}[1/2] Билд (electron-builder)...${NC}"
+                          node "$PROJECT_ROOT/deploy-scripts/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 0
                           if npm run dist; then echo -e "  ${GREEN}✓ Готово → private/pupikes-lock/release/${NC}"; ls -1 release/*.exe 2>/dev/null
                               # portable .exe → apk/ (оттам точка 65 го качва на pupikes.app; описан е в apk/catalog.json)
-                              PLEXE="$(ls -t release/*.exe 2>/dev/null | grep -v ' Setup ' | head -1)"
-                              [ -n "$PLEXE" ] && cp -f "$PLEXE" "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe" \
-                                  && echo -e "  ${GREEN}✓ .exe → apk/Pupikes-Lock-portable.exe (за pupikes.app)${NC}"
+                              rm -f "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe"   # старото име
+                              node "$PROJECT_ROOT/deploy-scripts/publish-desktop.cjs" private/pupikes-lock release pupikes-lock Pupikes-Club-Manager
                           else echo -e "  ${RED}✗ билдът се провали${NC}"; fi )
                     fi ;;
                 2)

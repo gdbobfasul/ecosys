@@ -1,4 +1,4 @@
-// Version: 1.0013
+// Version: 1.0252
 // ecosystem.js — екран „Още от Pupikes": бутон „Pupikes" в ЕДИННАТА долна лента
 // (core/pupikes-bar.js) + showcase списък на ДРУГИТЕ приложения (снимка + ИМЕ + описание 15 езика +
 // линк към приложението). Footer „Pupikes publisher 2026". БЕЗ изскачащи реклами
@@ -15,7 +15,7 @@ import { pupikesBarButton } from './pupikes-bar.js';
 // Иконата на футъра = компактна лапа-лого на Pupikes (наподобява patch/pupikes-logo.svg), НЕ емоджи.
 const PUPIKES_PAW = '<svg viewBox="0 0 100 100" width="20" height="20" aria-hidden="true"><g fill="#C6935F"><ellipse cx="50" cy="66" rx="21" ry="16"/><ellipse cx="27" cy="45" rx="8.5" ry="11"/><ellipse cx="42.5" cy="33" rx="8.5" ry="12"/><ellipse cx="57.5" cy="33" rx="8.5" ry="12"/><ellipse cx="73" cy="45" rx="8.5" ry="11"/></g></svg>';
 
-const CATALOG_URL_REMOTE = 'https://selflearning.bot.nu/promo/pupikes-promo.json';
+const CATALOG_URL_REMOTE = 'https://pupikes.app/promo.json';
 const CATALOG_URL_LOCAL = './pupikes-promo.json';
 let CACHE = null;
 
@@ -36,6 +36,8 @@ async function fetchCatalog(url, timeoutMs) {
 async function loadCatalog() {
   if (CACHE) return CACHE;
   let cat = await fetchCatalog(CATALOG_URL_REMOTE, 6000);
+  // Без връзка → последният списък, изтеглен от автоматичния ъпдейт; после вграденият в билда.
+  if (!cat || !Array.isArray(cat.apps)) { try { cat = JSON.parse(window.PupikesUpdater.promo()); } catch (e) {} }
   if (!cat || !Array.isArray(cat.apps)) cat = await fetchCatalog(CATALOG_URL_LOCAL, 4000);
   if (cat && Array.isArray(cat.apps)) CACHE = cat;
   return CACHE;

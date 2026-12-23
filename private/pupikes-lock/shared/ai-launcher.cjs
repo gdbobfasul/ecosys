@@ -1,4 +1,4 @@
-/* Pupikes-Lock — авто-старт на нужната Ollama инстанция (SPEC §10, docs/AI.md).
+/* Pupikes-Club-Manager — авто-старт на нужната Ollama инстанция (SPEC §10, docs/AI.md).
  * Когато операторът избере ИИ от бутона (setAI) или дойде задача за инсталация, сървърът
  * се грижи избраната Ollama инстанция ДА ВЪРВИ: ако не отговаря — пуска я сам
  * (`ollama serve` с правилните OLLAMA_HOST/OLLAMA_MODELS). Чист Node (без Electron). */

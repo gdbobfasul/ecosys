@@ -1228,7 +1228,8 @@
      "legal": false,
      "files": {
       "windows": "PupikesSendTo-portable.exe"
-     }
+     },
+     "updateFiles": ["PupikesSendTo-android-release.apk"]
     },
     {
      "id": "pupikes-desk",
@@ -1239,7 +1240,8 @@
      "legal": false,
      "files": {
       "windows": "Pupikes-Desk-portable.exe"
-     }
+     },
+     "updateFiles": ["Pupikes-Desk-android-release.apk"]
     }
    ]
   },
@@ -1256,13 +1258,13 @@
    "apps": [
     {
      "id": "pupikes-lock",
-     "name": "Pupikes Lock",
+     "name": "Pupikes Club Manager",
      "cat": "business",
      "show": true,
      "download": true,
      "legal": false,
      "files": {
-      "windows": "Pupikes-Lock-portable.exe"
+      "windows": "Pupikes-Club-Manager-portable.exe"
      }
     }
    ]

@@ -1,4 +1,4 @@
-/* Pupikes-Lock — КЛИЕНТСКИ АГЕНТ. Фон: връзка с мастера, устойчив брояч на платено време
+/* Pupikes-Club-Manager — КЛИЕНТСКИ АГЕНТ. Фон: връзка с мастера, устойчив брояч на платено време
  * (оцелява при рестарт/ток), заключване при изтичане, пазач на не-системни приложения. */
 'use strict';
 const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage } = require('electron');
@@ -12,7 +12,8 @@ const { AgentLogic } = require('./agent-logic.cjs');
 const SCH = require('../shared/schedule.cjs');
 const CRS = require('../shared/courses.cjs');
 let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
-let updater = null; try { updater = require('../shared/update-check.cjs'); } catch {}
+const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
+global.__plBusy = () => !!session && session.status === 'active';
 
 const DEV = !!process.env.PL_DEV;                      // мек режим: заключващите прозорци не са kiosk
 const SAVE_EVERY_MS = 120000;                          // устойчив запис на всеки 2 минути
@@ -20,7 +21,7 @@ const cfgFile = () => path.join(app.getPath('userData'), 'client.json');
 const logFile = () => path.join(app.getPath('userData'), 'client.log');
 // Вграден rendezvous адрес (Р1 zero-touch): по подразбиране relay-ът на KCY сървъра → многото
 // клиенти се включват БЕЗ ръчна настройка. Сменяемо в client.json (masterUrl), напр. LAN тест.
-let cfg = { code: null, masterUrl: 'wss://take.offbitch.com/lock/', updateUrl: 'https://take.offbitch.com/lock/version.json', blocker: { enabled: true, mode: 'log' } };
+let cfg = { code: null, masterUrl: 'wss://take.offbitch.com/lock/', blocker: { enabled: true, mode: 'log' } };
 
 function log(s) { try { fs.appendFileSync(logFile(), new Date().toISOString() + ' ' + s + '\n'); } catch {} }
 function loadCfg() {
@@ -173,7 +174,7 @@ async function runInstall(id, proposal, approved, licenseKey) {
 function showTraining(m) {
   if (!trainWin || trainWin.isDestroyed()) {
     trainWin = new BrowserWindow({
-      width: 900, height: 640, title: 'Pupikes-Lock — Обучение', backgroundColor: '#0f1420',
+      width: 900, height: 640, title: 'Pupikes-Club-Manager — Обучение', backgroundColor: '#0f1420',
       webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
     });
     trainWin.setMenuBarVisibility(false);
@@ -213,7 +214,7 @@ function presentLesson(lf, cd) {
   log('авто-презентация: ' + cd.course.key + ' урок #' + lf.no + ' (' + lf.date + ')');
   if (!lessonWin || lessonWin.isDestroyed()) {
     lessonWin = new BrowserWindow({
-      width: 1000, height: 700, title: 'Pupikes-Lock — Обучение', backgroundColor: '#0f1420',
+      width: 1000, height: 700, title: 'Pupikes-Club-Manager — Обучение', backgroundColor: '#0f1420',
       webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
     });
     lessonWin.setMenuBarVisibility(false);
@@ -243,19 +244,6 @@ function showNotice(data) {
 }
 function hideNotice() { if (noticeWin && !noticeWin.isDestroyed()) { try { noticeWin.destroy(); } catch {} noticeWin = null; } }
 
-/* ---------- авто-ъпдейт (§11) ---------- */
-async function checkUpdate() {
-  if (!updater) return;
-  try {
-    let ver = '0.0.0'; try { ver = require('../package.json').version; } catch {}
-    const r = await updater.checkForUpdate(ver, { url: cfg.updateUrl });
-    if (r.available) {
-      log('нова версия ' + r.version + (r.url ? ' → ' + r.url : ''));
-      showNotice('Налична е нова версия ' + r.version + ' — ще се приложи при следващ рестарт.');
-    }
-  } catch (e) { log('update check: ' + (e.message || e)); }
-}
-
 /* ---------- реакция на промяна в сесията ---------- */
 function applySession(s) {
   if (s.status !== uiStatus) { uiStatus = s.status; report(); }  // веднага при смяна на състоянието
@@ -271,7 +259,7 @@ function showLock(kind) {
   for (const d of screen.getAllDisplays()) {
     const base = { backgroundColor: '#f7c6d0', webPreferences: { preload: path.join(__dirname, 'preload.cjs') } };
     const opts = DEV
-      ? Object.assign({ width: 860, height: 560, title: 'Pupikes-Lock (DEV)' }, base)      // безопасен прозорец за тест
+      ? Object.assign({ width: 860, height: 560, title: 'Pupikes-Club-Manager (DEV)' }, base)      // безопасен прозорец за тест
       : Object.assign({ x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
           frame: false, fullscreen: true, kiosk: true, alwaysOnTop: true, skipTaskbar: true,
           closable: false, minimizable: false, maximizable: false, resizable: false, movable: false }, base);
@@ -302,14 +290,15 @@ function updateTray() {
   if (!tray) return;
   const s = session ? session.status : '—';
   const txt = { waiting: 'чака активиране', active: 'активен', expired: 'ЗАКЛЮЧЕН', unlocked: 'отключен' }[s] || s;
-  tray.setToolTip('Pupikes-Lock агент · ' + txt + (seq != null ? ' · №' + seq : ''));
+  tray.setToolTip('Pupikes-Club-Manager агент · ' + txt + (seq != null ? ' · №' + seq : ''));
 }
 function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
   tray = new Tray(img);
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Pupikes-Lock агент', enabled: false },
+    { label: 'Pupikes-Club-Manager агент', enabled: false },
     { type: 'separator' },
+    updater.trayItem(),
     { label: 'Изход (оператор)', click: () => { app.__allowQuit = true; app.quit(); } },
   ]));
   updateTray();
@@ -340,7 +329,13 @@ else {
     state.init(app.getPath('userData'));
     session = new Session({ onChange: applySession });
 
-    try { app.setLoginItemSettings({ openAtLogin: true }); } catch {}
+    // Истинският .exe (portable се разопакова във временна папка) + ролята — иначе след рестарт не тръгва като клиент.
+    try {
+      if (app.isPackaged) {
+        app.setLoginItemSettings({ openAtLogin: false, name: 'electron.app.Pupikes-Lock' });   // старото име
+        app.setLoginItemSettings({ openAtLogin: true, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: ['--role=client'] });
+      } else app.setLoginItemSettings({ openAtLogin: true });
+    } catch {}
     createTray();
 
     session.restore();                          // ← рестарт/ток: продължаваме с оставащото време
@@ -355,9 +350,6 @@ else {
 
     refreshDisks(); setInterval(refreshDisks, 5 * 60 * 1000);   // дискове: при старт + на 5 мин
     connect();
-    // Авто-ъпдейт (§11): проверка при старт (след 8с) и веднъж седмично.
-    setTimeout(checkUpdate, 8000);
-    setInterval(checkUpdate, 7 * 24 * 3600 * 1000);
     startBlocker(Object.assign({ log }, cfg.blocker));
     log('агент стартиран · код ' + cfg.code + ' · възстановено състояние: ' + session.status + ' / ' + session.remainingSec + 'с');
   });

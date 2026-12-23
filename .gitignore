@@ -219,3 +219,10 @@ private/pupikes-sendto/release/*.7z
 # old plain copies of .env (env-vault.mjs unlock); only env.vault goes to git
 .env.replaced-*
 env.vault.tmp
+
+# автоматичен ъпдейт: генерират се при качване/билд (gen-updates.mjs, publish-desktop.cjs)
+apk/updates.json
+apk/promo.json
+update-auth.txt
+pupikes-update-auth.txt
+apk/other/

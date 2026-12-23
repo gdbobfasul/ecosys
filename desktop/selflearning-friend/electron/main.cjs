@@ -124,6 +124,7 @@ if (!gotLock) {
     }
   });
 
+  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'selflearning-friend' });   // автоматичен ъпдейт
   app.whenReady().then(() => {
     // Регистрираме агентските IPC handlers (FS/shell/SSH/Playwright) ПРЕДИ прозореца.
     // Гейтът по кодова дума живее в renderer-а; тук само изпълняваме поисканото.
