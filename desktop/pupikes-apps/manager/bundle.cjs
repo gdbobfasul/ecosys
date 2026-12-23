@@ -24,6 +24,7 @@ const engine = (u, exe) => fs.readdirSync(u, { recursive: true, withFileTypes: t
   .filter((f) => !f.startsWith('resources/')).map((f) => (f === exe ? 'exe' : f) + ':' + sha(path.join(u, f))).sort().join('\n');
 
 const RUNTIME = `  SetOverwrite on
+  ClearErrors
   CopyFiles /SILENT "$EXEDIR\\..\\..\\*.dll" "$INSTDIR"
   CopyFiles /SILENT "$EXEDIR\\..\\..\\*.pak" "$INSTDIR"
   CopyFiles /SILENT "$EXEDIR\\..\\..\\*.bin" "$INSTDIR"
@@ -41,7 +42,7 @@ const RUNTIME = `  SetOverwrite on
 module.exports = function bundle(built) {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
   const tmp = path.join(__dirname, 'release/slim'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-  let same = '', nsh = '!macro customInstall\n';
+  let same = '', nsh = '!macro customInstall\n  Push $0\n  Push $1\n  Push $2\n  FileOpen $2 "$INSTDIR\\resources\\bundle\\install.log" w\n';
   for (const [rel, upd] of APPS) {
     const dir = path.join(ROOT, rel);
     if (!built.includes(rel)) {
@@ -65,9 +66,24 @@ module.exports = function bundle(built) {
     fs.copyFileSync(path.join(tmp, 'out', exe), path.join(OUT, exe));
     console.log('  + ' + name + ' ' + p.version + ' (' + (fs.statSync(path.join(OUT, exe)).size / 1048576).toFixed(1) + ' MB)');
     // при ъпдейт на Manager вече инсталираните не се пипат: те се обновяват сами и може точно тогава да работят
-    nsh += '  IfFileExists "$LOCALAPPDATA\\Programs\\' + p.name + '\\' + exe + '" +2\n  nsExec::Exec \'"$INSTDIR\\resources\\bundle\\' + exe + '" /S\'\n';
+    // Антивирусът понякога държи току-що записан файл и инсталаторът се проваля → до 5 опита; резултатът е в install.log
+    const l = p.name.replace(/\W/g, '_');
+    nsh += `  IfFileExists "$LOCALAPPDATA\\Programs\\${p.name}\\${exe}" done_${l}
+  StrCpy $1 0
+  try_${l}:
+  IntOp $1 $1 + 1
+  nsExec::Exec '"$INSTDIR\\resources\\bundle\\${exe}" /S'
+  Pop $0
+  FileWrite $2 "${name}: try $1, result $0$\\r$\\n"
+  StrCmp $0 "0" 0 +2
+  IfFileExists "$LOCALAPPDATA\\Programs\\${p.name}\\${exe}" done_${l}
+  IntCmp $1 5 done_${l}
+  Sleep 2000
+  Goto try_${l}
+  done_${l}:
+`;
   }
-  fs.writeFileSync(path.join(__dirname, 'bundle.nsh'), '\ufeff' + nsh + '!macroend\n');
+  fs.writeFileSync(path.join(__dirname, 'bundle.nsh'), '\ufeff' + nsh + '  FileClose $2\n  Pop $2\n  Pop $1\n  Pop $0\n!macroend\n');
   fs.rmSync(tmp, { recursive: true, force: true });
   return { engine: same };
 };
