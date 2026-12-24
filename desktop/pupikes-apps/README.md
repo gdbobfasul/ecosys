@@ -2,11 +2,12 @@
 
 | Папка | Програма | Какво прави |
 |---|---|---|
-| `manager` | Pupikes-Manager | Страница с бутони. Носи останалите седем в себе си: един инсталатор слага всичко, без интернет (`manager/bundle.cjs`). |
+| `manager` | Pupikes-Manager | Страница с бутони. Носи останалите осем в себе си: един инсталатор слага всичко, без интернет (`manager/bundle.cjs`). |
 | `authenticator` | Pupikes-Authenticator | Същото приложение като на телефона; екранът идва от `rustore/authenticator`. |
 | `organizer` | Pupikes-Organizer | Еднакви и подобни файлове: преглед, местене, връщане. |
 | `chat` | Pupikes-Chat | Прозорец към чата. |
 | `install-n-learn` | Pupikes-Install-n-Learn | Обученията и инсталиране/настройване на програми: преподавател и курсист. Правилата и цените са от `private/pupikes-lock`. |
+| `ai` | Pupikes-AI | Инсталира по избор Claude Code или ИИ без ограничения (Ollama + модел според компютъра) и разговор с него. Същото от старт-менюто: точка 100 (`ai/cli.cjs`). Самите ИИ се теглят от интернет. |
 
 Pupikes-Club-Manager, Pupikes-Desk и Pupikes-SendTo са в `private/`.
 

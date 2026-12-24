@@ -14,7 +14,8 @@ const APPS = [
   { id: 'pupikes-sendto', name: 'Pupikes-SendTo', exe: 'PupikesSendTo', icon: '📤' },
   { id: 'pupikes-authenticator', name: 'Pupikes-Authenticator', exe: 'Pupikes-Authenticator', icon: '🔐' },
   { id: 'pupikes-organizer', name: 'Pupikes-Organizer', exe: 'Pupikes-Organizer', icon: '🗂️' },
-  { id: 'pupikes-chat', name: 'Pupikes-Chat', exe: 'Pupikes-Chat', icon: '💬' }
+  { id: 'pupikes-chat', name: 'Pupikes-Chat', exe: 'Pupikes-Chat', icon: '💬' },
+  { id: 'pupikes-ai', name: 'Pupikes-AI', exe: 'Pupikes-AI', icon: '🤖' }
 ];
 
 const isFile = (p) => { try { return !!p && fs.statSync(p).isFile(); } catch { return false; } };

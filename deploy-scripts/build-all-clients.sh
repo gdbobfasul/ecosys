@@ -147,7 +147,7 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
         fi
         # Програмите: готовите от предишното пускане се прескачат. Manager носи всички → зависи от кода на всички.
         _todo=()
-        for _n in authenticator organizer chat install-n-learn manager; do
+        for _n in authenticator organizer chat install-n-learn ai manager; do
             case "$_n" in
                 authenticator)   _src=(rustore/authenticator) ;;
                 install-n-learn) _src=(private/pupikes-lock private/migrate-bot/app-install.mjs) ;;

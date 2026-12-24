@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const HERE = __dirname, ROOT = path.join(HERE, '../..');
-const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'manager'];   // Manager е последен: носи всички останали в себе си
+const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'ai', 'manager'];   // Manager е последен: носи всички останали в себе си
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));
 const names = only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];

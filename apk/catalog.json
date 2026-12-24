@@ -1274,6 +1274,17 @@
      "files": {
       "windows": "Pupikes-Organizer-portable.exe"
      }
+    },
+    {
+     "id": "pupikes-ai",
+     "name": "Pupikes AI",
+     "cat": "tools",
+     "show": true,
+     "download": true,
+     "legal": false,
+     "files": {
+      "windows": "Pupikes-AI-portable.exe"
+     }
     }
    ]
   },

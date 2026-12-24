@@ -1,5 +1,5 @@
 // Version: 1.0252
-// Чантата на Pupikes-Manager: седемте програми в един инсталатор, без никакво теглене после.
+// Чантата на Pupikes-Manager: осемте програми в един инсталатор, без никакво теглене после.
 // Всички ползват един и същ Electron, затова в manager/bundle/ влизат малки инсталатори само със собствената част на
 // всяка програма; двигателя си взимат от инсталирания до тях Manager. Иначе те са истински: същите папка, ярлик,
 // деинсталиране и собствен автоматичен ъпдейт като при обикновения инсталатор.
@@ -12,7 +12,7 @@ const HERE = path.join(__dirname, '..'), ROOT = path.join(HERE, '../..'), OUT = 
 const EB = path.join(HERE, 'node_modules/electron-builder/cli.js');
 const APPS = [   // [папка, подпапка на ъпдейтъра]; редът е като бутоните
   ['private/pupikes-lock', 'shared/pupikes-updater'], ['desktop/pupikes-apps/install-n-learn'], ['private/pupikes-desk', 'electron/pupikes-updater'], ['private/pupikes-sendto', 'electron/pupikes-updater'],
-  ['desktop/pupikes-apps/authenticator'], ['desktop/pupikes-apps/organizer'], ['desktop/pupikes-apps/chat']
+  ['desktop/pupikes-apps/authenticator'], ['desktop/pupikes-apps/organizer'], ['desktop/pupikes-apps/chat'], ['desktop/pupikes-apps/ai']
 ];
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 function eb(dir, args) {

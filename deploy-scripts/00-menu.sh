@@ -576,6 +576,11 @@ show_menu() {
         "Опции: 1) билд на .exe (мастер+агент, nsis+portable → release/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/) + сървъра за синхронизиране на Pupikes-Authenticator (ws :7714 + /authsync/)   3) тестове (npm test)   4) настройка на сървърния ИИ (Ollama + нецензуриран модел, отделна инстанция :11435)." \
         "Агентите се връзват към relay-а (wss://<домейн>/lock/) без ръчна настройка. Ролята при пускане: мастер (по подр.) / --role=client. private/pupikes-lock/."
 
+    item "100" "Изкуствен интелект без ограничения — инсталирай на ТОЗИ компютър" \
+        "Сваля и инсталира Ollama + модел, който не отказва теми, избран според видеокартата и паметта. После работи без интернет и такси." \
+        "Прекъсне ли интернетът, пусни пак — продължава от същото място. На работния плот остава икона „AI без ограничения\"." \
+        "За друг компютър: програмата Pupikes-AI (влиза и в Pupikes-Manager) — избор между Claude Code и ИИ без ограничения."
+
     echo -e "  ${GRAY}Свободни номера: (няма 87-89 вече)   ·   запазени: 60-64 (FILL DATA), 70-76 (токени), 78 (имейл-бот), 79 (organizer-бот), 80-85 (selflearning/medikit), 86 (job-бот), 87-89 (sendto/desk/turn), 90-92 (ботове), 93 (ads-бот), 94 (Pupikes Дом локален тест), 95 (Pupikes Дом сървър+апове)${NC}"
     echo ""
     echo -e "  ${BOLD}q${NC})  Изход"
@@ -2898,8 +2903,8 @@ run_choice() {
             echo -e "${BOLD}${CYAN}  Компилирай ВСИЧКИ приложения (без деплой) — какъв обхват?${NC}"
             echo -e "    1) Всичко — магазинни APK + SendTo + Desk + Дом (.exe + APK) + програмите на Manager  [по подразбиране]"
             echo -e "    2) Само магазинните апове (rustore/huawei)"
-            echo -e "    3) Само частните (SendTo · Desk · Дом · Club-Manager · Manager · Install-n-Learn · Organizer · Authenticator · Chat)"
-            echo -e "    4) Само .exe-тата — всички програми за компютър (Manager и седемте, които инсталира + Дом-Център)"
+            echo -e "    3) Само частните (SendTo · Desk · Дом · Club-Manager · Manager · Install-n-Learn · Organizer · Authenticator · Chat · AI)"
+            echo -e "    4) Само .exe-тата — всички програми за компютър (Manager и осемте, които инсталира + Дом-Център)"
             echo -e "    5) Само APK-тата (магазинни + частни)"
             read -p "  Избери [1-5, Enter=1]: " CMODE
             case "${CMODE:-1}" in
@@ -3117,6 +3122,13 @@ run_choice() {
             press_enter
             ;;
 
+        100)
+            # ── ИИ без ограничения на този компютър (същото ядро като програмата Pupikes-AI) ──
+            echo ""
+            if command -v node >/dev/null 2>&1; then node "$PROJECT_ROOT/desktop/pupikes-apps/ai/cli.cjs"
+            else echo -e "  ${RED}✗ Липсва Node.${NC}"; false; fi
+            ;;
+
         q|Q) trap - EXIT; echo "Чао!"; exit 0 ;;
         *) echo "Невалиден избор."; sleep 1 ;;
     esac
@@ -3160,7 +3172,7 @@ print_end_banner() {
 # === MAIN LOOP ===
 while true; do
     show_menu
-    read -p "Избери [1-92, q · напиши /дума за търсене]: " choice
+    read -p "Избери [1-100, q · напиши /дума за търсене]: " choice
     # Търсачка в менюто: „/дума" филтрира опциите (по номер/заглавие/описание).
     case "$choice" in
         /*) search_menu "${choice#/}"; press_enter; continue ;;

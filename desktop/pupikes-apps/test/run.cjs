@@ -1,5 +1,5 @@
 // Version: 1.0252
-// node test/run.cjs — проверява логиката на Manager, Organizer и Learn без прозорци. Работи само във временна папка.
+// node test/run.cjs — проверява логиката на Manager, Organizer, AI и Learn без прозорци. Работи само във временна папка.
 // Преди това веднъж: node build.cjs install-n-learn --prepare
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
@@ -51,6 +51,43 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
   await ok('manager: пуснатата програма не наследява средата на Manager', async () => {
     const e = M.cleanEnv({ PORTABLE_EXECUTABLE_FILE: 'm', PORTABLE_EXECUTABLE_DIR: 'd', ELECTRON_RUN_AS_NODE: '1', PATH: 'p' }); assert.deepEqual(e, { PATH: 'p' });
   });
+
+  const AI = require('../ai/engine.cjs'), http = require('http');
+  await ok('ai: моделът и дискът се избират според компютъра', async () => {
+    const r = (vram, ram) => AI.recommend({ vram, ram }).name;
+    assert.deepEqual([r(24, 40), r(16, 16), r(12, 16), r(8, 16), r(4, 8), r(0, 32), r(0, 16), r(0, 8), r(0, 4)], ['Qwen 3.6 27B', 'GPT-OSS 20B', 'Qwen 3 14B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 2B', 'Qwen 3.5 0.8B']);
+    const big = AI.MODELS[0], d = (c, x) => AI.pickDrive({ disks: [{ drive: 'C:', freeGB: c }, { drive: 'D:', freeGB: x }] }, big);
+    assert.equal(d(26, 763), 'D:'); assert.equal(d(100, 763), 'C:'); assert.equal(d(20, 20), null);
+  });
+  const data = crypto.randomBytes(300000), seen = []; let mode = 'cut', pulls = 0;
+  const web = http.createServer((q, s) => {
+    if (q.url === '/f') {
+      const from = Number((/bytes=(\d+)/.exec(q.headers.range || '') || [])[1] || 0); seen.push(from); if (mode === '404') { s.writeHead(404); return s.end(); }
+      s.writeHead(from ? 206 : 200, { 'content-length': data.length - from }); if (mode === 'cut') { mode = 'ok'; s.write(data.subarray(0, 100000)); return setTimeout(() => s.destroy(), 100); } return s.end(data.subarray(from));
+    }
+    let b = ''; q.on('data', (x) => { b += x; }).on('end', () => {
+      b = b ? JSON.parse(b) : {}; const line = (o) => s.write(JSON.stringify(o) + '\n');
+      if (q.url === '/api/pull') { pulls++; if (mode === 'old') { s.writeHead(412); return s.end('{"error":"requires a newer version of Ollama"}'); } if (mode === 'space') { line({ error: 'write: no space left on device' }); return s.end(); } line({ status: 'x', digest: 'a', total: 10, completed: pulls * 4 }); if (pulls < 2) return setTimeout(() => s.destroy(), 50); line({ status: 'success' }); return s.end(); }
+      if (b.think === false && b.model === 'plain') { s.writeHead(400); return s.end('{"error":"\\"plain\\" does not support thinking"}'); }
+      const t = Buffer.from(JSON.stringify({ message: { content: 'Здра' } }) + '\n' + JSON.stringify({ message: { content: 'вей' } }) + '\n'); s.write(t.subarray(0, 27)); setTimeout(() => s.end(t.subarray(27)), 30);
+    });
+  });
+  await new Promise((r) => web.listen(0, '127.0.0.1', r)); const port = web.address().port, was = process.env.OLLAMA_HOST; process.env.OLLAMA_HOST = '0.0.0.0:' + port;
+  await ok('ai: прекъснато сваляне продължава от същото място', async () => {
+    const f = T + '/ai/x.exe'; await AI.download(`http://127.0.0.1:${port}/f`, f, { pause: 1 });
+    assert.deepEqual(seen, [0, 100000]); assert(fs.readFileSync(f).equals(data)); assert(!fs.existsSync(f + '.part'));
+    mode = '404'; await assert.rejects(AI.download(`http://127.0.0.1:${port}/f`, T + '/ai/y.exe', { pause: 1, tries: 2 }), { code: 'net' });
+    const c = new AbortController(); c.abort(); await assert.rejects(AI.download(`http://127.0.0.1:${port}/f`, T + '/ai/z.exe', { signal: c.signal }), { code: 'stopped' });
+  });
+  await ok('ai: модел — повторен опит, стар Ollama, пълен диск; отговор на части', async () => {
+    assert.equal(AI.base(), 'http://127.0.0.1:' + port); mode = 'ok'; const p = []; await AI.pull('m', { step: (n, x) => p.push(x), pause: 1 }); assert.equal(pulls, 2); assert.deepEqual(p, [40, 80]);
+    mode = 'old'; await assert.rejects(AI.pull('m', { step() {}, pause: 1 }), { code: 'old' }); mode = 'space'; await assert.rejects(AI.pull('m', { step() {}, pause: 1 }), { code: 'space' });
+    for (const model of ['think', 'plain']) assert.equal(await AI.chat({ model, messages: [] }), 'Здравей');
+  });
+  await ok('ai: чужд или неподписан файл не минава проверката', async () => {
+    const node = process.execPath; assert.equal(await AI.signedBy(put(T + '/ai/no.exe', 'x'), 'Ollama Inc.'), false); assert.equal(await AI.signedBy(node, 'Ollama Inc.'), false); assert.equal(await AI.signedBy(node, 'OpenJS Foundation'), true);
+  });
+  web.closeAllConnections(); web.close(); if (was === undefined) delete process.env.OLLAMA_HOST; else process.env.OLLAMA_HOST = was;
 
   const S = require('../install-n-learn/operator/store.cjs'), { Lessons, toUrl } = require('../install-n-learn/student/logic.cjs');
   const { LockServer } = require('../install-n-learn/engine/master/server.cjs'), WebSocket = require('../install-n-learn/node_modules/ws');

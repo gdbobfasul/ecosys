@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Version: 1.0252 -->
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Pupikes-AI</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;height:100vh;display:flex;flex-direction:column;padding:24px 28px 56px;background:#f7f1e8;color:#3d2a1c;font:16px/1.45 'Segoe UI',system-ui,sans-serif}
+  h1{margin:0 0 18px;font-size:26px;color:#6b4226;display:flex;align-items:center;gap:12px}
+  h1 img{width:40px;height:40px}
+  h2{margin:0 0 4px;font-size:19px}
+  p{margin:0 0 12px;color:#755f4d;font-size:14px}
+  section{background:#fffdf9;border:1px solid #dccab5;border-radius:10px;padding:18px;margin-bottom:14px}
+  label{display:block;font-size:14px;margin:0 0 10px}
+  select,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:inherit;background:#fff;border:1px solid #dccab5;border-radius:8px}
+  button{padding:11px 18px;font:inherit;font-weight:600;color:#fff;background:#8a5a2f;border:1px solid #8a5a2f;border-radius:8px;cursor:pointer}
+  button.two{color:#6b4226;background:transparent}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a8713f;outline-offset:2px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .say{margin:12px 0 0;min-height:0;overflow-wrap:anywhere}.say:empty{display:none}.bad{color:#a32a1c}.ok{color:#2f6b3c}
+  progress{display:block;width:100%;height:10px;margin-top:12px;accent-color:#8a5a2f}
+  [hidden]{display:none!important}
+  #talk{flex:1;display:flex;flex-direction:column;min-height:0}
+  #log{flex:1;overflow:auto;padding:4px 2px;margin:12px 0}
+  .m{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:10px;margin:0 0 10px;background:#fffdf9;border:1px solid #dccab5}
+  .m.me{margin-inline-start:15%;background:#efe1cd}
+</style>
+</head>
+<body>
+<h1><img src="icon.png" alt="">Pupikes-AI</h1>
+<main id="home">
+  <section>
+    <h2>Claude Code</h2><p data-t="cDesc"></p>
+    <div class="row"><button id="cGo" disabled></button></div>
+    <div class="say" id="cSay" role="status"></div>
+  </section>
+  <section>
+    <h2 data-t="lTitle"></h2><p data-t="lDesc"></p><p id="pc"></p>
+    <label><span data-t="model"></span><select id="model"></select></label>
+    <label id="driveBox"><span data-t="drive"></span><select id="drive"></select></label>
+    <div class="row"><button id="lGo" disabled></button><button id="lStop" class="two" data-t="stop" hidden></button></div>
+    <progress id="bar" max="100" hidden></progress>
+    <div class="say" id="lSay" role="status"></div>
+  </section>
+</main>
+<div id="talk" hidden>
+  <div class="row"><button class="two" id="back" data-t="back"></button><button class="two" id="fresh" data-t="fresh"></button><span id="who"></span></div>
+  <div id="log" aria-live="polite"></div>
+  <form id="f" class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="q" rows="2" style="margin:0;resize:none"></textarea><button id="send" data-t="send"></button><button type="button" id="hush" class="two" data-t="stop" hidden></button></form>
+</div>
+<script>
+const D = {
+  bg: { cDesc: 'Помощникът на Anthropic за програмиране и работа с файлове. Иска интернет и платен акаунт в Claude.', lTitle: 'Изкуствен интелект без ограничения', lDesc: 'Работи на самия компютър: без акаунт, без такса и без интернет след инсталирането. Не отказва теми и може да греши.', model: 'Модел', drive: 'Диск за модела', install: 'Инсталирай', open: 'Отвори', talk: 'Разговор', stop: 'Спри', back: '← Назад', fresh: 'Нов разговор', send: 'Прати', ask: 'Напиши въпрос…',
+    best: 'най-добрият за този компютър', here: 'инсталиран', free: 'свободни', noGpu: 'без отделна видеокарта', memory: 'памет', done: 'Готово. Работи.', look: 'Проверявам компютъра…', thinking: 'Мисли…',
+    claude: 'Инсталирам Claude Code… Може да отнеме няколко минути.', ollama: 'Свалям програмата', verify: 'Проверявам подписа…', setup: 'Инсталирам програмата…', start: 'Пускам я…', modelS: 'Свалям модела', check: 'Проверявам сваленото…', test: 'Пробвам дали отговаря…', cDone: 'Готово. На работния плот има икона „Claude Code“. При първото пускане ще поиска вход с акаунта.',
+    e: { net: 'Интернетът прекъсна. Натисни „Инсталирай“ пак — продължава от същото място.', stopped: 'Спряно. Сваленото се пази и ще продължи от същото място.', space: 'Няма достатъчно място на диска.', disk: 'Файлът не може да се запише на диска.', signature: 'Сваленият файл не е от производителя и не беше пуснат.', setup: 'Инсталацията се провали.', start: 'Програмата не тръгна. Рестартирай компютъра и опитай пак.', gone: 'Този модел вече не се предлага. Избери друг.', run: 'Моделът не тръгна. Избери по-малък.', windows: 'Трябва по-нова версия на Windows.', region: 'Claude не се предлага в тази държава.', drive: 'Избери диск.', old: 'Програмата е стара и не се обнови.', busy: 'Вече върви нещо друго. Изчакай го.' } },
+  ru: { cDesc: 'Помощник Anthropic для программирования и работы с файлами. Нужны интернет и платный аккаунт Claude.', lTitle: 'Искусственный интеллект без ограничений', lDesc: 'Работает на самом компьютере: без аккаунта, без оплаты и без интернета после установки. Не отказывается от тем и может ошибаться.', model: 'Модель', drive: 'Диск для модели', install: 'Установить', open: 'Открыть', talk: 'Разговор', stop: 'Остановить', back: '← Назад', fresh: 'Новый разговор', send: 'Отправить', ask: 'Напишите вопрос…',
+    best: 'лучшая для этого компьютера', here: 'установлена', free: 'свободно', noGpu: 'без отдельной видеокарты', memory: 'памяти', done: 'Готово. Работает.', look: 'Проверяю компьютер…', thinking: 'Думает…',
+    claude: 'Устанавливаю Claude Code… Это может занять несколько минут.', ollama: 'Скачиваю программу', verify: 'Проверяю подпись…', setup: 'Устанавливаю программу…', start: 'Запускаю…', modelS: 'Скачиваю модель', check: 'Проверяю скачанное…', test: 'Проверяю, отвечает ли…', cDone: 'Готово. На рабочем столе есть значок «Claude Code». При первом запуске нужно войти в аккаунт.',
+    e: { net: 'Интернет прервался. Нажмите «Установить» ещё раз — продолжится с того же места.', stopped: 'Остановлено. Скачанное сохранено, продолжится с того же места.', space: 'Не хватает места на диске.', disk: 'Не удалось записать файл на диск.', signature: 'Скачанный файл не от производителя и не был запущен.', setup: 'Установка не удалась.', start: 'Программа не запустилась. Перезагрузите компьютер и попробуйте снова.', gone: 'Эта модель больше не предлагается. Выберите другую.', run: 'Модель не запустилась. Выберите поменьше.', windows: 'Нужна более новая версия Windows.', region: 'Claude недоступен в этой стране.', drive: 'Выберите диск.', old: 'Программа устарела и не обновилась.', busy: 'Уже идёт другая операция. Подождите.' } },
+  ky: { cDesc: 'Anthropic компаниясынын программалоо жана файлдар менен иштөө жардамчысы. Интернет жана Claude акы төлөнүүчү аккаунту керек.', lTitle: 'Чектөөсүз жасалма интеллект', lDesc: 'Компьютердин өзүндө иштейт: аккаунтсуз, акысыз, орнотулгандан кийин интернетсиз. Темалардан баш тартпайт жана жаңылышы мүмкүн.', model: 'Модель', drive: 'Модель үчүн диск', install: 'Орнотуу', open: 'Ачуу', talk: 'Маек', stop: 'Токтотуу', back: '← Артка', fresh: 'Жаңы маек', send: 'Жөнөтүү', ask: 'Суроо жазыңыз…',
+    best: 'бул компьютер үчүн эң жакшысы', here: 'орнотулган', free: 'бош', noGpu: 'өзүнчө видеокартасыз', memory: 'эс тутум', done: 'Даяр. Иштеп жатат.', look: 'Компьютерди текшерүүдө…', thinking: 'Ойлонууда…',
+    claude: 'Claude Code орнотулууда… Бир нече мүнөт кетиши мүмкүн.', ollama: 'Программа жүктөлүүдө', verify: 'Кол тамга текшерилүүдө…', setup: 'Программа орнотулууда…', start: 'Ишке киргизилүүдө…', modelS: 'Модель жүктөлүүдө', check: 'Жүктөлгөн текшерилүүдө…', test: 'Жооп береби, текшерилүүдө…', cDone: 'Даяр. Иш тактасында «Claude Code» белгиси бар. Биринчи ачканда аккаунтка кирүү керек.',
+    e: { net: 'Интернет үзүлдү. «Орнотуу» баскычын кайра басыңыз — ошол жерден улантылат.', stopped: 'Токтотулду. Жүктөлгөнү сакталды, ошол жерден улантылат.', space: 'Дискте орун жетишсиз.', disk: 'Файлды дискке жазуу мүмкүн болбоду.', signature: 'Жүктөлгөн файл өндүрүүчүдөн эмес, ишке киргизилген жок.', setup: 'Орнотуу ишке ашкан жок.', start: 'Программа ачылган жок. Компьютерди өчүрүп күйгүзүп, кайра аракет кылыңыз.', gone: 'Бул модель мындан ары сунушталбайт. Башкасын тандаңыз.', run: 'Модель иштеген жок. Кичирээгин тандаңыз.', windows: 'Windows тун жаңыраак версиясы керек.', region: 'Claude бул өлкөдө жеткиликтүү эмес.', drive: 'Диск тандаңыз.', old: 'Программа эски жана жаңырган жок.', busy: 'Башка иш жүрүп жатат. Күтө туруңуз.' } },
+  en: { cDesc: 'Anthropic’s assistant for programming and working with files. Needs internet and a paid Claude account.', lTitle: 'AI without restrictions', lDesc: 'Runs on this computer: no account, no fee, and no internet once installed. It does not refuse topics and can be wrong.', model: 'Model', drive: 'Drive for the model', install: 'Install', open: 'Open', talk: 'Chat', stop: 'Stop', back: '← Back', fresh: 'New chat', send: 'Send', ask: 'Type a question…',
+    best: 'best for this computer', here: 'installed', free: 'free', noGpu: 'no separate graphics card', memory: 'memory', done: 'Done. It works.', look: 'Checking this computer…', thinking: 'Thinking…',
+    claude: 'Installing Claude Code… This can take a few minutes.', ollama: 'Downloading the program', verify: 'Checking the signature…', setup: 'Installing the program…', start: 'Starting it…', modelS: 'Downloading the model', check: 'Checking the download…', test: 'Checking that it answers…', cDone: 'Done. There is a “Claude Code” icon on the desktop. It asks you to sign in the first time.',
+    e: { net: 'The internet connection dropped. Press “Install” again and it continues where it stopped.', stopped: 'Stopped. The download is kept and continues where it stopped.', space: 'Not enough space on the drive.', disk: 'The file could not be written to the drive.', signature: 'The downloaded file is not from its maker and was not run.', setup: 'The installation failed.', start: 'The program did not start. Restart the computer and try again.', gone: 'This model is no longer offered. Choose another.', run: 'The model did not start. Choose a smaller one.', windows: 'A newer version of Windows is needed.', region: 'Claude is not available in this country.', drive: 'Choose a drive.', old: 'The program is out of date and could not be updated.', busy: 'Something else is already running. Wait for it.' } }
+};
+const $ = (id) => document.getElementById(id);
+let t = D.en, I = null, busy = false, history = [], live = null;
+const say = (el, x, c) => { el.textContent = x; el.className = 'say ' + (c || ''); };
+const why = (r) => (t.e[r.error] || t.e.setup) + (r.detail && r.detail !== r.error && /^(setup|run|start|gone)$/.test(r.error) ? '\n' + r.detail : '');
+const cur = () => I.models.find((m) => m.id === $('model').value);
+function draw() {
+  const m = cur(), have = I.have.includes(m.id);
+  $('cGo').textContent = I.claude ? t.open : t.install; $('lGo').textContent = have ? t.talk : t.install;
+  $('cGo').disabled = busy; $('lGo').disabled = busy; $('model').disabled = $('drive').disabled = busy;
+  $('driveBox').hidden = have || I.fixed;
+}
+function fill(keep) {
+  $('model').replaceChildren(...I.models.map((m) => new Option(m.name + ' · ' + m.gb + ' GB' + (I.have.includes(m.id) ? ' · ' + t.here : '') + (m.id === I.best ? ' · ' + t.best : ''), m.id)));
+  $('model').value = keep || I.have[0] || I.best;
+  $('drive').replaceChildren(...I.disks.map((d) => new Option(d.drive + ' (' + d.free + ' GB ' + t.free + ')', d.drive)));
+  $('drive').value = cur().drive || I.disks[0].drive;
+  $('pc').textContent = (I.gpu ? I.gpu + ', ' + I.vram + ' GB' : t.noGpu) + ' · ' + I.ram + ' GB ' + t.memory;
+  draw();
+}
+async function install(what, el) {
+  busy = true; draw(); say(el, t.look); $('lStop').hidden = what !== 'local';
+  const id = $('model').value, r = await ai.install({ what, model: id, drive: $('drive').value });
+  $('bar').hidden = $('lStop').hidden = true;
+  I = await ai.info(); busy = false; fill(id);
+  say(el, r.ok ? (what === 'claude' ? t.cDone : t.done) : why(r), r.ok ? 'ok' : 'bad');
+}
+ai.onStep((s) => {
+  if (s.name === 'claude') return say($('cSay'), t.claude);
+  const bar = $('bar'); bar.hidden = false; if (s.b) bar.value = s.p; else bar.removeAttribute('value');
+  say($('lSay'), (s.name === 'model' ? t.modelS : t[s.name]) + (s.b ? ': ' + Math.floor(s.p) + '% (' + (s.a / 1e9).toFixed(1) + ' / ' + (s.b / 1e9).toFixed(1) + ' GB)' : ''));
+});
+$('model').onchange = () => { $('drive').value = cur().drive || $('drive').value; say($('lSay'), ''); draw(); };
+$('cGo').onclick = () => (I.claude ? ai.openClaude() : install('claude', $('cSay')));
+$('lGo').onclick = () => (I.have.includes(cur().id) ? talk() : install('local', $('lSay')));
+$('lStop').onclick = () => ai.stop();
+
+function talk() { $('home').hidden = true; $('talk').hidden = false; $('who').textContent = cur().name; $('q').focus(); }
+const add = (x, c) => { const d = document.createElement('div'); d.className = 'm ' + c; d.dir = 'auto'; d.textContent = x; $('log').appendChild(d); $('log').scrollTop = 1e9; return d; };
+$('back').onclick = () => { ai.stopChat(); $('talk').hidden = true; $('home').hidden = false; };
+$('fresh').onclick = () => { if (live) return; history = []; $('log').replaceChildren(); $('q').focus(); };
+$('hush').onclick = () => ai.stopChat();
+ai.onText((x) => { if (!live) return; const l = $('log'), end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; live.text += x; live.el.textContent = live.text; if (end) l.scrollTop = 1e9; });
+$('f').onsubmit = async (e) => {
+  e.preventDefault(); const q = $('q').value.trim(); if (!q || live) return;
+  $('q').value = ''; add(q, 'me'); history.push({ role: 'user', content: q });
+  live = { text: '', el: add(t.thinking, '') }; $('send').hidden = true; $('hush').hidden = false;
+  const r = await ai.chat({ model: $('model').value, messages: history });
+  if (r.error) { live.el.textContent = live.text + (live.text ? '\n' : '') + why(r); live.el.classList.add('bad'); } else if (!live.text) live.el.remove();
+  if (live.text) history.push({ role: 'assistant', content: live.text }); else history.pop();
+  live = null; $('send').hidden = false; $('hush').hidden = true; $('q').focus();
+};
+$('q').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('f').requestSubmit(); } };
+(async () => {
+  const c = navigator.language.slice(0, 2); t = D[c] || D.en; document.documentElement.lang = D[c] ? c : 'en';
+  document.querySelectorAll('[data-t]').forEach((x) => { x.textContent = t[x.dataset.t]; }); $('q').placeholder = t.ask;
+  $('cGo').textContent = $('lGo').textContent = t.install; say($('lSay'), t.look);
+  I = await ai.info(); say($('lSay'), ''); fill();
+})();
+</script>
+</body>
+</html>
