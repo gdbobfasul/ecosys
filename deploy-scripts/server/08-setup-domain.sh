@@ -85,10 +85,12 @@ apk_gate_locations() {
     if [ -f "$catalog" ] && command -v node >/dev/null 2>&1; then
         node -e '
             const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
-            const files=new Set();
-            (c.groups||[]).forEach(g=>(g.apps||[]).forEach(a=>{ if(a.show&&a.download){ if(a.apk){ if(a.apk.rustore)files.add(a.apk.rustore); if(a.apk.huawei)files.add(a.apk.huawei);} if(a.files&&a.files.windows){files.add(a.files.windows);files.add(a.files.windows.replace("-portable.exe","-Setup.exe"));} (a.updateFiles||[]).forEach(f=>files.add(f));} }));
-            [...files].forEach(f=>process.stdout.write("    location = /"+f+" { auth_basic off; }\n"));
-        ' "$catalog" 2>/dev/null
+            const open=new Set(), gated=new Set();
+            (c.groups||[]).forEach(g=>(g.apps||[]).forEach(a=>{ const files=(g.gate||a.gate)?gated:open; if(a.show&&a.download){ if(a.apk){ if(a.apk.rustore)files.add(a.apk.rustore); if(a.apk.huawei)files.add(a.apk.huawei);} if(a.files&&a.files.windows){files.add(a.files.windows);files.add(a.files.windows.replace("-portable.exe","-Setup.exe"));} (a.updateFiles||[]).forEach(f=>files.add(f));} }));
+            [...open].filter(f=>!gated.has(f)).forEach(f=>process.stdout.write("    location = /"+f+" { auth_basic off; }\n"));
+            // "gate" в каталога (семейство Toolkit и Manager): паролата на бутоните; виж $pupikes_gate в generate_conf
+            [...gated].forEach(f=>process.stdout.write("    location = /"+f+" { auth_basic $pupikes_gate; auth_basic_user_file "+process.argv[2]+"; add_header Cache-Control \"private, no-cache\"; }\n"));
+        ' "$catalog" "$([ -s "$MGR_HTPASSWD" ] && echo "$MGR_HTPASSWD" || echo "$APK_HTPASSWD")" 2>/dev/null
     fi
     # всичко останало .apk/.exe → парола
     printf '    location ~* \\.(apk|exe)$ { auth_basic "Pupikes - po pokana"; auth_basic_user_file %s; }\n' "$APK_HTPASSWD"
@@ -215,7 +217,18 @@ build_locations() {  # ползва $API $PORT $SERVE $NESTED от извикв�
 # Генерирай целия kcy-app-domains.conf от 0. За домейн със сертификат → 80(redirect)+443;
 # без сертификат → само 80 (за да работи преди SSL и да мине ACME).
 generate_conf() {
-    : > "$APP_CONF"
+    # Кога заключен файл от pupikes.app тръгва без въпрос: (1) автоматичният ъпдейт на вече инсталирана програма
+    # (познава се по името, с което се представя); (2) страницата е проверила паролата и е оставила бисквитка само за този файл.
+    local ck=""
+    [ -n "$_mgp" ] && ck="    \"~^0:$(printf 'pupikes:%s' "$_mgp" | sha256sum | cut -d' ' -f1)\$\" off;"
+    cat > "$APP_CONF" <<EOF
+map \$http_user_agent \$pupikes_upd { default 0; "~PupikesUpdater" 1; "~Electron/" 1; "~^(node|undici)" 1; }
+map "\$pupikes_upd:\$cookie_pupikes_get" \$pupikes_gate {
+    default "Pupikes - user: manager";
+    "~^1:" off;
+$ck
+}
+EOF
     printf '%s\n' "$APP_DOMAIN_MAP" | while read -r dom key; do
         [ -z "$dom" ] && continue
         # ── Пренасочващ домейн (само 301 към друг адрес, не сервира приложение) ──

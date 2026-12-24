@@ -19,18 +19,25 @@ for (const p of ['', 'catalog.json', 'services.json', 'pupikes-logo.svg']) {
   const s = await status(p); report(s === 200, `/${p} → ${s}`);
 }
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'apk', 'catalog.json'), 'utf8'));
-const apps = (catalog.groups || []).flatMap(g => g.apps || []).filter(a => a.show);
+const apps = (catalog.groups || []).flatMap(g => (g.apps || []).map(a => ({ ...a, gate: g.gate || a.gate }))).filter(a => a.show);
+const mgr = process.env.MGR_PASS ? { Authorization: 'Basic ' + Buffer.from('manager:' + process.env.MGR_PASS).toString('base64') } : {};
+const leaks = [], gated = [];
 const open = new Set();
 let good = 0;
 for (const a of apps) {
   const files = a.download ? [...Object.values(a.apk || {}), ...Object.values(a.files || {})].filter(f => typeof f === 'string' && f) : [];
   files.forEach(f => { open.add(f); open.add(f.replace('-portable.exe', '-Setup.exe')); });   // инсталаторите също са свободни (ъпдейтът ги тегли) — както в 08-setup-domain.sh
   (a.updateFiles || []).forEach(f => open.add(f));
-  const res = await Promise.all(files.map(async f => [f, await status(encodeURIComponent(f))]));
+  const res = await Promise.all(files.map(async f => [f, await status(encodeURIComponent(f), a.gate ? mgr : {})]));
+  if (a.gate) for (const f of files) { gated.push(f); const s = await status(encodeURIComponent(f), { 'User-Agent': 'Mozilla/5.0' }); if (s !== 401) leaks.push(`${f} → ${s}`); }
   const wrong = res.filter(([, s]) => s !== 200);
   if (wrong.length) report(false, `${a.name}: ${wrong.map(([f, s]) => `${f} → ${s}`).join(', ')}`); else good++;
 }
 console.log(`  Приложения: ${good}/${apps.length} достъпни`);
+if (gated.length) {
+  report(!leaks.length, leaks.length ? `свалят се без парола (очаква се 401): ${leaks.join(', ')}` : `Pupikes Toolkit и Manager: ${gated.length} файла искат паролата`);
+  const s = await status(encodeURIComponent(gated[0]), { 'User-Agent': 'PupikesUpdater' }); report(s === 200, `автоматичният ъпдейт минава без въпрос → ${s}`);
+}
 
 const hidden = fs.readdirSync(path.join(ROOT, 'apk')).find(f => /\.(apk|exe)$/i.test(f) && !open.has(f)) || 'proverka-na-parolata.apk';   // няма скрит файл → измислен: паролата се пита преди 404
 if (hidden && GATE_PASS) {

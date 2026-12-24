@@ -311,7 +311,8 @@
       "windows": "Pupikes-Authenticator-portable.exe"
      }
     }
-   ]
+   ],
+   "gate": true
   },
   {
    "key": "games",
@@ -1240,7 +1241,8 @@
      },
      "updateFiles": [
       "Pupikes-Manager-android-release.apk"
-     ]
+     ],
+     "gate": true
     },
     {
      "id": "pupikes-sendto",

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Version: 1.0251 -->
+<!-- Version: 1.0252 -->
 <!-- pupikes.app — каталог на екосистемата Pupikes. Data-driven от catalog.json
      (мастер: app-shared/pupikes-catalog.json; деплоят го копира тук като catalog.json).
      Показва САМО приложения с show:true, групирани по семейства. Готовите се свалят
@@ -47,6 +47,8 @@
   .actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
   a.btn{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:600;padding:9px 10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:transparent}
   a.btn.dl{background:var(--acc);color:#1a1d24;border-color:var(--acc)}
+  .lock{display:none;flex-basis:100%;gap:8px;flex-wrap:wrap} .lock.on{display:flex} .lock input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  .lock button{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border-radius:10px;border:0;background:var(--acc);color:#1a1d24;cursor:pointer} .lock div{flex-basis:100%;font-size:13px}
   a.btn.store{color:var(--acc2);border-color:var(--acc2)}
   .empty{text-align:center;color:var(--dim);padding:60px 20px}
   .preview-note{text-align:center;background:#ffb70322;border:1px solid var(--acc);border-radius:10px;padding:10px;margin:18px 0;font-size:14px}
@@ -81,6 +83,12 @@
     tagline:{bg:'Приложения, които ти служат вярно.',ru:'Приложения, которые служат тебе верно.',uk:'Застосунки, що служать тобі вірно.',en:'Apps that serve you faithfully.',de:'Apps, die dir treu dienen.',fr:'Des applis qui te servent fidèlement.',es:'Apps que te sirven con fidelidad.','es-MX':'Apps que te sirven con fidelidad.',it:'App che ti servono fedelmente.',pt:'Apps que te servem com fidelidade.',ar:'تطبيقات تخدمك بإخلاص.',hi:'ऐप्स जो आपकी वफ़ादारी से सेवा करते हैं।',ja:'あなたに忠実に役立つアプリ。',ky:'Сага ишенимдүү кызмат кылган колдонмолор.','zh-Hant':'忠實為你服務的應用程式。'},
     eco:{bg:'Екосистема',ru:'Экосистема',uk:'Екосистема',en:'Ecosystem',de:'Ökosystem',fr:'Écosystème',es:'Ecosistema','es-MX':'Ecosistema',it:'Ecosistema',pt:'Ecossistema',ar:'منظومة',hi:'इकोसिस्टम',ja:'エコシステム',ky:'Экосистема','zh-Hant':'生態系'},
     dl:{bg:'Свали APK',ru:'Скачать APK',uk:'Завантажити APK',en:'Download APK',de:'APK laden',fr:'Télécharger APK',es:'Descargar APK','es-MX':'Descargar APK',it:'Scarica APK',pt:'Baixar APK',ar:'تنزيل APK',hi:'APK डाउनलोड',ja:'APKをダウンロード',ky:'APK жүктөө','zh-Hant':'下載 APK'},
+    pw:{'bg':"Парола",'en':"Password",'ru':"Пароль",'uk':"Пароль",'ky':"Сырсөз",'de':"Passwort",'fr':"Mot de passe",'es':"Contraseña",'it':"Password",'pt':"Palavra-passe",'ar':"كلمة المرور",'hi':"पासवर्ड",'ja':"パスワード",'zh-Hant':"密碼"},
+    pw_get:{'bg':"Изтегли",'en':"Download",'ru':"Скачать",'uk':"Завантажити",'ky':"Жүктөп алуу",'de':"Herunterladen",'fr':"Télécharger",'es':"Descargar",'it':"Scarica",'pt':"Transferir",'ar':"تنزيل",'hi':"डाउनलोड करें",'ja':"ダウンロード",'zh-Hant':"下載"},
+    pw_bad:{'bg':"Грешна парола.",'en':"Wrong password.",'ru':"Неверный пароль.",'uk':"Неправильний пароль.",'ky':"Сырсөз туура эмес.",'de':"Falsches Passwort.",'fr':"Mot de passe incorrect.",'es':"Contraseña incorrecta.",'it':"Password errata.",'pt':"Palavra-passe errada.",'ar':"كلمة المرور غير صحيحة.",'hi':"गलत पासवर्ड।",'ja':"パスワードが違います。",'zh-Hant':"密碼錯誤。"},
+    pw_net:{'bg':"Не се изтегли. Провери интернета и опитай пак.",'en':"Not downloaded. Check the internet and try again.",'ru':"Не скачалось. Проверьте интернет и попробуйте ещё раз.",'uk':"Не завантажилося. Перевірте інтернет і спробуйте ще раз.",'ky':"Жүктөлгөн жок. Интернетти текшерип, кайра аракет кылыңыз.",'de':"Nicht heruntergeladen. Prüfe das Internet und versuche es erneut.",'fr':"Échec du téléchargement. Vérifiez la connexion et réessayez.",'es':"No se descargó. Comprueba internet e inténtalo de nuevo.",'it':"Non scaricato. Controlla internet e riprova.",'pt':"Não foi transferido. Verifique a internet e tente de novo.",'ar':"لم يتم التنزيل. تحقق من الإنترنت وحاول مرة أخرى.",'hi':"डाउनलोड नहीं हुआ। इंटरनेट जाँचकर फिर कोशिश करें।",'ja':"ダウンロードできませんでした。接続を確認して再試行してください。",'zh-Hant':"下載失敗。請檢查網路後再試一次。"},
+    pw_none:{'bg':"Файлът още не е качен на сайта.",'en':"The file is not on the site yet.",'ru':"Файла ещё нет на сайте.",'uk':"Файлу ще немає на сайті.",'ky':"Файл сайтка али коюла элек.",'de':"Die Datei ist noch nicht auf der Website.",'fr':"Le fichier n’est pas encore sur le site.",'es':"El archivo aún no está en el sitio.",'it':"Il file non è ancora sul sito.",'pt':"O ficheiro ainda não está no site.",'ar':"الملف غير موجود على الموقع بعد.",'hi':"फ़ाइल अभी साइट पर नहीं है।",'ja':"ファイルはまだサイトにありません。",'zh-Hant':"檔案尚未上傳到網站。"},
+    pw_go:{'bg':"Файлът се тегли. Отвори го, когато е готов, за да се инсталира.",'en':"The file is downloading. Open it when it is ready to install it.",'ru':"Файл скачивается. Откройте его, когда будет готов, чтобы установить.",'uk':"Файл завантажується. Відкрийте його, коли буде готовий, щоб установити.",'ky':"Файл жүктөлүүдө. Даяр болгондо ачып, орнотуңуз.",'de':"Die Datei wird heruntergeladen. Öffne sie danach, um sie zu installieren.",'fr':"Téléchargement en cours. Ouvrez ensuite le fichier pour l’installer.",'es':"El archivo se está descargando. Ábrelo al terminar para instalarlo.",'it':"Il file è in download. Aprilo al termine per installarlo.",'pt':"O ficheiro está a ser transferido. Abra-o no fim para o instalar.",'ar':"جارٍ تنزيل الملف. افتحه عند اكتماله لتثبيته.",'hi':"फ़ाइल डाउनलोड हो रही है। पूरी होने पर उसे खोलकर इंस्टॉल करें।",'ja':"ダウンロード中です。完了したらファイルを開いてインストールしてください。",'zh-Hant':"檔案正在下載。完成後開啟即可安裝。"},
     dl_win:{bg:'Свали за Windows',ru:'Скачать для Windows',uk:'Завантажити для Windows',en:'Download for Windows',de:'Für Windows laden',fr:'Télécharger pour Windows',es:'Descargar para Windows','es-MX':'Descargar para Windows',it:'Scarica per Windows',pt:'Baixar para Windows',ar:'تنزيل لنظام Windows',hi:'Windows के लिए डाउनलोड',ja:'Windows版をダウンロード',ky:'Windows үчүн жүктөө','zh-Hant':'下載 Windows 版'},
     soon_w:{bg:'скоро',ru:'скоро',uk:'скоро',en:'soon',de:'bald',fr:'bientôt',es:'pronto','es-MX':'pronto',it:'presto',pt:'em breve',ar:'قريبًا',hi:'जल्द',ja:'近日',ky:'жакында','zh-Hant':'即將'},
     soon:{bg:'Очаквайте скоро',ru:'Скоро',uk:'Незабаром',en:'Coming soon',de:'Demnächst',fr:'Bientôt disponible',es:'Próximamente','es-MX':'Próximamente',it:'Prossimamente',pt:'Em breve',ar:'قريبًا',hi:'जल्द आ रहा है',ja:'近日公開',ky:'Жакында','zh-Hant':'即將推出'},
@@ -185,8 +193,9 @@
         }
         if(win) badges += '<span class="b">Windows</span>';
         var acts='';
-        if(a.download && a.apk && a.apk.rustore) acts+='<a class="btn dl" href="/'+a.apk.rustore+'">'+t('dl')+'</a>';
-        if(a.download && win) acts+='<a class="btn dl" href="/'+win+'">'+t('dl_win')+'</a>';
+        var gate=g.gate||a.gate, k=gate?' data-gate':'', lk=gate?'🔒 ':'';   // Toolkit и Manager: с парола (същата като на бутоните)
+        if(a.download && a.apk && a.apk.rustore) acts+='<a class="btn dl"'+k+' href="/'+a.apk.rustore+'">'+lk+t('dl')+'</a>';
+        if(a.download && win) acts+='<a class="btn dl"'+k+' href="/'+win+'">'+lk+t('dl_win')+'</a>';
         if(pub.huawei && a.storeUrl && a.storeUrl.huawei) acts+='<a class="btn store" href="'+a.storeUrl.huawei+'">AppGallery</a>';
         if(pub.rustore && a.storeUrl && a.storeUrl.rustore) acts+='<a class="btn store" href="'+a.storeUrl.rustore+'">RuStore</a>';
         if(!acts) acts='<span class="b soon">'+t('soon')+'</span>';
@@ -213,6 +222,34 @@
     if(!shownTotal) host.innerHTML='<div class="empty">'+t('empty')+' 🐾</div>';
     document.getElementById('counts').textContent = shownTotal+' '+t('apps')+' · '+pubTotal+' '+t('stores')+(preview?' ('+t('soon_w')+')':'');
     verifyLegal(); verifyServices();
+  }
+
+  // Заключено сваляне: паролата се пита всеки път. Сървърът я проверява (HEAD), после бисквитка САМО за този файл пуска
+  // самото теглене — така то върви като обикновено сваляне на браузъра.
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('a[data-gate]'); if(!b) return; e.preventDefault();
+    var box=b.parentNode.querySelector('form.lock');
+    if(!box){
+      box=document.createElement('form'); box.className='lock';
+      box.innerHTML='<input type="password" autocomplete="off"><button type="submit"></button><div role="status"></div>';
+      box.addEventListener('submit',unlock); b.parentNode.style.flexWrap='wrap'; b.parentNode.appendChild(box);
+    }
+    box.querySelector('input').placeholder=t('pw'); box.querySelector('input').setAttribute('aria-label',t('pw')); box.querySelector('button').textContent=t('pw_get'); box.lastChild.textContent='';
+    box.url=b.getAttribute('href'); box.classList.add('on'); box.querySelector('input').focus();
+  });
+  function hex(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
+  function unlock(e){
+    e.preventDefault(); var box=this, inp=box.querySelector('input'), msg=box.lastChild, pass=inp.value, url=box.url, enc=new TextEncoder();
+    if(!pass||box.busy) return; box.busy=true; msg.textContent='…';
+    var basic='Basic '+btoa(String.fromCharCode.apply(null,enc.encode('manager:'+pass)));
+    fetch(url,{method:'HEAD',cache:'no-store',credentials:'omit',headers:{Authorization:basic}}).then(function(r){
+      if(r.status===401){ msg.textContent=t('pw_bad'); return; }
+      if(!r.ok){ msg.textContent=t(r.status===404?'pw_none':'pw_net'); return; }
+      return crypto.subtle.digest('SHA-256',enc.encode('pupikes:'+pass)).then(function(h){
+        document.cookie='pupikes_get='+hex(h)+'; path='+url+'; max-age=3600; samesite=strict'+(location.protocol==='https:'?'; secure':'');
+        inp.value=''; msg.textContent=t('pw_go'); location.href=url;
+      });
+    }).catch(function(){ msg.textContent=t('pw_net'); }).then(function(){ box.busy=false; });
   }
 
   // Card-level статус: слага ❗ на 📄 (документи/икона) или ⚙ (сървиз) при проблем.
