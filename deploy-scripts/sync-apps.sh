@@ -126,12 +126,25 @@ declare -A RH=()
 remote_hashes() {   # <папка> <маска>
     local a out h n
     for a in 1 2 3 4 5 6; do
-        out="$($SSH -n "${USER}@${SERVER}" "cd '$1' 2>/dev/null && sha1sum $2 2>/dev/null; echo KCY_OK")"
+        out="$(limited 300 $SSH -n "${USER}@${SERVER}" "cd '$1' 2>/dev/null && sha1sum $2 2>/dev/null; echo KCY_OK")"
         case "$out" in *KCY_OK*)
             RH=(); while read -r h n; do [ -n "$n" ] && RH["$n"]="$h"; done <<< "$out"; return 0 ;; esac
         echo -e "      ${YELLOW}връзката прекъсна (опит $a) — пак след 10с…${NC}"; net_wait 10; [ $? -eq 2 ] && return 1
     done
     return 1
+}
+# Изпълнява команда с таван. Изтече ли времето, scp/sftp/ssh под нея се убиват ТВЪРДО: само с timeout
+# scp остава да чака своя ssh, а той понякога не излиза, и качването стои с часове.
+limited() {   # <секунди> <команда…>
+    local lim="$1" me="$BASHPID" wd rc; shift
+    (   trap 'exit 0' TERM; exec >/dev/null 2>&1
+        end=$((SECONDS + lim)); while [ "$SECONDS" -lt "$end" ]; do sleep 1; done
+        ps -ef | awk -v r="$me" 'NR>1{p[$2]=$3; c[$2]=$0} END{for(i in p){j=i;k=0;while(j in p&&j!=r&&k++<30)j=p[j]; if(j==r&&i!=r&&c[i]~/[ \/](scp|sftp|ssh)(\.exe)?( |$)/)print i}}' \
+            | while read -r p; do /usr/bin/kill -f -9 "$p" || kill -9 "$p"; done
+    ) & wd=$!
+    "$@"; rc=$?
+    kill "$wd" 2>/dev/null; wait "$wd" 2>/dev/null
+    return "$rc"
 }
 # Качва един файл. Прекъснато качване продължава от мястото, до което е стигнало (sftp reput), и се сверява.
 put_file() {   # <файл> <1 = на сървъра има започнат>
@@ -140,16 +153,16 @@ put_file() {   # <файл> <1 = на сървъра има започнат>
     lim=$((120 + $(stat -c%s "$f") / 131072))
     for a in 1 2 3 4 5 6 7 8 9 10; do
         if [ "$part" = 1 ]; then
-            if printf 'progress\nreput "%s" "%s"\n' "$f" "${STAGE}/apk/${b}" | timeout --foreground "$lim" $SFTP -b - "${USER}@${SERVER}" > "$TTY" 2>/dev/null; then :; fi
-            got="$($SSH -n "${USER}@${SERVER}" "sha1sum '${STAGE}/apk/${b}' 2>/dev/null; stat -c 'SIZE %s' '${STAGE}/apk/${b}' 2>/dev/null; echo KCY_OK")"
+            if printf 'progress\nreput "%s" "%s"\n' "$f" "${STAGE}/apk/${b}" | limited "$lim" $SFTP -b - "${USER}@${SERVER}" > "$TTY" 2>/dev/null; then :; fi
+            got="$(limited 150 $SSH -n "${USER}@${SERVER}" "sha1sum '${STAGE}/apk/${b}' 2>/dev/null; stat -c 'SIZE %s' '${STAGE}/apk/${b}' 2>/dev/null; echo KCY_OK")"
             case "$got" in
                 *"${LH[$b]}"*) return 0 ;;
                 *KCY_OK*) # връзка има: ако е целият размер, но с друго съдържание → отначало
                     w=5; got="${got##*SIZE }"; got="${got%%[!0-9]*}"
-                    if [ "${got:-0}" -ge "$(stat -c%s "$f")" ] || [ "${got:-0}" -eq 0 ]; then part=0; $SSH -n "${USER}@${SERVER}" "rm -f '${STAGE}/apk/${b}'"; continue; fi ;;
+                    if [ "${got:-0}" -ge "$(stat -c%s "$f")" ] || [ "${got:-0}" -eq 0 ]; then part=0; limited 60 $SSH -n "${USER}@${SERVER}" "rm -f '${STAGE}/apk/${b}'"; continue; fi ;;
             esac
         else
-            timeout --foreground "$lim" $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" > "$TTY" && return 0
+            limited "$lim" $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" > "$TTY" && return 0
             part=1
         fi
         [ "$a" = 10 ] && break
