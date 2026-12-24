@@ -8,8 +8,18 @@
 | `chat` | Pupikes-Chat | Прозорец към чата. |
 | `install-n-learn` | Pupikes-Install-n-Learn | Обученията и инсталиране/настройване на програми: преподавател и курсист. Правилата и цените са от `private/pupikes-lock`. |
 | `ai` | Pupikes-AI | Инсталира по избор Claude Code или ИИ без ограничения (Ollama): според работата (общо, програмиране, трудни задачи, писане, снимки) предлага най-силния модел, който върви на компютъра (списъкът е в `ai/engine.cjs`), и разговор с него на 4 езика. Същото от старт-менюто: точка 100 (`ai/cli.cjs`). Самите ИИ се теглят от интернет. |
+| `tools` | Pupikes-Tools | Същите инструменти като на телефона; екранът идва от `rustore/services-toolkit`. Не е в Manager — сваля се с отделен бутон. |
+| `manager-phone` | Pupikes-Manager за телефон | Същата страница. Носи четирите програми, които работят на телефон; билд: `node app-shared/android-apk/build.cjs desktop/pupikes-apps/manager-phone Pupikes-Manager`. |
 
 Pupikes-Club-Manager, Pupikes-Desk и Pupikes-SendTo са в `private/`.
+
+**Телефон и компютър:** SendTo, Desk, Authenticator, Chat и Tools. **Само компютър** (управляват Windows; в телефонния Manager са показани изключени):
+Club-Manager, Install-n-Learn, Organizer, AI.
+
+**Бутоните „Изтегли Pupikes-Manager / Pupikes-Tools“** (SendTo → двата, Manager → Tools, Tools → Manager) са отделни от лапата и искат парола
+всеки път; проверява я сървърът (`PUPIKES_MANAGER_DL_PASS` в `private/configs/.env`, адреси `/get/…`). Кодът е в `app-shared/auto-update/app-get*`
+и `AppGet.java`. Магазинните издания ги нямат: RuStore и AppGallery не допускат приложение да слага други приложения.
+Тест на телефонната част без телефон: `app-shared/auto-update/test/run-private.ps1`.
 
 **Ъпдейт:** докато Pupikes-Manager е на компютъра, честотата се избира само в него (`%APPDATA%\Pupikes-Manager\updates-global.json`) и важи за всички
 програми в него; „Изключен“ спира всичките. Без Manager всяка програма си има собствена настройка.

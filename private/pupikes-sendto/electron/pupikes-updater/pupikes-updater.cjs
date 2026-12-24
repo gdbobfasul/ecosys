@@ -6,6 +6,7 @@
 //     id   — ключът в updates.json → windows
 //     busy — true, докато рестартът би прекъснал човека (връзка, платено време, трансфер)
 //     manages — само в Pupikes-Manager: id на програмите, за които важи неговата настройка
+//     offers — бутони „Изтегли Pupikes-Manager/Tools" с парола (app-get.cjs), напр. ['pupikes-tools']
 //     ui   — бутон „Ъпдейт" в прозорците; false → само през trayItem() (заключващи екрани)
 //
 // Кога: всеки ден / събота / 1-во число, 3:00 местно време, или при първото пускане след това.
@@ -227,6 +228,7 @@ function start(options) {
       else if (cmd === 'install') install();
       e.returnValue = out;
     });
+    if (opt.offers) { const G = require('./app-get.cjs'), own = opt.busy; G.attach(E, opt.offers); opt.busy = () => G.isBusy() || own(); }
     if (!app.isPackaged) return;                          // в разработка няма какво да се обновява
     if (opt.ui) {
       const ui = fs.readFileSync(path.join(__dirname, 'update-ui.js'), 'utf8');

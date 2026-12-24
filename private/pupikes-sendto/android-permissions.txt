@@ -1,0 +1,2 @@
+# QR код за връзка
+android.permission.CAMERA

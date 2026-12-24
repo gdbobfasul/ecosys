@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const HERE = __dirname, ROOT = path.join(HERE, '../..');
-const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'ai', 'manager'];   // Manager е последен: носи всички останали в себе си
+const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'ai', 'tools', 'manager'];   // Manager е последен: носи всички останали в себе си
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));
 const names = only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];
@@ -17,12 +17,19 @@ const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'in
 const npm = (cwd, a) => execFileSync('npm ' + a, { cwd, stdio: 'inherit', shell: true });
 const replaceDir = (from, to) => { fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(from, to, { recursive: true }); };
 
+// Уеб частта на телефонно приложение → <име>/web
+function fromPhone(from, name) {
+  const src = path.join(ROOT, from);
+  if (!fs.existsSync(path.join(src, 'node_modules/vite'))) npm(src, 'install --no-audit --no-fund');
+  node(path.join(src, 'node_modules/vite/bin/vite.js'), 'build', src, '--logLevel', 'warn', '--config', path.join(src, 'vite.config.js'), '--outDir', path.join(HERE, name, 'web'), '--emptyOutDir');
+}
 // Какво се взема от другаде в проекта (копията не са в git, не ги редактирай).
 const PREPARE = {
-  authenticator() {                                    // същото приложение като на телефона
-    const src = path.join(ROOT, 'rustore/authenticator');
-    if (!fs.existsSync(path.join(src, 'node_modules/vite'))) npm(src, 'install --no-audit --no-fund');
-    node(path.join(src, 'node_modules/vite/bin/vite.js'), 'build', src, '--logLevel', 'warn', '--config', path.join(src, 'vite.config.js'), '--outDir', path.join(HERE, 'authenticator/web'), '--emptyOutDir');
+  authenticator: () => fromPhone('rustore/authenticator', 'authenticator'),   // същите приложения като на телефона
+  tools() {
+    fromPhone('rustore/services-toolkit', 'tools');
+    const f = path.join(HERE, 'tools/web/index.html'), h = fs.readFileSync(f, 'utf8');   // руският по подразбиране е за руския магазин; тук езикът се избира веднъж
+    fs.writeFileSync(f, h.replace(/<script>\/\*RU-DEFAULT\*\/[\s\S]*?<\/script>/, () => "<script>try{if(localStorage.getItem('servicestoolkit.lang'))window.__PUPIKES_LANGGATE_OFF__=true}catch(e){}</script>"));
   },
   'install-n-learn'() {                                            // общите правила за групи, графици и цени живеят при клуба
     const club = path.join(ROOT, 'private/pupikes-lock'), to = path.join(HERE, 'install-n-learn/engine');
@@ -44,7 +51,7 @@ for (const n of names) {
   try {
     if (PREPARE[n]) PREPARE[n]();
     if (args.includes('--prepare')) continue;
-    if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update/update-ui.js'), path.join(HERE, n, 'pupikes-updater/update-ui.js'));
+    if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), ['update-ui.js', 'app-get-ui.js'].forEach((f) => fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update', f), path.join(HERE, n, 'pupikes-updater', f)));
     else node('deploy-scripts/desktop-prebuild.cjs', dir, 'pupikes-updater');
     if (n === 'manager') require('./manager/bundle.cjs')(built);
     const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : ['nsis', 'portable'])], { cwd: HERE, encoding: 'utf8' });

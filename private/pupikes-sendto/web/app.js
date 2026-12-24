@@ -347,24 +347,3 @@ if ($('scanStop')) $('scanStop').onclick = stopScan;
       .then(() => { cb.disabled = false; });
   };
 })();
-
-// ── САМО ДЕСКТОП: „Изтегли Pupikes-Manager" с парола ──
-(function managerDownload() {
-  const d = window.pupikesDesktop; if (!d || !d.managerGet) return;
-  const T = (k) => PSI18N.tr(PSI18N.norm(PSI18N.pick()), k), box = $('mgrBox'), bar = $('mgrBar'), go = $('mgrGo'), inst = $('mgrInstall');
-  const say = (t) => { $('mgrStatus').textContent = t; };
-  const show = (el, on) => el.classList.toggle('hidden', !on);
-  show($('managerCard'), true);
-  $('mgrOpen').onclick = () => { show($('mgrOpen'), false); show(inst, false); say(''); show(box, true); $('mgrPass').focus(); };
-  d.onManagerProgress((p) => { bar.firstElementChild.style.width = p + '%'; say(T('mgrDl') + ' ' + p + '%'); });
-  box.onsubmit = async (e) => {
-    e.preventDefault();
-    const pass = $('mgrPass').value.trim(); if (!pass || go.disabled) return;
-    go.disabled = true; bar.firstElementChild.style.width = '0'; bar.style.display = 'block'; say(T('mgrDl'));
-    let r; try { r = await d.managerGet(pass); } catch (_) { r = { error: 'net' }; }
-    go.disabled = false; bar.style.display = 'none';
-    if (r.ok) { $('mgrPass').value = ''; show(box, false); show(inst, true); show($('mgrOpen'), true); say(T('mgrDone') + '\n' + r.file); }
-    else { say(T(r.error === 'pass' ? 'mgrWrong' : r.error === 'disk' ? 'mgrDisk' : 'mgrErr')); $('mgrPass').select(); }
-  };
-  inst.onclick = () => d.managerInstall();
-})();

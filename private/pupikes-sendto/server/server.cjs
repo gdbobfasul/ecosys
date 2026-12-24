@@ -8,6 +8,9 @@
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
+const { Readable } = require('stream');
+const { pipeline } = require('stream/promises');
 const { WebSocketServer } = require('ws');
 
 // ⚠ ПОТВЪРДИ/СМЕНИ:
@@ -74,6 +77,43 @@ function checkPair(ipA, ipB) {
   return { ok: true };
 }
 
+// ── „Изтегли Pupikes-Manager / Pupikes-Tools" от уеб страницата (web/app-get.js) ──
+// Паролата я проверява pupikes.app (същата като в програмите) — тук не е записана. При вярна парола браузърът получава
+// еднократен адрес за 10 минути, а файлът минава през нас. Без парола теглене не започва.
+const GET_SITE = process.env.PUPIKES_GET_SITE || 'https://pupikes.app/get/';
+const GET_FILES = { 'pupikes-manager': 'Pupikes-Manager', 'pupikes-tools': 'Pupikes-Tools' };
+const tickets = new Map(), wrong = new Map();   // билет → { route, auth, name, till } · ip → [кога е сгрешено]
+async function appGet(req, res, ip) {
+  const say = (o) => { res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+  const { app, os, pass } = await body(req), now = Date.now();
+  if (!Object.hasOwn(GET_FILES, String(app))) return say({ error: 'net' });
+  const bad = (wrong.get(ip) || []).filter((t) => now - t < 600000);
+  if (bad.length >= 10) return say({ error: 'wait' });
+  const route = app + (os === 'android' ? '-apk' : ''), auth = 'Basic ' + Buffer.from('manager:' + String(pass || '')).toString('base64');
+  let r; try { r = await fetch(GET_SITE + route, { method: 'HEAD', headers: { Authorization: auth } }); } catch (_) { return say({ error: 'net' }); }
+  if (r.status === 401) { bad.push(now); wrong.set(ip, bad); return say({ error: 'pass' }); }
+  if (!r.ok) return say({ error: r.status === 404 ? 'none' : 'net' });
+  wrong.delete(ip);
+  for (const [k, t] of tickets) if (t.till < now) tickets.delete(k);
+  const id = crypto.randomBytes(24).toString('hex'), name = GET_FILES[app] + (os === 'android' ? '.apk' : '-Setup.exe');
+  tickets.set(id, { route, auth, name, till: now + 600000 });
+  say({ ok: true, path: 'api/app-get/' + id + '/' + name });
+}
+async function appFile(req, res, id) {
+  const t = tickets.get(id);
+  if (!t || t.till < Date.now()) { res.writeHead(404); res.end('404'); return; }
+  const stop = new AbortController(); res.on('close', () => stop.abort());
+  try {
+    const h = { Authorization: t.auth }; if (req.headers.range) h.Range = req.headers.range;
+    const r = await fetch(GET_SITE + t.route, { headers: h, signal: stop.signal });
+    if (!r.ok) { res.writeHead(502); res.end('502'); return; }
+    const out = { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename="' + t.name + '"', 'cache-control': 'no-store', 'x-accel-buffering': 'no', 'accept-ranges': 'bytes' };
+    for (const k of ['content-length', 'content-range']) if (r.headers.get(k)) out[k] = r.headers.get(k);
+    res.writeHead(r.status, out);
+    await pipeline(Readable.fromWeb(r.body), res);
+  } catch (_) { if (!res.headersSent) { res.writeHead(502); res.end('502'); } else res.destroy(); }
+}
+
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname;
   const ip = ipOf(req);
@@ -114,6 +154,10 @@ const server = http.createServer(async (req, res) => {
     const act = load(ACTIVE); act[ip] = { method: 'owner', date: new Date().toISOString() }; save(ACTIVE, act);
     res.writeHead(200, { 'content-type': MIME['.json'] }); res.end(JSON.stringify({ ok: true })); return;
   }
+
+  if (p === '/api/app-get' && req.method === 'POST') return appGet(req, res, ip);
+  const tk = /^\/api\/app-get\/([0-9a-f]{48})\//.exec(p);
+  if (tk && req.method === 'GET') return appFile(req, res, tk[1]);
 
   // статични файлове на приложението (app.js и пр.) — без заключване
   if (p !== '/' && p !== '/index.html') {

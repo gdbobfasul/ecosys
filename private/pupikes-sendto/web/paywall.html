@@ -54,6 +54,7 @@
     <button class="sec" id="fbSend" data-i18n="cSend">Изпрати съобщение</button>
     <div style="color:var(--mut);font-size:11px;text-align:center;margin-top:8px;"><span data-i18n="cOr">или ни пиши на:</span> <span id="fbContact">kalaydzhievvaleri@gmail.com</span></div>
   </div>
+  <div data-pupikes-get="web"></div>
   <div class="status" id="status"></div>
 </div>
 <script src="i18n.js"></script>
@@ -88,5 +89,6 @@
     } catch (_) { $('status').textContent = '✗ Няма връзка — пиши ни на ' + ($('fbContact').textContent); }
   };
 </script>
+<script src="app-get.js"></script>
 </body>
 </html>

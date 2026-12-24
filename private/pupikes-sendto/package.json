@@ -13,7 +13,7 @@
     "dist": "electron-builder --win",
     "android:add": "npx cap add android",
     "android:sync": "npx cap sync android",
-    "android:apk": "npx cap sync android && cd android && gradlew.bat assembleDebug && cd .. && node build-tools/collect-apk.cjs"
+    "android:apk": "node ../../app-shared/android-apk/build.cjs private/pupikes-sendto PupikesSendTo"
   },
   "dependencies": {
     "@capacitor/core": "^6.1.2",

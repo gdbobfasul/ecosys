@@ -9,7 +9,7 @@ const A = require('./apps.cjs');
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   let win = null; const busy = new Set();
-  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-manager', manages: A.APPS.map((a) => a.id), busy: () => busy.size > 0 });
+  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-manager', offers: ['pupikes-tools'], manages: A.APPS.map((a) => a.id), busy: () => busy.size > 0 });
   // apps.json: exe = откъде е пусната последно, done = веднъж е инсталирана от нас (ако после я махнеш, не я връщаме насила)
   const memoFile = () => path.join(app.getPath('userData'), 'apps.json');
   const memo = () => { try { return Object.assign({ exe: {}, done: {} }, JSON.parse(fs.readFileSync(memoFile(), 'utf8'))); } catch { return { exe: {}, done: {} }; } };

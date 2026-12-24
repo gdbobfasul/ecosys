@@ -14,7 +14,8 @@
 #   store    само магазинните апове
 #   private  само частните (SendTo + Desk + Дом + новите .exe)
 #   exe      само десктоп .exe-тата (SendTo + Desk + Дом-Център + новите)
-#            новите = Club-Manager, Manager, Authenticator, Organizer, Chat, Install-n-Learn (desktop/pupikes-apps)
+#            новите = Club-Manager, Manager, Authenticator, Organizer, Chat, Install-n-Learn, AI, Tools (desktop/pupikes-apps)
+#            all/private/apk билдват и Pupikes-Manager за телефон (последен — носи готовите телефонни файлове)
 #   apk      само APK-тата (магазинни + частни)
 #   sendto   само SendTo (.exe + APK)
 #   desk     само Desk (.exe + APK)
@@ -41,17 +42,17 @@ SCOPE="${BAC_SCOPE:-all}"
 DOM_DOMAIN="${PUPIKES_DOM_DOMAIN:-take.offbitch.com}"
 
 # Какво да билдна според обхвата
-DO_STORE=0; DO_SENDTO=0; DO_DESK=0; DO_DOM=0; DO_APPS=0; PRIV_ONLY=""
+DO_STORE=0; DO_SENDTO=0; DO_DESK=0; DO_DOM=0; DO_APPS=0; DO_MPHONE=0; PRIV_ONLY=""
 case "$SCOPE" in
-    all)     DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1 ;;
+    all)     DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1; DO_MPHONE=1 ;;
     store)   DO_STORE=1 ;;
-    private) DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1 ;;
+    private) DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1; DO_MPHONE=1 ;;
     exe)     DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1; PRIV_ONLY="exe" ;;   # магазинните са само APK → извън exe
-    apk)     DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; PRIV_ONLY="apk" ;;
+    apk)     DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_MPHONE=1; PRIV_ONLY="apk" ;;
     sendto)  DO_SENDTO=1 ;;
     desk)    DO_DESK=1 ;;
     dom)     DO_DOM=1 ;;
-    *)       echo -e "${YELLOW}! Непознат BAC_SCOPE='$SCOPE' — ползвам 'all'${NC}"; DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1 ;;
+    *)       echo -e "${YELLOW}! Непознат BAC_SCOPE='$SCOPE' — ползвам 'all'${NC}"; DO_STORE=1; DO_SENDTO=1; DO_DESK=1; DO_DOM=1; DO_APPS=1; DO_MPHONE=1 ;;
 esac
 # Ръчен override на формата за частните (exe|apk), независимо от обхвата — ползва се от 87/88.
 [ -n "${BAC_PRIV_ONLY:-}" ] && PRIV_ONLY="$BAC_PRIV_ONLY"
@@ -81,7 +82,7 @@ build_ecap_app() {
     local key="app:$1:${PRIV_ONLY}"
     echo ""
     echo -e "${CYAN}▶ ${label} (${dir})${NC}"
-    if rs_done "$key" "$dir" app-shared/auto-update; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; return 0; fi
+    if rs_done "$key" "$dir" app-shared/auto-update app-shared/android-apk; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; return 0; fi
     rs_at "билд на ${label}"
     if ! command -v npm >/dev/null 2>&1; then
         echo -e "  ${YELLOW}! npm липсва — прескачам ${label}.${NC}"; return 0
@@ -103,10 +104,8 @@ build_ecap_app() {
           : # само .exe
       elif [ -n "${ANDROID_HOME:-}" ] || [ -n "${ANDROID_SDK_ROOT:-}" ]; then
           echo -e "  ${GRAY}  Android APK → release/…${NC}"
-          npm run android:add >/dev/null 2>&1 || true
-          _v="$(node -p "require('./package.json').version")"
-          node "$SCRIPT_DIR/inject-updater.mjs" android --all --version "$_v"
-          npm run android:apk 2>&1 | tail -4 || { _bad=1; echo -e "  ${YELLOW}  ! APK билдът се провали — пропуснато${NC}"; }
+          # постоянен подпис, разрешения, ъпдейтър; копира и в apk/other/site за точка 65
+          node "$PROJECT_ROOT/app-shared/android-apk/build.cjs" "$dir" "$pub" 2>&1 | tail -4 || { _bad=1; echo -e "  ${YELLOW}  ! APK билдът се провали — пропуснато${NC}"; }
       else
           echo -e "  ${YELLOW}  APK пропуснат: няма Android SDK (ANDROID_HOME) на тази машина.${NC}"
       fi
@@ -115,10 +114,6 @@ build_ecap_app() {
       # където се сваля от картата на приложението; описан е в apk/catalog.json → files.windows).
       if [ -n "$pub" ]; then
           [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pub" || _bad=1
-          local apk; apk="$(ls -t release/*-"$(node -p "require('./package.json').version")"-android-*.apk 2>/dev/null | head -1)"
-          if [ -n "$apk" ] && mkdir -p "$PROJECT_ROOT/apk/other/site" && cp -f "$apk" "$PROJECT_ROOT/apk/other/site/${pub}-android-release.apk"; then
-              echo -e "  ${GREEN}  ✓ APK → apk/other/site/${pub}-android-release.apk (за автоматичния ъпдейт)${NC}"
-          fi
       fi
       exit "$_bad"
     ) && rs_mark "$key" || rs_fail "$key"
@@ -127,6 +122,18 @@ build_ecap_app() {
 
 [ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo" "PupikesSendTo"
 [ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"   "Pupikes-Desk"
+
+# ─── Pupikes-Manager за телефон: носи SendTo, Desk, Authenticator и Chat → билдва се след тях ───
+if [ "$DO_MPHONE" = 1 ] && [ "$PRIV_ONLY" != "exe" ]; then
+    echo ""; echo -e "${CYAN}▶ Pupikes-Manager за телефон (desktop/pupikes-apps/manager-phone)${NC}"
+    if rs_done "app:manager-phone" desktop/pupikes-apps/manager-phone desktop/pupikes-apps/manager app-shared private/pupikes-sendto private/pupikes-desk rustore/authenticator rustore/chat; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+    elif [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo -e "  ${YELLOW}! няма Android SDK (ANDROID_HOME) — пропуснат${NC}"
+    else
+        rs_at "билд на Pupikes-Manager за телефон"
+        node "$PROJECT_ROOT/app-shared/android-apk/build.cjs" desktop/pupikes-apps/manager-phone Pupikes-Manager 2>&1 | tail -8
+        [ "${PIPESTATUS[0]}" = 0 ] && rs_mark "app:manager-phone" || { rs_fail "app:manager-phone"; echo -e "  ${YELLOW}! Pupikes-Manager за телефон не се билдна${NC}"; }
+    fi
+fi
 
 # ─── Club-Manager + Manager, Authenticator, Organizer, Chat, Learn (само .exe; сами се копират в apk/) ───
 # Pupikes-Manager носи всички останали в инсталатора си → билдва се последен.
@@ -147,10 +154,11 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
         fi
         # Програмите: готовите от предишното пускане се прескачат. Manager носи всички → зависи от кода на всички.
         _todo=()
-        for _n in authenticator organizer chat install-n-learn ai manager; do
+        for _n in authenticator organizer chat install-n-learn ai tools manager; do
             case "$_n" in
                 authenticator)   _src=(rustore/authenticator) ;;
                 install-n-learn) _src=(private/pupikes-lock private/migrate-bot/app-install.mjs) ;;
+                tools)           _src=(rustore/services-toolkit) ;;
                 manager)         _src=(desktop/pupikes-apps private/pupikes-lock private/pupikes-desk private/pupikes-sendto rustore/authenticator) ;;
                 *)               _src=() ;;
             esac

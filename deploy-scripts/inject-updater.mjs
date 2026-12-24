@@ -48,12 +48,15 @@ if (!all) {
   // 3а) отделно издание за pupikes.app: build type „site" = release + инсталаторът и разрешенията му
   copyJava('site', 'site');
   fs.copyFileSync(path.join(SRC, 'android/site/AndroidManifest.xml'), path.join(app, 'src/site/AndroidManifest.xml'));
+  fs.mkdirSync(path.join(app, 'src/site/assets'), { recursive: true });
+  fs.copyFileSync(path.join(SRC, 'app-get-ui.js'), path.join(app, 'src/site/assets/pupikes-get.js'));   // само в изданието за pupikes.app
   if (!g.includes('PUPIKES_SITE')) {
     g += "\n// PUPIKES_SITE — изданието за pupikes.app (сам се обновява); release остава чист за магазините.\nandroid {\n    buildTypes {\n        site {\n            initWith release\n            matchingFallbacks = ['release']\n        }\n    }\n}\n";
   }
 } else {
   // 3б) частните приложения: един APK, всичко в main
   copyJava('site', 'main');
+  fs.copyFileSync(path.join(SRC, 'app-get-ui.js'), path.join(main, 'assets/pupikes-get.js'));
   const mf = path.join(main, 'AndroidManifest.xml');
   let m = fs.readFileSync(mf, 'utf8');
   if (!m.includes('com.pupikes.update.UpdateJob')) {
@@ -61,6 +64,10 @@ if (!all) {
     const perms = s.match(/<uses-permission[^>]*>/g).filter((p) => !m.includes(p.match(/name="([^"]+)"/)[1]));
     const inner = s.slice(s.indexOf('<application>') + 13, s.indexOf('</application>')).trim();
     m = m.replace('</application>', '    ' + inner + '\n    </application>').replace('</manifest>', perms.map((p) => '    ' + p + '\n').join('') + '</manifest>');
+    fs.writeFileSync(mf, m);
+  }
+  if (!m.includes('pupikesmanager.updates')) {
+    m = m.replace('</manifest>', () => '    ' + fs.readFileSync(path.join(SRC, 'android/site/AndroidManifest.xml'), 'utf8').match(/<queries>[\s\S]*?<\/queries>/)[0] + '\n</manifest>');
     fs.writeFileSync(mf, m);
   }
   // Файлът на сайта е зад парола → приложението я носи (от private/configs/.env, само в самия билд).

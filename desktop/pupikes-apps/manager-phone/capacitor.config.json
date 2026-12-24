@@ -1,0 +1,6 @@
+{
+  "appId": "com.daigroup.pupikesmanager",
+  "appName": "Pupikes-Manager",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

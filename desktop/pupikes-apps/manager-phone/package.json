@@ -1,0 +1,9 @@
+{
+  "name": "pupikes-manager-phone",
+  "version": "1.0.2",
+  "private": true,
+  "description": "Pupikes-Manager за телефон (Android): носи и инсталира SendTo, Desk, Authenticator и Chat",
+  "scripts": { "android:apk": "node ../../../app-shared/android-apk/build.cjs desktop/pupikes-apps/manager-phone Pupikes-Manager" },
+  "dependencies": { "@capacitor/core": "^6.1.2" },
+  "devDependencies": { "@capacitor/android": "^6.1.2", "@capacitor/cli": "^6.1.2" }
+}

@@ -93,17 +93,8 @@
     </label>
   </div>
 
-  <!-- ИЗТЕГЛИ PUPIKES-MANAGER (само приложението за Windows; паролата се проверява от сървъра) -->
-  <div class="card hidden" id="managerCard">
-    <button class="go" id="mgrOpen" style="margin-top:0;" data-i18n="mgrBtn">Изтегли Pupikes-Manager</button>
-    <form id="mgrBox" class="hidden" style="margin-top:12px;">
-      <input id="mgrPass" type="password" autocomplete="off" data-i18n-ph="mgrPass" placeholder="парола" style="font-size:15px;letter-spacing:normal;text-align:left;" />
-      <button class="go" id="mgrGo" type="submit" data-i18n="mgrGo">Изтегли</button>
-    </form>
-    <div class="bar" id="mgrBar"><i></i></div>
-    <div class="status" id="mgrStatus"></div>
-    <button class="go hidden" id="mgrInstall" data-i18n="mgrInstall">Инсталирай</button>
-  </div>
+  <!-- ИЗТЕГЛИ PUPIKES-MANAGER / PUPIKES-TOOLS с парола: на компютър, на телефон и в браузър (app-get.js) -->
+  <div data-pupikes-get="web"></div>
 
   <!-- БЕЗПЛАТЕН ДОСТЪП С КОД -->
   <div class="card" id="codeCardFree">
@@ -122,5 +113,7 @@
 <script src="i18n.js"></script>
 <script>try { PSI18N.mountPicker(document.getElementById('langBar')); PSI18N.apply(PSI18N.pick()); } catch (e) {}</script>
 <script src="app.js"></script>
+<script>window.PUPIKES_GET_BASE = httpBase();</script>
+<script src="app-get.js"></script>
 </body>
 </html>
