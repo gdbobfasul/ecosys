@@ -27,6 +27,7 @@ ROOT="$PWD"
 GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; BOLD='\033[1m'; NC='\033[0m'
 is_app() { [ -f "$1/package.json" ] && [ -f "$1/capacitor.config.json" ]; }
 . deploy-scripts/lib/resume.sh
+. deploy-scripts/lib/eta.sh
 
 # Име на APK файла = МАГАЗИННОТО име на приложението, slug-нато до ASCII (напр. Pupikes-Toolkit-PDF,
 # Huntline-3D, Godfist-Arena), а не по вътрешната папка (pupikes-toolkit-pdf…). Източникът е ЕДИНЕН —
@@ -122,9 +123,10 @@ for app in "${NAMES[@]}"; do
   if rs_done "$_k" "rustore/$app" "huawei/$app" app-shared/auto-update; then
     _sl="$(store_slug "$app")"; _have=1
     for store in $STORES; do is_app "$store/$app" && [ ! -f "apk/${store}/release/${_sl}-${store}-release.apk" ] && _have=0; done
-    if [ "$_have" = 1 ]; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; OK+=("${_sl} (готов)"); continue; fi
+    if [ "$_have" = 1 ]; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; eta_skip "rel:$app:${KCY_BUILD_VARIANT:-}"; OK+=("${_sl} (готов)"); continue; fi
   fi
   rs_at "билд на $app ($STORES)"; _nf=${#FAIL[@]}
+  eta_step "rel:$app:${KCY_BUILD_VARIANT:-}" "$app"
   ensure_key "$app" || { FAIL+=("$app (ключ)"); rs_fail "$_k"; continue; }
 
   # Java според Capacitor мажора — определя се ПРЕДИ подготовката, защото И debug

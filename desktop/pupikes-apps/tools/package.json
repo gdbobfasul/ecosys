@@ -1,7 +1,7 @@
 {
   "name": "pupikes-tools",
   "productName": "Pupikes-Tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Инструментите Pupikes: PDF, текст, пароли, снимки, видео, звук, пари, QR, уеб и 3D",
   "main": "main.cjs",

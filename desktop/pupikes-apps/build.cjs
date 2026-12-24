@@ -46,6 +46,7 @@ const PREPARE = {
 if (!fs.existsSync(path.join(HERE, 'node_modules/electron-builder'))) npm(HERE, 'install --no-audit --no-fund');
 let bad = 0;
 for (const n of names) {
+  if (process.env.KCY_ETA && fs.existsSync(process.env.KCY_ETA)) fs.appendFileSync(process.env.KCY_ETA, 'S\t' + Math.floor(Date.now() / 1000) + '\texe:' + n + '\n');   // колко остава: deploy-scripts/lib/eta.sh
   const dir = 'desktop/pupikes-apps/' + n, pub = JSON.parse(fs.readFileSync(path.join(HERE, n, 'package.json'), 'utf8')).build.productName;
   console.log('▶ ' + pub);
   try {

@@ -1,7 +1,7 @@
 {
   "name": "pupikes-install-n-learn",
   "productName": "Pupikes-Install-n-Learn",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Обучения и инсталиране на програми: курсисти, график, уроци, отговори, инсталиране и настройване",
   "main": "launch.cjs",

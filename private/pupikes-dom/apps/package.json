@@ -1,7 +1,7 @@
 {
   "name": "pupikes-dom-apps",
   "productName": "Pupikes Дом приложения",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "commonjs",
   "description": "Pupikes Дом — нативни обвивки по роля (Собственик / Специалист / Модератор / Админ / Център). Capacitor APK + Electron .exe (Център). Всяка обвивка зарежда хостнатата роля-страница (server.url); ролята и правата се налагат от сървъра. От DAI GROUP.",

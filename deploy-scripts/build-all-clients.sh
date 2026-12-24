@@ -37,6 +37,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT" || exit 0
 . "$SCRIPT_DIR/lib/resume.sh"
+. "$SCRIPT_DIR/lib/eta.sh"
 
 SCOPE="${BAC_SCOPE:-all}"
 DOM_DOMAIN="${PUPIKES_DOM_DOMAIN:-take.offbitch.com}"
@@ -61,6 +62,21 @@ esac
 
 echo -e "${BOLD}${CYAN}━━━ Компилация на клиентските приложения (обхват: ${SCOPE}) ━━━${NC}"
 
+# ── План за „колко остава" (времената се помнят от миналия път; числата тук важат само първия) ──
+eta_plan() {
+    local d _v="${KCY_BUILD_VARIANT:-debug}" _n
+    if [ "$DO_STORE" = 1 ]; then
+        if [ "$_v" = debug ]; then printf 'store:debug\t2400\n'
+        else for d in rustore/*/ huawei/*/; do d="${d%/}"; [ -f "$d/package.json" ] && [ -f "$d/capacitor.config.json" ] && basename "$d"; done | awk -v v="$_v" '!s[$0]++{print "rel:"$0":"v"\t75"}'; fi
+    fi
+    [ "$DO_SENDTO" = 1 ] && printf 'app:private/pupikes-sendto:%s\t90\n' "$PRIV_ONLY"
+    [ "$DO_DESK" = 1 ] && printf 'app:private/pupikes-desk:%s\t90\n' "$PRIV_ONLY"
+    [ "$DO_MPHONE" = 1 ] && [ "$PRIV_ONLY" != exe ] && printf 'app:manager-phone\t60\n'
+    if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != apk ]; then printf 'app:club\t60\n'; for _n in authenticator organizer chat install-n-learn ai tools manager; do printf 'exe:%s\t60\n' "$_n"; done; fi
+    [ "$DO_DOM" = 1 ] && printf 'app:dom:%s\t300\n' "$PRIV_ONLY"
+}
+eta_start 97 < <(eta_plan)
+
 # ─────────────────────────── 1) Магазинни апове ───────────────────────────
 if [ "$DO_STORE" = 1 ]; then
     echo ""
@@ -70,7 +86,7 @@ if [ "$DO_STORE" = 1 ]; then
                     || echo -e "  ${YELLOW}! магазинният билд върна грешка — продължавам${NC}" ;;
         both)    KCY_BUILD_VARIANT=both    bash "$SCRIPT_DIR/release-apks.sh" \
                     || echo -e "  ${YELLOW}! магазинният билд върна грешка — продължавам${NC}" ;;
-        *)       bash "$SCRIPT_DIR/build-mobile-apps.sh" all \
+        *)       eta_step store:debug "магазинните приложения"; bash "$SCRIPT_DIR/build-mobile-apps.sh" all \
                     || echo -e "  ${YELLOW}! магазинният билд върна грешка — продължавам${NC}" ;;
     esac
 fi
@@ -82,8 +98,8 @@ build_ecap_app() {
     local key="app:$1:${PRIV_ONLY}"
     echo ""
     echo -e "${CYAN}▶ ${label} (${dir})${NC}"
-    if rs_done "$key" "$dir" app-shared/auto-update app-shared/android-apk; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; return 0; fi
-    rs_at "билд на ${label}"
+    if rs_done "$key" "$dir" app-shared/auto-update app-shared/android-apk; then eta_skip "$key"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; return 0; fi
+    rs_at "билд на ${label}"; eta_step "$key" "$label"
     if ! command -v npm >/dev/null 2>&1; then
         echo -e "  ${YELLOW}! npm липсва — прескачам ${label}.${NC}"; return 0
     fi
@@ -126,10 +142,10 @@ build_ecap_app() {
 # ─── Pupikes-Manager за телефон: носи SendTo, Desk, Authenticator и Chat → билдва се след тях ───
 if [ "$DO_MPHONE" = 1 ] && [ "$PRIV_ONLY" != "exe" ]; then
     echo ""; echo -e "${CYAN}▶ Pupikes-Manager за телефон (desktop/pupikes-apps/manager-phone)${NC}"
-    if rs_done "app:manager-phone" desktop/pupikes-apps/manager-phone desktop/pupikes-apps/manager app-shared private/pupikes-sendto private/pupikes-desk rustore/authenticator rustore/chat; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+    if rs_done "app:manager-phone" desktop/pupikes-apps/manager-phone desktop/pupikes-apps/manager app-shared private/pupikes-sendto private/pupikes-desk rustore/authenticator rustore/chat; then eta_skip "app:manager-phone"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
     elif [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo -e "  ${YELLOW}! няма Android SDK (ANDROID_HOME) — пропуснат${NC}"
     else
-        rs_at "билд на Pupikes-Manager за телефон"
+        rs_at "билд на Pupikes-Manager за телефон"; eta_step "app:manager-phone" "Pupikes-Manager за телефон"
         node "$PROJECT_ROOT/app-shared/android-apk/build.cjs" desktop/pupikes-apps/manager-phone Pupikes-Manager 2>&1 | tail -8
         [ "${PIPESTATUS[0]}" = 0 ] && rs_mark "app:manager-phone" || { rs_fail "app:manager-phone"; echo -e "  ${YELLOW}! Pupikes-Manager за телефон не се билдна${NC}"; }
     fi
@@ -141,9 +157,9 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
     echo ""
     if command -v node >/dev/null 2>&1; then
         echo -e "${CYAN}▶ Pupikes-Club-Manager (private/pupikes-lock)${NC}"
-        if rs_done "app:club" private/pupikes-lock app-shared/auto-update; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+        if rs_done "app:club" private/pupikes-lock app-shared/auto-update; then eta_skip "app:club"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
         else
-        rs_at "билд на Pupikes-Club-Manager"
+        rs_at "билд на Pupikes-Club-Manager"; eta_step "app:club" "Pupikes-Club-Manager"
         ( cd "$PROJECT_ROOT/private/pupikes-lock" || exit 1
           [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
           node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 1
@@ -162,7 +178,7 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
                 manager)         _src=(desktop/pupikes-apps private/pupikes-lock private/pupikes-desk private/pupikes-sendto rustore/authenticator) ;;
                 *)               _src=() ;;
             esac
-            if rs_done "exe:$_n" "desktop/pupikes-apps/$_n" desktop/pupikes-apps/build.cjs app-shared/auto-update "${_src[@]}"; then echo -e "  ${GREEN}✓ ${_n}: вече е билдната при предишното пускане${NC}"
+            if rs_done "exe:$_n" "desktop/pupikes-apps/$_n" desktop/pupikes-apps/build.cjs app-shared/auto-update "${_src[@]}"; then eta_skip "exe:$_n"; echo -e "  ${GREEN}✓ ${_n}: вече е билдната при предишното пускане${NC}"
             else _todo+=("$_n"); rs_fail "exe:$_n"; fi   # „провалена", докато build.cjs не я отбележи като готова
         done
         [ "${#_todo[@]}" -eq 0 ] || { rs_at "билд на програмите: ${_todo[*]}"; node "$PROJECT_ROOT/desktop/pupikes-apps/build.cjs" "${_todo[@]}"; } || echo -e "  ${YELLOW}  ! някоя от програмите не се билдна — виж горе${NC}"
@@ -177,9 +193,9 @@ if [ "$DO_DOM" = 1 ]; then
         echo -e "  ${YELLOW}! npm липсва — прескачам Дом.${NC}"
     elif [ ! -d "$PROJECT_ROOT/private/pupikes-dom/apps" ]; then
         echo -e "  ${YELLOW}! Няма private/pupikes-dom/apps — прескачам.${NC}"
-    elif rs_done "app:dom:${PRIV_ONLY}" private/pupikes-dom/apps app-shared/auto-update; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+    elif rs_done "app:dom:${PRIV_ONLY}" private/pupikes-dom/apps app-shared/auto-update; then eta_skip "app:dom:${PRIV_ONLY}"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
     else
-        rs_at "билд на Pupikes Дом"
+        rs_at "билд на Pupikes Дом"; eta_step "app:dom:${PRIV_ONLY}" "Pupikes Дом"
         ( cd "$PROJECT_ROOT/private/pupikes-dom/apps" || exit 0
           [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
           node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-dom/apps electron/pupikes-updater --gated
@@ -192,5 +208,6 @@ if [ "$DO_DOM" = 1 ]; then
 fi
 
 echo ""
+eta_end
 echo -e "${GREEN}✓ Компилацията приключи (обхват: ${SCOPE}). Артефактите са в release/ на всяко приложение.${NC}"
 exit 0

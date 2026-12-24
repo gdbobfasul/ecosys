@@ -60,9 +60,9 @@
     var s = document.createElement('style'); s.id = 'pg-css';
     s.textContent = '.pg{margin:16px 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.pg[hidden],.pg [hidden]{display:none!important}' +
       '.pg-i{border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:10px;padding:10px;min-width:0}' +
-      '.pg button{width:100%;min-height:48px;margin:0;padding:10px 14px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);background:transparent;color:inherit;font:600 15px/1.3 inherit;font-family:inherit;cursor:pointer}' +
+      '.pg button{width:100%;min-height:48px;margin:0;padding:10px 14px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);background:transparent;color:inherit;font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;cursor:pointer}' +
       '.pg button.pg-main{background:#1f6feb;border-color:#1f6feb;color:#fff}.pg button:focus-visible,.pg input:focus-visible{outline:3px solid #4c8bf5;outline-offset:2px}.pg button:disabled{opacity:.55;cursor:progress}' +
-      '.pg form{display:grid;gap:8px;margin-top:10px}.pg input{width:100%;min-height:48px;margin:0;padding:10px 12px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);background:transparent;color:inherit;font:16px inherit;font-family:inherit;letter-spacing:normal;text-align:start;box-sizing:border-box}' +
+      '.pg form{display:grid;gap:8px;margin-top:10px}.pg input{width:100%;min-height:48px;margin:0;padding:10px 12px;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);background:transparent;color:inherit;font-family:inherit;font-size:16px;letter-spacing:normal;text-align:start;box-sizing:border-box}' +
       '.pg-s{margin:8px 2px 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.pg-s:empty{display:none}.pg-s.bad{font-weight:600}.pg-b{height:8px;margin-top:10px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,currentColor 18%,transparent)}.pg-b i{display:block;height:100%;width:0;background:#3fb950}';
     document.head.appendChild(s);
   }
