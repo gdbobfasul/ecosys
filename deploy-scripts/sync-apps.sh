@@ -15,6 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # Прекъсваемо изчакване между мрежови опити (Ctrl+D = спри, Enter = веднага). Fallback: sleep.
 . "$SCRIPT_DIR/lib/net-retry.sh" 2>/dev/null || true
+. "$SCRIPT_DIR/lib/eta.sh"   # процент и оставащо време
 command -v net_wait >/dev/null 2>&1 || net_wait() { sleep "${1:-15}"; return 0; }
 cd "$PROJECT_ROOT"
 
@@ -112,6 +113,8 @@ if [ -z "$KCY_APPS_ONLY" ]; then for f in apk/other/site/*-release.apk; do [ -f 
 node deploy-scripts/gen-updates.mjs "${CAND_BIN[@]}" || { echo -e "${RED}✗ списъкът с версиите не се направи — спирам, за да не остане разминат със сайта${NC}"; exit 1; }
 [[ " ${CAND_CAT[*]} " == *" apk/updates.json "* ]] || CAND_CAT+=("apk/updates.json")
 
+eta_start upload < <(printf '%s\t%s\n' compare 90 icons 60 apply 60)   # в точка 65 важи нейният план
+eta_step compare "сравнявам файловете със сървъра"
 # локални sha1 на бинарните кандидати (за сравнение със сървъра)
 declare -A LH=()
 for f in "${CAND_BIN[@]}"; do LH["$(basename "$f")"]="$(sha1sum "$f" | cut -d' ' -f1)"; done
@@ -212,13 +215,22 @@ for TNAME in "${VALID[@]}"; do
     IFS=$'\n' FILES=($(for f in "${FILES[@]}"; do printf '%s\t%s\n' "$(stat -c%s "$f" 2>/dev/null || echo 0)" "$f"; done | sort -n | cut -f2-)); unset IFS
     ntot=${#FILES[@]}; ni=0; nfail=0
     echo -e "  ${CYAN}качвам ${ntot} файла ФАЙЛ ПО ФАЙЛ (големите APK отнемат време — прогрес по-долу)${NC}"
+    # План: секунди на MB от предишното качване (първия път — 5).
+    _rate="$(cat "$ETA_DIR/upload.rate" 2>/dev/null)"; _rate="${_rate:-5}"; _upb=0; _ups=0
+    eta_add < <(for f in "${FILES[@]}"; do b="$(basename "$f")"; [ "${RH[$b]:-}" = "${LH[$b]}" ] || printf 'up:%s:%s\t%s\n' "$TNAME" "$b" "$(stat -c%s "$f")"; done \
+        | awk -F'\t' -v r="$_rate" '{printf "%s\t%d\t=\n", $1, $2/1048576*r+3}')
+    eta_step compare -; [ -n "$ETA_LINE" ] && echo -e "  ${CYAN}⏱ ${ETA_LINE}${NC}"
     for f in "${FILES[@]}"; do
         ni=$((ni+1)); b="$(basename "$f")"; sz="$(du -h "$f" 2>/dev/null | cut -f1)"
         if [ "${RH[$b]:-}" = "${LH[$b]}" ]; then echo -e "    ${GREEN}✓ [${ni}/${ntot}] ${b} (${sz}) — вече е качен${NC}"; continue; fi
         _pt=0; [ -n "${RH[$b]:-}" ] && case "$b" in *.apk|*.exe) _pt=1 ;; esac
-        echo -e "    ${CYAN}↑ [${ni}/${ntot}] ${b} (${sz})…$([ "$_pt" = 1 ] && echo ' (започнат — продължавам)')${NC}"
-        put_file "$f" "$_pt" || { echo -e "      ${RED}✗ ${b} не се качи${NC}"; nfail=1; break; }
+        eta_step "up:$TNAME:$b" -
+        echo -e "    ${CYAN}↑ [${ni}/${ntot}] ${b} (${sz})…$([ "$_pt" = 1 ] && echo ' (започнат — продължавам)')${ETA_LINE:+  ⏱ $ETA_LINE}${NC}"
+        _t0=$(date +%s)
+        put_file "$f" "$_pt" && { [ "$_pt" = 1 ] || { _upb=$((_upb+$(stat -c%s "$f"))); _ups=$((_ups+$(date +%s)-_t0)); }; } || { echo -e "      ${RED}✗ ${b} не се качи${NC}"; nfail=1; break; }
     done
+    # Скоростта за следващия път (само ако е качено достатъчно, за да е вярна).
+    [ "$_upb" -gt 30000000 ] && mkdir -p "$ETA_DIR" && awk -v s="$_ups" -v b="$_upb" 'BEGIN{printf "%.2f\n", s*1048576/b}' > "$ETA_DIR/upload.rate"
     # Сверка на целия комплект преди да отиде на сайта.
     if [ "$nfail" -eq 0 ]; then
         if remote_hashes "${STAGE}/apk" '*'; then
@@ -230,6 +242,7 @@ for TNAME in "${VALID[@]}"; do
         FAILED+=("$TNAME (недовършено — пусни пак)"); continue
     fi
 
+    eta_step icons "иконите"
     # Икони на приложенията (apk/icons/*.png) — качват се В ПОДПАПКА (пътят се пази), защото
     # началната страница и админът ги четат от /icons/<ап>.png. Основният цикъл сплесква по basename,
     # затова тук отделен трансфер със запазен път apk/icons/.
@@ -247,6 +260,7 @@ for TNAME in "${VALID[@]}"; do
         echo -e "  ${CYAN}↑ икони: ${_ic} файла → apk/icons/${NC}"
     fi
 
+    eta_step apply "слагане на сайта"
     # Сглоби apk/-архива НА СЪРВЪРА (бързо, локален диск) → подай на приемника. Така работи и със
     # СТАРИЯ приемник (очаква архив), без нужда от нов деплой. Само 1 малка ssh команда, не трансфер.
     REMOTE_TAR="${STAGING}/pupikes-apps-$(date +%s)-${TNAME}.tgz"
@@ -263,6 +277,7 @@ for TNAME in "${VALID[@]}"; do
     fi
 done
 
+eta_end
 echo ""
 if [ "${#FAILED[@]}" -eq 0 ]; then
     echo -e "${GREEN}✓ ГОТОВО — приложенията са качени на: ${VALID[*]}${NC}"
