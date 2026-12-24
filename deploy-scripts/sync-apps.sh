@@ -117,8 +117,47 @@ declare -A LH=()
 for f in "${CAND_BIN[@]}"; do LH["$(basename "$f")"]="$(sha1sum "$f" | cut -d' ' -f1)"; done
 echo ""; echo -e "  ${CYAN}[1] кандидати: ${#CAND_BIN[@]} release/exe + ${#CAND_CAT[@]} каталожни (качва се само делтата спрямо сървъра)${NC}"
 
+# Отпечатъците на файлове в папка на сървъра → RH[име]. Връща 1, ако връзката не се вдигне: празен
+# отговор от прекъсната връзка НЕ бива да се чете като „на сървъра няма нищо".
+declare -A RH=()
+remote_hashes() {   # <папка> <маска>
+    local a out h n
+    for a in 1 2 3 4 5 6; do
+        out="$($SSH -n "${USER}@${SERVER}" "cd '$1' 2>/dev/null && sha1sum $2 2>/dev/null; echo KCY_OK")"
+        case "$out" in *KCY_OK*)
+            RH=(); while read -r h n; do [ -n "$n" ] && RH["$n"]="$h"; done <<< "$out"; return 0 ;; esac
+        echo -e "      ${YELLOW}връзката прекъсна (опит $a) — пак след 10с…${NC}"; net_wait 10; [ $? -eq 2 ] && return 1
+    done
+    return 1
+}
+# Качва един файл. Прекъснато качване продължава от мястото, до което е стигнало (sftp reput), и се сверява.
+put_file() {   # <файл> <1 = на сървъра има започнат>
+    local f="$1" part="$2" b a w=5 got; b="$(basename "$f")"
+    for a in 1 2 3 4 5 6 7 8 9 10; do
+        if [ "$part" = 1 ]; then
+            if printf 'progress\nreput "%s" "%s"\n' "$f" "${STAGE}/apk/${b}" | $SFTP -b - "${USER}@${SERVER}" > "$TTY" 2>/dev/null; then :; fi
+            got="$($SSH -n "${USER}@${SERVER}" "sha1sum '${STAGE}/apk/${b}' 2>/dev/null; stat -c 'SIZE %s' '${STAGE}/apk/${b}' 2>/dev/null; echo KCY_OK")"
+            case "$got" in
+                *"${LH[$b]}"*) return 0 ;;
+                *KCY_OK*) # връзка има: ако е целият размер, но с друго съдържание → отначало
+                    w=5; got="${got##*SIZE }"; got="${got%%[!0-9]*}"
+                    if [ "${got:-0}" -ge "$(stat -c%s "$f")" ] || [ "${got:-0}" -eq 0 ]; then part=0; $SSH -n "${USER}@${SERVER}" "rm -f '${STAGE}/apk/${b}'"; continue; fi ;;
+            esac
+        else
+            $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" > "$TTY" && return 0
+            part=1
+        fi
+        [ "$a" = 10 ] && break
+        echo -e "      ${YELLOW}прекъсна (опит $a от 10) — продължавам след ${w}с…${NC}"
+        net_wait "$w"; [ $? -eq 2 ] && return 1
+        w=$((w*2)); [ "$w" -gt 60 ] && w=60
+    done
+    return 1
+}
+
 # ── качи към всяка цел последователно ──
 FAILED=()
+for f in "${CAND_CAT[@]}"; do LH["$(basename "$f")"]="$(sha1sum "$f" | cut -d' ' -f1)"; done
 for TNAME in "${VALID[@]}"; do
     sv="TARGET_${TNAME}_SERVER"; uv="TARGET_${TNAME}_USER"; pv="TARGET_${TNAME}_PORT"; lv="TARGET_${TNAME}_LABEL"
     SERVER="${!sv}"; USER="${!uv:-deploy}"; PORT="${!pv:-2222}"
@@ -139,6 +178,7 @@ for TNAME in "${VALID[@]}"; do
     # Windows не мултиплексира надеждно. На Tailscale/VM няма fail2ban, тъй че файл-по-файл е ок.)
     SSH="ssh -o ConnectTimeout=90 -o ServerAliveInterval=30 -p ${PORT}"
     SCP="scp -o ConnectTimeout=90 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o TCPKeepAlive=yes -P ${PORT}"
+    SFTP="sftp -o ConnectTimeout=90 -o ServerAliveInterval=15 -o ServerAliveCountMax=8 -o TCPKeepAlive=yes -P ${PORT}"
 
     # Първи контакт — опитваме докато успеем или Ctrl+C (KCY_NET_MAX_ATTEMPTS=N за CI/краен брой).
     _nm="${KCY_NET_MAX_ATTEMPTS:-0}"; _a=0; _mk=0
@@ -150,27 +190,43 @@ for TNAME in "${VALID[@]}"; do
     if [ "$_mk" != 1 ]; then echo -e "${RED}  ✗ няма достъп до ${STAGING}${NC}"; FAILED+=("$TNAME"); continue; fi
 
     # ДЕЛТА: вземи sha1 на вече качените release/exe на ТОЗИ сървър, тарни само различните/новите.
-    declare -A SH=(); while read -r _h _n; do [ -n "$_n" ] && SH["$_n"]="$_h"; done < <($SSH "${USER}@${SERVER}" "cd ${WEB_APK} 2>/dev/null && sha1sum *-release.apk *.exe 2>/dev/null" 2>/dev/null)
+    if ! remote_hashes "$WEB_APK" '*-release.apk *.exe'; then echo -e "${RED}  ✗ сървърът не отговаря — пусни пак${NC}"; FAILED+=("$TNAME"); continue; fi
+    declare -A SH=(); for b in "${!RH[@]}"; do SH["$b"]="${RH[$b]}"; done
     declare -a FILES=("${CAND_CAT[@]}")
     for f in "${CAND_BIN[@]}"; do b="$(basename "$f")"; [ "${SH[$b]:-x}" = "${LH[$b]}" ] || FILES+=("$f"); done
     _nbin=$(( ${#FILES[@]} - ${#CAND_CAT[@]} ))
     echo -e "${YELLOW}  [2] Делта за ${TNAME}: ${_nbin} нови/променени release + ${#CAND_CAT[@]} каталожни${NC}"
-    # Качваме ФАЙЛ ПО ФАЙЛ в staging папка (НЕ един голям тар): голям APK или мрежов трепет
-    # проваля само СЕБЕ СИ (retry за файла), не целия трансфер. Каналът се държи жив (keepalive).
-    # Липсналите файлове се доизкачат при следващо пускане (делтата пак ще ги включи).
+    # Качваме ФАЙЛ ПО ФАЙЛ в staging папка (НЕ един голям тар). Папката ОСТАВА при прекъсване → следващото
+    # пускане продължава оттам. На сайта отива само пълен и сверен комплект (иначе updates.json би сочил липсващи).
     STAGE="${STAGING}/apk-stage"
-    $SSH "${USER}@${SERVER}" "rm -rf '${STAGE}' && mkdir -p '${STAGE}/apk'" >/dev/null 2>&1
+    if ! $SSH -n "${USER}@${SERVER}" "mkdir -p '${STAGE}/apk' && rm -f ${STAGING}/pupikes-apps-*-${TNAME}.tgz" || ! remote_hashes "${STAGE}/apk" '*'; then
+        echo -e "${RED}  ✗ сървърът не отговаря — пусни пак${NC}"; FAILED+=("$TNAME"); continue; fi
+    # Останали от предишно пускане, които вече не са за качване → махат се, за да не върнат стара версия на сайта.
+    declare -A WANT=(); for f in "${FILES[@]}"; do WANT["$(basename "$f")"]=1; done
+    _old=""; for b in "${!RH[@]}"; do [ -n "${WANT[$b]:-}" ] || _old+=" $(printf '%q' "$b")"; done
+    if [ -n "$_old" ] && ! $SSH -n "${USER}@${SERVER}" "cd '${STAGE}/apk' && rm -f --$_old"; then
+        echo -e "${RED}  ✗ сървърът не отговаря — пусни пак${NC}"; FAILED+=("$TNAME"); continue; fi
     # По-малките първо (каталог + леки апове) → бърз видим напредък; големите игри накрая.
     IFS=$'\n' FILES=($(for f in "${FILES[@]}"; do printf '%s\t%s\n' "$(stat -c%s "$f" 2>/dev/null || echo 0)" "$f"; done | sort -n | cut -f2-)); unset IFS
     ntot=${#FILES[@]}; ni=0; nfail=0
     echo -e "  ${CYAN}качвам ${ntot} файла ФАЙЛ ПО ФАЙЛ (големите APK отнемат време — прогрес по-долу)${NC}"
     for f in "${FILES[@]}"; do
-        ni=$((ni+1)); b="$(basename "$f")"; sz="$(du -h "$f" 2>/dev/null | cut -f1)"; up=false
-        echo -e "    ${CYAN}↑ [${ni}/${ntot}] ${b} (${sz})…${NC}"
-        for a in 1 2 3; do $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" > "$TTY" && { up=true; break; }; echo -e "      ${YELLOW}опит $a неуспешен, чакам 5с…${NC}"; sleep 5; done
-        $up || { echo -e "      ${RED}✗ ${b} не се качи${NC}"; nfail=$((nfail+1)); }
+        ni=$((ni+1)); b="$(basename "$f")"; sz="$(du -h "$f" 2>/dev/null | cut -f1)"
+        if [ "${RH[$b]:-}" = "${LH[$b]}" ]; then echo -e "    ${GREEN}✓ [${ni}/${ntot}] ${b} (${sz}) — вече е качен${NC}"; continue; fi
+        _pt=0; [ -n "${RH[$b]:-}" ] && case "$b" in *.apk|*.exe) _pt=1 ;; esac
+        echo -e "    ${CYAN}↑ [${ni}/${ntot}] ${b} (${sz})…$([ "$_pt" = 1 ] && echo ' (започнат — продължавам)')${NC}"
+        put_file "$f" "$_pt" || { echo -e "      ${RED}✗ ${b} не се качи${NC}"; nfail=1; break; }
     done
-    [ "$nfail" -gt 0 ] && echo -e "  ${YELLOW}⚠ ${nfail} файла не се качиха — прилагам качените; липсващите ще се доизкачат при следващо пускане${NC}"
+    # Сверка на целия комплект преди да отиде на сайта.
+    if [ "$nfail" -eq 0 ]; then
+        if remote_hashes "${STAGE}/apk" '*'; then
+            for f in "${FILES[@]}"; do b="$(basename "$f")"; [ "${RH[$b]:-}" = "${LH[$b]}" ] || { echo -e "      ${RED}✗ ${b} не е цял на сървъра${NC}"; nfail=$((nfail+1)); }; done
+        else nfail=1; fi
+    fi
+    if [ "$nfail" -gt 0 ]; then
+        echo -e "  ${YELLOW}⚠ Качването не е довършено. Сайтът НЕ е променен, каченото е запазено — пусни същата точка пак и ще продължи оттук.${NC}"
+        FAILED+=("$TNAME (недовършено — пусни пак)"); continue
+    fi
 
     # Икони на приложенията (apk/icons/*.png) — качват се В ПОДПАПКА (пътят се пази), защото
     # началната страница и админът ги четат от /icons/<ап>.png. Основният цикъл сплесква по basename,
@@ -192,17 +248,17 @@ for TNAME in "${VALID[@]}"; do
     # Сглоби apk/-архива НА СЪРВЪРА (бързо, локален диск) → подай на приемника. Така работи и със
     # СТАРИЯ приемник (очаква архив), без нужда от нов деплой. Само 1 малка ssh команда, не трансфер.
     REMOTE_TAR="${STAGING}/pupikes-apps-$(date +%s)-${TNAME}.tgz"
-    if ! $SSH "${USER}@${SERVER}" "cd '${STAGE}' && tar czf '${REMOTE_TAR}' apk && rm -rf apk"; then
+    if ! $SSH "${USER}@${SERVER}" "cd '${STAGE}' && tar czf '${REMOTE_TAR}' apk && { [ \"\$(df -Pk . | awk 'NR==2{print \$4}')\" -gt 6000000 ] || rm -rf apk; }"; then
         echo -e "  ${RED}✗ $TNAME — сглобяването на архива на сървъра се провали${NC}"; FAILED+=("$TNAME"); continue
     fi
 
     echo -e "${YELLOW}  [3] Прилагане на сървъра (overlay в /var/www/html/apk)...${NC}"
     if ssh -t -o ConnectTimeout=90 -o ServerAliveInterval=15 -p ${PORT} "${USER}@${SERVER}" "sudo ${REMOTE_SCRIPT} '${REMOTE_TAR}'"; then
-        if [ "$nfail" -eq 0 ]; then echo -e "  ${GREEN}✓ $TNAME — приложенията са прехвърлени${NC}"; else echo -e "  ${YELLOW}◑ $TNAME — частично (${nfail} липсват, пусни пак за тях)${NC}"; FAILED+=("$TNAME (частично)"); fi
+        echo -e "  ${GREEN}✓ $TNAME — приложенията са прехвърлени${NC}"
+        $SSH -n "${USER}@${SERVER}" "rm -rf '${STAGE}'" >/dev/null 2>&1
     else
         echo -e "  ${RED}✗ $TNAME — сървърната стъпка върна грешка${NC}"; FAILED+=("$TNAME")
     fi
-    $SSH "${USER}@${SERVER}" "rm -rf '${STAGE}'" >/dev/null 2>&1
 done
 
 echo ""
@@ -222,3 +278,5 @@ if [ -z "${KCY_IN_FULL_INSTALL:-}" ] && [ -f "deploy-scripts/check-legal-links.m
   node deploy-scripts/check-legal-links.mjs ${KCY_APPS_ONLY:-} || \
     echo -e "  ${YELLOW}⚠ правни документи с проблем (липсва/чуждо/404) — виж горе; пусни точка 33 и провери пак${NC}"
 fi
+
+[ "${#FAILED[@]}" -eq 0 ]   # изходът казва дали качването е пълно (точките помнят завършените стъпки)

@@ -51,6 +51,7 @@ for (const n of names) {
     if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
     built.push(dir);
     if (!args.includes('--dir')) node('deploy-scripts/publish-desktop.cjs', dir, 'release', 'pupikes-' + n, pub);
+    if (process.env.KCY_RS_FILE && !args.includes('--dir')) fs.appendFileSync(process.env.KCY_RS_FILE, 'D\t' + (process.env.KCY_RS_HEAD || '') + '\texe:' + n + '\n');   // виж deploy-scripts/lib/resume.sh
     console.log('  ✓ ' + pub);
   } catch (e) { bad++; console.error('  ✗ ' + pub + ': ' + e.message); }
 }

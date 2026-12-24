@@ -26,6 +26,7 @@ ROOT="$PWD"
 
 GREEN='\033[0;32m'; RED='\033[0;31m'; YELLOW='\033[1;33m'; CYAN='\033[0;36m'; BOLD='\033[1m'; NC='\033[0m'
 is_app() { [ -f "$1/package.json" ] && [ -f "$1/capacitor.config.json" ]; }
+. deploy-scripts/lib/resume.sh
 
 # Име на APK файла = МАГАЗИННОТО име на приложението, slug-нато до ASCII (напр. Pupikes-Toolkit-PDF,
 # Huntline-3D, Godfist-Arena), а не по вътрешната папка (pupikes-toolkit-pdf…). Източникът е ЕДИНЕН —
@@ -116,7 +117,15 @@ cert_of() { [ -n "$APKSIGNER" ] || return 0; "$APKSIGNER" verify --print-certs "
 declare -a OK=() FAIL=()
 for app in "${NAMES[@]}"; do
   echo -e "\n${BOLD}${CYAN}━━━ $app ━━━${NC}"
-  ensure_key "$app" || { FAIL+=("$app (ключ)"); continue; }
+  # Продължаване след прекъсване: готовото се прескача, ако кодът му не е сменен и APK-тата са на място.
+  _k="rel:$app:$STORES:${KCY_BUILD_VARIANT:-}"
+  if rs_done "$_k" "rustore/$app" "huawei/$app" app-shared/auto-update; then
+    _sl="$(store_slug "$app")"; _have=1
+    for store in $STORES; do is_app "$store/$app" && [ ! -f "apk/${store}/release/${_sl}-${store}-release.apk" ] && _have=0; done
+    if [ "$_have" = 1 ]; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; OK+=("${_sl} (готов)"); continue; fi
+  fi
+  rs_at "билд на $app ($STORES)"; _nf=${#FAIL[@]}
+  ensure_key "$app" || { FAIL+=("$app (ключ)"); rs_fail "$_k"; continue; }
 
   # Java според Capacitor мажора — определя се ПРЕДИ подготовката, защото И debug
   # (build-mobile-apps.sh), И release (assembleRelease по-долу) трябва да ползват СЪЩИЯ JDK.
@@ -141,7 +150,7 @@ for app in "${NAMES[@]}"; do
   # KCY_NO_LEGAL_SYNC=1 → вътрешният етап за правна документация се пропуска тук; качва се
   # НАКУП веднъж накрая (по-бързо от 34 отделни SSH качвания).
   if ! KCY_NO_LEGAL_SYNC=1 bash deploy-scripts/build-mobile-apps.sh "$app" </dev/null; then
-    FAIL+=("$app (подготвителен билд)"); export JAVA_HOME="$SAVED_JH"; continue
+    FAIL+=("$app (подготвителен билд)"); rs_fail "$_k"; export JAVA_HOME="$SAVED_JH"; continue
   fi
 
   slug="$(store_slug "$app")"                         # магазинното име за файла (напр. Huntline-3D)
@@ -190,6 +199,7 @@ for app in "${NAMES[@]}"; do
       FAIL+=("$app-$store (няма изходен APK)")
     fi
   done
+  [ "${#FAIL[@]}" -eq "$_nf" ] && rs_mark "$_k" || rs_fail "$_k"
   export JAVA_HOME="$SAVED_JH"   # върни средата за следващия ап (Cap7+ вдигна JDK 21 за този)
 done
 

@@ -35,6 +35,7 @@ CYAN=$'\033[0;36m'; GRAY=$'\033[0;90m'; BOLD=$'\033[1m'; NC=$'\033[0m'
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT" || exit 0
+. "$SCRIPT_DIR/lib/resume.sh"
 
 SCOPE="${BAC_SCOPE:-all}"
 DOM_DOMAIN="${PUPIKES_DOM_DOMAIN:-take.offbitch.com}"
@@ -77,8 +78,11 @@ fi
 # PD_ONLY: "exe" само .exe · "apk" само APK · празно = и двете. Нефатално.
 build_ecap_app() {
     local dir="$1" label="$2" pub="$3"   # pub = начало на имената в apk/ (каталогът на pupikes.app)
+    local key="app:$1:${PRIV_ONLY}"
     echo ""
     echo -e "${CYAN}▶ ${label} (${dir})${NC}"
+    if rs_done "$key" "$dir" app-shared/auto-update; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; return 0; fi
+    rs_at "билд на ${label}"
     if ! command -v npm >/dev/null 2>&1; then
         echo -e "  ${YELLOW}! npm липсва — прескачам ${label}.${NC}"; return 0
     fi
@@ -86,13 +90,14 @@ build_ecap_app() {
         echo -e "  ${YELLOW}! Няма папка ${dir} — прескачам.${NC}"; return 0
     fi
     ( cd "$PROJECT_ROOT/$dir" || exit 0
+      set -o pipefail; _bad=0   # без pipefail „| tail" скрива провалите
       [ -f build-tools/stamp-version.cjs ] && node build-tools/stamp-version.cjs || true
       echo -e "  ${GRAY}  npm install…${NC}"
       npm install --no-audit --no-fund 2>&1 | tail -3 || echo -e "  ${YELLOW}  ! npm install даде грешка${NC}"
       node "$SCRIPT_DIR/desktop-prebuild.cjs" "$dir" electron/pupikes-updater   # ъпдейтър + версия (вдига я само при променен код)
       if [ "${PRIV_ONLY}" != "apk" ]; then
           echo -e "  ${GRAY}  Windows .exe (electron-builder) → release/…${NC}"
-          npm run dist 2>&1 | tail -4 || echo -e "  ${YELLOW}  ! .exe билдът се провали — пропуснато${NC}"
+          npm run dist 2>&1 | tail -4 || { _bad=1; echo -e "  ${YELLOW}  ! .exe билдът се провали — пропуснато${NC}"; }
       fi
       if [ "${PRIV_ONLY}" = "exe" ]; then
           : # само .exe
@@ -101,7 +106,7 @@ build_ecap_app() {
           npm run android:add >/dev/null 2>&1 || true
           _v="$(node -p "require('./package.json').version")"
           node "$SCRIPT_DIR/inject-updater.mjs" android --all --version "$_v"
-          npm run android:apk 2>&1 | tail -4 || echo -e "  ${YELLOW}  ! APK билдът се провали — пропуснато${NC}"
+          npm run android:apk 2>&1 | tail -4 || { _bad=1; echo -e "  ${YELLOW}  ! APK билдът се провали — пропуснато${NC}"; }
       else
           echo -e "  ${YELLOW}  APK пропуснат: няма Android SDK (ANDROID_HOME) на тази машина.${NC}"
       fi
@@ -109,13 +114,14 @@ build_ecap_app() {
       # Най-новият portable .exe → apk/<pub> (оттам точка 65 / sync-apps го качва на pupikes.app,
       # където се сваля от картата на приложението; описан е в apk/catalog.json → files.windows).
       if [ -n "$pub" ]; then
-          [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pub"
+          [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pub" || _bad=1
           local apk; apk="$(ls -t release/*-"$(node -p "require('./package.json').version")"-android-*.apk 2>/dev/null | head -1)"
           if [ -n "$apk" ] && mkdir -p "$PROJECT_ROOT/apk/other/site" && cp -f "$apk" "$PROJECT_ROOT/apk/other/site/${pub}-android-release.apk"; then
               echo -e "  ${GREEN}  ✓ APK → apk/other/site/${pub}-android-release.apk (за автоматичния ъпдейт)${NC}"
           fi
       fi
-    )
+      exit "$_bad"
+    ) && rs_mark "$key" || rs_fail "$key"
     return 0
 }
 
@@ -128,14 +134,30 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
     echo ""
     if command -v node >/dev/null 2>&1; then
         echo -e "${CYAN}▶ Pupikes-Club-Manager (private/pupikes-lock)${NC}"
+        if rs_done "app:club" private/pupikes-lock app-shared/auto-update; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+        else
+        rs_at "билд на Pupikes-Club-Manager"
         ( cd "$PROJECT_ROOT/private/pupikes-lock" || exit 1
           [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
           node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 1
           npm run dist >release-build.log 2>&1 || { tail -5 release-build.log; exit 1; }
           rm -f release-build.log "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe"   # старото име
           node "$SCRIPT_DIR/publish-desktop.cjs" private/pupikes-lock release pupikes-lock Pupikes-Club-Manager
-        ) || echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"
-        node "$PROJECT_ROOT/desktop/pupikes-apps/build.cjs" || echo -e "  ${YELLOW}  ! някоя от програмите не се билдна — виж горе${NC}"
+        ) && rs_mark "app:club" || { rs_fail "app:club"; echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"; }
+        fi
+        # Програмите: готовите от предишното пускане се прескачат. Manager носи всички → зависи от кода на всички.
+        _todo=()
+        for _n in authenticator organizer chat install-n-learn manager; do
+            case "$_n" in
+                authenticator)   _src=(rustore/authenticator) ;;
+                install-n-learn) _src=(private/pupikes-lock private/migrate-bot/app-install.mjs) ;;
+                manager)         _src=(desktop/pupikes-apps private/pupikes-lock private/pupikes-desk private/pupikes-sendto rustore/authenticator) ;;
+                *)               _src=() ;;
+            esac
+            if rs_done "exe:$_n" "desktop/pupikes-apps/$_n" desktop/pupikes-apps/build.cjs app-shared/auto-update "${_src[@]}"; then echo -e "  ${GREEN}✓ ${_n}: вече е билдната при предишното пускане${NC}"
+            else _todo+=("$_n"); rs_fail "exe:$_n"; fi   # „провалена", докато build.cjs не я отбележи като готова
+        done
+        [ "${#_todo[@]}" -eq 0 ] || { rs_at "билд на програмите: ${_todo[*]}"; node "$PROJECT_ROOT/desktop/pupikes-apps/build.cjs" "${_todo[@]}"; } || echo -e "  ${YELLOW}  ! някоя от програмите не се билдна — виж горе${NC}"
     else echo -e "  ${YELLOW}! node липсва — прескачам desktop/pupikes-apps.${NC}"; fi
 fi
 
@@ -147,7 +169,9 @@ if [ "$DO_DOM" = 1 ]; then
         echo -e "  ${YELLOW}! npm липсва — прескачам Дом.${NC}"
     elif [ ! -d "$PROJECT_ROOT/private/pupikes-dom/apps" ]; then
         echo -e "  ${YELLOW}! Няма private/pupikes-dom/apps — прескачам.${NC}"
+    elif rs_done "app:dom:${PRIV_ONLY}" private/pupikes-dom/apps app-shared/auto-update; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
     else
+        rs_at "билд на Pupikes Дом"
         ( cd "$PROJECT_ROOT/private/pupikes-dom/apps" || exit 0
           [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
           node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-dom/apps electron/pupikes-updater --gated
@@ -155,7 +179,7 @@ if [ "$DO_DOM" = 1 ]; then
               exe) node build.cjs --only exe --domain "$DOM_DOMAIN" ;;
               apk) node build.cjs --only apk --domain "$DOM_DOMAIN" ;;
               *)   node build.cjs --domain "$DOM_DOMAIN" ;;
-          esac ) || echo -e "  ${YELLOW}  ! Дом билдът върна грешка — провери Node/Android SDK${NC}"
+          esac ) && rs_mark "app:dom:${PRIV_ONLY}" || { rs_fail "app:dom:${PRIV_ONLY}"; echo -e "  ${YELLOW}  ! Дом билдът върна грешка — провери Node/Android SDK${NC}"; }
     fi
 fi
 

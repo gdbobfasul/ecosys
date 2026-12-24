@@ -13,6 +13,7 @@ cd "$PROJECT_ROOT"
 # Централно логване + сума на грешките за всяка точка (лог в private/bug-bot/start-menu-logs/ +
 # лилав банер с броя грешки накрая). Виж lib/run-logger.sh.
 [ -f "$SCRIPT_DIR/lib/run-logger.sh" ] && . "$SCRIPT_DIR/lib/run-logger.sh"
+. "$SCRIPT_DIR/lib/resume.sh"   # „Да продължа ли от последното място?" за дългите точки
 
 # Домейни от ЕДИННАТА конфигурация (private/configs/domains.conf) — нищо хардкоднато.
 [ -f "private/configs/domains.conf" ] && . "private/configs/domains.conf"
@@ -2759,8 +2760,9 @@ run_choice() {
             # ── 1) Java/Android: проверка и (по желание) инсталация тук. 2) Бърз избор: само променените апове. ──
             . "$SCRIPT_DIR/lib/android-env.sh"
             echo ""
-            B57="manual"
+            B57="manual"; rs_offer 57
             if ! ensure_android_env; then B57="stop"
+            elif [ "$RS_RESUME" = 1 ]; then B57="$M57"
             else
                 PEND_RU="$(node "$SCRIPT_DIR/pending-rebuild.mjs" rustore 2>/dev/null)"
                 PEND_HW="$(node "$SCRIPT_DIR/pending-rebuild.mjs" huawei 2>/dev/null)"
@@ -2778,22 +2780,37 @@ run_choice() {
             case "$B57" in
             stop) press_enter ;;
             pending)
-                read -p "  Да ги кача ли след това и в pupikes.app? [Y/n]: " _u
+                [ "$RS_RESUME" = 1 ] || read -p "  Да ги кача ли след това и в pupikes.app? [Y/n]: " _u
+                M57="pending"
+                rs_begin 57 "променените — RuStore $(echo $PEND_RU | wc -w), Huawei $(echo $PEND_HW | wc -w) · качване: $(case "$_u" in n|N|н|Н) echo не ;; *) echo да ;; esac)" M57 _u PEND_RU PEND_HW
                 for _st in rustore huawei; do
                     [ "$_st" = rustore ] && _want="$PEND_RU" || _want="$PEND_HW"
                     [ -n "$_want" ] || continue
-                    KCY_NO_LEGAL_SYNC=1 KCY_NO_PAUSE=1 KCY_APPS_ONLY="$_want" KCY_STORES="$_st" KCY_BUILD_VARIANT=release bash "$SCRIPT_DIR/release-apks.sh"
+                    _new=0
+                    if rs_done "build:$_st" "$_st" app-shared/auto-update; then echo -e "  ${GREEN}✓ ${_st}: вече е билднат при предишното пускане${NC}"
+                    else
+                        _new=1; rs_at "билд за ${_st}"
+                        KCY_NO_LEGAL_SYNC=1 KCY_NO_PAUSE=1 KCY_APPS_ONLY="$_want" KCY_STORES="$_st" KCY_BUILD_VARIANT=release bash "$SCRIPT_DIR/release-apks.sh" \
+                            && rs_mark "build:$_st" || rs_fail "build:$_st"
+                    fi
                     # Билднати = тези, които вече не са в списъка на чакащите.
                     _left=" $(node "$SCRIPT_DIR/pending-rebuild.mjs" "$_st" 2>/dev/null || echo "$_want") "; _ok=""; _bad=""
                     for _n in $_want; do case "$_left" in *" $_n "*) _bad="$_bad $_n" ;; *) _ok="$_ok $_n" ;; esac; done
                     echo ""
                     [ -n "$_ok" ]  && echo -e "  ${GREEN}✓ ${_st}: билднати $(echo $_ok | wc -w) → apk/${_st}/release/${NC}"
                     [ -n "$_bad" ] && echo -e "  ${RED}✗ ${_st}: не се билднаха:${_bad}${NC}"
-                    case "$_u" in n|N|н|Н) ;; *) [ -n "$_ok" ] && KCY_NO_PAUSE=1 KCY_APPS_ONLY="${_ok# }" KCY_STORES="$_st" bash "$SCRIPT_DIR/sync-apps.sh" prodts ;; esac
+                    case "$_u" in n|N|н|Н) continue ;; esac
+                    [ -n "$_ok" ] || continue
+                    if [ "$_new" = 0 ] && rs_done "upload:$_st"; then echo -e "  ${GREEN}✓ ${_st}: вече е качен при предишното пускане${NC}"; continue; fi
+                    rs_at "качване за ${_st}"
+                    KCY_NO_PAUSE=1 KCY_APPS_ONLY="${_ok# }" KCY_STORES="$_st" bash "$SCRIPT_DIR/sync-apps.sh" prodts \
+                        && rs_mark "upload:$_st" || rs_fail "upload:$_st"
                 done
+                rs_end
                 press_enter ;;
             *)
             # ── Въпроси В НАЧАЛОТО: (1) дали/кои да кача след билда, (2) къде. После билд, после качване. ──
+            if [ "$RS_RESUME" != 1 ]; then
             echo ""
             echo "  Да кача ли аповете на сървъра?"
             echo "    1) Да — ВСИЧКИ апове (цялата папка apk/)"
@@ -2845,11 +2862,15 @@ run_choice() {
                 3) export KCY_STORES="rustore huawei" ;;
                 *) export KCY_STORES="huawei" ;;
             esac
+            fi   # ← край на въпросите (при продължаване отговорите идват от предишното пускане)
+            export KCY_STORES; M57="manual"
+            rs_begin 57 "$([ "$BUILD_SCOPE" = "__ALL__" ] && echo "всички приложения" || echo "$(echo $BUILD_SCOPE | wc -w) приложения") · ${KCY_STORES} · $(case "$VARMODE" in 2) echo релийз ;; 3) echo "дебъг + релийз" ;; *) echo дебъг ;; esac) · качване: ${UP_TARGETS:-не}" M57 UP_DO UP_APPS UP_TARGETS BUILD_SCOPE VARMODE KCY_STORES
+            rs_at "билд за ${KCY_STORES}"
             UP_STORES="$KCY_STORES"   # пази избора за качването (KCY_STORES се unset-ва след билда)
             [ "$BUILD_SCOPE" != "__ALL__" ] && export KCY_APPS_ONLY="$BUILD_SCOPE"
             case "$VARMODE" in
-                2) export KCY_BUILD_VARIANT=release; bash "$SCRIPT_DIR/release-apks.sh" ;;
-                3) export KCY_BUILD_VARIANT=both;    bash "$SCRIPT_DIR/release-apks.sh" ;;
+                2) export KCY_BUILD_VARIANT=release; bash "$SCRIPT_DIR/release-apks.sh" && rs_mark build || rs_fail build ;;
+                3) export KCY_BUILD_VARIANT=both;    bash "$SCRIPT_DIR/release-apks.sh" && rs_mark build || rs_fail build ;;
                 *) if [ "$BUILD_SCOPE" = "__ALL__" ]; then bash "$SCRIPT_DIR/build-mobile-apps.sh" all
                    else bash "$SCRIPT_DIR/build-mobile-apps.sh"; fi ;;
             esac
@@ -2861,14 +2882,19 @@ run_choice() {
             if [ "$UP_DO" = 1 ]; then
                 echo ""
                 echo -e "  ${CYAN}→ Качване на сървъра (${UP_TARGETS}${UP_APPS:+ · само: $UP_APPS})...${NC}"
-                KCY_NO_PAUSE=1 KCY_APPS_ONLY="$UP_APPS" KCY_STORES="${UP_STORES:-rustore huawei}" bash "$SCRIPT_DIR/sync-apps.sh" $UP_TARGETS
+                rs_at "качване: ${UP_TARGETS}"
+                KCY_NO_PAUSE=1 KCY_APPS_ONLY="$UP_APPS" KCY_STORES="${UP_STORES:-rustore huawei}" bash "$SCRIPT_DIR/sync-apps.sh" $UP_TARGETS \
+                    && rs_mark upload || rs_fail upload
             fi
+            rs_end
             press_enter ;;
             esac
             ;;
         97)
             # ── Компилирай ВСИЧКИ приложения локално (чрез споделения build-all-clients.sh). БЕЗ деплой. ──
             echo ""
+            rs_offer 97
+            if [ "$RS_RESUME" != 1 ]; then
             echo -e "${BOLD}${CYAN}  Компилирай ВСИЧКИ приложения (без деплой) — какъв обхват?${NC}"
             echo -e "    1) Всичко — магазинни APK + SendTo + Desk + Дом (.exe + APK) + програмите на Manager  [по подразбиране]"
             echo -e "    2) Само магазинните апове (rustore/huawei)"
@@ -2900,7 +2926,10 @@ run_choice() {
                 read -p "  Домейн на Pupikes Дом сървъра (server.url) [Enter=$PDDOM]: " PDIN
                 [ -n "$PDIN" ] && PDDOM="$PDIN"
             fi
+            fi
+            rs_begin 97 "обхват: ${BAC} · вариант: ${CVAR}" BAC CVAR PDDOM
             BAC_SCOPE="$BAC" KCY_BUILD_VARIANT="$CVAR" PUPIKES_DOM_DOMAIN="$PDDOM" bash "$SCRIPT_DIR/build-all-clients.sh"
+            rs_end
             echo -e "  ${GRAY}Качване/деплой: магазин=т.57 · SendTo=т.87 · Desk=т.88 · Дом=т.95 · пълна инсталация=т.2.${NC}"
             press_enter
             ;;

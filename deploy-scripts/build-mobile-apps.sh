@@ -20,6 +20,7 @@ CYAN=$'\033[0;36m'; BOLD=$'\033[1m'; NC=$'\033[0m'
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 1
+. deploy-scripts/lib/resume.sh
 
 is_app() { [ -f "$1/package.json" ] && [ -f "$1/capacitor.config.json" ]; }
 
@@ -683,6 +684,7 @@ build_one() {
   local rc=$?
   [ "$rc" -eq 0 ] && RESULTS+=("${GREEN}✓${NC} $name") || RESULTS+=("${RED}✗${NC} $name (код $rc)")
   echo ""
+  return "$rc"
 }
 
 # ── Десктоп Selflearning .exe (electron-builder) ──
@@ -707,6 +709,16 @@ build_desktop_slf() {
   echo ""
 }
 
+# Продължаване след прекъсване: готовите дебъг билдове се прескачат, ако кодът им не е сменен.
+declare -A RS_SKIP=()
+if [ "${KCY_BUILD_VARIANT:-debug}" = "debug" ]; then
+  for d in "${APPS[@]}"; do
+    rs_done "dbg:$d" "$d" app-shared/auto-update || continue
+    [ "$ANDROID_READY" != 1 ] || [ -f "$ROOT/apk/${d%%/*}/debug/$(basename "$d")-${d%%/*}-debug.apk" ] || continue
+    RS_SKIP["$d"]=1; RESULTS+=("${GREEN}✓${NC} $d (готов от предишното пускане)")
+  done
+fi
+
 # Чистим СТАРИТЕ APK-та в /apk — но САМО за магазините, които ще билдваме СЕГА. Така папката
 # е една (/apk) и без остатъци от изтрити апове, но НЕ трием APK на ДРУГ магазин, билднат с
 # отделно извикване (напр. `… huawei` после `… rustore` — да не си трият взаимно).
@@ -715,6 +727,7 @@ if [ "$ANDROID_READY" = 1 ] && [ "${#APPS[@]}" -gt 0 ]; then
   # Трием старите APK-та на аповете, които ще билдваме СЕГА (точно по име) — за да няма
   # застоял APK от предишен билд.
   for d in "${APPS[@]}"; do
+    [ -n "${RS_SKIP[$d]:-}" ] && continue
     st="${d%%/*}"; nm="$(basename "$d")"
     rm -f "$ROOT/apk/${st}/debug/${nm}-${st}-debug.apk" 2>/dev/null
   done
@@ -726,13 +739,18 @@ fi
 # нищо не се трие (всеки файл е на включен ап). KCY_KEEP_OTHERS=1 запазва чуждите:
 # ползва го release-apks.sh (вика този скрипт ап-по-ап и чисти сам в началото си),
 # или ръчно при съзнателно допълване на пълен комплект.
-if [ "${#APPS[@]}" -gt 0 ] && [ "${KCY_KEEP_OTHERS:-0}" != "1" ]; then
+_nall=0; for s in rustore huawei; do for d in "$s"/*/; do is_app "${d%/}" && _nall=$((_nall+1)); done; done
+_nsel=${#APPS[@]}; [ "${KCY_STORES:-}" = rustore ] || [ "${KCY_STORES:-}" = huawei ] && _nsel=$((_nsel*2))
+# пълен билд (всички приложения) → нищо не се трие
+if [ "${#APPS[@]}" -gt 0 ] && [ "${KCY_KEEP_OTHERS:-0}" != "1" ] && [ "$_nsel" -lt "$_nall" ]; then
+  # файловете носят магазинното име (Huntline-3D-…), не името на папката (fps-hunter)
+  declare -A _SLUG=(); for d in "${APPS[@]}"; do nm="$(basename "$d")"; [ -n "${_SLUG[$nm]:-}" ] || _SLUG["$nm"]="$(node deploy-scripts/apk-slug.mjs "$nm" 2>/dev/null)"; done
   for f in "$ROOT"/apk/*/*/*.apk "$ROOT"/apk/*.exe; do
     [ -f "$f" ] || continue
     base="$(basename "$f")"; keep=0
     for d in "${APPS[@]}"; do
       nm="$(basename "$d")"
-      case "$base" in "${nm}-"*) keep=1; break;; esac
+      case "$base" in "${nm}-"*|"${_SLUG[$nm]:-$nm}-"*) keep=1; break;; esac
     done
     if [ "$keep" = 0 ]; then rm -f "$f"; echo -e "  ${YELLOW}− изтрит от /apk (не е в избора): ${base}${NC}"; fi
   done
@@ -753,8 +771,11 @@ if [ "$_PROG_ON" = 1 ]; then
 fi
 
 for d in "${APPS[@]}"; do
+  [ -n "${RS_SKIP[$d]:-}" ] && continue
   [ "$_PROG_ON" = 1 ] && progress_step buildmobile "$d"
-  build_one "$d"
+  if [ "${KCY_BUILD_VARIANT:-debug}" = "debug" ]; then
+    rs_at "билд на $d (дебъг)"; if build_one "$d"; then rs_mark "dbg:$d"; else rs_fail "dbg:$d"; fi
+  else build_one "$d"; fi
 done
 
 [ "$_PROG_ON" = 1 ] && progress_finish buildmobile ok

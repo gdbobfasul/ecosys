@@ -94,7 +94,9 @@ resolve_target() {  # $1 = име на target → SRV/USR/PRT + t
 
 # ── Първи въпрос: „Да използвам ли старите настройки?" (само ако има запис и няма подаден target) ──
 USE_OLD=0
-if [ -f "$ANSWERS_FILE" ] && [ "$LAST_ANSWERS_V" = 4 ] && [ -z "$1" ]; then
+. "$SCRIPT_DIR/lib/resume.sh"
+if [ -z "$1" ] && [ "$LAST_ANSWERS_V" = 4 ] && rs_offer 2; then USE_OLD=1
+elif [ -f "$ANSWERS_FILE" ] && [ "$LAST_ANSWERS_V" = 4 ] && [ -z "$1" ]; then
     echo -e "  ${CYAN}Последно пускане:${NC} цел=${GREEN}${LAST_TARGET:-?}${NC} · билд=$(yn $LAST_BUILD) · npm=$(yn $LAST_NPM) · асети=$(yn $LAST_ASSETS) · drop=$(yn $LAST_DROP) · обнови апове=$(yn $LAST_UPDATE)"
     echo -e "  ${CYAN}Обхват:${NC}"
     scope_summary "$LAST_BUILD" "$LAST_BUILD_VARIANT" "$LAST_BUILD_LIST" "$LAST_ASSETS" "$LAST_ASSET_LIST" "$LAST_UPDATE" "$LAST_UPDATE_LIST" | sed "s/^/    ${GREEN}/;s/\$/${NC}/"
@@ -241,19 +243,23 @@ echo -e "  ${YELLOW}npm пакети: $(yn $NPM_BUILD)  ·  Drop бази: $(yn 
 scope_summary "$BUILD_APPS" "$BUILD_VARIANT" "$BUILD_APPS_LIST" "$WITH_ASSETS" "$ASSET_APPS_LIST" "$UPDATE_APPS" "$UPDATE_APPS_LIST" | sed "s/^/  ${GREEN}/;s/\$/${NC}/"
 echo -e "  ${CYAN}[checkpoint] Пълна инсталация започва: $(date '+%H:%M:%S') → ${SRV}${NC}"
 
+rs_begin 2 "цел: $([ "$t" = __both__ ] && echo "двата сървъра" || echo "${t:-$SRV}") · билд: $(yn $BUILD_APPS) · Drop бази: $(yn $DROP_DB) · обнови приложенията: $(yn $UPDATE_APPS)"
 SSH_OPTS="-o ConnectTimeout=90 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -p ${PRT}"
 # Анти-fail2ban: пинваме САМО deploy ключа (иначе agent-ът пробва всички → бан).
 [ -f "$HOME/.ssh/id_ed25519" ] && SSH_OPTS="-o IdentitiesOnly=yes -i $HOME/.ssh/id_ed25519 $SSH_OPTS"
 REMOTE_BASE="/var/www/deploy/deploy-scripts/server"
 PROJECT_DIR="/var/www/kcy-ecosystem"
 
-step()  { echo ""; echo -e "${BOLD}${CYAN}━━━ $* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"; echo ""; command -v progress_step >/dev/null 2>&1 && progress_step fullinstall "$*"; }
+step()  { rs_at "$*"; echo ""; echo -e "${BOLD}${CYAN}━━━ $* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"; echo ""; command -v progress_step >/dev/null 2>&1 && progress_step fullinstall "$*"; }
 rstep() { # дистанционна стъпка с проверка на изхода
-    local label="$1"; shift
+    local label="$1" k="r:${t:-$SRV}:$1" c; shift; c="$*"
+    if [ "${RS_REDO:-0}" = 0 ] && rs_done "$k"; then echo -e "  ${GREEN}✓ ${label} — вече е направено при предишното пускане${NC}"; return 0; fi
+    rs_ever "$k" && c="${c% --reset}"   # веднъж създадена наново база НЕ се трие втори път при продължаване
     echo -e "  ${CYAN}→ ${label}${NC}"
-    if ssh -t $SSH_OPTS "${USR}@${SRV}" "$*"; then
-        echo -e "  ${GREEN}✓ ${label}${NC}"
+    if ssh -t $SSH_OPTS "${USR}@${SRV}" "$c"; then
+        echo -e "  ${GREEN}✓ ${label}${NC}"; rs_mark "$k"
     else
+        rs_fail "$k"
         echo -e "  ${RED}✗ ${label} — грешка (виж изхода по-горе). Продължавам нататък.${NC}"
     fi
 }
@@ -271,7 +277,7 @@ done
 # Броят магазини влияе силно на билд-времето (1 магазин ≈ ½ от 2) → влиза в профила, за да се
 # калибрира ОТДЕЛНО за 1 срещу 2 магазина (оценката „общо ~Xм" отчита избора).
 _nstores=0; for _s in ${BUILD_STORES:-rustore huawei}; do _nstores=$((_nstores+1)); done
-_PROG_PROFILE="b${BUILD_APPS:-0}n${NPM_BUILD:-0}a${WITH_ASSETS:-0}d${DROP_DB:-0}s${_nstores}"   # опциите+магазини влияят на времената
+_PROG_PROFILE="b${BUILD_APPS:-0}n${NPM_BUILD:-0}a${WITH_ASSETS:-0}d${DROP_DB:-0}s${_nstores}$([ "$RS_RESUME" = 1 ] && echo r)"   # опциите+магазини влияят на времената
 # Брой приложения за качване → показва се в дъното на лентата (Targets: N)
 if [ "${UPDATE_APPS:-0}" = 1 ]; then
   if [ -n "$UPDATE_APPS_LIST" ]; then _upn=0; for _u in $UPDATE_APPS_LIST; do _upn=$((_upn+1)); done; export KCY_PROGRESS_TARGETS="$_upn"
@@ -299,19 +305,22 @@ source "$SCRIPT_DIR/lib/progress.sh" 2>/dev/null && progress_start fullinstall "
 # 0/5 БИЛД на приложенията (по избор — отговорът е взет в началото)
 # Домейнът на Дом по подразбиране = главният домейн на целта (или take.offbitch.com).
 _PD_DOM="${PUPIKES_DOM_DOMAIN:-${MAIN_DOMAIN:-take.offbitch.com}}"
-if [ "$BUILD_APPS" = 1 ]; then
+if [ "$BUILD_APPS" = 1 ] && rs_done build rustore huawei desktop private app-shared; then
+    echo -e "  ${GREEN}✓ билдът вече е направен при предишното пускане${NC}"
+elif [ "$BUILD_APPS" = 1 ]; then
     # ПЪЛЕН билд през единния build-all-clients.sh (точка 97): магазинни + SendTo + Desk.
     # Pupikes Дом се билдва ОТДЕЛНО (BAC_NO_DOM=1 тук) — контролира се от собствения въпрос по-долу.
     step "0/5  ПЪЛЕН билд на приложенията (вариант: ${BUILD_VARIANT} · магазини: ${BUILD_STORES:-rustore huawei} · обхват: $(sdesc "$BUILD_APPS_LIST") + SendTo/Desk)"
     _bt0=$SECONDS
     if BAC_SCOPE=all BAC_NO_DOM=1 KCY_APPS_ONLY="$BUILD_APPS_LIST" KCY_BUILD_VARIANT="$BUILD_VARIANT" KCY_STORES="${BUILD_STORES:-rustore huawei}" KCY_IN_FULL_INSTALL=1 PUPIKES_DOM_DOMAIN="$_PD_DOM" bash ./deploy-scripts/build-all-clients.sh; then
+        rs_failed || rs_mark build
         echo -e "  ${GREEN}✓ билдът готов (клиенти: apk/ + SendTo/Desk → release/)${NC}"
     else
         echo -e "  ${RED}✗ билдът върна грешка — продължавам с деплоя${NC}"
     fi
     # Учене: реални секунди/APK → точна оценка следващия път (без фиксирания режиен буфер).
     _bt=$(( SECONDS - _bt0 ))
-    if [ "${_units:-0}" -ge 1 ] && [ -n "${_PU_FILE:-}" ] && [ "$_bt" -gt $(( _PU_FIXED + 20 )) ]; then
+    if [ "$RS_RESUME" != 1 ] && [ "${_units:-0}" -ge 1 ] && [ -n "${_PU_FILE:-}" ] && [ "$_bt" -gt $(( _PU_FIXED + 20 )) ]; then
         mkdir -p "${HOME:-/tmp}/.kcy-progress" 2>/dev/null
         _pu=$(( (_bt - _PU_FIXED) / _units )); [ "$_pu" -lt 1 ] && _pu=1
         echo "$_pu" > "$_PU_FILE" 2>/dev/null || true
@@ -344,16 +353,24 @@ for _entry in "${DEPLOY_SET[@]}"; do
   # Времената на секциите се пазят ПО СЪРВЪР (prod ≠ VM) — задаваме контекста за тази цел.
   command -v progress_context >/dev/null 2>&1 && progress_context fullinstall "$t"
 
+_dk="deploy:${t:-$SRV}"; RS_REDO=0
+if rs_done "$_dk" .; then echo -e "  ${GREEN}✓ кодът и основните услуги вече са на ${t:-$SRV} от предишното пускане${NC}"
+else
+# Кодът е сменен след предишния деплой → качва се пак и услугите след него се минават наново, но БЕЗ второ триене на базите.
+_dd=$DROP_DB; rs_ever "$_dk" && { RS_REDO=1; _dd=0; }
 step "1/5  Deploy + npm + бази chat/portals/eco3${RESET:+ (DROP)} + услуги chat/eco3/portals"
 # KCY_IN_FULL_INSTALL=1 → 04 да НЕ възстановява failover тук (правим го накрая на 02, след услугите)
-if ! KCY_AUTO_DEFAULTS=1 KCY_AUTO_NPM=$NPM_BUILD KCY_WITH_ASSETS=$WITH_ASSETS KCY_DROP_DB=$DROP_DB DEPLOY_NO_PAUSE=1 \
+if ! KCY_AUTO_DEFAULTS=1 KCY_AUTO_NPM=$NPM_BUILD KCY_WITH_ASSETS=$WITH_ASSETS KCY_DROP_DB=$_dd DEPLOY_NO_PAUSE=1 \
         KCY_SUPPRESS_DONE=1 KCY_IN_FULL_INSTALL=1 KCY_APPS_ONLY="$ASSET_APPS_LIST" \
         bash ./deploy-scripts/04-deploy.sh "$SRV" "$USR" "$PRT"; then
+    rs_fail "$_dk"
     if [ "$_multi" = 1 ]; then
         echo -e "${RED}✗ Deploy-ът към ${t} се провали — прескачам към следващата цел.${NC}"; continue
     fi
     echo -e "${RED}✗ Deploy-ът се провали — спирам пълната инсталация.${NC}"
     exit 1
+fi
+rs_mark "$_dk"
 fi
 
 # Чат админи/модератори от .env — ПАС 1/2 (веднага след качване на код+.env).
@@ -433,13 +450,15 @@ rstep "Чат админи/модератори от .env (пас 2/2)" "sudo ${
 if [ "$UPDATE_APPS" = 1 ]; then
     step "Обновяване на приложенията на pupikes.app (само по-новите · обхват: ${UPDATE_APPS_LIST:-всички})"
     if [ -n "$t" ]; then
-        KCY_NO_PAUSE=1 KCY_APPS_ONLY="$UPDATE_APPS_LIST" KCY_STORES="${BUILD_STORES:-rustore huawei}" KCY_IN_FULL_INSTALL=1 bash ./deploy-scripts/sync-apps.sh "$t"
+        KCY_NO_PAUSE=1 KCY_APPS_ONLY="$UPDATE_APPS_LIST" KCY_STORES="${BUILD_STORES:-rustore huawei}" KCY_IN_FULL_INSTALL=1 bash ./deploy-scripts/sync-apps.sh "$t" \
+            && rs_mark "apps:$t" || rs_fail "apps:$t"
     else
         echo -e "  ${YELLOW}! custom цел без име — качи приложенията ръчно към този сървър${NC}"
     fi
 fi
 
 done   # ← край на цикъла по цели (една ИЛИ двете: prodts + vm)
+rs_end
 
 command -v progress_finish >/dev/null 2>&1 && progress_finish fullinstall ok
 
