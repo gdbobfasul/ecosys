@@ -2903,9 +2903,9 @@ run_choice() {
             echo -e "${BOLD}${CYAN}  Компилирай ВСИЧКИ приложения (без деплой) — какъв обхват?${NC}"
             echo -e "    1) Всичко — магазинни APK + SendTo + Desk + Дом (.exe + APK) + програмите на Manager  [по подразбиране]"
             echo -e "    2) Само магазинните апове (rustore/huawei)"
-            echo -e "    3) Само частните (SendTo · Desk · Дом · Club-Manager · Manager · Install-n-Learn · Organizer · Authenticator · Chat · AI)"
-            echo -e "    4) Само .exe-тата — всички програми за компютър (Manager и осемте, които инсталира + Дом-Център)"
-            echo -e "    5) Само APK-тата (магазинни + частни)"
+            echo -e "    3) Само частните (SendTo · Desk · Дом · Club-Manager · Manager · Install-n-Learn · Organizer · Authenticator · Chat · AI · Tools)"
+            echo -e "    4) Само .exe-тата — всички програми за компютър (Manager и осемте, които инсталира + Tools + Дом-Център)"
+            echo -e "    5) Само APK-тата (магазинни + частни + Manager за телефон)"
             read -p "  Избери [1-5, Enter=1]: " CMODE
             case "${CMODE:-1}" in
                 2) BAC="store" ;;
