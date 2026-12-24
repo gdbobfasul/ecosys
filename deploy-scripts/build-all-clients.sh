@@ -27,6 +27,8 @@
 #   KCY_APPS_ONLY       ограничава магазинните до списък (иначе всички)
 #   PUPIKES_DOM_DOMAIN  домейн за server.url на Дом (дефолт take.offbitch.com)
 #
+#   KCY_REBUILD=1       прави всичко наново; иначе се прави само промененото (отпечатъци: built.mjs)
+#
 # Нефатално: провал на един апп НЕ спира останалите (връща 0, за да продължи деплоят).
 ##############################################################################
 set +e
@@ -38,6 +40,9 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_ROOT" || exit 0
 . "$SCRIPT_DIR/lib/resume.sh"
 . "$SCRIPT_DIR/lib/eta.sh"
+export KCY_ONLY_CHANGED=1
+same()  { node "$SCRIPT_DIR/built.mjs" same "$1" >/dev/null; }   # 0 = кодът е същият и готовият файл е на място
+built() { node "$SCRIPT_DIR/built.mjs" done "$1" || true; }
 
 SCOPE="${BAC_SCOPE:-all}"
 DOM_DOMAIN="${PUPIKES_DOM_DOMAIN:-take.offbitch.com}"
@@ -99,6 +104,7 @@ build_ecap_app() {
     echo ""
     echo -e "${CYAN}▶ ${label} (${dir})${NC}"
     if rs_done "$key" "$dir" app-shared/auto-update app-shared/android-apk; then eta_skip "$key"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; return 0; fi
+    if same "$key"; then eta_skip "$key"; rs_mark "$key"; echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"; return 0; fi
     rs_at "билд на ${label}"; eta_step "$key" "$label"
     if ! command -v npm >/dev/null 2>&1; then
         echo -e "  ${YELLOW}! npm липсва — прескачам ${label}.${NC}"; return 0
@@ -132,7 +138,7 @@ build_ecap_app() {
           [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pub" || _bad=1
       fi
       exit "$_bad"
-    ) && rs_mark "$key" || rs_fail "$key"
+    ) && { rs_mark "$key"; built "$key"; } || rs_fail "$key"
     return 0
 }
 
@@ -143,11 +149,12 @@ build_ecap_app() {
 if [ "$DO_MPHONE" = 1 ] && [ "$PRIV_ONLY" != "exe" ]; then
     echo ""; echo -e "${CYAN}▶ Pupikes-Manager за телефон (desktop/pupikes-apps/manager-phone)${NC}"
     if rs_done "app:manager-phone" desktop/pupikes-apps/manager-phone desktop/pupikes-apps/manager app-shared private/pupikes-sendto private/pupikes-desk rustore/authenticator rustore/chat; then eta_skip "app:manager-phone"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+    elif same "app:manager-phone"; then eta_skip "app:manager-phone"; rs_mark "app:manager-phone"; echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"
     elif [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ]; then echo -e "  ${YELLOW}! няма Android SDK (ANDROID_HOME) — пропуснат${NC}"
     else
         rs_at "билд на Pupikes-Manager за телефон"; eta_step "app:manager-phone" "Pupikes-Manager за телефон"
         node "$PROJECT_ROOT/app-shared/android-apk/build.cjs" desktop/pupikes-apps/manager-phone Pupikes-Manager 2>&1 | tail -8
-        [ "${PIPESTATUS[0]}" = 0 ] && rs_mark "app:manager-phone" || { rs_fail "app:manager-phone"; echo -e "  ${YELLOW}! Pupikes-Manager за телефон не се билдна${NC}"; }
+        [ "${PIPESTATUS[0]}" = 0 ] && { rs_mark "app:manager-phone"; built "app:manager-phone"; } || { rs_fail "app:manager-phone"; echo -e "  ${YELLOW}! Pupikes-Manager за телефон не се билдна${NC}"; }
     fi
 fi
 
@@ -158,6 +165,7 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
     if command -v node >/dev/null 2>&1; then
         echo -e "${CYAN}▶ Pupikes-Club-Manager (private/pupikes-lock)${NC}"
         if rs_done "app:club" private/pupikes-lock app-shared/auto-update; then eta_skip "app:club"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+        elif same "app:club"; then eta_skip "app:club"; rs_mark "app:club"; echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"
         else
         rs_at "билд на Pupikes-Club-Manager"; eta_step "app:club" "Pupikes-Club-Manager"
         ( cd "$PROJECT_ROOT/private/pupikes-lock" || exit 1
@@ -166,7 +174,7 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
           npm run dist >release-build.log 2>&1 || { tail -5 release-build.log; exit 1; }
           rm -f release-build.log "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe"   # старото име
           node "$SCRIPT_DIR/publish-desktop.cjs" private/pupikes-lock release pupikes-lock Pupikes-Club-Manager
-        ) && rs_mark "app:club" || { rs_fail "app:club"; echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"; }
+        ) && { rs_mark "app:club"; built "app:club"; } || { rs_fail "app:club"; echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"; }
         fi
         # Програмите: готовите от предишното пускане се прескачат. Manager носи всички → зависи от кода на всички.
         _todo=()
@@ -179,6 +187,7 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
                 *)               _src=() ;;
             esac
             if rs_done "exe:$_n" "desktop/pupikes-apps/$_n" desktop/pupikes-apps/build.cjs app-shared/auto-update "${_src[@]}"; then eta_skip "exe:$_n"; echo -e "  ${GREEN}✓ ${_n}: вече е билдната при предишното пускане${NC}"
+            elif same "exe:$_n"; then eta_skip "exe:$_n"; rs_mark "exe:$_n"; echo -e "  ${GREEN}✓ ${_n}: няма промяна — остава готовият файл${NC}"
             else _todo+=("$_n"); rs_fail "exe:$_n"; fi   # „провалена", докато build.cjs не я отбележи като готова
         done
         [ "${#_todo[@]}" -eq 0 ] || { rs_at "билд на програмите: ${_todo[*]}"; node "$PROJECT_ROOT/desktop/pupikes-apps/build.cjs" "${_todo[@]}"; } || echo -e "  ${YELLOW}  ! някоя от програмите не се билдна — виж горе${NC}"
@@ -194,6 +203,7 @@ if [ "$DO_DOM" = 1 ]; then
     elif [ ! -d "$PROJECT_ROOT/private/pupikes-dom/apps" ]; then
         echo -e "  ${YELLOW}! Няма private/pupikes-dom/apps — прескачам.${NC}"
     elif rs_done "app:dom:${PRIV_ONLY}" private/pupikes-dom/apps app-shared/auto-update; then eta_skip "app:dom:${PRIV_ONLY}"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
+    elif same "app:dom:${PRIV_ONLY}"; then eta_skip "app:dom:${PRIV_ONLY}"; rs_mark "app:dom:${PRIV_ONLY}"; echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"
     else
         rs_at "билд на Pupikes Дом"; eta_step "app:dom:${PRIV_ONLY}" "Pupikes Дом"
         ( cd "$PROJECT_ROOT/private/pupikes-dom/apps" || exit 0
@@ -203,7 +213,7 @@ if [ "$DO_DOM" = 1 ]; then
               exe) node build.cjs --only exe --domain "$DOM_DOMAIN" ;;
               apk) node build.cjs --only apk --domain "$DOM_DOMAIN" ;;
               *)   node build.cjs --domain "$DOM_DOMAIN" ;;
-          esac ) && rs_mark "app:dom:${PRIV_ONLY}" || { rs_fail "app:dom:${PRIV_ONLY}"; echo -e "  ${YELLOW}  ! Дом билдът върна грешка — провери Node/Android SDK${NC}"; }
+          esac ) && { rs_mark "app:dom:${PRIV_ONLY}"; built "app:dom:${PRIV_ONLY}"; } || { rs_fail "app:dom:${PRIV_ONLY}"; echo -e "  ${YELLOW}  ! Дом билдът върна грешка — провери Node/Android SDK${NC}"; }
     fi
 fi
 

@@ -115,7 +115,7 @@ ensure_key() {
 APKSIGNER="$(ls "${ANDROID_HOME:-C:/Android/Sdk}"/build-tools/*/apksigner.bat 2>/dev/null | sort -V | tail -1)"
 cert_of() { [ -n "$APKSIGNER" ] || return 0; "$APKSIGNER" verify --print-certs "$1" 2>/dev/null | grep -m1 'SHA-256' | awk '{print $NF}'; }
 
-declare -a OK=() FAIL=()
+declare -a OK=() FAIL=() SAME=()
 for app in "${NAMES[@]}"; do
   echo -e "\n${BOLD}${CYAN}━━━ $app ━━━${NC}"
   # Продължаване след прекъсване: готовото се прескача, ако кодът му не е сменен и APK-тата са на място.
@@ -124,6 +124,14 @@ for app in "${NAMES[@]}"; do
     _sl="$(store_slug "$app")"; _have=1
     for store in $STORES; do is_app "$store/$app" && [ ! -f "apk/${store}/release/${_sl}-${store}-release.apk" ] && _have=0; done
     if [ "$_have" = 1 ]; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; eta_skip "rel:$app:${KCY_BUILD_VARIANT:-}"; OK+=("${_sl} (готов)"); continue; fi
+  fi
+  # Без промяна в кода от последния билд → остава готовият файл (само при точка 97; виж built.mjs).
+  _keys=(); for store in $STORES; do is_app "$store/$app" && _keys+=("store:$app:$store"); done
+  _same=""; _todo=0
+  if [ "${#_keys[@]}" -gt 0 ]; then _same=" $(node deploy-scripts/built.mjs same "${_keys[@]}" | tr '\r\n' '  ') "; else _todo=1; fi
+  for _b in "${_keys[@]}"; do case "$_same" in *" $_b "*) ;; *) _todo=1 ;; esac; done
+  if [ "$_todo" = 0 ]; then
+    echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"; eta_skip "rel:$app:${KCY_BUILD_VARIANT:-}"; rs_mark "$_k"; SAME+=("$app"); continue
   fi
   rs_at "билд на $app ($STORES)"; _nf=${#FAIL[@]}
   eta_step "rel:$app:${KCY_BUILD_VARIANT:-}" "$app"
@@ -160,6 +168,8 @@ for app in "${NAMES[@]}"; do
   for store in $STORES; do
     d="$store/$app"
     is_app "$d" || continue
+    case "$_same" in *" store:$app:$store "*) echo -e "  ${GREEN}✓ $store: няма промяна — остава готовият файл${NC}"; continue ;; esac
+    _nfs=${#FAIL[@]}
     [ -d "$d/android" ] || { FAIL+=("$app-$store (няма android/)"); continue; }
     node deploy-scripts/inject-signing.mjs "$d/android/app/build.gradle" || { FAIL+=("$app-$store (инжекция)"); continue; }
     ( cd "$d/android" && \
@@ -197,6 +207,7 @@ for app in "${NAMES[@]}"; do
           && echo -e "  ${GREEN}✓ apk/${store}/site/${slug}-${store}-release.apk (за pupikes.app)${NC}"
       else FAIL+=("$app-$store (няма издание за pupikes.app)"); fi
       OK+=("${slug}-${store}")
+      [ "${#FAIL[@]}" -ne "$_nfs" ] || node deploy-scripts/built.mjs done "store:$app:$store" || echo -e "  ${YELLOW}! отпечатъкът на $app-$store не е записан — следващия път ще се направи пак${NC}"
     else
       FAIL+=("$app-$store (няма изходен APK)")
     fi
@@ -206,7 +217,10 @@ for app in "${NAMES[@]}"; do
 done
 
 echo -e "\n${BOLD}${CYAN}━━━ Обобщение (release) ━━━${NC}"
+[ "${#SAME[@]}" -eq 0 ] || echo -e "  ${GREEN}✓ без промяна (не са правени наново): ${#SAME[@]} приложения${NC}"
 echo -e "  ${GREEN}✓ успешни: ${#OK[@]}${NC}"
+# Каталогът на сайта се опреснява и когато нито едно приложение не е правено наново.
+[ -f app-shared/pupikes-catalog.json ] && cp -f app-shared/pupikes-catalog.json apk/catalog.json
 for o in "${OK[@]:-}"; do [ -n "$o" ] && echo -e "    ${GREEN}✓${NC} $o"; done
 if [ "${#FAIL[@]}" -gt 0 ]; then
   echo -e "  ${RED}✗ провали: ${#FAIL[@]}${NC}"

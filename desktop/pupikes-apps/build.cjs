@@ -60,6 +60,7 @@ for (const n of names) {
     built.push(dir);
     if (!args.includes('--dir')) node('deploy-scripts/publish-desktop.cjs', dir, 'release', 'pupikes-' + n, pub);
     if (process.env.KCY_RS_FILE && !args.includes('--dir')) fs.appendFileSync(process.env.KCY_RS_FILE, 'D\t' + (process.env.KCY_RS_HEAD || '') + '\texe:' + n + '\n');   // виж deploy-scripts/lib/resume.sh
+    if (!args.includes('--dir')) try { node('deploy-scripts/built.mjs', 'done', 'exe:' + n); } catch {}   // от какъв код е направена (само при точка 97)
     console.log('  ✓ ' + pub);
   } catch (e) { bad++; console.error('  ✗ ' + pub + ': ' + e.message); }
 }

@@ -452,7 +452,7 @@ show_menu() {
         "Взима кода на всяко приложение и го превръща в готов файл за инсталиране: .apk за телефон, .exe за Windows." \
         "Телефонните прави поотделно за RuStore и Huawei и ги подписва с нашия ключ. Готовите отиват в папка apk/ и release/." \
         "Пита кои да направи: всички / само за магазините / само частните / само за Windows / само за телефон." \
-        "Пускай я след промяна в приложенията. НИЩО не качва — за сайта после пусни т.65."
+        "Прави само приложенията с промяна (има и избор „всички наново“). НИЩО не качва — за сайта после пусни т.65."
     item "58" "Тест RUStore апове — консистентност + тест-робот" \
         "Статични проверки + безглав браузър над всички /rustore апове." \
         "Дали се билдват, дали стартират/'играят' + console грешки + скрийншоти."
@@ -2933,9 +2933,16 @@ run_choice() {
                 read -p "  Домейн на Pupikes Дом сървъра (server.url) [Enter=$PDDOM]: " PDIN
                 [ -n "$PDIN" ] && PDDOM="$PDIN"
             fi
+            KCY_REBUILD=0
+            echo ""
+            echo -e "${BOLD}${CYAN}  Кои да направя?${NC}"
+            echo -e "    1) Само тези с промяна — другите остават както са  [по подразбиране]"
+            echo -e "    2) Всички наново"
+            read -p "  Избери [1-2, Enter=1]: " RBLD
+            [ "$RBLD" = 2 ] && KCY_REBUILD=1
             fi
-            rs_begin 97 "обхват: ${BAC} · вариант: ${CVAR}" BAC CVAR PDDOM
-            BAC_SCOPE="$BAC" KCY_BUILD_VARIANT="$CVAR" PUPIKES_DOM_DOMAIN="$PDDOM" bash "$SCRIPT_DIR/build-all-clients.sh"
+            rs_begin 97 "обхват: ${BAC} · вариант: ${CVAR}$([ "${KCY_REBUILD:-0}" = 1 ] && echo ' · всички наново')" BAC CVAR PDDOM KCY_REBUILD
+            KCY_REBUILD="${KCY_REBUILD:-0}" BAC_SCOPE="$BAC" KCY_BUILD_VARIANT="$CVAR" PUPIKES_DOM_DOMAIN="$PDDOM" bash "$SCRIPT_DIR/build-all-clients.sh"
             rs_end
             echo -e "  ${GRAY}Качване/деплой: магазин=т.57 · SendTo=т.87 · Desk=т.88 · Дом=т.95 · пълна инсталация=т.2.${NC}"
             press_enter

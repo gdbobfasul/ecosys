@@ -116,6 +116,7 @@ private/bug-bot/node_modules/
 private/bug-bot/start-menu-logs/
 private/bug-bot/resume/
 private/bug-bot/timings/
+private/bug-bot/built/
 private/bug-bot/fixtures/medicines/*.jpg
 private/bug-bot/fixtures/medicines/*.jpeg
 private/bug-bot/fixtures/medicines/*.png
