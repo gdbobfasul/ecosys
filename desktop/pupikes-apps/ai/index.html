@@ -22,6 +22,10 @@
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .say{margin:12px 0 0;min-height:0;overflow-wrap:anywhere}.say:empty{display:none}.bad{color:#a32a1c}.ok{color:#2f6b3c}
   progress{display:block;width:100%;height:10px;margin-top:12px;accent-color:#8a5a2f}
+  h1 label{margin:0 0 0 auto;font-weight:400;color:#755f4d;display:flex;align-items:center;gap:8px}h1 select{width:auto;margin:0;padding:6px 8px}
+  .m img{display:block;max-width:240px;max-height:180px;border-radius:6px;margin-bottom:6px}
+  #pic{display:flex;gap:10px;align-items:center;margin-bottom:8px}#pic img{height:56px;border-radius:6px}
+  .chk{display:flex;gap:6px;align-items:center;margin:0 0 0 auto}
   [hidden]{display:none!important}
   #talk{flex:1;display:flex;flex-direction:column;min-height:0}
   #log{flex:1;overflow:auto;padding:4px 2px;margin:12px 0}
@@ -30,7 +34,7 @@
 </style>
 </head>
 <body>
-<h1><img src="icon.png" alt="">Pupikes-AI</h1>
+<h1><img src="icon.png" alt="">Pupikes-AI<label><span data-t="lang"></span><select id="lang"><option value="bg">Български</option><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label></h1>
 <main id="home">
   <section>
     <h2>Claude Code</h2><p data-t="cDesc"></p>
@@ -39,6 +43,7 @@
   </section>
   <section>
     <h2 data-t="lTitle"></h2><p data-t="lDesc"></p><p id="pc"></p>
+    <label><span data-t="use"></span><select id="use"></select></label>
     <label><span data-t="model"></span><select id="model"></select></label>
     <label id="driveBox"><span data-t="drive"></span><select id="drive"></select></label>
     <div class="row"><button id="lGo" disabled></button><button id="lStop" class="two" data-t="stop" hidden></button></div>
@@ -47,43 +52,45 @@
   </section>
 </main>
 <div id="talk" hidden>
-  <div class="row"><button class="two" id="back" data-t="back"></button><button class="two" id="fresh" data-t="fresh"></button><span id="who"></span></div>
+  <div class="row"><button class="two" id="back" data-t="back"></button><button class="two" id="fresh" data-t="fresh"></button><span id="who"></span><label class="chk"><input type="checkbox" id="deep"><span data-t="deep"></span></label></div>
   <div id="log" aria-live="polite"></div>
-  <form id="f" class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="q" rows="2" style="margin:0;resize:none"></textarea><button id="send" data-t="send"></button><button type="button" id="hush" class="two" data-t="stop" hidden></button></form>
+  <div id="pic" hidden><img id="shot" alt=""><button class="two" id="off" data-t="off"></button></div>
+  <form id="f" class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="q" rows="2" style="margin:0;resize:none"></textarea><button type="button" id="photo" class="two" data-t="photo"></button><input type="file" id="file" accept="image/*" hidden><button id="send" data-t="send"></button><button type="button" id="hush" class="two" data-t="stop" hidden></button></form>
 </div>
 <script>
 const D = {
-  bg: { cDesc: 'Помощникът на Anthropic за програмиране и работа с файлове. Иска интернет и платен акаунт в Claude.', lTitle: 'Изкуствен интелект без ограничения', lDesc: 'Работи на самия компютър: без акаунт, без такса и без интернет след инсталирането. Не отказва теми и може да греши.', model: 'Модел', drive: 'Диск за модела', install: 'Инсталирай', open: 'Отвори', talk: 'Разговор', stop: 'Спри', back: '← Назад', fresh: 'Нов разговор', send: 'Прати', ask: 'Напиши въпрос…',
+  bg: { lang: 'Език', use: 'За какво ще го ползваш', uses: { general: 'Общи неща: разговор, въпроси, превод', code: 'Програмиране', think: 'Трудни задачи: математика, логика', write: 'Писане: текстове, истории', see: 'Разпознаване на снимки' }, slow: 'ще е бавен тук', heavy: 'не се събира в паметта', deep: 'Мисли по-дълго', photo: 'Снимка', off: 'Махни снимката', what: 'Какво има на снимката?', cDesc: 'Помощникът на Anthropic за програмиране и работа с файлове. Иска интернет и платен акаунт в Claude.', lTitle: 'Изкуствен интелект без ограничения', lDesc: 'Работи на самия компютър: без акаунт, без такса и без интернет след инсталирането. Не отказва теми и може да греши.', model: 'Модел', drive: 'Диск за модела', install: 'Инсталирай', open: 'Отвори', talk: 'Разговор', stop: 'Спри', back: '← Назад', fresh: 'Нов разговор', send: 'Прати', ask: 'Напиши въпрос…',
     best: 'най-добрият за този компютър', here: 'инсталиран', free: 'свободни', noGpu: 'без отделна видеокарта', memory: 'памет', done: 'Готово. Работи.', look: 'Проверявам компютъра…', thinking: 'Мисли…',
     claude: 'Инсталирам Claude Code… Може да отнеме няколко минути.', ollama: 'Свалям програмата', verify: 'Проверявам подписа…', setup: 'Инсталирам програмата…', start: 'Пускам я…', modelS: 'Свалям модела', check: 'Проверявам сваленото…', test: 'Пробвам дали отговаря…', cDone: 'Готово. На работния плот има икона „Claude Code“. При първото пускане ще поиска вход с акаунта.',
     e: { net: 'Интернетът прекъсна. Натисни „Инсталирай“ пак — продължава от същото място.', stopped: 'Спряно. Сваленото се пази и ще продължи от същото място.', space: 'Няма достатъчно място на диска.', disk: 'Файлът не може да се запише на диска.', signature: 'Сваленият файл не е от производителя и не беше пуснат.', setup: 'Инсталацията се провали.', start: 'Програмата не тръгна. Рестартирай компютъра и опитай пак.', gone: 'Този модел вече не се предлага. Избери друг.', run: 'Моделът не тръгна. Избери по-малък.', windows: 'Трябва по-нова версия на Windows.', region: 'Claude не се предлага в тази държава.', drive: 'Избери диск.', old: 'Програмата е стара и не се обнови.', busy: 'Вече върви нещо друго. Изчакай го.' } },
-  ru: { cDesc: 'Помощник Anthropic для программирования и работы с файлами. Нужны интернет и платный аккаунт Claude.', lTitle: 'Искусственный интеллект без ограничений', lDesc: 'Работает на самом компьютере: без аккаунта, без оплаты и без интернета после установки. Не отказывается от тем и может ошибаться.', model: 'Модель', drive: 'Диск для модели', install: 'Установить', open: 'Открыть', talk: 'Разговор', stop: 'Остановить', back: '← Назад', fresh: 'Новый разговор', send: 'Отправить', ask: 'Напишите вопрос…',
+  ru: { lang: 'Язык', use: 'Для чего будете использовать', uses: { general: 'Общее: разговор, вопросы, перевод', code: 'Программирование', think: 'Сложные задачи: математика, логика', write: 'Тексты и истории', see: 'Распознавание снимков' }, slow: 'здесь будет медленной', heavy: 'не помещается в память', deep: 'Думать дольше', photo: 'Снимок', off: 'Убрать снимок', what: 'Что на снимке?', cDesc: 'Помощник Anthropic для программирования и работы с файлами. Нужны интернет и платный аккаунт Claude.', lTitle: 'Искусственный интеллект без ограничений', lDesc: 'Работает на самом компьютере: без аккаунта, без оплаты и без интернета после установки. Не отказывается от тем и может ошибаться.', model: 'Модель', drive: 'Диск для модели', install: 'Установить', open: 'Открыть', talk: 'Разговор', stop: 'Остановить', back: '← Назад', fresh: 'Новый разговор', send: 'Отправить', ask: 'Напишите вопрос…',
     best: 'лучшая для этого компьютера', here: 'установлена', free: 'свободно', noGpu: 'без отдельной видеокарты', memory: 'памяти', done: 'Готово. Работает.', look: 'Проверяю компьютер…', thinking: 'Думает…',
     claude: 'Устанавливаю Claude Code… Это может занять несколько минут.', ollama: 'Скачиваю программу', verify: 'Проверяю подпись…', setup: 'Устанавливаю программу…', start: 'Запускаю…', modelS: 'Скачиваю модель', check: 'Проверяю скачанное…', test: 'Проверяю, отвечает ли…', cDone: 'Готово. На рабочем столе есть значок «Claude Code». При первом запуске нужно войти в аккаунт.',
     e: { net: 'Интернет прервался. Нажмите «Установить» ещё раз — продолжится с того же места.', stopped: 'Остановлено. Скачанное сохранено, продолжится с того же места.', space: 'Не хватает места на диске.', disk: 'Не удалось записать файл на диск.', signature: 'Скачанный файл не от производителя и не был запущен.', setup: 'Установка не удалась.', start: 'Программа не запустилась. Перезагрузите компьютер и попробуйте снова.', gone: 'Эта модель больше не предлагается. Выберите другую.', run: 'Модель не запустилась. Выберите поменьше.', windows: 'Нужна более новая версия Windows.', region: 'Claude недоступен в этой стране.', drive: 'Выберите диск.', old: 'Программа устарела и не обновилась.', busy: 'Уже идёт другая операция. Подождите.' } },
-  ky: { cDesc: 'Anthropic компаниясынын программалоо жана файлдар менен иштөө жардамчысы. Интернет жана Claude акы төлөнүүчү аккаунту керек.', lTitle: 'Чектөөсүз жасалма интеллект', lDesc: 'Компьютердин өзүндө иштейт: аккаунтсуз, акысыз, орнотулгандан кийин интернетсиз. Темалардан баш тартпайт жана жаңылышы мүмкүн.', model: 'Модель', drive: 'Модель үчүн диск', install: 'Орнотуу', open: 'Ачуу', talk: 'Маек', stop: 'Токтотуу', back: '← Артка', fresh: 'Жаңы маек', send: 'Жөнөтүү', ask: 'Суроо жазыңыз…',
+  ky: { lang: 'Тил', use: 'Эмне үчүн колдоносуз', uses: { general: 'Жалпы: маек, суроолор, котормо', code: 'Программалоо', think: 'Татаал маселелер: математика, логика', write: 'Текст жана аңгеме жазуу', see: 'Сүрөттөрдү таануу' }, slow: 'бул жерде жай болот', heavy: 'эс тутумга батпайт', deep: 'Узагыраак ойлонсун', photo: 'Сүрөт', off: 'Сүрөттү алып салуу', what: 'Сүрөттө эмне бар?', cDesc: 'Anthropic компаниясынын программалоо жана файлдар менен иштөө жардамчысы. Интернет жана Claude акы төлөнүүчү аккаунту керек.', lTitle: 'Чектөөсүз жасалма интеллект', lDesc: 'Компьютердин өзүндө иштейт: аккаунтсуз, акысыз, орнотулгандан кийин интернетсиз. Темалардан баш тартпайт жана жаңылышы мүмкүн.', model: 'Модель', drive: 'Модель үчүн диск', install: 'Орнотуу', open: 'Ачуу', talk: 'Маек', stop: 'Токтотуу', back: '← Артка', fresh: 'Жаңы маек', send: 'Жөнөтүү', ask: 'Суроо жазыңыз…',
     best: 'бул компьютер үчүн эң жакшысы', here: 'орнотулган', free: 'бош', noGpu: 'өзүнчө видеокартасыз', memory: 'эс тутум', done: 'Даяр. Иштеп жатат.', look: 'Компьютерди текшерүүдө…', thinking: 'Ойлонууда…',
     claude: 'Claude Code орнотулууда… Бир нече мүнөт кетиши мүмкүн.', ollama: 'Программа жүктөлүүдө', verify: 'Кол тамга текшерилүүдө…', setup: 'Программа орнотулууда…', start: 'Ишке киргизилүүдө…', modelS: 'Модель жүктөлүүдө', check: 'Жүктөлгөн текшерилүүдө…', test: 'Жооп береби, текшерилүүдө…', cDone: 'Даяр. Иш тактасында «Claude Code» белгиси бар. Биринчи ачканда аккаунтка кирүү керек.',
     e: { net: 'Интернет үзүлдү. «Орнотуу» баскычын кайра басыңыз — ошол жерден улантылат.', stopped: 'Токтотулду. Жүктөлгөнү сакталды, ошол жерден улантылат.', space: 'Дискте орун жетишсиз.', disk: 'Файлды дискке жазуу мүмкүн болбоду.', signature: 'Жүктөлгөн файл өндүрүүчүдөн эмес, ишке киргизилген жок.', setup: 'Орнотуу ишке ашкан жок.', start: 'Программа ачылган жок. Компьютерди өчүрүп күйгүзүп, кайра аракет кылыңыз.', gone: 'Бул модель мындан ары сунушталбайт. Башкасын тандаңыз.', run: 'Модель иштеген жок. Кичирээгин тандаңыз.', windows: 'Windows тун жаңыраак версиясы керек.', region: 'Claude бул өлкөдө жеткиликтүү эмес.', drive: 'Диск тандаңыз.', old: 'Программа эски жана жаңырган жок.', busy: 'Башка иш жүрүп жатат. Күтө туруңуз.' } },
-  en: { cDesc: 'Anthropic’s assistant for programming and working with files. Needs internet and a paid Claude account.', lTitle: 'AI without restrictions', lDesc: 'Runs on this computer: no account, no fee, and no internet once installed. It does not refuse topics and can be wrong.', model: 'Model', drive: 'Drive for the model', install: 'Install', open: 'Open', talk: 'Chat', stop: 'Stop', back: '← Back', fresh: 'New chat', send: 'Send', ask: 'Type a question…',
+  en: { lang: 'Language', use: 'What will you use it for', uses: { general: 'General: chat, questions, translation', code: 'Programming', think: 'Hard problems: maths, logic', write: 'Writing: texts, stories', see: 'Understanding pictures' }, slow: 'will be slow here', heavy: 'does not fit in memory', deep: 'Think longer', photo: 'Picture', off: 'Remove picture', what: 'What is in this picture?', cDesc: 'Anthropic’s assistant for programming and working with files. Needs internet and a paid Claude account.', lTitle: 'AI without restrictions', lDesc: 'Runs on this computer: no account, no fee, and no internet once installed. It does not refuse topics and can be wrong.', model: 'Model', drive: 'Drive for the model', install: 'Install', open: 'Open', talk: 'Chat', stop: 'Stop', back: '← Back', fresh: 'New chat', send: 'Send', ask: 'Type a question…',
     best: 'best for this computer', here: 'installed', free: 'free', noGpu: 'no separate graphics card', memory: 'memory', done: 'Done. It works.', look: 'Checking this computer…', thinking: 'Thinking…',
     claude: 'Installing Claude Code… This can take a few minutes.', ollama: 'Downloading the program', verify: 'Checking the signature…', setup: 'Installing the program…', start: 'Starting it…', modelS: 'Downloading the model', check: 'Checking the download…', test: 'Checking that it answers…', cDone: 'Done. There is a “Claude Code” icon on the desktop. It asks you to sign in the first time.',
     e: { net: 'The internet connection dropped. Press “Install” again and it continues where it stopped.', stopped: 'Stopped. The download is kept and continues where it stopped.', space: 'Not enough space on the drive.', disk: 'The file could not be written to the drive.', signature: 'The downloaded file is not from its maker and was not run.', setup: 'The installation failed.', start: 'The program did not start. Restart the computer and try again.', gone: 'This model is no longer offered. Choose another.', run: 'The model did not start. Choose a smaller one.', windows: 'A newer version of Windows is needed.', region: 'Claude is not available in this country.', drive: 'Choose a drive.', old: 'The program is out of date and could not be updated.', busy: 'Something else is already running. Wait for it.' } }
 };
 const $ = (id) => document.getElementById(id);
-let t = D.en, I = null, busy = false, history = [], live = null;
+let lang = 'en', shot = null, t = D.en, I = null, busy = false, history = [], live = null;
 const say = (el, x, c) => { el.textContent = x; el.className = 'say ' + (c || ''); };
 const why = (r) => (t.e[r.error] || t.e.setup) + (r.detail && r.detail !== r.error && /^(setup|run|start|gone)$/.test(r.error) ? '\n' + r.detail : '');
 const cur = () => I.models.find((m) => m.id === $('model').value);
 function draw() {
   const m = cur(), have = I.have.includes(m.id);
   $('cGo').textContent = I.claude ? t.open : t.install; $('lGo').textContent = have ? t.talk : t.install;
-  $('cGo').disabled = busy; $('lGo').disabled = busy; $('model').disabled = $('drive').disabled = busy;
+  $('cGo').disabled = busy; $('lGo').disabled = busy || (m.fit === 'no' && !have); $('model').disabled = $('drive').disabled = $('use').disabled = busy;
   $('driveBox').hidden = have || I.fixed;
 }
 function fill(keep) {
-  $('model').replaceChildren(...I.models.map((m) => new Option(m.name + ' · ' + m.gb + ' GB' + (I.have.includes(m.id) ? ' · ' + t.here : '') + (m.id === I.best ? ' · ' + t.best : ''), m.id)));
-  $('model').value = keep || I.have[0] || I.best;
+  const use = $('use').value, list = I.models.filter((m) => m.use.includes(use));
+  $('model').replaceChildren(...list.map((m) => new Option(m.name + ' · ' + m.gb + ' GB' + (I.have.includes(m.id) ? ' · ' + t.here : '') + (m.id === I.best[use] ? ' · ' + t.best : m.fit === 'slow' ? ' · ' + t.slow : m.fit === 'no' ? ' · ' + t.heavy : ''), m.id)));
+  $('model').value = keep || (list.find((m) => I.have.includes(m.id)) || { id: I.best[use] }).id;
   $('drive').replaceChildren(...I.disks.map((d) => new Option(d.drive + ' (' + d.free + ' GB ' + t.free + ')', d.drive)));
   $('drive').value = cur().drive || I.disks[0].drive;
   $('pc').textContent = (I.gpu ? I.gpu + ', ' + I.vram + ' GB' : t.noGpu) + ' · ' + I.ram + ' GB ' + t.memory;
@@ -101,31 +108,45 @@ ai.onStep((s) => {
   const bar = $('bar'); bar.hidden = false; if (s.b) bar.value = s.p; else bar.removeAttribute('value');
   say($('lSay'), (s.name === 'model' ? t.modelS : t[s.name]) + (s.b ? ': ' + Math.floor(s.p) + '% (' + (s.a / 1e9).toFixed(1) + ' / ' + (s.b / 1e9).toFixed(1) + ' GB)' : ''));
 });
+$('use').onchange = () => { say($('lSay'), ''); fill(); };
 $('model').onchange = () => { $('drive').value = cur().drive || $('drive').value; say($('lSay'), ''); draw(); };
 $('cGo').onclick = () => (I.claude ? ai.openClaude() : install('claude', $('cSay')));
 $('lGo').onclick = () => (I.have.includes(cur().id) ? talk() : install('local', $('lSay')));
 $('lStop').onclick = () => ai.stop();
 
-function talk() { $('home').hidden = true; $('talk').hidden = false; $('who').textContent = cur().name; $('q').focus(); }
-const add = (x, c) => { const d = document.createElement('div'); d.className = 'm ' + c; d.dir = 'auto'; d.textContent = x; $('log').appendChild(d); $('log').scrollTop = 1e9; return d; };
-$('back').onclick = () => { ai.stopChat(); $('talk').hidden = true; $('home').hidden = false; };
+function talk() { $('home').hidden = true; $('talk').hidden = false; $('who').textContent = cur().name; $('photo').hidden = !cur().see; drop(); $('deep').checked = $('use').value === 'think'; $('q').focus(); }
+// Моделите пишат **удебелено** и формули като \( 3 \times B \); тук се показват като обикновен текст. Кодът между ``` не се пипа.
+const tidy = (x) => x.split('```').map((p, i) => (i % 2 ? '```' + p + (x.split('```').length > i + 1 ? '```' : '') : p.replace(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g, '$1').replace(/^#{1,6} /gm, '').replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\\times\b/g, '×').replace(/\\cdot\b/g, '·').replace(/\\div\b/g, '÷').replace(/\\(?:Rightarrow|implies)\b/g, '⇒').replace(/ ?\\[()\[\]] ?/g, (m) => (m.startsWith(' ') || m.endsWith(' ') ? ' ' : '')))).join('');
+const drop = () => { shot = null; $('pic').hidden = true; $('file').value = ''; };
+$('photo').onclick = () => $('file').click(); $('off').onclick = drop;
+$('file').onchange = async () => {   // намалява се: моделът не вижда повече, а така е бързо
+  const f = $('file').files[0]; if (!f) return;
+  try { const b = await createImageBitmap(f), k = Math.min(1, 1280 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); shot = c.toDataURL('image/jpeg', 0.9); $('shot').src = shot; $('pic').hidden = false; $('q').focus(); } catch { drop(); }
+};
+const add = (x, c, img) => { const d = document.createElement('div'); d.className = 'm ' + c; d.dir = 'auto'; d.textContent = x; if (img) { const i = new Image(); i.src = img; i.alt = ''; d.prepend(i); } $('log').appendChild(d); $('log').scrollTop = 1e9; return d; };
+$('back').onclick = () => { ai.stopChat(); history = []; $('log').replaceChildren(); $('talk').hidden = true; $('home').hidden = false; };
 $('fresh').onclick = () => { if (live) return; history = []; $('log').replaceChildren(); $('q').focus(); };
 $('hush').onclick = () => ai.stopChat();
-ai.onText((x) => { if (!live) return; const l = $('log'), end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; live.text += x; live.el.textContent = live.text; if (end) l.scrollTop = 1e9; });
+ai.onText((x) => { if (!live) return; const l = $('log'), end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; live.text += x; live.el.textContent = tidy(live.text); if (end) l.scrollTop = 1e9; });
 $('f').onsubmit = async (e) => {
-  e.preventDefault(); const q = $('q').value.trim(); if (!q || live) return;
-  $('q').value = ''; add(q, 'me'); history.push({ role: 'user', content: q });
+  e.preventDefault(); const img = shot, q = $('q').value.trim() || (img ? t.what : ''); if (!q || live) return;
+  $('q').value = ''; add(q, 'me', img); history.push(Object.assign({ role: 'user', content: q }, img ? { images: [img.split(',')[1]] } : {})); drop();
   live = { text: '', el: add(t.thinking, '') }; $('send').hidden = true; $('hush').hidden = false;
-  const r = await ai.chat({ model: $('model').value, messages: history });
-  if (r.error) { live.el.textContent = live.text + (live.text ? '\n' : '') + why(r); live.el.classList.add('bad'); } else if (!live.text) live.el.remove();
+  const r = await ai.chat({ id: $('model').value, messages: history, think: $('deep').checked, lang });
+  if (r.error) { live.el.textContent = tidy(live.text) + (live.text ? '\n' : '') + why(r); live.el.classList.add('bad'); } else if (!live.text) live.el.remove();
   if (live.text) history.push({ role: 'assistant', content: live.text }); else history.pop();
   live = null; $('send').hidden = false; $('hush').hidden = true; $('q').focus();
 };
 $('q').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('f').requestSubmit(); } };
-(async () => {
-  const c = navigator.language.slice(0, 2); t = D[c] || D.en; document.documentElement.lang = D[c] ? c : 'en';
+function speak(l) {
+  lang = D[l] ? l : 'en'; t = D[lang]; document.documentElement.lang = lang; $('lang').value = lang;
   document.querySelectorAll('[data-t]').forEach((x) => { x.textContent = t[x.dataset.t]; }); $('q').placeholder = t.ask;
-  $('cGo').textContent = $('lGo').textContent = t.install; say($('lSay'), t.look);
+  const u = $('use').value; $('use').replaceChildren(...Object.entries(t.uses).map(([k, x]) => new Option(x, k))); if (u) $('use').value = u;
+  if (I) fill($('model').value); else $('cGo').textContent = $('lGo').textContent = t.install;
+}
+$('lang').onchange = () => { localStorage.lang = $('lang').value; speak($('lang').value); if (!busy) { say($('lSay'), ''); say($('cSay'), ''); } };
+(async () => {
+  speak(localStorage.lang || navigator.language.slice(0, 2)); say($('lSay'), t.look);
   I = await ai.info(); say($('lSay'), ''); fill();
 })();
 </script>

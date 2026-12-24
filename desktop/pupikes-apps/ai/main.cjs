@@ -10,15 +10,14 @@ else {
   let win = null, job = null, talk = null, pc = null;
   require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-ai', busy: () => !!job || !!talk });
   const send = (ch, x) => { if (win && !win.isDestroyed()) win.webContents.send(ch, x); };
-  const known = (id) => E.MODELS.some((m) => m.id === id);
+  const model = (id) => E.MODELS.find((m) => m.id === id);
 
   ipcMain.handle('info', async () => {
     pc = await E.probe();
     const exe = await E.findOllama(); if (exe && !(await E.alive())) await E.start(exe, await E.userVar('OLLAMA_MODELS')).catch(() => {});
-    const have = exe ? await E.models() : [], best = E.recommend(pc), own = await E.userVar('OLLAMA_MODELS');
-    return { lang: app.getLocale(), claude: !!E.findClaude(), gpu: pc.gpu, vram: Math.round(pc.vram), ram: Math.round(pc.ram), best: best.id, fixed: !!own || have.length > 0,
-      have: have.filter(known), disks: pc.disks.map((d) => ({ drive: d.drive, free: Math.floor(d.freeGB) })),
-      models: E.MODELS.map((m) => ({ id: m.id, name: m.name, gb: m.gb, drive: E.pickDrive(pc, m, !exe) })) };
+    const have = exe ? await E.installed() : [], any = exe ? (await E.models()).length : 0, own = await E.userVar('OLLAMA_MODELS');
+    return { lang: app.getLocale(), claude: !!E.findClaude(), gpu: pc.gpu, vram: Math.round(pc.vram), ram: Math.round(pc.ram), best: Object.fromEntries(E.USES.map((u) => [u, E.recommend(pc, u).id])), fixed: !!own || any > 0, have, disks: pc.disks.map((d) => ({ drive: d.drive, free: Math.floor(d.freeGB) })),
+      models: E.MODELS.map((m) => ({ id: m.id, name: m.name, gb: m.gb, use: m.use.split(' '), see: !!m.see, fit: E.fit(pc, m), drive: E.pickDrive(pc, m, !exe) })) };
   });
   ipcMain.handle('install', async (_e, o) => {
     if (job) return { error: 'busy' };
@@ -38,12 +37,12 @@ else {
     if (!r.canceled) E.openConsole(exe, [], r.filePaths[0].replace(/\\$/, '\\\\'));
     return true;
   });
-  ipcMain.handle('chat', async (_e, { model, messages }) => {
-    if (talk || !known(model)) return { error: 'busy' };
+  ipcMain.handle('chat', async (_e, { id, messages, think, lang }) => {
+    if (talk || !model(id)) return { error: 'busy' };
     talk = new AbortController();
     try {
       const exe = await E.findOllama(); if (exe) await E.start(exe, await E.userVar('OLLAMA_MODELS'));
-      await E.chat({ model, messages: messages.map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content) })), signal: talk.signal, onText: (t) => send('text', t) });
+      await E.chat({ model: id, think: !!think, messages: [E.system(lang, think), ...messages.map((m) => Object.assign({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content) }, Array.isArray(m.images) && model(id).see ? { images: m.images.map(String) } : {}))], signal: talk.signal, onText: (t) => send('text', t) });
       return { ok: true };
     } catch (e) { return talk.signal.aborted ? { ok: true } : { error: 'run', detail: String(e.message || '').slice(0, 400) }; } finally { talk = null; }
   });

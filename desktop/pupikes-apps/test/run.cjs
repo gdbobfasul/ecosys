@@ -54,9 +54,13 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
 
   const AI = require('../ai/engine.cjs'), http = require('http');
   await ok('ai: моделът и дискът се избират според компютъра', async () => {
-    const r = (vram, ram) => AI.recommend({ vram, ram }).name;
-    assert.deepEqual([r(24, 40), r(16, 16), r(12, 16), r(8, 16), r(4, 8), r(0, 32), r(0, 16), r(0, 8), r(0, 4)], ['Qwen 3.6 27B', 'GPT-OSS 20B', 'Qwen 3 14B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 2B', 'Qwen 3.5 0.8B']);
-    const big = AI.MODELS[0], d = (c, x) => AI.pickDrive({ disks: [{ drive: 'C:', freeGB: c }, { drive: 'D:', freeGB: x }] }, big);
+    const r = (vram, ram, use) => AI.recommend({ vram, ram }, use).name;
+    assert.deepEqual([r(24, 40), r(16, 16), r(12, 16), r(8, 16), r(4, 8), r(0, 32), r(0, 16), r(0, 8), r(0, 4)], ['Qwen 3.8 27B', 'Gemma 4 12B', 'Gemma 4 12B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 2B', 'Qwen 3.5 0.8B']);
+    assert.deepEqual(AI.USES.map((u) => r(24, 40, u)), ['Qwen 3.8 27B', 'Qwen 3 Coder 30B', 'Qwen 3.8 27B', 'Gemma 4 26B', 'Qwen 3.8 27B']); assert.deepEqual([r(16, 32, 'code'), r(8, 16, 'code'), r(0, 4, 'code'), r(16, 32, 'think'), r(96, 128)], ['Devstral 24B', 'Qwen 2.5 Coder 7B', 'Qwen 2.5 Coder 1.5B', 'GPT-OSS 20B', 'Qwen 3.5 122B']);
+    // по-силен компютър никога не получава по-слаб модел; за всяка работа винаги има предложение, което се събира
+    for (const u of AI.USES) for (const ram of [4, 8, 16, 32, 64]) { let last = -1; for (const v of [0, 2, 4, 6, 8, 12, 16, 24, 48, 96]) { const pc = { vram: v, ram }, m = AI.recommend(pc, u); assert(m && m.gb >= last, u + v); assert.equal(AI.fit(pc, m), 'ok'); last = m.gb; } }
+    assert.equal(AI.fit({ vram: 0, ram: 8 }, AI.MODELS[0]), 'no'); assert.equal(AI.fit({ vram: 0, ram: 24 }, AI.MODELS.find((m) => m.name === 'Gemma 4 12B')), 'slow');
+    const big = AI.recommend({ vram: 24, ram: 40 }), d = (c, x) => AI.pickDrive({ disks: [{ drive: 'C:', freeGB: c }, { drive: 'D:', freeGB: x }] }, big);
     assert.equal(d(26, 763), 'D:'); assert.equal(d(100, 763), 'C:'); assert.equal(d(20, 20), null);
   });
   const data = crypto.randomBytes(300000), seen = []; let mode = 'cut', pulls = 0;

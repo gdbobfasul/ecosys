@@ -10,16 +10,31 @@ const path = require('path');
 const { execFile, spawn } = require('child_process');
 
 const GB = 1e9;
-// vram/ram = от колко GB памет нататък моделът върви добре (на видеокартата / само на процесора). Подредени от силния към слабия.
+// За какво: general = общи неща и езици, code = програмиране, think = трудни задачи, write = текстове, see = снимки.
+// vram/ram = от колко GB памет нататък моделът върви бързо (на видеокартата / само на процесора). Подредени от силния към слабия.
+const USES = ['general', 'code', 'think', 'write', 'see'], H = 'huihui_ai/';
 const MODELS = [
-  { id: 'huihui_ai/qwen3.6-abliterated:27b', name: 'Qwen 3.6 27B', gb: 17.4, vram: 22 },
-  { id: 'huihui_ai/gpt-oss-abliterated:20b', name: 'GPT-OSS 20B', gb: 13.8, vram: 15 },
-  { id: 'huihui_ai/qwen3-abliterated:14b', name: 'Qwen 3 14B', gb: 9.0, vram: 11 },
-  { id: 'huihui_ai/qwen3.5-abliterated:9b', name: 'Qwen 3.5 9B', gb: 6.6, vram: 7.5, ram: 23 },
-  { id: 'huihui_ai/qwen3.5-abliterated:4b', name: 'Qwen 3.5 4B', gb: 3.3, vram: 3.9, ram: 11 },
-  { id: 'huihui_ai/qwen3.5-abliterated:2b', name: 'Qwen 3.5 2B', gb: 1.9, vram: 2.8, ram: 5 },
-  { id: 'huihui_ai/qwen3.5-abliterated:0.8b', name: 'Qwen 3.5 0.8B', gb: 1.0, vram: 1.8, ram: 0 }
+  { id: H + 'qwen3.5-abliterated:122b', name: 'Qwen 3.5 122B', gb: 81.4, vram: 90, use: 'general think see', see: true },
+  { id: H + 'qwen3-coder-next-abliterated:latest', name: 'Qwen 3 Coder Next', gb: 51.7, vram: 56, use: 'code' },
+  { id: H + 'llama3.3-abliterated:70b', name: 'Llama 3.3 70B', gb: 42.5, vram: 47, use: 'write' },
+  { id: H + 'Qwen3.8-abliterated:27b', name: 'Qwen 3.8 27B', gb: 17.8, vram: 22, use: 'general think see', see: true },
+  { id: H + 'qwen3-coder-abliterated:30b', name: 'Qwen 3 Coder 30B', gb: 18.6, vram: 22, ram: 38, use: 'code' },
+  { id: H + 'gemma-4-abliterated:26b', name: 'Gemma 4 26B', gb: 18.0, vram: 22, use: 'write', see: true },
+  { id: H + 'devstral-abliterated:24b', name: 'Devstral 24B', gb: 14.3, vram: 15.5, use: 'code' },
+  { id: H + 'mistral-small-abliterated:24b', name: 'Mistral Small 24B', gb: 14.3, vram: 15.5, use: 'write' },
+  { id: H + 'gpt-oss-abliterated:20b', name: 'GPT-OSS 20B', gb: 13.8, vram: 15, ram: 30, use: 'think' },
+  { id: H + 'deepseek-r1-abliterated:14b', name: 'DeepSeek R1 14B', gb: 9.0, vram: 11, use: 'think' },
+  { id: H + 'qwen2.5-coder-abliterate:14b', name: 'Qwen 2.5 Coder 14B', gb: 9.0, vram: 11, use: 'code' },
+  { id: H + 'gemma-4-abliterated:12b', name: 'Gemma 4 12B', gb: 7.6, vram: 9.5, use: 'general write see', see: true },
+  { id: H + 'qwen3.5-abliterated:9b', name: 'Qwen 3.5 9B', gb: 6.6, vram: 7.5, ram: 23, use: 'general think write see', see: true },
+  { id: H + 'qwen2.5-coder-abliterate:7b', name: 'Qwen 2.5 Coder 7B', gb: 4.7, vram: 5.5, ram: 15, use: 'code' },
+  { id: H + 'qwen3.5-abliterated:4b', name: 'Qwen 3.5 4B', gb: 3.3, vram: 3.9, ram: 11, use: 'general think write see', see: true },
+  { id: H + 'qwen2.5-coder-abliterate:3b', name: 'Qwen 2.5 Coder 3B', gb: 1.9, vram: 2.8, ram: 7, use: 'code' },
+  { id: H + 'qwen3.5-abliterated:2b', name: 'Qwen 3.5 2B', gb: 1.9, vram: 2.8, ram: 5, use: 'general think write see', see: true },
+  { id: H + 'qwen2.5-coder-abliterate:1.5b', name: 'Qwen 2.5 Coder 1.5B', gb: 1.1, vram: 1.8, ram: 0, use: 'code' },
+  { id: H + 'qwen3.5-abliterated:0.8b', name: 'Qwen 3.5 0.8B', gb: 1.0, vram: 1.8, ram: 0, use: 'general think write see', see: true }
 ];
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const OLLAMA_GB = 8, RESERVE_GB = 10;   // самият Ollama при инсталиране; колко да остане свободно на диска
 const SETUP = 'https://github.com/ollama/ollama/releases/latest/download/OllamaSetup.exe';
 const err = (code, detail) => Object.assign(new Error(detail || code), { code });
@@ -43,7 +58,12 @@ async function probe() {
   return { ram: os.totalmem() / 2 ** 30, vram: gpu ? gpu.bytes / 2 ** 30 : 0, gpu: gpu ? gpu.name : '', build: Number(os.release().split('.')[2]) || 0,
     disks: o.disks.map((x) => ({ drive: x.drive.toUpperCase(), freeGB: x.free / GB })).sort((a, b) => (a.drive < b.drive ? -1 : 1)) };
 }
-const recommend = (pc) => MODELS.find((m) => pc.vram >= m.vram || (m.ram !== undefined && pc.ram >= m.ram));
+const quick = (pc, m) => pc.vram >= m.vram || (m.ram !== undefined && pc.ram >= m.ram);
+const forUse = (use) => MODELS.filter((m) => m.use.split(' ').includes(use));
+/** Най-силният модел за тази работа, който върви бързо на този компютър. */
+const recommend = (pc, use = 'general') => forUse(use).find((m) => quick(pc, m));
+/** ok = бързо; slow = ще тръгне, но бавно; no = не се събира в паметта */
+const fit = (pc, m) => (quick(pc, m) ? 'ok' : m.gb + 5 <= pc.ram + pc.vram ? 'slow' : 'no');
 
 /** Къде да отиде моделът: системният диск, ако има място; иначе първият с място. → 'D:' или null */
 function pickDrive(pc, model, withOllama = true) {
@@ -73,6 +93,8 @@ async function api(p, body, signal) {
 }
 const alive = () => api('/api/version').then(() => true, () => false);
 async function models() { try { return (await (await api('/api/tags')).json()).models.map((m) => m.name); } catch { return []; } }
+/** Кои от нашите модели вече са свалени. */
+async function installed() { const l = await models(); return MODELS.filter((m) => l.some((x) => same(x, m.id))).map((m) => m.id); }
 async function start(exe, modelsDir) {
   if (await alive()) return;
   const env = Object.assign({}, process.env); if (modelsDir) env.OLLAMA_MODELS = modelsDir;
@@ -167,10 +189,14 @@ async function pull(id, { step, signal, tries = 40, pause = 5000 }) {
     await sleep(pause);
   }
 }
-/** Отговор на части. think:false → направо отговорът; моделите без такава настройка връщат грешка и се питат без нея. */
-async function chat({ model, messages, onText = () => {}, signal }) {
+/** Указанието към модела: езикът от прозореца; при „мисли по-дълго“ без „направо“, иначе прескача мисленето. */
+const LANG = { bg: 'Bulgarian', ru: 'Russian', ky: 'Kyrgyz', en: 'English' };
+const system = (lang, think) => ({ role: 'system', content: 'Answer in ' + (LANG[lang] || 'English') + ', unless the user writes in another language or asks for one: then use that language. '
+  + (think ? 'Think the problem through step by step and check the result before you answer, even if a short answer is asked for. ' : 'Be direct and correct. ') + 'Write plain text: no LaTeX and no asterisks for bold; use code blocks only for code.' });
+/** Отговор на части. think: true → първо обмисля; моделите без такава настройка връщат грешка и се питат без нея. */
+async function chat({ model, messages, think = false, onText = () => {}, signal }) {
   const ask = (o) => api('/api/chat', { model, messages, stream: true, ...o }, signal);
-  let r, all = ''; try { r = await ask({ think: false }); } catch (e) { if (e.code !== 'api' || !/think/i.test(e.message)) throw e; r = await ask({}); }
+  let r, all = ''; try { r = await ask({ think }); } catch (e) { if (e.code !== 'api' || !/think/i.test(e.message)) throw e; r = await ask({}); }
   for await (const j of lines(r, 600000)) { if (j.error) throw err('api', j.error); const t = j.message && j.message.content; if (t) { all += t; onText(t); } }
   return all;
 }
@@ -183,7 +209,7 @@ async function installLocal({ model, drive, pc, step = () => {}, signal, setVar 
   let exe = await findOllama();
   if (exe) await start(exe, await userVar('OLLAMA_MODELS'));
   const have = exe ? await models() : [];
-  if (!have.includes(m.id)) {
+  if (!have.some((x) => same(x, m.id))) {
     // Папката на моделите се избира само когато още няма нито един: вече свалените не се местят.
     let dir = await userVar('OLLAMA_MODELS');
     const fixed = !!dir || have.length > 0, at = dir ? path.parse(dir).root.slice(0, 2).toUpperCase() : fixed ? sys : drive;
@@ -238,4 +264,4 @@ const shortcut = (name, exe, args) => ps(`$w=New-Object -ComObject WScript.Shell
 function openConsole(exe, args, cwd) {
   spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'start "" /D "' + cwd + '" cmd.exe /k ""' + exe + '"' + args.map((a) => ' ' + a).join('') + '"'], { windowsVerbatimArguments: true, windowsHide: true, stdio: 'ignore', detached: true }).on('error', () => {}).unref();
 }
-module.exports = { MODELS, GB, probe, recommend, pickDrive, findOllama, base, alive, models, start, download, signedBy, pull, chat, installLocal, installOllama, findClaude, installClaude, shortcut, openConsole, userVar };
+module.exports = { MODELS, USES, GB, probe, recommend, forUse, fit, pickDrive, findOllama, base, alive, models, installed, start, download, signedBy, pull, chat, system, installLocal, installOllama, findClaude, installClaude, shortcut, openConsole, userVar };
