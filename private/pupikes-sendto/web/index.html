@@ -93,6 +93,18 @@
     </label>
   </div>
 
+  <!-- ИЗТЕГЛИ PUPIKES-MANAGER (само приложението за Windows; паролата се проверява от сървъра) -->
+  <div class="card hidden" id="managerCard">
+    <button class="go" id="mgrOpen" style="margin-top:0;" data-i18n="mgrBtn">Изтегли Pupikes-Manager</button>
+    <form id="mgrBox" class="hidden" style="margin-top:12px;">
+      <input id="mgrPass" type="password" autocomplete="off" data-i18n-ph="mgrPass" placeholder="парола" style="font-size:15px;letter-spacing:normal;text-align:left;" />
+      <button class="go" id="mgrGo" type="submit" data-i18n="mgrGo">Изтегли</button>
+    </form>
+    <div class="bar" id="mgrBar"><i></i></div>
+    <div class="status" id="mgrStatus"></div>
+    <button class="go hidden" id="mgrInstall" data-i18n="mgrInstall">Инсталирай</button>
+  </div>
+
   <!-- БЕЗПЛАТЕН ДОСТЪП С КОД -->
   <div class="card" id="codeCardFree">
     <button class="link" id="openCode" data-i18n="freeBtn" style="background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12px;padding:0;">🔑 въведи код за безплатен достъп</button>

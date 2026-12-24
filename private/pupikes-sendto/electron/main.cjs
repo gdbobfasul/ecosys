@@ -8,8 +8,9 @@
 const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, shell, session } = require('electron');
 const path = require('path');
 const wintask = require('./wintask.cjs');
+const manager = require('./manager-get.cjs');
 
-let win = null, tray = null;
+let win = null, tray = null, managerBusy = false, managerFile = '';
 app.isQuitting = false;   // true само при истински изход (от трея/изключване на Windows)
 
 function createTray() {
@@ -56,7 +57,7 @@ if (!app.requestSingleInstanceLock()) {
 
   // Автоматичен ъпдейт. При жива връзка с друго устройство (трансфер) — не рестартираме.
   require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-sendto',
-    busy: () => !!win && !win.isDestroyed() && win.webContents.executeJavaScript("typeof pc !== 'undefined' && !!pc && (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected')") });
+    busy: () => managerBusy || !!win && !win.isDestroyed() && win.webContents.executeJavaScript("typeof pc !== 'undefined' && !!pc && (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected')") });
   app.whenReady().then(() => {
     // Камерата (QR скенер) — разрешаваме заявките за media вътре в приложението.
     try { session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media')); } catch (_) {}
@@ -80,6 +81,18 @@ app.on('window-all-closed', () => { if (process.platform !== 'darwin' && app.isQ
 // ── прозорец: скрий/покажи (за да е като AnyDesk — може да работи във фон) ──
 ipcMain.on('win-minimize', () => { try { if (win) win.minimize(); } catch (_) {} });
 ipcMain.on('win-restore', () => { try { if (win) { if (win.isMinimized()) win.restore(); win.show(); } } catch (_) {} });
+
+// ── „Изтегли Pupikes-Manager" (с парола) ──
+ipcMain.handle('manager-get', async (_e, pass) => {
+  if (managerBusy) return { error: 'busy' };
+  managerBusy = true;
+  try {
+    const r = await manager.get(String(pass || ''), app.getPath('downloads'), (p) => { if (win && !win.isDestroyed()) win.webContents.send('manager-progress', p); });
+    if (r.ok) managerFile = r.file;
+    return r;
+  } catch (_) { return { error: 'net' }; } finally { managerBusy = false; }
+});
+ipcMain.handle('manager-install', async () => (managerFile ? !(await shell.openPath(managerFile)) : false));   // само току-що изтегленият файл
 
 // ── авто-старт (планиран чрез Run-ключ) ──
 ipcMain.handle('autostart-get', async () => { try { return await wintask.isEnabled(); } catch (_) { return false; } });

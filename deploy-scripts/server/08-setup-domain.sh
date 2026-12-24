@@ -71,6 +71,7 @@ chmod -R 755 /var/www/html/.well-known 2>/dev/null || true
 
 APP_CONF="/etc/nginx/sites-available/kcy-app-domains.conf"
 APK_HTPASSWD="/etc/nginx/pupikes-apk.htpasswd"
+MGR_HTPASSWD="/etc/nginx/pupikes-manager.htpasswd"   # бутонът „Изтегли Pupikes-Manager" в Pupikes-SendTo
 
 # APK gating за pupikes.app: всички .apk/.exe в /apk са зад ПАРОЛА, освен публичните
 # (show+download от app-shared/pupikes-catalog.json). Емитва nginx location-и (ползва се
@@ -97,6 +98,8 @@ apk_gate_locations() {
 # (публичните свободно, скритите зад парола). БЕЗ портали/чат/нищо друго.
 catalog_locations() {
     apk_gate_locations
+    # Бутонът „Изтегли Pupikes-Manager" в Pupikes-SendTo: собствена парола (PUPIKES_MANAGER_DL_PASS), потребител manager.
+    [ -s "$MGR_HTPASSWD" ] && printf '    location = /get/pupikes-manager { auth_basic "Pupikes-Manager"; auth_basic_user_file %s; default_type application/octet-stream; add_header Cache-Control "no-cache"; alias /var/www/html/apk/Pupikes-Manager-Setup.exe; }\n' "$MGR_HTPASSWD"
     # Версиите за автоматичния ъпдейт — винаги прясно, четимо и от приложенията.
     printf '    location ~ ^/(updates|promo)\\.json$ { default_type application/json; add_header Cache-Control "no-cache"; add_header Access-Control-Allow-Origin "*"; }\n'
     # ПРАВНИ ДОКУМЕНТИ (Privacy/Terms) — ПУБЛИЧНИ, изисквани от RuStore/Huawei. Аповете ги
@@ -390,7 +393,8 @@ APK_GATE_IN="/var/www/deploy/.apk-gate"
 if [ -f "$APK_GATE_IN" ] && [ ! -L "$APK_GATE_IN" ]; then
     if [ -f "$APK_ENV_FILE" ]; then
         _tmp="$(mktemp)"
-        { grep -vE '^APK_GATE_(USER|PASS)=' "$APK_ENV_FILE"; grep -E '^APK_GATE_(USER|PASS)=' "$APK_GATE_IN"; } > "$_tmp"
+        _pat='^APK_GATE_(USER|PASS)='; grep -q '^PUPIKES_MANAGER_DL_PASS=.' "$APK_GATE_IN" && _pat='^(APK_GATE_(USER|PASS)|PUPIKES_MANAGER_DL_PASS)='
+        { grep -vE "$_pat" "$APK_ENV_FILE"; grep -E "$_pat" "$APK_GATE_IN"; } > "$_tmp"
         # cat > пази собственика и правата на .env
         [ -s "$_tmp" ] && cat "$_tmp" > "$APK_ENV_FILE"
         rm -f "$_tmp"
@@ -404,6 +408,12 @@ if [ -f "$APK_ENV_FILE" ]; then
     _agp=$(grep -E '^APK_GATE_PASS=' "$APK_ENV_FILE" | tail -1 | cut -d= -f2-)
     [ -n "$_agu" ] && APK_GATE_USER="$_agu"
     [ -n "$_agp" ] && APK_GATE_PASS="$_agp"
+fi
+_mgp=""; [ -f "$APK_ENV_FILE" ] && _mgp="$(grep -E '^PUPIKES_MANAGER_DL_PASS=' "$APK_ENV_FILE" | tail -1 | cut -d= -f2- | tr -d '\r')"
+if [ -n "$_mgp" ]; then
+    echo "manager:$(openssl passwd -apr1 "$_mgp" 2>/dev/null)" > "$MGR_HTPASSWD"
+    chown "root:$(id -gn www-data 2>/dev/null || echo www-data)" "$MGR_HTPASSWD" 2>/dev/null; chmod 644 "$MGR_HTPASSWD"
+    echo -e "  ${GREEN}✓ парола за „Изтегли Pupikes-Manager“ (Pupikes-SendTo): от .env${NC}"
 fi
 # ── APK парола: осигури htpasswd файла (иначе auth_basic_user_file → nginx -t пада) ──
 NEED_HTPASSWD=0

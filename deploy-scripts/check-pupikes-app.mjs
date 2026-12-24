@@ -1,4 +1,4 @@
-// Version: 1.0251
+// Version: 1.0252
 // Проверява pupikes.app на живо: сайта, всяко приложение от каталога (200 без парола) и
 // паролата за скритите файлове (401 без нея, 200 с нея). Само чете. Изход 0 = всичко е наред.
 import fs from 'node:fs';
@@ -37,6 +37,11 @@ if (hidden && GATE_PASS) {
   const [no, yes] = [await status(hidden), await status(hidden, auth)];
   report(no === 401, `${hidden} без парола → ${no} (очаква се 401)`);
   report(yes === 200, `${hidden} с паролата → ${yes} (очаква се 200)`);
+}
+if (process.env.MGR_PASS) {   // бутонът „Изтегли Pupikes-Manager" в Pupikes-SendTo
+  const auth = { Authorization: 'Basic ' + Buffer.from('manager:' + process.env.MGR_PASS).toString('base64') };
+  const [no, yes] = [await status('get/pupikes-manager'), await status('get/pupikes-manager', auth)];
+  report(no === 401 && yes === 200, `Pupikes-Manager от Pupikes-SendTo: без парола → ${no} (очаква се 401), с паролата → ${yes} (очаква се 200)`);
 }
 console.log(bad ? `  ✗ проблеми: ${bad}` : '  ✓ pupikes.app работи изцяло');
 process.exit(bad ? 1 : 0);

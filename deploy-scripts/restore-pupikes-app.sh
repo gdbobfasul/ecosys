@@ -30,6 +30,8 @@ GATE_USER="$(env_get APK_GATE_USER)"; GATE_USER="${GATE_USER:-pupikes}"
 GATE_PASS="$(env_get APK_GATE_PASS)"
 [ -n "$GATE_PASS" ] || die "Няма APK_GATE_PASS в $ENV_FILE (точка 26 от менюто)"
 
+MGR_PASS="$(env_get PUPIKES_MANAGER_DL_PASS)"   # бутонът „Изтегли Pupikes-Manager" в Pupikes-SendTo
+
 # Tailscale, ако е пуснат; иначе публичният адрес (същият сървър) — както в sync-apps.sh
 TNAME="prodts"; SERVER="$TARGET_prodts_SERVER"; PORT="${TARGET_prodts_PORT:-2222}"
 if [ -z "$SERVER" ] || ! timeout 4 bash -c "exec 3<>/dev/tcp/${SERVER}/${PORT}" 2>/dev/null; then
@@ -89,7 +91,7 @@ else rs_fail apps; fi
 
 step "3/4 Парола + домейни + SSL"
 # През stdin (не като аргумент) → паролата не се вижда в списъка с процеси. 08 я вписва в .env и трие файла.
-printf 'APK_GATE_USER=%s\nAPK_GATE_PASS=%s\n' "$GATE_USER" "$GATE_PASS" \
+printf 'APK_GATE_USER=%s\nAPK_GATE_PASS=%s\nPUPIKES_MANAGER_DL_PASS=%s\n' "$GATE_USER" "$GATE_PASS" "$MGR_PASS" \
     | ssh "${OPTS[@]}" -p "$PORT" "$DEST" "umask 077; cat > ${STAGING}/.apk-gate" || die "Паролата не се предаде"
 ssh -t "${OPTS[@]}" -p "$PORT" "$DEST" "sudo ${STAGING}/deploy-scripts/server/08-setup-domain.sh" \
     && rs_mark domains || rs_fail domains
@@ -97,7 +99,7 @@ rs_failed && [ "$(K=domains awk -F'\t' '$3==ENVIRON["K"]{x=$1} END{print x}' "$K
     && echo -e "  ${RED}✗ настройката на домейните върна грешка — виж горе${NC}"
 
 step "4/4 Проверка на живо"
-SITE="$SITE" GATE_USER="$GATE_USER" GATE_PASS="$GATE_PASS" node "$SCRIPT_DIR/check-pupikes-app.mjs"
+SITE="$SITE" GATE_USER="$GATE_USER" GATE_PASS="$GATE_PASS" MGR_PASS="$MGR_PASS" node "$SCRIPT_DIR/check-pupikes-app.mjs"
 RC=$?
 [ -f "$SCRIPT_DIR/check-legal-links.mjs" ] && { echo ""; node "$SCRIPT_DIR/check-legal-links.mjs" \
     || echo -e "  ${YELLOW}⚠ има правни документи с проблем — виж горе${NC}"; }
