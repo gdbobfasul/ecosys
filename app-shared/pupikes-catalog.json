@@ -40,7 +40,10 @@
      },
      "download": true,
      "price": "$13",
-     "revenue": "💰 435₽"
+     "revenue": "💰 435₽",
+     "files": {
+      "windows": "Pupikes-Tools-portable.exe"
+     }
     },
     {
      "id": "pupikes-toolkit-pdf",
@@ -1234,7 +1237,10 @@
      "legal": false,
      "files": {
       "windows": "Pupikes-Manager-portable.exe"
-     }
+     },
+     "updateFiles": [
+      "Pupikes-Manager-android-release.apk"
+     ]
     },
     {
      "id": "pupikes-sendto",

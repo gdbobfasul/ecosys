@@ -24,24 +24,28 @@ const open = new Set();
 let good = 0;
 for (const a of apps) {
   const files = a.download ? [...Object.values(a.apk || {}), ...Object.values(a.files || {})].filter(f => typeof f === 'string' && f) : [];
-  files.forEach(f => open.add(f));
+  files.forEach(f => { open.add(f); open.add(f.replace('-portable.exe', '-Setup.exe')); });   // инсталаторите също са свободни (ъпдейтът ги тегли) — както в 08-setup-domain.sh
+  (a.updateFiles || []).forEach(f => open.add(f));
   const res = await Promise.all(files.map(async f => [f, await status(encodeURIComponent(f))]));
   const wrong = res.filter(([, s]) => s !== 200);
   if (wrong.length) report(false, `${a.name}: ${wrong.map(([f, s]) => `${f} → ${s}`).join(', ')}`); else good++;
 }
 console.log(`  Приложения: ${good}/${apps.length} достъпни`);
 
-const hidden = fs.readdirSync(path.join(ROOT, 'apk')).find(f => /\.(apk|exe)$/i.test(f) && !open.has(f));
+const hidden = fs.readdirSync(path.join(ROOT, 'apk')).find(f => /\.(apk|exe)$/i.test(f) && !open.has(f)) || 'proverka-na-parolata.apk';   // няма скрит файл → измислен: паролата се пита преди 404
 if (hidden && GATE_PASS) {
   const auth = { Authorization: 'Basic ' + Buffer.from(`${GATE_USER}:${GATE_PASS}`).toString('base64') };
   const [no, yes] = [await status(hidden), await status(hidden, auth)];
   report(no === 401, `${hidden} без парола → ${no} (очаква се 401)`);
-  report(yes === 200, `${hidden} с паролата → ${yes} (очаква се 200)`);
+  const want = fs.existsSync(path.join(ROOT, 'apk', hidden)) ? 200 : 404;
+  report(yes === want, `${hidden} с паролата → ${yes} (очаква се ${want})`);
 }
-if (process.env.MGR_PASS) {   // бутонът „Изтегли Pupikes-Manager" в Pupikes-SendTo
+if (process.env.MGR_PASS) {   // бутоните „Изтегли Pupikes-Manager / Pupikes-Tools" (SendTo, Manager, Tools)
   const auth = { Authorization: 'Basic ' + Buffer.from('manager:' + process.env.MGR_PASS).toString('base64') };
-  const [no, yes] = [await status('get/pupikes-manager'), await status('get/pupikes-manager', auth)];
-  report(no === 401 && yes === 200, `Pupikes-Manager от Pupikes-SendTo: без парола → ${no} (очаква се 401), с паролата → ${yes} (очаква се 200)`);
+  for (const [id, name] of [['pupikes-manager', 'Pupikes-Manager за компютър'], ['pupikes-manager-apk', 'Pupikes-Manager за телефон'], ['pupikes-tools', 'Pupikes-Tools за компютър'], ['pupikes-tools-apk', 'Pupikes-Tools за телефон']]) {
+    const [no, yes] = [await status('get/' + id), await status('get/' + id, auth)];
+    report(no === 401 && yes === 200, `бутон ${name}: без парола → ${no} (очаква се 401), с паролата → ${yes} (очаква се 200${yes === 404 ? '; файлът още не е билднат — точка 97' : ''})`);
+  }
 }
 console.log(bad ? `  ✗ проблеми: ${bad}` : '  ✓ pupikes.app работи изцяло');
 process.exit(bad ? 1 : 0);

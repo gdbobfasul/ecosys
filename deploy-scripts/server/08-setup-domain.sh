@@ -99,7 +99,12 @@ apk_gate_locations() {
 catalog_locations() {
     apk_gate_locations
     # Бутонът „Изтегли Pupikes-Manager" в Pupikes-SendTo: собствена парола (PUPIKES_MANAGER_DL_PASS), потребител manager.
-    [ -s "$MGR_HTPASSWD" ] && printf '    location = /get/pupikes-manager { auth_basic "Pupikes-Manager"; auth_basic_user_file %s; default_type application/octet-stream; add_header Cache-Control "no-cache"; alias /var/www/html/apk/Pupikes-Manager-Setup.exe; }\n' "$MGR_HTPASSWD"
+    # Още три по същия начин: Pupikes-Tools и телефонните файлове. Липсващ файл → 404 (бутонът казва „още не е качен").
+    local g
+    [ -s "$MGR_HTPASSWD" ] && for g in pupikes-manager:Pupikes-Manager-Setup.exe pupikes-tools:Pupikes-Tools-Setup.exe \
+        pupikes-manager-apk:Pupikes-Manager-android-release.apk pupikes-tools-apk:Pupikes-Toolkit-rustore-release.apk; do
+        printf '    location = /get/%s { auth_basic "Pupikes-Manager"; auth_basic_user_file %s; default_type application/octet-stream; add_header Cache-Control "no-cache"; alias /var/www/html/apk/%s; }\n' "${g%%:*}" "$MGR_HTPASSWD" "${g#*:}"
+    done
     # Версиите за автоматичния ъпдейт — винаги прясно, четимо и от приложенията.
     printf '    location ~ ^/(updates|promo)\\.json$ { default_type application/json; add_header Cache-Control "no-cache"; add_header Access-Control-Allow-Origin "*"; }\n'
     # ПРАВНИ ДОКУМЕНТИ (Privacy/Terms) — ПУБЛИЧНИ, изисквани от RuStore/Huawei. Аповете ги

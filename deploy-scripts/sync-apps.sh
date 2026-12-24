@@ -132,10 +132,12 @@ remote_hashes() {   # <папка> <маска>
 }
 # Качва един файл. Прекъснато качване продължава от мястото, до което е стигнало (sftp reput), и се сверява.
 put_file() {   # <файл> <1 = на сървъра има започнат>
-    local f="$1" part="$2" b a w=5 got; b="$(basename "$f")"
+    local f="$1" part="$2" b a w=5 got lim; b="$(basename "$f")"
+    # Увиснала връзка (стои отворена, а нищо не минава) не бива да държи цялото качване: таван 2 мин + 8 с на MB.
+    lim=$((120 + $(stat -c%s "$f") / 131072))
     for a in 1 2 3 4 5 6 7 8 9 10; do
         if [ "$part" = 1 ]; then
-            if printf 'progress\nreput "%s" "%s"\n' "$f" "${STAGE}/apk/${b}" | $SFTP -b - "${USER}@${SERVER}" > "$TTY" 2>/dev/null; then :; fi
+            if printf 'progress\nreput "%s" "%s"\n' "$f" "${STAGE}/apk/${b}" | timeout --foreground "$lim" $SFTP -b - "${USER}@${SERVER}" > "$TTY" 2>/dev/null; then :; fi
             got="$($SSH -n "${USER}@${SERVER}" "sha1sum '${STAGE}/apk/${b}' 2>/dev/null; stat -c 'SIZE %s' '${STAGE}/apk/${b}' 2>/dev/null; echo KCY_OK")"
             case "$got" in
                 *"${LH[$b]}"*) return 0 ;;
@@ -144,7 +146,7 @@ put_file() {   # <файл> <1 = на сървъра има започнат>
                     if [ "${got:-0}" -ge "$(stat -c%s "$f")" ] || [ "${got:-0}" -eq 0 ]; then part=0; $SSH -n "${USER}@${SERVER}" "rm -f '${STAGE}/apk/${b}'"; continue; fi ;;
             esac
         else
-            $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" > "$TTY" && return 0
+            timeout --foreground "$lim" $SCP "$f" "${USER}@${SERVER}:${STAGE}/apk/${b}" > "$TTY" && return 0
             part=1
         fi
         [ "$a" = 10 ] && break

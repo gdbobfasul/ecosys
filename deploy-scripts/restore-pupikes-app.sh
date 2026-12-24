@@ -30,7 +30,7 @@ GATE_USER="$(env_get APK_GATE_USER)"; GATE_USER="${GATE_USER:-pupikes}"
 GATE_PASS="$(env_get APK_GATE_PASS)"
 [ -n "$GATE_PASS" ] || die "Няма APK_GATE_PASS в $ENV_FILE (точка 26 от менюто)"
 
-MGR_PASS="$(env_get PUPIKES_MANAGER_DL_PASS)"   # бутонът „Изтегли Pupikes-Manager" в Pupikes-SendTo
+MGR_PASS="$(env_get PUPIKES_MANAGER_DL_PASS)"   # бутоните „Изтегли Pupikes-Manager / Pupikes-Tools"
 
 # Tailscale, ако е пуснат; иначе публичният адрес (същият сървър) — както в sync-apps.sh
 TNAME="prodts"; SERVER="$TARGET_prodts_SERVER"; PORT="${TARGET_prodts_PORT:-2222}"
