@@ -5,6 +5,7 @@
 //   require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-desk', busy: () => false, ui: true });
 //     id   — ключът в updates.json → windows
 //     busy — true, докато рестартът би прекъснал човека (връзка, платено време, трансфер)
+//     manages — само в Pupikes-Manager: id на програмите, за които важи неговата настройка
 //     ui   — бутон „Ъпдейт" в прозорците; false → само през trayItem() (заключващи екрани)
 //
 // Кога: всеки ден / събота / 1-во число, 3:00 местно време, или при първото пускане след това.
@@ -48,14 +49,41 @@ const st = { status: 'idle', progress: 0, latest: '' };
 const file = () => path.join(dir, 'state.json');
 function save() { try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file(), JSON.stringify(S, null, 2)); } catch {} }
 const log = (m) => { try { fs.appendFileSync(path.join(dir, 'update.log'), new Date().toISOString() + ' ' + m + '\r\n'); } catch {} };
+/* Общата настройка на Pupikes-Manager (updates-global.json). Докато Manager е на компютъра, важи тя, а не собствената:
+ * последната видяна се пази и в програмата, така че „изключен" остава в сила и докато самият Manager се преинсталира. */
+const policyFile = () => path.join(process.env.APPDATA || E.app.getPath('appData'), 'Pupikes-Manager', 'updates-global.json');
+const readPolicy = () => { try { return JSON.parse(fs.readFileSync(policyFile(), 'utf8')); } catch { return {}; } };
+const alive = (list) => (Array.isArray(list) ? list : []).filter((f) => typeof f === 'string' && fs.existsSync(f));
+function policy() {
+  if (opt.manages) return null;
+  const p = readPolicy();
+  return Array.isArray(p.apps) && p.apps.includes(opt.id) && MODES.includes(p.mode) && alive(p.managers).length ? p.mode : null;
+}
+function writePolicy() {
+  const f = policyFile(), me = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+  try {
+    const managers = [me, ...alive(readPolicy().managers).filter((x) => x !== me)];
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f + '.tmp', JSON.stringify({ mode: clean(S.mode), apps: opt.manages, managers }, null, 1)); fs.renameSync(f + '.tmp', f);
+  } catch (x) { log('общата настройка не се записа: ' + x.message); }
+}
+let trayChanged = null;
+function mode() {
+  const p = policy();
+  if (p && p !== S.mode) { S.mode = p; save(); if (trayChanged) trayChanged(); }
+  return clean(S.mode);
+}
+function setMode(m) { if (policy()) return false; S.mode = clean(m); save(); if (opt.manages) writePolicy(); return true; }
+const frozen = () => policy() === 'off';                  // изключено от Manager → и ръчно не се обновява
 const version = () => E.app.getVersion();
 const kind = () => (process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'setup');
-const info = () => ({ mode: clean(S.mode), edition: 'site', version: version(), latest: st.latest, status: st.status, progress: st.progress, next: nextDue(S.mode, Date.now()) });
+const info = () => ({ mode: mode(), managed: !!policy(), global: !!opt.manages, edition: 'site', version: version(), latest: st.latest, status: st.status, progress: st.progress, next: nextDue(S.mode, Date.now()) });
 
 function auth() { try { return 'Basic ' + fs.readFileSync(path.join(__dirname, 'update-auth.txt'), 'utf8').trim(); } catch { return ''; } }
 
 /* ---------- проверка и теглене ---------- */
 async function check(fetchImpl = fetch) {
+  if (frozen()) return false;
   if (/^(checking|downloading|installing)$/.test(st.status)) return true;
   try {
     st.status = 'checking'; st.progress = 0;
@@ -169,7 +197,7 @@ function swap(restart) {
   return ok;
 }
 function install() {
-  if (!swap(true)) return;
+  if (frozen() || !swap(true)) return;
   st.status = 'installing';
   E.app.isQuitting = true; E.app.__allowQuit = true;      // приложенията с „крий вместо затвори" да излязат наистина
   E.app.quit();
@@ -188,12 +216,13 @@ function start(options) {
     if (S.ready && !isNewer(S.ready.version, version())) { drop(); S.tries = 0; }
     if (S.ready) { st.status = 'ready'; st.latest = S.ready.version; }
     save();
+    if (opt.manages && app.isPackaged) writePolicy();
 
     ipcMain.on('pupikes-update', (e, cmd, arg) => {
       let out = null;
       if (cmd === 'info') out = JSON.stringify(info());
       else if (cmd === 'promo') { try { out = fs.readFileSync(path.join(dir, 'promo.json'), 'utf8'); } catch { out = ''; } }
-      else if (cmd === 'setMode') { S.mode = clean(arg); save(); }
+      else if (cmd === 'setMode') setMode(arg);
       else if (cmd === 'check') check();
       else if (cmd === 'install') install();
       e.returnValue = out;
@@ -207,33 +236,36 @@ function start(options) {
       app.on('browser-window-created', (_e, w) => hook(w));
     }
     const beat = async () => {
+      const m = mode();
       if (S.ready) return maybeInstall();
-      if (isDue(S.mode, S.lastCheck, Date.now()) && await check()) maybeInstall();
+      if (isDue(m, S.lastCheck, Date.now()) && await check()) maybeInstall();
     };
     setTimeout(beat, 8000);
     setInterval(beat, 60000);
   });
   // Избрал е „По-късно" → новата версия се слага при нормалното затваряне, без да се пуска сама.
-  app.on('will-quit', () => { if (S && S.ready && applyOnQuit && app.isPackaged && S.mode !== 'off' && S.tries < 5) swap(false); });
+  app.on('will-quit', () => { if (S && S.ready && applyOnQuit && app.isPackaged && mode() !== 'off' && S.tries < 5) swap(false); });
   // Изключване на Windows: няма време за смяна на файла → остава за следващия път.
   app.on('browser-window-created', (_e, w) => { try { w.on('session-end', () => { applyOnQuit = false; }); } catch {} });
   return module.exports;
 }
 // Сами рестартираме само ако никой не ползва компютъра (10 мин без мишка/клавиатура) и приложението не е заето.
 async function maybeInstall() {
-  if (S.mode === 'off' || S.tries >= 5) return;
+  if (mode() === 'off' || S.tries >= 5) return;
   let busy = true; try { busy = !!(await opt.busy()); } catch {}
   if (!busy && E.powerMonitor.getSystemIdleTime() > 600) install();
 }
 
-/** Подменю за трея: избор на интервал + „Обнови сега". */
+/** Подменю за трея: избор на интервал + „Обнови сега". onChange = направи менюто наново. */
 function trayItem(onChange) {
   const L = { daily: 'Всеки ден', weekly: 'Всяка събота', monthly: 'На 1-во число', off: 'Изключен' };
-  const mode = S ? clean(S.mode) : 'daily';
+  trayChanged = onChange || null;
+  const now = S ? mode() : 'daily', by = !!(S && policy());
   return { label: 'Автоматичен ъпдейт (3:00)', submenu: [
-    ...MODES.map((m) => ({ label: L[m], type: 'radio', checked: m === mode, click: () => { S.mode = m; save(); if (onChange) onChange(); } })),
+    ...MODES.map((m) => ({ label: L[m], type: 'radio', checked: m === now, enabled: !by, click: () => { setMode(m); if (onChange) onChange(); } })),
+    ...(by ? [{ label: 'Задава се от Pupikes-Manager', enabled: false }] : []),
     { type: 'separator' },
-    { label: 'Провери и обнови сега', click: async () => {
+    { label: 'Провери и обнови сега', enabled: !(by && now === 'off'), click: async () => {
       const ok = await check();
       const text = !ok ? 'Няма връзка. Ще опитам пак по-късно.' : S.ready ? 'Новата версия ' + S.ready.version + ' е изтеглена. Да я сложа ли сега?' : 'Това е последната версия (' + version() + ').';
       const r = await E.dialog.showMessageBox({ message: text, buttons: ok && S.ready ? ['Обнови сега', 'По-късно'] : ['Добре'], cancelId: 1 });
@@ -242,4 +274,4 @@ function trayItem(onChange) {
   ] };
 }
 
-module.exports = { start, trayItem, lastDue, nextDue, isDue, isNewer, _test: { spawnSwap, download, check, init(e, o, d, s) { E = e; opt = o; dir = d; S = s; }, st } };
+module.exports = { start, trayItem, lastDue, nextDue, isDue, isNewer, _test: { spawnSwap, download, check, info, setMode, mode, writePolicy, install, init(e, o, d, s) { E = e; opt = o; dir = d; S = s; }, st } };

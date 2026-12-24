@@ -1,7 +1,7 @@
 {
   "name": "selflearning-friend-desktop",
   "productName": "Pupikes Learning Buddy",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Десктоп клонинг (Windows .exe, Electron) на „Pupikes Learning Buddy“ — независим клонинг със собствена локална памет на компютъра, отделна от телефона. Изцяло on-device, без акаунти/контакти/проследяване.",
   "type": "module",
