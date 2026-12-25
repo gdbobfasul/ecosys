@@ -9,6 +9,7 @@
   .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 </style></head>
 <body>
+<div style="float:right"><select id="lang" aria-label="🌐"></select></div>
 <h1>Pupikes-Install-n-Learn</h1>
 <div id="status" role="status"></div>
 <form id="login" hidden>
@@ -20,12 +21,15 @@
 <div id="me" class="bar" hidden><b id="who"></b><button id="out" data-t="logout"></button></div>
 <div id="list"></div>
 <div class="muted"><span data-t="code"></span>: <b id="code"></b></div>
+<script src="langs.js"></script>
 <script src="texts.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const fill = (s, p) => s.replace(/\{(\w+)\}/g, (_m, k) => p[k] == null ? '' : p[k]);
 const day = (d) => d ? d.split('-').reverse().join('.') : '';
 let first = true;
+LANGS15.CODES.forEach((c, i) => { const o = document.createElement('option'); o.value = c; o.textContent = LANGS15.NAMES[i]; $('lang').append(o); });
+$('lang').value = LC; $('lang').onchange = () => window.student.setLang($('lang').value);
 function draw(s) {
   $('code').textContent = s.code;
   $('status').className = s.connected ? 'on' : ''; $('status').textContent = s.connected ? t.on : t.off;

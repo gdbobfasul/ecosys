@@ -12,6 +12,18 @@ const T = {
   ky: { title: 'Орнотуу', q: 'Мугалим бул компьютерге «{app}» программасын орноткусу келет. Макулсузбу?', yes: 'Орнотуу', no: 'Баш тартуу', refused: 'компьютерде четке кагылды', bad: 'уруксат берилбеген буйрук', place: '{d} дискинде орун жок', key: 'Ачкыч {f} файлына жазылды' },
   en: { title: 'Install', q: 'The teacher wants to install “{app}” on this computer. Do you agree?', yes: 'Install', no: 'Refuse', refused: 'refused on the computer', bad: 'command not allowed', place: 'not enough space on drive {d}', key: 'The key was saved to {f}' }
 };
+// Съгласието вкъщи се иска на езика на човека; останалото отива при администратора
+for (const [l, title, q, yes, no] of [
+  ['uk', 'Встановлення', 'Викладач хоче встановити «{app}» на цей комп’ютер. Ви згодні?', 'Встановити', 'Відмовитися'],
+  ['de', 'Installation', 'Die Lehrkraft möchte „{app}“ auf diesem Computer installieren. Bist du einverstanden?', 'Installieren', 'Ablehnen'],
+  ['fr', 'Installation', 'Le professeur veut installer « {app} » sur cet ordinateur. Es-tu d’accord ?', 'Installer', 'Refuser'],
+  ['es', 'Instalación', 'El profesor quiere instalar «{app}» en este ordenador. ¿Estás de acuerdo?', 'Instalar', 'Rechazar'],
+  ['it', 'Installazione', 'L’insegnante vuole installare «{app}» su questo computer. Sei d’accordo?', 'Installa', 'Rifiuta'],
+  ['pt', 'Instalação', 'O professor quer instalar «{app}» neste computador. Concordas?', 'Instalar', 'Recusar'],
+  ['ar', 'تثبيت', 'يريد المعلّم تثبيت «{app}» على هذا الحاسوب. هل توافق؟', 'تثبيت', 'رفض'],
+  ['hi', 'इंस्टॉल', 'शिक्षक इस कंप्यूटर पर «{app}» इंस्टॉल करना चाहते हैं। क्या आप सहमत हैं?', 'इंस्टॉल करें', 'मना करें'],
+  ['ja', 'インストール', '先生がこのPCに「{app}」をインストールしようとしています。同意しますか？', 'インストール', '断る'],
+  ['zh', '安裝', '老師想在這台電腦上安裝「{app}」。你同意嗎？', '安裝', '拒絕']]) T[l] = { ...T.en, title, q, yes, no };
 const ONLY = ['winget', 'choco'];
 const NAME = /^[A-Za-z0-9][\w.+-]{0,127}$/;
 

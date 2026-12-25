@@ -16,7 +16,7 @@ function toUrl(text) {
 class Lessons {
   constructor(saved, started) { this.courses = saved || {}; this.started = started || {}; this.asked = {}; }   // started: {id: ден} — запазва се
   reset() { this.courses = {}; }
-  set(m) { if (m && m.enrollment && m.course && m.group) this.courses[m.enrollment.id] = { course: m.course, group: m.group, active: !!m.active, waiting: m.waiting || null, unpaid: !!m.unpaid, enrollment: m.enrollment }; }
+  set(m) { if (m && m.enrollment && m.course && m.group) this.courses[m.enrollment.id] = { course: m.course, group: m.group, active: !!m.active, lang: m.lang || 'bg', waiting: m.waiting || null, unpaid: !!m.unpaid, enrollment: m.enrollment }; }
   remove(id) { delete this.courses[id]; }
 
   _today(cd, now) {
@@ -27,7 +27,7 @@ class Lessons {
     return { ...l, club, open: !club || (now >= at(cd.group.from) && now < at(cd.group.to)) };
   }
   _payload(cd, l) {
-    return { course: cd.course.key, courseTitle: cd.course.title, groupStart: cd.group.start, date: l.date, no: l.no, kind: l.lesson.type === 'exam' ? 'exam' : l.kind, lesson: l.lesson, homework: l.homework };
+    return { lang: cd.lang, course: cd.course.key, courseTitle: cd.course.title, groupStart: cd.group.start, date: l.date, no: l.no, kind: l.lesson.type === 'exam' ? 'exam' : l.kind, lesson: l.lesson, homework: l.homework };
   }
   // Отваря днешния урок (или null, ако днес няма или в клуба още не е часът).
   open(id, now) {

@@ -1,7 +1,7 @@
 {
   "name": "pupikes-install-n-learn",
   "productName": "Pupikes-Install-n-Learn",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "description": "Прави обученията и инсталациите за клуба; пуска го Pupikes-Club-Client-office или -home",
   "main": "launch.cjs",

@@ -9,16 +9,18 @@
 const { app, safeStorage } = require('electron');
 const { spawn } = require('child_process'), crypto = require('crypto'), fs = require('fs'), path = require('path'), WebSocket = require('ws');
 const EXE = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Programs/pupikes-install-n-learn/Pupikes-Install-n-Learn.exe') : '';
-const DOWN = new Set(['login-challenge', 'login-ok', 'login-fail', 'course-data', 'courses']), UP = new Set(['login', 'login-proof', 'logout', 'train-answer', 'task-result']);
+const DOWN = new Set(['login-challenge', 'login-ok', 'login-fail', 'course-data', 'courses']), UP = new Set(['login', 'login-proof', 'logout', 'train-answer', 'task-result', 'lang']);
 
 module.exports = function learn({ home, code, send, log, tell, onResult, start }) {
   const token = crypto.randomBytes(18).toString('hex'); let ws = null, online = false, wantShow = false, busy = false, told = false, startedAt = 0, lesson = null, last = Date.now();
   const timeFile = path.join(app.getPath('userData'), 'learn-time.json'); let times = {}; try { times = JSON.parse(fs.readFileSync(timeFile, 'utf8')); } catch {}   // 'записване|ден' → { id, date, no, sec, sent }
-  const cacheFile = path.join(app.getPath('userData'), 'learn-courses.bin'); let owner = null, dirty = false;      // owner: чии са уроците вкъщи
+  const cacheFile = path.join(app.getPath('userData'), 'learn-courses.bin'); let owner = null, lang = 'bg', dirty = false;      // owner: чии са уроците вкъщи
   const courses = new Map(), out = [], jobs = new Map();                  // jobs: одобрени инсталации без отговор
-  try { const j = JSON.parse(safeStorage.decryptString(fs.readFileSync(cacheFile))); if (j.code === code) { owner = j.owner; for (const m of j.list) courses.set(m.enrollment.id, m); } } catch {}
-  const keepCourses = () => { if (!dirty) return; dirty = false; try { fs.writeFileSync(cacheFile, safeStorage.encryptString(JSON.stringify({ code, owner, list: [...courses.values()] }))); } catch {} };
+  try { const j = JSON.parse(safeStorage.decryptString(fs.readFileSync(cacheFile))); if (j.code === code) { owner = j.owner; lang = j.lang || lang; for (const m of j.list) courses.set(m.enrollment.id, m); } } catch {}
+  const keepCourses = () => { if (!dirty) return; dirty = false; try { fs.writeFileSync(cacheFile, safeStorage.encryptString(JSON.stringify({ code, owner, lang, list: [...courses.values()] }))); } catch {} };
   const down = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  // Администраторът праща само уроците, които тук липсват или са сменени.
+  const have = () => send({ type: 'have', owner: home ? owner : null, lang, vers: Object.fromEntries([...courses].map(([id, m]) => [id, m.ver])) });
   const flush = () => { while (online && out.length && send(out[0])) out.shift(); };
   const wss = new WebSocket.WebSocketServer({ host: '127.0.0.1', port: 0, verifyClient: (i) => i.req.url === '/' + token && !i.req.headers.origin });
   wss.on('error', (e) => log('Install-n-Learn: ' + e.message));
@@ -35,6 +37,7 @@ module.exports = function learn({ home, code, send, log, tell, onResult, start }
       let m; try { m = JSON.parse(b); } catch { return; }
       if (m.type === 'who') return begin(m.user || null);
       if (m.type === 'logout' && home) { courses.clear(); owner = null; dirty = true; }
+      if (m.type === 'lang') { if (m.id == null) { if (m.lang === lang) return; lang = String(m.lang); dirty = true; } send(m); return; }
       if (m.type === 'busy') { busy = !!m.on; const l = m.lesson; lesson = l && Number.isInteger(l.id) && /^\d{4}-\d\d-\d\d$/.test(l.date) ? { id: l.id, date: l.date, no: Number(l.no) || null } : null; }
       else if (m.type === 'train-answer' || m.type === 'task-result') { if (m.type === 'task-result') { jobs.delete(m.taskId); onResult(m); } out.push(m); flush(); }
       else if (UP.has(m.type)) send(m);
@@ -68,7 +71,7 @@ module.exports = function learn({ home, code, send, log, tell, onResult, start }
       if (m.type === 'course-data') courses.set(m.enrollment.id, m); else if (m.type === 'courses') { for (const id of courses.keys()) if (!m.ids.includes(id)) courses.delete(id); }
       if (m.type === 'login-ok') owner = m.user; dirty = true; down(m); return true;
     },
-    online(on) { online = on; down({ type: on ? 'welcome' : 'away' }); if (on) { flush(); setTimeout(report, 3000); } },
+    online(on) { online = on; if (on) have(); down({ type: on ? 'welcome' : 'away' }); if (on) { flush(); setTimeout(report, 3000); } },
     install(m) { jobs.set(m.id, m); down(m); if (!ws) { startedAt = 0; keep(); } },
     open() { if (ws) down({ type: 'show' }); else { wantShow = true; startedAt = 0; keep(); } },
     busy: () => busy || jobs.size > 0

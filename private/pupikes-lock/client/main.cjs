@@ -73,7 +73,7 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.

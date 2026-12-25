@@ -9,7 +9,8 @@
     ru: { ex: 'Упражнения', mat: 'Материал', check: 'Проверить', next: 'Дальше ▶', right: 'Верно!', wrong: 'Неверно. Правильно: ', done: 'Результат', sent: 'Отправлено преподавателю.', end: 'Сдать тест', endQ: 'Вопросов без ответа: {n}. Сдать?', of: 'Вопрос {i} из {n}', part: 'Часть', free: 'Эту часть проверяет преподаватель.', play: '🔊 Слушать', slow: '🐢 Медленнее', noVoice: 'В Windows нет голоса для этого языка: диктант пропускается и не считается.', start: 'Начните печатать: время идёт с первого знака.', typed: '{cpm} зн/мин · точность {acc}%', goal: 'Цель: {cpm} зн/мин и {acc}%', again: 'Ещё раз', redo: 'Сделать заново', pass: 'сдано (от 60%)', fail: 'ниже 60%', rec: '🎤 Записать себя', stop: '⏹ Стоп', noMic: 'Нет микрофона.', recHint: 'Послушайте, повторите, запишите себя и сравните. Запись уйдёт с кнопкой «Отправить».', none: 'К этому уроку нет упражнений: прочитайте материал и выполните задание.', order: 'Нажимайте слова по порядку', wait: 'Ответ записан.' },
     ky: { ex: 'Көнүгүүлөр', mat: 'Материал', check: 'Текшерүү', next: 'Андан ары ▶', right: 'Туура!', wrong: 'Туура эмес. Туурасы: ', done: 'Жыйынтык', sent: 'Мугалимге жөнөтүлдү.', end: 'Тестти тапшыруу', endQ: 'Жоопсуз суроолор: {n}. Тапшырайынбы?', of: '{n} суроонун {i}-си', part: 'Бөлүк', free: 'Бул бөлүктү мугалим текшерет.', play: '🔊 Угуу', slow: '🐢 Жайыраак', noVoice: 'Windowsто бул тилдин үнү жок: диктант өткөрүлүп, эсептелбейт.', start: 'Жазып баштаңыз: убакыт биринчи тамгадан башталат.', typed: '{cpm} белги/мүн · тактык {acc}%', goal: 'Максат: {cpm} белги/мүн жана {acc}%', again: 'Дагы бир жолу', redo: 'Кайра жасоо', pass: 'өттү (60%дан)', fail: '60%дан төмөн', rec: '🎤 Үнүңдү жазуу', stop: '⏹ Токтотуу', noMic: 'Микрофон жок.', recHint: 'Угуп, кайталап, үнүңүздү жазып салыштырыңыз. Жазуу «Жөнөтүү» менен кетет.', none: 'Бул сабакта көнүгүү жок: материалды окуп, тапшырманы аткарыңыз.', order: 'Сөздөрдү ирети менен басыңыз', wait: 'Жооп сакталды.' }
   };
-  const t = (k, p) => { const l = (window.CLI18N && window.CLI18N.cur && window.CLI18N.cur()) || 'en'; let s = (X[l] || X.en)[k]; for (const n in p) s = s.replace('{' + n + '}', p[n]); return s; };
+  const ready = {}; const words = (l) => (ready[l] = ready[l] || Object.assign({}, X.en, X[l] || LANGS15.part(l, 'e')));
+  const t = (k, p) => { const l = (window.CLI18N && window.CLI18N.cur && window.CLI18N.cur()) || 'en'; let s = words(l)[k]; for (const n in p) s = s.replace('{' + n + '}', p[n]); return s; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
   const synth = window.speechSynthesis, voiceOf = (l) => (synth ? synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(l)) : null);
@@ -19,14 +20,14 @@
   let L = null, ex = [], given = [], at = 0, finished = null, exam = false, box = null, onTab = null, memo = '';
   const save = () => { try { localStorage.setItem(memo, JSON.stringify({ given, finished, n: ex.length })); } catch {} };
   function load(d, view, tab) {
-    L = d; box = view; onTab = tab; ex = (d.lesson && d.lesson.ex) || []; exam = d.kind === 'exam'; given = []; at = 0; finished = null; memo = 'ex|' + d.id + '|' + d.date;
+    L = d; box = view; onTab = tab; ex = (d.lesson && d.lesson.ex) || []; exam = d.kind === 'exam'; given = []; at = 0; finished = null; memo = 'ex|' + d.id + '|' + d.lang + '|' + d.date;
     try { for (const k of Object.keys(localStorage)) if (k.startsWith('ex|') && Date.parse(k.slice(-10)) < Date.now() - 30 * 86400000) localStorage.removeItem(k); const s = JSON.parse(localStorage.getItem(memo)); if (s && s.n === ex.length) { given = s.given; finished = s.finished; at = Math.max(0, ex.findIndex((_x, i) => given[i] == null)); } } catch {}
     draw();
   }
   const label = () => (ex.length ? '✏️ ' + t('ex') + ' ' + (finished ? '✓' : given.filter((g) => g != null).length + '/' + ex.length) : '');
   function finish() {
     const r = GRADE.score(ex, given); finished = { percent: r.percent, right: r.right, total: r.total, cpm: r.cpm, acc: r.acc, ok: r.ok }; save();
-    window.lesson.sendAnswer({ id: L.id, course: L.course, groupStart: L.groupStart, dateKey: L.date, lessonNo: L.no, taskId: 'ex', given: ex.map((_e, i) => (given[i] == null ? null : given[i])) }); draw();
+    window.lesson.sendAnswer({ id: L.id, lang: L.lang, course: L.course, groupStart: L.groupStart, dateKey: L.date, lessonNo: L.no, taskId: 'ex', given: ex.map((_e, i) => (given[i] == null ? null : given[i])) }); draw();
   }
   function handIn() { const n = ex.filter((_e, i) => given[i] == null || given[i] === '').length; if (!n || confirm(t('endQ', { n }))) finish(); }
   const go = (i) => { if (synth) synth.cancel(); at = i; draw(); };

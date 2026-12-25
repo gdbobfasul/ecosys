@@ -52,30 +52,31 @@ function courseByKey(key, data) { return ((data || loadBundled()).courses || [])
 function courseTime(course) { const c = courseByKey(course); return c ? c.time : null; }
 
 // Събота = практикум върху уроците от седмицата, неделя = преговор (същото като weekend_lessons в build.py).
-function weekendLesson(c, core, saturday, month) {
+function weekendLesson(c, core, saturday, month, T) {
+  T = T || require('./lesson-templates.cjs').templates('bg');
   const exam = core.find(l => l.type === 'exam'), some = core.filter(l => l.type !== 'exam'), study = some.length ? some : core;
   const nums = core.map(l => l.n), rng = nums.length > 1 ? nums[0] + '–' + nums[nums.length - 1] : String(nums[0]);
   const bullets = (title, items) => ({ title, blocks: [{ type: 'bullets', items }] });
-  const titles = (f) => study.flatMap(l => l.slides.filter(s => s.title).map(s => f(s, l))).slice(0, 8);
+  const titles = (f) => study.flatMap(l => l.slides.filter(s => s.title).map(s => f(s, l) + ' (' + T('lesson', { n: l.n }) + ')')).slice(0, 8);
+  const line = (l, x) => T('Lesson', { n: l.n }) + ': ' + x;
   const out = (title, type, slides, task) => ({ title, type, slides, task, month, monthTitle: core[core.length - 1].monthTitle, sources: nums });
-  if (saturday && exam) return out('Разбор: ' + exam.title.slice(exam.title.indexOf(':') + 1).trim(), 'practice',
-    [bullets('Разбор на резултатите', ['Резултатите и честите грешки — общо за групата', 'Разбор на всяка част на изпита/теста стъпка по стъпка', 'Какво да се повтори преди следващия етап']), ...exam.slides],
-    'Поправи своите грешки от изпита/теста и запиши правилното решение с кратко обяснение.');
+  if (saturday && exam) return out(T('br', { t: exam.title.replace(/^[^:：]*[:：]\s*/, '') }), 'practice',
+    [bullets(T('breakdown'), [T('br1'), T('br2'), T('br3')]), ...exam.slides], T('brtask'));
   if (saturday) {
-    const last = study[study.length - 1], slides = [bullets('Какво учихме тази седмица', core.map(l => 'Урок ' + l.n + ': ' + l.title))];
+    const last = study[study.length - 1], slides = [bullets(T('week'), core.map(l => line(l, l.title)))];
     for (const l of study) {
       const s = l.slides.find(x => x.blocks.some(b => b.type === 'code')) || l.slides.find(x => x.blocks.length);
-      if (s) slides.push({ title: 'Повторение: ' + l.title, blocks: s.blocks });
+      if (s) slides.push({ title: T('repeat', { t: l.title }), blocks: s.blocks });
     }
-    slides.push(bullets('Практика: задачите от седмицата', study.filter(l => l.task).map(l => 'Урок ' + l.n + ': ' + l.task)));
-    return out('Практикум на седмицата: ' + study.map(l => l.title).join('; '), 'practice', slides, c.practiceTask.replace('{n}', last.n).replace('{t}', () => last.title));
+    slides.push(bullets(T('practice'), study.filter(l => l.task).map(l => line(l, l.task))));
+    return out(T('practicum', { t: study.map(l => l.title).join('; ') }), 'practice', slides, c.practiceTask.replace('{n}', last.n).replace('{t}', () => last.title));
   }
-  if (!c.language) return out('Задачи за упражнение: уроци ' + rng, 'review', [
-    bullets('Задачи за упражнение (изпълняват се на компютъра)', titles((s, l) => (l.title.startsWith('Хардуер') ? 'Опиши в таблица или схема на компютъра: ' : 'Напиши кратък пример с код, който показва: ') + s.title + ' (урок ' + l.n + ')')),
-    bullets('Домашното от четвъртък', ['Работа по домашното на компютъра', 'Въпросите се изпращат писмено в чата на курса', 'Проверка на домашното — в понеделник'])], c.reviewTask);
-  return out('Преговор и консултация: уроци ' + rng, 'review', [
-    bullets('Въпроси за преговор', titles((s, l) => 'Обясни със свои думи: ' + s.title + ' (урок ' + l.n + ')')),
-    bullets('Консултация', ['Въпроси по материала от седмицата', 'Помощ за домашното от четвъртък (проверка в понеделник)', 'Кратко обобщение: 3 неща, които запомних тази седмица'])], c.reviewTask);
+  if (!c.language) return out(T('exercises', { n: rng }), 'review', [
+    bullets(T('todo'), titles((s, l) => T(l.hard || l.title.startsWith('Хардуер') ? 'describe' : 'example', { t: s.title }))),
+    bullets(T('homework'), [T('hw1'), T('hw2'), T('hw3')])], c.reviewTask);
+  return out(T('revision', { n: rng }), 'review', [
+    bullets(T('questions'), titles((s) => T('explain', { t: s.title }))),
+    bullets(T('consult'), [T('co1'), T('co2'), T('co3')])], c.reviewTask);
 }
 
 // Целият календар на един курс от началната му дата: [{date, kind, no, i | lesson, homework, reviewText}].
@@ -85,7 +86,7 @@ function calendar(course, period, start, holidays, data) {
   const D = data || loadBundled(), c = courseByKey(contentKey(course, period), D);
   if (!c || !isDate(String(start))) return null;
   const id = [course, period, start, (holidays || []).join()].join('|');
-  if (!data && CACHE.has(id)) return CACHE.get(id);
+  const kept = data ? data.cache : CACHE; if (kept && kept.has(id)) return kept.get(id);
   const off = new Set([...(D.extraHolidays || []), ...(holidays || [])]), yearly = new Set(D.holidays || []);
   const isOff = (dk) => off.has(dk) || yearly.has(dk.slice(5));
   const core = c.lessons.filter(l => l.month <= (MONTHS[period] || 99)), days = c.weekdays.map(w => WD.indexOf(w)), wk = (c.weekend || []).map(w => WD.indexOf(w));
@@ -103,7 +104,7 @@ function calendar(course, period, start, holidays, data) {
     const week3 = core.slice(first, i), month = core[i - 1].month;
     for (const date of sorted(wk)) {
       if (isOff(date)) continue;
-      const lesson = (own[month] || []).length ? { ...own[month].shift(), month, monthTitle: core[i - 1].monthTitle } : weekendLesson(c, week3, weekday(date) === 6, month);
+      const lesson = (own[month] || []).length ? { ...own[month].shift(), month, monthTitle: core[i - 1].monthTitle } : weekendLesson(c, week3, weekday(date) === 6, month, D.T);
       entries.push({ date, kind: 'weekend', lesson, homework: null, reviewText: null });
     }
   }
@@ -111,13 +112,13 @@ function calendar(course, period, start, holidays, data) {
   for (const m in hw) {
     if (!hw[m].length) continue;
     const e = entries.filter(x => x.homework && core[x.i].month <= m).pop();
-    if (e) e.homework += ' Допълнително: ' + hw[m].join(' ');
+    if (e) e.homework += (D.T ? '\n+ ' : ' Допълнително: ') + hw[m].join(' ');
   }
   let pending = null;
   for (const e of entries) if (e.kind === 'core') { e.reviewText = pending; pending = e.homework; }
   entries.forEach((e, n) => { e.no = n + 1; });
   const res = { course, period, start, entries, lessons: core, dates: entries.map(e => e.date), last: entries.length ? entries[entries.length - 1].date : start };
-  if (!data) { if (CACHE.size > 300) CACHE.delete(CACHE.keys().next().value); CACHE.set(id, res); }
+  if (kept) { if (kept.size > 300) kept.delete(kept.keys().next().value); kept.set(id, res); }
   return res;
 }
 

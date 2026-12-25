@@ -32,10 +32,10 @@ const T = {
   18: () => ['Айгерим 0555 123 456 1500; Нурлан 0700 987 654 2300; Анна 0772 456 789 800; Сергей 0550 111 222 3200']
 };
 const cpm = (n) => Math.min(130, 40 + n * 5);
-module.exports = function typing(l, sources, exam, r) {
-  const ex = (a, i, n, acc) => ({ type: 'type', q: 'Перепечатайте текст, не глядя на клавиатуру', a, acc, cpm: n });
+module.exports = function typing(l, sources, exam, r, tpl) {
+  const ex = (a, i, n, acc) => ({ type: 'type', q: tpl('copy'), a, acc, cpm: n });
   if (exam) return [...mix(SPEED, r).slice(0, 3).map((a, i) => ex(a, i, 150, 98)), ex(EN[1] + ' ' + EN[4], 3, 100, 96)];
-  if (l.n === 17) return mix(SPEED, r)[0].match(/[^.]+\./g).map((a) => ({ type: 'dict', lang: 'ru', q: 'Диктант: послушайте и запишите', a: a.trim() })).concat(mix(EN, r).slice(1, 3).map((a, i) => ex(a, i, 90, 96)));
+  if (l.n === 17) return mix(SPEED, r)[0].match(/[^.]+\./g).map((a) => ({ type: 'dict', lang: 'ru', q: tpl('dictru'), a: a.trim() })).concat(mix(EN, r).slice(1, 3).map((a, i) => ex(a, i, 90, 96)));
   if (sources && sources.length) return sources.flatMap((s) => (T[s.n] || T[14])(r).slice(0, 2).map((a, i) => ex(a, i, cpm(s.n), 97))).slice(0, 6);
   return (T[l.n] || T[14])(r).map((a, i) => ex(a, i, cpm(l.n || 14), 97));
 };

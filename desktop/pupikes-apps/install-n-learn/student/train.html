@@ -41,7 +41,7 @@
 <script src="../engine/client/renderer/i18n.js"></script>
 <script>
   const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
-  if (window.CLI18N) window.CLI18N.apply(window.CLI18N.cur());
+  if (window.CLI18N) window.CLI18N.apply(window.train.lang);
   let curTaskId = null;
   const itemsEl = document.getElementById('items');
   function render(m) {

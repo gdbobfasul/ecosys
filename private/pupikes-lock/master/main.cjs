@@ -1,7 +1,7 @@
 /* Pupikes-Club-Manager — МАСТЕР (Electron обвивка около server.cjs). */
 'use strict';
 const { app, BrowserWindow, ipcMain } = require('electron');
-const path = require('path'); const os = require('os');
+const fs = require('fs'); const path = require('path'); const os = require('os');
 const { LockServer } = require('./server.cjs');
 const { link } = require('./learn-link.cjs');
 const { announce } = require('../shared/lan.cjs');
@@ -16,9 +16,15 @@ const SECRETS = (!app.isPackaged && process.env.PL_SECRETS) || require('../packa
 
 let files = null;                                          // резервациите и счетоводството са в отделни файлове
 const loadStore = () => (files = new ClubFiles(app.getPath('userData'))).load();
-const saveStore = () => files.save(server.store);
+// При много хора наведнъж: първата промяна се записва веднага, следващите заедно, най-много веднъж на 2 секунди.
+const calm = (fn, ms) => { let timer = null, again = false; const run = () => { fn(); timer = setTimeout(() => { timer = null; if (again) { again = false; run(); } }, ms); }; const f = () => { if (timer) again = true; else run(); }; f.now = () => { if (again) { again = false; fn(); } }; return f; };
+const saveStore = calm(() => files.save(server.store), 2000);
+const MEDIA = () => path.join(app.getPath('userData'), 'otgovori'), mediaFile = (id, k) => path.join(MEDIA(), Number(id) + '-' + (k === 'audio' ? 'audio' : 'drawing') + '.txt');
+const media = { put(id, k, v) { fs.mkdirSync(MEDIA(), { recursive: true }); fs.writeFileSync(mediaFile(id, k), v); }, get(id, k) { try { return fs.readFileSync(mediaFile(id, k), 'utf8'); } catch { return null; } } };
+app.on('will-quit', () => { if (server) saveStore.now(); });
 
-function pushList() { if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
+const pushList = calm(sendList, 700);
+function sendList() { if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
 function localIps() { const n = os.networkInterfaces(); const out = []; for (const k in n) for (const a of n[k] || []) if (a.family === 'IPv4' && !a.internal) out.push(a.address); return out; }
 
 // Всичко минава през входа: без парола не се чете и не се пише нищо; модераторът няма достъп до счетоводството, цените и ИИ.
@@ -59,7 +65,7 @@ function createWin() {
 app.whenReady().then(() => {
   access = new Access(path.join(app.getPath('userData'), 'access.json'), SECRETS);
   server = new LockServer({
-    store: loadStore(), saveStore, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN),
+    store: loadStore(), saveStore, media, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN),
     onChange: (kind, data) => {
       if (kind === 'list') pushList();
       else if (kind === 'error' && win) win.webContents.send('server-error', data);

@@ -4,7 +4,7 @@
    компютри: само препраща съобщенията, а всички данни остават при администратора. Останалите връзки си ги поема LockServer.
      администратор ⇄ мост: {t:'open',id,peer,hello} {t:'msg',id,m} {t:'close',id} */
 'use strict';
-const MAX = 300, PER_IP = 15, MAX_BYTES = 6 * 1024 * 1024;
+const MAX = 2000, PER_IP = 60, MAX_BYTES = 6 * 1024 * 1024;
 const say = (ws, o) => { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch {} };
 
 class Hub {

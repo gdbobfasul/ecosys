@@ -10,6 +10,7 @@ const { Lessons } = require('./logic.cjs');
 const SEAL = require('../engine/shared/seal.cjs');
 const LOGIN = require('../engine/shared/login.cjs');
 const I = require('../install.cjs');
+const LANGS = require('./langs.js');
 
 const PUB = (!app.isPackaged && process.env.PL_PUB) || require('../engine/shared/club-key.json').pub;
 let viaClub = global.__club, clubHome = true;
@@ -17,6 +18,7 @@ const file = path.join(app.getPath('userData'), 'student-club.json');
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
 const cfg = Object.assign({ code: null, outbox: [], installed: {}, started: {}, login: null }, readJson(file));
 delete cfg.courses;                                          // уроците не се пазят тук, а при клиента, шифровани
+if (!LANGS.CODES.includes(cfg.lang)) cfg.lang = LANGS.pick(app.getLocale());                 // уроците идват на този език; преводите са при администратора
 const save = () => { try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(cfg, null, 1)); } catch {} };
 const lessons = new Lessons({}, cfg.started), now = () => (!app.isPackaged && process.env.PL_NOW ? Number(process.env.PL_NOW) : Date.now());
 let user = cfg.login ? cfg.login.user : null, trying = null, session = cfg.login, loginError = null;   // session: ключът за ново влизане след прекъсната връзка (само в паметта); user = влязъл; без „запомни ме“ нищо не остава на компютъра
@@ -41,7 +43,7 @@ function connect() {
 let lonely = null; function leave() { if (global.__learnBusy()) lonely = setTimeout(leave, 60000); else app.quit(); }
 global.__setClub = (url) => { if (url !== viaClub) { viaClub = url; connect(); } };
 function onMsg(m) {
-  if (m.type === 'club') { clubHome = m.home; cfg.code = m.code; wasBusy = ''; if (!clubHome) { user = session = cfg.login = null; } send({ type: 'who', user: cfg.login ? cfg.login.user : null }); show(); return; }
+  if (m.type === 'club') { clubHome = m.home; cfg.code = m.code; wasBusy = ''; if (!clubHome) { user = session = cfg.login = null; } send({ type: 'lang', lang: cfg.lang }); send({ type: 'who', user: cfg.login ? cfg.login.user : null }); show(); return; }
   if (m.type === 'show') return showMain();
   if (m.type === 'away') { connected = false; show(); return; }
   if (m.type === 'courses') { marks = m.marks || {}; for (const id of Object.keys(lessons.courses)) if (!m.ids.includes(Number(id))) lessons.remove(id); keep(); show(); return; }
@@ -53,7 +55,7 @@ function onMsg(m) {
   }
   else if (m.type === 'login-ok') { user = m.user; cfg.name = m.name; loginError = null; if (trying) session = { user: m.user, salt: trying.salt, key: trying.key }; cfg.login = trying && trying.keep ? session : null; trying = null; flush(); }
   else if (m.type === 'login-fail') { if (m.error === 'bad') signOut('bad'); else { trying = null; loginError = m.error; show(); } flush(); return; }
-  else if (m.type === 'course-data') { lessons.set(SEAL.openCourse(PUB, cfg.code, m)); clearTimeout(ticking); ticking = setTimeout(tick, 300); }
+  else if (m.type === 'course-data') { const old = (lessons.courses[m.enrollment.id] || {}).lang; lessons.set(SEAL.openCourse(PUB, cfg.code, m)); if (old && old !== m.lang && current && current.id === m.enrollment.id && lessonWin && !lessonWin.isDestroyed()) showLesson(lessons.open(String(current.id), now())); clearTimeout(ticking); ticking = setTimeout(tick, 300); }
   else if (m.type === 'enroll-remove') lessons.remove(m.id);
   else if (m.type === 'train-screen') trainWin = open(trainWin, 'train.html', 'train-items', m);
   else if (m.type === 'task-approved') return void install(m);
@@ -75,7 +77,7 @@ async function install(m) {
   if (installing) { if (installing !== key) setTimeout(() => install(m), 3000); return; }
   if (!cfg.installed[key]) {
     installing = key; busyNow();
-    try { cfg.installed[key] = await I.run({ proposal: p, licenseKey: m.licenseKey, disks, lang: app.getLocale(), documents: app.getPath('documents'), ask: async (o) => { if (!clubHome) return true; showMain(); return (await dialog.showMessageBox(win, o)).response === 1; } }); }
+    try { cfg.installed[key] = await I.run({ proposal: p, licenseKey: m.licenseKey, disks, lang: cfg.lang, documents: app.getPath('documents'), ask: async (o) => { if (!clubHome) return true; showMain(); return (await dialog.showMessageBox(win, o)).response === 1; } }); }
     catch (e) { cfg.installed[key] = { status: 'failed', log: String(e.message || e).slice(0, 300) }; }
     installing = null; busyNow();
   }
@@ -109,7 +111,7 @@ const TEXT = () => ({
   bg: { q: '{title}: днес е урок №{no}. Да започнем ли?', d: 'Може и по-късно днес, когато ти е удобно. Ако пропуснеш деня, следващият път е следващият урок.', yes: 'Да, започваме', no: 'По-късно' },
   ru: { q: '{title}: сегодня урок №{no}. Начнём?', d: 'Можно и позже сегодня, когда удобно. Если пропустить день, в следующий раз будет следующий урок.', yes: 'Да, начинаем', no: 'Позже' },
   ky: { q: '{title}: бүгүн №{no} сабак. Баштайлыбы?', d: 'Бүгүн ыңгайлуу убакта кийинчерээк да болот. Күндү өткөрүп жиберсеңиз, кийинки жолу кийинки сабак болот.', yes: 'Ооба, баштайбыз', no: 'Кийинчерээк' }
-}[app.getLocale().slice(0, 2)] || { q: '{title}: today is lesson {no}. Shall we start?', d: 'You can also start later today, whenever it suits you. If you miss the day, next time you get the next lesson.', yes: 'Yes, start', no: 'Later' });
+}[cfg.lang] || LANGS.part(cfg.lang, 'd') || { q: '{title}: today is lesson {no}. Shall we start?', d: 'You can also start later today, whenever it suits you. If you miss the day, next time you get the next lesson.', yes: 'Yes, start', no: 'Later' });
 
 function showMain() {
   if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); return; }
@@ -121,9 +123,15 @@ ipcMain.handle('state', state);
 ipcMain.on('login', (_e, u, pass, remember) => { trying = { user: String(u || ''), pass: String(pass || ''), keep: !!remember }; loginError = null; send({ type: 'login', user: trying.user }); });
 ipcMain.on('logout', () => signOut());
 ipcMain.on('open-lesson', (_e, id) => showLesson(lessons.open(String(id), now())));
+ipcMain.on('lang', (e) => { e.returnValue = cfg.lang; });
+ipcMain.on('set-lang', (_e, code, id) => {
+  if (!LANGS.CODES.includes(code)) return; if (id == null || clubHome) { cfg.lang = code; save(); send({ type: 'lang', lang: code }); }
+  for (const k of id != null ? [id] : clubHome ? Object.keys(lessons.courses) : []) send({ type: 'lang', lang: code, id: Number(k) });
+  if (id == null && win && !win.isDestroyed()) win.reload();
+});
 ipcMain.on('train-answer', (_e, p) => {
   p = p || {};
-  cfg.outbox.push({ type: 'train-answer', id: Number(p.id) || null, given: Array.isArray(p.given) ? p.given : null, audio: p.audio || null, taskId: p.taskId || null, text: String(p.text || ''), drawing: p.drawing || null, course: p.course || null, groupStart: p.groupStart || null, dateKey: p.dateKey || null, lessonNo: p.lessonNo != null ? p.lessonNo : null });
+  cfg.outbox.push({ type: 'train-answer', id: Number(p.id) || null, lang: p.lang || null, given: Array.isArray(p.given) ? p.given : null, audio: p.audio || null, taskId: p.taskId || null, text: String(p.text || ''), drawing: p.drawing || null, course: p.course || null, groupStart: p.groupStart || null, dateKey: p.dateKey || null, lessonNo: p.lessonNo != null ? p.lessonNo : null });
   flush();
 });
 

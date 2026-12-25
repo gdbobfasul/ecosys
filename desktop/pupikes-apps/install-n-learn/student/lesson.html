@@ -87,6 +87,7 @@
 </main>
 <script src="../engine/client/renderer/i18n.js"></script>
 <script src="../engine/shared/grade.cjs"></script>
+<script src="langs.js"></script>
 <script src="exercises.js"></script>
 <script>
   const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
@@ -120,7 +121,7 @@
   }
 
   function render(d) {
-    L = d || {}; slides = (L.lesson && L.lesson.slides) || []; si = 0; startedAt = Date.now();
+    L = d || {}; if (L.lang && L.lang !== CLI18N.cur()) { const x = L; L = null; CLI18N.apply(x.lang); L = x; } $('langSel').value = CLI18N.cur(); $('langSel').disabled = false; slides = (L.lesson && L.lesson.slides) || []; si = 0; startedAt = Date.now();
     $('title').textContent = L.courseTitle || TL('trainTitle');
     $('meta').textContent = (L.no != null ? (TL('lLessonNo') + ' #' + L.no) : '') + (L.date ? ' · ' + L.date : '');
     $('taskText').textContent = (L.lesson && L.lesson.task) || '';
@@ -209,8 +210,9 @@
     setTimeout(() => { $('sent').textContent = ''; }, 2500);
   };
 
-  if (window.CLI18N) { window.onI18n = () => { labels(); EX.redraw(); EX.recorder($('recBox')); if (L) { $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length; } }; window.CLI18N.apply(window.CLI18N.cur()); }
-  if (window.CLI18N && window.CLI18N.mountPicker) { /* клиентът няма mountPicker; пропуска */ }
+  if (window.CLI18N) { window.onI18n = () => { labels(); EX.redraw(); EX.recorder($('recBox')); if (L) { $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length; } }; window.CLI18N.apply(window.lesson ? window.lesson.lang : window.CLI18N.cur()); }
+  // Езикът на урока: избира го курсистът, уроците идват преведени от клуба
+  { const s = document.createElement('select'); s.className = 'langpick'; s.id = 'langSel'; for (const [c, n] of CLI18N.LANGS) { const o = document.createElement('option'); o.value = c; o.textContent = n; s.append(o); } s.value = CLI18N.cur(); s.onchange = () => { s.disabled = true; window.lesson.setLang(s.value, L && L.id); setTimeout(() => { s.disabled = false; }, 3000); }; $('langbox').append(s); }
   if (window.lesson) window.lesson.onLesson(render);
 </script>
 </body>

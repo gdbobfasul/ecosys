@@ -217,9 +217,10 @@ function conflicts(store, g, now) {
 }
 const nextDates = (store, g, now) => (g.start ? cal(store, g).dates.filter(d => d >= today(now)).slice(0, 8) : []);
 // Всичко, което програмата на курсиста трябва да знае за един негов курс.
-function courseData(store, e) {
+// data: уроците на езика на курсиста (lesson-langs.cjs); без него — както са написани.
+function courseData(store, e, data) {
   const g = ensure(store).groups.find(x => x.id === e.group); if (!g) return null;
-  const c = g.start ? cal(store, g) : null, src = CRS.courseByKey(CRS.contentKey(g.course, g.period));
+  const c = g.start ? (data ? CRS.calendar(g.course, g.period, planned(g), store.holidays, data) : cal(store, g)) : null, src = CRS.courseByKey(CRS.contentKey(g.course, g.period), data);
   if (!src) return null;
   // Само платен и започнал курс получава уроците; останалите: датите и защо чакат.
   const paid = !(e.due > 0), open = paid && !!(g.go && g.start);

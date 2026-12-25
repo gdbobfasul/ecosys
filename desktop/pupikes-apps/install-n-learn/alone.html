@@ -3,11 +3,13 @@
 <html lang="bg"><head><meta charset="utf-8"><title>Pupikes-Install-n-Learn</title>
 <style>body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font: 16px/1.5 'Segoe UI', sans-serif; background: #12151b; color: #e9edf3; } main { max-width: 420px; padding: 24px; } h1 { font-size: 20px; margin: 0 0 12px; } b { color: #58d68d; }</style></head>
 <body><main><h1>Pupikes-Install-n-Learn</h1><p id="t"></p></main>
+<script src="student/langs.js"></script>
 <script>
 const T = {
   bg: 'Уроците и инсталациите идват от клуба. Пусни <b>Pupikes-Club-Client-home</b> на домашен компютър или <b>Pupikes-Club-Client-office</b> на компютър в клуба. Тя отваря тази програма сама.',
   ru: 'Уроки и установка программ приходят из клуба. Запустите <b>Pupikes-Club-Client-home</b> на домашнем компьютере или <b>Pupikes-Club-Client-office</b> на компьютере клуба. Она откроет эту программу сама.',
   ky: 'Сабактар жана программа орнотуу клубдан келет. Үйдөгү компьютерде <b>Pupikes-Club-Client-home</b>, клубдагы компьютерде <b>Pupikes-Club-Client-office</b> программасын ачыңыз. Бул программаны ал өзү ачат.',
   en: 'Lessons and installations come from the club. Start <b>Pupikes-Club-Client-home</b> on a home computer or <b>Pupikes-Club-Client-office</b> on a club computer. It opens this program by itself.' };
-document.getElementById('t').innerHTML = T[navigator.language.slice(0, 2)] || T.en;
+const l = LANGS15.pick(navigator.language), p = T[l] ? null : LANGS15.part(l, 'd').alone; document.documentElement.lang = l; if (l === 'ar') document.documentElement.dir = 'rtl';
+document.getElementById('t').innerHTML = T[l] || p.replace('{home}', '<b>Pupikes-Club-Client-home</b>').replace('{office}', '<b>Pupikes-Club-Client-office</b>');
 </script></body></html>
