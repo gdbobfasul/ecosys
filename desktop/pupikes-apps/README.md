@@ -2,7 +2,7 @@
 
 | Папка | Програма | Какво прави |
 |---|---|---|
-| `manager` | Pupikes-Manager | Страница с бутони. Носи останалите осем в себе си: един инсталатор слага всичко, без интернет (`manager/bundle.cjs`). |
+| `manager` | Pupikes-Manager | Страница с бутони. Носи останалите осем в себе си: един инсталатор слага всичко, без интернет (`manager/bundle.cjs`). Клубните Client-office и Client-home не се слагат сами: човекът натиска бутона на едната. |
 | `authenticator` | Pupikes-Authenticator | Същото приложение като на телефона; екранът идва от `rustore/authenticator`. |
 | `organizer` | Pupikes-Organizer | Еднакви и подобни файлове: преглед, местене, връщане. |
 | `chat` | Pupikes-Chat | Прозорец към чата. |

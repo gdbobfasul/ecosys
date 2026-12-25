@@ -47,6 +47,11 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     assert(M.APPS.some((a) => a.id === 'pupikes-club-client-home')); assert(!M.APPS.some((a) => /admin|club-manager|pupikes-lock/i.test(a.id + a.name + a.exe)));
     assert(!/release\/admin/.test(fs.readFileSync(path.join(__dirname, '../manager/bundle.cjs'), 'utf8')));
   });
+  await ok('manager: клубните програми са по избор, office и home не се слагат заедно', async () => {
+    const home = M.APPS.find((a) => a.id === 'pupikes-club-client-home'), f = (...on) => Object.fromEntries(M.APPS.map((a) => [a.id, { exe: on.includes(a) ? 'x' : null }]));
+    assert.deepEqual(M.APPS.filter((a) => a.pick), [club, home]); assert.equal(M.rival(home, f()), null); assert.equal(M.rival(home, f(club)), club); assert.equal(M.rival(club, f(home)), home);
+    assert.equal(M.rival(home, f(home, club)), null); assert.equal(M.rival(send, f(club)), null);   // старите компютри, където са и двете, продължават да ги пускат
+  });
   await ok('manager: portable — първо собствената папка, после най-новата', async () => {
     put(T + '/d1/PupikesSendTo-1.0.2-portable.exe', 'x'); put(T + '/d1/PupikesSendTo-1.0.10-portable.exe', 'x'); put(T + '/d1/Pupikes-Desk-portable.exe', 'x');
     assert.match(M.portableExe([T + '/d1'], send), /1\.0\.10/);

@@ -8,8 +8,8 @@ const { execFile, spawn } = require('child_process');
 
 // exe = името на програмата (и началото на името на portable файла)
 const APPS = [
-  { id: 'pupikes-club-client-office', name: 'Pupikes-Club-Client-office', exe: 'Pupikes-Club-Client-office', icon: '🖥️' },   // програмата на администратора нарочно я няма тук
-  { id: 'pupikes-club-client-home', name: 'Pupikes-Club-Client-home', exe: 'Pupikes-Club-Client-home', icon: '🏠' },
+  { id: 'pupikes-club-client-office', name: 'Pupikes-Club-Client-office', exe: 'Pupikes-Club-Client-office', icon: '🖥️', pick: true },   // програмата на администратора нарочно я няма тук
+  { id: 'pupikes-club-client-home', name: 'Pupikes-Club-Client-home', exe: 'Pupikes-Club-Client-home', icon: '🏠', pick: true },   // pick: слага се само с натискане на бутона, и то едната от двете
   { id: 'pupikes-install-n-learn', name: 'Pupikes-Install-n-Learn', exe: 'Pupikes-Install-n-Learn', icon: '🎓' },
   { id: 'pupikes-desk', name: 'Pupikes-Desk', exe: 'Pupikes-Desk', icon: '🖱️' },
   { id: 'pupikes-sendto', name: 'Pupikes-SendTo', exe: 'PupikesSendTo', icon: '📤' },
@@ -66,6 +66,9 @@ async function locate({ dirs, memo }) {
 }
 
 
+// Коя от другите програми „по избор“ вече е на компютъра: в залата е office, вкъщи е home, двете заедно не се слагат.
+const rival = (app, found) => (app.pick && !found[app.id].exe && APPS.find((a) => a.pick && a.id !== app.id && found[a.id].exe)) || null;
+
 // Без променливите на portable обвивката на самия Manager: иначе пуснатата програма би решила, че тя е Manager.
 function cleanEnv(env) {
   const e = Object.assign({}, env);
@@ -86,4 +89,4 @@ function launch(exe, args = []) {
     p.once('error', no); p.once('spawn', () => { p.unref(); ok(); });
   });
 }
-module.exports = { APPS, parseUninstall, installedExe, portableExe, locate, install, launch, cleanEnv };
+module.exports = { APPS, parseUninstall, installedExe, portableExe, locate, install, launch, cleanEnv, rival };

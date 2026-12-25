@@ -1,0 +1,15 @@
+// Version: 1.0252
+/* Липсва ли Pupikes-Install-n-Learn, клиентът си го слага сам: само проверен файл се пуска. Пусни: node test/get-learn.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), get = require('../client/get-learn.cjs');
+let passed = 0, failed = 0; const test = async (n, f) => { try { await f(); passed++; console.log('  ✓ ' + n); } catch (e) { failed++; console.log('  ✗ ' + n + ' — ' + e.message); } };
+(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-get-')), body = crypto.randomBytes(200000), sha = crypto.createHash('sha256').update(body).digest('hex'); let seen = null;
+  const site = (o = {}) => async (u, q) => (u.includes('updates.json') ? new Response(JSON.stringify({ windows: { 'pupikes-install-n-learn': { setup: { file: 'L-Setup.exe', size: body.length, sha256: sha, ...o } } } })) : (seen = q.headers, new Response(body)));
+  const go = async (o) => { const ran = []; let err = null; try { await get({ dir, auth: 'abc', fetchImpl: site(o), run: async (f) => ran.push(fs.readFileSync(f).equals(body)) }); } catch (e) { err = e.message; } return { ran, err, left: fs.readdirSync(dir).length }; };
+  await test('верен файл → инсталира се, нищо не остава', async () => { assert.deepStrictEqual(await go(), { ran: [true], err: null, left: 0 }); assert.strictEqual(seen.Authorization, 'Basic abc'); });
+  await test('сменен файл → не се пуска', async () => assert.deepStrictEqual(await go({ sha256: 'a'.repeat(64) }), { ran: [], err: 'sha256', left: 0 }));
+  await test('по-голям от обявеното → спира', async () => assert.deepStrictEqual(await go({ size: 10 }), { ran: [], err: 'размер', left: 0 }));
+  await test('чуждо име на файл → отказ', async () => assert.strictEqual((await go({ file: '../x.exe' })).err, 'няма я на сайта'));
+  fs.rmSync(dir, { recursive: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
+})();

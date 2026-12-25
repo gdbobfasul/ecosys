@@ -30,22 +30,23 @@ else {
     line = job.catch(() => {});
     return job;
   };
-  // Инсталаторът на Manager слага всичките; тук се слагат само при portable или ако нещо е прекъснало инсталацията.
+  // Инсталаторът на Manager слага всичките без клубните (те са по избор, с бутона); тук се слагат само при portable или ако нещо е прекъснало инсталацията.
   const installAll = async () => {
     const f = await find(), d = memo().done;
-    for (const a of A.APPS) { if (f[a.id].installed) { if (!d[a.id]) remember('done', a.id, true); } else if (!d[a.id] && !busy.has(a.id)) setup(a).catch(() => {}); }
+    for (const a of A.APPS) { if (a.pick) continue; if (f[a.id].installed) { if (!d[a.id]) remember('done', a.id, true); } else if (!d[a.id] && !busy.has(a.id)) setup(a).catch(() => {}); }
   };
 
   ipcMain.handle('apps', async () => {
     const f = await find();
     if (app.isPackaged && process.env.PUPIKES_NO_AUTOINSTALL !== '1') installAll();
-    return { lang: app.getLocale(), apps: A.APPS.map((a) => ({ id: a.id, name: a.name, icon: a.icon, ready: !!f[a.id].exe })) };
+    return { lang: app.getLocale(), apps: A.APPS.map((a) => ({ id: a.id, name: a.name, icon: a.icon, pick: a.pick, ready: !!f[a.id].exe })) };
   });
   ipcMain.handle('open-app', async (_e, id) => {
     const a = A.APPS.find((x) => x.id === id);
     if (!a || busy.has(id)) return { ok: false, error: 'busy' };
     try {
-      const exe = (await find())[id].exe || await setup(a);
+      const f = await find(); if (A.rival(a, f)) return { ok: false, error: 'other' };
+      const exe = f[id].exe || await setup(a);
       await A.launch(exe); remember('exe', id, exe);
       return { ok: true };
     } catch (e) { return { ok: false, error: code(e) }; }

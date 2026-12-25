@@ -73,6 +73,7 @@ module.exports = function bundle(built) {
     console.log('  + ' + name + ' ' + p.version + ' (' + (fs.statSync(path.join(OUT, exe)).size / 1048576).toFixed(1) + ' MB)');
     // при ъпдейт на Manager вече инсталираните не се пипат: те се обновяват сами и може точно тогава да работят
     // Антивирусът понякога държи току-що записан файл и инсталаторът се проваля → до 5 опита; резултатът е в install.log
+    if (upd === 'club') continue;                            // office или home: човекът избира с бутона в Manager
     const l = p.name.replace(/\W/g, '_');
     nsh += `  IfFileExists "$LOCALAPPDATA\\Programs\\${p.name}\\${exe}" done_${l}
   StrCpy $1 0

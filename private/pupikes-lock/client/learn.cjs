@@ -4,12 +4,15 @@
    Уроците идват разбъркани и подписани (shared/seal.cjs), клиентът не ги разчита. За работа без интернет ги пази шифровани с ключа на този
    Windows потребител (learn-courses.bin): копиран на друг компютър, файлът е безполезен.
    Клиентът само брои колко време е отворен урокът (learn-time.json) и го праща на администратора.
-   Pupikes-Manager слага двете програми една до друга; ако Install-n-Learn липсва, уроците и инсталациите чакат него. */
+   Pupikes-Manager слага двете програми една до друга; ако Install-n-Learn липсва (дадена е само тази програма), след половин минута
+   се тегли от pupikes.app и се слага тихо (get-learn.cjs); уроците и инсталациите чакат него. */
 'use strict';
 const { app, safeStorage } = require('electron');
 const { spawn } = require('child_process'), crypto = require('crypto'), fs = require('fs'), path = require('path'), WebSocket = require('ws');
 const EXE = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Programs/pupikes-install-n-learn/Pupikes-Install-n-Learn.exe') : '';
 const DOWN = new Set(['login-challenge', 'login-ok', 'login-fail', 'course-data', 'courses']), UP = new Set(['login', 'login-proof', 'logout', 'train-answer', 'task-result', 'lang']);
+
+const getLearn = require('./get-learn.cjs'), auth = () => { try { return fs.readFileSync(path.join(__dirname, '../shared/pupikes-updater/update-auth.txt'), 'utf8').trim(); } catch { return ''; } };
 
 module.exports = function learn({ home, code, send, log, tell, onResult, start }) {
   const token = crypto.randomBytes(18).toString('hex'); let ws = null, online = false, wantShow = false, busy = false, told = false, startedAt = 0, lesson = null, last = Date.now();
@@ -56,12 +59,18 @@ module.exports = function learn({ home, code, send, log, tell, onResult, start }
     const env = { ...process.env }; for (const k of Object.keys(env)) if (/^(PORTABLE_EXECUTABLE_|ELECTRON_|NODE_OPTIONS$|PL_)/i.test(k)) delete env[k];
     const p = spawn(EXE, args, { detached: true, stdio: 'ignore', cwd: path.dirname(EXE), env }); p.on('error', (e) => log('Install-n-Learn: ' + e.message)); p.unref(); return true;
   });
+  let goneAt = 0, saidAt = 0, getting = false, tryAt = 0;                            // липсва от кога; тегли ли се; кога е следващият опит
+  function fetchIt() {
+    if (getting || Date.now() < tryAt || Date.now() - goneAt < 30000) return; getting = true; log('тегля Pupikes-Install-n-Learn');   // половин минута: може Pupikes-Manager точно сега да я слага
+    getLearn({ dir: app.getPath('userData'), auth: auth() }).then(() => { log('Pupikes-Install-n-Learn е сложена'); getting = false; goneAt = startedAt = 0; keep(); }, (e) => { log('Pupikes-Install-n-Learn: ' + e.message); getting = false; tryAt = Date.now() + 600000; failJobs(); });
+  }
+  function failJobs() { for (const id of jobs.keys()) { const r = { type: 'task-result', taskId: id, status: 'failed', log: 'няма Pupikes-Install-n-Learn (сложи го от Pupikes-Manager)' }; jobs.delete(id); onResult(r); out.push(r); } flush(); }
   function keep() {
-    if (ws || !wss.address() || Date.now() - startedAt < 25000) return; startedAt = Date.now();
+    if (ws || getting || !wss.address() || Date.now() - startedAt < 25000) return; startedAt = Date.now();
     if (run(['--hidden', '--club=ws://127.0.0.1:' + wss.address().port + '/' + token])) return;
     if (!told) { told = true; log('Pupikes-Install-n-Learn липсва'); }
-    if (wantShow) { wantShow = false; tell('Уроците и инсталациите ги прави Pupikes-Install-n-Learn. Сложи го от Pupikes-Manager. / Установите Pupikes-Install-n-Learn через Pupikes-Manager.'); }
-    for (const id of jobs.keys()) { const r = { type: 'task-result', taskId: id, status: 'failed', log: 'няма Pupikes-Install-n-Learn (сложи го от Pupikes-Manager)' }; jobs.delete(id); onResult(r); out.push(r); } flush();
+    goneAt = goneAt || Date.now(); if (wantShow && Date.now() - saidAt > 600000) { saidAt = Date.now(); tell('Слагам програмата за уроци, отваря се сама след няколко минути. / Устанавливаю программу для уроков, откроется сама через несколько минут.'); }
+    fetchIt(); if (!getting && Date.now() < tryAt) failJobs();
   }
   wss.on('listening', keep); setInterval(keep, 5000);
   return {
