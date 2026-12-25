@@ -1,35 +1,25 @@
 // Version: 1.0252
-// Pupikes-Install-n-Learn — обученията, отделени от Pupikes-Club-Manager. Една програма за двете страни:
-// преподавател (курсисти, график, цени, отговори, инсталиране и настройване) и курсист (уроци, задачи; инсталира само след съгласие).
+// Pupikes-Install-n-Learn — прави обученията и инсталациите за клуба. Не работи сам: пуска го клиентската програма на същия компютър
+// (Pupikes-Club-Client-office или -home) с --club=ws://127.0.0.1:…, оттам идват уроците, задачите и подписите (engine/shared/seal.cjs).
+// Уроци в програмата няма. Записването и отговорите са в Pupikes-Club-Manager-admin; старата част „преподавател“ (operator/) не влиза в билда.
 'use strict';
-const { app, BrowserWindow, ipcMain } = require('electron');
-const fs = require('fs');
+const { app, BrowserWindow } = require('electron');
 const path = require('path');
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  const file = path.join(app.getPath('userData'), 'role.json');
-  const arg = (process.argv.find((a) => a.startsWith('--role=')) || '').split('=')[1];
-  let role = arg; if (!role) try { role = JSON.parse(fs.readFileSync(file, 'utf8')).role; } catch {}
-  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-install-n-learn', busy: () => !!(global.__learnBusy && global.__learnBusy()) });
-  const save = (r) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify({ role: r })); };
-  const go = () => require(role === 'student' ? './student/main.cjs' : './operator/main.cjs');
-
-  ipcMain.on('change-role', () => {
-    save(null);
-    app.relaunch({ execPath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: app.isPackaged ? [] : process.argv.slice(1).filter((a) => !a.startsWith('--role=')) });
-    app.__allowQuit = true; app.quit();
+  const clubOf = (argv) => (argv.map((a) => /^--club=(ws:\/\/127\.0\.0\.1:\d+\/[0-9a-f]+)$/.exec(a)).find(Boolean) || [])[1] || null;
+  global.__club = clubOf(process.argv); let win = null;
+  app.on('second-instance', (_e, argv) => {
+    const url = clubOf(argv); if (!url) { if (win && !win.isDestroyed()) { win.show(); win.focus(); } return; }
+    if (global.__club) return global.__setClub && global.__setClub(url);
+    app.relaunch({ execPath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: [...(app.isPackaged ? [] : process.argv.slice(1).filter((a) => !a.startsWith('--'))), '--hidden', '--club=' + url] });
+    app.quit();
   });
-  if (role === 'student' || role === 'teacher') go();
+  require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-install-n-learn', busy: () => !!(global.__learnBusy && global.__learnBusy()) });
+  if (global.__club) require('./student/main.cjs');
   else app.whenReady().then(() => {
-    const w = new BrowserWindow({ width: 560, height: 420, title: 'Pupikes-Install-n-Learn', backgroundColor: '#12151b', icon: path.join(__dirname, 'icon.png'),
-      webPreferences: { preload: path.join(__dirname, 'student/preload.cjs') } });
-    w.setMenuBarVisibility(false);
-    w.loadFile(path.join(__dirname, 'student/choose.html'));
-    ipcMain.once('role', (_e, r) => {
-      role = r === 'student' ? 'student' : 'teacher'; save(role);
-      app.once('browser-window-created', () => setImmediate(() => w.destroy()));   // първо новият прозорец, после затваряме този
-      go();
-    });
+    win = new BrowserWindow({ width: 560, height: 340, title: 'Pupikes-Install-n-Learn', backgroundColor: '#12151b', icon: path.join(__dirname, 'icon.png') });
+    win.setMenuBarVisibility(false); win.loadFile(path.join(__dirname, 'alone.html'));
   });
 }

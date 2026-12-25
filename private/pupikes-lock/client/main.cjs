@@ -12,7 +12,7 @@ const { AgentLogic } = require('./agent-logic.cjs');
 let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
 const LAN = require('../shared/lan.cjs'), { ask } = require('../shared/ask.cjs');
 const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
-global.__plBusy = () => !!session && session.status === 'active';
+global.__plBusy = () => (!!session && session.status === 'active') || (!!learn && learn.busy());
 
 const HOME = global.__plClub === 'home', NAME = app.getName();   // домашната програма никога не заключва, каквото и да дойде отвън
 const DEV = !!process.env.PL_DEV;                      // мек режим: заключващите прозорци не са kiosk
@@ -21,7 +21,7 @@ const cfgFile = () => path.join(app.getPath('userData'), 'client.json');
 const logFile = () => path.join(app.getPath('userData'), 'client.log');
 // Администраторът се намира сам в мрежата на клуба (shared/lan.cjs). Ръчен адрес: masterUrl в client.json.
 // Докато още не е намерен нито веднъж — връзка със сървъра в интернет, но търсенето продължава.
-const RELAY = 'wss://take.offbitch.com/lock/';
+const RELAY = (!app.isPackaged && process.env.PL_RELAY) || 'wss://take.offbitch.com/lock/';
 let cfg = { code: null, masterUrl: null, pair: null, lastUrl: null, blocker: { enabled: true, mode: 'log' } };
 
 function log(s) { try { fs.appendFileSync(logFile(), new Date().toISOString() + ' ' + s + '\n'); } catch {} }
@@ -35,23 +35,23 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
-let agent = null, lastWarnMin = null;
+let agent = null, lastWarnMin = null, learn = null;
 
 /* ---------- връзка с мастера ---------- */
 let curUrl = null;
 async function connect() {
   if (!WebSocket) { log('ws липсва'); return; }
-  const url = cfg.masterUrl || await LAN.find({ pair: cfg.pair }) || (cfg.pair ? cfg.lastUrl : RELAY);
+  const url = cfg.masterUrl || await LAN.find({ pair: cfg.pair }) || (cfg.pair && !HOME ? cfg.lastUrl : RELAY);   // домашният, вързан веднъж в клуба, вкъщи минава през интернет
   try { ws = new WebSocket(url, { handshakeTimeout: 6000 }); curUrl = url; } catch { return scheduleReconnect(); }
   ws.on('open', () => { log('свързан към ' + url); refreshDisks(() => sendHello()); updateLock(); });
   ws.on('message', buf => { let m; try { m = JSON.parse(buf); } catch { return; } onMsg(m); });
-  ws.on('close', () => { updateLock(); scheduleReconnect(); });
+  ws.on('close', () => { if (learn) learn.online(false); updateLock(); scheduleReconnect(); });
   ws.on('error', () => { try { ws.close(); } catch {} });
 }
 // Закачен за сървъра в интернет, а администраторът се появи в мрежата → минава при него.
-async function lookForClub() { if (curUrl === RELAY && !cfg.pair && ws && ws.readyState === 1 && await LAN.find({}) && curUrl === RELAY) ws.close(); }
+async function lookForClub() { if (curUrl === RELAY && (HOME || !cfg.pair) && ws && ws.readyState === 1 && await LAN.find({ pair: cfg.pair }) && curUrl === RELAY) ws.close(); }
 function scheduleReconnect() { clearTimeout(reconnectT); reconnectT = setTimeout(connect, 2500); }
-function safeSend(m) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch {} }
+function safeSend(m) { try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } } catch {} return false; }
 let lastDisks = [];
 // Докладва локалните дискове (буква, общо/свободно ГБ) — за ръчния режим и проверката за място.
 function refreshDisks(cb) {
@@ -79,8 +79,11 @@ function report() { const s = session.snapshot(); safeSend({ type: 'status', cod
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
 function setKind(kind, slot) { agent.setAssign(kind, slot); cfg.assign = { kind, slot }; saveCfg(); }
 function onMsg(m) {
+  if (learn && learn.onMsg(m)) return;
   switch (m.type) {
+    case 'away': if (learn) learn.online(false); break;             // програмата на администратора в момента не е пусната
     case 'welcome':
+      if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
       if (curUrl !== RELAY && !cfg.masterUrl) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(HOME ? 'Свързан с администратора като домашен компютър.' : 'Свързан с администратора. От неговата програма избери тип „офис“ за този компютър.'); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
@@ -111,7 +114,8 @@ function onMsg(m) {
     case 'task':
       handleTask(m.task); break;
     case 'task-approved':
-      runInstall(m.id, m.proposal, true, m.licenseKey); break;
+      // Инсталира Pupikes-Install-n-Learn (winget/choco); файл от адрес или торент, само в залата, още ги прави клиентът.
+      if (HOME || ['winget', 'choco'].includes((m.proposal || {}).method)) { agent.setTaskStatus(m.id, 'approved'); evalLock(); learn.install(m); } else runInstall(m.id, m.proposal, true, m.licenseKey, m.sig); break;
     case 'task-rejected':
       agent.setTaskStatus(m.id, 'rejected'); log('задача ' + m.id + ' отказана'); evalLock(); break;
     case 'license':
@@ -159,7 +163,9 @@ async function runScan(task) {
     safeSend({ type: 'task-result', taskId: task.id, ok: !threat, status: threat ? 'failed' : 'done', log: threat ? ('ЗАПЛАХА намерена: ' + (s.out || '')) : 'чисто' });
   } catch (e) { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: String(e.message || e) }); }
 }
-async function runInstall(id, proposal, approved, licenseKey) {
+const PUB = (!app.isPackaged && process.env.PL_PUB) || require('../shared/club-key.json').pub;
+async function runInstall(id, proposal, approved, licenseKey, sig) {
+  if (!require('../shared/seal.cjs').jobOk(PUB, cfg.code, { id, proposal, sig })) { log('инсталация без подпис от клуба — отказана'); agent.setTaskStatus(id, 'rejected'); safeSend({ type: 'task-result', taskId: id, status: 'rejected', log: 'няма подпис от клуба' }); return; }
   agent.setTaskStatus(id, 'approved'); evalLock();
   if (!bridge || !proposal) { safeSend({ type: 'task-result', taskId: id, status: 'failed', log: 'няма мост/предложение' }); return; }
   // Проверка за свободно място на целевия диск (папка по подр. D:).
@@ -261,10 +267,11 @@ function createTray() {
   const menu = () => tray.setContextMenu(Menu.buildFromTemplate([
     { label: NAME, enabled: false },
     { type: 'separator' },
+    ...(HOME ? [{ label: 'Pupikes-Install-n-Learn', click: () => learn.open() }] : []),
     updater.trayItem(menu),
     { label: 'Изход (оператор)', click: exitAsk },
   ]));
-  menu();
+  menu(); if (HOME) tray.on('click', () => learn.open());
   updateTray();
 }
 
@@ -278,6 +285,7 @@ ipcMain.on('try-key', (ev, entered) => {
 /* ---------- старт ---------- */
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 else {
+  app.on('second-instance', () => { if (HOME && learn) learn.open(); });
   app.whenReady().then(() => {
     loadCfg();
     agent = new AgentLogic(cfg.code);           // клиентска §3 логика (тип/слот/резервации/задачи)
@@ -289,10 +297,12 @@ else {
     try {
       if (app.isPackaged) {
         app.setLoginItemSettings({ openAtLogin: false, name: 'electron.app.Pupikes-Lock' });   // старото име
-        app.setLoginItemSettings({ openAtLogin: true, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: ['--role=client'] });
+        app.setLoginItemSettings({ openAtLogin: true, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: ['--role=client', '--hidden'] });
       } else app.setLoginItemSettings({ openAtLogin: true });
     } catch {}
+    learn = require('./learn.cjs')({ home: HOME, code: cfg.code, send: safeSend, log, tell, onResult: (m) => { agent.setTaskStatus(m.taskId, m.status); evalLock(); }, start: (!app.isPackaged && global.__plLearn) || null });
     createTray();
+    if (HOME && !process.argv.includes('--hidden')) learn.open();                // при включване на компютъра тръгва тихо
 
     session.restore();                          // ← рестарт/ток: продължаваме с оставащото време
     timer = setInterval(() => {

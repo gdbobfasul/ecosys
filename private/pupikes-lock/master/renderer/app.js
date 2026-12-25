@@ -231,7 +231,7 @@ function fillActions(td, c) {
       cmd({ action: 'note', code: c.code, slot: c.slot, date, text });
     }));
   }
-  if (office || LEARN) {                        // инсталиране и настройване: и в клуба, и в Install-n-Learn
+  if (office || LEARN || c.kind === 'home') {    // инсталиране и настройване: в клуба, на домашните компютри и в Install-n-Learn
     wrap.appendChild(mk(T('aInstall'), '', async () => {
       let defDir = 'D:\\Apps';
       if (window.api && window.api.getAppInstall) { try { const ci = await window.api.getAppInstall(); if (ci && ci.dir) defDir = ci.dir; } catch {} }
@@ -243,7 +243,7 @@ function fillActions(td, c) {
         { key: 'mode', label: T('insMode'), type: 'select', value: 'auto', options: [{ value: 'auto', label: T('insAuto') }, { value: 'manual', label: T('insManual') }] },
         { key: 'dir', label: T('insDir') + ' — ' + T('insDisks') + ': ' + disksHint, value: defDir },
         { key: 'license', label: T('insLicense'), value: '' },
-        ...(LEARN ? [] : [{ key: 'magnet', label: T('insMagnet'), value: '' },
+        ...(LEARN || !office ? [] : [{ key: 'magnet', label: T('insMagnet'), value: '' },
           { key: 'av', label: T('insAvScan'), type: 'select', value: '1', options: [{ value: '1', label: T('insAvOn') }, { value: '0', label: T('insAvOff') }] }]),
       ]);
       if (!r || !r.app.trim()) return;
@@ -287,7 +287,7 @@ function fillActions(td, c) {
       s.appendChild(b); td.appendChild(s);
     }
   }
-  if (LEARN) for (const t of (c.ended || [])) {
+  for (const t of (c.ended || [])) {
     const s = document.createElement('div'); s.className = 'tstat';
     s.textContent = (t.status === 'done' ? '✓ ' : '✗ ') + T(t.kind === 'install' ? 'insWord' : 'plConfigure') + ': ' + (t.app || '') + (t.status !== 'done' && t.log ? ' — ' + t.log : '');
     td.appendChild(s);
@@ -676,8 +676,8 @@ async function refreshPrinter() {
   if (h !== prHtml || !box.firstChild) { prHtml = h; box.innerHTML = h; } box.onclick = async (e) => { if (e.target.closest('button')) { await payFor('printer'); refreshPrinter(); } };
 }
 async function addPcFlow() {
-  const r = await uiForm(T('bAddPc'), [{ key: 'kind', label: T('thType'), type: 'select', options: [{ value: 'office', label: T('kOffice') }, { value: 'home', label: T('kHome') }] }, { key: 'name', label: T('phName') }]);
-  if (r) await window.api.ask({ action: 'addComputer', kind: r.kind, name: r.name });
+  const r = await uiForm(T('bAddPc'), [{ key: 'kind', label: T('thType'), type: 'select', options: [{ value: 'office', label: T('kOffice') }, { value: 'home', label: T('kHome') }] }, { key: 'name', label: T('phName') }, { key: 'code', label: T('kHome') + ' 🌐 ' + T('thCode') + ' (PK-…)' }]);
+  if (!r) return; const a = await window.api.ask({ action: 'addComputer', kind: r.kind, name: r.name, code: r.kind === 'home' ? r.code : '' }); if (!a.ok) await uiConfirm(T('rmError') + ' ' + T('thCode') + ': ' + r.code);
 }
 let schYear = null, schMonth = null;
 async function refreshSched() {
@@ -790,7 +790,9 @@ async function refreshAcct() {
 async function refreshAnswers() {
   const box = $('#answers'); if (!box || !window.api || !window.api.getAnswers) return;
   const list = await window.api.getAnswers();
-  let h = '<div class="rtitle">' + T('bAnswers') + '</div>';
+  const times = (window.api.getTrainTime && await window.api.getTrainTime()) || [];                   // времето за обучение го мерят клиентските програми
+  let h = times.length ? '<div class="rtitle">⏱ ' + T('bCourses').replace(/^\W+/u, '') + '</div>' + times.slice(0, 60).map(t => '<div class="rrow">' + esc(t.date.split('-').reverse().join('.')) + ' · <b>' + esc(t.name) + '</b> · ' + esc(courseName(t.course)) + (t.no ? ' · ' + T('ansLesson') + ' #' + Number(t.no) : '') + ' · <b>' + Math.max(1, Math.round(t.sec / 60)) + ' ' + T('unitMin') + '</b></div>').join('') : '';
+  h += '<div class="rtitle">' + T('bAnswers') + '</div>';
   if (!list.length) { box.innerHTML = h + '<div class="rrow muted">' + T('ansNone') + '</div>'; return; }
   for (const a of list) {
     const when = new Date(a.ts).toLocaleString(LANGCUR());
@@ -800,7 +802,7 @@ async function refreshAnswers() {
       (a.dateKey ? ' · ' + esc(a.dateKey) : '') +
       ' <span class="muted">' + esc(when) + '</span>' +
       (a.text ? '<div class="student">' + esc(a.text) + '</div>' : '') +
-      (a.drawing ? '<div><img src="' + a.drawing + '" style="max-width:220px;border-radius:6px;background:#fff;margin-top:4px"></div>' : '') +
+      (/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(a.drawing || '') ? '<div><img src="' + a.drawing + '" style="max-width:220px;border-radius:6px;background:#fff;margin-top:4px"></div>' : '') +
       '</div>';
   }
   box.innerHTML = h;
@@ -858,6 +860,7 @@ async function init() {
   const info = await window.api.getInfo(); if (!info) return;
   if (!LEARN) { document.body.dataset.role = info.role; $('#who').textContent = T(info.role === 'mod' ? 'acRoleMod' : 'stAdmin'); $('#logout').onclick = () => window.api.logout(); $('#passes').onclick = passFlow; document.body.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) openView(b.dataset.view); }); }
   $('#srv').textContent = (info.ips[0] ? info.ips.join(', ') : 'localhost') + ':' + info.port;
+  if (window.api.onNet) { const net = (s) => { $('#net').textContent = '· 🌐 ' + (s === 'on' ? '✓' : '✗'); $('#net').title = 'take.offbitch.com: ' + s; }; net(info.net); window.api.onNet(net); }   // връзката за домашните компютри
   renderClients(await window.api.getClients());
   window.api.onClients(renderClients);   // недеструктивен — не трие активно поле
   window.api.onServerError(msg => { $('#srv').textContent = T('errPrefix') + ' ' + msg; });

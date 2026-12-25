@@ -9,6 +9,7 @@ const M =require('../shared/model.cjs');
 const CRS = require('../shared/courses.cjs');
 const TR = require('../shared/trainings.cjs');
 const LOGIN = require('../shared/login.cjs');
+let SEAL = null; try { SEAL = require('../shared/seal.cjs'); } catch {}                    // подпис и разбъркване на уроците за Install-n-Learn
 // ИИ-мостът за инсталации работи САМО на сървъра (клиентските машини са без ИИ). Инжектируем за тест.
 let DEFAULT_BRIDGE = null; try { DEFAULT_BRIDGE = require('../shared/ai-install-bridge.cjs'); } catch {}
 let DEFAULT_AILAUNCH = null; try { DEFAULT_AILAUNCH = require('../shared/ai-launcher.cjs'); } catch {}
@@ -18,8 +19,13 @@ const MIN_CONTROL_PASSWORD = 12;
 const MAX_CONTROL_FAILS = 5;                    // грешни опити от един адрес…
 const CONTROL_BLOCK_MS = 15 * 60 * 1000;        // …после адресът чака 15 минути
 
+// Каквото идва от чужд компютър, се чисти, преди да стигне до екрана на администратора.
+const CODE = /^PK-[0-9A-F]{4}-[0-9A-F]{4}$/, STATUS = (s) => (['waiting', 'active', 'expired', 'unlocked'].includes(s) ? s : 'waiting'), SEC = (n) => (n != null && Number.isFinite(Number(n)) ? Number(n) : null);
+const DISKS = (a) => (Array.isArray(a) ? a : []).slice(0, 26).filter(d => d && /^[A-Za-z]:$/.test(d.drive)).map(d => ({ drive: d.drive, totalGB: Number(d.totalGB) || 0, freeGB: Number(d.freeGB) || 0 }));
+
 class LockServer {
-  constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword, lessons = true, club, places = false } = {}) {
+  constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword, lessons = true, club, places = false, signKey } = {}) {
+    this._signKey = signKey || (() => null);  // CLUB_SIGN_KEY от .env
     this._places = places;                  // програмата на администратора: места 1–7, плащания и курсове на клуба
     this._club = club || (() => null);      // Install-n-Learn: данните на клуба (само се четат) — кои компютри има и кога са записани
     this._lessons = lessons;                // false = само кой е платил; уроците ги праща Pupikes-Install-n-Learn
@@ -41,6 +47,7 @@ class LockServer {
     this.onChange = (kind, data) => { try { userOnChange(kind, data); } catch {} if (kind === 'list') this._pushControllers(); };
     this.live = new Map();                  // code -> {ws, host, online, status, remainingSec, warn}
     if (places) this.live.set('ADMIN', this._ownComputer());
+    this._guests = new Map();               // код → връзка, която чака да бъде приета
     this.controllers = new Set();           // ws на операторски контролни връзки
     this.wss = null;
   }
@@ -107,7 +114,17 @@ class LockServer {
 
   _onConn(ws, req) {
     const peer = this._peer(req);
-    let code = null;
+    let code = null, guest = null;          // guest = домашен компютър от интернет, който клубът още не познава: може само да влезе с потребител
+    const enter = (m) => {
+      const c = M.registerComputer(this.store, { code, host: String(m.host || '').slice(0, 80) }); guest = null; if (this._guests.get(code) === hail) this._guests.delete(code);
+      if (m.want === 'home' && c.kind === 'unassigned') M.assignComputer(this.store, code, 'home');   // Pupikes-Club-Client-home сама казва какво е; номер в залата дава само администраторът
+      const pair = m.pair != null && !c.pair ? (c.pair = LAN.newPair()) : undefined; this.saveStore();   // ключът се дава веднъж, от клиент през мрежата на клуба (през интернет m.pair липсва)
+      this.live.set(code, { ws, host: String(m.host || c.host || '').slice(0, 80), online: true, status: STATUS(m.status), remainingSec: SEC(m.remainingSec), warn: null, disks: DISKS(m.disks) });
+      this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot, pair });
+      this._pushStateTo(code);            // текущи резервации/задачи/бележка за слота
+      this.onChange('list');
+    };
+    const hail = () => { if (guest) enter(guest); };
     ws.on('message', buf => {
       let m; try { m = JSON.parse(buf); } catch { return; }
       // ── Контролен канал (операторски GUI по интернет) ──
@@ -119,30 +136,38 @@ class LockServer {
       if (m.type === 'cmd' && ws.__control) { const r = this.cmd(m.cmd || {}); this._sendRaw(ws, { type: 'cmd-result', id: m.id, result: r }); return; }
       if (m.type === 'hello') {
         code = String(m.code || '').trim(); if (!code || code === 'ADMIN') { code = null; return; }   // №1 няма клиентска част
-        const c = M.registerComputer(this.store, { code, host: m.host });
-        if (m.want === 'home' && c.kind === 'unassigned') M.assignComputer(this.store, code, 'home');   // Pupikes-Club-Client-home сама казва какво е; номер в залата дава само администраторът
-        const pair = m.pair != null && !c.pair ? (c.pair = LAN.newPair()) : undefined; this.saveStore();   // ключът се дава веднъж, от клиент през мрежата на клуба (през интернет m.pair липсва)
-        this.live.set(code, { ws, host: m.host || c.host || '', online: true, status: m.status || 'waiting', remainingSec: (m.remainingSec ?? null), warn: null, disks: m.disks || [] });
-        this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot, pair });
-        this._pushStateTo(code);            // текущи резервации/задачи/бележка за слота
-        this.onChange('list');
+        const known = this.store.computers[code];
+        if (ws.__remote) {                  // през интернет: само домашни; непознатият чака вход на курсист или кода му при администратора
+          if (m.want !== 'home' || !CODE.test(code) || (known && known.kind === 'office')) { code = null; ws.close(); return; }
+          m = { ...m, pair: undefined }; if (!known || known.kind !== 'home') { guest = m; this._guests.set(code, hail); this._sendRaw(ws, { type: 'welcome', code, guest: true }); return; }
+        }
+        enter(m);
+      } else if (guest && !['login', 'login-proof'].includes(m.type)) { return;
       } else if (m.type === 'status' && code) {
         const l = this.live.get(code) || { ws, online: true };
-        l.online = true; l.status = m.status; l.remainingSec = m.remainingSec; if (m.host) l.host = m.host; if (m.disks) l.disks = m.disks; l.ws = ws;
+        l.online = true; l.status = STATUS(m.status); l.remainingSec = SEC(m.remainingSec); if (m.host) l.host = String(m.host).slice(0, 80); if (m.disks) l.disks = DISKS(m.disks); l.ws = ws;
         this.live.set(code, l); this.onChange('list');
       } else if (m.type === 'warn-reserve' && code) {
         const l = this.live.get(code); if (l) { l.warn = { minutesLeft: m.minutesLeft, name: m.name }; this.onChange('list'); }
       } else if (m.type === 'task-result' && code) {
         const t = (this.store.tasks || []).find(x => x.id === Number(m.taskId));
-        if (t) {
-          if (m.proposal) t.payload = Object.assign({}, t.payload, { proposal: m.proposal });
+        if (t && (!ws.__remote || t.code === code)) {
+          if (m.proposal && !ws.__remote) t.payload = Object.assign({}, t.payload, { proposal: m.proposal });
           M.setTaskStatus(this.store, t.id, m.status || (m.ok ? 'done' : 'failed'), m.log);
           this.saveStore(); this.onChange('list');
         }
-      } else if ((m.type === 'login' || m.type === 'login-proof' || m.type === 'logout') && code && this._lessons) {
+      } else if ((m.type === 'login' || m.type === 'login-proof' || m.type === 'logout') && code && (this._lessons || this._places)) {
         this._login(ws, m, peer);
+        if (ws.__user && guest) enter(guest); else if (this._places && !guest) this._syncEnrolls(code);
+      } else if (m.type === 'train-time' && code) {        // колко време е ползван урокът: общо за деня, от всеки компютър отделно
+        const e = this.store.enrollments.find(x => x.id === Number(m.id)), c = this.store.computers[code] || {}, sec = Math.min(86400, Math.max(0, Math.floor(Number(m.sec) || 0)));
+        const his = e && ((e.code && e.code === code) || (ws.__user && e.user === ws.__user) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot));
+        if (!his || !sec || !/^\d{4}-\d\d-\d\d$/.test(m.date || '')) return;
+        const T = this.store.trainTime = this.store.trainTime || [], was = T.find(x => x.id === e.id && x.date === m.date && x.code === code);
+        if (was) was.sec = Math.max(was.sec, sec); else { T.push({ id: e.id, date: m.date, code, name: e.name, course: e.course, no: Number(m.no) || null, sec }); if (T.length > 5000) T.splice(0, T.length - 5000); }
+        this.saveStore();
       } else if (m.type === 'train-answer' && code) {
-        const rec = M.recordAnswer(this.store, { code, name: ws.__user ? (LOGIN.find(this.store.students, ws.__user) || {}).name : null, course: m.course, groupStart: m.groupStart, dateKey: m.dateKey, lessonNo: m.lessonNo, taskId: m.taskId, text: m.text, drawing: m.drawing });
+        const rec = M.recordAnswer(this.store, { code, name: ws.__user ? (LOGIN.find(this.store.students, ws.__user) || {}).name : this._seatName(code, m), course: m.course, groupStart: m.groupStart, dateKey: m.dateKey, lessonNo: m.lessonNo, taskId: m.taskId, text: String(m.text || '').slice(0, 20000), drawing: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(m.drawing || '') ? m.drawing : null });
         this.saveStore();
         this.onChange('train-answer', rec);
         this.onChange('list');
@@ -150,7 +175,8 @@ class LockServer {
     });
     ws.on('close', () => {
       this.controllers.delete(ws);
-      if (code) { const l = this.live.get(code); if (l) { l.online = false; l.status = 'offline'; } this.onChange('list'); }
+      if (code && this._guests.get(code) === hail) this._guests.delete(code);
+      if (code) { const l = this.live.get(code); if (l && l.ws === ws) { l.online = false; l.status = 'offline'; } this.onChange('list'); }
     });
     ws.on('error', () => {});
   }
@@ -171,7 +197,7 @@ class LockServer {
     }
     ws.__user = t.user;
     this._sendRaw(ws, { type: 'login-ok', user: t.user, name: LOGIN.find(S.students, t.user).name });
-    for (const e of S.enrollments) if (e.user === t.user) this._sendRaw(ws, TR.courseData(S, e));
+    if (this._lessons) for (const e of S.enrollments) if (e.user === t.user) this._sendRaw(ws, TR.courseData(S, e));   // в клуба ги праща _syncEnrolls
   }
   // Къде да отиде един курс: при всеки, влязъл с този потребител. Старите записи (без потребител) — по кода на компютъра.
   _toStudent(e, msg) {
@@ -200,17 +226,24 @@ class LockServer {
     S.groups = [...S.groups.filter(g => this._mine(g.id)), ...JSON.parse(JSON.stringify(his(C.groups)))];
     this.saveStore(); for (const g of S.groups) if (ids.has(g.id)) this._refreshGroup(g.id);
   }
-  // Клубът: всеки компютър знае своите курсисти, за да не се заключи в часа им.
+  // Клиентът няма уроци и календари: дните и часът на курса идват оттук, за да не заключи по време на урок.
+  _withDates(e) { const g = this.store.groups.find(x => x.id === e.group) || {}, start = g.start || e.groupStart, cal = !e.dates && start && CRS.calendar(e.course, e.period, start, this.store.holidays), t = e.from ? [e.from, e.to] : g.from ? [g.from, g.to] : CRS.courseTime(e.course) || []; return { ...e, from: t[0], to: t[1], dates: e.dates || (cal ? cal.dates : []) }; }
+  _approved(code, t) { const m = { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null, licenseKey: (t.payload || {}).licenseKey || null }, k = this._signKey(); this._send(code, k ? SEAL.signJob(k, code, m) : m); }
+  // Отговор от място в залата: чий е се вижда по записването.
+  _seatName(code, m) { const c = this.store.computers[code] || {}, e = this.store.enrollments.find(x => x.course === m.course && (!m.groupStart || x.groupStart === m.groupStart) && ((x.code && x.code === code) || (c.kind === 'office' && x.slot != null && Number(x.slot) === c.slot))); return e ? e.name : null; }
+  // Клубът: всеки компютър знае своите курсисти (да не се заключи в часа им) и получава уроците им: в залата по място, вкъщи по влезлия курсист.
   _syncEnrolls(only) {
     if (!this._places) return;
     for (const [code, l] of this.live) {
       const c = this.store.computers[code]; if (!c || !l.online || (only && only !== code)) continue;
       const was = l.enrolls || {}, now = {};
-      for (const e of this.store.enrollments) if ((e.code && e.code === code) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot)) {
-        now[e.id] = JSON.stringify(e); if (was[e.id] !== now[e.id]) this._send(code, { type: 'enroll', enrollment: e });
+      const user = l.ws && l.ws.__user;
+      for (const e of this.store.enrollments) if ((e.code && e.code === code) || (user && e.user === user) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot)) {
+        now[e.id] = JSON.stringify([e, this.store.groups.find(g => g.id === e.group), this.store.holidays]); if (was[e.id] !== now[e.id]) { this._send(code, { type: 'enroll', enrollment: this._withDates(e) }); const d = TR.courseData(this.store, e); if (d) { const k = this._signKey(); this._send(code, k ? SEAL.sealCourse(k, code, d) : d); } }
       }
       for (const id in was) if (!now[id]) this._send(code, { type: 'enroll-remove', id: Number(id) });
-      l.enrolls = now;
+      if (Object.keys(was).join() !== Object.keys(now).join() || !l.enrolls || !l.synced) this._send(code, { type: 'courses', ids: Object.keys(now).map(Number) });   // които ги няма тук, клиентът маха
+      l.enrolls = now; l.synced = true;
     }
   }
   // Не взимаме пари за час, който компютърът не може да даде.
@@ -309,11 +342,11 @@ class LockServer {
   // Изпраща на агента релевантното състояние (активна/предстояща резервация, чакащи задачи, бележка).
   _pushStateTo(code) {
     const c = this.store.computers[code]; if (!c) return;
-    const now = Date.now(); if (this._places) { const l = this.live.get(code); if (l) l.enrolls = {}; this._syncEnrolls(code); }
+    const now = Date.now(); if (this._places) { const l = this.live.get(code); if (l) { l.enrolls = {}; l.synced = false; } this._syncEnrolls(code); }
     // Записи/уроци за ТОЗИ клиент (по код — офис ИЛИ домашен) + по офис слот (легаси/авто-офис).
     else for (const e of (this.store.enrollments || []).filter(e => e.code === code || (c.kind === 'office' && e.slot === c.slot)))
       { this._send(code, { type: 'enroll', enrollment: e }); if (this._lessons && !e.user) this._send(code, TR.courseData(this.store, e)); }
-    for (const t of M.tasksForComputer(this.store, c, ['approved'])) if (t.code && t.kind === 'install') this._send(code, { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null, licenseKey: (t.payload || {}).licenseKey || null });
+    for (const t of M.tasksForComputer(this.store, c, ['approved'])) if (t.code && t.kind === 'install') this._approved(code, t);
     if (c.kind !== 'office') return;            // останалото (резервации/бележки/задачи по място) е офис-специфично
     this._sendReservations(c.slot);
     const act = M.activeReservation(this.store, c.slot, now);
@@ -323,7 +356,7 @@ class LockServer {
     for (const t of M.tasksForSlot(this.store, c.slot, ['pending', 'approved'])) {
       if (t.kind === 'install') {
         // Инсталациите чакат одобрение на оператора; клиентът получава само одобрената команда.
-        if (t.status === 'approved') this._send(code, { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null, licenseKey: (t.payload || {}).licenseKey || null });
+        if (t.status === 'approved') this._approved(code, t);
       } else {
         this._send(code, { type: 'task', task: t });
       }
@@ -344,6 +377,10 @@ class LockServer {
     const ai = this.store.ai || {};   // {mode, model, ollamaUrl} — кой ИИ да ползва (виж docs/AI.md)
     // Авто-старт на избрания ИИ (ако не върви), после питаме за предложение (с папка D:+версия).
     Promise.resolve().then(() => this._ensureAI()).then(() => this._bridge.propose(p.app, { source: p.source, model: ai.model, ollamaUrl: ai.ollamaUrl, wantApp: p.app, dir: p.dir, version: p.version })).then(prop => {
+      if (!(prop && prop.ok) && /^ai-unavailable/.test((prop && prop.error) || '') && /^[A-Za-z0-9][\w-]*(\.[\w+-]+)+$/.test(p.app || ''))   // без ИИ: точното име от winget (VideoLAN.VLC) стига
+        prop = { ok: true, status: 'pending', proposal: { app: p.app, method: 'winget', id: p.app, isFree: true, source: 'winget', dir: p.dir, version: p.version || null, command: 'winget install -e --id ' + p.app + ' --silent --accept-package-agreements --accept-source-agreements' + (p.version ? ' --version "' + String(p.version).replace(/[^\w.+-]/g, '') + '"' : '') + (p.dir ? ' --location "' + String(p.dir).replace(/"/g, '') + '"' : '') } };
+      if (this._places && task.code && prop && prop.ok && !['winget', 'choco'].includes((prop.proposal || {}).method)) prop = { ok: false, status: 'failed', reasons: ['вкъщи: само winget/choco'] };
+      if (prop && !prop.ok && prop.error) prop.reasons = [...(prop.reasons || []), prop.error];
       const cfg = this.appInstall(); const proposal = (prop && prop.proposal) || null;
       if (proposal) { proposal.avScan = (p.avScan != null ? p.avScan : cfg.avScan); proposal.minFreeGB = cfg.minFreeGB; }   // антивирус(вкл/изкл, по задача) + мин. място
       task.payload = Object.assign({}, task.payload, { proposal });
@@ -371,6 +408,12 @@ class LockServer {
 
   answers() {
     return (this.store.answers || []).slice().sort((a, b) => b.ts - a.ts);
+  }
+
+  // Време за обучение по човек и ден (сборът от всичките му компютри), най-новото е първо.
+  trainTime() {
+    const by = {}; for (const t of this.store.trainTime || []) { const x = by[t.id + '|' + t.date] = by[t.id + '|' + t.date] || { name: t.name, course: t.course, date: t.date, no: t.no, sec: 0 }; x.sec += t.sec; }
+    return Object.values(by).sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
   }
 
   // Текущо избраният сървърен ИИ (за UI бутона „ИИ"). Връща {mode, model, ollamaUrl}.
@@ -523,6 +566,11 @@ class LockServer {
       this.saveStore(); this._send(code, { type: 'assign', kind: r.computer.kind, slot: r.computer.slot }); if (r.computer.slot != null) this._sendReservations(r.computer.slot);
       this.onChange('list'); return r;
     }
+    if (action === 'addComputer' && kind === 'home' && String(code || '').trim()) {   // домашен компютър през интернет: клиентът казва кода от своя екран
+      const k = String(code).trim().toUpperCase(), was = S.computers[k]; if (!CODE.test(k) || (was && was.kind === 'office')) return { ok: false, error: 'bad-code' };
+      const c = M.registerComputer(S, { code: k, host: '' }); M.assignComputer(S, k, 'home'); if (String(name || '').trim()) c.name = String(name).trim().slice(0, 60);
+      this.saveStore(); const g = this._guests.get(k); if (g) g(); this.onChange('list'); return { ok: true, computer: c };
+    }
     if (action === 'addComputer') { const r = M.addComputer(S, { kind, name }); if (r.ok) { this.saveStore(); this.onChange('list'); } return r; }
     if (action === 'quotePay' || action === 'pay') {
       const p = payload || {}, amount = (p.item === 'service' ? M.jobPrice : M.payPrice)(M.currentPricelist(S), p), who = String(p.name || '').trim().slice(0, 80);
@@ -672,7 +720,7 @@ class LockServer {
     }
     if (action === 'approveTask') {
       const r = M.setTaskStatus(S, id, 'approved'); if (!r.ok) return r; this.saveStore();
-      const c = this._codeForTask(r.task); if (c) this._send(c, { type: 'task-approved', id: r.task.id, proposal: (r.task.payload || {}).proposal || null, licenseKey: (r.task.payload || {}).licenseKey || null });
+      const c = this._codeForTask(r.task); if (c) this._approved(c, r.task);
       this.onChange('list'); return r;
     }
     if (action === 'finishTask') { const r = M.setTaskStatus(S, id, 'done'); this.saveStore(); this.onChange('list'); return r; }   // настройката я върши човек

@@ -7,9 +7,12 @@ const { link } = require('./learn-link.cjs');
 const { announce } = require('../shared/lan.cjs');
 const { ClubFiles } = require('../shared/club-files.cjs');
 const { Access, allowed } = require('../shared/access.cjs');
+const { cloud } = require('./cloud.cjs'), ENV = require('../shared/env-file.cjs');
 
 const PORT = 7711;
-let win = null, server = null, access = null;
+let win = null, server = null, access = null, net = null;
+// Паролите: D:\Pupikes\private\configs\.env (пътят се записва при билда; програмата е само за този компютър).
+const SECRETS = (!app.isPackaged && process.env.PL_SECRETS) || require('../package.json').clubSecrets || path.join(__dirname, '../../configs/.env');
 
 let files = null;                                          // резервациите и счетоводството са в отделни файлове
 const loadStore = () => (files = new ClubFiles(app.getPath('userData'))).load();
@@ -26,9 +29,10 @@ get('get-schedule', ({ year, month }) => server.monthSchedule(year, month));
 get('get-pricelist', () => server.pricelist());
 get('get-accounting', () => server.accounting(), true);
 get('get-answers', () => server.answers());
+get('get-train-time', () => server.trainTime());
 get('get-ai', () => server.aiConfig(), true);
 get('get-app-install', () => server.appInstall());
-get('get-info', () => ({ port: PORT, ips: localIps(), role: access.role }));
+get('get-info', () => ({ port: PORT, ips: localIps(), role: access.role, net: net ? net.state() : '' }));
 get('get-groups', () => server.groups());
 get('get-rooms', (q) => server.rooms(q));
 get('get-printed', () => server.printed());
@@ -53,9 +57,9 @@ function createWin() {
 }
 
 app.whenReady().then(() => {
-  access = new Access(path.join(app.getPath('userData'), 'access.json'));
+  access = new Access(path.join(app.getPath('userData'), 'access.json'), SECRETS);
   server = new LockServer({
-    store: loadStore(), saveStore, lessons: false, places: true,
+    store: loadStore(), saveStore, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN),
     onChange: (kind, data) => {
       if (kind === 'list') pushList();
       else if (kind === 'error' && win) win.webContents.send('server-error', data);
@@ -63,6 +67,7 @@ app.whenReady().then(() => {
   });
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
+  net = cloud(server, { password: () => ENV.read(SECRETS, ENV.BRIDGE), url: (!app.isPackaged && process.env.PL_RELAY) || undefined, onState: (s) => { if (access.role && win && !win.isDestroyed()) win.webContents.send('net', s); } });   // домашните компютри през интернет
   createWin();
   const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Install-n-Learn', 'learn.json'));
   sync(); setInterval(sync, 10000);

@@ -33,7 +33,7 @@ class Lessons {
   open(id, now) {
     const cd = this.courses[id], l = cd && this._today(cd, now); if (!l || !l.open) return null;
     this.started[id] = l.date;
-    return this._payload(cd, l);
+    return { id: Number(id), ...this._payload(cd, l) };
   }
   // Клуб: урокът, чийто час е сега (веднъж).
   due(now) {

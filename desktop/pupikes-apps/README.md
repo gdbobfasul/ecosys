@@ -6,7 +6,7 @@
 | `authenticator` | Pupikes-Authenticator | Същото приложение като на телефона; екранът идва от `rustore/authenticator`. |
 | `organizer` | Pupikes-Organizer | Еднакви и подобни файлове: преглед, местене, връщане. |
 | `chat` | Pupikes-Chat | Прозорец към чата. |
-| `install-n-learn` | Pupikes-Install-n-Learn | Обученията и инсталиране/настройване на програми: преподавател и курсист. Правилата и цените са от `private/pupikes-lock`. |
+| `install-n-learn` | Pupikes-Install-n-Learn | Прави обученията и инсталациите за клуба. Не работи сам: пуска го Client-office или Client-home, а уроците и подписите идват от админската (виж `private/pupikes-lock/docs/SPEC.md`, 1.0.21). Папка `operator/` (стария преподавател) не влиза в билда. |
 | `ai` | Pupikes-AI | Инсталира по избор Claude Code или ИИ без ограничения (Ollama): според работата (общо, програмиране, трудни задачи, писане, снимки) предлага най-силния модел, който върви на компютъра (списъкът е в `ai/engine.cjs`), и разговор с него на 4 езика. Същото от старт-менюто: точка 100 (`ai/cli.cjs`). Самите ИИ се теглят от интернет. |
 | `tools` | Pupikes-Tools | Същите инструменти като на телефона; екранът идва от `rustore/services-toolkit`. Не е в Manager — сваля се с отделен бутон. |
 | `manager-phone` | Pupikes-Manager за телефон | Същата страница. Носи четирите програми, които работят на телефон; билд: `node app-shared/android-apk/build.cjs desktop/pupikes-apps/manager-phone Pupikes-Manager`. |
@@ -29,6 +29,4 @@ Club-Client-office, Club-Client-home, Install-n-Learn, Organizer, AI.
 **Билд:** старт-меню, точка 97 (избор 3 или 4). Ръчно: `node build.cjs [име]`; бърза проба без инсталатор: `node build.cjs име --dir`.
 **Качване:** точка 65. **Тестове:** `node build.cjs install-n-learn --prepare`, после `node test/run.cjs`.
 
-**Install-n-Learn и клубът:** Install-n-Learn (порт 7713) и Pupikes-Club-Manager-admin трябва да са на един и същ компютър на оператора. Клубът чете
-`%APPDATA%\Pupikes-Install-n-Learn\learn.json` и не заключва офис машина, докато върви платеният курс на човека на нея.
-При първото пускане Install-n-Learn копира записаните курсисти от клуба; старите данни на клуба остават.
+**Install-n-Learn и клубът:** записванията са в Pupikes-Club-Manager-admin. Старите курсисти от `%APPDATA%\Pupikes-Install-n-Learn\learn.json` на същия компютър още се виждат там.

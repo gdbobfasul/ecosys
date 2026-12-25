@@ -10,8 +10,6 @@
 </style></head>
 <body>
 <h1>Pupikes-Install-n-Learn</h1>
-<label for="addr" data-t="addr"></label>
-<div class="row"><input id="addr" type="text" placeholder="192.168.1.5" spellcheck="false"><button id="go" data-t="connect"></button></div>
 <div id="status" role="status"></div>
 <form id="login" hidden>
   <label for="user" data-t="user"></label><div class="row"><input id="user" type="text" autocomplete="off" spellcheck="false"></div>
@@ -22,8 +20,6 @@
 <div id="me" class="bar" hidden><b id="who"></b><button id="out" data-t="logout"></button></div>
 <div id="list"></div>
 <div class="muted"><span data-t="code"></span>: <b id="code"></b></div>
-<label class="check"><input id="auto" type="checkbox"><span data-t="auto"></span></label>
-<button id="role" data-t="change"></button>
 <script src="texts.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -31,12 +27,11 @@ const fill = (s, p) => s.replace(/\{(\w+)\}/g, (_m, k) => p[k] == null ? '' : p[
 const day = (d) => d ? d.split('-').reverse().join('.') : '';
 let first = true;
 function draw(s) {
-  if (document.activeElement !== $('addr')) $('addr').value = s.address;
-  $('code').textContent = s.code; $('auto').checked = s.autostart;
-  $('status').className = s.connected ? 'on' : ''; $('status').textContent = !s.address ? t.none : s.connected ? t.on : t.off;
-  $('login').hidden = !!s.user || !s.connected; $('me').hidden = !s.user;
-  $('keepRow').hidden = !s.home;   // на общия компютър в клуба не се помни
-  if (first) { first = false; $('keep').checked = s.home; }
+  $('code').textContent = s.code;
+  $('status').className = s.connected ? 'on' : ''; $('status').textContent = s.connected ? t.on : t.off;
+  $('login').hidden = !!s.user || !s.connected || s.seat;   // в залата урокът е по място, без вход
+  $('me').hidden = !s.user;
+  if (first) { first = false; $('keep').checked = true; }
   $('who').textContent = s.user ? s.name || s.user : '';
   $('loginErr').textContent = s.loginError ? t[s.loginError === 'wait' ? 'errWait' : 'errLogin'] : '';
   $('list').replaceChildren(...s.courses.map((c) => {
@@ -49,12 +44,8 @@ function draw(s) {
     return d;
   }));
 }
-$('go').onclick = async () => { if (!(await window.student.connect($('addr').value))) { $('status').className = 'bad'; $('status').textContent = t.bad; } };
-$('addr').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
 $('login').onsubmit = (e) => { e.preventDefault(); if (!$('user').value.trim() || !$('pass').value) return; window.student.login($('user').value, $('pass').value, $('keep').checked); $('pass').value = ''; };
 $('out').onclick = () => window.student.logout();
-$('auto').onchange = () => window.student.autostart($('auto').checked);
-$('role').onclick = () => window.student.changeRole();
 window.student.onState(draw); window.student.state().then(draw);
 </script>
 </body>

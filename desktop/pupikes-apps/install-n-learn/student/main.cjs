@@ -1,53 +1,59 @@
 // Version: 1.0252
-// Pupikes-Install-n-Learn — курсист. Връзва се с преподавателя, отваря урока в учебния час и връща отговорите.
+// Pupikes-Install-n-Learn: отваря урока в учебния час, връща отговорите и инсталира. Всичко идва от клиентската програма на клуба
+// (--club, виж ../launch.cjs и private/pupikes-lock/client/learn.cjs) и важи само с подпис от клуба (seal.cjs).
 'use strict';
 const { app, BrowserWindow, dialog, ipcMain, Tray, Menu, nativeImage } = require('electron');
-const crypto = require('crypto');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const WebSocket = require('ws');
-const { Lessons, toUrl } = require('./logic.cjs');
+const { Lessons } = require('./logic.cjs');
+const SEAL = require('../engine/shared/seal.cjs');
 const LOGIN = require('../engine/shared/login.cjs');
 const I = require('../install.cjs');
 
-const file = path.join(app.getPath('userData'), 'student.json');
+const PUB = (!app.isPackaged && process.env.PL_PUB) || require('../engine/shared/club-key.json').pub;
+let viaClub = global.__club, clubHome = true;
+const file = path.join(app.getPath('userData'), 'student-club.json');
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
-const cfg = Object.assign({ address: '', courses: {}, outbox: [], installed: {}, started: {}, login: null }, readJson(file));
-// На компютър от клуба кодът е същият като на клиента на Pupikes-Club-Manager: така клубът познава платилия курсист.
-const club = readJson(path.join(app.getPath('appData'), 'Pupikes-Lock', 'client.json'));
-if (!cfg.code) cfg.code = club.code || 'PL-' + crypto.randomBytes(4).toString('hex').toUpperCase().replace(/^(.{4})/, '$1-');
+const cfg = Object.assign({ code: null, outbox: [], installed: {}, started: {}, login: null }, readJson(file));
+delete cfg.courses;                                          // уроците не се пазят тук, а при клиента, шифровани
 const save = () => { try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(cfg, null, 1)); } catch {} };
-const lessons = new Lessons(cfg.courses, cfg.started), now = () => (process.env.PL_NOW ? Number(process.env.PL_NOW) : Date.now());
+const lessons = new Lessons({}, cfg.started), now = () => (!app.isPackaged && process.env.PL_NOW ? Number(process.env.PL_NOW) : Date.now());
 let user = cfg.login ? cfg.login.user : null, trying = null, session = cfg.login, loginError = null;   // session: ключът за ново влизане след прекъсната връзка (само в паметта); user = влязъл; без „запомни ме“ нищо не остава на компютъра
 let ws = null, retry = null, connected = false, win = null, lessonWin = null, trainWin = null, tray = null;
 let installing = null, disks = [];
 global.__learnBusy = () => !!installing || [lessonWin, trainWin].some((w) => w && !w.isDestroyed());
 
-const state = () => ({ address: cfg.address, code: cfg.code, connected, user, name: cfg.name || '', loginError, home: !club.code, courses: lessons.list(now()), autostart: app.getLoginItemSettings().openAtLogin });
+const state = () => ({ code: cfg.code, connected, user, name: cfg.name || '', loginError, seat: !clubHome, courses: lessons.list(now()) });
 const show = () => { if (win && !win.isDestroyed()) win.webContents.send('state', state()); if (tray) tray.setToolTip('Pupikes-Install-n-Learn' + (connected ? ' ✓' : '')); };
 
 function connect() {
   clearTimeout(retry);
   if (ws) { ws.removeAllListeners(); ws.on('error', () => {}); ws.close(); ws = null; }
   connected = false; show();
-  const url = toUrl(cfg.address); if (!url) return;
-  const me = ws = new WebSocket(url, { handshakeTimeout: 8000 });
-  me.on('open', () => me.send(JSON.stringify({ type: 'hello', code: cfg.code, host: os.hostname(), status: 'active', disks })));
+  const me = ws = new WebSocket(viaClub, { handshakeTimeout: 8000 });
+  me.on('open', () => clearTimeout(lonely));
   me.on('message', (b) => { let m; try { m = JSON.parse(b); } catch { return; } onMsg(m); });
   me.on('error', () => {});
-  me.on('close', () => { if (ws !== me) return; connected = false; show(); retry = setTimeout(connect, 4000); });
+  me.on('close', () => { if (ws !== me) return; connected = false; show(); retry = setTimeout(connect, 4000); clearTimeout(lonely); lonely = setTimeout(leave, 60000); });
 }
+// Клиентът на клуба е спрян: и ние спираме, но не по средата на урок.
+let lonely = null; function leave() { if (global.__learnBusy()) lonely = setTimeout(leave, 60000); else app.quit(); }
+global.__setClub = (url) => { if (url !== viaClub) { viaClub = url; connect(); } };
 function onMsg(m) {
-  if (m.type === 'welcome') { connected = true; lessons.reset(); show(); if (session) { trying = { ...session, keep: !!cfg.login }; send({ type: 'login', user: trying.user }); return; } flush(); }     // текущите курсове идват веднага след това
+  if (m.type === 'club') { clubHome = m.home; cfg.code = m.code; wasBusy = ''; if (!clubHome) { user = session = cfg.login = null; } send({ type: 'who', user: cfg.login ? cfg.login.user : null }); show(); return; }
+  if (m.type === 'show') return showMain();
+  if (m.type === 'away') { connected = false; show(); return; }
+  if (m.type === 'courses') { for (const id of Object.keys(lessons.courses)) if (!m.ids.includes(Number(id))) lessons.remove(id); keep(); show(); return; }
+  if (m.type === 'welcome') { connected = true; show(); if (session) { trying = { ...session, keep: !!cfg.login }; send({ type: 'login', user: trying.user }); return; } flush(); }     // текущите курсове идват веднага след това
   else if (m.type === 'login-challenge') {
     if (!trying) return;
     if (trying.salt !== m.salt) { if (trying.pass == null) { signOut('bad'); return; } trying.salt = m.salt; trying.key = LOGIN.makeKey(trying.pass, m.salt); }
     delete trying.pass; send({ type: 'login-proof', proof: LOGIN.proof(trying.key, m.nonce) }); return;
   }
-  else if (m.type === 'login-ok') { user = m.user; cfg.name = m.name; loginError = null; if (trying) session = { user: m.user, salt: trying.salt, key: trying.key }; cfg.login = trying && trying.keep && !club.code ? session : null; trying = null; flush(); }
+  else if (m.type === 'login-ok') { user = m.user; cfg.name = m.name; loginError = null; if (trying) session = { user: m.user, salt: trying.salt, key: trying.key }; cfg.login = trying && trying.keep ? session : null; trying = null; flush(); }
   else if (m.type === 'login-fail') { if (m.error === 'bad') signOut('bad'); else { trying = null; loginError = m.error; show(); } flush(); return; }
-  else if (m.type === 'course-data') { lessons.set(m); clearTimeout(ticking); ticking = setTimeout(tick, 300); }
+  else if (m.type === 'course-data') { lessons.set(SEAL.openCourse(PUB, cfg.code, m)); clearTimeout(ticking); ticking = setTimeout(tick, 300); }
   else if (m.type === 'enroll-remove') lessons.remove(m.id);
   else if (m.type === 'train-screen') trainWin = open(trainWin, 'train.html', 'train-items', m);
   else if (m.type === 'task-approved') return void install(m);
@@ -56,7 +62,7 @@ function onMsg(m) {
 }
 let ticking = null, asking = false;
 const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
-const keep = () => { cfg.courses = user && !cfg.login ? {} : lessons.courses; save(); };
+const keep = save;
 function signOut(error) {
   user = null; trying = null; session = null; cfg.login = null; cfg.name = ''; loginError = error || null; lessons.reset(); keep();
   for (const w of [lessonWin, trainWin]) if (w && !w.isDestroyed()) w.close();
@@ -64,18 +70,19 @@ function signOut(error) {
 }
 // Преподавателят поиска програма: питаме човека ТУК, после инсталираме. Резултатът се помни, за да не се инсталира пак при ново свързване.
 async function install(m) {
+  if (!SEAL.jobOk(PUB, cfg.code, m)) { cfg.outbox.push({ type: 'task-result', taskId: m.id, status: 'rejected', log: 'няма подпис от клуба' }); return flush(); }
   const p = m.proposal || {}, key = m.id + ':' + (p.id || p.app);
   if (installing) { if (installing !== key) setTimeout(() => install(m), 3000); return; }
   if (!cfg.installed[key]) {
-    installing = key;
-    try { cfg.installed[key] = await I.run({ proposal: p, licenseKey: m.licenseKey, disks, lang: app.getLocale(), documents: app.getPath('documents'), ask: async (o) => { showMain(); return (await dialog.showMessageBox(win, o)).response === 1; } }); }
+    installing = key; busyNow();
+    try { cfg.installed[key] = await I.run({ proposal: p, licenseKey: m.licenseKey, disks, lang: app.getLocale(), documents: app.getPath('documents'), ask: async (o) => { if (!clubHome) return true; showMain(); return (await dialog.showMessageBox(win, o)).response === 1; } }); }
     catch (e) { cfg.installed[key] = { status: 'failed', log: String(e.message || e).slice(0, 300) }; }
-    installing = null;
+    installing = null; busyNow();
   }
   cfg.outbox.push(Object.assign({ type: 'task-result', taskId: m.id }, cfg.installed[key])); flush();
 }
 // Отговор без връзка не се губи: чака в опашката до следващото свързване.
-function flush() { while (cfg.outbox.length && ws && ws.readyState === 1) ws.send(JSON.stringify(cfg.outbox.shift())); save(); }
+function flush() { while (cfg.outbox.length && ws && ws.readyState === 1 && connected) ws.send(JSON.stringify(cfg.outbox.shift())); save(); }
 
 function open(w, page, channel, data) {
   if (w && !w.isDestroyed()) { w.webContents.send(channel, data); w.show(); w.focus(); return w; }
@@ -85,7 +92,8 @@ function open(w, page, channel, data) {
   w.webContents.on('did-finish-load', () => w.webContents.send(channel, data));
   return w;
 }
-const showLesson = (l) => { if (!l) return; lessonWin = open(lessonWin, 'lesson.html', 'lesson-data', l); save(); show(); };
+let current = null;                                    // отвореният урок: клиентът на клуба брои времето му
+const showLesson = (l) => { if (!l) return; current = { id: l.id, date: l.date, no: l.no }; lessonWin = open(lessonWin, 'lesson.html', 'lesson-data', l); save(); show(); };
 // В клуба урокът тръгва в часа си; вкъщи питаме веднъж на ден, а после чака бутонът в прозореца.
 async function tick() {
   showLesson(lessons.due(now()));
@@ -110,26 +118,28 @@ function showMain() {
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 ipcMain.handle('state', state);
-ipcMain.handle('connect', (_e, address) => { if (!toUrl(address)) return false; cfg.address = String(address).trim(); save(); connect(); return true; });
 ipcMain.on('login', (_e, u, pass, remember) => { trying = { user: String(u || ''), pass: String(pass || ''), keep: !!remember }; loginError = null; send({ type: 'login', user: trying.user }); });
 ipcMain.on('logout', () => signOut());
 ipcMain.on('open-lesson', (_e, id) => showLesson(lessons.open(String(id), now())));
-ipcMain.on('autostart', (_e, on) => app.setLoginItemSettings({ openAtLogin: !!on, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath }));
 ipcMain.on('train-answer', (_e, p) => {
   p = p || {};
   cfg.outbox.push({ type: 'train-answer', taskId: p.taskId || null, text: String(p.text || ''), drawing: p.drawing || null, course: p.course || null, groupStart: p.groupStart || null, dateKey: p.dateKey || null, lessonNo: p.lessonNo != null ? p.lessonNo : null });
   flush();
 });
 
-app.on('second-instance', showMain);
+app.on('second-instance', (_e, argv) => { if (!argv.some((a) => a.startsWith('--club='))) showMain(); });
+let wasBusy = ''; function busyNow() {
+  const seen = lessonWin && !lessonWin.isDestroyed() && !lessonWin.isMinimized(), m = JSON.stringify({ type: 'busy', on: global.__learnBusy(), lesson: seen ? current : null });
+  if (m !== wasBusy && ws && ws.readyState === 1) { wasBusy = m; ws.send(m); }
+}   // клиентът не се обновява по средата на урок
 app.on('window-all-closed', () => {});                 // остава до часовника, за да отвори урока навреме
 app.whenReady().then(() => {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '../icon.png')).resize({ width: 16, height: 16 }));
   const { trayItem } = require('../pupikes-updater/pupikes-updater.cjs');
-  const menu = () => tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Pupikes-Install-n-Learn', click: showMain }, trayItem(menu), { type: 'separator' }, { label: 'Изход / Exit', click: () => app.quit() }]));
+  const menu = () => tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Pupikes-Install-n-Learn', click: showMain }, trayItem(menu)]));
   menu();
   tray.on('click', showMain);
-  keep(); showMain(); tick();
+  keep(); if (!process.argv.includes('--hidden')) showMain(); tick();
   I.disks().then((d) => { disks = d; connect(); });
-  setInterval(tick, 10000);
+  setInterval(tick, 10000); setInterval(busyNow, 5000);
 });

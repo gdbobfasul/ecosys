@@ -1,0 +1,76 @@
+// Version: 1.0252
+/* Обученията и инсталациите ги прави Pupikes-Install-n-Learn. Клиентската програма само го пуска, държи го пуснат и
+   пренася съобщенията между него и програмата на администратора: Install-n-Learn ⇄ (само на този компютър) ⇄ клиентът ⇄ администраторът.
+   Уроците идват разбъркани и подписани (shared/seal.cjs), клиентът не ги разчита. За работа без интернет ги пази шифровани с ключа на този
+   Windows потребител (learn-courses.bin): копиран на друг компютър, файлът е безполезен.
+   Клиентът само брои колко време е отворен урокът (learn-time.json) и го праща на администратора.
+   Pupikes-Manager слага двете програми една до друга; ако Install-n-Learn липсва, уроците и инсталациите чакат него. */
+'use strict';
+const { app, safeStorage } = require('electron');
+const { spawn } = require('child_process'), crypto = require('crypto'), fs = require('fs'), path = require('path'), WebSocket = require('ws');
+const EXE = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Programs/pupikes-install-n-learn/Pupikes-Install-n-Learn.exe') : '';
+const DOWN = new Set(['login-challenge', 'login-ok', 'login-fail', 'course-data', 'courses']), UP = new Set(['login', 'login-proof', 'logout', 'train-answer', 'task-result']);
+
+module.exports = function learn({ home, code, send, log, tell, onResult, start }) {
+  const token = crypto.randomBytes(18).toString('hex'); let ws = null, online = false, wantShow = false, busy = false, told = false, startedAt = 0, lesson = null, last = Date.now();
+  const timeFile = path.join(app.getPath('userData'), 'learn-time.json'); let times = {}; try { times = JSON.parse(fs.readFileSync(timeFile, 'utf8')); } catch {}   // 'записване|ден' → { id, date, no, sec, sent }
+  const cacheFile = path.join(app.getPath('userData'), 'learn-courses.bin'); let owner = null, dirty = false;      // owner: чии са уроците вкъщи
+  const courses = new Map(), out = [], jobs = new Map();                  // jobs: одобрени инсталации без отговор
+  try { const j = JSON.parse(safeStorage.decryptString(fs.readFileSync(cacheFile))); if (j.code === code) { owner = j.owner; for (const m of j.list) courses.set(m.enrollment.id, m); } } catch {}
+  const keepCourses = () => { if (!dirty) return; dirty = false; try { fs.writeFileSync(cacheFile, safeStorage.encryptString(JSON.stringify({ code, owner, list: [...courses.values()] }))); } catch {} };
+  const down = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  const flush = () => { while (online && out.length && send(out[0])) out.shift(); };
+  const wss = new WebSocket.WebSocketServer({ host: '127.0.0.1', port: 0, verifyClient: (i) => i.req.url === '/' + token && !i.req.headers.origin });
+  wss.on('error', (e) => log('Install-n-Learn: ' + e.message));
+  wss.on('connection', (w) => {
+    if (ws) ws.close(); ws = w; told = false; log('Install-n-Learn е пуснат');
+    down({ type: 'club', home, code });
+    // Install-n-Learn казва кой е влязъл („запомни ме“); на друг човек уроците на предишния не се дават.
+    const begin = (who) => {
+      if (home && who !== owner) { send({ type: 'logout' }); courses.clear(); owner = who; dirty = true; }
+      if (online) down({ type: 'welcome' }); for (const m of courses.values()) down(m);
+    };
+    for (const m of jobs.values()) down(m); if (wantShow) { wantShow = false; down({ type: 'show' }); }
+    w.on('message', (b) => {
+      let m; try { m = JSON.parse(b); } catch { return; }
+      if (m.type === 'who') return begin(m.user || null);
+      if (m.type === 'logout' && home) { courses.clear(); owner = null; dirty = true; }
+      if (m.type === 'busy') { busy = !!m.on; const l = m.lesson; lesson = l && Number.isInteger(l.id) && /^\d{4}-\d\d-\d\d$/.test(l.date) ? { id: l.id, date: l.date, no: Number(l.no) || null } : null; }
+      else if (m.type === 'train-answer' || m.type === 'task-result') { if (m.type === 'task-result') { jobs.delete(m.taskId); onResult(m); } out.push(m); flush(); }
+      else if (UP.has(m.type)) send(m);
+    });
+    w.on('close', () => { if (ws === w) { ws = null; busy = false; lesson = null; } }); w.on('error', () => {});
+  });
+  // Време за обучение: брои се, докато урокът е на екрана; сън или спрян часовник не се броят. Праща се общото за деня, затова изгубено съобщение не пречи.
+  const report = () => { for (const t of Object.values(times)) if (online && t.sec !== t.sent && send({ type: 'train-time', id: t.id, date: t.date, no: t.no, sec: Math.round(t.sec) })) t.sent = t.sec; };
+  setInterval(() => {
+    const now = Date.now(), d = (now - last) / 1000; last = now; if (!ws || !lesson || d <= 0 || d > 15) return;
+    const k = lesson.id + '|' + lesson.date, t = times[k] = times[k] || { ...lesson, sec: 0, sent: 0 }; t.sec += d;
+  }, 5000);
+  setInterval(() => { report(); const old = Date.now() - 60 * 86400000; for (const k in times) if (times[k].sent === times[k].sec && Date.parse(times[k].date) < old) delete times[k]; try { fs.writeFileSync(timeFile, JSON.stringify(times)); } catch {} keepCourses(); }, 30000);
+  const run = start || ((args) => {
+    if (!fs.existsSync(EXE)) return false;
+    const env = { ...process.env }; for (const k of Object.keys(env)) if (/^(PORTABLE_EXECUTABLE_|ELECTRON_|NODE_OPTIONS$|PL_)/i.test(k)) delete env[k];
+    const p = spawn(EXE, args, { detached: true, stdio: 'ignore', cwd: path.dirname(EXE), env }); p.on('error', (e) => log('Install-n-Learn: ' + e.message)); p.unref(); return true;
+  });
+  function keep() {
+    if (ws || !wss.address() || Date.now() - startedAt < 25000) return; startedAt = Date.now();
+    if (run(['--hidden', '--club=ws://127.0.0.1:' + wss.address().port + '/' + token])) return;
+    if (!told) { told = true; log('Pupikes-Install-n-Learn липсва'); }
+    if (wantShow) { wantShow = false; tell('Уроците и инсталациите ги прави Pupikes-Install-n-Learn. Сложи го от Pupikes-Manager. / Установите Pupikes-Install-n-Learn через Pupikes-Manager.'); }
+    for (const id of jobs.keys()) { const r = { type: 'task-result', taskId: id, status: 'failed', log: 'няма Pupikes-Install-n-Learn (сложи го от Pupikes-Manager)' }; jobs.delete(id); onResult(r); out.push(r); } flush();
+  }
+  wss.on('listening', keep); setInterval(keep, 5000);
+  return {
+    // Връща true, ако съобщението е за Install-n-Learn.
+    onMsg(m) {
+      if (!DOWN.has(m.type)) return false;
+      if (m.type === 'course-data') courses.set(m.enrollment.id, m); else if (m.type === 'courses') { for (const id of courses.keys()) if (!m.ids.includes(id)) courses.delete(id); }
+      if (m.type === 'login-ok') owner = m.user; dirty = true; down(m); return true;
+    },
+    online(on) { online = on; down({ type: on ? 'welcome' : 'away' }); if (on) { flush(); setTimeout(report, 3000); } },
+    install(m) { jobs.set(m.id, m); down(m); if (!ws) { startedAt = 0; keep(); } },
+    open() { if (ws) down({ type: 'show' }); else { wantShow = true; startedAt = 0; keep(); } },
+    busy: () => busy || jobs.size > 0
+  };
+};

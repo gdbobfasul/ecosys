@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('api', {
   getPricelist: () => ipcRenderer.invoke('get-pricelist'),
   getAccounting: () => ipcRenderer.invoke('get-accounting'),
   getAnswers: () => ipcRenderer.invoke('get-answers'),
+  getTrainTime: () => ipcRenderer.invoke('get-train-time'),
   getAI: () => ipcRenderer.invoke('get-ai'),
   getAppInstall: () => ipcRenderer.invoke('get-app-install'),
   getInfo: () => ipcRenderer.invoke('get-info'),
@@ -21,5 +22,6 @@ contextBridge.exposeInMainWorld('api', {
   ask: (p) => ipcRenderer.invoke('ask', p),
   cmd: (p) => ipcRenderer.send('cmd', p),
   onClients: (cb) => ipcRenderer.on('clients', (_e, d) => cb(d)),
+  onNet: (cb) => ipcRenderer.on('net', (_e, s) => cb(s)),
   onServerError: (cb) => ipcRenderer.on('server-error', (_e, d) => cb(d)),
 });

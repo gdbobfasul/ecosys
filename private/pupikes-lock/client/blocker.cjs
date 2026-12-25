@@ -14,7 +14,7 @@ const DEFAULT_ALLOW = [
   'searchhost.exe', 'searchapp.exe', 'startmenuexperiencehost.exe', 'shellexperiencehost.exe',
   'applicationframehost.exe', 'textinputhost.exe', 'systemsettings.exe', 'lockapp.exe',
   'msiexec.exe', 'unins000.exe', 'uninstall.exe',
-  'pupikes-club-manager.exe', 'pupikes-lock.exe', 'electron.exe',                      // самият агент (dev + билд)
+  'pupikes-club-client-office.exe', 'pupikes-club-client-home.exe', 'pupikes-club-manager.exe', 'pupikes-lock.exe', 'electron.exe',                      // самият агент (dev + билд)
   'pupikes-install-n-learn.exe', 'pupikes-install-n-learn-portable.exe',                                  // уроците на платилия курсист
 ];
 
@@ -22,7 +22,7 @@ let timer = null, opt = null;
 
 function startBlocker(options) {
   opt = Object.assign({ enabled: true, mode: 'log', intervalMs: 3000, allow: [], log: () => {} }, options || {});
-  opt.allowSet = new Set([...DEFAULT_ALLOW, ...(opt.allow || [])].map(s => s.toLowerCase()));
+  opt.allowSet = new Set([...DEFAULT_ALLOW, ...(opt.allow || []), require('path').basename(process.env.PORTABLE_EXECUTABLE_FILE || process.execPath)].map(s => s.toLowerCase()));
   if (!opt.enabled) { opt.log('[blocker] изключен'); return; }
   opt.log('[blocker] включен · режим=' + opt.mode);
   tick(); timer = setInterval(tick, opt.intervalMs);
