@@ -9,7 +9,7 @@ const T = (k, p) => (window.PLI18N ? window.PLI18N.t(k, p) : k);
 const LANGCUR = () => (window.PLI18N ? window.PLI18N.cur() : 'bg');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const STKEY = { active: 'stActive', expired: 'stExpired', waiting: 'stWaiting', unlocked: 'stUnlocked', offline: 'stOffline', admin: 'stAdmin', empty: 'stEmpty' };
+const STKEY = { active: 'stActive', expired: 'stExpired', waiting: 'stWaiting', unlocked: 'stUnlocked', offline: 'stOffline', admin: 'stAdmin', empty: 'stEmpty', over: 'wsOver' };
 const stName = s => T(STKEY[s] || '') || s;
 const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', italian: 'cItalian', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi' };
 const courseName = c => T(COURSE_KEY[c] || '') || c;
@@ -163,15 +163,15 @@ function updateRow(R, c) {
     if (R.sel.__opts !== want) { R.sel.innerHTML = ''; for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; R.sel.appendChild(o); } R.sel.__opts = want; }
     R.sel.value = c.kind;
   }
-  R.tdSt.innerHTML = '<span class="st ' + c.status + '"><span class="dot"></span>' + stName(c.status) + '</span>';
+  R.tdSt.innerHTML = '<span class="st ' + c.status + '"><span class="dot"></span>' + stName(c.status) + (!LEARN && c.status === 'active' && c.remainingSec > 0 ? ' · ' + T('rmUntil', { time: clock(Math.round((Date.now() + c.remainingSec * 1000) / 60000) * 60000) }) : '') + '</span>';
+  if (c.admin && c.status !== 'active') R.tdSt.innerHTML += '<div class="st ' + (c.busy ? 'work' : 'free') + '"><span class="dot"></span>' + esc(T(c.busy ? 'pcWork' : 'pcFree')) + '</div>';
   if (!LEARN) {
     R.numInput.disabled = c.kind === 'office' || !ADMIN(); R.tr.classList.toggle('soon', !!c.virtual); R.tr.classList.toggle('fresh', c.kind === 'unassigned');
-    for (const x of [R.hoursInput, R.buyBtn]) x.disabled = !c.online || c.kind === 'unassigned';
+    for (const x of [R.hoursInput, R.buyBtn]) x.disabled = !c.online || c.kind === 'unassigned' || (c.busy && c.status !== 'active');
     R.numInput.parentNode.style.visibility = c.kind === 'unassigned' ? 'hidden' : ''; R.numInput.nextSibling.style.visibility = c.kind === 'office' || !ADMIN() ? 'hidden' : '';
     R.tdCode.textContent = c.admin || c.virtual ? '' : c.code;
-    for (const x of [R.hoursInput.parentNode, R.userInput.parentNode]) x.style.visibility = c.admin ? 'hidden' : '';
   }
-  R.tdRem.textContent = c.admin || c.virtual ? '' : fmt(c.remainingSec);
+  R.tdRem.textContent = (c.admin && !c.remainingSec) || c.virtual ? '' : fmt(c.remainingSec);
   fillActions(R.tdActions, c);
 }
 
@@ -205,10 +205,15 @@ function studentsOf(td, c) {
 }
 function fillActions(td, c) {
   td.innerHTML = '';
-  if (c.admin) return;                                                    // компютърът на администратора не се заключва и не се продава
   const wrap = document.createElement('div'); wrap.className = 'acts';
   const MODS = [T('aLock'), T('aNote'), T('xtBtn')];                                  // само това е разрешено на модератора (виж shared/access.cjs)
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; if (!MODS.includes(label)) b.dataset.adm = ''; b.onclick = fn; return b; };
+  if (c.admin) {                                                          // №1 не се заключва: само още време и освобождаване по-рано
+    if (c.status !== 'admin') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
+    if (c.status !== 'admin') { const b = mk(T('rmEnd'), 'danger', async () => { if (await uiConfirm(T('rmEndAsk'))) cmd({ action: 'lock', code: c.code }); }); delete b.dataset.adm; wrap.appendChild(b); }
+    if (c.status !== 'active') { const b = mk(T(c.busy ? 'pcSetFree' : 'pcSetWork'), '', () => cmd({ action: 'ownBusy', value: !c.busy })); delete b.dataset.adm; wrap.appendChild(b); }
+    td.appendChild(wrap); return;
+  }
   if (c.virtual) { if (!c.fixed) { wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code }))); td.appendChild(wrap); } studentsOf(td, c); return; }
   if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
   if (!LEARN) wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
@@ -288,7 +293,7 @@ function fillActions(td, c) {
 function renderClients(list) {
   window.__lastList = list;
   const rows = $('#rows');
-  $('#cnt').textContent = list.filter(c => c.online).length;
+  $('#cnt').textContent = list.filter(c => c.online && !c.admin).length;
   $('#empty').style.display = list.length ? 'none' : 'block';
   const seen = new Set();
   for (const c of list) {
@@ -525,7 +530,7 @@ async function washFlow(machine) {
   await payAnd({ item: 'laundry', name: r.name.trim(), machine: Number(r.machine), minutes: Number(r.minutes), repeat: !!r.repeat, softener: !!r.softener, hot90: !!r.hot90, note: [r.repeat && T('plRepeat'), r.softener && T('plSoftener'), r.hot90 && T('plHot90')].filter(Boolean).join(', ') });
 }
 async function sellTime(code, hours, user) {
-  const why = (r) => uiConfirm(r.error === 'taken' ? T('pyTaken', { time: clock(r.at), name: [r.course ? '🎓 ' + courseName(r.course) : '', r.name].filter(Boolean).join(' ') }) : T(r.error === 'offline' ? 'pyOffline' : 'rmError'));
+  const why = (r) => uiConfirm(r.error === 'taken' ? T('pyTaken', { time: clock(r.at), name: [r.course ? '🎓 ' + courseName(r.course) : '', r.name].filter(Boolean).join(' ') }) : T(r.error === 'offline' ? 'pyOffline' : r.error === 'work' ? 'pcWorkNow' : 'rmError'));
   const q = await window.api.ask({ action: 'quotePay', payload: { item: 'time', hours, code, name: user } }); if (!q.ok) return why(q);
   if (!(await paid(user || '—', q.amount))) return;
   const r = await window.api.ask({ action: 'buyTime', code, hours, name: user }); if (r.ok) return;
@@ -541,8 +546,8 @@ async function payFor(w) {
   if (w === 'laundry') { await washFlow(); return openView('wash'); }
   if (w.startsWith('c:')) { rsCourse = w.slice(2); await buyTrainFlow(rsCourse); return openView('courses'); }
   if (w === 'time') {
-    const on = (await window.api.getClients()).filter(c => c.online && !c.admin && c.kind !== 'unassigned'); openView('hall'); if (!on.length) return uiConfirm(T('pyOffline'));
-    const r = await uiForm(T('plComputerTime'), [{ key: 'name', label: T('phUser') }, { key: 'code', label: T('thMachine'), type: 'select', options: on.map(c => ({ value: c.code, label: (c.slot ? '№' + c.slot + ' ' : '') + (c.name || c.host || '') + (c.status === 'active' ? ' — ' + T('rmTaken') + ', ' + T('rmLeft', { n: Math.ceil(c.remainingSec / 60) }) : '') })) }, { key: 'hours', label: T('rvHours'), type: 'select', options: Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })) }]);
+    const on = (await window.api.getClients()).filter(c => c.online && c.kind !== 'unassigned'); openView('hall'); if (!on.length) return uiConfirm(T('pyOffline'));
+    const r = await uiForm(T('plComputerTime'), [{ key: 'name', label: T('phUser') }, { key: 'code', label: T('thMachine'), type: 'select', options: on.map(c => ({ value: c.code, label: (c.slot ? '№' + c.slot + ' ' : '') + (c.name || c.host || (c.admin ? T('stAdmin') : '')) + (c.status === 'active' ? ' — ' + T('rmTaken') + ', ' + T('rmLeft', { n: Math.ceil(c.remainingSec / 60) }) : ' — ' + T(c.busy ? 'pcWork' : 'pcFree')) })) }, { key: 'hours', label: T('rvHours'), type: 'select', options: Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })) }]);
     if (r) await sellTime(r.code, Number(r.hours), r.name.trim()); return;
   }
   const r = await uiForm(T(w === 'printer' ? 'plPrinter' : 'itOther'), [{ key: 'name', label: T('phUser') },

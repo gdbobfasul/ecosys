@@ -97,7 +97,7 @@ function assignComputer(store, code, kind, slot) {
 }
 
 /* ─────────────────────────── Местата в клуба ───────────────────────────
- * №1 е компютърът на администратора: никога не се заключва и не се дава на клиенти. №1–7 са само офис.
+ * №1 е компютърът на администратора: никога не се заключва; може да се плати за него, но не е място за курсист. №1–7 са само офис.
  * Мястото съществува и преди компютърът да се свърже (virtual); свързаният компютър го заема. */
 const FIXED = 7, CLUB_ID = 1000000;                       // записванията и курсовете на клуба са с номера от 1 000 000 нагоре, на Install-n-Learn — под него
 const isFixed = (c) => !!c && c.kind === 'office' && c.slot >= 1 && c.slot <= FIXED;
@@ -231,9 +231,10 @@ function timePrice(pricelist, hours) {
 
 /* ─────────────────────────── Залата и отговорите на курсистите ─────────────────────────── */
 // Слотовете на РЕАЛНО съществуващите офис машини (възходящо). Без фиктивни номера.
-function officeSlots(store) {
+// №1 (администраторът) не е за курсове, но се дава под наем: withAdmin.
+function officeSlots(store, withAdmin) {
   ensureStore(store);
-  return Object.values(store.computers).filter(c => c.kind === 'office' && c.slot != null && !c.admin)
+  return Object.values(store.computers).filter(c => c.kind === 'office' && c.slot != null && (withAdmin || !c.admin))
     .map(c => Number(c.slot)).sort((a, b) => a - b);
 }
 
@@ -486,7 +487,7 @@ function endRoom(store, { room } = {}, now) {
 function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn } = {}, now, usedUntil) {
   ensureStore(store); now = now || Date.now(); if (walkIn) fromTs = freeFrom(store, room, now);
   const b = { room: String(room || ''), name: String(name || '').trim().slice(0, 80), people: Number(people), fromTs: Number(fromTs), hours: Number(hours) };
-  if (b.room === 'hall') { b.slot = Number(slot); b.people = 1; if (!officeSlots(store).includes(b.slot)) return { ok: false, error: 'bad-booking' }; }
+  if (b.room === 'hall') { b.slot = Number(slot); b.people = 1; if (!officeSlots(store, true).includes(b.slot)) return { ok: false, error: 'bad-booking' }; }
   const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs), end = b.fromTs + b.hours * HOUR_MS;
   if (!R || !b.name || !Number.isInteger(b.people) || b.people < 1 || b.people > R.max) return { ok: false, error: 'bad-booking' };
   if (!Number.isInteger(b.hours) || b.hours < 1 || b.hours > (R.hours || 24) || !(b.fromTs > 0) || (!walkIn && d.getMinutes()) || d.getSeconds() || d.getMilliseconds()

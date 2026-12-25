@@ -49,7 +49,7 @@ function pc(i, hours) {
     say('status'); });
   setInterval(() => { if (status === 'active' && left > 0 && --left === 0) { status = 'expired'; say('status'); } else if (left % 5 === 0) say('status'); }, 1000);
 }
-P.start = function () { seed(this.store); this.saveStore(); const r = realStart.call(this, PORT, '127.0.0.1'); this.wss.on('listening', () => PCS.forEach((x, i) => pc(i, x[2]))); return r; };
+P.start = function () { seed(this.store); this.store.computers.ADMIN.user = 'Нурбек'; this.store.computers.ADMIN.until = Date.now() + 75 * 60000; this.saveStore(); const r = realStart.call(this, PORT, '127.0.0.1'); this.wss.on('listening', () => PCS.forEach((x, i) => pc(i, x[2]))); return r; };
 
 app.on('browser-window-created', (_e, w) => { w.on('page-title-updated', (e) => e.preventDefault()); w.maximize();
   w.webContents.once('did-finish-load', () => { w.setTitle('ПРОБА — Pupikes-Club-Manager (измислени данни). Парола: администратор ' + ADMIN + ', модератор ' + MOD); }); });

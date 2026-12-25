@@ -13,8 +13,16 @@ console.log('\n== Компютри ==');
 test('седем места от самото начало; №1 е на администратора и не се дава на клиенти', () => {
   const s = club(); assert.deepStrictEqual(s.list().map(c => [c.slot, c.status]), [[1, 'admin'], ...[2, 3, 4, 5, 6, 7].map(n => [n, 'empty'])]);
   assert.deepStrictEqual(M.officeSlots(s.store), [2, 3, 4, 5, 6, 7]);
-  for (const c of [{ action: 'forget', code: 'ADMIN' }, { action: 'assign', code: 'ADMIN', kind: 'home' }, { action: 'forget', code: 'PC-3' }, { action: 'assign', code: 'PC-3', kind: 'home' }, { action: 'buyTime', code: 'ADMIN', hours: 1 }]) assert.strictEqual(s.cmd(c).ok, false, JSON.stringify(c));
-  assert.strictEqual(M.quoteRoom(s.store, { room: 'hall', slot: 1, name: 'А', fromTs: at(1, 10), hours: 1 }).ok, false); });
+  for (const c of [{ action: 'forget', code: 'ADMIN' }, { action: 'assign', code: 'ADMIN', kind: 'home' }, { action: 'forget', code: 'PC-3' }, { action: 'assign', code: 'PC-3', kind: 'home' }]) assert.strictEqual(s.cmd(c).ok, false, JSON.stringify(c));
+  assert(!s._hall().seats.includes(1), 'не е място за курсист'); });
+test('№1 се плаща: брои до кога, стои след рестарт, удължава се, освобождава се, не се заключва', () => {
+  const real = Date.now; let T = at(1, 12); Date.now = () => T; try {
+    let s = club(); const r = () => row(s, 'ADMIN'); assert(s.cmd({ action: 'buyTime', code: 'ADMIN', hours: 2, name: 'Бек' }).ok); assert.deepStrictEqual([r().status, r().remainingSec, r().user, s.accounting().total], ['active', 7200, 'Бек', 160]);
+    T += 90 * MIN; s = club(JSON.parse(JSON.stringify(s.store))); assert.strictEqual(r().remainingSec, 1800); s.cmd({ action: 'buyTime', code: 'ADMIN', hours: 1 }); assert.deepStrictEqual([r().remainingSec, r().user], [5400, 'Бек']);
+    assert.strictEqual(M.quoteRoom(s.store, { room: 'hall', slot: 1, name: 'А', fromTs: at(1, 14), hours: 1 }, T, s._usedUntil(1)).error, 'busy'); assert(s.rooms({ from: at(1, 0), to: at(2, 0) }).bookings.some(b => b.slot === 1 && b.kind === 'now' && b.name === 'Бек'));
+    T += 91 * MIN; assert.strictEqual(r().status, 'over'); assert(s.cmd({ action: 'extend', payload: { code: 'ADMIN', min: 10, reason: 'довършва' } }, 'mod').ok); assert.strictEqual(r().remainingSec, 600); s.cmd({ action: 'lock', code: 'ADMIN' }); assert.deepStrictEqual([r().status, r().remainingSec, r().user], ['admin', 0, null]);
+    M.addReservation(s.store, { slot: 1, name: 'Ева', fromTs: T, hours: 1, amount: 80 }); assert.deepStrictEqual([r().status, r().remainingSec, r().user], ['active', 3600, 'Ева']); assert.strictEqual(s.cmd({ action: 'buyTime', code: 'ADMIN', hours: 1, name: 'Друг' }).error, 'taken');
+  } finally { Date.now = real; } });
 test('свързан компютър заема избраното място с името и ползвателя му', () => {
   const s = club(); s.cmd({ action: 'rename', code: 'PC-4', value: 'До прозореца' }); pc(s, 'K'); assert(s.cmd({ action: 'assign', code: 'K', kind: 'office', slot: 4 }).ok);
   assert.strictEqual(s.list().length, 7); assert.strictEqual(row(s, 'K').slot, 4); assert.strictEqual(row(s, 'K').name, 'До прозореца'); assert.strictEqual(row(s, 'K').seq, 4);
@@ -29,6 +37,9 @@ test('час не се продава на несвързан компютър, 
   const s = club(); assert.strictEqual(s.cmd({ action: 'buyTime', code: 'PC-2', hours: 1, name: 'А' }).error, 'offline'); const sent = pc(s, 'K'); s.cmd({ action: 'assign', code: 'K', kind: 'office', slot: 2 });
   M.addReservation(s.store, { slot: 2, name: 'Мария', fromTs: Date.now() + 90 * MIN, hours: 1, amount: 80 }); const r = s.cmd({ action: 'buyTime', code: 'K', hours: 2, name: 'А' }); assert.deepStrictEqual([r.error, r.name], ['taken', 'Мария']); assert.strictEqual(s.store.ledger.length, 0);
   assert(s.cmd({ action: 'buyTime', code: 'K', hours: 1, name: 'А' }).ok); assert(s.cmd({ action: 'buyTime', code: 'K', hours: 2, name: 'Мария' }).ok); assert.strictEqual(sent.filter(m => m.type === 'grant').length, 2); });
+
+test('№1: администраторът или модераторът решава дали се дава, или на него се работи', () => { const s = club(), busy = (value) => s.cmd({ action: 'ownBusy', value }, 'mod'), buy = () => s.cmd({ action: 'buyTime', code: 'ADMIN', hours: 1, name: 'Бек' });
+  assert(busy(true).ok); assert(row(s, 'ADMIN').busy); assert.strictEqual(buy().error, 'work'); assert.strictEqual(s.cmd({ action: 'quotePay', payload: { item: 'time', code: 'ADMIN', hours: 1 } }).error, 'work'); assert.strictEqual(s.store.ledger.length, 0); assert(busy(false).ok); assert(buy().ok); assert.strictEqual(busy(true).ok, false, 'докато човек играе, не'); });
 
 console.log('\n== Стаи, плащане веднага ==');
 const T0 = new Date(2027, 0, 11, 10, 37, 20).getTime(), walk = (s, o, now = T0) => { const p = { room: 'room3', name: 'Елена', people: 3, hours: 2, walkIn: true, ...o }, q = M.quoteRoom(s, p, now); return q.ok ? M.bookRoom(s, { ...p, paid: true, amount: q.booking.amount }, now) : q; };
@@ -51,11 +62,11 @@ test('цени: печат по брой страници, услуги, сво�
 
 console.log('\n== Курсове в клуба ==');
 const pay = (s, i, o = {}) => s.cmd({ action: 'enroll', name: 'Курсист ' + i, payload: { course: 'typing', period: 'm1', place: 'club', user: 'u' + i, pass: 'parola' + i, ...o } });
-test('при петима курсът тръгва и заема цялата зала за своя час, без №1', () => {
+test('при петима курсът тръгва и заема цялата зала за своя час, и №1', () => {
   const s = club(); for (let i = 1; i <= 4; i++) assert(pay(s, i).ok, 'записване ' + i); assert(!s.groups()[0].go); pay(s, 5); const g = s.groups()[0]; assert(g.go && g.count === 5 && g.next.length && g.id >= M.CLUB_ID);
   const h = Number(g.from.slice(0, 2)), from = new Date(g.next[0] + 'T' + g.from).getTime(), slots = s.store.enrollments.map(e => e.slot); assert(!slots.includes(1)); const free = [2, 3, 4, 5, 6, 7].find(n => !slots.includes(n));
   assert.strictEqual(M.quoteRoom(s.store, { room: 'hall', slot: free, name: 'Б', fromTs: from, hours: 1 }).error, 'busy'); assert(M.quoteRoom(s.store, { room: 'hall', slot: free, name: 'Б', fromTs: from + H, hours: 1 }).ok, h);
-  const day = new Date(g.next[0] + 'T00:00').getTime(), list = s.rooms({ from: day, to: day + 24 * H }).bookings.filter(b => b.kind === 'training'); assert.strictEqual(list.length, 6); assert.strictEqual(list.filter(b => b.whole).length, 1); assert.strictEqual(s.accounting().byItem['training:typing'], 50000); });
+  const day = new Date(g.next[0] + 'T00:00').getTime(), list = s.rooms({ from: day, to: day + 24 * H }).bookings.filter(b => b.kind === 'training'); assert.strictEqual(list.length, 7); assert.strictEqual(list.filter(b => b.whole).length, 2); assert.strictEqual(s.accounting().byItem['training:typing'], 50000); });
 test('показва кои платени записвания пречат на курса', () => { const s = club(); for (let i = 1; i <= 4; i++) pay(s, i); const e = s.store.enrollments[0]; for (let d = 1; d < 8; d++) M.addReservation(s.store, { slot: 7, name: 'Тимур', fromTs: at(d, Number(e.from.slice(0, 2))), hours: 1, amount: 80 }); pay(s, 5); const g = s.groups()[0]; assert(g.go); assert(g.busy.length >= 1 && g.busy[0].name === 'Тимур'); });
 test('компютърът получава курсиста си веднага и забравя премахнатия', () => { const s = club(), sent = pc(s, 'K'); s.cmd({ action: 'assign', code: 'K', kind: 'office', slot: 2 }); const r = pay(s, 1); assert.strictEqual(r.enrollment.slot, 2); assert(sent.some(m => m.type === 'enroll' && m.enrollment.id === r.enrollment.id)); s.cmd({ action: 'removeEnroll', id: r.enrollment.id }); assert(sent.some(m => m.type === 'enroll-remove' && m.id === r.enrollment.id)); });
 test('клубът и Install-n-Learn: общи курсисти, един общ курс, всеки променя само своите', () => {

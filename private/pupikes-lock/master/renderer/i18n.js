@@ -248,6 +248,25 @@
     "es-MX": ["⏱ Más tiempo","¿Cuánto?","{n} min — gratis","Por qué se añade (obligatorio para el moderador)","¡Pagado!","Escribe por qué añades tiempo.","Marca «¡Pagado!». Sin pago no se añaden horas.","No se puede: sigue otra persona o la media hora gratis ya se usó.","Ahora no hay nadie con tiempo pagado.","Tiempo añadido gratis"]
   };
   for (var _l13 in D13) for (var _k13 = 0; _k13 < K13.length; _k13++) D[_l13][K13[_k13]] = D13[_l13][_k13];
+  var K14 = ["pcFree","pcWork","pcSetFree","pcSetWork","pcWorkNow"];                    // компютър №1
+  var D14 = {
+    "bg": ["свободен","офис работа","Свободен за клиенти","Зает за офис работа","На компютър №1 сега се върши офис работа. Първо натисни „Свободен за клиенти“ на реда му."],
+    "en": ["free","office work","Free for clients","Busy with office work","Computer No. 1 is used for office work now. First press “Free for clients” in its row."],
+    "ru": ["свободен","офисная работа","Свободен для клиентов","Занят офисной работой","На компьютере №1 сейчас офисная работа. Сначала нажмите «Свободен для клиентов» в его строке."],
+    "uk": ["вільний","офісна робота","Вільний для клієнтів","Зайнятий офісною роботою","На комп’ютері №1 зараз офісна робота. Спочатку натисніть «Вільний для клієнтів» у його рядку."],
+    "de": ["frei","Büroarbeit","Frei für Kunden","Belegt mit Büroarbeit","An Computer Nr. 1 wird gerade gearbeitet. Zuerst in seiner Zeile „Frei für Kunden“ drücken."],
+    "fr": ["libre","travail de bureau","Libre pour les clients","Occupé par le bureau","L’ordinateur n° 1 sert au travail de bureau. Appuyez d’abord sur « Libre pour les clients » dans sa ligne."],
+    "es": ["libre","trabajo de oficina","Libre para clientes","Ocupado con oficina","El n.º 1 se usa ahora para trabajo de oficina. Primero pulsa «Libre para clientes» en su fila."],
+    "it": ["libero","lavoro d’ufficio","Libero per i clienti","Occupato per l’ufficio","Il computer n. 1 è usato per l’ufficio. Prima premi «Libero per i clienti» nella sua riga."],
+    "pt": ["livre","trabalho de escritório","Livre para clientes","Ocupado com escritório","O computador n.º 1 está em uso para escritório. Primeiro clique em “Livre para clientes” na linha dele."],
+    "ar": ["متاح","عمل مكتبي","متاح للزبائن","مشغول بعمل مكتبي","الحاسوب رقم 1 مستخدم الآن لعمل مكتبي. اضغط أولاً «متاح للزبائن» في صفه."],
+    "hi": ["खाली","ऑफ़िस का काम","ग्राहकों के लिए खाली","ऑफ़िस के काम में व्यस्त","कंप्यूटर नं. 1 पर अभी ऑफ़िस का काम हो रहा है। पहले उसकी पंक्ति में “ग्राहकों के लिए खाली” दबाएँ।"],
+    "ja": ["空き","事務作業","お客様に開放","事務作業で使用","1番のパソコンは事務作業中です。先にその行の「お客様に開放」を押してください。"],
+    "ky": ["бош","кеңсе иши","Кардарларга бош","Кеңсе иши менен бош эмес","№1 компьютерде азыр кеңсе иши жүрүп жатат. Адегенде анын сабындагы «Кардарларга бош» баскычын басыңыз."],
+    "zh-Hant": ["空閒","辦公","開放給客人","辦公使用中","1 號電腦正在辦公。請先在該列按「開放給客人」。"],
+    "es-MX": ["libre","trabajo de oficina","Libre para clientes","Ocupado con oficina","El n.º 1 se usa ahora para trabajo de oficina. Primero pulsa «Libre para clientes» en su fila."]
+  };
+  for (var _l14 in D14) for (var _k14 = 0; _k14 < K14.length; _k14++) D[_l14][K14[_k14]] = D14[_l14][_k14];
   function tr(lang, key, params) {
     var s = (D[lang] && D[lang][key] != null) ? D[lang][key] : (D["en"][key] != null ? D["en"][key] : (D["bg"][key] != null ? D["bg"][key] : key));
     if (params) for (var k in params) s = s.split("{" + k + "}").join(params[k]);
