@@ -31,6 +31,8 @@ function seed(s) {
   walk('room3', 'Семейство Петрови', 4, 2); M.startWash(s, { machine: 1, name: 'Гүлнара', minutes: 120 }, now - 40 * 60000); M.recordPayment(s, { item: 'laundry', amount: 150, name: 'Гүлнара' });
   M.recordPayment(s, { item: 'printer', amount: 390, name: 'Анна — цветно × 13' });
   M.startJob(s, { worker: 1, name: 'Канат', phone: '0555 123456', what: 'pc:windows', device: 'лаптоп HP, бавен', minutes: 180, amount: 500 }, now - 50 * 60000); M.startJob(s, { worker: 1, name: 'Лена', what: 'app:heavy', device: 'Photoshop', minutes: 120, amount: 1000 }, now);
+  const wash = (machine, d, h, minutes, name, half) => { const w = { room: 'wash', machine, fromTs: at(d, h), minutes, name }, q = M.quoteRoom(s, w, now); if (q.ok) M.bookRoom(s, { ...w, paid: true, amount: q.booking.amount, deposit: half ? Math.ceil(q.booking.amount / 2) : undefined }, now); };
+  wash(1, 0, 18, 120, 'Анна', true); wash(2, 0, 17, 90, 'Борис'); wash(1, 1, 10, 120, 'Чолпон', true); wash(2, 1, 12, 180, 'Марат');
   s.feasts = [new Date(at(5, 12)).toLocaleDateString('sv')];                 // измислен празник след 5 дни
   const book = (room, d, h, hours, name, people, slot, pack) => {
     const p = { room, slot, name, people, fromTs: at(d, h), hours, pack }, now = Math.min(Date.now(), p.fromTs - H), q = M.quoteRoom(s, p, now);   // миналите часове са записани навреме

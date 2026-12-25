@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { makeKey } = require('./login.cjs');
 const MIN = 6, TRIES = 5, WAIT = 30000;
-const MOD = new Set(['quotePay', 'pay', 'quoteRoom', 'bookRoom', 'endRoom', 'buyTime', 'offers', 'extendInfo', 'extend', 'ownBusy', 'reserve', 'lock', 'setUser', 'note', 'setWash', 'endWash', 'startJob', 'setJob', 'endJob',
+const MOD = new Set(['quotePay', 'pay', 'quoteRoom', 'bookRoom', 'payRest', 'endRoom', 'buyTime', 'offers', 'extendInfo', 'extend', 'ownBusy', 'reserve', 'lock', 'setUser', 'note', 'setWash', 'endWash', 'startJob', 'setJob', 'endJob',
   'enroll', 'trainOptions', 'setGroup', 'reassignEnroll', 'switchToHome', 'newPassword']);
 const allowed = (role, action) => role === 'admin' || (role === 'mod' && MOD.has(action));
 

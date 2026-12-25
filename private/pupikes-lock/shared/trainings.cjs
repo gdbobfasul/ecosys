@@ -52,6 +52,25 @@ function tick(store, now) {
   return changed || n !== store.groups.length;
 }
 
+// Кога започва първото занятие на курса (null = още не се знае).
+function firstLesson(store, g) { const c = g.start && cal(store, g); return c && c.dates[0] ? new Date(c.dates[0] + 'T' + (g.from || '00:00')).getTime() : null; }
+// Платена е само част от курса: до час преди първото занятие се доплаща, иначе мястото се освобождава.
+function payRest(store, { id, sum } = {}, now) {
+  now = now || Date.now(); const e = byId(ensure(store), id); if (!e) return { ok: false, error: 'no-booking' };
+  if (!(e.due > 0) || Number(sum) !== e.due) return { ok: false, error: 'not-paid' };
+  const g = store.groups.find(x => x.id === e.group), first = g && g.go ? firstLesson(store, g) : null; if (!M.keeps(e.paid + e.due) && first && first - M.DUE_MS <= now) return { ok: false, error: 'late' };
+  const setup = Math.min(e.dueSetup || 0, e.due), main = e.due - setup;
+  if (main) M.recordPayment(store, { ts: now, item: 'training:' + e.course, amount: main, slot: e.slot, name: e.name });
+  if (setup) M.recordPayment(store, { ts: now, item: 'aiPlatform', amount: setup, name: e.name });
+  e.paid = (e.paid || 0) + e.due; e.due = 0; e.dueSetup = 0; return { ok: true, enrollment: e };
+}
+function lapseUnpaid(store, now) {
+  now = now || Date.now(); ensure(store); const out = store.enrollments.filter(e => { const g = e.due > 0 && !M.keeps(e.paid + e.due) && store.groups.find(x => x.id === e.group), first = g && g.go ? firstLesson(store, g) : null; return first && first - M.DUE_MS <= now; });
+  for (const e of out) { const g = store.groups.find(x => x.id === e.group); (store.lapsed = store.lapsed || []).push({ room: 'course', id: e.id, name: e.name, course: e.course, period: e.period, fromTs: firstLesson(store, g), paid: e.paid, due: e.due, lapsedAt: now }); }
+  if (out.length) { store.enrollments = store.enrollments.filter(e => !out.includes(e)); store.groups = store.groups.filter(g => people(store, g).length); }
+  return out;
+}
+
 /* ───────────── Места в залата ───────────── */
 // Двата курса се засичат, ако часовете им се застъпват и поне част от дните им са едни и същи.
 function clash(store, a, b, now) {
@@ -118,12 +137,14 @@ function enroll(store, o = {}, env = {}) {
   }
   const amount = price(store, course, period, place);
   if (!(amount > 0)) return { ok: false, error: 'no-price' };
+  const setup = course === 'ai' && place === 'home' && o.aiSetup ? Number((M.currentPricelist(store).trainingPeriods || {}).aiPlatformSetup) || 0 : 0, total = amount + setup, dep = o.deposit == null ? total : Number(o.deposit);
+  if (!M.halfOk(total, dep, firstLesson(store, g), now)) return { ok: false, error: 'not-paid' };
   if (fresh) { store.groupSeq = g.id; store.groups.push(g); }
   if (!known) LOGIN.setPassword(store.students, user, pass, name);
-  const e = { id: ++store.enrollSeq, name, user, course, period, place, group: g.id, slot: seat, code: o.code || null, ts: now, endTs: null };
+  const e = { id: ++store.enrollSeq, name, user, course, period, place, group: g.id, slot: seat, code: o.code || null, ts: now, endTs: null, paid: dep, ...(dep < total ? { due: total - dep, dueSetup: Math.min(setup, total - dep) } : {}) };
   store.enrollments.push(e);
-  const payment = M.recordPayment(store, { ts: now, item: 'training:' + course, amount, slot: seat, name });
-  if (course === 'ai' && place === 'home' && o.aiSetup) M.recordPayment(store, { ts: now, item: 'aiPlatform', amount: (M.currentPricelist(store).trainingPeriods || {}).aiPlatformSetup || 0, name });
+  const payment = M.recordPayment(store, { ts: now, item: 'training:' + course, amount: Math.min(amount, dep), slot: seat, name });
+  if (setup && dep > amount) M.recordPayment(store, { ts: now, item: 'aiPlatform', amount: dep - amount, name });
   sync(store, g); tick(store, now);
   return { ok: true, enrollment: e, group: g, payment };
 }
@@ -170,9 +191,11 @@ function setSeat(store, id, seat, env = {}) {
   e.slot = Number(seat); e.place = 'club';
   return { ok: true, enrollment: e };
 }
-function remove(store, id) {
+function remove(store, id, keep) {
   const i = ensure(store).enrollments.findIndex(x => x.id === Number(id)); if (i < 0) return { ok: false, error: 'no-enrollment' };
-  const [e] = store.enrollments.splice(i, 1); tick(store);
+  const [e] = store.enrollments.splice(i, 1), g = store.groups.find(x => x.id === e.group), first = g && g.go ? firstLesson(store, g) : null;
+  if (keep && e.paid > 0 && !(first && first <= Date.now())) (store.lapsed = store.lapsed || []).push({ room: 'course', id: e.id, name: e.name, course: e.course, period: e.period, fromTs: first, paid: e.paid, due: e.due || 0, lapsedAt: Date.now(), refund: true, left: true });   // отказал се е преди началото
+  tick(store);
   return { ok: true, enrollment: e };
 }
 
@@ -182,7 +205,7 @@ function groups(store, now) {
   ensure(store); const dk = today(now);
   return store.groups.map(g => {
     const c = g.start ? cal(store, g) : null, who = people(store, g);
-    return { id: g.id, course: g.course, period: g.period, start: g.start, from: g.from, to: g.to, go: !!g.go, count: who.length, min: minOf(g), club: who.some(e => e.place === 'club'), quarter: !!(CRS.rule(g.course, g.period) || {}).quarter,
+    return { first: g.go ? firstLesson(store, g) : null, id: g.id, course: g.course, period: g.period, start: g.start, from: g.from, to: g.to, go: !!g.go, count: who.length, min: minOf(g), club: who.some(e => e.place === 'club'), quarter: !!(CRS.rule(g.course, g.period) || {}).quarter,
       lesson: g.go ? CRS.lessonNo(c, dk) : 0, total: c ? c.entries.length : 0, today: !!(g.go && c && CRS.lessonOn(c, dk)), last: c ? c.last : null, done: !!(g.go && c && c.last < dk) };
   });
 }
@@ -204,4 +227,4 @@ function courseData(store, e) {
     enrollment: { id: e.id, name: e.name, course: e.course, period: e.period, place: e.place, slot: e.slot, groupStart: e.groupStart || null, endTs: e.endTs } };
 }
 
-module.exports = { SEATS, ensure, tick, options, price, enroll, setGroup, toHome, setSeat, remove, groups, conflicts, nextDates, courseData, freeSeats, hourTaken };
+module.exports = { payRest, lapseUnpaid, firstLesson, SEATS, ensure, tick, options, price, enroll, setGroup, toHome, setSeat, remove, groups, conflicts, nextDates, courseData, freeSeats, hourTaken };

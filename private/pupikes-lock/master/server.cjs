@@ -241,7 +241,7 @@ class LockServer {
   // Какво може да се плати за компютър (code) или стая сега, или от избран час: само каквото се побира до следващия човек и до затваряне.
   _offers({ code, room, slot, people, name, fromTs } = {}) {
     const S = this.store, now = Date.now(), H = M.HOUR_MS; name = String(name || '').trim();
-    const min = (t) => Math.ceil(t / 60000) * 60000, start = Math.max(min(now), new Date(now).setHours(M.ROOM_OPEN, 0, 0, 0)), later = (r, s, from) => { const b = (r === 'hall' ? S.reservations.filter(x => x.slot === s) : S.roomBookings.filter(x => x.room === r)).filter(x => x.fromTs >= from).sort((a, c) => a.fromTs - c.fromTs)[0]; return b ? { name: b.name, fromTs: b.fromTs } : null; };
+    const min = (t) => Math.ceil(t / 60000) * 60000, start = Math.max(min(now), new Date(now).setHours(M.ROOM_OPEN, 0, 0, 0)), later = (r, s, from) => { const b = (r === 'hall' ? S.reservations.filter(x => x.slot === s) : S.roomBookings.filter(x => x.room === r)).filter(x => x.fromTs >= from).sort((a, c) => a.fromTs - c.fromTs)[0]; return b ? { name: b.name, fromTs: b.fromTs, due: b.due || 0 } : null; };
     if (fromTs) return { ok: true, mode: 'book', busy: null, next: later(room, slot, fromTs), ...M.offers(S, { room, slot, people, from: Number(fromTs) }) };
     if (room === 'room3' || room === 'ps5') {
       const cur = M.currentIn(S, room, now), from = cur ? Math.max(M.freeFrom(S, room, now), start) : Math.max(M.freeFrom(S, room, now), new Date(now).setHours(M.ROOM_OPEN, 0, 0, 0));
@@ -408,14 +408,14 @@ class LockServer {
         disks: l.disks || [],
         tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null, mode: (t.payload || {}).mode || null, dir: (t.payload || {}).dir || null, version: (t.payload || {}).version || null, hasLicense: !!(t.payload || {}).licenseKey })),
         ended: ended.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, log: t.log || '' })),
-        reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours })),
+        reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours, due: r.due || 0 })),
         students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, groupStart: e.groupStart, code: e.code, endTs: e.endTs })),
       };
     }).sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
   }
 
   enrollments() {
-    return (this.store.enrollments || []).map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, slot: e.slot, code: e.code, place: e.place, user: e.user || null, group: e.group, groupStart: e.groupStart, ts: e.ts, endTs: e.endTs }));
+    return (this.store.enrollments || []).map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, slot: e.slot, code: e.code, place: e.place, user: e.user || null, group: e.group, groupStart: e.groupStart, ts: e.ts, endTs: e.endTs, due: e.due || 0, paid: e.paid }));
   }
 
   groups() {
@@ -436,7 +436,12 @@ class LockServer {
     const l = this.live.get(this._codeForSlot(Number(slot)));
     return l && l.online && l.status === 'active' && l.remainingSec > 0 ? Date.now() + l.remainingSec * 1000 : 0;
   }
-  _postRooms() { if (M.postEndedRooms(this.store).length) this.saveStore(); }   // минал час → в счетоводството
+  _postRooms() {
+    const S = this.store, gone = M.lapseUnpaid(S), left = this._places ? [...TR.lapseUnpaid(S), ...M.lapseJobs(S)] : [], w = M.startBooked(S), done = M.postEndedRooms(S).length;
+    if (left.length) this._syncEnrolls();
+    if (gone.length || left.length || w || done) this.saveStore();
+    for (const slot of new Set(gone.filter(b => b.slot != null).map(b => b.slot))) this._sendReservations(slot);
+  }   // минал час → в счетоводството
   // Органайзер: записванията, които засягат [from, to); за залата — и обученията, и заетите в момента компютри.
   rooms({ from, to } = {}) {
     this._postRooms(); from = Number(from); to = Number(to);
@@ -451,8 +456,10 @@ class LockServer {
     const t = Date.now(), state = {};
     for (const room of ['room3', 'ps5']) state[room] = { current: M.currentIn(S, room, t), free: M.freeFrom(S, room, t), next: S.roomBookings.filter(b => b.room === room && b.fromTs > t).sort((a, b) => a.fromTs - b.fromTs)[0] || null };
     return { state, wash: M.washState(S), rooms: M.ROOMS, open: M.ROOM_OPEN, close: M.ROOM_CLOSE, pending: M.roomsPending(S), feasts: Array.from({ length: Math.min(31, Math.round((to - from) / (24 * M.HOUR_MS))) }, (_, i) => new Date(from).setDate(new Date(from).getDate() + i)).filter(t => M.isFeast(S, t)).map(t => CRS.dateKey(new Date(t))), feastDates: S.feasts || [],
+      lapsed: (S.lapsed || []).filter(b => (b.refund ? !b.refunded : false) || b.fromTs >= new Date(t).setHours(0, 0, 0, 0)),
       computers: slots.map(slot => ({ slot, name: (S.computers[this._codeForSlot(slot)] || {}).name || '' })),
-      bookings: [...hall, ...S.roomBookings.filter(inside)].sort((a, b) => a.fromTs - b.fromTs) };
+      bookings: [...hall, ...S.roomBookings.filter(b => inside(b) && !(b.washId && ((S.washes || []).some(w => w.id === b.washId && !w.done) || b.fromTs + b.hours * M.HOUR_MS > t))),
+        ...(S.washes || []).filter(w => !w.done).map(w => ({ kind: 'wash', room: 'wash', id: w.id, machine: w.machine, name: w.name, note: w.note, fromTs: w.fromTs, hours: (w.until - w.fromTs) / M.HOUR_MS })).filter(inside)].sort((a, b) => a.fromTs - b.fromTs) };
   }
 
   // Счетоводен отчет: общо + по пера + по дни/месеци/години (само предплатено, Р5).
@@ -520,15 +527,17 @@ class LockServer {
       const p = payload || {}, amount = (p.item === 'service' ? M.jobPrice : M.payPrice)(M.currentPricelist(S), p), who = String(p.name || '').trim().slice(0, 80);
       if (!(amount > 0)) return { ok: false, error: 'no-price' };
       if (action === 'quotePay') {
-        const no = p.item === 'time' && p.code ? this._cannotSell(p.code, Math.floor(Number(p.hours)), String(p.name || '').trim() || 'неизвестен') : null;   // пречката се казва, преди да се вземат парите
+        const no = p.item === 'time' && p.code ? this._cannotSell(p.code, Math.floor(Number(p.hours)), String(p.name || '').trim() || 'неизвестен') : p.item === 'laundry' ? M.washCheck(S, p) : null;   // пречката се казва, преди да се вземат парите
         return no || { ok: true, amount };
       }
       if (p.item === 'time' || p.paid !== true || Number(p.sum) !== amount) return { ok: false, error: 'not-paid' };
       const note = String(p.note || '').trim().slice(0, 120);
       if (p.item === 'laundry') { const w = M.startWash(S, { machine: p.machine, name: who, minutes: p.minutes, note }); if (!w.ok) return w; }
       if (p.item === 'service') {
+        const dep = p.deposit == null ? amount : Number(p.deposit); if (!M.halfOk(amount, dep, Number(p.fromTs) || 0, Date.now())) return { ok: false, error: 'not-paid' };   // половината стига само за определен по-късен час
         const j = M.startJob(S, { ...p, name: who, amount }); if (!j.ok) return j;
-        M.recordPayment(S, { item: p.what === 'app:configure' ? 'configure' : /^app:/.test(p.what) ? 'install' : 'pcService', amount, name: [who, note].filter(Boolean).join(' — ') }); this.saveStore(); this.onChange('list'); return { ok: true, amount, job: j.job };
+        if (dep < amount) j.job.due = amount - dep;
+        M.recordPayment(S, { item: M.jobItem(p.what), amount: dep, name: [who, note].filter(Boolean).join(' — ') }); this.saveStore(); this.onChange('list'); return { ok: true, amount, job: j.job };
       }
       M.recordPayment(S, { item: p.item, amount, name: [who, note].filter(Boolean).join(' — ') }); this.saveStore(); this.onChange('list'); return { ok: true, amount };
     }
@@ -596,7 +605,7 @@ class LockServer {
     if (action === 'setGroup') { const r = TR.setGroup(S, payload, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
     if (action === 'reassignEnroll') { const r = TR.setSeat(S, id, slot != null ? slot : value, this._hall()); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
-    if (action === 'removeEnroll') { const r = TR.remove(S, id); if (!r.ok) return r; this._toStudent(r.enrollment, { type: 'enroll-remove', id: r.enrollment.id }); return this._afterTraining(r, r.enrollment.group); }
+    if (action === 'removeEnroll') { const r = TR.remove(S, id, this._places); if (!r.ok) return r; this._toStudent(r.enrollment, { type: 'enroll-remove', id: r.enrollment.id }); return this._afterTraining(r, r.enrollment.group); }
     if (action === 'newPassword') {
       if (!LOGIN.find(S.students, payload.user) || String(payload.pass || '').trim().length < 6) return { ok: false, error: 'bad-login' };
       LOGIN.setPassword(S.students, payload.user, payload.pass); return this._afterTraining({ ok: true });
@@ -621,9 +630,12 @@ class LockServer {
       this.saveStore(); const c = this._codeForSlot(slot); if (c) this._send(c, { type: 'reserve', reservation: r.reservation });
       this.onChange('list'); return r;
     }
+    if (action === 'refundLapsed') { const r = M.refundLapsed(S, payload || {}); if (r.ok) { this.saveStore(); this.onChange('list'); } return r; }
     if (action === 'quoteRoom') return M.quoteRoom(S, payload || {}, Date.now(), this._usedUntil((payload || {}).slot));
-    if (action === 'bookRoom' || action === 'cancelRoom') {
-      const r = action === 'bookRoom' ? M.bookRoom(S, payload || {}, Date.now(), this._usedUntil((payload || {}).slot)) : M.cancelRoom(S, payload || {});
+    if (action === 'bookRoom' || action === 'cancelRoom' || action === 'payRest') {
+      this._postRooms(); if (action === 'payRest' && payload && payload.room === 'course') { const e = TR.payRest(S, payload); return e.ok ? this._afterTraining(e) : e; }
+      if (action === 'payRest' && payload && payload.room === 'service') { const j = M.payJob(S, payload); if (j.ok) { this.saveStore(); this.onChange('list'); } return j; }
+      const r = action === 'payRest' ? M.payRest(S, payload || {}) : action === 'bookRoom' ? M.bookRoom(S, payload || {}, Date.now(), this._usedUntil((payload || {}).slot)) : M.cancelRoom(S, payload || {});
       if (r.ok) { this.saveStore(); if (r.booking.slot != null) this._sendReservations(r.booking.slot); this.onChange('list'); }
       return r;
     }

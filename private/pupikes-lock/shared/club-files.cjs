@@ -16,7 +16,7 @@
 const fs = require('fs'), path = require('path');
 const PARTS = [   // счетоводството е първо: прекъсване между двата файла не губи пари, а повторно вписване се познава по ref
   { file: 'schetovodstvo-zaetost.json', kind: 'accounting', keys: ['ledger', 'extra', 'washes', 'washSeq'] },
-  { file: 'rezervatsii-bron.json', kind: 'reservations', keys: ['reservations', 'roomBookings', 'resSeq', 'roomSeq'] },
+  { file: 'rezervatsii-bron.json', kind: 'reservations', keys: ['reservations', 'roomBookings', 'resSeq', 'roomSeq', 'lapsed'] },
 ];
 const CLIENTS = 'clients.json', SPLIT = PARTS.flatMap(p => p.keys);
 const FORMATS = [{ format: 1 }];       // следващ: { format: 2, up: (kind, data) => data, down: (kind, data) => data }

@@ -396,7 +396,7 @@ function trainingsOn(store, slot, from, to) {
     const mine = e.slot != null && Number(e.slot) === Number(slot);
     if (!mine && !(e.place === 'club' && e.go)) continue;                    // тръгнал курс в клуба освобождава цялата зала за своя час
     const s = CRS.sessionOn(e, dk, store.holidays);
-    if (s && s.fromTs < to && s.toTs > from) out.push({ kind: 'training', slot: Number(slot), name: mine ? e.name : '', whole: !mine, course: e.course, fromTs: s.fromTs, hours: (s.toTs - s.fromTs) / HOUR_MS });
+    if (s && s.fromTs < to && s.toTs > from) out.push({ kind: 'training', slot: Number(slot), name: mine ? e.name : '', whole: !mine, course: e.course, due: mine ? e.due || 0 : 0, fromTs: s.fromTs, hours: (s.toTs - s.fromTs) / HOUR_MS });
   }
   return out.filter((x, i) => !x.whole || !out.some((y, k) => overlaps(y, x.fromTs, x.fromTs + x.hours * HOUR_MS) && (!y.whole || k < i)));
 }
@@ -414,10 +414,38 @@ const washers = (store) => Math.max(1, Math.floor(Number(store.washers) || 2));
 const washList = (store, machine) => (store.washes = store.washes || []).filter(w => w.machine === Number(machine) && !w.done).sort((a, b) => a.fromTs - b.fromTs);
 const washMin = (m) => { m = Math.round(Number(m)); return m >= 1 && m <= 600 ? m * 60000 : 0; };
 function washShift(store, machine, now) { let end = 0; for (const w of washList(store, machine)) { if (w.fromTs > now || end > w.fromTs) { const len = w.until - w.fromTs; w.fromTs = Math.max(end, now); w.until = w.fromTs + len; } end = w.until; } }
+// Резервациите за пералня са при другите (roomBookings, room 'wash'); щом дойде часът, стават пране (washId).
+const washBooked = (store, machine) => store.roomBookings.filter(b => b.room === 'wash' && b.machine === Number(machine) && !b.washId).sort((a, b) => a.fromTs - b.fromTs);
+const washBusy = (store, machine, from, len, now, onlyBooked) => washBooked(store, machine).some(b => overlaps(b, from, from + len)) || (!onlyBooked && washList(store, machine).some(w => w.until > now && w.fromTs < from + len && from < w.until));
+// Може ли сега пране от толкова минути: null = може.
+function washCheck(store, { machine, minutes } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const last = washList(store, machine).pop();
+  return washBusy(store, machine, last && last.until > now ? last.until : now, washMin(minutes), now, true) ? { ok: false, error: 'busy' } : null;
+}
+function quoteWash(store, o, now) {
+  const machine = Number(o.machine), len = washMin(o.minutes), from = Number(o.fromTs), d = new Date(from), name = String(o.name || '').trim().slice(0, 80);
+  if (!Number.isInteger(machine) || machine < 1 || machine > washers(store) || !name || !len) return { ok: false, error: 'bad-booking' };
+  if (!(from > 0) || d.getMinutes() || d.getSeconds() || d.getMilliseconds() || d.getHours() < ROOM_OPEN || from + len > hourAt(from, ROOM_CLOSE)) return { ok: false, error: 'bad-time' };
+  if (from <= now) return { ok: false, error: 'past' };
+  if (washBusy(store, machine, from, len, now)) return { ok: false, error: 'busy' };
+  const amount = laundryPrice(currentPricelist(store), o); if (!(amount > 0)) return { ok: false, error: 'no-price' };
+  return { ok: true, booking: { room: 'wash', machine, name, people: 1, note: String(o.note || '').trim().slice(0, 120), fromTs: from, hours: len / HOUR_MS, amount } };
+}
+function startBooked(store, now) {
+  ensureStore(store); now = now || Date.now(); let n = 0;
+  for (const b of store.roomBookings) {
+    if (b.room !== 'wash' || b.washId || b.fromTs > now || b.fromTs + b.hours * HOUR_MS <= now) continue;
+    const last = washList(store, b.machine).pop(), len = b.hours * HOUR_MS; let from = b.fromTs; if (last && last.until > now) from = Math.max(from, last.until); else if (last) last.done = true;
+    b.washId = store.washSeq = (store.washSeq || 0) + 1; n++;
+    store.washes.push({ id: b.washId, machine: b.machine, name: b.name, note: b.note || '', fromTs: from, until: from + len, done: false, booking: b.id });
+  }
+  return n;
+}
 function startWash(store, { machine, name, minutes, note } = {}, now) {
   ensureStore(store); now = now || Date.now(); machine = Number(machine); const len = washMin(minutes); name = String(name || '').trim().slice(0, 80);
   if (!Number.isInteger(machine) || machine < 1 || machine > washers(store) || !name || !len) return { ok: false, error: 'bad-booking' };
   const last = washList(store, machine).pop(); let from = now;
+  if (washBusy(store, machine, last && last.until > now ? last.until : now, len, now, true)) return { ok: false, error: 'busy' };
   if (last && last.until > now) from = last.until; else if (last) last.done = true;   // времето му е минало и идва следващият
   const w = { id: (store.washSeq = (store.washSeq || 0) + 1), machine, name, note: String(note || '').slice(0, 120), fromTs: from, until: from + len, done: false };
   store.washes.push(w); return { ok: true, wash: w };
@@ -432,7 +460,7 @@ function endWash(store, { id } = {}, now) {
   ensureStore(store); now = now || Date.now(); const w = (store.washes || []).find(x => x.id === Number(id) && !x.done); if (!w) return { ok: false, error: 'no-booking' };
   w.done = true; w.until = Math.min(w.until, now); washShift(store, w.machine, now); return { ok: true, wash: w };
 }
-function washState(store) { return Array.from({ length: washers(store) }, (_, i) => ({ machine: i + 1, list: washList(store, i + 1) })); }
+function washState(store) { return Array.from({ length: washers(store) }, (_, i) => ({ machine: i + 1, next: washBooked(store, i + 1).find(b => b.fromTs > Date.now()) || null, list: washList(store, i + 1) })); }
 
 /* ───────────── Сервиз: инсталиране и ремонт ─────────────
  * Работят хора (засега един, администраторът добавя още). Времето е предположение и се коригира.
@@ -460,6 +488,18 @@ function startJob(store, { worker, name, phone, what, device, minutes, fromTs, a
   store.jobs.push(j); return { ok: true, job: j };
 }
 // minutes = още колко от сега (за незапочната: колко ще трае); worker = даване на друг човек.
+// Поръчка за определен час с платена половина: същото правило — доплаща се до час преди часа, иначе пропада.
+function payJob(store, { id, sum } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const j = (store.jobs || []).find(x => x.id === Number(id) && !x.done); if (!j) return { ok: false, error: 'no-booking' };
+  if (!(j.due > 0) || Number(sum) !== j.due) return { ok: false, error: 'not-paid' }; if (!keeps(j.amount) && j.plan - DUE_MS <= now) return { ok: false, error: 'late' };
+  recordPayment(store, { ts: now, item: jobItem(j.what), amount: j.due, name: j.name }); j.due = 0; return { ok: true, job: j };
+}
+function lapseJobs(store, now) {
+  ensureStore(store); now = now || Date.now(); const out = (store.jobs || []).filter(j => j.due > 0 && !j.done && !keeps(j.amount) && j.plan - DUE_MS <= now);
+  for (const j of out) (store.lapsed = store.lapsed || []).push({ room: 'service', id: j.id, name: j.name, what: j.what, fromTs: j.plan, paid: j.amount - j.due, due: j.due, lapsedAt: now });
+  if (out.length) store.jobs = store.jobs.filter(j => !out.includes(j)); return out;
+}
+const jobItem = (what) => (what === 'app:configure' ? 'configure' : /^app:/.test(what) ? 'install' : 'pcService');
 function setJob(store, { id, minutes, worker } = {}, now) {
   ensureStore(store); now = now || Date.now(); const j = (store.jobs || []).find(x => x.id === Number(id) && !x.done), len = jobMin(minutes);
   if (!j || !len || (worker != null && !workersOf(store).some(x => x.id === Number(worker)))) return { ok: false, error: 'bad-time' };
@@ -472,6 +512,7 @@ function setJob(store, { id, minutes, worker } = {}, now) {
 }
 function endJob(store, { id } = {}, now) {
   ensureStore(store); now = now || Date.now(); const j = (store.jobs || []).find(x => x.id === Number(id) && !x.done); if (!j) return { ok: false, error: 'no-booking' };
+  if (j.due > 0) return { ok: false, error: 'not-paid' };   // първо остатъкът
   j.done = true; j.doneAt = now; jobList(store, j.worker, now); return { ok: true, job: j };
 }
 function setWorker(store, { id, name, remove } = {}) {
@@ -507,7 +548,8 @@ function endRoom(store, { room } = {}, now) {
 // Проверка + цена, без да записва нищо. usedUntil = докога компютърът е платен от човека, който е на него сега.
 // walkIn = човекът е тук и плаща сега: започва веднага (или щом си тръгне сегашният).
 function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn, pack } = {}, now, usedUntil) {
-  ensureStore(store); now = now || Date.now(); if (walkIn && room !== 'hall') fromTs = Math.max(freeFrom(store, room, now), hourAt(now, ROOM_OPEN));
+  ensureStore(store); now = now || Date.now(); if (room === 'wash') return quoteWash(store, arguments[1], now);
+  if (walkIn && room !== 'hall') fromTs = Math.max(freeFrom(store, room, now), hourAt(now, ROOM_OPEN));
   const b = { room: String(room || ''), name: String(name || '').trim().slice(0, 80), people: Number(people), fromTs: Number(fromTs), hours: Number(hours) };
   if (b.room === 'hall') { b.slot = Number(slot); b.people = 1; if (!officeSlots(store, true).includes(b.slot)) return { ok: false, error: 'bad-booking' }; }
   const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs);
@@ -531,6 +573,10 @@ function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn, pac
 function bookRoom(store, o = {}, now, usedUntil) {
   const q = quoteRoom(store, o, now, usedUntil); if (!q.ok) return q;
   if (o.paid !== true || Number(o.amount) !== q.booking.amount) return { ok: false, error: 'not-paid' };
+  // За по-късен час стига поне половината (deposit); остатъкът стои в due, докато се доплати. Който започва сега, плаща всичко.
+  const total = q.booking.amount, dep = o.deposit == null ? total : Number(o.deposit);
+  if (!halfOk(total, dep, q.booking.fromTs, now || Date.now())) return { ok: false, error: 'not-paid' };
+  if (dep < total) q.booking.due = total - dep;
   const hall = q.booking.room === 'hall', b = { id: hall ? ++store.resSeq : ++store.roomSeq, ...q.booking, posted: false };
   (hall ? store.reservations : store.roomBookings).push(b);
   return { ok: true, booking: b };
@@ -546,14 +592,43 @@ function cancelRoom(store, { room, id } = {}, now) {
   return { ok: true, booking: b };
 }
 const unposted = (store) => [...store.reservations, ...store.roomBookings].filter(b => b.amount != null && !b.posted);
+const bookRef = (b) => (b.slot != null ? 'hall' : b.room) + ':' + b.id + ':' + b.fromTs;
+const bookEntry = (b) => ({ item: b.slot != null ? 'reservation' : b.room === 'wash' ? 'laundry' : b.room, slot: b.slot, room: b.slot != null || b.room === 'wash' ? null : b.room, name: b.name });
+// Капаро: остатъкът се плаща най-късно час преди началото, иначе резервацията пропада и часът се освобождава.
+const DUE_MS = HOUR_MS, BIG = 1000, keeps = (total) => Number(total) > BIG;
+const halfOk = (total, dep, from, now) => dep === total || (dep >= Math.ceil(total / 2) && dep < total && (from == null || from - DUE_MS > now));
+// Връщане на пазено капаро: отрицателен запис в същото перо, веднъж.
+function refundLapsed(store, { room, id, fromTs } = {}, now) {
+  ensureStore(store); const b = (store.lapsed || []).find(x => x.room === room && x.id === Number(id) && (x.fromTs || 0) === (Number(fromTs) || 0)); if (!b) return { ok: false, error: 'no-booking' };
+  if (!b.refund || b.refunded || !(b.paid > 0)) return { ok: false, error: 'not-paid' };
+  recordPayment(store, { ts: now || Date.now(), item: room === 'course' ? 'training:' + b.course : b.room, amount: -b.paid, name: b.name }).refund = true;
+  b.refunded = now || Date.now(); return { ok: true, lapsed: b };
+}
+function payRest(store, { room, id, sum } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const b = roomList(store, room).find(x => x.id === Number(id)); if (!b || b.posted) return { ok: false, error: 'no-booking' };
+  if (!(b.due > 0) || Number(sum) !== b.due) return { ok: false, error: 'not-paid' };
+  if (!keeps(b.amount) && b.fromTs - DUE_MS <= now) return { ok: false, error: 'late' };
+  b.due = 0; return { ok: true, booking: b };
+}
+// Пропадналите излизат от записванията (и по-стара версия вижда часа свободен) и остават в lapsed. Платеното капаро е приход.
+// Общо правило за всички услуги: над BIG сом резервацията не пропада. Ако и след края не е доплатена, капарото се пази (refund) и може да се върне.
+function lapseUnpaid(store, now) {
+  ensureStore(store); now = now || Date.now(); const out = [...store.reservations, ...store.roomBookings].filter(b => b.due > 0 && !b.posted && (keeps(b.amount) ? b.fromTs + b.hours * HOUR_MS : b.fromTs - DUE_MS) <= now);
+  for (const b of out) {
+    const ref = bookRef(b); if (!store.ledger.some(e => e.ref === ref)) recordPayment(store, { ...bookEntry(b), ts: keeps(b.amount) ? b.fromTs + b.hours * HOUR_MS - 1 : b.fromTs - DUE_MS, amount: b.amount - b.due, ref }).lapsed = true;
+    (store.lapsed = store.lapsed || []).push({ ...b, room: b.slot != null ? 'hall' : b.room, paid: b.amount - b.due, lapsedAt: now, ...(keeps(b.amount) ? { refund: true } : {}) });
+  }
+  if (out.length) { store.reservations = store.reservations.filter(b => !out.includes(b)); store.roomBookings = store.roomBookings.filter(b => !out.includes(b)); }
+  return out;
+}
 // Минал час → в дневника, веднъж. Датата е денят на ползването (и когато свършва точно в полунощ).
 function postEndedRooms(store, now) {
   ensureStore(store); now = now || Date.now();
   const done = unposted(store).filter(b => b.fromTs + b.hours * HOUR_MS <= now);
-  for (const b of done) { const ref = (b.slot != null ? 'hall' : b.room) + ':' + b.id + ':' + b.fromTs; if (!store.ledger.some(e => e.ref === ref)) recordPayment(store, { from: b.fromTs, hours: b.hours, ref, ts: b.fromTs + b.hours * HOUR_MS - 1, item: b.slot != null ? 'reservation' : b.room, amount: b.amount, slot: b.slot, room: b.slot != null ? null : b.room, name: b.name }); b.posted = true; }
+  for (const b of done) { const ref = bookRef(b); if (!store.ledger.some(e => e.ref === ref)) recordPayment(store, { ...bookEntry(b), from: b.fromTs, hours: b.hours, ref, ts: b.fromTs + b.hours * HOUR_MS - 1, amount: b.amount - (b.due || 0) }); b.posted = true; }
   return done;
 }
-const roomsPending = (store) => unposted(ensureStore(store)).reduce((s, b) => s + b.amount, 0);
+const roomsPending = (store) => unposted(ensureStore(store)).reduce((s, b) => s + b.amount - (b.due || 0), 0);
 
 /* ─────────────────────────── Бележки по компютър (за деня) ─────────────────────────── */
 function setNote(store, date, slot, text) {
@@ -621,7 +696,7 @@ module.exports = {
   ensureStore, registerComputer, renameComputer, assignComputer,
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
-  FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
+  FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, washCheck, payJob, lapseJobs, jobItem, startBooked, payRest, refundLapsed, lapseUnpaid, halfOk, keeps, DUE_MS, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
   overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,

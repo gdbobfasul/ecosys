@@ -286,6 +286,79 @@
     "es-MX": ["Alquiler de computadora","¿Cómo paga?","Horas normales","Paquete","nada para esta hora","reservado desde las {time}: {name}","No hay horas libres: el club abre hasta las 22:00 o sigue otra persona","Escribe el nombre de la persona.","Días festivos","Fechas de Orozo Ait y Kurman Ait (p. ej. 20.03.2026, 27.05.2026). Las demás fiestas ya están incluidas.","Fecha incorrecta: {d}"]
   };
   for (var _l15 in D15) for (var _k15 = 0; _k15 < K15.length; _k15++) D[_l15][K15[_k15]] = D15[_l15][_k15];
+  var K16 = ["hpInfo","hpAsk","hpSum","hpNo","hpBad","hpDue","hpPaid"];                    // капаро: поне половината
+  var D16 = {
+    "bg": ["Цена: {sum} сом. Половината е {half} сом.","Заплатил ли е половината?","Колко плати (може и всичко)","Без платена поне половина ({half} сом) няма резервация.","Сумата трябва да е от {half} до {sum} сом.","остава {sum} сом","Доплати ли {name} останалите {sum} сом?"],
+    "en": ["Price: {sum} som. Half is {half} som.","Has half been paid?","How much was paid (may be all)","No reservation until at least half ({half} som) is paid.","The amount must be from {half} to {sum} som.","{sum} som left to pay","Has {name} paid the remaining {sum} som?"],
+    "ru": ["Цена: {sum} сом. Половина — {half} сом.","Оплачена ли половина?","Сколько оплачено (можно всё)","Без оплаты хотя бы половины ({half} сом) брони нет.","Сумма должна быть от {half} до {sum} сом.","осталось {sum} сом","{name}: остаток {sum} сом оплачен?"],
+    "uk": ["Ціна: {sum} сом. Половина — {half} сом.","Чи сплачено половину?","Скільки сплачено (можна все)","Без оплати хоча б половини ({half} сом) броні немає.","Сума має бути від {half} до {sum} сом.","залишилось {sum} сом","{name}: залишок {sum} сом сплачено?"],
+    "de": ["Preis: {sum} Som. Die Hälfte ist {half} Som.","Ist die Hälfte bezahlt?","Wie viel wurde bezahlt (auch alles möglich)","Ohne mindestens die Hälfte ({half} Som) keine Reservierung.","Der Betrag muss zwischen {half} und {sum} Som liegen.","noch {sum} Som offen","Hat {name} die restlichen {sum} Som bezahlt?"],
+    "fr": ["Prix : {sum} soms. La moitié : {half} soms.","La moitié est-elle payée ?","Montant payé (ou la totalité)","Pas de réservation sans au moins la moitié ({half} soms).","Le montant doit être entre {half} et {sum} soms.","reste {sum} soms","{name} a payé les {sum} soms restants ?"],
+    "es": ["Precio: {sum} som. La mitad son {half} som.","¿Ha pagado la mitad?","Cuánto pagó (puede ser todo)","Sin pagar al menos la mitad ({half} som) no hay reserva.","El importe debe ser de {half} a {sum} som.","faltan {sum} som","¿{name} ha pagado los {sum} som restantes?"],
+    "it": ["Prezzo: {sum} som. La metà è {half} som.","È stata pagata la metà?","Quanto ha pagato (anche tutto)","Senza almeno la metà ({half} som) niente prenotazione.","L’importo deve essere tra {half} e {sum} som.","restano {sum} som","{name} ha pagato i restanti {sum} som?"],
+    "pt": ["Preço: {sum} som. Metade é {half} som.","A metade foi paga?","Quanto pagou (pode ser tudo)","Sem pagar pelo menos metade ({half} som) não há reserva.","O valor deve ser de {half} a {sum} som.","faltam {sum} som","{name} pagou os {sum} som restantes?"],
+    "ar": ["السعر: {sum} سوم. النصف {half} سوم.","هل دُفع النصف؟","كم دُفع (يمكن الكل)","لا حجز دون دفع النصف على الأقل ({half} سوم).","يجب أن يكون المبلغ من {half} إلى {sum} سوم.","المتبقي {sum} سوم","هل دفع {name} المتبقي {sum} سوم؟"],
+    "hi": ["कीमत: {sum} सोम। आधा {half} सोम है।","क्या आधा भुगतान हो गया?","कितना भुगतान हुआ (पूरा भी हो सकता है)","कम से कम आधे ({half} सोम) भुगतान के बिना आरक्षण नहीं।","राशि {half} से {sum} सोम के बीच होनी चाहिए।","{sum} सोम बाकी","क्या {name} ने बाकी {sum} सोम दे दिए?"],
+    "ja": ["料金：{sum} ソム。半額は {half} ソムです。","半額は支払い済みですか？","支払額（全額も可）","半額（{half} ソム）以上の支払いがないと予約できません。","金額は {half}〜{sum} ソムにしてください。","残り {sum} ソム","{name} さんは残り {sum} ソムを支払いましたか？"],
+    "ky": ["Баасы: {sum} сом. Жарымы {half} сом.","Жарымы төлөндүбү?","Канча төлөндү (баары да болот)","Жок дегенде жарымы ({half} сом) төлөнбөсө, бронь жок.","Сумма {half} сомдон {sum} сомго чейин болушу керек.","{sum} сом калды","{name} калган {sum} сомду төлөдүбү?"],
+    "zh-Hant": ["價格：{sum} 索姆，一半為 {half} 索姆。","已付一半了嗎？","已付金額（可付全額）","未付至少一半（{half} 索姆）不能預訂。","金額須在 {half} 至 {sum} 索姆之間。","尚欠 {sum} 索姆","{name} 已付剩餘的 {sum} 索姆了嗎？"],
+    "es-MX": ["Precio: {sum} som. La mitad son {half} som.","¿Ha pagado la mitad?","Cuánto pagó (puede ser todo)","Sin pagar al menos la mitad ({half} som) no hay reserva.","El importe debe ser de {half} a {sum} som.","faltan {sum} som","¿{name} ha pagado los {sum} som restantes?"]
+  };
+  for (var _l16 in D16) for (var _k16 = 0; _k16 < K16.length; _k16++) D[_l16][K16[_k16]] = D16[_l16][_k16];
+  var K17 = ["hpRule","hpRuleC","hpBy","hpLate","hpLapsed","hpPart"];                    // срок за доплащане
+  var D17 = {
+    "bg": ["Остатъкът се плаща най-късно до {time}, иначе резервацията пропада.","Остатъкът се плаща най-късно час преди първото занятие, иначе мястото пропада.","до {time}","Срокът за доплащане мина: резервацията е пропаднала.","Пропаднала резервация (не е доплатена)","платено {sum} сом"],
+    "en": ["The rest must be paid by {time}, or the reservation is lost.","The rest must be paid at least one hour before the first lesson, or the place is lost.","by {time}","Too late to pay the rest: the reservation is lost.","Lost reservation (rest not paid)","{sum} som paid"],
+    "ru": ["Остаток нужно оплатить до {time}, иначе бронь пропадает.","Остаток нужно оплатить за час до первого занятия, иначе место пропадает.","до {time}","Срок доплаты прошёл: бронь пропала.","Бронь пропала (не доплачено)","оплачено {sum} сом"],
+    "uk": ["Залишок треба сплатити до {time}, інакше бронь пропадає.","Залишок треба сплатити за годину до першого заняття, інакше місце пропадає.","до {time}","Термін доплати минув: бронь пропала.","Бронь пропала (не доплачено)","сплачено {sum} сом"],
+    "de": ["Der Rest muss bis {time} bezahlt sein, sonst verfällt die Reservierung.","Der Rest muss eine Stunde vor der ersten Stunde bezahlt sein, sonst verfällt der Platz.","bis {time}","Zu spät für die Restzahlung: Die Reservierung ist verfallen.","Verfallene Reservierung (Rest nicht bezahlt)","{sum} Som bezahlt"],
+    "fr": ["Le reste doit être payé avant {time}, sinon la réservation est perdue.","Le reste doit être payé une heure avant le premier cours, sinon la place est perdue.","avant {time}","Trop tard pour payer le reste : la réservation est perdue.","Réservation perdue (reste non payé)","{sum} soms payés"],
+    "es": ["El resto se paga antes de {time} o se pierde la reserva.","El resto se paga una hora antes de la primera clase o se pierde la plaza.","antes de {time}","Ya es tarde para pagar el resto: la reserva se perdió.","Reserva perdida (resto sin pagar)","pagado {sum} som"],
+    "it": ["Il resto va pagato entro {time}, altrimenti la prenotazione decade.","Il resto va pagato un’ora prima della prima lezione, altrimenti il posto decade.","entro {time}","Troppo tardi per il saldo: la prenotazione è decaduta.","Prenotazione decaduta (saldo non pagato)","pagati {sum} som"],
+    "pt": ["O resto deve ser pago até {time}, senão a reserva é perdida.","O resto deve ser pago uma hora antes da primeira aula, senão a vaga é perdida.","até {time}","Tarde demais para pagar o resto: a reserva foi perdida.","Reserva perdida (resto não pago)","pago {sum} som"],
+    "ar": ["يجب دفع الباقي قبل {time} وإلا يسقط الحجز.","يجب دفع الباقي قبل ساعة من الدرس الأول وإلا يسقط المكان.","قبل {time}","انتهى وقت دفع الباقي: سقط الحجز.","حجز ساقط (لم يُدفع الباقي)","دُفع {sum} سوم"],
+    "hi": ["बाकी राशि {time} तक देनी है, नहीं तो आरक्षण रद्द हो जाएगा।","बाकी राशि पहली कक्षा से एक घंटा पहले देनी है, नहीं तो जगह रद्द हो जाएगी।","{time} तक","बाकी भुगतान का समय निकल गया: आरक्षण रद्द।","रद्द आरक्षण (बाकी नहीं दिया)","{sum} सोम दिए"],
+    "ja": ["残額は {time} までに支払わないと予約は無効になります。","残額は初回レッスンの1時間前までに支払わないと席は無効になります。","{time} まで","残額の支払期限を過ぎたため、予約は無効です。","無効になった予約（残額未払い）","{sum} ソム支払い済み"],
+    "ky": ["Калганы {time} чейин төлөнүшү керек, болбосо бронь күйөт.","Калганы биринчи сабакка бир саат калганга чейин төлөнүшү керек, болбосо орун күйөт.","{time} чейин","Калганын төлөө мөөнөтү өттү: бронь күйдү.","Күйгөн бронь (калганы төлөнгөн жок)","{sum} сом төлөндү"],
+    "zh-Hant": ["餘款須於 {time} 前付清，否則預訂失效。","餘款須於第一堂課前一小時付清，否則名額失效。","{time} 前","已過付餘款期限：預訂已失效。","已失效的預訂（未付餘款）","已付 {sum} 索姆"],
+    "es-MX": ["El resto se paga antes de {time} o se pierde la reserva.","El resto se paga una hora antes de la primera clase o se pierde la plaza.","antes de {time}","Ya es tarde para pagar el resto: la reserva se perdió.","Reserva perdida (resto sin pagar)","pagado {sum} som"]
+  };
+  for (var _l17 in D17) for (var _k17 = 0; _k17 < K17.length; _k17++) D[_l17][K17[_k17]] = D17[_l17][_k17];
+  var D18 = {"bg":["заплатено","резервирано","платена е част"],
+    "en":["paid","reserved","part is paid"],
+    "ru":["оплачено","забронировано","оплачена часть"],
+    "uk":["сплачено","заброньовано","сплачено частину"],
+    "de":["bezahlt","reserviert","teilweise bezahlt"],
+    "fr":["payé","réservé","payé en partie"],
+    "es":["pagado","reservado","pagado en parte"],
+    "es-MX":["pagado","reservado","pagado en parte"],
+    "it":["pagato","prenotato","pagato in parte"],
+    "pt":["pago","reservado","pago em parte"],
+    "ar":["مدفوع","محجوز","دُفع جزء"],
+    "hi":["भुगतान हो गया","आरक्षित","आंशिक भुगतान"],
+    "ja":["支払い済み","予約済み","一部支払い済み"],
+    "ky":["төлөндү","брондолду","бир бөлүгү төлөндү"],
+    "zh-Hant":["已付清","已預訂","已付部分"]};                    // заплатено / резервирано
+  for (var _l18 in D18) { D[_l18].hpFull = D18[_l18][0]; D[_l18].hpHalf = D18[_l18][1]; D[_l18].hpHalfWhy = D18[_l18][2]; }
+  var K19 = ["hpLeft","hpKept","hpGone","hpGiven","hpBack","hpBackAsk","hpKeptRule","hpGoneRule","hpFirst"];                    // пази се, връща се или пропада
+  var D19 = {
+    "bg": ["Отказал се е","парите се пазят за него","парите не се връщат","върнати {sum} сом","Върни {sum} сом","Върна ли {sum} сом на {name}?","Над 1000 сом резервацията не пропада; остатъкът се плаща преди началото.","Платеното тогава не се връща.","Първо да доплати остатъка."],
+    "en": ["Withdrew","the money is kept for them","the money is not returned","{sum} som returned","Return {sum} som","Have you returned {sum} som to {name}?","Over 1000 som the reservation is not lost; the rest is paid before the start.","The money paid is then not returned.","The rest must be paid first."],
+    "ru": ["Отказ","деньги сохраняются за ним","деньги не возвращаются","возвращено {sum} сом","Вернуть {sum} сом","{name}: {sum} сом возвращены?","Свыше 1000 сом бронь не пропадает; остаток оплачивается до начала.","Оплаченное тогда не возвращается.","Сначала нужно доплатить остаток."],
+    "uk": ["Відмова","гроші зберігаються","гроші не повертаються","повернуто {sum} сом","Повернути {sum} сом","{name}: {sum} сом повернуто?","Понад 1000 сом бронь не пропадає; залишок сплачується до початку.","Сплачене тоді не повертається.","Спочатку треба доплатити залишок."],
+    "de": ["Abgesagt","das Geld bleibt gutgeschrieben","das Geld wird nicht erstattet","{sum} Som erstattet","{sum} Som erstatten","Wurden {name} {sum} Som erstattet?","Über 1000 Som verfällt die Reservierung nicht; der Rest wird vor Beginn bezahlt.","Das Bezahlte wird dann nicht erstattet.","Zuerst muss der Rest bezahlt werden."],
+    "fr": ["Désistement","l’argent est conservé pour la personne","l’argent n’est pas rendu","{sum} soms rendus","Rendre {sum} soms","Avez-vous rendu {sum} soms à {name} ?","Au-delà de 1000 soms, la réservation n’est pas perdue ; le reste se paie avant le début.","La somme payée n’est alors pas rendue.","Il faut d’abord payer le reste."],
+    "es": ["Se dio de baja","el dinero se le guarda","el dinero no se devuelve","devueltos {sum} som","Devolver {sum} som","¿Has devuelto {sum} som a {name}?","Más de 1000 som: la reserva no se pierde; el resto se paga antes de empezar.","Lo pagado entonces no se devuelve.","Primero hay que pagar el resto."],
+    "it": ["Ha rinunciato","il denaro resta a suo credito","il denaro non viene restituito","restituiti {sum} som","Restituisci {sum} som","Hai restituito {sum} som a {name}?","Oltre 1000 som la prenotazione non decade; il resto si paga prima dell’inizio.","Quanto pagato allora non viene restituito.","Prima va pagato il resto."],
+    "pt": ["Desistiu","o dinheiro fica guardado","o dinheiro não é devolvido","devolvidos {sum} som","Devolver {sum} som","Devolveu {sum} som a {name}?","Acima de 1000 som a reserva não é perdida; o resto é pago antes do início.","O valor pago então não é devolvido.","Primeiro é preciso pagar o resto."],
+    "ar": ["انسحب","المال محفوظ له","المال لا يُعاد","أُعيد {sum} سوم","إعادة {sum} سوم","هل أعدت {sum} سوم إلى {name}؟","فوق 1000 سوم لا يسقط الحجز؛ يُدفع الباقي قبل البدء.","المبلغ المدفوع لا يُعاد عندئذ.","يجب دفع الباقي أولاً."],
+    "hi": ["नाम वापस लिया","पैसा उनके लिए रखा है","पैसा वापस नहीं होगा","{sum} सोम लौटाए","{sum} सोम लौटाएँ","क्या {name} को {sum} सोम लौटा दिए?","1000 सोम से ऊपर आरक्षण रद्द नहीं होता; बाकी राशि शुरू होने से पहले देनी है।","तब दिया गया पैसा वापस नहीं होगा।","पहले बाकी राशि देनी होगी।"],
+    "ja": ["辞退","お金は預かり中","返金なし","{sum} ソム返金済み","{sum} ソム返金","{name} さんに {sum} ソムを返金しましたか？","1000 ソムを超える予約は無効になりません。残額は開始前に支払います。","その場合、支払い済みの金額は返金されません。","先に残額を支払ってください。"],
+    "ky": ["Баш тартты","акчасы сакталат","акча кайтарылбайт","{sum} сом кайтарылды","{sum} сом кайтаруу","{name} үчүн {sum} сом кайтарылдыбы?","1000 сомдон жогору бронь күйбөйт; калганы башталганга чейин төлөнөт.","Анда төлөнгөн акча кайтарылбайт.","Адегенде калганын төлөө керек."],
+    "zh-Hant": ["已退出","款項為其保留","款項不退還","已退還 {sum} 索姆","退還 {sum} 索姆","已將 {sum} 索姆退還給 {name} 了嗎？","超過 1000 索姆的預訂不會失效；餘款於開始前付清。","屆時已付款項不退還。","須先付清餘款。"],
+    "es-MX": ["Se dio de baja","el dinero se le guarda","el dinero no se devuelve","devueltos {sum} som","Devolver {sum} som","¿Has devuelto {sum} som a {name}?","Más de 1000 som: la reserva no se pierde; el resto se paga antes de empezar.","Lo pagado entonces no se devuelve.","Primero hay que pagar el resto."]
+  };
+  for (var _l19 in D19) for (var _k19 = 0; _k19 < K19.length; _k19++) D[_l19][K19[_k19]] = D19[_l19][_k19];
   function tr(lang, key, params) {
     var s = (D[lang] && D[lang][key] != null) ? D[lang][key] : (D["en"][key] != null ? D["en"][key] : (D["bg"][key] != null ? D["bg"][key] : key));
     if (params) for (var k in params) s = s.split("{" + k + "}").join(params[k]);

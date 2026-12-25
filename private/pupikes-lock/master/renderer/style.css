@@ -140,3 +140,5 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .st.over { color:#ff8fa3; } .st.over .dot { background:#ff5470; }
 .st.free { color:var(--ok, #3ecf8e); } .st.free .dot { background:#3ecf8e; } .st.work { color:#ffb36b; } .st.work .dot { background:#ffb36b; }
 .modal-info { color:#ffd27a; font-size:14px; line-height:1.4; min-height:20px; max-width:460px; } .modal-box { max-width:540px; }
+.mini.rest { background:#6b4a12; color:#ffe2a8; white-space:nowrap; }
+.rooms-t td.bk.half { background:#4a3a10; color:#ffe2a8; outline:1px dashed #b98a2a; outline-offset:-3px; }

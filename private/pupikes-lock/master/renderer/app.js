@@ -344,8 +344,9 @@ async function buyTrainFlow(only) {
     ...(ai ? [{ key: 'setup', label: T('plAiSetup'), type: 'select', options: [{ value: '1', label: T('mYes') + ' — ' + som(setup) }, { value: '', label: T('mNo') }] }] : []),
   ]);
   if (!c) return; const sum = o.price + (c.setup ? setup : 0);
-  if (!(await uiConfirm(T('rmPaid', { name: a.name.trim(), sum })))) return;                            // без плащане няма записване
-  const enroll = (pass) => ask('enroll', { name: a.name.trim(), course: a.course, period: o.period, place: o.place, start: c.start, from: c.from, user: c.user, pass, aiSetup: !!c.setup });
+  let deposit;                                                                                         // без плащане няма записване; в клуба стига половината
+  if (LEARN) { if (!(await uiConfirm(T('rmPaid', { name: a.name.trim(), sum })))) return; } else { deposit = await halfPaid(a.name.trim(), sum); if (deposit == null) return; }
+  const enroll = (pass) => ask('enroll', { name: a.name.trim(), course: a.course, period: o.period, place: o.place, start: c.start, from: c.from, user: c.user, pass, aiSetup: !!c.setup, deposit });
   let r = await enroll(c.pass), shown = c.pass;
   if (!r.ok && r.error === 'user-taken') {                                                             // същият човек с втори курс: паролата му остава
     if (!(await uiConfirm(T('tfUserTaken')))) return;
@@ -360,14 +361,15 @@ async function buyTrainFlow(only) {
 
 // Списъкът по курсове: кога, колко души, на кой урок е днес, после хората в него.
 let rsCourse = 'programming', rsJson = '';
-function renderRoster(items, groups) {
+function renderRoster(items, groups, lapsed = []) {
   const box = $('#roster'); if (!box) return;
   if (!LEARN) {                                                            // клуб: един таб за всеки курс
-    const json = JSON.stringify([items, groups, rsCourse, LANGCUR()]); if (json === rsJson && box.firstChild) return; rsJson = json;
+    const json = JSON.stringify([items, groups, lapsed, rsCourse, LANGCUR()]); if (json === rsJson && box.firstChild) return; rsJson = json;
     const alive = (k) => items.filter(e => e.course === k && groups.some(g => g.id === e.group && !g.done)).length, all = groups;
     box.innerHTML = '<div class="rtitle rooms-h">' + COURSES().map(([k, l]) => '<button class="buy' + (k === rsCourse ? ' p' : '') + '" data-course="' + k + '">' + esc(l) + (alive(k) ? ' · ' + alive(k) + ' 👤' : '') + (all.some(g => g.course === k && g.busy.length) ? ' ⚠' : '') + '</button>').join('') + '</div>' +
       '<div class="rrow"><button class="buy" data-pay="1">' + esc(T('bPay')) + ' — ' + esc(courseName(rsCourse)) + '</button></div>';
-    box.onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.course) { rsCourse = b.dataset.course; refreshRoster(); } else if (b.dataset.pay) { await buyTrainFlow(rsCourse); refreshRoster(); } };
+    box.onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.rest || b.dataset.back) { await (b.dataset.back ? giveBack(b.dataset.back) : payRest(b.dataset.rest)); refreshRoster(); } else if (b.dataset.course) { rsCourse = b.dataset.course; refreshRoster(); } else if (b.dataset.pay) { await buyTrainFlow(rsCourse); refreshRoster(); } };
+    box.insertAdjacentHTML('beforeend', legend() + lapsedHtml(lapsed.filter(b => b.room === 'course' && b.course === rsCourse)));
     groups = groups.filter(g => g.course === rsCourse); items = items.filter(e => e.course === rsCourse);
     const none = document.createElement('div'); none.className = 'rrow muted'; none.textContent = T('rNoneTitle'); if (!items.length) { box.appendChild(none); return; }
   } else {
@@ -395,7 +397,7 @@ function renderRoster(items, groups) {
     for (const e of items.filter(x => x.group === g.id)) {
       const row = document.createElement('div'); row.className = 'rrow'; row.style.paddingLeft = '28px';
       row.innerHTML = '<b>' + esc(e.name) + '</b> <span class="muted">' + esc(e.user || e.code || '') + '</span> · ' + (e.place === 'club' ? T('plcClub') + (e.slot ? ', №' + e.slot : ' <span class="warn">' + T('rNoOffice') + '</span>') : T('plcHome')) +
-        (e.place !== 'club' && g.go && g.lesson > 2 && !g.done ? ' · ☎ ' + T('grConsult') : '');
+        (e.place !== 'club' && g.go && g.lesson > 2 && !g.done ? ' · ☎ ' + T('grConsult') : '') + (LEARN ? '' : ' · ' + mark(e) + (e.due > 0 && e.id >= 1e6 !== LEARN ? restBtn('course', { ...e, fromTs: g.first }) : ''));
       if (e.id >= 1e6 === LEARN) { box.appendChild(row); continue; }          // платен в другата програма: само се показва
       row.append(' ', btn(T('rChangeMachine'), async () => { const r = await uiForm(T('rMachineFor', { name: e.name }), [{ key: 'slot', label: T('rOfficeMachine'), type: 'number', min: LEARN ? 1 : 2, value: e.slot || 2 }]); if (r) ask({ action: 'reassignEnroll', id: e.id, slot: Number(r.slot) }); }));
       if (e.place === 'club') row.append(' ', btn(T('rToHome'), async () => { if (await uiConfirm(T('rToHomeConfirm', { name: e.name }))) ask({ action: 'switchToHome', id: e.id }); }));
@@ -406,7 +408,7 @@ function renderRoster(items, groups) {
   }
 }
 
-async function refreshRoster() { if (window.api && window.api.getEnrollments) renderRoster(await window.api.getEnrollments(), window.api.getGroups ? await window.api.getGroups() : []); }
+async function refreshRoster() { if (window.api && window.api.getEnrollments) renderRoster(await window.api.getEnrollments(), window.api.getGroups ? await window.api.getGroups() : [], LEARN ? [] : (await window.api.getRooms({ from: rmDay0(), to: rmDay0() + 864e5 })).lapsed); }
 
 /* ── Записвания: кой кога е записан. Зала = един ден, колона за всеки компютър; стая = седем дни ── */
 const ROOM_KEY = { hall: 'rmHall', room3: 'plRoom3', ps5: 'rmPs' }, two = (n) => String(n).padStart(2, '0');
@@ -416,19 +418,19 @@ let rmRoom = 'hall', rmFrom = null, rmPick = 0, rmHtml = '';
 const rmDay = (i) => { const d = rmFrom ? new Date(rmFrom) : new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + (i || 0)); return d; };
 async function refreshRooms() {
   const box = $('#rooms'); if (!box || !window.api || !window.api.getRooms) return;
-  const D = await window.api.getRooms({ from: rmDay(0).getTime(), to: rmDay(7).getTime() }), now = Date.now(), H = 3600 * 1000, today = isoDay(new Date()), hall = rmRoom === 'hall';
+  const D = await window.api.getRooms({ from: rmDay(0).getTime(), to: rmDay(7).getTime() }), now = Date.now(), H = 3600 * 1000, today = isoDay(new Date()), hall = rmRoom === 'hall', wash = rmRoom === 'wash', byDay = hall || wash;   // колона = компютър или пералня; иначе ден
   const dayName = d => dowName(d.getDay()) + ' ' + d.getDate() + '.' + (d.getMonth() + 1), tab = (on, data, text) => '<button class="buy' + (on ? ' p' : '') + '" ' + data + '>' + esc(text) + '</button>';
   let h = '<div class="rtitle rooms-h">' + '<b>' + esc(viewName(rmRoom)) + '</b>' + (D.pending ? '<span>' + esc(T('rmPending')) + ': <b>' + D.pending + ' ' + T('unitSom') + '</b></span>' : '') + '</div>';
   if (rmRoom === 'wash') h += washHtml(D.wash);
-  else h += '<div class="rtitle rooms-h"><button class="mini" data-move="-7">◀</button>' +
-    (hall ? [0, 1, 2, 3, 4, 5, 6].map(i => tab(i === rmPick, 'data-day="' + i + '"', dayName(rmDay(i)))).join('') : '<b>' + isoDay(rmDay(0)) + ' – ' + isoDay(rmDay(6)) + '</b>') + '<button class="mini" data-move="7">▶</button></div>';
+  h += '<div class="rtitle rooms-h"><button class="mini" data-move="-7">◀</button>' +
+    (byDay ? [0, 1, 2, 3, 4, 5, 6].map(i => tab(i === rmPick, 'data-day="' + i + '"', dayName(rmDay(i)))).join('') : '<b>' + isoDay(rmDay(0)) + ' – ' + isoDay(rmDay(6)) + '</b>') + '<button class="mini" data-move="7">▶</button></div>';
   // колона = компютър (залата) или ден (стаите)
   const cols = hall ? D.computers.map(c => ({ day: rmPick, slot: c.slot, head: '№' + c.slot + (c.name ? ' ' + c.name : '') }))
+    : wash ? D.wash.map(m => ({ day: rmPick, slot: null, machine: m.machine, head: T('wsMachine') + ' №' + m.machine }))
     : [0, 1, 2, 3, 4, 5, 6].map(i => ({ day: i, slot: null, head: dayName(rmDay(i)), now: isoDay(rmDay(i)) === today }));
-  for (const c of cols) { c.list = D.bookings.filter(b => b.room === rmRoom && (!hall || b.slot === c.slot)); c.skip = 0; }
+  for (const c of cols) { c.list = D.bookings.filter(b => b.room === rmRoom && (!hall || b.slot === c.slot) && (!wash || b.machine === c.machine)); c.skip = 0; }
   const at = (c, hr) => { const d = rmDay(c.day); d.setHours(hr); return d.getTime(); }, hit = (c, ts) => c.list.find(x => x.fromTs < ts + H && ts < x.fromTs + x.hours * H);
-  if (rmRoom === 'wash') { /* пералните нямат календар */ }
-  else if (!cols.length) h += '<div class="rrow muted">' + esc(T('rvNoOffice')) + '</div>';
+  if (!cols.length) h += '<div class="rrow muted">' + esc(T('rvNoOffice')) + '</div>';
   else {
     h += '<table class="rooms-t"><tr><th></th>' + cols.map(c => '<th class="' + (c.now ? 'now' : '') + '">' + esc(c.head) + '</th>').join('') + '</tr>';
     const last = cols.some(c => c.list.some(x => x.fromTs < at(c, 24) && x.fromTs + x.hours * H > at(c, D.close))) || (rmRoom === 'room3' && D.feasts.length) ? 24 : D.close;
@@ -439,18 +441,19 @@ async function refreshRooms() {
         const ts = at(c, hr), b = hit(c, ts);
         if (b) {
           const rows = Math.max(1, Math.min(last - hr, Math.ceil((b.fromTs + b.hours * H - ts) / H))); c.skip = rows - 1;
-          const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) : b.kind === 'now' ? T('rmNow') : (hall ? '' : b.people + ' 👤 · ') + (b.pack ? plLabel(b.pack) + ' · ' : '') + b.amount + ' ' + T('unitSom') + (b.posted ? ' ✓' : '');
-          h += '<td class="bk' + (b.kind === 'training' ? ' tr' : b.kind === 'now' ? ' use' : b.posted ? ' done' : '') + '" rowspan="' + rows + '"><b>' + esc(b.name) + '</b> · ' + esc(extra) +
-            (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-adm data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
-        } else if (ts + H <= now || hr >= D.close) h += '<td class="past"></td>';
+          const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) + (b.whole ? '' : ' · ' + mark(b)) : b.kind === 'now' ? T('rmNow') + ' · ' + mark(b) : b.kind === 'wash' ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + (b.note ? ' · ' + b.note : '') + ' · ' + mark(b) : (wash ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + ' · ' + (b.note ? b.note + ' · ' : '') : hall ? '' : b.people + ' 👤 · ') + (b.pack ? plLabel(b.pack) + ' · ' : '') + b.amount + ' ' + T('unitSom') + ' · ' + mark(b) + (b.posted ? ' ✓' : '');
+          h += '<td class="bk' + (b.kind === 'training' ? ' tr' : b.kind === 'now' || b.kind === 'wash' ? ' use' : b.posted ? ' done' : b.due > 0 ? ' half' : '') + '" rowspan="' + rows + '"><b>' + esc(b.name) + '</b> · ' + esc(extra) +
+            (!b.kind ? restBtn(rmRoom, b) : '') + (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-adm data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
+        } else if (ts + H <= now || hr >= D.close || (wash && ts <= now)) h += '<td class="past"></td>';
         else {
-          h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" title="' + esc(T('bReserve')) + '">+</button></td>';
+          h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" data-mach="' + (c.machine || '') + '" title="' + esc(T('bReserve')) + '">+</button></td>';
         }
       }
       h += '</tr>';
     }
-    h += '</table>'; if (!hall) h += roomNow(D.state[rmRoom]);
+    h += '</table>'; if (!byDay) h += roomNow(D.state[rmRoom]);
   }
+  h += legend() + lapsedHtml((D.lapsed || []).filter(b => b.room === rmRoom));
   if (h !== rmHtml || !box.firstChild) { rmHtml = h; box.innerHTML = h; }        // същото → не пипай, за да не бяга бутонът
   box.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -465,37 +468,57 @@ async function refreshRooms() {
     }
     else if (b.dataset.day) rmPick = Number(b.dataset.day);
     else if (b.dataset.move) rmFrom = rmDay(Number(b.dataset.move)).getTime();
+    else if (b.dataset.rest) await payRest(b.dataset.rest);
+    else if (b.dataset.back) await giveBack(b.dataset.back);
+    else if (b.dataset.ts && b.dataset.mach) await washFlow(Number(b.dataset.mach), Number(b.dataset.ts));
     else if (b.dataset.ts) await timeForm({ room: rmRoom, slot: Number(b.dataset.slot) || null, fromTs: Number(b.dataset.ts) });
     else if (b.dataset.cancel) {
       const room = rmRoom, x = D.bookings.find(y => !y.kind && y.room === room && y.id === Number(b.dataset.cancel));
-      if (x && await uiConfirm(T('rmCancel', { name: x.name, sum: x.amount }))) { const r = await window.api.ask({ action: 'cancelRoom', payload: { room, id: x.id } }); if (!r.ok) await uiConfirm(T('rmError')); }
+      if (x && await uiConfirm(T('rmCancel', { name: x.name, sum: x.amount - (x.due || 0) }))) { const r = await window.api.ask({ action: 'cancelRoom', payload: { room, id: x.id } }); if (!r.ok) await uiConfirm(T('rmError')); }
     }
     refreshRooms();
   };
 }
+// Платена е само част: колко остава и бутон за доплащане.
+const keeps = (sum) => sum > 1000;                          // над 1000 сом резервацията не пропада, без значение от услугата
+const restBtn = (room, b) => (b.due > 0 ? ' <button class="mini rest" data-rest="' + esc(JSON.stringify([room, b.id, b.due, b.name])) + '">' + esc(T('hpDue', { sum: b.due }) + (b.fromTs && !keeps(b.amount || (b.paid || 0) + b.due) ? ' ' + T('hpBy', { time: clock(b.fromTs - 3600e3) }) : '')) + '</button>' : '');
+const giveBack = async (json) => { const [room, id, fromTs, sum, name] = JSON.parse(json); if (await uiConfirm(T('hpBackAsk', { name, sum })) && !(await window.api.ask({ action: 'refundLapsed', payload: { room, id, fromTs } })).ok) await uiConfirm(T('rmError')); };
+const payRest = async (json) => { const [room, id, sum, name] = JSON.parse(json); if (!(await uiConfirm(T('hpPaid', { name, sum })))) return; const r = await window.api.ask({ action: 'payRest', payload: { room, id, sum } }); if (!r.ok) await uiConfirm(T(r.error === 'late' || r.error === 'no-booking' ? 'hpLate' : 'rmError')); };
+// Знакът при всяко записване: катинар = платено изцяло, пари = резервирано с част от сумата.
+const mark = (b) => (b.due > 0 ? '💰 ' + T('hpHalf') : '🔒 ' + T('hpFull')), legend = () => '<div class="rrow muted">🔒 ' + esc(T('hpFull')) + ' &nbsp; 💰 ' + esc(T('hpHalf') + ' — ' + T('hpHalfWhy')) + '</div>';
+const lapsedHtml = (list) => list.map(b => '<div class="rrow warn">⚠ ' + esc(T(b.left ? 'hpLeft' : 'hpLapsed') + ': ' + b.name + ' · ' + (b.slot ? '№' + b.slot + ' · ' : b.machine ? '№' + b.machine + ' · ' : '') + (b.fromTs ? clock(b.fromTs, true) + ' · ' : '') + (b.refunded ? T('hpGiven', { sum: b.paid }) : T('hpPart', { sum: b.paid }) + ' · ' + T(b.refund ? 'hpKept' : 'hpGone'))) + (b.refund && !b.refunded ? ' <button class="mini" data-adm data-back="' + esc(JSON.stringify([b.room, b.id, b.fromTs, b.paid, b.name])) + '">' + esc(T('hpBack', { sum: b.paid })) + '</button>' : '') + '</div>').join('');
 const ADMIN = () => document.body.dataset.role !== 'mod';
 /* ── Какво става сега: стая или пералня, кой я ползва и докога ── */
 function roomNow(s) {
   const c = s.current, n = s.next, end = (b) => b.fromTs + b.hours * 3600e3, card = (cls, t) => '<div class="state ' + cls + '">' + t + '</div>', pay = '<button class="buy p" data-now="1">' + esc(T('bPay')) + '</button>';
   return card(c ? 'taken' : 'open', '<b>' + T(c ? 'rmTaken' : 'rmFree') + '</b>' +
-    (c ? '<span class="who">' + esc(c.name) + '</span><span>' + c.people + ' 👤</span><span>' + clock(c.fromTs) + ' — <b>' + T('rmUntil', { time: clock(end(c)) }) + '</b></span><span>' + T('rmLeft', { n: minsLeft(end(c)) }) + '</span><span>' + c.amount + ' ' + T('unitSom') + ' ✓</span>' : '') +
+    (c ? '<span class="who">' + esc(c.name) + '</span><span>' + c.people + ' 👤</span><span>' + clock(c.fromTs) + ' — <b>' + T('rmUntil', { time: clock(end(c)) }) + '</b></span><span>' + T('rmLeft', { n: minsLeft(end(c)) }) + '</span><span>' + c.amount + ' ' + T('unitSom') + ' · ' + mark(c) + '</span>' + restBtn(rmRoom, c) : '') +
     pay + (c ? '<button class="mini" data-more="1">' + esc(T('xtBtn')) + '</button><button class="mini danger" data-end="1">' + esc(T('rmEnd')) + '</button>' : '')) +
-    (n ? '<div class="rrow muted">' + T('rmNext') + ': <b>' + esc(n.name) + '</b> · ' + clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())) + '–' + clock(end(n)) + ' · ' + n.people + ' 👤</div>' : '');
+    (n ? '<div class="rrow muted">' + T('rmNext') + ': <b>' + esc(n.name) + '</b> · ' + clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())) + '–' + clock(end(n)) + ' · ' + n.people + ' 👤 · ' + mark(n) + restBtn(rmRoom, n) + '</div>' : '');
 }
 function washHtml(list) {
   return list.map(m => {
     const w = m.list[0], left = w ? minsLeft(w.until) : 0, over = w && !left;
     return '<div class="state ' + (!w ? 'open' : over ? 'over' : 'taken') + '"><b>' + T('wsMachine') + ' №' + m.machine + '</b><span>' + T(!w ? 'rmFree' : over ? 'wsOver' : 'rmTaken') + '</span>' +
-      (w ? '<span class="who">' + esc(w.name) + '</span>' + (w.note ? '<span>' + esc(w.note) + '</span>' : '') + '<span>' + clock(w.fromTs) + ' — <b>' + T('rmUntil', { time: clock(w.until) }) + '</b></span>' + (over ? '' : '<span>' + T('rmLeft', { n: left }) + '</span>') : '') +
+      (w ? '<span class="who">' + esc(w.name) + '</span>' + (w.note ? '<span>' + esc(w.note) + '</span>' : '') + '<span>' + mark(w) + '</span>' + '<span>' + clock(w.fromTs) + ' — <b>' + T('rmUntil', { time: clock(w.until) }) + '</b></span>' + (over ? '' : '<span>' + T('rmLeft', { n: left }) + '</span>') : '') +
       '<button class="buy p" data-wash="' + m.machine + '">' + esc(T('bPay')) + '</button>' +
       (w ? '<button class="mini" data-washtime="' + w.id + '" data-left="' + Math.max(left, 10) + '">⏱ ' + esc(T('wsChange')) + '</button><button class="mini danger" data-washend="' + w.id + '">' + esc(T('rmEnd')) + '</button>' : '') + '</div>' +
-      m.list.slice(1).map(x => '<div class="rrow muted">' + T('rmNext') + ': <b>' + esc(x.name) + '</b> · ' + clock(x.fromTs) + '–' + clock(x.until) + '</div>').join('');
+      m.list.slice(1).map(x => '<div class="rrow muted">' + T('rmNext') + ': <b>' + esc(x.name) + '</b> · ' + clock(x.fromTs) + '–' + clock(x.until) + ' · ' + mark(x) + '</div>').join('') +
+      (m.next ? '<div class="rrow muted">' + esc(nextText(m.next)) + restBtn('wash', m.next) + '</div>' : '');
   }).join('');
 }
 
 /* ── Плащане: първо какво, после подробностите, цената и „плати ли?". Без плащане не се записва нищо. ── */
 const paid = (name, sum) => uiConfirm(T('rmPaid', { name, sum }));
-const busyText = (b) => T('rmTaken') + ': ' + (b.name || '—') + ' ' + T('rmUntil', { time: clock(b.until) }), nextText = (n) => T('ofReserved', { time: clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())), name: n.name });
+// Резервация за по-късно: стига поне половината. Връща платеното или null.
+async function halfPaid(name, sum, from) {
+  if (from && from - 3600e3 <= Date.now() + 60000) return (await paid(name, sum)) ? sum : null;      // до час преди началото трябва да е платено всичко
+  const half = Math.ceil(sum / 2), r = await uiForm(T('bReserve') + ' — ' + name, [{ key: 'info', type: 'info', text: () => T('hpInfo', { sum, half }) + ' ' + (keeps(sum) ? T('hpKeptRule') : (from ? T('hpRule', { time: clock(from - 3600e3, true) }) : T('hpRuleC')) + ' ' + T('hpGoneRule')) },
+    { key: 'ok', label: T('hpAsk'), type: 'select', options: [{ value: '', label: T('mNo') }, { value: '1', label: T('mYes') }] }, { key: 'sum', label: T('hpSum'), type: 'number', min: half, max: sum, value: half }]);
+  if (!r) return null; const n = Number(r.sum);
+  if (!r.ok || !(n >= half && n <= sum)) { await uiConfirm(T(r.ok ? 'hpBad' : 'hpNo', { sum, half })); return null; } return n;
+}
+const busyText = (b) => T('rmTaken') + ': ' + (b.name || '—') + ' ' + T('rmUntil', { time: clock(b.until) }), nextText = (n) => (n.due > 0 ? '💰 ' : '🔒 ') + T('ofReserved', { time: clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())), name: n.name });
 const stateText = (busy, next) => [busy ? busyText(busy) : '', next && next.fromTs < rmDay0() + 864e5 ? nextText(next) : ''].filter(Boolean).join('; ');
 const rmDay0 = () => new Date().setHours(0, 0, 0, 0);
 // Компютрите за избор при плащане: и свободните, и заетите, и резервираните, и несвързаните.
@@ -522,8 +545,8 @@ async function timeForm(where) {
   if (!r) return; if (!O || !O.ok) return uiConfirm(T(O && O.error === 'work' ? 'pcWorkNow' : 'pyOffline')); if (!r.v) return uiConfirm(T('ofClosed'));
   const x = r.kind === 'p' ? O.packs.find(p => p.pack === r.v) : O.hours.find(h => String(h.hours) === r.v), name = r.name.trim() || (O.busy && O.mode === 'now' ? O.busy.name : ''), pack = r.kind === 'p' ? r.v : undefined;
   if (O.mode !== 'now' && !name) return uiConfirm(T('ofName'));
-  if (!(await paid(name || '—', x.amount))) return;
-  const booking = { room: some ? room : 'hall', slot: where.slot || O.slot || null, name, people: Number(r.people || 1), fromTs: O.mode === 'after' ? O.from : where.fromTs, walkIn: O.mode !== 'book', hours: x.hours, pack, paid: true, amount: x.amount };
+  let deposit; if (O.mode !== 'now' && x.from > Date.now() + 60000) { deposit = await halfPaid(name, x.amount, x.from); if (deposit == null) return; } else if (!(await paid(name || '—', x.amount))) return;
+  const booking = { room: some ? room : 'hall', slot: where.slot || O.slot || null, name, people: Number(r.people || 1), fromTs: O.mode === 'after' ? O.from : where.fromTs, walkIn: O.mode !== 'book', hours: x.hours, pack, paid: true, amount: x.amount, deposit };
   const d = await window.api.ask(O.mode === 'now' ? { action: 'buyTime', code: where.code || r.code, hours: x.hours, name, payload: { pack } } : { action: 'bookRoom', payload: booking });
   if (!d.ok) await uiConfirm(d.error === 'closed' ? T('ofClosed') : d.error === 'offline' ? T('pyOffline') : T(d.error === 'busy' || d.error === 'taken' ? 'rmBusy' : 'rmError'));
 }
@@ -539,20 +562,27 @@ async function moreTime(where) {
   const d = await ask('extend', h ? { hours: n, paid: r.paid, sum: i.prices[n] } : { min: n, reason: r.reason });
   if (!d.ok) await uiConfirm(T({ reason: 'xtNeedWhy', 'not-paid': 'xtNeedPaid', 'too-long': 'xtNone', busy: 'rmBusy', taken: 'rmBusy' }[d.error] || 'rmError'));
 }
-async function payAnd(payload) {
+async function payAnd(payload, from) {
   const q = await window.api.ask({ action: 'quotePay', payload }); if (!q.ok) { await uiConfirm(T('rmError')); return false; }
-  if (!(await paid(payload.name || '—', q.amount))) return false;
-  const r = await window.api.ask({ action: 'pay', payload: { ...payload, paid: true, sum: q.amount } }); if (!r.ok) await uiConfirm(T(r.error === 'busy' ? 'rmBusy' : 'rmError')); return r.ok;
+  let deposit; if (from) { deposit = await halfPaid(payload.name, q.amount, from); if (deposit == null) return false; } else if (!(await paid(payload.name || '—', q.amount))) return false;
+  const r = await window.api.ask({ action: 'pay', payload: { ...payload, paid: true, sum: q.amount, deposit } }); if (!r.ok) await uiConfirm(T(r.error === 'busy' ? 'rmBusy' : 'rmError')); return r.ok;
 }
-async function washFlow(machine) {
-  const D = await window.api.getRooms({ from: rmDay(0).getTime(), to: rmDay(1).getTime() }), L = (await window.api.getPricelist()).current.laundry, som = (n) => ' (+' + n + ' ' + T('unitSom') + ')', yes = (l) => [{ value: '', label: T('mNo') }, { value: '1', label: T('mYes') + l }];
-  const free = (m) => { const w = m.list[m.list.length - 1]; return w && w.until > Date.now() ? T('pyFrom', { time: clock(w.until) }) : T('rmFree'); }, h = (m) => two(Math.floor(m / 60)) + ':' + two(m % 60);
-  const r = await uiForm(T('plLaundry'), [{ key: 'name', label: T('phUser') },
-    { key: 'machine', label: T('wsMachine'), type: 'select', value: String(machine || (D.wash.find(m => !m.list.length || m.list[m.list.length - 1].until <= Date.now()) || D.wash[0]).machine), options: D.wash.map(m => ({ value: String(m.machine), label: '№' + m.machine + ' — ' + free(m) })) },
-    { key: 'minutes', label: T('wsTime'), type: 'select', value: '120', options: [60, 90, 120, 150, 180].map(m => ({ value: String(m), label: h(m) })) },
+// fromTs = резервация за този час; без него — пране сега (или след този, който пере).
+async function washFlow(machine, fromTs) {
+  const day = new Date(fromTs || Date.now()).setHours(0, 0, 0, 0), D = await window.api.getRooms({ from: day, to: day + 864e5 }), L = (await window.api.getPricelist()).current.laundry, som = (n) => ' (+' + n + ' ' + T('unitSom') + ')', yes = (l) => [{ value: '', label: T('mNo') }, { value: '1', label: T('mYes') + l }];
+  const now = Date.now(), end = (m) => { const w = m.list[m.list.length - 1]; return w && w.until > now ? w.until : 0; }, h = (m) => two(Math.floor(m / 60)) + ':' + two(m % 60);
+  const start = (k) => fromTs || end(D.wash[k - 1]) || now, limit = (k) => Math.min(...D.bookings.filter(b => b.room === 'wash' && b.machine === k && b.fromTs >= start(k)).map(b => b.fromTs), fromTs ? new Date(fromTs).setHours(D.close, 0, 0, 0) : Infinity);
+  const state = (m) => [end(m) ? T('pyFrom', { time: clock(end(m)) }) : T('rmFree'), m.next && isoDay(new Date(m.next.fromTs)) === isoDay(new Date()) ? nextText(m.next) : ''].filter(Boolean).join('; ');
+  const r = await uiForm(fromTs ? T('bReserve') + ': ' + T('wsMachine') + ' №' + machine + ' — ' + clock(fromTs, true) : T('plLaundry'), [{ key: 'name', label: T('phUser') },
+    ...(fromTs ? [] : [{ key: 'machine', label: T('wsMachine'), type: 'select', value: String(machine || (D.wash.find(m => !end(m)) || D.wash[0]).machine), options: D.wash.map(m => ({ value: String(m.machine), label: '№' + m.machine + ' — ' + state(m) })) }]),
+    { key: 'minutes', label: T('wsTime'), type: 'select', value: '120', options: (v) => { const k = Number(v.machine || machine), l = [60, 90, 120, 150, 180].filter(m => start(k) + m * 60000 <= limit(k)).map(m => ({ value: String(m), label: h(m) + ' (' + clock(start(k)) + '–' + clock(start(k) + m * 60000) + ')' })); return l.length ? l : [{ value: '', label: T('ofNone') }]; } },
     { key: 'repeat', label: T('plRepeat'), type: 'select', options: [{ value: '', label: T('mNo') }, { value: '1', label: T('mYes') + ' (' + L.repeat + ' ' + T('unitSom') + ')' }] }, { key: 'softener', label: T('plSoftener'), type: 'select', options: yes(som(L.softener)) }, { key: 'hot90', label: T('plHot90'), type: 'select', options: yes(som(L.hot90)) }]);
-  if (!r || !r.name.trim()) return;
-  await payAnd({ item: 'laundry', name: r.name.trim(), machine: Number(r.machine), minutes: Number(r.minutes), repeat: !!r.repeat, softener: !!r.softener, hot90: !!r.hot90, note: [r.repeat && T('plRepeat'), r.softener && T('plSoftener'), r.hot90 && T('plHot90')].filter(Boolean).join(', ') });
+  if (!r) return; const name = r.name.trim(); if (!name) return uiConfirm(T('ofName')); if (!r.minutes) return uiConfirm(T('rmBusy'));
+  const p = { name, machine: Number(r.machine || machine), minutes: Number(r.minutes), repeat: !!r.repeat, softener: !!r.softener, hot90: !!r.hot90, note: [r.repeat && T('plRepeat'), r.softener && T('plSoftener'), r.hot90 && T('plHot90')].filter(Boolean).join(', ') };
+  if (!fromTs) return payAnd({ item: 'laundry', ...p });
+  const b = { room: 'wash', fromTs, ...p }, q = await window.api.ask({ action: 'quoteRoom', payload: b }), bad = (e) => uiConfirm(T(e === 'busy' ? 'rmBusy' : 'rmError')); if (!q.ok) return bad(q.error);
+  const deposit = await halfPaid(name, q.booking.amount, fromTs); if (deposit == null) return;
+  const d = await window.api.ask({ action: 'bookRoom', payload: { ...b, paid: true, amount: q.booking.amount, deposit } }); if (!d.ok) await bad(d.error);
 }
 async function payFlow() {
   const D = await window.api.getRooms({ from: rmDay0(), to: rmDay0() + 864e5 }), pcs = (await window.api.getClients()).filter(c => c.kind === 'office'), free = pcs.filter(c => c.online && c.status !== 'active' && !c.busy && !(c.reservations || []).some(r => r.fromTs <= Date.now())).length + '/' + pcs.length;
@@ -581,7 +611,7 @@ const HOURS = [0.5, 1, 2, 3, 4, 6, 8, 24, 48, 72, 120, 168].map(h => ({ value: S
 let svHtml = '';
 async function refreshService() {
   const box = $('#service'), D = await window.api.getService(); if (!box || !D) return;
-  const when = (j) => clock(j.fromTs, true) + ' — ' + clock(j.until, true), about = (j) => '<span class="who">' + esc(j.name) + '</span>' + (j.phone ? '<span>☎ ' + esc(j.phone) + '</span>' : '') + '<span>' + esc(jobName(j.what)) + '</span>' + (j.device ? '<span class="muted">' + esc(j.device) + '</span>' : '');
+  const when = (j) => clock(j.fromTs, true) + ' — ' + clock(j.until, true), about = (j) => '<span class="who">' + esc(j.name) + '</span>' + (j.phone ? '<span>☎ ' + esc(j.phone) + '</span>' : '') + '<span>' + esc(jobName(j.what)) + '</span>' + (j.device ? '<span class="muted">' + esc(j.device) + '</span>' : '') + '<span>' + mark(j) + '</span>' + (j.done ? '' : restBtn('service', { ...j, fromTs: j.plan }));
   const acts = (j) => '<button class="mini" data-jobtime="' + j.id + '">⏱ ' + esc(T('wsChange')) + '</button><button class="mini ok" data-jobend="' + j.id + '">✓ ' + esc(T('svDone')) + '</button>';
   let h = '<div class="rtitle rooms-h"><button class="buy p" data-job="0">' + esc(T('bPay')) + '</button><button class="buy" data-adm data-worker="new">' + esc(T('svAdd')) + '</button></div>';
   for (const w of D.workers) {
@@ -591,12 +621,14 @@ async function refreshService() {
       '<button class="mini" data-adm data-worker="' + w.id + '" title="' + esc(T('phName')) + '">✎</button>' + (D.workers.length > 1 ? '<button class="mini danger" data-adm data-fire="' + w.id + '" title="' + esc(T('aRemove')) + '">✕</button>' : '') + '</div>' +
       w.list.filter(j => j !== c).map(j => '<div class="rrow job">🗓 <b>' + when(j) + '</b> ' + about(j) + acts(j) + '</div>').join('');
   }
+  h += legend() + lapsedHtml((await window.api.getRooms({ from: rmDay0(), to: rmDay0() + 864e5 })).lapsed.filter(b => b.room === 'service'));
   if (D.done.length) h += '<div class="rtitle">' + esc(T('svDone')) + '</div>' + D.done.map(j => { const w = D.workers.find(x => x.id === j.worker); return '<div class="rrow job muted">✓ ' + clock(j.doneAt, true) + ' ' + about(j) + '<span>' + j.amount + ' ' + T('unitSom') + '</span>' + (w ? '<span>' + esc(workerName(w)) + '</span>' : '') + '</div>'; }).join('');
   if (h !== svHtml || !box.firstChild) { svHtml = h; box.innerHTML = h; }
   box.onclick = async (e) => {
-    const d = (e.target.closest('button') || {}).dataset, ask = async (action, payload) => { const r = await window.api.ask({ action, payload }); if (!r.ok) await uiConfirm(T(r.error === 'busy' ? 'rmBusy' : r.error === 'has-jobs' ? 'svHasJobs' : 'rmError')); }; if (!d) return;
+    const d = (e.target.closest('button') || {}).dataset, ask = async (action, payload) => { const r = await window.api.ask({ action, payload }); if (!r.ok) await uiConfirm(T(r.error === 'busy' ? 'rmBusy' : r.error === 'has-jobs' ? 'svHasJobs' : r.error === 'not-paid' ? 'hpFirst' : 'rmError')); }; if (!d) return;
     const job = (id) => D.workers.flatMap(w => w.list).find(j => j.id === Number(id));
-    if (d.job != null) await serviceFlow(Number(d.job));
+    if (d.rest) await payRest(d.rest);
+    else if (d.job != null) await serviceFlow(Number(d.job));
     else if (d.jobend) { if (await uiConfirm(T('svDoneAsk', { name: job(d.jobend).name }))) await ask('endJob', { id: Number(d.jobend) }); }
     else if (d.jobtime) {
       const j = job(d.jobtime), r = await uiForm(T('wsChange') + ' — ' + j.name, [{ key: 'h', label: T('svLeft'), type: 'number', min: 0.1, value: Math.max(0.5, Math.round((j.until - Math.max(Date.now(), j.fromTs)) / 360000) / 10) }, { key: 'worker', label: T('svWorker'), type: 'select', value: String(j.worker), options: D.workers.map(w => ({ value: String(w.id), label: workerName(w) })) }]);
@@ -616,7 +648,7 @@ async function serviceFlow(worker) {
   if (!r || !r.name.trim()) return; let amount;
   if (r.what === 'repair') { amount = Number(await uiPrompt(T('pySum'), '')); if (!(amount > 0)) return; }
   const fromTs = r.from ? new Date(r.from).getTime() : 0;
-  await payAnd({ item: 'service', name: r.name.trim(), phone: r.phone, what: r.what, device: r.device.trim(), worker: Number(r.worker), minutes: Number(r.minutes), fromTs, amount, note: jobName(r.what) + (r.device.trim() ? ', ' + r.device.trim() : '') });
+  await payAnd({ item: 'service', name: r.name.trim(), phone: r.phone, what: r.what, device: r.device.trim(), worker: Number(r.worker), minutes: Number(r.minutes), fromTs, amount, note: jobName(r.what) + (r.device.trim() ? ', ' + r.device.trim() : '') }, fromTs > now ? fromTs : 0);
 }
 async function passFlow() {
   const r = await uiForm(T('acChange'), [{ key: 'admin', label: T('acAdmin'), type: 'password' }, { key: 'again', label: T('acAgain'), type: 'password' }, { key: 'mod', label: T('acMod'), type: 'password' }]); if (!r || (!r.admin && !r.mod)) return;
