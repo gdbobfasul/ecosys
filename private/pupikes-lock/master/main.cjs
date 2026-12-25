@@ -30,6 +30,7 @@ get('get-app-install', () => server.appInstall());
 get('get-info', () => ({ port: PORT, ips: localIps(), role: access.role }));
 get('get-groups', () => server.groups());
 get('get-rooms', (q) => server.rooms(q));
+get('get-printed', () => server.printed());
 get('get-service', () => server.service());
 const run = (p) => (p && allowed(access.role, p.action) ? server.cmd(p, access.role) : { ok: false, error: 'denied' });
 ipcMain.handle('ask', (_ev, p) => run(p));                 // като cmd, но с отговор

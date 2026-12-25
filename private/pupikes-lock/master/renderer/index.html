@@ -16,21 +16,20 @@
   <div id="server" class="server"><span data-i18n="srvLabel">Сървър:</span> <b id="srv">…</b></div>
 </header>
 
-<div class="bar">
+<nav id="menu" class="bar"></nav>
+<div class="bar tools">
   <button id="pay" class="buy p" data-i18n="bPay">💰 Плащане</button>
   <button id="addPc" data-adm class="buy" data-i18n="bAddPc">➕ Компютър</button>
-  <button id="showRooms" class="buy" data-i18n="bReserve">🗓 Резервирай</button>
-  <button id="showRoster" class="buy" data-i18n="bCourses">🎓 Обучения</button>
-  <button id="showService" class="buy" data-i18n="svTab">🔧 Сервиз</button>
-  <button id="showPrices" data-adm class="buy ghost" data-i18n="bPrices">💲 Ценоразпис</button>
-  <button id="showAcct" data-adm class="buy ghost" data-i18n="bAcct">📊 Счетоводство</button>
-  <button id="showAI" data-adm class="buy ghost" data-i18n="bAI">🧠 ИИ</button>
+  <button data-view="prices" data-adm class="buy ghost" data-i18n="bPrices">💲 Ценоразпис</button>
+  <button data-view="acct" data-adm class="buy ghost" data-i18n="bAcct">📊 Счетоводство</button>
+  <button data-view="ai" data-adm class="buy ghost" data-i18n="bAI">🧠 ИИ</button>
   <span class="hint" data-i18n="hintName">Име се сменя, уникалният код — не.</span>
   <div class="spacer"></div>
   <span class="legend"><i class="d on"></i><span data-i18n="lgActive">активен</span> <i class="d exp"></i><span data-i18n="lgLocked">заключен</span> <i class="d wait"></i><span data-i18n="lgWait">чака</span> <i class="d off"></i><span data-i18n="lgOff">офлайн</span></span>
 </div>
 <div id="roster" class="roster" style="display:none"></div>
 <div id="rooms" class="roster" style="display:none"></div>
+<div id="printer" class="roster" style="display:none"></div>
 <div id="service" class="roster" style="display:none"></div>
 <div id="prices" class="roster" style="display:none"></div>
 <div id="acct" class="roster" style="display:none"></div>

@@ -135,3 +135,5 @@ body[data-role=mod] [data-adm] { display:none !important; }
 .job { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding-left:28px; } .job .who { font-weight:700; } .mini.ok { background:#1f5a3a; }
 body.login { display:flex; align-items:center; justify-content:center; min-height:100vh; } body.login .modal-box { width:400px; } body.login .rrow { display:flex; align-items:center; gap:10px; border:0; } body.login [hidden] { display:none; } #err { min-height:20px; font-size:13px; }
 .modal-field.check { flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:10px; font-size:15px; } .modal-field.check input { width:20px; height:20px; }
+#menu { gap:8px; padding:10px 16px; } #menu .buy { font-size:15px; padding:9px 14px; } .bar .buy.on { background:var(--accent); color:#1a1200; border-color:var(--accent); font-weight:700; }
+.print-t { max-width:620px; } .print-t td { text-align:center; padding:7px; }

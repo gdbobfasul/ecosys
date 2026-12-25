@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   getAppInstall: () => ipcRenderer.invoke('get-app-install'),
   getInfo: () => ipcRenderer.invoke('get-info'),
   getRooms: (q) => ipcRenderer.invoke('get-rooms', q),
+  getPrinted: () => ipcRenderer.invoke('get-printed'),
   getService: () => ipcRenderer.invoke('get-service'),
   access: () => ipcRenderer.invoke('access'),
   login: (pass) => ipcRenderer.invoke('login', pass),

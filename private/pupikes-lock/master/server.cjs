@@ -257,6 +257,7 @@ class LockServer {
     if (b && b.slot != null) this._sendReservations(b.slot);
     this.saveStore(); this.onChange('list'); return { ok: true };
   }
+  printed() { return { prices: { ...M.DEFAULT_PRICELIST.printer, ...M.currentPricelist(this.store).printer }, list: (this.store.ledger || []).filter(x => x.item === 'printer').slice(-30).reverse() }; }
   service() { return M.serviceState(this.store); }
   // Кое заема компютъра в [from, to): чуждо записване или обучение.
   _taken(slot, from, to, user) {

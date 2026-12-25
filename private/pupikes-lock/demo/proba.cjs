@@ -29,6 +29,7 @@ function seed(s) {
   learn(5, 'typing', 'm1', 'club', ['Айбек', 'Салтанат', 'Марат', 'Жылдыз', 'Руслан']); learn(3, 'english', 'y1', 'club', ['Анна', 'Борис', 'Чолпон']); learn(2, 'programming', 'y2', 'club', ['Эрлан', 'Диана']);
   const now = Date.now(), walk = (room, name, people, hours) => { const p = { room, name, people, hours, walkIn: true }, q = M.quoteRoom(s, p, now); if (q.ok) M.bookRoom(s, { ...p, paid: true, amount: q.booking.amount }, now); };
   walk('room3', 'Семейство Петрови', 4, 2); M.startWash(s, { machine: 1, name: 'Гүлнара', minutes: 120 }, now - 40 * 60000); M.recordPayment(s, { item: 'laundry', amount: 150, name: 'Гүлнара' });
+  M.recordPayment(s, { item: 'printer', amount: 390, name: 'Анна — цветно × 13' });
   M.startJob(s, { worker: 1, name: 'Канат', phone: '0555 123456', what: 'pc:windows', device: 'лаптоп HP, бавен', minutes: 180, amount: 500 }, now - 50 * 60000); M.startJob(s, { worker: 1, name: 'Лена', what: 'app:heavy', device: 'Photoshop', minutes: 120, amount: 1000 }, now);
   const book = (room, d, h, hours, name, people, slot) => {
     const p = { room, slot, name, people, fromTs: at(d, h), hours }, now = Math.min(Date.now(), p.fromTs - H), q = M.quoteRoom(s, p, now);   // миналите часове са записани навреме
