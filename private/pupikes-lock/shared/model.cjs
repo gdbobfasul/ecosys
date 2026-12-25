@@ -177,8 +177,8 @@ function currentPricelist(store) {
 function setPricelist(store, pl) { ensureStore(store); if (pl && typeof pl === 'object') store.pricelist = pl; return { ok: true, pricelist: store.pricelist }; }
 
 // Цена за обучение по МЯСТО: 'onsite' = на място, 'home' = от вкъщи. null = не се предлага.
-function trainingPeriodPrice(pricelist, course, periodKey, place) {
-  const p = (((pricelist || DEFAULT_PRICELIST).trainingPeriods || {})[course] || {})[periodKey];
+function trainingPeriodPrice(pricelist, course, periodKey, place) {                     // трите курса по машинопис са на една цена
+  const p = (((pricelist || DEFAULT_PRICELIST).trainingPeriods || {})[/^typing/.test(course) ? 'typing' : course] || {})[periodKey];
   return p ? p[place === 'home' ? 1 : 0] : null;
 }
 

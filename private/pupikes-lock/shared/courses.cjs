@@ -12,14 +12,14 @@ function loadBundled() {
 }
 
 /* ───────────── Правила (Tsenorazpisi_Bishkek, 23.12.2026) ───────────── */
-const COURSES = ['programming', 'english', 'italian', 'bulgarian', 'typing', 'ai'];
-const PERIODS = { programming: ['m3', 'm6', 'y2'], english: ['m3', 'm6', 'y1'], italian: ['m3', 'm6', 'y1'], bulgarian: ['m3', 'm6', 'y1'], typing: ['m1'], ai: ['m1'] };
+const COURSES = ['programming', 'english', 'italian', 'bulgarian', 'typing_bg', 'typing', 'typing_en', 'ai'];   // typing = руската подредба
+const PERIODS = { programming: ['m3', 'm6', 'y2'], english: ['m3', 'm6', 'y1'], italian: ['m3', 'm6', 'y1'], bulgarian: ['m3', 'm6', 'y1'], typing_bg: ['m1'], typing: ['m1'], typing_en: ['m1'], ai: ['m1'] };
 const MONTHS = { m1: 1, m3: 3, m6: 6, y1: 12, y1m3: 15, y1m6: 18, y2: 24 };
 // places = къде може; min = от колко души тръгва; quarter = тръгва само на 13-о (яну/апр/юли/окт), иначе щом се съберат;
 // alone = в клуба иска час без друг курс.
 function rule(course, period) {
   if (!(PERIODS[course] || []).includes(period)) return null;
-  if (course === 'typing') return { places: ['club'], min: 5, quarter: false, alone: false };
+  if (/^typing/.test(course)) return { places: ['club'], min: 5, quarter: false, alone: false };
   if (course === 'ai') return { places: ['home', 'club'], min: 6, quarter: false, alone: true };
   if (period === 'm3' || period === 'm6') return { places: ['home'], min: 5, quarter: false, alone: false };
   return { places: ['home', 'club'], min: 6, quarter: true, alone: false };

@@ -21,7 +21,7 @@ const many = (s, k, o, env) => { let r; for (let i = 0; i < k; i++) { r = enroll
 console.log('\n== Дати ==');
 test('календарът съвпада с този на учебната платформа (build.py) за всички курсове и начала', () => {
   const f = path.join(__dirname, '../docs/platform/data/courses.json'); if (!fs.existsSync(f)) { console.log('    (няма data/ — пусни build.py)'); return; }
-  const P = { programming: ['programming', 'y2'], programming_m3: ['programming', 'm3'], programming_m6: ['programming', 'm6'], typing: ['typing', 'm1'], ai: ['ai', 'm1'] };
+  const P = { typing_bg: ['typing_bg', 'm1'], typing_en: ['typing_en', 'm1'], programming: ['programming', 'y2'], programming_m3: ['programming', 'm3'], programming_m6: ['programming', 'm6'], typing: ['typing', 'm1'], ai: ['ai', 'm1'] };
   let days = 0;
   for (const c of JSON.parse(fs.readFileSync(f, 'utf8')).courses) for (const g of c.groups) {
     const cal = C.calendar(...(P[c.key] || [c.key, 'y1']), g.start); assert.strictEqual(cal.entries.length, g.entries.length, c.key + ' ' + g.start);
@@ -46,8 +46,8 @@ test('всяко начало през годината дава пълен ку
   for (let i = 0; i < 366; i++) { const s = C.addDays('2027-01-01', i), c = C.calendar('italian', 'm3', s); assert.strictEqual(c.entries.filter(e => e.kind === 'core').length, 39, s); assert(c.dates.every((d, k) => d >= s && (!k || d > c.dates[k - 1])), s); }
 });
 test('съдържание: 3 и 6 месеца завършват с изпит; програмирането има отделни програми', () => {
-  for (const [c, p, len] of [['english', 'm3', 39], ['english', 'm6', 78], ['italian', 'm3', 39], ['italian', 'm6', 78], ['italian', 'y1', 156], ['bulgarian', 'm3', 39], ['bulgarian', 'm6', 78], ['programming', 'm3', 39], ['programming', 'm6', 78], ['programming', 'y2', 312], ['typing', 'm1', 20], ['ai', 'm1', 21]]) {
-    const k = C.calendar(c, p, '2027-01-13').lessons; assert.strictEqual(k.length, len, c + p); assert(k.every(l => l.slides.length && (l.task || l.type === 'exam')), c + p); if (c !== 'typing' && c !== 'ai') assert.strictEqual(k[len - 1].type, 'exam', c + p);
+  for (const [c, p, len] of [['english', 'm3', 39], ['english', 'm6', 78], ['italian', 'm3', 39], ['italian', 'm6', 78], ['italian', 'y1', 156], ['bulgarian', 'm3', 39], ['bulgarian', 'm6', 78], ['programming', 'm3', 39], ['programming', 'm6', 78], ['programming', 'y2', 312], ['typing', 'm1', 20], ['typing_bg', 'm1', 20], ['typing_en', 'm1', 20], ['ai', 'm1', 21]]) {
+    const k = C.calendar(c, p, '2027-01-13').lessons; assert.strictEqual(k.length, len, c + p); assert(k.every(l => l.slides.length && (l.task || l.type === 'exam')), c + p); if (!/^typing/.test(c) && c !== 'ai') assert.strictEqual(k[len - 1].type, 'exam', c + p);
   }
   const t = (p) => C.calendar('programming', p, '2027-01-13').lessons.map(l => l.title).join('|');
   assert(/Паскал/.test(t('m3')) && /PHP/.test(t('m3')) && /логика/i.test(t('m3')) && /Node\.js/.test(t('m6')) && /JavaScript/.test(t('m6')) && /PHP/.test(t('m6')));

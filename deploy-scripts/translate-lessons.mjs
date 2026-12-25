@@ -11,7 +11,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), LL = createRequire(import.meta.url)(path.join(ROOT, 'private/pupikes-lock/shared/lesson-langs.cjs'));
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1]; };
 const only = opt('course'), max = Number(opt('max', Infinity)), model = opt('model', 'sonnet'), PAR = Number(opt('par', 3));
-const COURSES = ['italian', 'english', 'bulgarian', 'typing', 'ai', 'programming_m3', 'programming_m6', 'programming'].filter((c) => !only || c === only);
+const COURSES = ['italian', 'english', 'bulgarian', 'typing_bg', 'typing', 'typing_en', 'ai', 'programming_m3', 'programming_m6', 'programming'].filter((c) => !only || c === only);
 const NAME = { en: 'English', ru: 'Russian', uk: 'Ukrainian', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', pt: 'European Portuguese', ar: 'Arabic', hi: 'Hindi', ja: 'Japanese', ky: 'Kyrgyz', 'zh-Hant': 'Traditional Chinese', bg: 'Bulgarian' };
 const ALL = ['ru', 'ky', 'en', 'uk', 'de', 'fr', 'es', 'it', 'pt', 'ar', 'hi', 'ja', 'zh-Hant'];
 const want = args.includes('all') ? ALL : args.filter((a) => NAME[a]);
@@ -19,10 +19,10 @@ const NOTE = {
   english: 'The course teaches ENGLISH. Every English word, phrase and example is study material: keep it exactly. Translate only the Bulgarian explanations and glosses.',
   italian: 'The course teaches ITALIAN. Every Italian word, phrase and example is study material: keep it exactly. Translate only the Bulgarian explanations and glosses.',
   bulgarian: 'The course teaches BULGARIAN to foreigners; explanations are in RUSSIAN. Every Bulgarian word, phrase and example is study material: keep it exactly, in Cyrillic. Translate only the Russian explanations and glosses. If an item is entirely Bulgarian study material, return it unchanged.',
-  typing: 'The course teaches touch typing on the Russian ЙЦУКЕН and the Latin layouts. Keep key names, letter rows and practice texts (Russian or English) exactly; translate only the explanations and tasks.',
+  typing: 'The course teaches touch typing on one keyboard layout (Bulgarian БДС, Russian ЙЦУКЕН or English QWERTY). Keep key names, letter rows, and practice words, sentences and document samples in the language of that layout exactly; translate only the explanations and tasks.',
   programming: 'The course teaches programming. Keep code, commands, file names, identifiers, technical terms and numbers exactly.', ai: 'The course teaches using AI assistants. Keep product names, commands and code exactly.'
 };
-const noteOf = (c) => NOTE[c] || NOTE.programming;
+const noteOf = (c) => NOTE[/^typing/.test(c) ? 'typing' : c] || NOTE.programming;
 
 function ask(prompt) {
   return new Promise((ok, no) => {
@@ -38,7 +38,7 @@ const CYR = ['ru', 'ky', 'uk', 'bg'];
 function good(lang, src, x, course) {
   if (typeof x !== 'string' || !x.trim() || nums(x) !== nums(src) || holes(x) !== holes(src)) return false;
   if (/\.\.\.|…/.test(x) && !/\.\.\.|…/.test(src)) return false;                                     // недовършен превод
-  if (!CYR.includes(lang) && !['bulgarian', 'typing'].includes(course) && /[А-Яа-яЁё]/.test(x)) return false;   // останала кирилица
+  if (!CYR.includes(lang) && !/^(bulgarian|typing)/.test(course) && /[А-Яа-яЁё]/.test(x)) return false;   // останала кирилица
   return true;
 }
 async function translate(lang) {

@@ -92,7 +92,7 @@ const free = (l, X) => blocks(l).flatMap((b) => (b.type === 'bullets' ? b.items 
 // l, all, sources: уроците, както са написани; X: езикът на курсиста
 function make(course, l, all, at, sources, seed, X) {
   if (!l) return []; const r = random(course + '|' + seed), exam = l.type === 'exam', before = all.slice(0, at), lessons = before.filter((x) => x.type !== 'exam');
-  if (course === 'typing') return TYPING(l, sources, exam, r, X.T).concat(exam ? free(l, X) : []);
+  if (/^typing/.test(course)) return TYPING(l, sources, exam, r, X.T, course).concat(exam ? free(l, X) : []);
   let own = sources || [l];
   if (exam) { const from = /^ТЕСТ/.test(l.title) ? before.map((x) => x.type).lastIndexOf('exam') + 1 : 0; own = before.slice(from).filter((x) => x.type !== 'exam'); if (/Логика/.test(l.title)) own = own.concat(l); }
   if (/^(Преговор|Повторение|Обобщение)/i.test(l.title) && !sources) own = lessons.filter((x) => x.month === l.month).concat(l);

@@ -11,7 +11,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 
 const STKEY = { active: 'stActive', expired: 'stExpired', waiting: 'stWaiting', unlocked: 'stUnlocked', offline: 'stOffline', admin: 'stAdmin', empty: 'stEmpty', over: 'wsOver' };
 const stName = s => T(STKEY[s] || '') || s;
-const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', italian: 'cItalian', bulgarian: 'cBulgarian', typing: 'cTyping', ai: 'cAi' };
+const COURSE_KEY = { programming: 'cProgramming', english: 'cEnglish', italian: 'cItalian', bulgarian: 'cBulgarian', typing_bg: 'cTypingBg', typing: 'cTypingRu', typing_en: 'cTypingEn', ai: 'cAi' };
 const courseName = c => T(COURSE_KEY[c] || '') || c;
 const PERIOD_KEY = { hour: 'pHour', m1: 'pM1', m3: 'pM3', m6: 'pM6', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2' };
 const periodName = p => T(PERIOD_KEY[p] || '') || p;
