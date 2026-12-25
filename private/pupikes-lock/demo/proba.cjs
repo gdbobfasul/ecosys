@@ -1,0 +1,45 @@
+// Version: 1.0252
+/* Проба на Pupikes-Club-Manager: истинската програма на администратора с ИЗМИСЛЕН клуб.
+   Данните са във временна папка и започват наново при всяко пускане; слуша само на този компютър;
+   нищо не заключва, не инсталира и не пипа истинските данни. Пускане: start-proba.cmd */
+'use strict';
+const { app } = require('electron');
+const fs = require('fs'), os = require('os'), path = require('path');
+const dir = path.join(os.tmpdir(), 'pupikes-club-proba'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} fs.mkdirSync(path.join(dir, 'Pupikes-Lock'), { recursive: true });
+app.commandLine.appendSwitch('lang', 'bg');
+app.setPath('appData', dir); app.setPath('userData', path.join(dir, 'Pupikes-Lock'));
+
+const M = require('../shared/model.cjs'), { LockServer } = require('../master/server.cjs'), WebSocket = require('ws');
+const PORT = 7791, H = 3600 * 1000, P = LockServer.prototype, realStart = P.start;
+const at = (d, h) => { const x = new Date(); x.setHours(h, 0, 0, 0); x.setDate(x.getDate() + d); return x.getTime(); };
+
+// Без истински ИИ и инсталации.
+P._ensureAI = () => Promise.resolve({ ok: true, started: false });
+P._proposeInstall = P._proposeTorrent = function (t) { M.setTaskStatus(this.store, t.id, 'failed', 'това е проба: нищо не се инсталира'); this.saveStore(); this.onChange('list'); };
+
+const PCS = [['ИГРИ-1', 'Азамат', 2], ['ИГРИ-2', 'Мария', 1], ['ИГРИ-3', '', 0], ['ОФИС-4', 'Бакыт', 3], ['ОФИС-5', '', 0], ['ОФИС-6', '', 0]];
+function seed(s) {
+  PCS.forEach(([name, user], i) => { const code = 'PROBA-' + (i + 1); M.registerComputer(s, { code, host: name }); M.renameComputer(s, code, name); M.assignComputer(s, code, 'office', i + 1); s.computers[code].user = user || null; });
+  const book = (room, d, h, hours, name, people, slot) => {
+    const p = { room, slot, name, people, fromTs: at(d, h), hours }, now = Math.min(Date.now(), p.fromTs - H), q = M.quoteRoom(s, p, now);   // миналите часове са записани навреме
+    if (q.ok) M.bookRoom(s, { ...p, paid: true, amount: q.booking.amount }, now);
+  };
+  for (const [d, h, n, name, slot] of [[0, 9, 2, 'Нурлан', 1], [0, 10, 3, 'Елена', 3], [0, 19, 3, 'Тимур', 1], [0, 18, 2, 'Айгерим', 3], [0, 20, 2, 'Данияр', 5], [0, 21, 2, 'Олег', 6], [1, 10, 2, 'Мария', 2], [1, 14, 4, 'Азамат', 1], [1, 17, 3, 'Нурлан', 4], [2, 12, 5, 'Тимур', 3], [3, 16, 2, 'Елена', 2]]) book('hall', d, h, n, name, 1, slot);
+  for (const [d, h, n, name, k] of [[0, 9, 2, 'Семейство Иванови', 4], [0, 19, 3, 'Рожден ден — Айпери', 6], [1, 18, 4, 'Компания на Бакыт', 5], [3, 15, 2, 'Елена', 2], [5, 18, 6, 'Празник — Нурлан', 6]]) book('room3', d, h, n, name, k);
+  for (const [d, h, n, name, k] of [[0, 9, 1, 'Тимур', 2], [0, 20, 3, 'Данияр', 4], [1, 16, 2, 'Азамат', 2], [2, 19, 3, 'Олег', 3], [4, 17, 2, 'Мария', 1]]) book('ps5', d, h, n, name, k);
+}
+// Измислен компютър в залата: брои платеното време и изпълнява бутоните на администратора.
+function pc(i, hours) {
+  const code = 'PROBA-' + (i + 1), ws = new WebSocket('ws://127.0.0.1:' + PORT); let left = hours * H / 1000 - i * 260, status = left > 0 ? 'active' : 'waiting'; if (left < 0) left = 0;
+  const say = (type) => { if (ws.readyState === 1) ws.send(JSON.stringify({ type, code, host: PCS[i][0], status, remainingSec: left, disks: [{ drive: 'C:', freeGB: 80, totalGB: 240 }, { drive: 'D:', freeGB: 410, totalGB: 930 }] })); };
+  ws.on('open', () => say('hello')); ws.on('error', () => {});
+  ws.on('message', (b) => { const m = JSON.parse(b);
+    if (m.type === 'grant') { left += m.hours * 3600; status = left > 0 ? 'active' : status; } else if (m.type === 'lock') status = 'expired'; else if (m.type === 'unlock') status = 'active'; else return;
+    say('status'); });
+  setInterval(() => { if (status === 'active' && left > 0 && --left === 0) { status = 'expired'; say('status'); } else if (left % 5 === 0) say('status'); }, 1000);
+}
+P.start = function () { seed(this.store); this.saveStore(); const r = realStart.call(this, PORT, '127.0.0.1'); this.wss.on('listening', () => PCS.forEach((x, i) => pc(i, x[2]))); return r; };
+
+app.on('browser-window-created', (_e, w) => { w.on('page-title-updated', (e) => e.preventDefault()); w.maximize();
+  w.webContents.once('did-finish-load', () => { w.setTitle('ПРОБА — Pupikes-Club-Manager (измислени данни)'); setTimeout(() => w.isDestroyed() || w.webContents.executeJavaScript("document.querySelector('#showRooms').click()").catch(() => {}), 800); }); });
+if (app.requestSingleInstanceLock()) require('../master/main.cjs'); else app.quit();
