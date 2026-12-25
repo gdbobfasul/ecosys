@@ -21,11 +21,19 @@ class Session {
     return this.status;
   }
 
-  grant(hours) {
+  /* add = остатъкът не се губи: новото време се добавя към него */
+  grant(hours, { add, sec } = {}) {
     hours = Math.max(0, Math.floor(Number(hours) || 0));
-    this.remainingSec = hours * 3600;
+    this.remainingSec = (add ? Math.max(0, this.remainingSec) : 0) + (sec > 0 ? Math.floor(sec) : hours * 3600);
     this.status = this.remainingSec > 0 ? 'active' : 'waiting';
     this.save(); this._emit();
+  }
+
+  /* още време за същия човек; заключеният от администратора остава заключен */
+  extend(sec) {
+    sec = Math.floor(Number(sec) || 0); if (sec <= 0 || this.remainingSec < 0 || !['active', 'expired'].includes(this.status)) return;
+    if (this.remainingSec === 0) this.status = 'active';
+    this.remainingSec += sec; this.save(); this._emit();
   }
 
   /* извиква се веднъж в секунда докато брои */

@@ -9,7 +9,9 @@ const dir = path.join(os.tmpdir(), 'pupikes-club-proba'); try { fs.rmSync(dir, {
 app.commandLine.appendSwitch('lang', 'bg');
 app.setPath('appData', dir); app.setPath('userData', path.join(dir, 'Pupikes-Lock'));
 
-new (require('../shared/access.cjs').Access)(path.join(dir, 'Pupikes-Lock', 'access.json')).set({ admin: '111111', mod: '222222' });   // пароли само за пробата
+const ENV = (() => { try { return fs.readFileSync(path.join(__dirname, '../../configs/.env'), 'utf8'); } catch { return ''; } })(), pass = (k, d) => ((ENV.match(new RegExp('^' + k + '=(.*)$', 'm')) || [])[1] || '').trim() || d;
+const ADMIN = pass('CLUB_ADMIN_PASS', '111111'), MOD = pass('CLUB_MOD_PASS', '222222');   // истинските са само в .env, не в git
+new (require('../shared/access.cjs').Access)(path.join(dir, 'Pupikes-Lock', 'access.json')).set({ admin: ADMIN, mod: MOD });
 const M = require('../shared/model.cjs'), T = require('../shared/trainings.cjs'); require('../shared/lan.cjs').announce = () => {};   // пробата не се обажда на истински компютри
 const { LockServer } = require('../master/server.cjs'), WebSocket = require('ws');
 const PORT = 7791, H = 3600 * 1000, P = LockServer.prototype, realStart = P.start;
@@ -42,12 +44,12 @@ function pc(i, hours) {
   const say = (type) => { if (ws.readyState === 1) ws.send(JSON.stringify({ type, code, host: PCS[i][0], status, remainingSec: left, disks: [{ drive: 'C:', freeGB: 80, totalGB: 240 }, { drive: 'D:', freeGB: 410, totalGB: 930 }] })); };
   ws.on('open', () => say('hello')); ws.on('error', () => {});
   ws.on('message', (b) => { const m = JSON.parse(b);
-    if (m.type === 'grant') { left += m.hours * 3600; status = left > 0 ? 'active' : status; } else if (m.type === 'lock') status = 'expired'; else if (m.type === 'unlock') status = 'active'; else return;
+    if (m.type === 'grant') { left = (m.add ? left : 0) + (m.sec || m.hours * 3600); status = left > 0 ? 'active' : status; } else if (m.type === 'extend') { left += m.sec; status = 'active'; } else if (m.type === 'lock') status = 'expired'; else if (m.type === 'unlock') status = 'active'; else return;
     say('status'); });
   setInterval(() => { if (status === 'active' && left > 0 && --left === 0) { status = 'expired'; say('status'); } else if (left % 5 === 0) say('status'); }, 1000);
 }
 P.start = function () { seed(this.store); this.saveStore(); const r = realStart.call(this, PORT, '127.0.0.1'); this.wss.on('listening', () => PCS.forEach((x, i) => pc(i, x[2]))); return r; };
 
 app.on('browser-window-created', (_e, w) => { w.on('page-title-updated', (e) => e.preventDefault()); w.maximize();
-  w.webContents.once('did-finish-load', () => { w.setTitle('ПРОБА — Pupikes-Club-Manager (измислени данни). Парола: администратор 111111, модератор 222222'); }); });
+  w.webContents.once('did-finish-load', () => { w.setTitle('ПРОБА — Pupikes-Club-Manager (измислени данни). Парола: администратор ' + ADMIN + ', модератор ' + MOD); }); });
 if (app.requestSingleInstanceLock()) require('../master/main.cjs'); else app.quit();

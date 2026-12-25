@@ -214,7 +214,48 @@ class LockServer {
   // Не взимаме пари за час, който компютърът не може да даде.
   _cannotSell(code, h, user) {
     const l = this.live.get(code), c = this.store.computers[code], t = Date.now(); if (!l || !l.online) return { ok: false, error: 'offline' };
-    const x = c && c.kind === 'office' && this._taken(c.slot, t, t + h * M.HOUR_MS, user); return x ? { ok: false, error: 'taken', at: x.fromTs, name: x.name, course: x.course || null } : null;
+    const from = t + this._stay(code, user).sec * 1000, x = c && c.kind === 'office' && this._taken(c.slot, from, from + h * M.HOUR_MS, user); return x ? { ok: false, error: 'taken', at: x.fromTs, name: x.name, course: x.course || null } : null;
+  }
+  // Колко неизтекло платено време има човекът на компютъра (остатък или собственото му записване за този час).
+  // На заключен компютър остатъкът е на същия човек; друг, който купува, започва отначало.
+  _stay(code, user) {
+    const c = this.store.computers[code] || {}, l = this.live.get(code) || {}, now = Date.now(), same = !user || user === 'неизвестен' || user === c.user;
+    const left = l.remainingSec > 0 && (l.status === 'active' || (l.status === 'expired' && same)) ? l.remainingSec : 0;
+    const b = c.kind === 'office' ? this.store.reservations.find(r => r.slot === c.slot && (same ? !c.user || r.name === c.user || l.status !== 'active' : r.name === user) && M.overlaps(r, now, now + 1)) || null : null;
+    return { left, booking: b, sec: Math.max(left, b ? Math.floor((b.fromTs + b.hours * M.HOUR_MS - now) / 1000) : 0) };
+  }
+  // Може ли още време: докога е свободно, колко безплатно остава (модератор: общо 30 минути за престоя) и цените.
+  _extendInfo({ code, room } = {}, by) {
+    const S = this.store, now = Date.now(), pl = M.currentPricelist(S); let max, used, name, price, b = null;
+    if (room) {
+      b = room !== 'hall' && M.currentIn(S, room, now); if (!b) return { ok: false, error: 'nobody' };
+      max = M.gapAfter(S, room, b); used = b.freeMin || 0; name = b.name; price = (h) => M.roomPrice(pl, { ...b, fromTs: b.fromTs + b.hours * M.HOUR_MS, hours: h });
+    } else {
+      const c = S.computers[code], l = this.live.get(code); if (!c || !l || !l.online) return { ok: false, error: 'offline' };
+      const st = this._stay(code); if (st.left <= 0 && st.booking) b = st.booking; else if (!['active', 'expired'].includes(l.status) || !(l.remainingSec >= 0)) return { ok: false, error: 'nobody' };
+      name = b ? b.name : c.user; used = (b ? b.freeMin : c.freeMin) || 0; price = (h) => M.timePrice(pl, h); max = 720;
+      if (c.kind === 'office') { const from = now + st.sec * 1000, x = this._taken(c.slot, from, from + 12 * M.HOUR_MS, name); if (x) max = Math.max(0, Math.floor((x.fromTs - from) / 60000)); }
+    }
+    const prices = {}; for (let h = 1; h <= Math.min(12, Math.floor(max / 60)); h++) prices[h] = price(h);
+    return { ok: true, name: name || '', max, free: Math.min(max, by === 'mod' ? Math.max(0, 30 - used) : 240), prices, booking: b };
+  }
+  _extend(p, by) {
+    const S = this.store, i = this._extendInfo(p, by); if (!i.ok) return i;
+    const h = Number(p.hours) || 0, min = Number(p.min) || 0, reason = String(p.reason || '').trim().slice(0, 200), b = i.booking, c = p.room ? null : S.computers[p.code];
+    if (h) {
+      if (!i.prices[h]) return { ok: false, error: 'busy' };
+      if (p.paid !== true || Number(p.sum) !== i.prices[h]) return { ok: false, error: 'not-paid' };
+      if (c) return this.cmd({ action: 'buyTime', code: p.code, hours: h, name: i.name }, by);
+      b.hours += h; b.amount += i.prices[h];
+    } else {
+      if (!Number.isInteger(min) || min < 1 || min > i.free) return { ok: false, error: 'too-long' };
+      if (by === 'mod' && reason.length < 3) return { ok: false, error: 'reason' };
+      const own = b || c; own.freeMin = (own.freeMin || 0) + min;
+      if (b) b.hours += min / 60; else { const l = this.live.get(p.code); this._send(p.code, { type: 'extend', sec: min * 60 }); l.remainingSec += min * 60; }
+      (S.extra = S.extra || []).push({ ts: Date.now(), by, slot: c ? c.slot : null, room: p.room || null, name: i.name, min, reason }); S.extra = S.extra.slice(-2000);
+    }
+    if (b && b.slot != null) this._sendReservations(b.slot);
+    this.saveStore(); this.onChange('list'); return { ok: true };
   }
   service() { return M.serviceState(this.store); }
   // Кое заема компютъра в [from, to): чуждо записване или обучение.
@@ -384,6 +425,7 @@ class LockServer {
     this._postRooms();
     return {
       roomsPending: M.roomsPending(this.store),
+      extra: (this.store.extra || []).slice(-50).reverse(),
       total: M.report(this.store).total,
       byItem: M.report(this.store).byItem,
       byDay: M.reportByPeriod(this.store, 'day'),
@@ -424,7 +466,7 @@ class LockServer {
     return { year: Y, month: Mo, days: out };
   }
 
-  cmd({ action, code, slot, value, kind, name, fromTs, hours, date, text, taskKind, payload, id } = {}) {
+  cmd({ action, code, slot, value, kind, name, fromTs, hours, date, text, taskKind, payload, id } = {}, by = 'admin') {
     const S = this.store;
     if (action === 'rename') {
       const r = M.renameComputer(S, code, value != null ? value : name); if (!r.ok) return r;
@@ -491,15 +533,18 @@ class LockServer {
       c.user = String(name != null ? name : value || '').trim() || null;
       this.saveStore(); this.onChange('list'); return { ok: true, user: c.user };
     }
+    if (action === 'extendInfo') { const { booking, ...r } = this._extendInfo(payload || {}, by); return r; }
+    if (action === 'extend') return this._extend(payload || {}, by);
     if (action === 'buyTime') {
       // Покупка време (предплатено, Р5): вписва плащане + име на ползвателя (може „неизвестен") + дава часовете.
       const h = Math.max(1, Math.floor(Number(hours || value) || 1));
       const c = S.computers[code]; const slotN = c ? c.slot : null;
-      const user = String(name || '').trim() || 'неизвестен';
+      const user = String(name || '').trim() || (this._places && this._stay(code).sec && c && c.user) || 'неизвестен';
       const no = this._places && this._cannotSell(code, h, user); if (no) return no;
+      const st = this._stay(code, user), sec = h * 3600 + st.sec - st.left; if (c && !st.sec) c.freeMin = 0;   // остатъкът продължава да тече
       if (c) c.user = user;
       M.recordPayment(S, { item: 'time', amount: M.timePrice(M.currentPricelist(S), h), slot: slotN, name: user });
-      this.saveStore(); this._send(code, { type: 'grant', hours: h }); this.onChange('list');
+      this.saveStore(); this._send(code, { type: 'grant', hours: h, sec, add: st.left > 0 }); { const l = this.live.get(code); if (l) { l.remainingSec = st.left + sec; l.status = 'active'; } } this.onChange('list');
       return { ok: true, hours: h, user };
     }
     // ── Обучения (само в Pupikes-Install-n-Learn) ──

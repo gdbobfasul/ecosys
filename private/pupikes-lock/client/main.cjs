@@ -90,7 +90,9 @@ function onMsg(m) {
     case 'assign':
       setKind(m.kind, m.slot); log('тип: ' + m.kind + (m.slot ? ' #' + m.slot : '')); evalLock(); break;
     case 'grant':
-      session.grant(m.hours); log('дадено време: ' + m.hours + 'ч'); break;
+      session.grant(m.hours, m); log((m.add ? 'добавено' : 'дадено') + ' време: ' + m.hours + 'ч'); break;
+    case 'extend':
+      session.extend(m.sec); log('добавено време: ' + Math.round(m.sec / 60) + ' мин'); break;
     case 'lock':
       session.lockNow(); log('заключено от мастера'); break;
     case 'unlock':

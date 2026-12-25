@@ -31,7 +31,7 @@ get('get-info', () => ({ port: PORT, ips: localIps(), role: access.role }));
 get('get-groups', () => server.groups());
 get('get-rooms', (q) => server.rooms(q));
 get('get-service', () => server.service());
-const run = (p) => (p && allowed(access.role, p.action) ? server.cmd(p) : { ok: false, error: 'denied' });
+const run = (p) => (p && allowed(access.role, p.action) ? server.cmd(p, access.role) : { ok: false, error: 'denied' });
 ipcMain.handle('ask', (_ev, p) => run(p));                 // като cmd, но с отговор
 ipcMain.on('cmd', (_ev, p) => run(p));
 const page = () => { if (win && !win.isDestroyed()) win.loadFile(path.join(__dirname, 'renderer', access.role ? 'index.html' : 'login.html')); };

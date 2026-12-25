@@ -43,6 +43,7 @@ function uiForm(title, fields) {
       } else {
         el = document.createElement('input'); el.type = f.type || 'text';
         if (f.value != null) el.value = f.value; if (f.placeholder) el.placeholder = f.placeholder;
+        if (f.type === 'checkbox') lab.classList.add('check');
         if (f.min != null) el.min = f.min; if (f.max != null) el.max = f.max;
       }
       lab.appendChild(el); body.appendChild(lab); inputs[f.key] = el;
@@ -50,7 +51,7 @@ function uiForm(title, fields) {
     m.style.display = 'flex';
     const first = body.querySelector('input,select'); if (first) setTimeout(() => first.focus(), 30);
     const done = (val) => { m.style.display = 'none'; $('#modal-ok').onclick = null; $('#modal-cancel').onclick = null; resolve(val); };
-    $('#modal-ok').onclick = () => { const out = {}; for (const k in inputs) out[k] = inputs[k].value; done(out); };
+    $('#modal-ok').onclick = () => { const out = {}; for (const k in inputs) out[k] = inputs[k].type === 'checkbox' ? inputs[k].checked : inputs[k].value; done(out); };
     $('#modal-cancel').onclick = () => done(null);
     body.onkeydown = (e) => { if (e.key === 'Enter' && e.target.tagName !== 'SELECT') $('#modal-ok').click(); if (e.key === 'Escape') $('#modal-cancel').click(); };
   });
@@ -206,9 +207,10 @@ function fillActions(td, c) {
   td.innerHTML = '';
   if (c.admin) return;                                                    // компютърът на администратора не се заключва и не се продава
   const wrap = document.createElement('div'); wrap.className = 'acts';
-  const MODS = [T('aLock'), T('aNote')];                                  // само това е разрешено на модератора (виж shared/access.cjs)
+  const MODS = [T('aLock'), T('aNote'), T('xtBtn')];                                  // само това е разрешено на модератора (виж shared/access.cjs)
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; if (!MODS.includes(label)) b.dataset.adm = ''; b.onclick = fn; return b; };
   if (c.virtual) { if (!c.fixed) { wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code }))); td.appendChild(wrap); } studentsOf(td, c); return; }
+  if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
   if (!LEARN) wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
   if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => cmd({ action: 'unlock', code: c.code })));
   if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
@@ -446,6 +448,7 @@ async function refreshRooms() {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.room) rmRoom = b.dataset.room;
     else if (b.dataset.now) await walkInFlow(rmRoom);
+    else if (b.dataset.more) await moreTime({ room: rmRoom });
     else if (b.dataset.end) { if (await uiConfirm(T('rmEndAsk'))) await window.api.ask({ action: 'endRoom', payload: { room: rmRoom } }); }
     else if (b.dataset.wash) await washFlow(Number(b.dataset.wash));
     else if (b.dataset.washend) { if (await uiConfirm(T('rmEndAsk'))) await window.api.ask({ action: 'endWash', payload: { id: Number(b.dataset.washend) } }); }
@@ -469,7 +472,7 @@ function roomNow(s) {
   const c = s.current, n = s.next, end = (b) => b.fromTs + b.hours * 3600e3, card = (cls, t) => '<div class="state ' + cls + '">' + t + '</div>', pay = '<button class="buy p" data-now="1">' + esc(T('bPay')) + '</button>';
   return card(c ? 'taken' : 'open', '<b>' + T(c ? 'rmTaken' : 'rmFree') + '</b>' +
     (c ? '<span class="who">' + esc(c.name) + '</span><span>' + c.people + ' 👤</span><span>' + clock(c.fromTs) + ' — <b>' + T('rmUntil', { time: clock(end(c)) }) + '</b></span><span>' + T('rmLeft', { n: minsLeft(end(c)) }) + '</span><span>' + c.amount + ' ' + T('unitSom') + ' ✓</span>' : '') +
-    pay + (c ? '<button class="mini danger" data-end="1">' + esc(T('rmEnd')) + '</button>' : '')) +
+    pay + (c ? '<button class="mini" data-more="1">' + esc(T('xtBtn')) + '</button><button class="mini danger" data-end="1">' + esc(T('rmEnd')) + '</button>' : '')) +
     (n ? '<div class="rrow muted">' + T('rmNext') + ': <b>' + esc(n.name) + '</b> · ' + clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())) + '–' + clock(end(n)) + ' · ' + n.people + ' 👤</div>' : '');
 }
 function washHtml(list) {
@@ -495,6 +498,18 @@ async function walkInFlow(room) {
   if (!(await paid(q.booking.name, q.booking.amount))) return;
   const done = await window.api.ask({ action: 'bookRoom', payload: { ...payload, paid: true, amount: q.booking.amount } });
   if (!done.ok) await uiConfirm(T(done.error === 'busy' ? 'rmBusy' : 'rmError'));
+}
+// Още време: до половин час безплатно (модераторът пише защо), повече — само с отметка „Платено!“. Никога върху следващия човек.
+async function moreTime(where) {
+  const ask = (action, payload) => window.api.ask({ action, payload: { ...where, ...payload } }), i = await ask('extendInfo');
+  if (!i.ok) return uiConfirm(T(i.error === 'offline' ? 'pyOffline' : i.error === 'nobody' ? 'xtNobody' : 'rmError'));
+  const mins = [10, 15, 20, 30, 45, 60, 120].filter(m => m <= i.free); if (i.free > 0 && i.free < 30 && !mins.includes(i.free)) mins.push(i.free);
+  const options = [...mins.map(m => ({ value: 'm' + m, label: T('xtFree', { n: m }) })), ...Object.keys(i.prices).map(h => ({ value: 'h' + h, label: h + ' h — ' + i.prices[h] + ' ' + T('unitSom') }))];
+  if (!options.length) return uiConfirm(T('xtNone'));
+  const r = await uiForm(T('xtBtn') + (i.name ? ' — ' + i.name : ''), [{ key: 'v', label: T('xtMuch'), type: 'select', options }, { key: 'reason', label: T('xtWhy') }, { key: 'paid', label: T('xtPaid'), type: 'checkbox' }]);
+  if (!r) return; const n = Number(r.v.slice(1)), h = r.v[0] === 'h';
+  const d = await ask('extend', h ? { hours: n, paid: r.paid, sum: i.prices[n] } : { min: n, reason: r.reason });
+  if (!d.ok) await uiConfirm(T({ reason: 'xtNeedWhy', 'not-paid': 'xtNeedPaid', 'too-long': 'xtNone', busy: 'rmBusy', taken: 'rmBusy' }[d.error] || 'rmError'));
 }
 async function payAnd(payload) {
   const q = await window.api.ask({ action: 'quotePay', payload }); if (!q.ok) { await uiConfirm(T('rmError')); return false; }
@@ -704,6 +719,7 @@ async function refreshAcct() {
   if (items.length) { h += '<div class="plgroup"><div class="plghead">' + T('acByItemHead') + '</div>'; for (const it of items) h += '<div class="plrow"><span class="pllab">' + itemLabel(it) + '</span><b>' + a.byItem[it] + ' ' + T('unitSom') + '</b></div>'; h += '</div>'; }
   else h += '<div class="rrow muted">' + T('acNone') + '</div>';
   h += acctTable(T('acByDay'), a.byDay) + acctTable(T('acByMonth'), a.byMonth) + acctTable(T('acByYear'), a.byYear);
+  if ((a.extra || []).length) h += '<div class="plgroup"><div class="plghead">' + T('xtLog') + '</div>' + a.extra.map(x => '<div class="rrow">' + clock(x.ts, true) + ' · <b>' + esc(x.name || '—') + '</b> · ' + (x.room ? T(ROOM_KEY[x.room]) : '№' + (x.slot || '—')) + ' · +' + x.min + ' min · ' + T(x.by === 'mod' ? 'acRoleMod' : 'stAdmin') + (x.reason ? ' · ' + esc(x.reason) : '') + '</div>').join('') + '</div>';
   box.innerHTML = h;
 }
 

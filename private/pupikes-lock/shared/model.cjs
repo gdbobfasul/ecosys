@@ -469,6 +469,11 @@ function jobPrice(pricelist, { what, amount } = {}) {
   const tab = t === 'app' ? pl.appService : t === 'pc' ? pl.pcService : null; return tab && Object.prototype.hasOwnProperty.call(tab, k) ? Number(tab[k]) || null : null;
 }
 
+// Колко минути може да се удължи записването: до следващото за същата стая (компютър) или до затваряне.
+function gapAfter(store, room, b) {
+  const end = b.fromTs + b.hours * HOUR_MS, close = new Date(end - 1).setHours(ROOM_CLOSE, 0, 0, 0);
+  const next = Math.min(close, ...roomList(store, room).filter(x => x !== b && x.slot === b.slot && x.fromTs >= end - 1000).map(x => x.fromTs)); return Math.max(0, Math.floor((next - end) / 60000));
+}
 // Човекът си тръгна по-рано: стаята се освобождава, платеното остава.
 function endRoom(store, { room } = {}, now) {
   ensureStore(store); now = now || Date.now(); const b = room !== 'hall' && currentIn(store, room, now);
@@ -587,7 +592,7 @@ module.exports = {
   ensureStore, registerComputer, renameComputer, assignComputer,
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
-  FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, startWash, setWash, endWash, washState, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
+  FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
   overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,
