@@ -19,7 +19,8 @@ const MAX_CONTROL_FAILS = 5;                    // грешни опити от 
 const CONTROL_BLOCK_MS = 15 * 60 * 1000;        // …после адресът чака 15 минути
 
 class LockServer {
-  constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword, lessons = true, club } = {}) {
+  constructor({ store, saveStore, onChange, installBridge, aiLauncher, controlPassword, lessons = true, club, places = false } = {}) {
+    this._places = places;                  // програмата на администратора: места 1–7, плащания и курсове на клуба
     this._club = club || (() => null);      // Install-n-Learn: данните на клуба (само се четат) — кои компютри има и кога са записани
     this._lessons = lessons;                // false = само кой е платил; уроците ги праща Pupikes-Install-n-Learn
     const pw = String(controlPassword || '');
@@ -28,8 +29,10 @@ class LockServer {
     this.store = M.ensureStore(store || {});
     this._bridge = installBridge || DEFAULT_BRIDGE;   // ИИ-предложение за безплатен официален инсталатор
     this._ai = aiLauncher || DEFAULT_AILAUNCH;        // авто-старт на избраната Ollama инстанция
+    if (places) M.setupPlaces(this.store);
     this._migrateLegacy();                 // стар формат {clients} → {computers}
     this._migrateReservations();
+    if (places) TR.tick(this.store);
     if (lessons) TR.tick(this.store);
     this._secret = crypto.randomBytes(16);  // за солта на непознати потребители
     this.saveStore = saveStore || (() => {});
@@ -180,7 +183,45 @@ class LockServer {
     const c = this._club(), own = M.officeSlots(this.store), S = c && c.computers ? c : this.store;
     return { seats: c && c.computers ? M.officeSlots({ computers: c.computers }) : own, booked: S.reservations || [] };
   }
-  _afterTraining(r, id) { this.saveStore(); if (id != null) this._refreshGroup(id); this.onChange('list'); return r; }
+  // Един курс, една програма, която го променя: по номера се знае чия е (виж CLUB_ID). Другата само го чете.
+  _mine(id) { return (Number(id) >= M.CLUB_ID) === this._places; }
+  // Install-n-Learn: курсистите, платили в клуба, получават уроците си тук.
+  _importClub() {
+    if (!this._lessons || Date.now() < (this._clubAt || 0) + 3000) return; this._clubAt = Date.now();
+    const C = this._club(); if (!C || !C.computers || !C.computers.ADMIN) return;
+    const S = this.store, his = (a) => (a || []).filter(x => x.id >= M.CLUB_ID), list = his(C.enrollments).map(e => ({ ...e, code: null })), json = JSON.stringify([list, his(C.groups)]);
+    if (LOGIN.merge(S.students, C.students)) this.saveStore();
+    if (json === this._clubJson) return; this._clubJson = json;
+    const ids = new Set([...S.enrollments, ...list].map(e => e.group));
+    for (const e of S.enrollments) if (!this._mine(e.id) && !list.some(x => x.id === e.id)) this._toStudent(e, { type: 'enroll-remove', id: e.id });
+    S.enrollments = [...S.enrollments.filter(e => this._mine(e.id)), ...list];
+    S.groups = [...S.groups.filter(g => this._mine(g.id)), ...JSON.parse(JSON.stringify(his(C.groups)))];
+    this.saveStore(); for (const g of S.groups) if (ids.has(g.id)) this._refreshGroup(g.id);
+  }
+  // Клубът: всеки компютър знае своите курсисти, за да не се заключи в часа им.
+  _syncEnrolls(only) {
+    if (!this._places) return;
+    for (const [code, l] of this.live) {
+      const c = this.store.computers[code]; if (!c || !l.online || (only && only !== code)) continue;
+      const was = l.enrolls || {}, now = {};
+      for (const e of this.store.enrollments) if ((e.code && e.code === code) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot)) {
+        now[e.id] = JSON.stringify(e); if (was[e.id] !== now[e.id]) this._send(code, { type: 'enroll', enrollment: e });
+      }
+      for (const id in was) if (!now[id]) this._send(code, { type: 'enroll-remove', id: Number(id) });
+      l.enrolls = now;
+    }
+  }
+  // Не взимаме пари за час, който компютърът не може да даде.
+  _cannotSell(code, h, user) {
+    const l = this.live.get(code), c = this.store.computers[code], t = Date.now(); if (!l || !l.online) return { ok: false, error: 'offline' };
+    const x = c && c.kind === 'office' && this._taken(c.slot, t, t + h * M.HOUR_MS, user); return x ? { ok: false, error: 'taken', at: x.fromTs, name: x.name, course: x.course || null } : null;
+  }
+  service() { return M.serviceState(this.store); }
+  // Кое заема компютъра в [from, to): чуждо записване или обучение.
+  _taken(slot, from, to, user) {
+    return [...this.store.reservations.filter(r => r.slot === Number(slot) && r.name !== user && M.overlaps(r, from, to)), ...M.trainingsOn(this.store, slot, from, to)].sort((a, b) => a.fromTs - b.fromTs)[0] || null;
+  }
+  _afterTraining(r, id) { this._syncEnrolls(); this.saveStore(); if (id != null) this._refreshGroup(id); this.onChange('list'); return r; }
 
   _codeForTask(t) { return t.code || this._codeForSlot(t.slot); }
 
@@ -191,9 +232,9 @@ class LockServer {
   // Изпраща на агента релевантното състояние (активна/предстояща резервация, чакащи задачи, бележка).
   _pushStateTo(code) {
     const c = this.store.computers[code]; if (!c) return;
-    const now = Date.now();
+    const now = Date.now(); if (this._places) { const l = this.live.get(code); if (l) l.enrolls = {}; this._syncEnrolls(code); }
     // Записи/уроци за ТОЗИ клиент (по код — офис ИЛИ домашен) + по офис слот (легаси/авто-офис).
-    for (const e of (this.store.enrollments || []).filter(e => e.code === code || (c.kind === 'office' && e.slot === c.slot)))
+    else for (const e of (this.store.enrollments || []).filter(e => e.code === code || (c.kind === 'office' && e.slot === c.slot)))
       { this._send(code, { type: 'enroll', enrollment: e }); if (this._lessons && !e.user) this._send(code, TR.courseData(this.store, e)); }
     for (const t of M.tasksForComputer(this.store, c, ['approved'])) if (t.code && t.kind === 'install') this._send(code, { type: 'task-approved', id: t.id, proposal: (t.payload || {}).proposal || null, licenseKey: (t.payload || {}).licenseKey || null });
     if (c.kind !== 'office') return;            // останалото (резервации/бележки/задачи по място) е офис-специфично
@@ -272,6 +313,8 @@ class LockServer {
     const now = Date.now();
     const freed = M.releaseEndedOffice(this.store, now);   // приключили курсове → офис компютри свободни
     if (this._lessons) { const was = JSON.stringify(this.store.groups); if (TR.tick(this.store, now)) { this.saveStore(); for (const g of this.store.groups) if (!was.includes(JSON.stringify(g))) this._refreshGroup(g.id); } }
+    this._importClub();
+    if (this._places && TR.tick(this.store, now)) { this._syncEnrolls(); this.saveStore(); }
     if (freed.length) this.saveStore();
     this._postRooms();
     return Object.values(this.store.computers).map(c => {
@@ -282,8 +325,8 @@ class LockServer {
       const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : [];
       return {
         code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot,
-        user: c.user || null,
-        online: !!l.online, status: l.online ? (l.status || 'waiting') : 'offline',
+        user: c.user || null, admin: !!c.admin, virtual: !!c.virtual, fixed: this._places && M.isFixed(c),
+        online: !!l.online, status: c.admin ? 'admin' : c.virtual ? 'empty' : l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: (l.remainingSec == null ? null : l.remainingSec),
         warn: l.warn || null,
         disks: l.disks || [],
@@ -299,7 +342,10 @@ class LockServer {
     return (this.store.enrollments || []).map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, slot: e.slot, code: e.code, place: e.place, user: e.user || null, group: e.group, groupStart: e.groupStart, ts: e.ts, endTs: e.endTs }));
   }
 
-  groups() { return TR.groups(this.store); }
+  groups() {
+    const S = this.store, of = (id) => S.groups.find(g => g.id === id);
+    return TR.groups(S).map(g => ({ ...g, foreign: !this._mine(g.id), next: TR.nextDates(S, of(g.id)), busy: this._places ? TR.conflicts(S, of(g.id)) : [] }));
+  }
 
   pricelist() { return { current: M.currentPricelist(this.store), default: M.DEFAULT_PRICELIST }; }
 
@@ -326,7 +372,9 @@ class LockServer {
       const now = { kind: 'now', room: 'hall', slot, name: (S.computers[this._codeForSlot(slot)] || {}).user || '', fromTs: h.getTime(), hours: Math.ceil((until - h.getTime()) / M.HOUR_MS) };
       if (until && inside(now) && !hall.some(b => b.slot === slot && b.fromTs <= Date.now() && M.overlaps(b, Date.now(), Date.now() + 1))) hall.push(now);
     }
-    return { rooms: M.ROOMS, open: M.ROOM_OPEN, close: M.ROOM_CLOSE, pending: M.roomsPending(S),
+    const t = Date.now(), state = {};
+    for (const room of ['room3', 'ps5']) state[room] = { current: M.currentIn(S, room, t), free: M.freeFrom(S, room, t), next: S.roomBookings.filter(b => b.room === room && b.fromTs > t).sort((a, b) => a.fromTs - b.fromTs)[0] || null };
+    return { state, wash: M.washState(S), rooms: M.ROOMS, open: M.ROOM_OPEN, close: M.ROOM_CLOSE, pending: M.roomsPending(S),
       computers: slots.map(slot => ({ slot, name: (S.computers[this._codeForSlot(slot)] || {}).name || '' })),
       bookings: [...hall, ...S.roomBookings.filter(inside)].sort((a, b) => a.fromTs - b.fromTs) };
   }
@@ -385,10 +433,30 @@ class LockServer {
       this._send(code, { type: 'rename', seq: c.seq, name: c.name }); this.onChange('list'); return r;
     }
     if (action === 'assign') {
-      const r = M.assignComputer(S, code, kind, slot); if (!r.ok) return r;
+      const r = payload && payload.place ? M.takePlace(S, code, payload.place) : M.assignComputer(S, code, kind, slot); if (!r.ok) return r;
+      if (this._places) { M.setupPlaces(S); this._pushStateTo(code); }
       this.saveStore(); this._send(code, { type: 'assign', kind: r.computer.kind, slot: r.computer.slot }); if (r.computer.slot != null) this._sendReservations(r.computer.slot);
       this.onChange('list'); return r;
     }
+    if (action === 'addComputer') { const r = M.addComputer(S, { kind, name }); if (r.ok) { this.saveStore(); this.onChange('list'); } return r; }
+    if (action === 'quotePay' || action === 'pay') {
+      const p = payload || {}, amount = (p.item === 'service' ? M.jobPrice : M.payPrice)(M.currentPricelist(S), p), who = String(p.name || '').trim().slice(0, 80);
+      if (!(amount > 0)) return { ok: false, error: 'no-price' };
+      if (action === 'quotePay') {
+        const no = p.item === 'time' && p.code ? this._cannotSell(p.code, Math.floor(Number(p.hours)), String(p.name || '').trim() || 'неизвестен') : null;   // пречката се казва, преди да се вземат парите
+        return no || { ok: true, amount };
+      }
+      if (p.item === 'time' || p.paid !== true || Number(p.sum) !== amount) return { ok: false, error: 'not-paid' };
+      const note = String(p.note || '').trim().slice(0, 120);
+      if (p.item === 'laundry') { const w = M.startWash(S, { machine: p.machine, name: who, minutes: p.minutes, note }); if (!w.ok) return w; }
+      if (p.item === 'service') {
+        const j = M.startJob(S, { ...p, name: who, amount }); if (!j.ok) return j;
+        M.recordPayment(S, { item: p.what === 'app:configure' ? 'configure' : /^app:/.test(p.what) ? 'install' : 'pcService', amount, name: [who, note].filter(Boolean).join(' — ') }); this.saveStore(); this.onChange('list'); return { ok: true, amount, job: j.job };
+      }
+      M.recordPayment(S, { item: p.item, amount, name: [who, note].filter(Boolean).join(' — ') }); this.saveStore(); this.onChange('list'); return { ok: true, amount };
+    }
+    if (['setWash', 'endWash', 'setJob', 'endJob', 'setWorker'].includes(action)) { const r = M[action](S, payload || {}); if (r.ok) { this.saveStore(); this.onChange('list'); } return r; }
+    if (action === 'endRoom') { const r = M.endRoom(S, payload || {}); if (r.ok) { this.saveStore(); this.onChange('list'); } return r; }
     if (action === 'hours') { this._send(code, { type: 'grant', hours: Math.max(0, Math.floor(Number(value) || 0)) }); return { ok: true }; }
     if (action === 'setSeq') {
       // Пореден номер — отделен от името; редактируем.
@@ -428,6 +496,7 @@ class LockServer {
       const h = Math.max(1, Math.floor(Number(hours || value) || 1));
       const c = S.computers[code]; const slotN = c ? c.slot : null;
       const user = String(name || '').trim() || 'неизвестен';
+      const no = this._places && this._cannotSell(code, h, user); if (no) return no;
       if (c) c.user = user;
       M.recordPayment(S, { item: 'time', amount: M.timePrice(M.currentPricelist(S), h), slot: slotN, name: user });
       this.saveStore(); this._send(code, { type: 'grant', hours: h }); this.onChange('list');
@@ -435,6 +504,7 @@ class LockServer {
     }
     // ── Обучения (само в Pupikes-Install-n-Learn) ──
     if (action === 'trainOptions') return { ok: true, options: TR.options(S, payload.course), time: CRS.courseTime(payload.course), known: !!LOGIN.find(S.students, payload.user), pass: LOGIN.suggest() };
+    if ((action === 'setGroup' && !this._mine(payload.id)) || (['switchToHome', 'reassignEnroll', 'removeEnroll'].includes(action) && !this._mine(id))) return { ok: false, error: 'foreign' };
     if (action === 'enroll') { const r = TR.enroll(S, { name, ...payload }, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'setGroup') { const r = TR.setGroup(S, payload, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
@@ -450,7 +520,10 @@ class LockServer {
     }
     if (action === 'lock') { this._send(code, { type: 'lock' }); return { ok: true }; }
     if (action === 'unlock') { this._send(code, { type: 'unlock' }); return { ok: true }; }
-    if (action === 'forget') { delete S.computers[code]; this.live.delete(code); this.saveStore(); this.onChange('list'); return { ok: true }; }
+    if (action === 'forget') {
+      const c = S.computers[code], l = this.live.get(code); if (!c || c.admin || (c.virtual && M.isFixed(c) && this._places)) return { ok: false, error: 'no-such-computer' };
+      delete S.computers[code]; this.live.delete(code); if (this._places) { M.setupPlaces(S); try { if (l) l.ws.close(); } catch {} }   // ако още работи, ще се появи отново като нов
+      this.saveStore(); this.onChange('list'); return { ok: true }; }
     if (action === 'reserve') {
       // Резервация = ПРЕДПЛАТЕНИ часове ползване за поименен човек → вписва и плащане (Р5).
       // Само за офис машини.

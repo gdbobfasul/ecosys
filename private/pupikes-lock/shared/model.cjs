@@ -74,15 +74,18 @@ function renameComputer(store, code, name) {
 // Назначаване тип. Офис изисква СВОБОДЕН слот 1..6 (двама не може да са един слот).
 function assignComputer(store, code, kind, slot) {
   const c = store.computers && store.computers[code];
-  if (!c) return { ok: false, error: 'no-such-computer' };
+  if (!c || c.admin) return { ok: false, error: 'no-such-computer' };
+  if (store.computers.ADMIN && isFixed(c) && kind !== 'office') return { ok: false, error: 'office-only' };
   if (kind === 'office') {
-    const occupied = new Set(Object.values(store.computers).filter(x => x.code !== code && x.kind === 'office').map(x => x.slot));
+    const occupied = new Set(Object.values(store.computers).filter(x => x.code !== code && x.kind === 'office' && !x.virtual).map(x => x.slot));
     let s = Number(slot);
     if (!Number.isInteger(s) || s < 1 || occupied.has(s)) {
       // авто-слот: най-малкият свободен номер ≥1 (без таван — важното е да е уникален)
       s = 1; while (occupied.has(s)) s++;
     }
-    c.kind = 'office'; c.slot = s;
+    const v = Object.values(store.computers).find(x => x !== c && x.virtual && x.kind === 'office' && x.slot === s);
+    if (v) return takePlace(store, code, v.code);
+    c.kind = 'office'; c.slot = s; if (store.computers.ADMIN) c.seq = s;
   } else if (kind === 'home') {
     c.kind = 'home'; c.slot = null;
   } else if (kind === 'unassigned') {
@@ -90,6 +93,37 @@ function assignComputer(store, code, kind, slot) {
   } else {
     return { ok: false, error: 'bad-kind' };
   }
+  return { ok: true, computer: c };
+}
+
+/* ─────────────────────────── Местата в клуба ───────────────────────────
+ * №1 е компютърът на администратора: никога не се заключва и не се дава на клиенти. №1–7 са само офис.
+ * Мястото съществува и преди компютърът да се свърже (virtual); свързаният компютър го заема. */
+const FIXED = 7, CLUB_ID = 1000000;                       // записванията и курсовете на клуба са с номера от 1 000 000 нагоре, на Install-n-Learn — под него
+const isFixed = (c) => !!c && c.kind === 'office' && c.slot >= 1 && c.slot <= FIXED;
+function setupPlaces(store) {
+  ensureStore(store); const C = store.computers, at = (n) => Object.values(C).find(c => c.kind === 'office' && Number(c.slot) === n);
+  const was = at(1); if (was && !was.admin) { was.kind = 'unassigned'; was.slot = null; }
+  if (!C.ADMIN) C.ADMIN = { code: 'ADMIN', seq: 1, name: '', host: '', kind: 'office', slot: 1, admin: true };
+  for (let n = 2; n <= FIXED; n++) if (!at(n)) C['PC-' + n] = { code: 'PC-' + n, seq: n, name: '', host: '', kind: 'office', slot: n, virtual: true };
+  if (was && !was.admin) assignComputer(store, was.code, 'office');
+  store.nextSeq = Math.max(store.nextSeq, FIXED); store.enrollSeq = Math.max(store.enrollSeq, CLUB_ID); store.groupSeq = Math.max(store.groupSeq || 0, CLUB_ID);
+  return store;
+}
+// Ново място, преди самият компютър да се е свързал: офис (№8 нагоре) или домашен.
+function addComputer(store, { kind, name } = {}) {
+  ensureStore(store); if (kind !== 'office' && kind !== 'home') return { ok: false, error: 'bad-kind' };
+  let slot = null, seq;
+  if (kind === 'office') { const used = new Set(Object.values(store.computers).filter(c => c.kind === 'office').map(c => Number(c.slot))); slot = FIXED + 1; while (used.has(slot)) slot++; seq = slot; } else seq = ++store.nextSeq;
+  let n = seq; const pre = kind === 'office' ? 'PC-' : 'HOME-'; while (store.computers[pre + n]) n++;
+  const c = store.computers[pre + n] = { code: pre + n, seq, name: String(name || '').trim().slice(0, 60), host: '', kind, slot, virtual: true };
+  return { ok: true, computer: c };
+}
+// Свързан компютър заема обявено място (името и ползвателят му се запазват).
+function takePlace(store, code, place) {
+  const c = store.computers[code], v = store.computers[place];
+  if (!c || c.virtual || c.admin || !v || !v.virtual) return { ok: false, error: 'no-such-computer' };
+  delete store.computers[place]; Object.assign(c, { kind: v.kind, slot: v.slot, seq: v.seq, name: v.name || c.name, user: v.user || c.user });
   return { ok: true, computer: c };
 }
 
@@ -174,6 +208,20 @@ function ps5Price(pricelist, players, pack) {
   return byPeople(p, n, 1, 4);
 }
 
+// Друго плащане на място: пералня, печат, компютърни услуги или свободна сума. null = няма такава цена.
+function payPrice(pricelist, o = {}) {
+  const pl = pricelist || DEFAULT_PRICELIST, own = (t, k) => (Object.prototype.hasOwnProperty.call(t || {}, k) ? t[k] : null);
+  if (o.item === 'laundry') return laundryPrice(pl, o);
+  if (o.item === 'time') return Number(o.hours) >= 1 ? timePrice(pl, o.hours) : null;
+  if (o.item === 'pcService') return Number(own(pl.pcService, o.type)) || null;
+  if (o.item === 'other') return Number(o.amount) > 0 ? Math.round(Number(o.amount)) : null;
+  if (o.item === 'printer') {
+    const n = Math.floor(Number(o.pages)), t = own(pl.printer, o.type); if (!(n >= 1) || !t || typeof t !== 'object') return null;
+    return Math.max(Number(pl.printer.minOrder) || 0, n * Number(n <= 20 ? t.t20 : n <= 100 ? t.t100 : t.more)) || null;
+  }
+  return null;
+}
+
 // Наем на компютър: най-големият побран пакет + останалите часове по единичната цена, но не повече от цял ден.
 function timePrice(pricelist, hours) {
   const p = (pricelist || DEFAULT_PRICELIST).computerTime, h = Math.max(1, Math.floor(Number(hours) || 1));
@@ -185,7 +233,7 @@ function timePrice(pricelist, hours) {
 // Слотовете на РЕАЛНО съществуващите офис машини (възходящо). Без фиктивни номера.
 function officeSlots(store) {
   ensureStore(store);
-  return Object.values(store.computers).filter(c => c.kind === 'office' && c.slot != null)
+  return Object.values(store.computers).filter(c => c.kind === 'office' && c.slot != null && !c.admin)
     .map(c => Number(c.slot)).sort((a, b) => a - b);
 }
 
@@ -322,21 +370,122 @@ const overlaps = (x, from, to) => x.fromTs < to && from < x.fromTs + x.hours * H
 function trainingsOn(store, slot, from, to) {
   ensureStore(store); const out = [], dk = CRS.dateKey(new Date(from));
   for (const e of store.enrollments) {
-    if (e.slot == null || Number(e.slot) !== Number(slot)) continue;
+    const mine = e.slot != null && Number(e.slot) === Number(slot);
+    if (!mine && !(e.place === 'club' && e.go)) continue;                    // тръгнал курс в клуба освобождава цялата зала за своя час
     const s = CRS.sessionOn(e, dk, store.holidays);
-    if (s && s.fromTs < to && s.toTs > from) out.push({ kind: 'training', slot: Number(slot), name: e.name, course: e.course, fromTs: s.fromTs, hours: (s.toTs - s.fromTs) / HOUR_MS });
+    if (s && s.fromTs < to && s.toTs > from) out.push({ kind: 'training', slot: Number(slot), name: mine ? e.name : '', whole: !mine, course: e.course, fromTs: s.fromTs, hours: (s.toTs - s.fromTs) / HOUR_MS });
   }
-  return out;
+  return out.filter((x, i) => !x.whole || !out.some((y, k) => overlaps(y, x.fromTs, x.fromTs + x.hours * HOUR_MS) && (!y.whole || k < i)));
+}
+const currentIn = (store, room, now) => roomList(store, room).find(x => overlaps(x, now, now + 1)) || null;
+// Откога стаята е свободна: сега или след края на поредните записвания, които вървят в момента.
+function freeFrom(store, room, now) {
+  let t = Math.floor((now || Date.now()) / 60000) * 60000, x;
+  for (let i = 0; i < 50 && (x = roomList(store, room).find(b => overlaps(b, t, t + 60000))); i++) t = Math.ceil((x.fromTs + x.hours * HOUR_MS) / 60000) * 60000;
+  return t;
+}
+/* ───────────── Перални ─────────────
+ * Плаща се предварително, времето е предположение (по подразбиране 2 часа) и администраторът го коригира.
+ * Който чака за същата пералня, се мести заедно с края на предишния. */
+const washers = (store) => Math.max(1, Math.floor(Number(store.washers) || 2));
+const washList = (store, machine) => (store.washes = store.washes || []).filter(w => w.machine === Number(machine) && !w.done).sort((a, b) => a.fromTs - b.fromTs);
+const washMin = (m) => { m = Math.round(Number(m)); return m >= 1 && m <= 600 ? m * 60000 : 0; };
+function washShift(store, machine, now) { let end = 0; for (const w of washList(store, machine)) { if (w.fromTs > now || end > w.fromTs) { const len = w.until - w.fromTs; w.fromTs = Math.max(end, now); w.until = w.fromTs + len; } end = w.until; } }
+function startWash(store, { machine, name, minutes, note } = {}, now) {
+  ensureStore(store); now = now || Date.now(); machine = Number(machine); const len = washMin(minutes); name = String(name || '').trim().slice(0, 80);
+  if (!Number.isInteger(machine) || machine < 1 || machine > washers(store) || !name || !len) return { ok: false, error: 'bad-booking' };
+  const last = washList(store, machine).pop(); let from = now;
+  if (last && last.until > now) from = last.until; else if (last) last.done = true;   // времето му е минало и идва следващият
+  const w = { id: (store.washSeq = (store.washSeq || 0) + 1), machine, name, note: String(note || '').slice(0, 120), fromTs: from, until: from + len, done: false };
+  store.washes.push(w); return { ok: true, wash: w };
+}
+// Още колко минути от сега (и след като предположеното време е изтекло).
+function setWash(store, { id, minutes } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const w = (store.washes || []).find(x => x.id === Number(id) && !x.done), len = washMin(minutes);
+  if (!w || !len) return { ok: false, error: 'bad-time' };
+  w.until = Math.max(now, w.fromTs) + len; washShift(store, w.machine, now); return { ok: true, wash: w };
+}
+function endWash(store, { id } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const w = (store.washes || []).find(x => x.id === Number(id) && !x.done); if (!w) return { ok: false, error: 'no-booking' };
+  w.done = true; w.until = Math.min(w.until, now); washShift(store, w.machine, now); return { ok: true, wash: w };
+}
+function washState(store) { return Array.from({ length: washers(store) }, (_, i) => ({ machine: i + 1, list: washList(store, i + 1) })); }
+
+/* ───────────── Сервиз: инсталиране и ремонт ─────────────
+ * Работят хора (засега един, администраторът добавя още). Времето е предположение и се коригира.
+ * Започнатата работа държи човека, докато не се маркира „приключено", дори времето да е изтекло; следващите се местят след нея. */
+const workersOf = (store) => { if (!store.workers || !store.workers.length) { store.workers = [{ id: 1, name: '' }]; store.workerSeq = Math.max(1, store.workerSeq || 0); } return store.workers; };
+const jobMin = (m) => { m = Math.round(Number(m)); return m >= 5 && m <= 60 * 24 * 30 ? m * 60000 : 0; };
+const jobEnd = (j, now) => (j.fromTs <= now ? Math.max(j.until, now) : j.until);
+function jobList(store, worker, now) {
+  const list = (store.jobs = store.jobs || []).filter(j => j.worker === Number(worker) && !j.done).sort((a, b) => a.fromTs - b.fromTs || a.id - b.id); let end = 0;
+  list.forEach((j, i) => {
+    if (i || j.fromTs > now) { const from = Math.max(j.plan || 0, end, now); j.until += from - j.fromTs; j.fromTs = from; }
+    end = jobEnd(j, now);
+  });
+  return list;
+}
+function jobStart(list, len, plan, now) {
+  if (plan > now) return list.some(j => j.fromTs < plan + len && jobEnd(j, now) > plan) ? 0 : plan;
+  let t = now; for (const j of list) if (j.fromTs < t + len && jobEnd(j, now) > t) t = jobEnd(j, now); return t;
+}
+function startJob(store, { worker, name, phone, what, device, minutes, fromTs, amount } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const len = jobMin(minutes), w = workersOf(store).find(x => x.id === Number(worker)); name = String(name || '').trim().slice(0, 80);
+  if (!w || !len || !name) return { ok: false, error: 'bad-booking' };
+  const plan = Number(fromTs) > now ? Number(fromTs) : 0, from = jobStart(jobList(store, w.id, now), len, plan, now); if (!from) return { ok: false, error: 'busy' };
+  const j = { id: (store.jobSeq = (store.jobSeq || 0) + 1), worker: w.id, name, phone: String(phone || '').trim().slice(0, 40), what: String(what || ''), device: String(device || '').trim().slice(0, 160), plan, fromTs: from, until: from + len, amount: Number(amount) || 0, done: false };
+  store.jobs.push(j); return { ok: true, job: j };
+}
+// minutes = още колко от сега (за незапочната: колко ще трае); worker = даване на друг човек.
+function setJob(store, { id, minutes, worker } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const j = (store.jobs || []).find(x => x.id === Number(id) && !x.done), len = jobMin(minutes);
+  if (!j || !len || (worker != null && !workersOf(store).some(x => x.id === Number(worker)))) return { ok: false, error: 'bad-time' };
+  jobList(store, j.worker, now);
+  if (worker != null && Number(worker) !== j.worker) {
+    const from = jobStart(jobList(store, worker, now), len, j.plan > now ? j.plan : 0, now); if (!from) return { ok: false, error: 'busy' };
+    j.worker = Number(worker); j.fromTs = from; j.until = from + len;
+  } else j.until = Math.max(now, j.fromTs) + len;
+  jobList(store, j.worker, now); return { ok: true, job: j };
+}
+function endJob(store, { id } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const j = (store.jobs || []).find(x => x.id === Number(id) && !x.done); if (!j) return { ok: false, error: 'no-booking' };
+  j.done = true; j.doneAt = now; jobList(store, j.worker, now); return { ok: true, job: j };
+}
+function setWorker(store, { id, name, remove } = {}) {
+  ensureStore(store); const W = workersOf(store), w = W.find(x => x.id === Number(id)); name = String(name || '').trim().slice(0, 60);
+  if (id == null) { if (!name) return { ok: false, error: 'bad-booking' }; W.push({ id: (store.workerSeq = Math.max(store.workerSeq || 0, ...W.map(x => x.id)) + 1), name }); return { ok: true }; }
+  if (!w) return { ok: false, error: 'bad-booking' };
+  if (remove) { if (W.length < 2 || (store.jobs || []).some(j => j.worker === w.id && !j.done)) return { ok: false, error: 'has-jobs' }; store.workers = W.filter(x => x !== w); return { ok: true }; }
+  if (!name) return { ok: false, error: 'bad-booking' }; w.name = name; return { ok: true };
+}
+function serviceState(store, now) {
+  ensureStore(store); now = now || Date.now(); const W = workersOf(store).map((w, i) => ({ ...w, no: i + 1, list: jobList(store, w.id, now) }));
+  return { workers: W, done: store.jobs.filter(j => j.done).sort((a, b) => b.doneAt - a.doneAt).slice(0, 15) };
+}
+// Цена на работата: от ценоразписа; ремонтът е по договаряне (сумата се въвежда).
+function jobPrice(pricelist, { what, amount } = {}) {
+  const [t, k] = String(what || '').split(':'), pl = pricelist || DEFAULT_PRICELIST;
+  if (t === 'repair') return payPrice(pl, { item: 'other', amount });
+  const tab = t === 'app' ? pl.appService : t === 'pc' ? pl.pcService : null; return tab && Object.prototype.hasOwnProperty.call(tab, k) ? Number(tab[k]) || null : null;
+}
+
+// Човекът си тръгна по-рано: стаята се освобождава, платеното остава.
+function endRoom(store, { room } = {}, now) {
+  ensureStore(store); now = now || Date.now(); const b = room !== 'hall' && currentIn(store, room, now);
+  if (!b) return { ok: false, error: 'no-booking' };
+  b.paidHours = b.hours; b.hours = Math.max(1, Math.floor((now - b.fromTs) / 1000)) * 1000 / HOUR_MS;
+  postEndedRooms(store, now + 1000); return { ok: true, booking: b };
 }
 // Проверка + цена, без да записва нищо. usedUntil = докога компютърът е платен от човека, който е на него сега.
-function quoteRoom(store, { room, slot, name, people, fromTs, hours } = {}, now, usedUntil) {
-  ensureStore(store); now = now || Date.now();
+// walkIn = човекът е тук и плаща сега: започва веднага (или щом си тръгне сегашният).
+function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn } = {}, now, usedUntil) {
+  ensureStore(store); now = now || Date.now(); if (walkIn) fromTs = freeFrom(store, room, now);
   const b = { room: String(room || ''), name: String(name || '').trim().slice(0, 80), people: Number(people), fromTs: Number(fromTs), hours: Number(hours) };
   if (b.room === 'hall') { b.slot = Number(slot); b.people = 1; if (!officeSlots(store).includes(b.slot)) return { ok: false, error: 'bad-booking' }; }
   const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs), end = b.fromTs + b.hours * HOUR_MS;
   if (!R || !b.name || !Number.isInteger(b.people) || b.people < 1 || b.people > R.max) return { ok: false, error: 'bad-booking' };
-  if (!Number.isInteger(b.hours) || b.hours < 1 || b.hours > (R.hours || 24) || !(b.fromTs > 0) || d.getMinutes() || d.getSeconds() || d.getMilliseconds()
-    || d.getHours() < ROOM_OPEN || d.getHours() + b.hours > ROOM_CLOSE) return { ok: false, error: 'bad-time' };
+  if (!Number.isInteger(b.hours) || b.hours < 1 || b.hours > (R.hours || 24) || !(b.fromTs > 0) || (!walkIn && d.getMinutes()) || d.getSeconds() || d.getMilliseconds()
+    || d.getHours() < ROOM_OPEN || d.getHours() + d.getMinutes() / 60 + b.hours > ROOM_CLOSE) return { ok: false, error: 'bad-time' };
   if (b.fromTs + HOUR_MS <= now) return { ok: false, error: 'past' };
   if (roomList(store, b.room).some(x => (b.room !== 'hall' || x.slot === b.slot) && overlaps(x, b.fromTs, end))
     || (b.room === 'hall' && (trainingsOn(store, b.slot, b.fromTs, end).length || usedUntil > b.fromTs))) return { ok: false, error: 'busy' };
@@ -438,6 +587,7 @@ module.exports = {
   ensureStore, registerComputer, renameComputer, assignComputer,
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
+  FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, startWash, setWash, endWash, washState, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
   overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,

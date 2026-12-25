@@ -6,7 +6,7 @@ const M = require('./model.cjs');
 const CRS = require('./courses.cjs');
 const LOGIN = require('./login.cjs');
 
-const SEATS = [1, 2, 3, 4, 5, 6];                        // залата, ако клубът още не е назначил компютрите си
+const SEATS = [2, 3, 4, 5, 6, 7];                        // залата, ако клубът още не е назначил компютрите си
 const hour = (h) => String(h).padStart(2, '0') + ':00';
 const meet = (a, b) => a.from < b.to && b.from < a.to;   // часовете се засичат
 const people = (store, g) => store.enrollments.filter(e => e.group === g.id);
@@ -163,6 +163,7 @@ function toHome(store, id, code) {
 function setSeat(store, id, seat, env = {}) {
   const e = byId(ensure(store), id); if (!e) return { ok: false, error: 'no-enrollment' };
   if (!(CRS.rule(e.course, e.period) || { places: ['club'] }).places.includes('club')) return { ok: false, error: 'no-place' };
+  if (env.seats && env.seats.length && !env.seats.includes(Number(seat))) return { ok: false, error: 'no-computer' };
   const g = store.groups.find(x => x.id === e.group);
   if (g && e.place !== 'club' && hourTaken(store, g, env.now)) return { ok: false, error: 'hour-taken' };
   if (g && !seatFree(store, g, seat, { ...env, selfId: e.id })) return { ok: false, error: 'no-computer' };
@@ -185,6 +186,14 @@ function groups(store, now) {
       lesson: g.go ? CRS.lessonNo(c, dk) : 0, total: c ? c.entries.length : 0, today: !!(g.go && c && CRS.lessonOn(c, dk)), last: c ? c.last : null, done: !!(g.go && c && c.last < dk) };
   });
 }
+// Платени записвания на клиенти, които падат в часа на тръгнал курс в клуба: операторът трябва да ги премести.
+function conflicts(store, g, now) {
+  if (!g.go || !g.start || !inClub(store, g)) return [];
+  const dates = new Set(cal(store, g).dates);
+  return store.reservations.filter(r => { const d = CRS.dateKey(new Date(r.fromTs)), from = new Date(d + 'T' + g.from).getTime(); return r.fromTs + r.hours * M.HOUR_MS > (now || Date.now()) && dates.has(d) && M.overlaps(r, from, from + M.HOUR_MS); })
+    .map(r => ({ id: r.id, slot: r.slot, name: r.name, fromTs: r.fromTs }));
+}
+const nextDates = (store, g, now) => (g.start ? cal(store, g).dates.filter(d => d >= today(now)).slice(0, 8) : []);
 // Всичко, което програмата на курсиста трябва да знае за един негов курс.
 function courseData(store, e) {
   const g = ensure(store).groups.find(x => x.id === e.group); if (!g) return null;
@@ -195,4 +204,4 @@ function courseData(store, e) {
     enrollment: { id: e.id, name: e.name, course: e.course, period: e.period, place: e.place, slot: e.slot, groupStart: e.groupStart || null, endTs: e.endTs } };
 }
 
-module.exports = { SEATS, ensure, tick, options, price, enroll, setGroup, toHome, setSeat, remove, groups, courseData, freeSeats, hourTaken };
+module.exports = { SEATS, ensure, tick, options, price, enroll, setGroup, toHome, setSeat, remove, groups, conflicts, nextDates, courseData, freeSeats, hourTaken };

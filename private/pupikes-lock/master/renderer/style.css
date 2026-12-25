@@ -121,3 +121,16 @@ body > * { flex:none; }
   body:not([data-app]) #tbl th:last-child { display:none; }
   body:not([data-app]) #tbl .seqcell input[type=text] { width:100%; min-width:0; }
 }
+/* Какво става сега в стая или пералня */
+.state { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin:12px 0 0; padding:12px 16px; border-radius:10px; font-size:15px; border:1px solid #2e5a40; background:#16291f; }
+.state.taken { background:#3a2a1f; border-color:#7a5836; } .state.over { background:#4a1f29; border-color:#a34457; }
+.state .who { font-weight:700; font-size:17px; } .state button:first-of-type { margin-left:auto; }
+.state .buy.p, .bar .buy.p { background:var(--accent); color:#1a1200; font-weight:700; border:0; border-radius:8px; padding:7px 13px; }
+.state .mini { padding:6px 10px; border-radius:8px; } #rooms .rooms-t + .state { margin-top:14px; }
+.roster .sub { padding-left:28px; } .warn { color:#ffb36b; }
+.st.admin { color:var(--accent); } .st.admin .dot { background:var(--accent); } .st.empty { color:var(--off); } .st.empty .dot { background:transparent; border:2px solid var(--off); }
+tr.soon td.code, tr.soon .hours { opacity:.45; } tr.fresh { background:#26304a; } button:disabled, input:disabled, select:disabled { opacity:.5; cursor:default; }
+.st.empty { padding:0; text-align:left; } #tbl td select { max-width:100%; } tr.fresh select { min-width:190px; } tr.fresh .st { display:none; }
+body[data-role=mod] [data-adm] { display:none !important; }
+.job { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding-left:28px; } .job .who { font-weight:700; } .mini.ok { background:#1f5a3a; }
+body.login { display:flex; align-items:center; justify-content:center; min-height:100vh; } body.login .modal-box { width:400px; } body.login .rrow { display:flex; align-items:center; gap:10px; border:0; } body.login [hidden] { display:none; } #err { min-height:20px; font-size:13px; }

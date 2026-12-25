@@ -10,6 +10,11 @@ const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } cat
 function fromClub(club) {
   const pick = {};
   for (const k of ['computers', 'nextSeq', 'enrollments', 'enrollSeq', 'answers', 'answerSeq', 'schedule', 'holidays', 'pricelist']) if (club[k] != null) pick[k] = JSON.parse(JSON.stringify(club[k]));
+  const placed = club.computers && club.computers.ADMIN;                     // клубът вече сам води своите обучения и пари
+  if (placed) {
+    for (const k in pick.computers) if (pick.computers[k].virtual || pick.computers[k].admin) delete pick.computers[k];
+    pick.enrollments = (pick.enrollments || []).filter((e) => e.id < 1000000); pick.enrollSeq = Math.max(0, ...pick.enrollments.map((e) => e.id)); return pick;
+  }
   pick.ledger = (club.ledger || []).filter((x) => String(x.item).startsWith('training:')).map((x) => Object.assign({}, x));
   return pick;
 }
