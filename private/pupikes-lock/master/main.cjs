@@ -34,6 +34,7 @@ function createWin() {
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });
   win.setMenuBarVisibility(false);
+  win.maximize();                       // да се виждат всички компютри и полета
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 }
 

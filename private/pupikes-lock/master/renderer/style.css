@@ -1,7 +1,7 @@
 :root{--bg:#12151b;--panel:#1a1e27;--panel2:#222836;--line:#2c3342;--txt:#e9edf3;--muted:#9aa4b4;
   --accent:#d4af37;--on:#3ecf8e;--exp:#ff5d7a;--wait:#4a9eff;--off:#5a6372;--bad:#ff5d5d;}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
+body{margin:0;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
 header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:17px}
 .muted{color:var(--muted);font-weight:400}
@@ -13,7 +13,7 @@ header h1{margin:0;font-size:17px}
 .legend{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}
 .d{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 2px -1px 8px}
 .d.on{background:var(--on)}.d.exp{background:var(--exp)}.d.wait{background:var(--wait)}.d.off{background:var(--off)}
-main{padding:12px 16px}
+main{padding:12px 16px 28px;overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
@@ -37,7 +37,7 @@ button.p{background:var(--accent);color:#1a1200;border-color:var(--accent);font-
 button.danger:hover{border-color:var(--bad);color:var(--bad)}
 .acts{display:flex;gap:5px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:40px}
-footer{position:fixed;bottom:0;left:0;right:0;display:flex;gap:16px;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+footer{position:sticky;bottom:0;z-index:5;margin-top:auto;display:flex;gap:16px;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 
 /* ── Разширения: тип, предупреждения, одобрение на инсталация ── */
 td select { background:#101722; color:#e8eef7; border:1px solid #2a3850; border-radius:6px; padding:4px 6px; font:inherit; }
@@ -106,3 +106,18 @@ button.mini.danger { background:#5c2630; }
 .rooms-t td.bk.tr { background:#1c2f4d; color:#bcd6ff; }
 .rooms-t td.bk.use { background:#2b3140; color:#d5dbe6; }
 .rooms-t td.bk.done { background:#1f3a2a; color:#a6e0b7; }
+/* Превъртане: широка, ясно видима лента; долният ред на прозореца вече не закрива последните компютри. */
+body > * { flex:none; }
+::-webkit-scrollbar { width:18px; height:18px; }
+::-webkit-scrollbar-track { background:#10151f; }
+::-webkit-scrollbar-thumb { background:#4a6596; border:3px solid #10151f; border-radius:9px; min-height:60px; }
+::-webkit-scrollbar-thumb:hover { background:#6b8ac4; }
+/* По-тесен прозорец: данните на компютъра са на един ред, бутоните му — на втори под тях (без огромни редове). */
+@media (max-width:1500px) {
+  body:not([data-app]) #tbl, body:not([data-app]) #tbl thead, body:not([data-app]) #tbl tbody { display:block; min-width:940px; }
+  body:not([data-app]) #tbl tr { display:grid; grid-template-columns:100px minmax(130px,1.4fr) 118px minmax(130px,1.4fr) 100px minmax(120px,1fr) 84px 136px; align-items:center; border-bottom:1px solid var(--line); }
+  body:not([data-app]) #tbl th, body:not([data-app]) #tbl td { border:0; padding:5px 6px; min-width:0; }
+  body:not([data-app]) #tbl td:last-child { grid-column:1 / -1; padding-top:0; padding-bottom:7px; }
+  body:not([data-app]) #tbl th:last-child { display:none; }
+  body:not([data-app]) #tbl .seqcell input[type=text] { width:100%; min-width:0; }
+}
