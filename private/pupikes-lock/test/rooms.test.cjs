@@ -14,14 +14,16 @@ console.log('\n== Стаи ==');
 test('стая 3: на час, вечер, празнична вечер', () => {
   assert.deepStrictEqual([1, 2, 3, 6].map(n => price('room3', n, 10, 1)), [80, 80, 150, 800]);
   assert.deepStrictEqual([2, 3, 4, 5, 6].map(n => pack({ people: n })[0]), [200, 400, 500, 500, 700].map(x => ['evening', x]));
-  assert.deepStrictEqual([1, 2, 3, 4, 5, 6].map(n => M.offers({}, { room: 'room3', people: n, from: new Date(2027, 2, 8, 18).getTime() }).packs.map(p => p.amount)), [1000, 1000, 2000, 2000, 2500, 5000].map(x => [x]), '8 март');
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6].map(n => M.offers({}, { room: 'room3', people: n, from: new Date(2027, 2, 8, 18).getTime() }).packs.map(p => p.amount)), [1000, 1000, 2000, 2000, 3500, 5000].map(x => [x]), '8 март');
   assert.strictEqual(price('room3', 2, 18, 4), 320, 'обикновените часове не са пакет'); assert.deepStrictEqual(pack({ from: at(11, 17) }), []);
   assert.strictEqual(price('room3', 2, 17, 4), 320);
+  assert.deepStrictEqual(pack({ people: 5 }), [['evening', 500], ['eveningTerrace', 1000]], 'обикновена вечер: терасата е +500; в празнична е включена');
+  const s = {}, b = book(s, { people: 5, fromTs: at(11, 18), hours: 4, pack: 'eveningTerrace' }).booking; assert.deepStrictEqual([b.pack, b.hours, b.amount], ['eveningTerrace', 4, 1000]); assert(b.fromTs + b.hours * 3600000 === at(11, 22));
 });
-test('PlayStation: по брой играчи; пакетите са на човек и само до двама', () => {
-  assert.deepStrictEqual([1, 2, 3, 4].map(n => price('ps5', n, 10, 1)), [200, 300, 400, 400]);
-  assert.deepStrictEqual([1, 2, 3, 4, 5].map(h => price('ps5', 1, 10, h)), [200, 400, 600, 800, 1000]);
-  assert.deepStrictEqual([1, 2, 3].map(n => pack({ room: 'ps5', people: n, from: at(11, 10) })), [[['pack3h', 400], ['pack5h', 600]], [['pack3h', 800], ['pack5h', 1200]], []]);
+test('PlayStation: по брой играчи; пакетите са с обща цена и само за двама', () => {
+  assert.deepStrictEqual([1, 2, 3, 4].map(n => price('ps5', n, 10, 1)), [150, 250, 300, 350]);
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(h => price('ps5', 1, 10, h)), [150, 300, 450, 600, 750]);
+  assert.deepStrictEqual([1, 2, 3].map(n => pack({ room: 'ps5', people: n, from: at(11, 10) })), [[], [['pack3h', 700], ['pack5h', 1000]], []]);
 });
 test('резервира се най-много 5 дни напред', () => {
   for (const o of [{}, { room: 'ps5' }]) { assert(book({}, { ...o, fromTs: at(15, 21) }).ok); assert.strictEqual(book({}, { ...o, fromTs: at(16, 10) }).error, 'far'); }
@@ -53,7 +55,7 @@ test('в счетоводството: едва след края, веднъж,
 });
 test('по-късна смяна на цените не променя платеното', () => {
   const s = {}; book(s, { room: 'ps5', people: 1 }); const pl = JSON.parse(JSON.stringify(M.DEFAULT_PRICELIST)); pl.ps5.p1 = 999; M.setPricelist(s, pl);
-  M.postEndedRooms(s, at(12, 0)); assert.strictEqual(M.report(s).total, 200);
+  M.postEndedRooms(s, at(12, 0)); assert.strictEqual(M.report(s).total, 150);
 });
 test('отмяна само преди началото', () => {
   const s = {}, id = book(s, {}).booking.id; assert.strictEqual(M.cancelRoom(s, { room: 'room3', id }, at(11, 10)).error, 'started');
@@ -96,12 +98,12 @@ test('стари резервации: бъдещите излизат от дн
 test('сървърът: записва на диска, наваксва, ако програмата е била затворена', () => {
   let saved = 0; const d = new Date(); d.setHours(10, 0, 0, 0); d.setDate(d.getDate() + 1);
   const srv = new LockServer({ store: {}, saveStore: () => saved++, installBridge: {}, aiLauncher: {} }), p = { room: 'ps5', name: 'Б', people: 2, fromTs: d.getTime(), hours: 3, pack: 'pack3h' };
-  const q = srv.cmd({ action: 'quoteRoom', payload: p }); assert.strictEqual(q.booking.amount, 800); assert.strictEqual(saved, 0);
-  assert(srv.cmd({ action: 'bookRoom', payload: { ...p, paid: true, amount: 800 } }).ok); assert.strictEqual(saved, 1);
-  assert.strictEqual(srv.accounting().total, 0); assert.strictEqual(srv.accounting().roomsPending, 800);
+  const q = srv.cmd({ action: 'quoteRoom', payload: p }); assert.strictEqual(q.booking.amount, 700); assert.strictEqual(saved, 0);
+  assert(srv.cmd({ action: 'bookRoom', payload: { ...p, paid: true, amount: 700 } }).ok); assert.strictEqual(saved, 1);
+  assert.strictEqual(srv.accounting().total, 0); assert.strictEqual(srv.accounting().roomsPending, 700);
   const later = JSON.parse(JSON.stringify(srv.store)); later.roomBookings[0].fromTs -= 5 * 24 * 3600 * 1000;
   const again = new LockServer({ store: later, saveStore: () => saved++, installBridge: {}, aiLauncher: {} }); again.list(); again.list();
-  assert.strictEqual(saved, 2); assert.strictEqual(again.accounting().byItem.ps5, 800);
+  assert.strictEqual(saved, 2); assert.strictEqual(again.accounting().byItem.ps5, 700);
 });
 console.log('\n== Общо: ' + passed + ' успешни, ' + failed + ' провалени ==\n');
 process.exit(failed ? 1 : 0);

@@ -4,7 +4,7 @@ const assert = require('assert'), fs = require('fs'), os = require('os'), path =
 let passed = 0, failed = 0; const A = 'schetovodstvo-zaetost.json', R = 'rezervatsii-bron.json', H = M.HOUR_MS, now = new Date(2027, 0, 10, 12).getTime();
 const test = (n, f) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'club-files-')); try { f(d); passed++; console.log('  ✓ ' + n); } catch (e) { failed++; console.log('  ✗ ' + n + ' — ' + e.message); } finally { fs.rmSync(d, { recursive: true, force: true }); } };
 const raw = (d, f) => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')), read = (d, f) => { const j = raw(d, f); return j.data || j; }, put = (d, f, x) => fs.writeFileSync(path.join(d, f), typeof x === 'string' ? x : JSON.stringify(x));
-const shop = () => { const s = M.ensureStore({ feasts: ['2027-03-10'] }); M.recordPayment(s, { ts: now, item: 'time', amount: 160, slot: 2, name: 'Бек', from: now, hours: 2 }); const q = { room: 'ps5', name: 'Ани', people: 1, fromTs: now + 2 * H, hours: 1 }; assert(M.bookRoom(s, { ...q, paid: true, amount: 200 }, now).ok); return s; };
+const shop = () => { const s = M.ensureStore({ feasts: ['2027-03-10'] }); M.recordPayment(s, { ts: now, item: 'time', amount: 160, slot: 2, name: 'Бек', from: now, hours: 2 }); const q = { room: 'ps5', name: 'Ани', people: 1, fromTs: now + 2 * H, hours: 1 }; assert(M.bookRoom(s, { ...q, paid: true, amount: 150 }, now).ok); return s; };
 console.log('\n== Файлове на клуба ==');
 test('резервациите и счетоводството са в 2 отделни файла; след пускане всичко е на място', (d) => {
   const s = shop(); assert(new ClubFiles(d).save(s)); assert.deepStrictEqual(read(d, R).roomBookings.map(b => b.name), ['Ани']); assert.strictEqual(read(d, R).ledger, undefined);
@@ -13,7 +13,7 @@ test('резервациите и счетоводството са в 2 отд�
 });
 test('минал час: влиза в счетоводството веднъж, дори ако вторият файл не е успял да се запише', (d) => {
   const s = shop(), f = new ClubFiles(d); f.save(s); const old = fs.readFileSync(path.join(d, R), 'utf8'); M.postEndedRooms(s, now + 4 * H); f.save(s); put(d, R, old);
-  const b = new ClubFiles(d).load(); M.postEndedRooms(b, now + 5 * H); assert.strictEqual(M.report(b).total, 360); const x = b.ledger[1]; assert.deepStrictEqual([x.item, x.from, x.hours], ['ps5', now + 2 * H, 1]); assert.strictEqual(M.roomsPending(b), 0);
+  const b = new ClubFiles(d).load(); M.postEndedRooms(b, now + 5 * H); assert.strictEqual(M.report(b).total, 310); const x = b.ledger[1]; assert.deepStrictEqual([x.item, x.from, x.hours], ['ps5', now + 2 * H, 1]); assert.strictEqual(M.roomsPending(b), 0);
 });
 test('старият общ файл се разделя сам, без загуба', (d) => {
   const s = shop(); put(d, 'clients.json', s); const f = new ClubFiles(d), b = f.load(); assert.strictEqual(M.report(b).total, 160); f.save(b);

@@ -78,7 +78,7 @@ test('операторът може да започне с по-малко хо�
 });
 test('цени от ценоразписа; 3000 само за ИИ вкъщи', () => {
   const s = {}; const sum = (o) => { const b = M.report(s).total; const r = enroll(s, o); assert(r.ok, r.error); return M.report(s).total - b; };
-  assert.deepStrictEqual([sum({}), sum({ period: 'm6' }), sum({ period: 'y1' }), sum({ period: 'y1', place: 'club' }), sum({ course: 'italian' }), sum({ course: 'bulgarian', period: 'y1' }), sum({ course: 'programming', period: 'y2', place: 'club', from: '19:00' })], [12400, 24150, 47100, 94200, 12400, 141300, 182350]);
+  assert.deepStrictEqual([sum({}), sum({ period: 'm6' }), sum({ period: 'y1' }), sum({ period: 'y1', place: 'club' }), sum({ course: 'italian' }), sum({ course: 'bulgarian', period: 'y1' }), sum({ course: 'programming', period: 'y2', place: 'club', from: '19:00' })], [12400, 20000, 40100, 70000, 25500, 170000, 182350]);
   assert.deepStrictEqual([sum({ course: 'ai', period: 'm1', aiSetup: true }), sum({ course: 'ai', period: 'm1' }), sum({ aiSetup: true }), sum({ course: 'typing', period: 'm1', place: 'club' })], [11400, 8400, 12400, 10000]);
 });
 

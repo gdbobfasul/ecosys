@@ -140,30 +140,31 @@ function shouldLock(computer, ctx) {
 }
 
 /* ─────────────────────────── Ценоразпис (seed от DATA-BISHKEK) ─────────────────────────── */
-// Цени — от docs/Tsenorazpisi_Bishkek.odt (сом), 23.12.2026. Операторът може да ги редактира (store.pricelist).
+// Цени — от документите в docs/12-dokumenta (сом), 25.12.2026. Операторът може да ги редактира (store.pricelist).
 // При нова наредба на цените v се увеличава: старите записани цени се пазят настрана и важат тези.
 const DEFAULT_PRICELIST = {
-  v: 2,
+  v: 3,
   laundry: { base: 150, repeat: 100, softener: 30, hot90: 50 },               // hot90: 90° или над 3 часа
   // Обучение: [на място, от вкъщи]; null = не се предлага.
   trainingPeriods: {
-    programming: { m3: [null, 18600], m6: [null, 36200], y2: [182350, 136750] },
-    english:     { m3: [null, 12400], m6: [null, 24150], y1: [94200, 47100] },
-    italian:     { m3: [null, 12400], m6: [null, 24150], y1: [94200, 47100] },
-    bulgarian:   { m3: [null, 37250], m6: [null, 72400], y1: [188400, 141300] },
+    programming: { m3: [null, 27600], m6: [null, 47200], y2: [182350, 160000] },
+    english:     { m3: [null, 12400], m6: [null, 20000], y1: [70000, 40100] },
+    italian:     { m3: [null, 25500], m6: [null, 48000], y1: [96000, 80000] },
+    bulgarian:   { m3: [null, 75000], m6: [null, 110000], y1: [200000, 170000] },
     typing:      { m1: [10000, null] },
     ai:          { m1: [10500, 8400] },
     aiPlatformSetup: 3000,                                                     // само курсът по ИИ, на компютъра вкъщи
   },
-  computerTime: { hour: 80, pack3: 200, pack5: 500, day: 800 },                // ден = до 10 часа
+  computerTime: { hour: 80, pack3: 200, pack5: 500, day: 700 },                // ден = до 10 часа
   appService: { easy: 100, medium: 200, heavy: 1000, veryHeavy: 2000, configure: 100 },   // инсталирането включва и настройване
   pcService: { windows: 500, linux: 700, assembly: 500, inspection: 300, callout: 500 },
   room3: {                                                                     // стая 3, по брой хора (p2 = 1–2)
     hour: { p2: 80, p3: 150, p4: 300, p5: 500, p6: 800 },
     evening: { p2: 200, p3: 400, p4: 500, p5: 500, p6: 700 },                  // 18–22
-    holidayEvening: { p2: 1000, p3: 2000, p4: 2000, p5: 2500, p6: 5000 },      // 18–24
+    holidayEvening: { p2: 1000, p3: 2000, p4: 2000, p5: 3500, p6: 5000 },      // 18–24, терасата с уредите за готвене е включена
+    terrace: 500,                                                              // терасата с уредите в обикновена вечер, допълнително
   },
-  ps5: { p1: 200, p2: 300, p3: 400, p4: 400, pack3h: 400, pack5h: 600 },       // пакетите са на човек, до 2 души
+  ps5: { p1: 150, p2: 250, p3: 300, p4: 350, pack3h: 700, pack5h: 1000 },      // пакетите са общо за 2 души
   printer: { copy: { t20: 15, t100: 13, more: 10 }, print: { t20: 15, t100: 13, more: 10 }, scan: { t20: 10, t100: 8, more: 7 }, color: { t20: 30, t100: 27, more: 23 }, minOrder: 15 },
 };
 
@@ -201,10 +202,10 @@ function laundryPrice(pricelist, opts) {
 const byPeople = (table, n, lo, hi) => Number(table['p' + Math.max(lo, Math.min(hi, Number(n) || 1))]) || 0;
 const room3HourPrice = (pricelist, people) => byPeople((pricelist || DEFAULT_PRICELIST).room3.hour, people, 2, 6);
 
-// PS5 на час по брой играчи; пакет 3 или 5 часа е на човек и е само до 2 души (иначе null).
+// PS5 на час по брой играчи; пакет 3 или 5 часа е само за 2 души, цената е обща (иначе null).
 function ps5Price(pricelist, players, pack) {
   const p = (pricelist || DEFAULT_PRICELIST).ps5, n = Math.max(1, Math.min(4, Number(players) || 1));
-  if (pack) return n <= 2 ? p[Number(pack) === 5 ? 'pack5h' : 'pack3h'] * n : null;
+  if (pack) return n === 2 ? p[Number(pack) === 5 ? 'pack5h' : 'pack3h'] : null;
   return byPeople(p, n, 1, 4);
 }
 
@@ -357,7 +358,8 @@ const isFeast = (store, ts) => { const d = CRS.dateKey(new Date(ts)); return FEA
 const PACKS = {
   pack3: { room: 'hall', hours: 3, price: (pl) => pl.computerTime.pack3 }, pack5: { room: 'hall', hours: 5, price: (pl) => pl.computerTime.pack5 }, day: { room: 'hall', hours: 10, price: (pl) => pl.computerTime.day },
   pack3h: { room: 'ps5', hours: 3, max: 2, price: (pl, n) => ps5Price(pl, n, 3) }, pack5h: { room: 'ps5', hours: 5, max: 2, price: (pl, n) => ps5Price(pl, n, 5) },
-  evening: { room: 'room3', from: 18, to: 22, price: (pl, n) => byPeople(pl.room3.evening, n, 2, 6) }, holidayEvening: { room: 'room3', from: 18, to: 24, feast: true, price: (pl, n) => byPeople(pl.room3.holidayEvening, n, 2, 6) },
+  evening: { room: 'room3', from: 18, to: 22, price: (pl, n) => byPeople(pl.room3.evening, n, 2, 6) }, eveningTerrace: { room: 'room3', from: 18, to: 22, price: (pl, n) => byPeople(pl.room3.evening, n, 2, 6) + (Number(pl.room3.terrace) || 0) },
+  holidayEvening: { room: 'room3', from: 18, to: 24, feast: true, price: (pl, n) => byPeople(pl.room3.holidayEvening, n, 2, 6) },
 };
 // Обикновени часове, без пакет.
 function roomPrice(pricelist, { room, people, hours } = {}) {

@@ -9,7 +9,7 @@ const wash = (o) => ({ room: 'wash', machine: 1, name: 'Иван', minutes: 120,
 
 console.log('\n== Капаро и перални ==');
 test('капаро: поне половината; час преди началото вече се плаща всичко', () => {
-  const s = club(), p = { room: 'ps5', name: 'Ани', people: 1, hours: 1, fromTs: at(11, 15) };
+  const s = club(), p = { room: 'ps5', name: 'Ани', people: 1, hours: 1, fromTs: at(11, 15) }; M.setPricelist(s.store, { ...M.DEFAULT_PRICELIST, ps5: { p1: 200, p2: 300, p3: 400, p4: 400, pack3h: 700, pack5h: 1000 } });   // кръгли цени: тук се проверява капарото
   for (const d of [0, 99, 201, NaN]) assert.strictEqual(s.do('bookRoom', paid(p, 200, d)).error, 'not-paid', String(d));
   assert.strictEqual(s.do('bookRoom', paid({ ...p, fromTs: at(11, 11) }, 200, 100)).error, 'not-paid', 'след час: само цялата сума'); assert(s.do('bookRoom', paid({ ...p, fromTs: at(11, 11) }, 200)).ok);
   const b = s.do('bookRoom', paid(p, 200, 100)).booking; assert.strictEqual(b.due, 100); assert.strictEqual(M.roomsPending(s.store), 300);
@@ -51,7 +51,7 @@ test('сервиз: половината стига за определен ча
   assert(s.do('payRest', { room: 'service', id: a.job.id, sum: sum - half }).ok); now = at(12, 14); s.view(); assert.deepStrictEqual(s.store.jobs.map(j => j.name), ['Канат']); assert.strictEqual(s.accounting().total, sum + half);
 });
 test('над 1000 сом резервацията не пропада, коя и да е услугата; до 1000 пропада напълно', () => {
-  const s = club(), back = (x) => s.cmd({ action: 'refundLapsed', payload: { room: x.room, id: x.id, fromTs: x.fromTs } }), names = () => s.view().bookings.map(x => x.name).sort(); s.store.feasts = ['2027-01-11'];
+  const s = club(), back = (x) => s.cmd({ action: 'refundLapsed', payload: { room: x.room, id: x.id, fromTs: x.fromTs } }), names = () => s.view().bookings.map(x => x.name).sort(); s.store.feasts = ['2027-01-11']; M.setPricelist(s.store, { ...M.DEFAULT_PRICELIST, ps5: { p1: 200, p2: 300, p3: 400, p4: 400, pack3h: 700, pack5h: 1000 } });   // кръгли цени: тук се проверява капарото
   assert(s.do('bookRoom', paid({ room: 'ps5', name: 'Точно 1000', people: 1, hours: 5, fromTs: at(11, 12) }, 1000, 500)).ok); const big = s.do('bookRoom', paid({ room: 'ps5', name: 'PS 1200', people: 4, hours: 3, fromTs: at(11, 18) }, 1200, 600)).booking;
   const eve = s.do('bookRoom', paid({ room: 'room3', name: 'Вечер', people: 6, pack: 'holidayEvening', fromTs: at(11, 18) }, 5000, 2500)).booking; now = at(11, 18, 30); assert.deepStrictEqual(names(), ['PS 1200', 'Вечер']); assert.strictEqual(s.view().state.ps5.current.due, 600);
   assert(s.do('payRest', { room: 'ps5', id: big.id, sum: 600 }).ok, 'доплаща и след началото'); assert.deepStrictEqual(s.view().lapsed.map(x => [x.name, !!x.refund]), [['Точно 1000', false]]);

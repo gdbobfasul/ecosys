@@ -712,7 +712,7 @@ const PL_KEY = {
   hour: 'pHour', m1: 'pM1', m3: 'pM3', m6: 'pM6', y1: 'pY1', y1m3: 'pY1m3', y1m6: 'pY1m6', y2: 'pY2',
   computerTime: 'plComputerTime', pack3: 'plPack3', pack5: 'plPack5', day: 'plDay',
   appService: 'plAppService', install: 'plInstall', configure: 'plConfigure',
-  room3: 'plRoom3', evening: 'plEve', holidayEvening: 'plHolEve',
+  room3: 'plRoom3', evening: 'plEve', eveningTerrace: 'plEveTer', terrace: 'plTerrace', holidayEvening: 'plHolEve',
   ps5: 'plPs5', pack3h: 'plPack3h', pack5h: 'plPack5h',
 };
 const PL_SIGN = { p1: '1 👤', p2: '2 👤', p3: '3 👤', p4: '4 👤', p5: '5 👤', p6: '6 👤', t20: '1–20', t100: '21–100', more: '101+' };

@@ -134,7 +134,7 @@ test('отчет по дни/месеци/години', () => {
 console.log('\n== Курсов списък (ползвател→машина) + покупка ==');
 test('цена на обучение по срок × място (от ценоразписа)', () => {
   const p = (...a) => M.trainingPeriodPrice(null, ...a);
-  assert.deepStrictEqual([p('bulgarian', 'm3', 'home'), p('bulgarian', 'y1', 'onsite'), p('programming', 'm6', 'home'), p('programming', 'y2', 'onsite'), p('english', 'y1', 'home'), p('ai', 'm1', 'home')], [37250, 188400, 36200, 182350, 47100, 8400]);
+  assert.deepStrictEqual([p('bulgarian', 'm3', 'home'), p('bulgarian', 'y1', 'onsite'), p('programming', 'm6', 'home'), p('programming', 'y2', 'onsite'), p('english', 'y1', 'home'), p('ai', 'm1', 'home')], [75000, 200000, 47200, 182350, 40100, 8400]);
   assert.deepStrictEqual([p('english', 'm3', 'onsite'), p('typing', 'm1', 'home'), p('english', 'm1', 'home')], [null, null, null]);
 });
 test('наем компютър: 80 на час; пакетите са отделно', () => {
