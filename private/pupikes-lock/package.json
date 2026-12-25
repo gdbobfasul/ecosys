@@ -1,7 +1,7 @@
 {
   "name": "pupikes-lock",
   "productName": "Pupikes-Club-Manager",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "private": true,
   "description": "Pupikes-Club-Manager — лицензиране и заключване на наети компютри: 1 мастер програма + неограничен брой клиентски агенти. Операторът задава време на активност (кратно на час) за всяка машина; при изтичане машината се заключва. От DAI GROUP.",
   "main": "launch.cjs",
@@ -12,7 +12,7 @@
     "client:dev": "cross-env PL_DEV=1 electron . --role=client",
     "start": "electron . --role=master",
     "test": "node test/run.cjs",
-    "dist": "electron-builder --win nsis portable"
+    "dist": "node build-variants.cjs"
   },
   "dependencies": {
     "ws": "^8.18.0"

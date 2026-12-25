@@ -31,8 +31,8 @@ public class PhoneManagerTest {
     assertNotNull("екранът не тръгна", m);
   }
   @Test public void showsWhatWorksHere() throws Exception {
-    assertEquals(8, new JSONObject(m.list()).getJSONArray("apps").length());
-    for (String id : new String[]{ "pupikes-lock", "pupikes-install-n-learn", "pupikes-organizer", "pupikes-ai" }) assertTrue(id, app(id).getBoolean("pc"));
+    assertEquals(9, new JSONObject(m.list()).getJSONArray("apps").length());
+    for (String id : new String[]{ "pupikes-club-client-office", "pupikes-club-client-home", "pupikes-install-n-learn", "pupikes-organizer", "pupikes-ai" }) assertTrue(id, app(id).getBoolean("pc"));
     for (String id : new String[]{ "pupikes-sendto", "pupikes-desk", "pupikes-authenticator", "pupikes-chat" }) { assertFalse(id, app(id).getBoolean("pc")); assertFalse(app(id).getBoolean("ready")); }
   }
   @Test public void carriedFilesAreRealPrograms() throws Exception {

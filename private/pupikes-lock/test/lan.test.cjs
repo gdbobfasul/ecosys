@@ -19,6 +19,10 @@ const find = (pair, udpPort = U) => LAN.find({ pair, udpPort, targets: L, timeou
     assert.strictEqual(await find(pair, U + 5), null); f.close(); });
   await test('премахнат и върнат компютър получава нов ключ', async () => { s.cmd({ action: 'forget', code: 'PK-1' }); assert.strictEqual(await find(pair), null); const p = (await hello('PK-1', true)).pair; assert(p && p.id !== pair.id); assert(await find(p)); });
   await test('през интернет не се дава ключ', async () => assert.strictEqual((await hello('PK-3', undefined)).pair, undefined));
+  await test('домашната програма сама се записва като домашна, офисната чака администратора', async () => {
+    const say = (code, want) => new Promise((ok) => { const w = new WebSocket('ws://127.0.0.1:' + W); w.on('open', () => w.send(JSON.stringify({ type: 'hello', code, host: 'x', want }))); w.on('message', (b) => { const m = JSON.parse(b); if (m.type === 'welcome') { w.close(); ok(m.kind); } }); });
+    assert.strictEqual(await say('PK-H', 'home'), 'home'); assert.strictEqual(await say('PK-O', 'office'), 'unassigned');
+    s.cmd({ action: 'assign', code: 'PK-O', kind: 'office', slot: 3 }); assert.strictEqual(await say('PK-O', 'home'), s.store.computers['PK-O'].kind); assert.notStrictEqual(s.store.computers['PK-O'].kind, 'home'); });
   await test('развалени заявки не спират отговарянето', async () => { const d = require('dgram').createSocket('udp4'); for (const x of ['', 'x', 'null', '[]', '{"q":"pupikes-club"}', '{"q":"pupikes-club","nonce":5}']) d.send(x || ' ', U, '127.0.0.1'); await new Promise((r) => setTimeout(r, 150)); d.close(); assert(await find(null)); });
   await test('няма администратор → null', async () => assert.strictEqual(await find(null, U + 9), null));
   await test('адресите за цялата мрежа', () => assert(LAN.broadcasts({ e: [{ family: 'IPv4', internal: false, address: '192.168.1.19', netmask: '255.255.255.0' }, { family: 'IPv4', internal: false, address: '10.1.2.3', netmask: '255.255.0.0' }] }).join().includes('192.168.1.255,10.1.255.255')));

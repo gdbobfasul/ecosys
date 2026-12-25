@@ -1,4 +1,4 @@
-# 🔒 Pupikes-Club-Manager — лицензиране и заключване на наети компютри
+# 🔒 Клубът: Pupikes-Club-Manager-admin, Pupikes-Club-Client-office, Pupikes-Club-Client-home
 
 Система за оператор, който **дава компютри срещу платено време** (café / kiosk / наем).
 Докато има платено време — машината работи; щом времето изтече — се заключва, докато

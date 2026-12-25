@@ -45,7 +45,7 @@ function spec(key) {
     return s;
   }
   const pick = (apk, pc) => (x === 'exe' ? pc : x === 'apk' ? apk : [...apk, ...pc]);
-  if (key === 'app:club') return { in: ['private/pupikes-lock', ...PC], out: exe('Pupikes-Club-Manager') };
+  if (key === 'app:club') return { in: ['private/pupikes-lock', ...PC], out: [...exe('Pupikes-Club-Client-office'), ...exe('Pupikes-Club-Client-home'), 'private/pupikes-lock/release/Pupikes-Club-Manager-admin-Setup.exe'] };
   if (key === 'app:manager-phone') return { in: [DP + 'manager-phone', DP + 'manager', 'private/pupikes-sendto', 'private/pupikes-desk', 'rustore/authenticator', 'rustore/chat', ...APK, ...PC], out: ['apk/other/site/Pupikes-Manager-android-release.apk'] };
   if (kind === 'app' && id === 'dom') return { in: ['private/pupikes-dom/apps', 'private/pupikes-dom/apps/google-services.json', ...pick(PHONE, PC)], text: 'domain ' + (process.env.PUPIKES_DOM_DOMAIN || 'take.offbitch.com') + envs(GATE),
     out: pick(['admin', 'center', 'moderator', 'owner', 'tech'].map((r) => `apk/other/site/Pupikes-Dom-${r}-release.apk`), exe('Pupikes-Dom-Center')) };

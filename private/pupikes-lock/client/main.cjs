@@ -14,6 +14,7 @@ const LAN = require('../shared/lan.cjs'), { ask } = require('../shared/ask.cjs')
 const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
 global.__plBusy = () => !!session && session.status === 'active';
 
+const HOME = global.__plClub === 'home', NAME = app.getName();   // домашната програма никога не заключва, каквото и да дойде отвън
 const DEV = !!process.env.PL_DEV;                      // мек режим: заключващите прозорци не са kiosk
 const SAVE_EVERY_MS = 120000;                          // устойчив запис на всеки 2 минути
 const cfgFile = () => path.join(app.getPath('userData'), 'client.json');
@@ -72,7 +73,7 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', code: cfg.code, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
@@ -81,7 +82,7 @@ function onMsg(m) {
   switch (m.type) {
     case 'welcome':
       if (curUrl !== RELAY && !cfg.masterUrl) {
-        if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell('Свързан с администратора. От неговата програма избери тип „офис“ за този компютър.'); }
+        if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(HOME ? 'Свързан с администратора като домашен компютър.' : 'Свързан с администратора. От неговата програма избери тип „офис“ за този компютър.'); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
         saveCfg();
       }   // надолу: общо с rename
@@ -124,7 +125,7 @@ function evalLock() {
   agent.setSession(session.snapshot());
   const kind = agent.self.kind;
   // Заключваме САМО офис по §3 (Р5). Домашни/unassigned — НИКОГА. „unlocked" (ключ) не заключваме.
-  if (kind === 'office' && session.status !== 'unlocked' && agent.shouldLock()) {
+  if (!HOME && kind === 'office' && session.status !== 'unlocked' && agent.shouldLock()) {
     showLock(session.status === 'expired' ? 'expired' : 'waiting');
   } else {
     hideLock();
@@ -210,7 +211,7 @@ function showLock(kind) {
   for (const d of screen.getAllDisplays()) {
     const base = { backgroundColor: '#f7c6d0', webPreferences: { preload: path.join(__dirname, 'preload.cjs') } };
     const opts = DEV
-      ? Object.assign({ width: 860, height: 560, title: 'Pupikes-Club-Manager (DEV)' }, base)      // безопасен прозорец за тест
+      ? Object.assign({ width: 860, height: 560, title: NAME + ' (DEV)' }, base)      // безопасен прозорец за тест
       : Object.assign({ x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
           frame: false, fullscreen: true, kiosk: true, alwaysOnTop: true, skipTaskbar: true,
           closable: false, minimizable: false, maximizable: false, resizable: false, movable: false }, base);
@@ -241,13 +242,13 @@ function updateTray() {
   if (!tray) return;
   const s = session ? session.status : '—';
   const txt = { waiting: 'чака активиране', active: 'активен', expired: 'ЗАКЛЮЧЕН', unlocked: 'отключен' }[s] || s;
-  tray.setToolTip('Pupikes-Club-Manager агент · ' + txt + (seq != null ? ' · №' + seq : ''));
+  tray.setToolTip(NAME + ' · ' + txt + (seq != null ? ' · №' + seq : ''));
 }
-function tell(text) { try { if (tray) tray.displayBalloon({ title: 'Pupikes-Club-Manager', content: text }); } catch {} }
+function tell(text) { try { if (tray) tray.displayBalloon({ title: NAME, content: text }); } catch {} }
 // Компютър на клуба се спира само с уникалния си код (вижда се при администратора); преди да е „офис" — свободно.
 let codeFails = 0, codeWait = 0;
 async function exitAsk() {
-  if (agent && agent.self.kind === 'office' && await ask('code', (v) => {
+  if (!HOME && agent && agent.self.kind === 'office' && await ask('code', (v) => {
     if (Date.now() < codeWait) return false;
     if (v.trim().toUpperCase() === cfg.code.toUpperCase()) { codeFails = 0; return true; }
     if (++codeFails >= 5) { codeFails = 0; codeWait = Date.now() + 60000; } return false;
@@ -258,7 +259,7 @@ function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
   tray = new Tray(img);
   const menu = () => tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Pupikes-Club-Manager агент', enabled: false },
+    { label: NAME, enabled: false },
     { type: 'separator' },
     updater.trayItem(menu),
     { label: 'Изход (оператор)', click: exitAsk },

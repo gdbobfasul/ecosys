@@ -23,6 +23,8 @@ try {
 }
 const out = { v: 1, android: { ...base.android }, windows: { ...base.windows }, store: { ...base.store } };
 
+for (const id of ['pupikes-lock']) delete out.windows[id];   // спрени програми (старата обща на клуба)
+
 function aapt() {
   const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || 'D:/Android/Sdk';
   const bt = path.join(sdk, 'build-tools');

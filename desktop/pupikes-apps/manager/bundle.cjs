@@ -1,5 +1,5 @@
 // Version: 1.0252
-// Чантата на Pupikes-Manager: осемте програми в един инсталатор, без никакво теглене после.
+// Чантата на Pupikes-Manager: деветте програми в един инсталатор, без никакво теглене после.
 // Всички ползват един и същ Electron, затова в manager/bundle/ влизат малки инсталатори само със собствената част на
 // всяка програма; двигателя си взимат от инсталирания до тях Manager. Иначе те са истински: същите папка, ярлик,
 // деинсталиране и собствен автоматичен ъпдейт като при обикновения инсталатор.
@@ -11,7 +11,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const HERE = path.join(__dirname, '..'), ROOT = path.join(HERE, '../..'), OUT = path.join(__dirname, 'bundle');
 const EB = path.join(HERE, 'node_modules/electron-builder/cli.js');
 const APPS = [   // [папка, подпапка на ъпдейтъра]; редът е като бутоните
-  ['private/pupikes-lock', 'shared/pupikes-updater'], ['desktop/pupikes-apps/install-n-learn'], ['private/pupikes-desk', 'electron/pupikes-updater'], ['private/pupikes-sendto', 'electron/pupikes-updater'],
+  ['private/pupikes-lock/release/office', 'club'], ['private/pupikes-lock/release/home', 'club'], ['desktop/pupikes-apps/install-n-learn'], ['private/pupikes-desk', 'electron/pupikes-updater'], ['private/pupikes-sendto', 'electron/pupikes-updater'],
   ['desktop/pupikes-apps/authenticator'], ['desktop/pupikes-apps/organizer'], ['desktop/pupikes-apps/chat'], ['desktop/pupikes-apps/ai']
 ];
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -45,7 +45,13 @@ module.exports = function bundle(built) {
   let same = '', nsh = '!macro customInstall\n  Push $0\n  Push $1\n  Push $2\n  FileOpen $2 "$INSTDIR\\resources\\bundle\\install.log" w\n';
   for (const [rel, upd] of APPS) {
     const dir = path.join(ROOT, rel);
-    if (!built.includes(rel)) {
+    if (upd === 'club') {                                    // двете клиентски програми на клуба; админската не се носи
+      if (rel.endsWith('/office')) {
+        const club = path.join(ROOT, 'private/pupikes-lock'); if (!fs.existsSync(path.join(club, 'node_modules'))) execFileSync('npm install --no-audit --no-fund', { cwd: club, stdio: 'inherit', shell: true });
+        execFileSync(process.execPath, ['deploy-scripts/desktop-prebuild.cjs', 'private/pupikes-lock', 'shared/pupikes-updater'], { cwd: ROOT, stdio: 'inherit' });
+        execFileSync(process.execPath, ['build-variants.cjs', 'office', 'home', '--dir'], { cwd: club, stdio: 'inherit' });
+      }
+    } else if (!built.includes(rel)) {
       if (rel.startsWith('private/')) {
         if (!fs.existsSync(path.join(dir, 'node_modules'))) execFileSync('npm install --no-audit --no-fund', { cwd: dir, stdio: 'inherit', shell: true });
         if (fs.existsSync(path.join(dir, 'build-tools/stamp-version.cjs'))) execFileSync(process.execPath, ['build-tools/stamp-version.cjs'], { cwd: dir, stdio: 'inherit' });

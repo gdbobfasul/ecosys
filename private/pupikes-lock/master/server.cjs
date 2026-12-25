@@ -120,6 +120,7 @@ class LockServer {
       if (m.type === 'hello') {
         code = String(m.code || '').trim(); if (!code || code === 'ADMIN') { code = null; return; }   // №1 няма клиентска част
         const c = M.registerComputer(this.store, { code, host: m.host });
+        if (m.want === 'home' && c.kind === 'unassigned') M.assignComputer(this.store, code, 'home');   // Pupikes-Club-Client-home сама казва какво е; номер в залата дава само администраторът
         const pair = m.pair != null && !c.pair ? (c.pair = LAN.newPair()) : undefined; this.saveStore();   // ключът се дава веднъж, от клиент през мрежата на клуба (през интернет m.pair липсва)
         this.live.set(code, { ws, host: m.host || c.host || '', online: true, status: m.status || 'waiting', remainingSec: (m.remainingSec ?? null), warn: null, disks: m.disks || [] });
         this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot, pair });

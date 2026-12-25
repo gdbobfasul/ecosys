@@ -163,7 +163,7 @@ fi
 if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
     echo ""
     if command -v node >/dev/null 2>&1; then
-        echo -e "${CYAN}▶ Pupikes-Club-Manager (private/pupikes-lock)${NC}"
+        echo -e "${CYAN}▶ Pupikes-Club-Manager-admin + Client-office + Client-home (private/pupikes-lock)${NC}"
         if rs_done "app:club" private/pupikes-lock app-shared/auto-update; then eta_skip "app:club"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
         elif same "app:club"; then eta_skip "app:club"; rs_mark "app:club"; echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"
         else
@@ -172,8 +172,7 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
           [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
           node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 1
           npm run dist >release-build.log 2>&1 || { tail -5 release-build.log; exit 1; }
-          rm -f release-build.log "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe"   # старото име
-          node "$SCRIPT_DIR/publish-desktop.cjs" private/pupikes-lock release pupikes-lock Pupikes-Club-Manager
+          rm -f release-build.log   # build-variants.cjs сам слага клиентските в apk/; админската остава в release/
         ) && { rs_mark "app:club"; built "app:club"; } || { rs_fail "app:club"; echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"; }
         fi
         # Програмите: готовите от предишното пускане се прескачат. Manager носи всички → зависи от кода на всички.

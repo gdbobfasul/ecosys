@@ -1308,14 +1308,25 @@
    },
    "apps": [
     {
-     "id": "pupikes-lock",
-     "name": "Pupikes Club Manager",
+     "id": "pupikes-club-client-office",
+     "name": "Pupikes Club Client office",
      "cat": "business",
      "show": true,
      "download": true,
      "legal": false,
      "files": {
-      "windows": "Pupikes-Club-Manager-portable.exe"
+      "windows": "Pupikes-Club-Client-office-portable.exe"
+     }
+    },
+    {
+     "id": "pupikes-club-client-home",
+     "name": "Pupikes Club Client home",
+     "cat": "business",
+     "show": true,
+     "download": true,
+     "legal": false,
+     "files": {
+      "windows": "Pupikes-Club-Client-home-portable.exe"
      }
     },
     {

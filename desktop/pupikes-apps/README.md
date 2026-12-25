@@ -11,10 +11,10 @@
 | `tools` | Pupikes-Tools | Същите инструменти като на телефона; екранът идва от `rustore/services-toolkit`. Не е в Manager — сваля се с отделен бутон. |
 | `manager-phone` | Pupikes-Manager за телефон | Същата страница. Носи четирите програми, които работят на телефон; билд: `node app-shared/android-apk/build.cjs desktop/pupikes-apps/manager-phone Pupikes-Manager`. |
 
-Pupikes-Club-Manager, Pupikes-Desk и Pupikes-SendTo са в `private/`.
+Програмите на клуба (Pupikes-Club-Client-office, Pupikes-Club-Client-home; админската Pupikes-Club-Manager-admin не се носи от Manager), Pupikes-Desk и Pupikes-SendTo са в `private/`.
 
 **Телефон и компютър:** SendTo, Desk, Authenticator, Chat и Tools. **Само компютър** (управляват Windows; в телефонния Manager са показани изключени):
-Club-Manager, Install-n-Learn, Organizer, AI.
+Club-Client-office, Club-Client-home, Install-n-Learn, Organizer, AI.
 
 **Бутоните „Изтегли Pupikes-Manager / Pupikes-Tools“** (SendTo → двата, Manager → Tools, Tools → Manager) са отделни от лапата и искат парола
 всеки път; проверява я сървърът (`PUPIKES_MANAGER_DL_PASS` в `private/configs/.env`, адреси `/get/…`). Кодът е в `app-shared/auto-update/app-get*`
@@ -29,6 +29,6 @@ Club-Manager, Install-n-Learn, Organizer, AI.
 **Билд:** старт-меню, точка 97 (избор 3 или 4). Ръчно: `node build.cjs [име]`; бърза проба без инсталатор: `node build.cjs име --dir`.
 **Качване:** точка 65. **Тестове:** `node build.cjs install-n-learn --prepare`, после `node test/run.cjs`.
 
-**Install-n-Learn и клубът:** Install-n-Learn (порт 7713) и Club-Manager трябва да са на един и същ компютър на оператора. Клубът чете
+**Install-n-Learn и клубът:** Install-n-Learn (порт 7713) и Pupikes-Club-Manager-admin трябва да са на един и същ компютър на оператора. Клубът чете
 `%APPDATA%\Pupikes-Install-n-Learn\learn.json` и не заключва офис машина, докато върви платеният курс на човека на нея.
 При първото пускане Install-n-Learn копира записаните курсисти от клуба; старите данни на клуба остават.

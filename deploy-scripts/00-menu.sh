@@ -575,8 +575,8 @@ show_menu() {
 
     item "99" "Pupikes-Club-Manager — билд (.exe) + сървърна част (relay)" \
         "Компютърен клуб: заключва офис компютри 1–6 по предплатено време/график, инсталира приложения през локалния ИИ, счетоводство." \
-        "Опции: 1) билд на .exe (мастер+агент, nsis+portable → release/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/) + сървъра за синхронизиране на Pupikes-Authenticator (ws :7714 + /authsync/)   3) тестове (npm test)   4) настройка на сървърния ИИ (Ollama + нецензуриран модел, отделна инстанция :11435)." \
-        "Агентите се връзват към relay-а (wss://<домейн>/lock/) без ръчна настройка. Ролята при пускане: мастер (по подр.) / --role=client. private/pupikes-lock/."
+        "Опции: 1) билд на трите програми (Pupikes-Club-Manager-admin → release/, само за този компютър; Client-office и Client-home → apk/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/) + сървъра за синхронизиране на Pupikes-Authenticator (ws :7714 + /authsync/)   3) тестове (npm test)   4) настройка на сървърния ИИ (Ollama + нецензуриран модел, отделна инстанция :11435)." \
+        "Агентите се връзват към relay-а (wss://<домейн>/lock/) без ръчна настройка. Админската не се качва на сайта. private/pupikes-lock/."
 
     item "100" "Изкуствен интелект без ограничения — инсталирай на ТОЗИ компютър" \
         "Сваля и инсталира Ollama + модел, който не отказва теми, избран според видеокартата и паметта. После работи без интернет и такси." \
@@ -2905,8 +2905,8 @@ run_choice() {
             echo -e "${BOLD}${CYAN}  Направи приложенията от кода (нищо не се качва) — кои?${NC}"
             echo -e "    1) Всичко — магазинни APK + SendTo + Desk + Дом (.exe + APK) + програмите на Manager  [по подразбиране]"
             echo -e "    2) Само магазинните апове (rustore/huawei)"
-            echo -e "    3) Само частните (SendTo · Desk · Дом · Club-Manager · Manager · Install-n-Learn · Organizer · Authenticator · Chat · AI · Tools)"
-            echo -e "    4) Само .exe-тата — всички програми за компютър (Manager и осемте, които инсталира + Tools + Дом-Център)"
+            echo -e "    3) Само частните (SendTo · Desk · Дом · трите на клуба · Manager · Install-n-Learn · Organizer · Authenticator · Chat · AI · Tools)"
+            echo -e "    4) Само .exe-тата — всички програми за компютър (Manager и деветте, които инсталира + Tools + Дом-Център)"
             echo -e "    5) Само APK-тата (магазинни + частни + Manager за телефон)"
             read -p "  Избери [1-5, Enter=1]: " CMODE
             case "${CMODE:-1}" in
@@ -3062,7 +3062,7 @@ run_choice() {
             echo -e "${BOLD}${CYAN}  Pupikes-Club-Manager — компютърен клуб (заключване/инсталации; обученията са в Pupikes-Install-n-Learn)${NC}"
             echo ""
             cd "$SCRIPT_DIR/.."
-            echo -e "    1) Билд на .exe (мастер+агент · nsis + portable → release/)"
+            echo -e "    1) Билд на трите програми (admin → release/ · Client-office и Client-home → apk/)"
             echo -e "    2) Деплой на сървърната част: relay на клуба (/lock/) + синхронизиране на Pupikes-Authenticator (/authsync/)"
             echo -e "    3) Тестове (npm test)"
             echo -e "    4) Настрой сървърния ИИ на ТАЗИ машина (Ollama + нецензуриран модел, отделна инстанция :11435)"
@@ -3076,9 +3076,7 @@ run_choice() {
                           echo -e "  ${YELLOW}[1/2] Билд (electron-builder)...${NC}"
                           node "$PROJECT_ROOT/deploy-scripts/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 0
                           if npm run dist; then echo -e "  ${GREEN}✓ Готово → private/pupikes-lock/release/${NC}"; ls -1 release/*.exe 2>/dev/null
-                              # portable .exe → apk/ (оттам точка 65 го качва на pupikes.app; описан е в apk/catalog.json)
-                              rm -f "$PROJECT_ROOT/apk/Pupikes-Lock-portable.exe"   # старото име
-                              node "$PROJECT_ROOT/deploy-scripts/publish-desktop.cjs" private/pupikes-lock release pupikes-lock Pupikes-Club-Manager
+                              # клиентските вече са в apk/ (точка 65 ги качва); админската остава само в release/ на този компютър
                           else echo -e "  ${RED}✗ билдът се провали${NC}"; fi )
                     fi ;;
                 2)

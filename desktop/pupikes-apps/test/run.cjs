@@ -37,11 +37,15 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     assert.equal(r.groups.length, 1); assert.deepEqual(r.groups[0].map((x) => path.basename(x.from)).sort(), ['писмо-2.md', 'писмо.md']);
   });
 
-  const M = require('../manager/apps.cjs'), club = M.APPS[0], send = M.APPS.find((a) => a.id === 'pupikes-sendto');
+  const M = require('../manager/apps.cjs'), club = M.APPS.find((a) => a.id === 'pupikes-club-client-office'), send = M.APPS.find((a) => a.id === 'pupikes-sendto');
   await ok('manager: намира инсталирана програма от регистъра', async () => {
-    const exe = put(T + '/prog/Pupikes-Club-Manager.exe', 'x'), dir = path.dirname(exe);
-    const list = M.parseUninstall('HKEY_CURRENT_USER\\X\\{1}\r\n    DisplayName    REG_SZ    Pupikes-Club-Manager 1.0.2\r\n    UninstallString    REG_SZ    "' + dir + '\\Uninstall.exe" /currentuser\r\n    DisplayIcon    REG_SZ    ' + dir + '\\Pupikes-Club-Manager.exe,0\r\n\r\nHKEY_CURRENT_USER\\X\\{2}\r\n    DisplayName    REG_SZ    Друго\r\n');
+    const exe = put(T + '/prog/Pupikes-Club-Client-office.exe', 'x'), dir = path.dirname(exe);
+    const list = M.parseUninstall('HKEY_CURRENT_USER\\X\\{1}\r\n    DisplayName    REG_SZ    Pupikes-Club-Client-office 1.0.2\r\n    UninstallString    REG_SZ    "' + dir + '\\Uninstall.exe" /currentuser\r\n    DisplayIcon    REG_SZ    ' + dir + '\\Pupikes-Club-Client-office.exe,0\r\n\r\nHKEY_CURRENT_USER\\X\\{2}\r\n    DisplayName    REG_SZ    Друго\r\n');
     assert.equal(list.length, 2); assert.equal(path.resolve(M.installedExe(list, club)), path.resolve(exe)); assert.equal(M.installedExe(list, send), null);
+  });
+  await ok('manager: носи клиентските програми на клуба, но не и админската', async () => {
+    assert(M.APPS.some((a) => a.id === 'pupikes-club-client-home')); assert(!M.APPS.some((a) => /admin|club-manager|pupikes-lock/i.test(a.id + a.name + a.exe)));
+    assert(!/release\/admin/.test(fs.readFileSync(path.join(__dirname, '../manager/bundle.cjs'), 'utf8')));
   });
   await ok('manager: portable — първо собствената папка, после най-новата', async () => {
     put(T + '/d1/PupikesSendTo-1.0.2-portable.exe', 'x'); put(T + '/d1/PupikesSendTo-1.0.10-portable.exe', 'x'); put(T + '/d1/Pupikes-Desk-portable.exe', 'x');

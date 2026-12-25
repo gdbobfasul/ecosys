@@ -44,7 +44,7 @@ ipcMain.on('logout', () => { access.out(); page(); });
 
 function createWin() {
   win = new BrowserWindow({
-    width: 1040, height: 700, title: 'Pupikes-Club-Manager — Мастер', backgroundColor: '#12151b',
+    width: 1040, height: 700, title: 'Pupikes-Club-Manager-admin', backgroundColor: '#12151b',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
   });
   win.setMenuBarVisibility(false);
