@@ -1,7 +1,7 @@
 {
   "name": "pupikes-tools",
   "productName": "Pupikes-Tools",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Инструментите Pupikes: PDF, текст, пароли, снимки, видео, звук, пари, QR, уеб и 3D",
   "main": "main.cjs",
@@ -31,7 +31,8 @@
       "signAndEditExecutable": false
     },
     "nsis": {
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "include": "pupikes-updater/setup.nsh"
     },
     "portable": {
       "artifactName": "${productName}-${version}-portable.${ext}"

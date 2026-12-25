@@ -1,6 +1,6 @@
 /* Pupikes-Club-Manager — МАСТЕР (Electron обвивка около server.cjs). */
 'use strict';
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const fs = require('fs'); const path = require('path'); const os = require('os');
 const { LockServer } = require('./server.cjs');
 const { link } = require('./learn-link.cjs');
@@ -8,6 +8,7 @@ const { announce } = require('../shared/lan.cjs');
 const { ClubFiles } = require('../shared/club-files.cjs');
 const { Access, allowed } = require('../shared/access.cjs');
 const { cloud } = require('./cloud.cjs'), ENV = require('../shared/env-file.cjs');
+const { Backup } = require('./backup.cjs'), NEW = require('./new-version.cjs');
 
 const PORT = 7711;
 let win = null, server = null, access = null, net = null;
@@ -21,7 +22,8 @@ const calm = (fn, ms) => { let timer = null, again = false; const run = () => { 
 const saveStore = calm(() => files.save(server.store), 2000);
 const MEDIA = () => path.join(app.getPath('userData'), 'otgovori'), mediaFile = (id, k) => path.join(MEDIA(), Number(id) + '-' + (k === 'audio' ? 'audio' : 'drawing') + '.txt');
 const media = { put(id, k, v) { fs.mkdirSync(MEDIA(), { recursive: true }); fs.writeFileSync(mediaFile(id, k), v); }, get(id, k) { try { return fs.readFileSync(mediaFile(id, k), 'utf8'); } catch { return null; } } };
-app.on('will-quit', () => { if (server) saveStore.now(); });
+app.on('will-quit', () => { if (server) { saveStore.now(); if (backup) backup.local(); } });     // последните данни за деня
+let backup = null, fresh = null; const RELEASE = require('../package.json').clubRelease || null;
 
 const pushList = calm(sendList, 700);
 function sendList() { if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
@@ -38,11 +40,23 @@ get('get-answers', () => server.answers());
 get('get-train-time', () => server.trainTime());
 get('get-ai', () => server.aiConfig(), true);
 get('get-app-install', () => server.appInstall());
-get('get-info', () => ({ port: PORT, ips: localIps(), role: access.role, net: net ? net.state() : '' }));
+get('get-info', () => ({ version: app.getVersion(), port: PORT, ips: localIps(), role: access.role, net: net ? net.state() : '' }));
 get('get-groups', () => server.groups());
 get('get-rooms', (q) => server.rooms(q));
 get('get-printed', () => server.printed());
 get('get-service', () => server.service());
+get('get-new', () => fresh && fresh.version, true);
+get('install-new', () => { if (!fresh || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
+// Копията: do = state | now | copies | restore | file
+let seen = []; get('backup', async (q) => {
+  if (q.do === 'now') { backup.set(q); return backup.run(); }
+  if (q.do === 'copies') return (seen = await backup.copies()).map((c, i) => ({ i, name: c.name, where: c.where }));
+  if (q.do === 'restore') {
+    let c = seen[q.i]; if (q.i === 'file') { const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Pupikes-Club-Backup', extensions: ['pkb'] }] }); if (r.canceled) return { ok: false, error: 'cancel' }; c = { from: 'file', path: r.filePaths[0] }; }
+    const r = c ? await backup.restore(c) : { ok: false }; if (r.ok) { server.stop(); app.relaunch(); app.exit(0); } return r;      // без will-quit: старите данни да не се запишат отгоре
+  }
+  return backup.state();
+}, true);
 const run = (p) => (p && allowed(access.role, p.action) ? server.cmd(p, access.role) : { ok: false, error: 'denied' });
 ipcMain.handle('ask', (_ev, p) => run(p));                 // като cmd, но с отговор
 ipcMain.on('cmd', (_ev, p) => run(p));
@@ -75,6 +89,11 @@ app.whenReady().then(() => {
   announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
   net = cloud(server, { password: () => ENV.read(SECRETS, ENV.BRIDGE), url: (!app.isPackaged && process.env.PL_RELAY) || undefined, onState: (s) => { if (access.role && win && !win.isDestroyed()) win.webContents.send('net', s); } });   // домашните компютри през интернет
   createWin();
+  backup = new Backup({ dir: app.getPath('userData'), flush: () => files.save(server.store), sign: () => ENV.read(SECRETS, ENV.SIGN), prefer: path.parse(path.resolve(SECRETS)).root.slice(0, 2), root: (!app.isPackaged && process.env.PL_BACKUP) || null,
+    online: () => server.officeOnline(), send: (code, m) => { if (!server.officeOnline().some((x) => x.code === code)) return false; server._send(code, m); return true; } });
+  server.onBackup = (code, m) => backup.onMsg(code, m);
+  const copy = () => backup.tick().catch((e) => console.error('копие:', e.message)); setTimeout(copy, 60000); setInterval(copy, 600000);
+  const fr = () => { fresh = RELEASE ? NEW.look(RELEASE, app.getVersion()) : null; }; fr(); setInterval(fr, 600000);
   const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Install-n-Learn', 'learn.json'));
   sync(); setInterval(sync, 10000);
 });

@@ -6,7 +6,7 @@
 const { app } = require('electron');
 const fs = require('fs'), os = require('os'), path = require('path');
 const dir = path.join(os.tmpdir(), 'pupikes-club-proba'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} fs.mkdirSync(path.join(dir, 'Pupikes-Lock'), { recursive: true });
-app.commandLine.appendSwitch('lang', 'bg');
+app.commandLine.appendSwitch('lang', 'bg'); process.env.PL_BACKUP = path.join(dir, 'kopia');      // копията на пробата също са временни
 app.setPath('appData', dir); app.setPath('userData', path.join(dir, 'Pupikes-Lock'));
 
 const ENV = (() => { try { return fs.readFileSync(path.join(__dirname, '../../configs/.env'), 'utf8'); } catch { return ''; } })(), pass = (k, d) => ((ENV.match(new RegExp('^' + k + '=(.*)$', 'm')) || [])[1] || '').trim() || d;

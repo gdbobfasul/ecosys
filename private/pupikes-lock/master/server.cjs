@@ -164,6 +164,7 @@ class LockServer {
       } else if ((m.type === 'login' || m.type === 'login-proof' || m.type === 'logout') && code && (this._lessons || this._places)) {
         this._login(ws, m, peer);
         if (ws.__user && guest) enter(guest); else if (this._places && !guest) this._syncEnrolls(code);
+      } else if (m.type === 'backup-reply' && code) { if (!ws.__remote && this.onBackup) this.onBackup(code, m);
       } else if (m.type === 'train-time' && code) {        // колко време е ползван урокът: общо за деня, от всеки компютър отделно
         const e = this.store.enrollments.find(x => x.id === Number(m.id)), c = this.store.computers[code] || {}, sec = Math.min(86400, Math.max(0, Math.floor(Number(m.sec) || 0)));
         const his = e && ((e.code && e.code === code) || (ws.__user && e.user === ws.__user) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot));
@@ -378,6 +379,8 @@ class LockServer {
   _codeForTask(t) { return t.code || this._codeForSlot(t.slot); }
 
   _send(code, msg) { const l = code && this.live.get(code); try { if (l && l.ws && l.ws.readyState === 1) l.ws.send(JSON.stringify(msg)); } catch {} }
+  // Офис компютрите, които сега са включени в мрежата на клуба (за копията на данните).
+  officeOnline() { return [...this.live].filter(([code, l]) => code !== 'ADMIN' && l.online && l.ws && l.ws.readyState === 1 && !l.ws.__remote && (this.store.computers[code] || {}).kind === 'office').map(([code, l]) => { const c = this.store.computers[code]; return { code, name: '№' + c.slot + ' ' + (c.name || l.host || code) }; }); }
   _sendRaw(ws, msg) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); } catch {} }
   _pushControllers() { for (const ws of this.controllers) this._sendRaw(ws, { type: 'list', list: this.list() }); }
 

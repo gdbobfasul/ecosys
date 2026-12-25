@@ -6,6 +6,7 @@ const { app } = require('electron'), fs = require('fs'), path = require('path');
 app.setPath('userData', path.join(app.getPath('appData'), 'Pupikes-Lock'));
 const file = (n) => path.join(app.getPath('userData'), n), json = (n) => { try { return JSON.parse(fs.readFileSync(file(n), 'utf8')); } catch { return {}; } };
 const ok = (r) => (r === 'client' || r === 'master' ? r : null);
+if (process.argv.includes('--uninstall-check')) { require('./shared/uninstall-check.cjs').check(app, file('client.json')); return; }
 const club = require('./package.json').clubApp || null, own = club ? (club === 'admin' ? 'master' : 'client') : null; global.__plClub = club;
 const arg = (process.argv.find((a) => a.startsWith('--role=')) || '').split('=')[1];
 const role = own || ok(arg) || ok(process.env.PL_ROLE) || ok(json('role.json').role)

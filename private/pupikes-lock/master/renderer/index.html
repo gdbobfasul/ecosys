@@ -7,7 +7,7 @@
 </head>
 <body>
 <header>
-  <h1>🔒 Pupikes-Club-Manager-admin <span class="muted">— <span data-i18n="hMaster">Мастер</span></span></h1>
+  <h1>🔒 Pupikes-Club-Manager-admin <span id="ver" class="muted"></span> <span class="muted">— <span data-i18n="hMaster">Мастер</span></span></h1>
   <div class="spacer"></div>
   <span id="who" class="muted"></span>
   <button id="passes" data-adm class="buy ghost" data-i18n="acChange">🔑 Пароли</button>
@@ -24,6 +24,8 @@
   <button data-view="prices" data-adm class="buy ghost" data-i18n="bPrices">💲 Ценоразпис</button>
   <button data-view="acct" data-adm class="buy ghost" data-i18n="bAcct">📊 Счетоводство</button>
   <button data-view="ai" data-adm class="buy ghost" data-i18n="bAI">🧠 ИИ</button>
+  <button id="copies" data-adm class="buy ghost" data-i18n="bkBtn">💾 Копия</button>
+  <button id="newver" data-adm class="buy p" style="display:none"></button>
   <span class="hint" data-i18n="hintName">Име се сменя, уникалният код — не.</span>
   <div class="spacer"></div>
   <span class="legend"><i class="d on"></i><span data-i18n="lgActive">активен</span> <i class="d exp"></i><span data-i18n="lgLocked">заключен</span> <i class="d wait"></i><span data-i18n="lgWait">чака</span> <i class="d off"></i><span data-i18n="lgOff">офлайн</span></span>

@@ -1,5 +1,7 @@
 ﻿; Version: 1.0252
-; Ясен край на инсталирането и деинсталирането на програмите на клуба. При тихо пускане (/S: ъпдейт, Pupikes-Manager) няма прозорци.
+; Ясен край на инсталирането и деинсталирането на програмите Pupikes. При тихо пускане (/S: ъпдейт, Pupikes-Manager) няма прозорци.
+; МАСТЕР: app-shared/installer. deploy-scripts/desktop-prebuild.cjs го копира до ъпдейтъра на програмата; копията не се редактират.
+; Програма със свои стъпки (Desk, SendTo, Manager): преди include слага „!define PL_OWN“ и сама вика plInstalled и plRemoved последни.
 !define PL_TOP "MB_OK|MB_TOPMOST|MB_SETFOREGROUND"
 
 !ifndef BUILD_UNINSTALLER
@@ -12,6 +14,20 @@
 
 ; Стандартната проверка не затваряше отворената програма и половината файлове оставаха. Първо се затваря нормално (да си запише данните), после насила.
 !macro customCheckAppRunning
+  !ifdef BUILD_UNINSTALLER
+  !if "${PRODUCT_NAME}" == "Pupikes-Club-Client-office"        ; компютър в залата се освобождава само с кода му (shared/uninstall-check.cjs)
+    ${IfNot} ${isUpdated}
+    ${AndIf} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+      ClearErrors
+      ExecWait '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --uninstall-check' $R0
+      ${If} $R0 == 3
+        MessageBox ${PL_TOP}|MB_ICONSTOP "${PRODUCT_NAME} НЕ Е деинсталирана: трябва кодът на този компютър от администратора.$\r$\n$\r$\nПрограмма НЕ удалена: нужен код этого компьютера от администратора."
+        SetErrorLevel 2
+        Quit
+      ${EndIf}
+    ${EndIf}
+  !endif
+  !endif
   Push $R0
   Push $R1
   StrCpy $R1 0
@@ -41,7 +57,7 @@
   Pop $R0
 !macroend
 
-!macro customInstall
+!macro plInstalled
   ${IfNot} ${Silent}
     ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
     ${AndIf} ${FileExists} "$INSTDIR\resources\app.asar"
@@ -53,7 +69,7 @@
   ${EndIf}
 !macroend
 
-!macro customUnInstall
+!macro plRemoved
   ${IfNot} ${isUpdated}
     SetOutPath $TEMP                                         ; иначе самата папка е заета от деинсталатора
     StrCpy $R1 0
@@ -77,3 +93,12 @@
     ${EndIf}
   ${EndIf}
 !macroend
+
+!ifndef PL_OWN
+!macro customInstall
+  !insertmacro plInstalled
+!macroend
+!macro customUnInstall
+  !insertmacro plRemoved
+!macroend
+!endif

@@ -42,7 +42,7 @@ const RUNTIME = `  SetOverwrite on
 module.exports = function bundle(built) {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
   const tmp = path.join(__dirname, 'release/slim'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-  let same = '', nsh = '!macro customInstall\n  Push $0\n  Push $1\n  Push $2\n  FileOpen $2 "$INSTDIR\\resources\\bundle\\install.log" w\n';
+  let same = '', nsh = '!define PL_OWN\n!include "' + path.join(ROOT, 'app-shared/installer/setup.nsh') + '"\n!macro customInstall\n  Push $0\n  Push $1\n  Push $2\n  FileOpen $2 "$INSTDIR\\resources\\bundle\\install.log" w\n';
   for (const [rel, upd] of APPS) {
     const dir = path.join(ROOT, rel);
     if (upd === 'club') {                                    // двете клиентски програми на клуба; админската не се носи
@@ -90,7 +90,7 @@ module.exports = function bundle(built) {
   done_${l}:
 `;
   }
-  fs.writeFileSync(path.join(__dirname, 'bundle.nsh'), '\ufeff' + nsh + '  FileClose $2\n  Pop $2\n  Pop $1\n  Pop $0\n!macroend\n');
+  fs.writeFileSync(path.join(__dirname, 'bundle.nsh'), '\ufeff' + nsh + '  FileClose $2\n  Pop $2\n  Pop $1\n  Pop $0\n  !insertmacro plInstalled\n!macroend\n!macro customUnInstall\n  !insertmacro plRemoved\n!macroend\n');
   fs.rmSync(tmp, { recursive: true, force: true });
   return { engine: same };
 };

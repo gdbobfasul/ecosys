@@ -52,7 +52,7 @@ async function connect() {
 async function lookForClub() { if (curUrl === RELAY && (HOME || !cfg.pair) && ws && ws.readyState === 1 && await LAN.find({ pair: cfg.pair }) && curUrl === RELAY) ws.close(); }
 function scheduleReconnect() { clearTimeout(reconnectT); reconnectT = setTimeout(connect, 2500); }
 function safeSend(m) { try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } } catch {} return false; }
-let lastDisks = [];
+let lastDisks = [], backups = null;
 // Докладва локалните дискове (буква, общо/свободно ГБ) — за ръчния режим и проверката за място.
 function refreshDisks(cb) {
   try {
@@ -118,6 +118,8 @@ function onMsg(m) {
       if (HOME || ['winget', 'choco'].includes((m.proposal || {}).method)) { agent.setTaskStatus(m.id, 'approved'); evalLock(); learn.install(m); } else runInstall(m.id, m.proposal, true, m.licenseKey, m.sig); break;
     case 'task-rejected':
       agent.setTaskStatus(m.id, 'rejected'); log('задача ' + m.id + ' отказана'); evalLock(); break;
+    case 'backup-put': case 'backup-get': case 'backup-list':      // само от мрежата на клуба
+      if (!HOME && curUrl !== RELAY) safeSend((backups = backups || require('./backup-store.cjs')())(m)); break;
     case 'license':
       writeLicense(m.app, m.dir, m.licenseKey); break;
   }

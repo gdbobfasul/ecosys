@@ -656,6 +656,21 @@ async function passFlow() {
   const r = await uiForm(T('acChange'), [{ key: 'admin', label: T('acAdmin'), type: 'password' }, { key: 'again', label: T('acAgain'), type: 'password' }, { key: 'mod', label: T('acMod'), type: 'password' }]); if (!r || (!r.admin && !r.mod)) return;
   if (r.admin !== r.again) return uiConfirm(T('acDiffer')); const s = await window.api.setAccess(r); await uiConfirm(T(s.ok ? 'acSaved' : s.error === 'weak' ? 'acShort' : 'rmError'));
 }
+/* ── Копия на данните: диск, офис компютър, връщане ── */
+async function backupFlow() {
+  const s = await window.api.backup({ do: 'state' }); if (!s) return; const none = { value: '', label: T('bkNone') }, pcs = s.pcs.map(p => ({ value: p.code, label: p.name })); if (s.pc && !s.pcs.some(p => p.code === s.pc)) pcs.push({ value: s.pc, label: s.pc + ' (' + T('stOffline') + ')' });
+  const when = (x) => (x && x.ts ? new Date(x.ts).toLocaleString() : '—') + (x && x.error ? ' ⚠ ' + x.error : '');
+  const r = await uiForm(T('bkBtn'), [{ key: 'info', type: 'info', text: () => T('bkLast') + ': ' + when(s.local) + (s.local && s.local.path ? ' · ' + s.local.path : '') + (s.pc ? ' · ' + T('kOffice') + ': ' + when(s.net) : '') },
+    { key: 'disk', label: T('bkDisk'), type: 'select', value: s.disk, options: s.drives.map(d => ({ value: d.drive, label: d.drive + ' (' + d.freeGB + ' GB)' })) },
+    { key: 'pc', label: T('bkPc'), type: 'select', value: s.pc, options: [none, ...pcs] },
+    { key: 'do', label: T('bkDo'), type: 'select', options: [{ value: 'now', label: T('bkNow') }, { value: 'restore', label: T('bkBack') }] }]);
+  if (!r) return;
+  if (r.do === 'now') { const a = await window.api.backup({ do: 'now', disk: r.disk, pc: r.pc }), e = !a.local.ok ? a.local.error : a.net.error; return uiConfirm(a.ok ? T('bkOk') + ' ' + a.local.path : e === 'offline' ? T('bkOk') + ' ' + T('bkWait') : e === 'empty' ? T('bkEmpty') : T('bkBad') + ' (' + e + ')'); }
+  const list = await window.api.backup({ do: 'copies' }), opts = [...list.map(c => ({ value: String(c.i), label: c.name + ' — ' + c.where })), { value: 'file', label: T('bkFile') }];
+  const w = await uiForm(T('bkBack'), [{ key: 'i', label: T('bkWhich'), type: 'select', options: opts }]); if (!w || !(await uiConfirm(T('bkSure')))) return;
+  const x = await window.api.backup({ do: 'restore', i: w.i === 'file' ? 'file' : Number(w.i) }); if (x && !x.ok && x.error !== 'cancel') await uiConfirm(T('bkBad'));
+}
+async function showNew() { const v = await window.api.getNew(), b = $('#newver'); if (!b) return; b.style.display = v ? '' : 'none'; if (v) b.textContent = '⬆ ' + T('upNew', { v }); }
 /* ── Менюто: всички услуги са наравно и винаги се виждат (курсовете са подменю на „Обучения“).
       Натискането само отваря раздела — второ натискане не го затваря. ── */
 const VIEWS = { hall: ['rooms', '🖥', 'rmHall'], room3: ['rooms', '🛋', 'plRoom3'], ps5: ['rooms', '🎮', 'rmPs'], wash: ['rooms', '🧺', 'plLaundry'], printer: ['printer', '🖨', 'plPrinter'], courses: ['roster', '', 'bCourses'], service: ['service', '', 'svTab'] };
@@ -869,7 +884,7 @@ async function init() {
   }
   if (!window.api) return;                     // статичен режим (без Electron)
   const info = await window.api.getInfo(); if (!info) return;
-  if (!LEARN) { document.body.dataset.role = info.role; $('#who').textContent = T(info.role === 'mod' ? 'acRoleMod' : 'stAdmin'); $('#logout').onclick = () => window.api.logout(); $('#passes').onclick = passFlow; document.body.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) openView(b.dataset.view); }); }
+  if (!LEARN) { document.body.dataset.role = info.role; $('#who').textContent = T(info.role === 'mod' ? 'acRoleMod' : 'stAdmin'); $('#logout').onclick = () => window.api.logout(); $('#passes').onclick = passFlow; $('#ver').textContent = info.version || ''; $('#copies').onclick = backupFlow; $('#newver').onclick = async () => { const r = await window.api.installNew(); if (r && !r.ok) uiConfirm(T('rmError')); }; if (info.role === 'admin') { showNew(); setInterval(showNew, 60000); } document.body.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) openView(b.dataset.view); }); }
   $('#srv').textContent = (info.ips[0] ? info.ips.join(', ') : 'localhost') + ':' + info.port;
   if (window.api.onNet) { const net = (s) => { $('#net').textContent = '· 🌐 ' + (s === 'on' ? '✓' : '✗'); $('#net').title = 'take.offbitch.com: ' + s; }; net(info.net); window.api.onNet(net); }   // връзката за домашните компютри
   renderClients(await window.api.getClients());

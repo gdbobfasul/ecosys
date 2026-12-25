@@ -52,7 +52,7 @@ for (const n of names) {
   try {
     if (PREPARE[n]) PREPARE[n]();
     if (args.includes('--prepare')) continue;
-    if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), ['update-ui.js', 'app-get-ui.js'].forEach((f) => fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update', f), path.join(HERE, n, 'pupikes-updater', f)));
+    if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), ['update-ui.js', 'app-get-ui.js'].forEach((f) => fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update', f), path.join(HERE, n, 'pupikes-updater', f))), fs.copyFileSync(path.join(ROOT, 'app-shared/installer/setup.nsh'), path.join(HERE, n, 'pupikes-updater/setup.nsh'));
     else node('deploy-scripts/desktop-prebuild.cjs', dir, 'pupikes-updater');
     if (n === 'manager') require('./manager/bundle.cjs')(built);
     const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : ['nsis', 'portable'])], { cwd: HERE, encoding: 'utf8' });

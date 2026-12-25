@@ -20,7 +20,7 @@ const DIR = process.env.KCY_BUILT_DIR || path.join(ROOT, 'private/bug-bot/built'
 const UPD = 'app-shared/auto-update/', DS = 'deploy-scripts/', DP = 'desktop/pupikes-apps/';
 const UI = [UPD + 'update-ui.js', UPD + 'app-get-ui.js'];
 const PHONE = [UPD + 'android', ...UI, DS + 'inject-updater.mjs', DS + 'inject-signing.mjs'];
-const PC = [UPD + 'desktop', ...UI, DS + 'desktop-prebuild.cjs', DS + 'publish-desktop.cjs'];
+const PC = [UPD + 'desktop', 'app-shared/installer', ...UI, DS + 'desktop-prebuild.cjs', DS + 'publish-desktop.cjs'];
 const APK = ['app-shared/android-apk', ...PHONE];
 const exe = (n) => ['apk/' + n + '-Setup.exe', 'apk/' + n + '-portable.exe'];
 const name = (d) => JSON.parse(fs.readFileSync(path.join(ROOT, d, 'package.json'), 'utf8')).build.productName;

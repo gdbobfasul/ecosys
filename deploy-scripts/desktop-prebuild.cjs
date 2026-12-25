@@ -15,6 +15,9 @@ const APP = path.resolve(ROOT, dir), to = path.join(APP, sub);
 fs.mkdirSync(to, { recursive: true });
 for (const f of ['desktop/pupikes-updater.cjs', 'desktop/pupikes-updater-preload.cjs', 'desktop/app-get.cjs', 'desktop/app-get-preload.cjs', 'update-ui.js', 'app-get-ui.js']) fs.copyFileSync(path.join(SRC, f), path.join(to, path.basename(f)));
 
+// ясният край на инсталирането — само за програмите, които го ползват
+if (['package.json', 'build/installer.nsh'].some((f) => { try { return fs.readFileSync(path.join(APP, f), 'utf8').includes('setup.nsh'); } catch { return false; } })) fs.copyFileSync(path.join(ROOT, 'app-shared/installer/setup.nsh'), path.join(to, 'setup.nsh'));
+
 // уеб страницата на SendTo ползва същите бутони и извън програмата
 if (fs.existsSync(path.join(APP, 'web/app-get.js'))) fs.copyFileSync(path.join(SRC, 'app-get-ui.js'), path.join(APP, 'web/app-get.js'));
 
