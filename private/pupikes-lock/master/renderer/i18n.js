@@ -359,6 +359,8 @@
     "es-MX": ["Se dio de baja","el dinero se le guarda","el dinero no se devuelve","devueltos {sum} som","Devolver {sum} som","¿Has devuelto {sum} som a {name}?","Más de 1000 som: la reserva no se pierde; el resto se paga antes de empezar.","Lo pagado entonces no se devuelve.","Primero hay que pagar el resto."]
   };
   for (var _l19 in D19) for (var _k19 = 0; _k19 < K19.length; _k19++) D[_l19][K19[_k19]] = D19[_l19][_k19];
+  var D20 = {"bg":"Резервира се най-много 5 дни напред.","en":"Reservations are possible up to 5 days ahead.","ru":"Бронировать можно не более чем на 5 дней вперёд.","uk":"Бронювати можна щонайбільше на 5 днів наперед.","de":"Reservierung höchstens 5 Tage im Voraus.","fr":"Réservation 5 jours à l’avance au maximum.","es":"Se reserva con un máximo de 5 días de antelación.","es-MX":"Se reserva con un máximo de 5 días de anticipación.","it":"Si prenota al massimo 5 giorni prima.","pt":"Reservas com no máximo 5 dias de antecedência.","ar":"الحجز قبل 5 أيام كحد أقصى.","hi":"आरक्षण अधिकतम 5 दिन पहले तक।","ja":"予約は5日先までです。","ky":"Бронь эң көп 5 күн алдын ала.","zh-Hant":"最多可提前 5 天預訂。"};
+  for (var _l20 in D20) D[_l20].hpFar = D20[_l20];
   function tr(lang, key, params) {
     var s = (D[lang] && D[lang][key] != null) ? D[lang][key] : (D["en"][key] != null ? D["en"][key] : (D["bg"][key] != null ? D["bg"][key] : key));
     if (params) for (var k in params) s = s.split("{" + k + "}").join(params[k]);

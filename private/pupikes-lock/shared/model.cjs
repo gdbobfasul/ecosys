@@ -389,14 +389,22 @@ function offers(store, { room, slot, people, from, name, now, limitless } = {}) 
 }
 const roomList = (store, room) => (room === 'hall' ? store.reservations : store.roomBookings.filter(b => b.room === room));
 const overlaps = (x, from, to) => x.fromTs < to && from < x.fromTs + x.hours * HOUR_MS;
+// Резервира се най-много AHEAD дни напред (всички услуги).
+const AHEAD = 5, tooFar = (from, now) => { const d = new Date(now || Date.now()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + AHEAD + 1); return from >= d.getTime(); };
+// Часът на курсист в деня dk. Курс в клуба, който още събира хора, също пази часа си: от първия платил, все едно тръгва утре.
+function lessonHour(store, e, dk) {
+  const s = CRS.sessionOn(e, dk, store.holidays); if (s || e.place !== 'club' || e.groupStart || !e.from) return s;
+  const c = CRS.calendar(e.course, e.period, CRS.addDays(CRS.dateKey(new Date()), 1), store.holidays);
+  return c && c.dates.includes(dk) ? { fromTs: new Date(dk + 'T' + e.from + ':00').getTime(), toTs: new Date(dk + 'T' + e.to + ':00').getTime() } : null;
+}
 // Обученията, които заемат компютър `slot` в [from, to) на един ден — по датите и часа на всеки отделен курс.
 function trainingsOn(store, slot, from, to) {
   ensureStore(store); const out = [], dk = CRS.dateKey(new Date(from));
   for (const e of store.enrollments) {
     const mine = e.slot != null && Number(e.slot) === Number(slot);
-    if (!mine && !(e.place === 'club' && e.go)) continue;                    // тръгнал курс в клуба освобождава цялата зала за своя час
-    const s = CRS.sessionOn(e, dk, store.holidays);
-    if (s && s.fromTs < to && s.toTs > from) out.push({ kind: 'training', slot: Number(slot), name: mine ? e.name : '', whole: !mine, course: e.course, due: mine ? e.due || 0 : 0, fromTs: s.fromTs, hours: (s.toTs - s.fromTs) / HOUR_MS });
+    if (!mine && e.place !== 'club') continue;                               // курс в клуба освобождава цялата зала за своя час още от първия платил
+    const s = lessonHour(store, e, dk);
+    if (s && s.fromTs < to && s.toTs > from) out.push({ kind: 'training', slot: Number(slot), name: mine ? e.name : '', whole: !mine, waiting: !e.go, course: e.course, due: mine ? e.due || 0 : 0, fromTs: s.fromTs, hours: (s.toTs - s.fromTs) / HOUR_MS });
   }
   return out.filter((x, i) => !x.whole || !out.some((y, k) => overlaps(y, x.fromTs, x.fromTs + x.hours * HOUR_MS) && (!y.whole || k < i)));
 }
@@ -426,7 +434,7 @@ function quoteWash(store, o, now) {
   const machine = Number(o.machine), len = washMin(o.minutes), from = Number(o.fromTs), d = new Date(from), name = String(o.name || '').trim().slice(0, 80);
   if (!Number.isInteger(machine) || machine < 1 || machine > washers(store) || !name || !len) return { ok: false, error: 'bad-booking' };
   if (!(from > 0) || d.getMinutes() || d.getSeconds() || d.getMilliseconds() || d.getHours() < ROOM_OPEN || from + len > hourAt(from, ROOM_CLOSE)) return { ok: false, error: 'bad-time' };
-  if (from <= now) return { ok: false, error: 'past' };
+  if (from <= now) return { ok: false, error: 'past' }; if (tooFar(from, now)) return { ok: false, error: 'far' };
   if (washBusy(store, machine, from, len, now)) return { ok: false, error: 'busy' };
   const amount = laundryPrice(currentPricelist(store), o); if (!(amount > 0)) return { ok: false, error: 'no-price' };
   return { ok: true, booking: { room: 'wash', machine, name, people: 1, note: String(o.note || '').trim().slice(0, 120), fromTs: from, hours: len / HOUR_MS, amount } };
@@ -483,6 +491,7 @@ function jobStart(list, len, plan, now) {
 function startJob(store, { worker, name, phone, what, device, minutes, fromTs, amount } = {}, now) {
   ensureStore(store); now = now || Date.now(); const len = jobMin(minutes), w = workersOf(store).find(x => x.id === Number(worker)); name = String(name || '').trim().slice(0, 80);
   if (!w || !len || !name) return { ok: false, error: 'bad-booking' };
+  if (tooFar(Number(fromTs), now)) return { ok: false, error: 'far' };
   const plan = Number(fromTs) > now ? Number(fromTs) : 0, from = jobStart(jobList(store, w.id, now), len, plan, now); if (!from) return { ok: false, error: 'busy' };
   const j = { id: (store.jobSeq = (store.jobSeq || 0) + 1), worker: w.id, name, phone: String(phone || '').trim().slice(0, 40), what: String(what || ''), device: String(device || '').trim().slice(0, 160), plan, fromTs: from, until: from + len, amount: Number(amount) || 0, done: false };
   store.jobs.push(j); return { ok: true, job: j };
@@ -555,6 +564,7 @@ function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn, pac
   const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs);
   if (!R || !b.name || !Number.isInteger(b.people) || b.people < 1 || b.people > R.max) return { ok: false, error: 'bad-booking' };
   if (!(b.fromTs > 0) || (!walkIn && d.getMinutes()) || d.getSeconds() || d.getMilliseconds() || d.getHours() < openHour(b.room)) return { ok: false, error: 'bad-time' };
+  if (tooFar(b.fromTs, now)) return { ok: false, error: 'far' };
   if (pack) {
     const p = offers(store, { ...b, name: null, from: b.fromTs, now: walkIn }).packs.find(x => x.pack === pack); if (!p) return { ok: false, error: 'bad-time' };
     if (b.room === 'hall' && usedUntil > p.from) return { ok: false, error: 'busy' };
@@ -697,7 +707,7 @@ module.exports = {
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
   FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, washCheck, payJob, lapseJobs, jobItem, startBooked, payRest, refundLapsed, lapseUnpaid, halfOk, keeps, DUE_MS, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
-  overlaps, trainingsOn, ROOMS, openHour, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
+  overlaps, trainingsOn, ROOMS, AHEAD, tooFar, openHour, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,
   DEFAULT_PRICELIST, currentPricelist, setPricelist, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,

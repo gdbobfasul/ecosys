@@ -455,7 +455,7 @@ class LockServer {
     }
     const t = Date.now(), state = {};
     for (const room of ['room3', 'ps5']) state[room] = { current: M.currentIn(S, room, t), free: M.freeFrom(S, room, t), next: S.roomBookings.filter(b => b.room === room && b.fromTs > t).sort((a, b) => a.fromTs - b.fromTs)[0] || null };
-    return { state, wash: M.washState(S), rooms: M.ROOMS, open: M.ROOM_OPEN, close: M.ROOM_CLOSE, pending: M.roomsPending(S), feasts: Array.from({ length: Math.min(31, Math.round((to - from) / (24 * M.HOUR_MS))) }, (_, i) => new Date(from).setDate(new Date(from).getDate() + i)).filter(t => M.isFeast(S, t)).map(t => CRS.dateKey(new Date(t))), feastDates: S.feasts || [],
+    return { state, wash: M.washState(S), rooms: M.ROOMS, open: M.ROOM_OPEN, close: M.ROOM_CLOSE, ahead: M.AHEAD, pending: M.roomsPending(S), feasts: Array.from({ length: Math.min(31, Math.round((to - from) / (24 * M.HOUR_MS))) }, (_, i) => new Date(from).setDate(new Date(from).getDate() + i)).filter(t => M.isFeast(S, t)).map(t => CRS.dateKey(new Date(t))), feastDates: S.feasts || [],
       lapsed: (S.lapsed || []).filter(b => (b.refund ? !b.refunded : false) || b.fromTs >= new Date(t).setHours(0, 0, 0, 0)),
       computers: slots.map(slot => ({ slot, name: (S.computers[this._codeForSlot(slot)] || {}).name || '' })),
       bookings: [...hall, ...S.roomBookings.filter(b => inside(b) && !(b.washId && ((S.washes || []).some(w => w.id === b.washId && !w.done) || b.fromTs + b.hours * M.HOUR_MS > t))),
@@ -527,7 +527,7 @@ class LockServer {
       const p = payload || {}, amount = (p.item === 'service' ? M.jobPrice : M.payPrice)(M.currentPricelist(S), p), who = String(p.name || '').trim().slice(0, 80);
       if (!(amount > 0)) return { ok: false, error: 'no-price' };
       if (action === 'quotePay') {
-        const no = p.item === 'time' && p.code ? this._cannotSell(p.code, Math.floor(Number(p.hours)), String(p.name || '').trim() || 'неизвестен') : p.item === 'laundry' ? M.washCheck(S, p) : null;   // пречката се казва, преди да се вземат парите
+        const no = p.item === 'time' && p.code ? this._cannotSell(p.code, Math.floor(Number(p.hours)), String(p.name || '').trim() || 'неизвестен') : p.item === 'laundry' ? M.washCheck(S, p) : p.item === 'service' && M.tooFar(Number(p.fromTs)) ? { ok: false, error: 'far' } : null;   // пречката се казва, преди да се вземат парите
         return no || { ok: true, amount };
       }
       if (p.item === 'time' || p.paid !== true || Number(p.sum) !== amount) return { ok: false, error: 'not-paid' };
@@ -624,6 +624,7 @@ class LockServer {
       // Резервация = ПРЕДПЛАТЕНИ часове ползване за поименен човек → вписва и плащане (Р5).
       // Само за офис машини.
       if (!M.officeSlots(S).includes(Number(slot))) return { ok: false, error: 'not-office' };
+      if (this._places && M.tooFar(Number(fromTs))) return { ok: false, error: 'far' };
       const h = Math.max(1, Math.floor(Number(hours) || 1));
       if (S.reservations.some(x => x.slot === Number(slot) && M.overlaps(x, Number(fromTs), Number(fromTs) + h * M.HOUR_MS)) || M.trainingsOn(S, slot, Number(fromTs), Number(fromTs) + h * M.HOUR_MS).length) return { ok: false, error: 'busy' };
       const r = M.addReservation(S, { slot, name, fromTs, hours: h, amount: M.timePrice(M.currentPricelist(S), h) }); if (!r.ok) return r;   // в дневника влиза след часа

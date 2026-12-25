@@ -86,11 +86,11 @@ console.log('\n== Залата ==');
 const Y = { period: 'y1', place: 'club' };
 test('шестима заемат шестте компютъра; в друг час местата са свободни', () => {
   const s = {}; many(s, 6, Y); assert.deepStrictEqual(s.enrollments.map(e => e.slot).sort(), [2, 3, 4, 5, 6, 7]);
-  assert.strictEqual(enroll(s, Y).error, 'no-computer'); assert.strictEqual(enroll(s, { ...Y, course: 'italian', from: '18:00' }).error, 'no-computer');
+  assert.strictEqual(enroll(s, Y).error, 'no-computer'); assert.strictEqual(enroll(s, { ...Y, course: 'italian', from: '18:00' }).error, 'hour-taken');
   assert(enroll(s, { ...Y, course: 'italian' }).ok); assert(enroll(s, { period: 'y1' }).ok, 'вкъщи винаги може');
 });
-test('два курса в един час на различни компютри; ИИ иска свободен час', () => {
-  const s = {}; many(s, 3, Y); const r = enroll(s, { ...Y, course: 'italian', from: '18:00' }); assert(r.ok); assert.strictEqual(r.enrollment.slot, 5);
+test('часовете на курсовете в клуба не се припокриват', () => {
+  const s = {}; many(s, 3, Y); const it = { ...Y, course: 'italian' }; assert.strictEqual(enroll(s, { ...it, from: '18:00' }).error, 'hour-taken'); assert(enroll(s, { ...it, from: '17:00' }).ok);
   for (const g of s.groups) assert(T.setGroup(s, { id: g.id, go: true }, { now: NOW }).ok);
   const ai = { course: 'ai', period: 'm1', place: 'club' }, spring = { now: at('2027-04-20') };
   assert.strictEqual(enroll(s, { ...ai, from: '18:00' }, spring).error, 'hour-taken'); assert(enroll(s, { ...ai, from: '20:00' }, spring).ok);
@@ -103,7 +103,7 @@ test('курс не взема компютър, който клиент веч�
 test('клубът: не продава и не заключва компютъра в часа на курса', () => {
   const s = {}; many(s, 6, Y); const club = M.ensureStore({}); M.registerComputer(club, { code: 'K3' }); M.assignComputer(club, 'K3', 'office', 3);
   club.enrollments = JSON.parse(JSON.stringify(mapEnrollments(s, club.computers, NOW))); assert.strictEqual(club.enrollments.filter(e => e.slot === 3).length, 1);
-  const lock = (t) => M.shouldLock(club.computers.K3, M.lockContext(club, club.computers.K3, t)), q = (h) => M.quoteRoom(club, { room: 'hall', slot: 3, name: 'Б', fromTs: at('2027-04-15', h), hours: 2 }, NOW);
+  const lock = (t) => M.shouldLock(club.computers.K3, M.lockContext(club, club.computers.K3, t)), q = (h) => M.quoteRoom(club, { room: 'hall', slot: 3, name: 'Б', fromTs: at('2027-04-15', h), hours: 2 }, at('2027-04-12'));
   assert.strictEqual(lock(at('2027-04-15', 18, 30)), false); assert.strictEqual(lock(at('2027-04-15', 19, 0)), true); assert.strictEqual(lock(at('2027-04-16', 18, 30)), true);
   assert.strictEqual(q(17).error, 'busy'); assert(q(19).ok);
 });

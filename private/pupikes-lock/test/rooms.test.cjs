@@ -23,6 +23,11 @@ test('PlayStation: по брой играчи; пакетите са на чов
   assert.deepStrictEqual([1, 2, 3, 4, 5].map(h => price('ps5', 1, 10, h)), [200, 400, 600, 800, 1000]);
   assert.deepStrictEqual([1, 2, 3].map(n => pack({ room: 'ps5', people: n, from: at(11, 10) })), [[['pack3h', 400], ['pack5h', 600]], [['pack3h', 800], ['pack5h', 1200]], []]);
 });
+test('резервира се най-много 5 дни напред', () => {
+  for (const o of [{}, { room: 'ps5' }]) { assert(book({}, { ...o, fromTs: at(15, 21) }).ok); assert.strictEqual(book({}, { ...o, fromTs: at(16, 10) }).error, 'far'); }
+  const w = { room: 'wash', machine: 1, minutes: 60 }; assert(M.quoteRoom({}, { ...w, name: 'А', fromTs: at(15, 12) }, NOW).ok); assert.strictEqual(M.quoteRoom({}, { ...w, name: 'А', fromTs: at(16, 12) }, NOW).error, 'far');
+  const j = { worker: 1, name: 'А', what: 'pc:windows', minutes: 60 }; assert(M.startJob({}, { ...j, fromTs: at(15, 12) }, NOW).ok); assert.strictEqual(M.startJob({}, { ...j, fromTs: at(16, 12) }, NOW).error, 'far');
+});
 test('един час не се дава два пъти; другата стая и съседният час са свободни', () => {
   const s = {}; assert(book(s, { hours: 3 }).ok);
   for (const o of [{}, { fromTs: at(11, 12) }, { fromTs: at(11, 9), hours: 2 }, { fromTs: at(11, 8), hours: 10 }]) assert.strictEqual(book(s, o).error, 'busy');
@@ -37,7 +42,7 @@ test('грешни данни', () => {
   for (const o of [{ room: 'x' }, { room: 'toString' }, { name: ' ' }, { people: 7 }, { people: 0 }, { room: 'ps5', people: 5 }, { hours: 0 }, { hours: 1.5 }, { fromTs: at(11, 7) }, { fromTs: at(11, 23), hours: 2 }, { fromTs: at(11, 10, 30) }, { fromTs: NaN }, { fromTs: at(10, 11) }]) assert.strictEqual(book({}, o).ok, false, JSON.stringify(o));
   assert(book({}, { fromTs: at(10, 12) }).ok, 'текущият час може');
   assert.strictEqual(book({}, { fromTs: at(11, 21), hours: 2 }).error, 'bad-time', 'след 22:00 не'); assert(book({}, { fromTs: at(11, 21) }).ok); assert.strictEqual(book({}, { pack: 'holidayEvening', fromTs: at(11, 18) }).error, 'bad-time', 'не е празник');
-  const h = book({}, { pack: 'holidayEvening', fromTs: new Date(2027, 2, 8, 18).getTime() }); assert.deepStrictEqual([h.booking.hours, h.booking.amount, h.booking.pack], [6, 1000, 'holidayEvening']); assert(book({ feasts: ['2027-01-11'] }, { pack: 'holidayEvening', fromTs: at(11, 18) }).ok, 'Орозо Айт се въвежда');
+  const h = book({}, { pack: 'holidayEvening', fromTs: new Date(2027, 2, 8, 18).getTime() }, new Date(2027, 2, 5, 12).getTime()); assert.deepStrictEqual([h.booking.hours, h.booking.amount, h.booking.pack], [6, 1000, 'holidayEvening']); assert(book({ feasts: ['2027-01-11'] }, { pack: 'holidayEvening', fromTs: at(11, 18) }).ok, 'Орозо Айт се въвежда');
 });
 test('в счетоводството: едва след края, веднъж, в деня на ползването', () => {
   const s = { feasts: ['2027-01-11'] }; book(s, { fromTs: at(11, 18), pack: 'holidayEvening' });
@@ -69,8 +74,8 @@ test('зала: всеки компютър отделно, само същес�
 });
 test('зала: часът на платен курс и компютър, на който има човек, са заети', () => {
   const s = hallStore(); s.enrollments.push({ id: 1, name: 'Ива', course: 'programming', slot: 1, groupStart: '2027-01-13', endTs: at(30, 0) });   // пн 19–20
-  const o = { room: 'hall', slot: 1, hours: 2 };
-  assert.strictEqual(book(s, { ...o, fromTs: at(18, 18) }).error, 'busy'); assert(book(s, { ...o, fromTs: at(18, 20) }).ok && book(s, { ...o, slot: 2, fromTs: at(18, 18) }).ok);
+  const o = { room: 'hall', slot: 1, hours: 2 }, N = at(16, 12);
+  assert.strictEqual(book(s, { ...o, fromTs: at(18, 18) }, N).error, 'busy'); assert(book(s, { ...o, fromTs: at(18, 20) }, N).ok && book(s, { ...o, slot: 2, fromTs: at(18, 18) }, N).ok);
   assert(book(s, { ...o, fromTs: at(11, 18) }).ok, 'групата още не е започнала');
   assert.strictEqual(M.quoteRoom(s, { ...o, name: 'А', fromTs: at(10, 13) }, NOW, at(10, 14)).error, 'busy'); assert(M.quoteRoom(s, { ...o, name: 'А', fromTs: at(10, 14) }, NOW, at(10, 14)).ok);
 });

@@ -93,10 +93,9 @@ function seatFree(store, g, seat, { booked, selfId, now } = {}) {
   });
 }
 const freeSeats = (store, g, o = {}) => (o.seats && o.seats.length ? o.seats : SEATS).filter(s => seatFree(store, g, s, o));
-// Курсът по ИИ в клуба иска час, в който няма друг курс.
+// Часовете на курсовете в клуба не се припокриват: курсът заема цялата зала.
 function hourTaken(store, g, now) {
-  const alone = (x) => (CRS.rule(x.course, x.period) || {}).alone;
-  return store.groups.some(o => o.id !== g.id && (alone(o) || alone(g)) && inClub(store, o) && clash(store, g, o, now) && people(store, o).some(e => e.endTs == null || e.endTs >= (now || Date.now())));
+  return store.groups.some(o => o.id !== g.id && inClub(store, o) && clash(store, g, o, now) && people(store, o).some(e => e.endTs == null || e.endTs >= (now || Date.now())));
 }
 
 /* ───────────── Записване ───────────── */
@@ -211,8 +210,8 @@ function groups(store, now) {
 }
 // Платени записвания на клиенти, които падат в часа на тръгнал курс в клуба: операторът трябва да ги премести.
 function conflicts(store, g, now) {
-  if (!g.go || !g.start || !inClub(store, g)) return [];
-  const dates = new Set(cal(store, g).dates);
+  if (!inClub(store, g)) return [];
+  const dates = new Set((cal(store, g, now) || { dates: [] }).dates);
   return store.reservations.filter(r => { const d = CRS.dateKey(new Date(r.fromTs)), from = new Date(d + 'T' + g.from).getTime(); return r.fromTs + r.hours * M.HOUR_MS > (now || Date.now()) && dates.has(d) && M.overlaps(r, from, from + M.HOUR_MS); })
     .map(r => ({ id: r.id, slot: r.slot, name: r.name, fromTs: r.fromTs }));
 }

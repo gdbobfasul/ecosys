@@ -434,6 +434,7 @@ async function refreshRooms() {
   else {
     h += '<table class="rooms-t"><tr><th></th>' + cols.map(c => '<th class="' + (c.now ? 'now' : '') + '">' + esc(c.head) + '</th>').join('') + '</tr>';
     const last = cols.some(c => c.list.some(x => x.fromTs < at(c, 24) && x.fromTs + x.hours * H > at(c, D.close))) || (rmRoom === 'room3' && D.feasts.length) ? 24 : D.close;
+    const far = new Date().setHours(0, 0, 0, 0) + (D.ahead + 1) * 864e5;            // резервира се най-много 5 дни напред
     const open = (D.rooms[rmRoom] || {}).open || D.open, first = Math.min(open, ...cols.flatMap(c => c.list.filter(x => x.fromTs >= at(c, 0) && x.fromTs < at(c, open)).map(x => new Date(x.fromTs).getHours())));   // по-ранен курс също се вижда
     for (let hr = first; hr < last; hr++) {
       h += '<tr><th>' + String(hr).padStart(2, '0') + ':00</th>';
@@ -442,10 +443,10 @@ async function refreshRooms() {
         const ts = at(c, hr), b = hit(c, ts);
         if (b) {
           const rows = Math.max(1, Math.min(last - hr, Math.ceil((b.fromTs + b.hours * H - ts) / H))); c.skip = rows - 1;
-          const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) + (b.whole ? '' : ' · ' + mark(b)) : b.kind === 'now' ? T('rmNow') + ' · ' + mark(b) : b.kind === 'wash' ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + (b.note ? ' · ' + b.note : '') + ' · ' + mark(b) : (wash ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + ' · ' + (b.note ? b.note + ' · ' : '') : hall ? '' : b.people + ' 👤 · ') + (b.pack ? plLabel(b.pack) + ' · ' : '') + b.amount + ' ' + T('unitSom') + ' · ' + mark(b) + (b.posted ? ' ✓' : '');
+          const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) + (b.waiting ? ' (' + T('tfWaiting') + ')' : '') + (b.whole ? '' : ' · ' + mark(b)) : b.kind === 'now' ? T('rmNow') + ' · ' + mark(b) : b.kind === 'wash' ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + (b.note ? ' · ' + b.note : '') + ' · ' + mark(b) : (wash ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + ' · ' + (b.note ? b.note + ' · ' : '') : hall ? '' : b.people + ' 👤 · ') + (b.pack ? plLabel(b.pack) + ' · ' : '') + b.amount + ' ' + T('unitSom') + ' · ' + mark(b) + (b.posted ? ' ✓' : '');
           h += '<td class="bk' + (b.kind === 'training' ? ' tr' : b.kind === 'now' || b.kind === 'wash' ? ' use' : b.posted ? ' done' : b.due > 0 ? ' half' : '') + '" rowspan="' + rows + '"><b>' + esc(b.name) + '</b> · ' + esc(extra) +
             (!b.kind ? restBtn(rmRoom, b) : '') + (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-adm data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
-        } else if (ts + H <= now || hr < open || hr >= D.close || (wash && ts <= now)) h += '<td class="past"></td>';
+        } else if (ts + H <= now || hr < open || hr >= D.close || ts >= far || (wash && ts <= now)) h += '<td class="past"></td>';
         else {
           h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" data-mach="' + (c.machine || '') + '" title="' + esc(T('bReserve')) + '">+</button></td>';
         }
@@ -454,7 +455,7 @@ async function refreshRooms() {
     }
     h += '</table>'; if (!byDay) h += roomNow(D.state[rmRoom]);
   }
-  h += legend() + lapsedHtml((D.lapsed || []).filter(b => b.room === rmRoom));
+  h += legend() + '<div class="rrow muted">' + esc(T('hpFar')) + '</div>' + lapsedHtml((D.lapsed || []).filter(b => b.room === rmRoom));
   if (h !== rmHtml || !box.firstChild) { rmHtml = h; box.innerHTML = h; }        // същото → не пипай, за да не бяга бутонът
   box.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -564,7 +565,7 @@ async function moreTime(where) {
   if (!d.ok) await uiConfirm(T({ reason: 'xtNeedWhy', 'not-paid': 'xtNeedPaid', 'too-long': 'xtNone', busy: 'rmBusy', taken: 'rmBusy' }[d.error] || 'rmError'));
 }
 async function payAnd(payload, from) {
-  const q = await window.api.ask({ action: 'quotePay', payload }); if (!q.ok) { await uiConfirm(T('rmError')); return false; }
+  const q = await window.api.ask({ action: 'quotePay', payload }); if (!q.ok) { await uiConfirm(T(q.error === 'far' ? 'hpFar' : q.error === 'busy' ? 'rmBusy' : 'rmError')); return false; }
   let deposit; if (from) { deposit = await halfPaid(payload.name, q.amount, from); if (deposit == null) return false; } else if (!(await paid(payload.name || '—', q.amount))) return false;
   const r = await window.api.ask({ action: 'pay', payload: { ...payload, paid: true, sum: q.amount, deposit } }); if (!r.ok) await uiConfirm(T(r.error === 'busy' ? 'rmBusy' : 'rmError')); return r.ok;
 }
