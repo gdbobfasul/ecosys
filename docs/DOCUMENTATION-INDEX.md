@@ -25,6 +25,8 @@
 - **apps/MONETIZACIA-I-REKLAMI.md** - 💰 Монетизация на мобилните приложения (publish/monetization.json: free/one_time/subscription/iap; released → никакво пробно заключване) + рекламна функционалност (интро, „Още от Pupikes" каталог от сървъра — кой файл се редактира) + месечен абонамент в Huawei AGC
 - **LEARNING-BUDDY-KNOWLEDGE-PACKS.md** - 📦 Selflearning Friend: как се зареждат пакетите знание (26-те вградени, каталогът /dict/ от сървъра, пакет от линк/файл, админските речници) — команди в чата, екран „Източници", нужни настройки, лимити
 
+**[ENCRYPTED-VAULTS.md](ENCRYPTED-VAULTS.md)** — шифровани копия на паролите, ключовете и лични папки: команди за заключване и отключване, как е шифровано
+
 ### 🪙 Token Project (`/private/token/docs/`)
 
 Документация за Pupikes-meme-1 token:

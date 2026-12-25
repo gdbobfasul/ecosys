@@ -47,3 +47,6 @@
 *.woff2 binary
 *.ttf  binary
 *.eot  binary
+
+# Шифровани архиви (docs/ENCRYPTED-VAULTS.md)
+private/configs/vaults/*.vault.[0-9]* binary
