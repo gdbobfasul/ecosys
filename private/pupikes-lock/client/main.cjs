@@ -10,6 +10,7 @@ const state = require('./state.cjs');
 const { Session } = require('./session.cjs');
 const { AgentLogic } = require('./agent-logic.cjs');
 let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
+const LAN = require('../shared/lan.cjs'), { ask } = require('../shared/ask.cjs');
 const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
 global.__plBusy = () => !!session && session.status === 'active';
 
@@ -17,13 +18,15 @@ const DEV = !!process.env.PL_DEV;                      // мек режим: з�
 const SAVE_EVERY_MS = 120000;                          // устойчив запис на всеки 2 минути
 const cfgFile = () => path.join(app.getPath('userData'), 'client.json');
 const logFile = () => path.join(app.getPath('userData'), 'client.log');
-// Вграден rendezvous адрес (Р1 zero-touch): по подразбиране relay-ът на KCY сървъра → многото
-// клиенти се включват БЕЗ ръчна настройка. Сменяемо в client.json (masterUrl), напр. LAN тест.
-let cfg = { code: null, masterUrl: 'wss://take.offbitch.com/lock/', blocker: { enabled: true, mode: 'log' } };
+// Администраторът се намира сам в мрежата на клуба (shared/lan.cjs). Ръчен адрес: masterUrl в client.json.
+// Докато още не е намерен нито веднъж — връзка със сървъра в интернет, но търсенето продължава.
+const RELAY = 'wss://take.offbitch.com/lock/';
+let cfg = { code: null, masterUrl: null, pair: null, lastUrl: null, blocker: { enabled: true, mode: 'log' } };
 
 function log(s) { try { fs.appendFileSync(logFile(), new Date().toISOString() + ' ' + s + '\n'); } catch {} }
 function loadCfg() {
   try { cfg = Object.assign(cfg, JSON.parse(fs.readFileSync(cfgFile(), 'utf8'))); } catch {}
+  if (cfg.masterUrl === RELAY) cfg.masterUrl = null;      // стара настройка по подразбиране
   if (!cfg.code) { cfg.code = genCode(); saveCfg(); }   // УНИКАЛЕН НЕПРОМЕНИМ код
 }
 function saveCfg() { try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
@@ -34,14 +37,18 @@ let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount
 let agent = null, lastWarnMin = null;
 
 /* ---------- връзка с мастера ---------- */
-function connect() {
+let curUrl = null;
+async function connect() {
   if (!WebSocket) { log('ws липсва'); return; }
-  try { ws = new WebSocket(cfg.masterUrl); } catch { return scheduleReconnect(); }
-  ws.on('open', () => { log('свързан към ' + cfg.masterUrl); refreshDisks(() => sendHello()); updateLock(); });
+  const url = cfg.masterUrl || await LAN.find({ pair: cfg.pair }) || (cfg.pair ? cfg.lastUrl : RELAY);
+  try { ws = new WebSocket(url, { handshakeTimeout: 6000 }); curUrl = url; } catch { return scheduleReconnect(); }
+  ws.on('open', () => { log('свързан към ' + url); refreshDisks(() => sendHello()); updateLock(); });
   ws.on('message', buf => { let m; try { m = JSON.parse(buf); } catch { return; } onMsg(m); });
   ws.on('close', () => { updateLock(); scheduleReconnect(); });
   ws.on('error', () => { try { ws.close(); } catch {} });
 }
+// Закачен за сървъра в интернет, а администраторът се появи в мрежата → минава при него.
+async function lookForClub() { if (curUrl === RELAY && !cfg.pair && ws && ws.readyState === 1 && await LAN.find({}) && curUrl === RELAY) ws.close(); }
 function scheduleReconnect() { clearTimeout(reconnectT); reconnectT = setTimeout(connect, 2500); }
 function safeSend(m) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch {} }
 let lastDisks = [];
@@ -65,16 +72,23 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', code: cfg.code, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', code: cfg.code, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
+// Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
+function setKind(kind, slot) { agent.setAssign(kind, slot); cfg.assign = { kind, slot }; saveCfg(); }
 function onMsg(m) {
   switch (m.type) {
     case 'welcome':
+      if (curUrl !== RELAY && !cfg.masterUrl) {
+        if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell('Свързан с администратора. От неговата програма избери тип „офис“ за този компютър.'); }
+        if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
+        saveCfg();
+      }   // надолу: общо с rename
     case 'rename':
-      seq = m.seq; if (m.kind) agent.setAssign(m.kind, m.slot); updateLock(); evalLock(); break;
+      seq = m.seq; if (m.kind) setKind(m.kind, m.slot); updateLock(); evalLock(); break;
     case 'assign':
-      agent.setAssign(m.kind, m.slot); log('тип: ' + m.kind + (m.slot ? ' #' + m.slot : '')); evalLock(); break;
+      setKind(m.kind, m.slot); log('тип: ' + m.kind + (m.slot ? ' #' + m.slot : '')); evalLock(); break;
     case 'grant':
       session.grant(m.hours); log('дадено време: ' + m.hours + 'ч'); break;
     case 'lock':
@@ -227,6 +241,17 @@ function updateTray() {
   const txt = { waiting: 'чака активиране', active: 'активен', expired: 'ЗАКЛЮЧЕН', unlocked: 'отключен' }[s] || s;
   tray.setToolTip('Pupikes-Club-Manager агент · ' + txt + (seq != null ? ' · №' + seq : ''));
 }
+function tell(text) { try { if (tray) tray.displayBalloon({ title: 'Pupikes-Club-Manager', content: text }); } catch {} }
+// Компютър на клуба се спира само с уникалния си код (вижда се при администратора); преди да е „офис" — свободно.
+let codeFails = 0, codeWait = 0;
+async function exitAsk() {
+  if (agent && agent.self.kind === 'office' && await ask('code', (v) => {
+    if (Date.now() < codeWait) return false;
+    if (v.trim().toUpperCase() === cfg.code.toUpperCase()) { codeFails = 0; return true; }
+    if (++codeFails >= 5) { codeFails = 0; codeWait = Date.now() + 60000; } return false;
+  }) == null) return;
+  log('изход от оператора'); app.__allowQuit = true; app.quit();
+}
 function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
   tray = new Tray(img);
@@ -234,7 +259,7 @@ function createTray() {
     { label: 'Pupikes-Club-Manager агент', enabled: false },
     { type: 'separator' },
     updater.trayItem(menu),
-    { label: 'Изход (оператор)', click: () => { app.__allowQuit = true; app.quit(); } },
+    { label: 'Изход (оператор)', click: exitAsk },
   ]));
   menu();
   updateTray();
@@ -253,6 +278,7 @@ else {
   app.whenReady().then(() => {
     loadCfg();
     agent = new AgentLogic(cfg.code);           // клиентска §3 логика (тип/слот/резервации/задачи)
+    if (cfg.assign && cfg.assign.kind) agent.setAssign(cfg.assign.kind, cfg.assign.slot);
     state.init(app.getPath('userData'));
     session = new Session({ onChange: applySession });
 
@@ -275,7 +301,7 @@ else {
     setInterval(() => session.save(), SAVE_EVERY_MS);   // запазваме и когато не брои (expired/waiting)
 
     refreshDisks(); setInterval(refreshDisks, 5 * 60 * 1000);   // дискове: при старт + на 5 мин
-    connect();
+    connect(); setInterval(lookForClub, 15000);
     startBlocker(Object.assign({ log }, cfg.blocker));
     log('агент стартиран · код ' + cfg.code + ' · възстановено състояние: ' + session.status + ' / ' + session.remainingSec + 'с');
   });

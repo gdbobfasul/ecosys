@@ -63,7 +63,7 @@ function spec(key) {
 // Не се броят: описания, снимки за магазина, тестове, сървърните части и файловете, които самият билд пише.
 const SKIP = [/\.(md|log)$/i, /(^|\/)(app\.version|\.build-hash|build-info\.js|package-lock\.json|update-auth\.txt|service-b64\.txt|PupikesDeskService\.exe|\.gitignore)$/, /(^|\/)pupikes-updater\//,
   /^(rustore|huawei)\/[^/]+\/(publish\/(?!monetization\.json$)|store\/(?!icon\.svg$)|src\/(version|monetize)\.js$|src\/core\/server-presets\.js$)/,
-  /^private\/pupikes-lock\/(relay|server-ai|docs|test)\//, /^private\/pupikes-(sendto|desk)\/(server|release)\//, /^private\/pupikes-sendto\/web\/app-get\.js$/,
+  /^private\/pupikes-lock\/(relay|server-ai|docs|test|demo)\//, /^private\/pupikes-(sendto|desk)\/(server|release)\//, /^private\/pupikes-sendto\/web\/app-get\.js$/,
   /^private\/pupikes-dom\/apps\/(capacitor\.config\.json|electron\/url\.json)$/, /\/auto-update\/.*\/?test\//];
 const git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', ...a], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
 function files(list) {

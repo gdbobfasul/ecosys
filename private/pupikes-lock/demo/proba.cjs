@@ -9,7 +9,8 @@ const dir = path.join(os.tmpdir(), 'pupikes-club-proba'); try { fs.rmSync(dir, {
 app.commandLine.appendSwitch('lang', 'bg');
 app.setPath('appData', dir); app.setPath('userData', path.join(dir, 'Pupikes-Lock'));
 
-const M = require('../shared/model.cjs'), { LockServer } = require('../master/server.cjs'), WebSocket = require('ws');
+const M = require('../shared/model.cjs'); require('../shared/lan.cjs').announce = () => {};   // пробата не се обажда на истински компютри
+const { LockServer } = require('../master/server.cjs'), WebSocket = require('ws');
 const PORT = 7791, H = 3600 * 1000, P = LockServer.prototype, realStart = P.start;
 const at = (d, h) => { const x = new Date(); x.setHours(h, 0, 0, 0); x.setDate(x.getDate() + d); return x.getTime(); };
 

@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Pupikes-Club-Manager</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:26px;background:#12151b;color:#e9edf3;font:15px/1.5 "Segoe UI",system-ui,sans-serif;height:100vh;overflow:auto}
+h1{font-size:20px;margin:0 0 14px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #3a5db0;background:#1b2436;border-radius:10px;padding:14px 16px}
+button:hover,button:focus-visible{border-color:#d4af37;outline:0}.big{display:block;width:100%;text-align:left;margin:0 0 12px}.big b{display:block;font-size:17px}.big span,p{color:#9aa4b4;font-size:13px}
+form{display:flex;gap:8px}input{flex:1;min-width:0;font:18px Consolas,monospace;background:#0f1623;color:#e8eef7;border:1px solid #2c3342;border-radius:8px;padding:9px 12px;text-transform:uppercase}
+form button{padding:8px 18px;background:#d4af37;color:#1a1200;font-weight:700}#err{color:#ff8a9e;min-height:22px;margin-top:8px}[hidden]{display:none!important}</style></head><body>
+<div id="role" hidden><h1 data-t="h"></h1><button class="big" data-role="master"><b data-t="m"></b><span data-t="ms"></span></button><button class="big" data-role="client"><b data-t="c"></b><span data-t="cs"></span></button><p data-t="n"></p></div>
+<div id="code" hidden><h1 data-t="x"></h1><p data-t="xs"></p><form><input maxlength="20" spellcheck="false" autocomplete="off"><button data-t="ok"></button></form><div id="err" role="alert"></div></div>
+<script>
+const L={bg:{h:'Какъв е този компютър?',m:'🖥️ На администратора',ms:'Оттук се виждат и управляват всички компютри. Само един в клуба.',c:'🎮 За клиенти',cs:'Заключва се, когато няма платено време. Сам намира администратора в мрежата на клуба.',n:'Пита се само веднъж.',x:'Изход',xs:'Въведи уникалния код на този компютър. Вижда се в програмата на администратора.',ok:'Изход',bad:'Грешен код.'},
+ru:{h:'Какой это компьютер?',m:'🖥️ Администратора',ms:'Отсюда видны и управляются все компьютеры. Только один в клубе.',c:'🎮 Для клиентов',cs:'Блокируется, когда нет оплаченного времени. Сам находит администратора в сети клуба.',n:'Спрашивается только один раз.',x:'Выход',xs:'Введите уникальный код этого компьютера. Он виден в программе администратора.',ok:'Выход',bad:'Неверный код.'},
+ky:{h:'Бул кайсы компьютер?',m:'🖥️ Администратордуку',ms:'Бардык компьютерлер ушул жерден көрүнөт жана башкарылат. Клубда бирөө гана.',c:'🎮 Кардарлар үчүн',cs:'Төлөнгөн убакыт жок болсо кулпуланат. Администраторду клубдун тармагынан өзү табат.',n:'Бир гана жолу суралат.',x:'Чыгуу',xs:'Бул компьютердин уникалдуу кодун жазыңыз. Ал администратордун программасында көрүнөт.',ok:'Чыгуу',bad:'Код туура эмес.'},
+en:{h:'What is this computer?',m:'🖥️ The administrator’s',ms:'All computers are seen and managed from here. Only one per club.',c:'🎮 For customers',cs:'Locks when there is no paid time. Finds the administrator on the club network by itself.',n:'You are asked only once.',x:'Exit',xs:'Enter the unique code of this computer. It is shown in the administrator’s program.',ok:'Exit',bad:'Wrong code.'}};
+const q=new URLSearchParams(location.search),t=L[(q.get('lang')||navigator.language).slice(0,2)]||L.en,$=s=>document.querySelector(s);
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('#'+q.get('show')).hidden=false;
+document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>ask.send(b.dataset.role));
+const i=$('input');if(q.get('show')==='code')i.focus();$('form').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';if(!await ask.send(i.value)){$('#err').textContent=t.bad;i.select();}};
+</script></body></html>

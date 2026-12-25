@@ -14,8 +14,8 @@ class Session {
   /* при старт/рестарт — възстановяваме оставащото време */
   restore() {
     const st = state.loadState();
-    if (st && st.remainingSec > 0) { this.remainingSec = st.remainingSec; this.status = 'active'; }
-    else if (st && st.status === 'expired') { this.remainingSec = Math.max(0, st.remainingSec || 0); this.status = 'expired'; }
+    if (st && st.status === 'expired') { this.remainingSec = Math.max(0, st.remainingSec || 0); this.status = 'expired'; }   // заключен от администратора остава заключен и след рестарт
+    else if (st && st.remainingSec > 0) { this.remainingSec = st.remainingSec; this.status = 'active'; }
     else { this.remainingSec = 0; this.status = 'waiting'; }
     this._emit();
     return this.status;

@@ -4,6 +4,7 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path'); const fs = require('fs'); const os = require('os');
 const { LockServer } = require('./server.cjs');
 const { link } = require('./learn-link.cjs');
+const { announce } = require('../shared/lan.cjs');
 
 const PORT = 7711;
 let win = null, server = null;
@@ -47,6 +48,7 @@ app.whenReady().then(() => {
     },
   });
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
+  announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
   createWin();
   const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Install-n-Learn', 'learn.json'));
   sync(); setInterval(sync, 10000);
