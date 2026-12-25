@@ -223,11 +223,8 @@ function payPrice(pricelist, o = {}) {
 }
 
 // Наем на компютър: най-големият побран пакет + останалите часове по единичната цена, но не повече от цял ден.
-function timePrice(pricelist, hours) {
-  const p = (pricelist || DEFAULT_PRICELIST).computerTime, h = Math.max(1, Math.floor(Number(hours) || 1));
-  const sum = h >= 5 ? p.pack5 + (h - 5) * p.hour : h >= 3 ? p.pack3 + (h - 3) * p.hour : h * p.hour;
-  return Math.min(sum, p.day);
-}
+// Обикновени часове; пакетите (3 ч, 5 ч, цял ден) се избират отделно — виж PACKS.
+function timePrice(pricelist, hours) { return Math.max(1, Math.floor(Number(hours) || 1)) * Number((pricelist || DEFAULT_PRICELIST).computerTime.hour); }
 
 /* ─────────────────────────── Залата и отговорите на курсистите ─────────────────────────── */
 // Слотовете на РЕАЛНО съществуващите офис машини (възходящо). Без фиктивни номера.
@@ -349,21 +346,44 @@ function reservationWarning(store, slot, now, withinMs) {
  * Записва се само платен час. Парите влизат в счетоводния дневник, след като часът мине (postEndedRooms).
  * Залата (hall) пази записванията в store.reservations — по тях компютърът знае да не се заключва; стаите са в roomBookings. */
 const ROOMS = { hall: { max: 1, hours: 10 }, room3: { max: 6 }, ps5: { max: 4 } };
-const ROOM_OPEN = 8, ROOM_CLOSE = 24;                     // цели часове; вечер до 22, празнична вечер до 24 (DATA-BISHKEK §3)
-
-// Цена за целия престой. Стая 3: 18–22 = вечер, 18–24 = празнична вечер, иначе на час. PS5: най-изгодните пакети.
-function roomPrice(pricelist, { room, people, fromTs, hours } = {}) {
+const ROOM_OPEN = 8, ROOM_CLOSE = 22;                     // работно време; до 24 е само пакетът „празнична вечер“ за стаята за отдих
+// Специалните празници от документ 3; Орозо Айт и Курман Айт се местят — администраторът ги въвежда (store.feasts).
+const FEASTS = ['12-31', '01-01', '03-08', '03-21', '05-01', '05-05', '05-09', '08-31', '11-07', '11-08'];
+const isFeast = (store, ts) => { const d = CRS.dateKey(new Date(ts)); return FEASTS.includes(d.slice(5)) || (store.feasts || []).includes(d); };
+// Пакетите са отделно от обикновените часове: с твърда цена и твърдо време.
+const PACKS = {
+  pack3: { room: 'hall', hours: 3, price: (pl) => pl.computerTime.pack3 }, pack5: { room: 'hall', hours: 5, price: (pl) => pl.computerTime.pack5 }, day: { room: 'hall', hours: 10, price: (pl) => pl.computerTime.day },
+  pack3h: { room: 'ps5', hours: 3, max: 2, price: (pl, n) => ps5Price(pl, n, 3) }, pack5h: { room: 'ps5', hours: 5, max: 2, price: (pl, n) => ps5Price(pl, n, 5) },
+  evening: { room: 'room3', from: 18, to: 22, price: (pl, n) => byPeople(pl.room3.evening, n, 2, 6) }, holidayEvening: { room: 'room3', from: 18, to: 24, feast: true, price: (pl, n) => byPeople(pl.room3.holidayEvening, n, 2, 6) },
+};
+// Обикновени часове, без пакет.
+function roomPrice(pricelist, { room, people, hours } = {}) {
   const pl = pricelist || DEFAULT_PRICELIST, n = Number(people), h = Number(hours);
-  if (room === 'hall') return timePrice(pl, h);
-  if (room === 'ps5') {
-    const best = [0];
-    for (let i = 1; i <= h; i++) best[i] = Math.min(...[[1, 0], [3, 3], [5, 5]].filter(([k]) => k <= i && (k === 1 || n <= 2)).map(([k, pack]) => best[i - k] + ps5Price(pl, n, pack)));
-    return best[h];
+  return room === 'hall' ? timePrice(pl, h) : (room === 'ps5' ? ps5Price(pl, n) : room3HourPrice(pl, n)) * h;
+}
+const hourAt = (ts, h) => new Date(ts).setHours(h, 0, 0, 0);
+// Докога е свободно от даден момент: следващото записване, курс или краят на работното време.
+function freeUntil(store, room, slot, from, name, close) {
+  const end = close || hourAt(from, ROOM_CLOSE); if (from >= end) return from;
+  const all = [...roomList(store, room).filter(x => room !== 'hall' || (x.slot === slot && x.name !== name)), ...(room === 'hall' ? trainingsOn(store, slot, from, end) : [])].filter(x => overlaps(x, from, end));
+  return Math.max(from, Math.min(end, ...all.map(x => x.fromTs)));
+}
+// Какво може да се плати от даден момент: обикновените часове отделно, пакетите отделно. Само каквото се побира.
+// now = човекът е тук (вечерният пакет може да се плати и преди 18, и след като е започнал).
+function offers(store, { room, slot, people, from, name, now, limitless } = {}) {
+  ensureStore(store); const pl = currentPricelist(store), n = Number(people) || 1, hours = [], packs = []; slot = slot == null ? null : Number(slot);
+  const until = limitless ? from + 10 * HOUR_MS : freeUntil(store, room, slot, from, name), max = Math.min(ROOMS[room].hours || 24, Math.floor((until - from) / HOUR_MS + 1e-6));
+  for (let h = 1; h <= max; h++) hours.push({ hours: h, from, end: from + h * HOUR_MS, amount: roomPrice(pl, { room, people: n, hours: h }) });
+  for (const key of Object.keys(PACKS)) {
+    const P = PACKS[key]; if (P.room !== room || (P.max && n > P.max)) continue; let a = from, b;
+    if (P.hours) { b = from + P.hours * HOUR_MS; if (b > until) continue; } else {
+      if (!!P.feast !== isFeast(store, from)) continue;
+      const s = hourAt(from, P.from); b = hourAt(from, P.to); if (now ? from > b - HOUR_MS : from !== s) continue; a = Math.max(s, from);
+      if (freeUntil(store, room, slot, a, name, b) < b) continue;
+    }
+    const amount = Number(P.price(pl, n)) || 0; if (amount > 0) packs.push({ pack: key, hours: (b - a) / HOUR_MS, from: a, end: b, amount });
   }
-  const evening = new Date(fromTs).getHours() === 18;
-  if (evening && h === 4) return byPeople(pl.room3.evening, n, 2, 6);
-  if (evening && h === 6) return byPeople(pl.room3.holidayEvening, n, 2, 6);
-  return room3HourPrice(pl, n) * h;
+  return { from, until, hours, packs };
 }
 const roomList = (store, room) => (room === 'hall' ? store.reservations : store.roomBookings.filter(b => b.room === room));
 const overlaps = (x, from, to) => x.fromTs < to && from < x.fromTs + x.hours * HOUR_MS;
@@ -484,14 +504,20 @@ function endRoom(store, { room } = {}, now) {
 }
 // Проверка + цена, без да записва нищо. usedUntil = докога компютърът е платен от човека, който е на него сега.
 // walkIn = човекът е тук и плаща сега: започва веднага (или щом си тръгне сегашният).
-function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn } = {}, now, usedUntil) {
-  ensureStore(store); now = now || Date.now(); if (walkIn) fromTs = freeFrom(store, room, now);
+function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn, pack } = {}, now, usedUntil) {
+  ensureStore(store); now = now || Date.now(); if (walkIn && room !== 'hall') fromTs = Math.max(freeFrom(store, room, now), hourAt(now, ROOM_OPEN));
   const b = { room: String(room || ''), name: String(name || '').trim().slice(0, 80), people: Number(people), fromTs: Number(fromTs), hours: Number(hours) };
   if (b.room === 'hall') { b.slot = Number(slot); b.people = 1; if (!officeSlots(store, true).includes(b.slot)) return { ok: false, error: 'bad-booking' }; }
-  const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs), end = b.fromTs + b.hours * HOUR_MS;
+  const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs);
   if (!R || !b.name || !Number.isInteger(b.people) || b.people < 1 || b.people > R.max) return { ok: false, error: 'bad-booking' };
-  if (!Number.isInteger(b.hours) || b.hours < 1 || b.hours > (R.hours || 24) || !(b.fromTs > 0) || (!walkIn && d.getMinutes()) || d.getSeconds() || d.getMilliseconds()
-    || d.getHours() < ROOM_OPEN || d.getHours() + d.getMinutes() / 60 + b.hours > ROOM_CLOSE) return { ok: false, error: 'bad-time' };
+  if (!(b.fromTs > 0) || (!walkIn && d.getMinutes()) || d.getSeconds() || d.getMilliseconds() || d.getHours() < ROOM_OPEN) return { ok: false, error: 'bad-time' };
+  if (pack) {
+    const p = offers(store, { ...b, name: null, from: b.fromTs, now: walkIn }).packs.find(x => x.pack === pack); if (!p) return { ok: false, error: 'bad-time' };
+    if (b.room === 'hall' && usedUntil > p.from) return { ok: false, error: 'busy' };
+    return { ok: true, booking: { ...b, pack, fromTs: p.from, hours: p.hours, amount: p.amount } };
+  }
+  const end = b.fromTs + b.hours * HOUR_MS;
+  if (!Number.isInteger(b.hours) || b.hours < 1 || b.hours > (R.hours || 24) || end > hourAt(b.fromTs, ROOM_CLOSE)) return { ok: false, error: 'bad-time' };
   if (b.fromTs + HOUR_MS <= now) return { ok: false, error: 'past' };
   if (roomList(store, b.room).some(x => (b.room !== 'hall' || x.slot === b.slot) && overlaps(x, b.fromTs, end))
     || (b.room === 'hall' && (trainingsOn(store, b.slot, b.fromTs, end).length || usedUntil > b.fromTs))) return { ok: false, error: 'busy' };
@@ -594,7 +620,7 @@ module.exports = {
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
   FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
-  overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
+  overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,
   DEFAULT_PRICELIST, currentPricelist, setPricelist, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,

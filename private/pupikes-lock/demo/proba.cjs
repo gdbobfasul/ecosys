@@ -31,13 +31,14 @@ function seed(s) {
   walk('room3', 'Семейство Петрови', 4, 2); M.startWash(s, { machine: 1, name: 'Гүлнара', minutes: 120 }, now - 40 * 60000); M.recordPayment(s, { item: 'laundry', amount: 150, name: 'Гүлнара' });
   M.recordPayment(s, { item: 'printer', amount: 390, name: 'Анна — цветно × 13' });
   M.startJob(s, { worker: 1, name: 'Канат', phone: '0555 123456', what: 'pc:windows', device: 'лаптоп HP, бавен', minutes: 180, amount: 500 }, now - 50 * 60000); M.startJob(s, { worker: 1, name: 'Лена', what: 'app:heavy', device: 'Photoshop', minutes: 120, amount: 1000 }, now);
-  const book = (room, d, h, hours, name, people, slot) => {
-    const p = { room, slot, name, people, fromTs: at(d, h), hours }, now = Math.min(Date.now(), p.fromTs - H), q = M.quoteRoom(s, p, now);   // миналите часове са записани навреме
+  s.feasts = [new Date(at(5, 12)).toLocaleDateString('sv')];                 // измислен празник след 5 дни
+  const book = (room, d, h, hours, name, people, slot, pack) => {
+    const p = { room, slot, name, people, fromTs: at(d, h), hours, pack }, now = Math.min(Date.now(), p.fromTs - H), q = M.quoteRoom(s, p, now);   // миналите часове са записани навреме
     if (q.ok) M.bookRoom(s, { ...p, paid: true, amount: q.booking.amount }, now);
   };
-  for (const [d, h, n, name, slot] of [[0, 9, 2, 'Нурлан', 1], [0, 10, 3, 'Елена', 3], [0, 19, 3, 'Тимур', 1], [0, 18, 2, 'Айгерим', 3], [0, 20, 2, 'Данияр', 5], [0, 21, 2, 'Олег', 6], [1, 10, 2, 'Мария', 2], [1, 14, 4, 'Азамат', 1], [1, 17, 3, 'Нурлан', 4], [2, 12, 5, 'Тимур', 3], [3, 16, 2, 'Елена', 2]]) book('hall', d, h, n, name, 1, slot + 1);
-  for (const [d, h, n, name, k] of [[0, 9, 2, 'Семейство Иванови', 4], [0, 19, 3, 'Рожден ден — Айпери', 6], [1, 18, 4, 'Компания на Бакыт', 5], [3, 15, 2, 'Елена', 2], [5, 18, 6, 'Празник — Нурлан', 6]]) book('room3', d, h, n, name, k);
-  for (const [d, h, n, name, k] of [[0, 9, 1, 'Тимур', 2], [0, 20, 3, 'Данияр', 4], [1, 16, 2, 'Азамат', 2], [2, 19, 3, 'Олег', 3], [4, 17, 2, 'Мария', 1]]) book('ps5', d, h, n, name, k);
+  for (const [d, h, n, name, slot] of [[0, 9, 2, 'Нурлан', 1], [0, 10, 3, 'Елена', 3], [0, 19, 3, 'Тимур', 1], [0, 18, 2, 'Айгерим', 3], [0, 20, 2, 'Данияр', 5], [0, 21, 1, 'Олег', 6], [1, 10, 2, 'Мария', 2], [1, 14, 4, 'Азамат', 1], [1, 17, 3, 'Нурлан', 4], [2, 12, 5, 'Тимур', 3], [3, 16, 2, 'Елена', 2]]) book('hall', d, h, n, name, 1, slot + 1);
+  for (const [d, h, n, name, k, pack] of [[0, 9, 2, 'Семейство Иванови', 4], [0, 19, 3, 'Рожден ден — Айпери', 6], [1, 18, 4, 'Компания на Бакыт', 5, 'evening'], [3, 15, 2, 'Елена', 2], [5, 18, 6, 'Празник — Нурлан', 6, 'holidayEvening']]) book('room3', d, h, n, name, k, null, pack);
+  for (const [d, h, n, name, k] of [[0, 9, 1, 'Тимур', 2], [0, 20, 2, 'Данияр', 4], [1, 16, 2, 'Азамат', 2], [2, 19, 3, 'Олег', 3], [4, 17, 2, 'Мария', 1]]) book('ps5', d, h, n, name, k);
 }
 // Измислен компютър в залата: брои платеното време и изпълнява бутоните на администратора.
 function pc(i, hours) {

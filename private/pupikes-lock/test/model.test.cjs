@@ -137,8 +137,8 @@ test('цена на обучение по срок × място (от цено�
   assert.deepStrictEqual([p('bulgarian', 'm3', 'home'), p('bulgarian', 'y1', 'onsite'), p('programming', 'm6', 'home'), p('programming', 'y2', 'onsite'), p('english', 'y1', 'home'), p('ai', 'm1', 'home')], [37250, 188400, 36200, 182350, 47100, 8400]);
   assert.deepStrictEqual([p('english', 'm3', 'onsite'), p('typing', 'm1', 'home'), p('english', 'm1', 'home')], [null, null, null]);
 });
-test('наем компютър: 80 на час, пакети 3 ч 200, 5 ч 500, цял ден 800', () => {
-  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 8, 9, 10].map(h => M.timePrice(null, h)), [80, 160, 200, 280, 500, 580, 740, 800, 800]);
+test('наем компютър: 80 на час; пакетите са отделно', () => {
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 8, 9, 10].map(h => M.timePrice(null, h)), [80, 160, 240, 320, 400, 480, 640, 720, 800]);
 });
 test('редакция на ценоразписа се пази и ползва', () => {
   const s = M.ensureStore({});

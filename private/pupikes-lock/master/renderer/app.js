@@ -28,19 +28,19 @@ function fmt(sec) {
 function cmd(payload) { if (window.api) window.api.cmd(payload); }
 
 /* ── Модален диалог (Electron НЕ поддържа window.prompt/confirm) ── */
-function uiForm(title, fields) {
+// options и text може да са функция от попълненото: тогава се преизчисляват при всяка промяна (before чете пресните данни).
+function uiForm(title, fields, before) {
   return new Promise(resolve => {
     const m = $('#modal'), body = $('#modal-body');
     $('#modal-title').textContent = title; body.innerHTML = '';
-    const inputs = {};
+    const inputs = {}, live = fields.filter(f => typeof f.options === 'function' || f.type === 'info');
+    const fill = (el, list, want) => { el.innerHTML = ''; for (const o of list) { const op = document.createElement('option'); op.value = o.value; op.textContent = o.label; op.disabled = !!o.disabled; el.appendChild(op); } const ok = list.filter(o => !o.disabled); el.value = ok.some(o => o.value === want) ? want : (ok[0] || { value: '' }).value; };
     for (const f of fields) {
-      const lab = document.createElement('label'); lab.className = 'modal-field'; lab.textContent = f.label || f.key;
+      const lab = document.createElement('label'); lab.className = 'modal-field'; lab.textContent = f.label || (f.type === 'info' ? '' : f.key);
       let el;
-      if (f.type === 'select') {
-        el = document.createElement('select');
-        for (const o of f.options) { const op = document.createElement('option'); op.value = o.value; op.textContent = o.label; el.appendChild(op); }
-        el.value = f.value != null ? f.value : (f.options[0] && f.options[0].value);
-      } else {
+      if (f.type === 'info') { el = document.createElement('div'); el.className = 'modal-info'; }
+      else if (f.type === 'select') { el = document.createElement('select'); if (typeof f.options !== 'function') fill(el, f.options, f.value != null ? f.value : (f.options[0] && f.options[0].value)); }
+      else {
         el = document.createElement('input'); el.type = f.type || 'text';
         if (f.value != null) el.value = f.value; if (f.placeholder) el.placeholder = f.placeholder;
         if (f.type === 'checkbox') lab.classList.add('check');
@@ -48,10 +48,14 @@ function uiForm(title, fields) {
       }
       lab.appendChild(el); body.appendChild(lab); inputs[f.key] = el;
     }
+    const values = () => { const out = {}; for (const k in inputs) out[k] = inputs[k].type === 'checkbox' ? inputs[k].checked : inputs[k].value; return out; };
+    let turn = 0, ready = Promise.resolve();
+    const refresh = () => { const my = ++turn; ready = (async () => { if (before) await before(values()); if (my !== turn) return ready; for (const f of live) { const el = inputs[f.key]; if (f.type === 'info') el.textContent = f.text(values()); else fill(el, f.options(values()), el.value || f.value); } })(); return ready; };
+    if (live.length) refresh(); body.onchange = live.length ? refresh : null;
     m.style.display = 'flex';
     const first = body.querySelector('input,select'); if (first) setTimeout(() => first.focus(), 30);
-    const done = (val) => { m.style.display = 'none'; $('#modal-ok').onclick = null; $('#modal-cancel').onclick = null; resolve(val); };
-    $('#modal-ok').onclick = () => { const out = {}; for (const k in inputs) out[k] = inputs[k].type === 'checkbox' ? inputs[k].checked : inputs[k].value; done(out); };
+    const done = (val) => { turn++; m.style.display = 'none'; $('#modal-ok').onclick = null; $('#modal-cancel').onclick = null; body.onchange = null; resolve(val); };
+    $('#modal-ok').onclick = async () => { let r; do { r = ready; await r; } while (r !== ready); if (m.style.display !== 'none') done(values()); };
     $('#modal-cancel').onclick = () => done(null);
     body.onkeydown = (e) => { if (e.key === 'Enter' && e.target.tagName !== 'SELECT') $('#modal-ok').click(); if (e.key === 'Escape') $('#modal-cancel').click(); };
   });
@@ -121,8 +125,8 @@ function buildRow(code) {
   const tdHours = document.createElement('td');
   R.hoursInput = document.createElement('input'); R.hoursInput.type = 'number'; R.hoursInput.min = 1; R.hoursInput.max = 4; R.hoursInput.step = 1; R.hoursInput.value = 1;
   R.buyBtn = document.createElement('button'); R.buyBtn.className = 'p give';
-  R.buyBtn.onclick = () => (LEARN ? cmd({ action: 'buyTime', code: R.code, hours: Number(R.hoursInput.value), name: (R.c && R.c.user) || '' }) : sellTime(R.code, Number(R.hoursInput.value), (R.c && R.c.user) || ''));
-  const hoursBox = document.createElement('div'); hoursBox.className = 'hours'; hoursBox.append(R.hoursInput, R.buyBtn);
+  R.buyBtn.onclick = () => (LEARN ? cmd({ action: 'buyTime', code: R.code, hours: Number(R.hoursInput.value), name: (R.c && R.c.user) || '' }) : timeForm({ code: R.code }));
+  const hoursBox = document.createElement('div'); hoursBox.className = 'hours'; hoursBox.append(R.hoursInput, R.buyBtn); if (!LEARN) R.hoursInput.style.display = 'none';        // часът се избира при плащането
   tdHours.appendChild(hoursBox);
 
   R.tdActions = document.createElement('td');
@@ -427,20 +431,20 @@ async function refreshRooms() {
   else if (!cols.length) h += '<div class="rrow muted">' + esc(T('rvNoOffice')) + '</div>';
   else {
     h += '<table class="rooms-t"><tr><th></th>' + cols.map(c => '<th class="' + (c.now ? 'now' : '') + '">' + esc(c.head) + '</th>').join('') + '</tr>';
-    for (let hr = D.open; hr < D.close; hr++) {
+    const last = cols.some(c => c.list.some(x => x.fromTs < at(c, 24) && x.fromTs + x.hours * H > at(c, D.close))) || (rmRoom === 'room3' && D.feasts.length) ? 24 : D.close;
+    for (let hr = D.open; hr < last; hr++) {
       h += '<tr><th>' + String(hr).padStart(2, '0') + ':00</th>';
       for (const c of cols) {
         if (c.skip > 0) { c.skip--; continue; }
         const ts = at(c, hr), b = hit(c, ts);
         if (b) {
-          const rows = Math.max(1, Math.min(D.close - hr, Math.ceil((b.fromTs + b.hours * H - ts) / H))); c.skip = rows - 1;
-          const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) : b.kind === 'now' ? T('rmNow') : (hall ? '' : b.people + ' 👤 · ') + b.amount + ' ' + T('unitSom') + (b.posted ? ' ✓' : '');
+          const rows = Math.max(1, Math.min(last - hr, Math.ceil((b.fromTs + b.hours * H - ts) / H))); c.skip = rows - 1;
+          const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) : b.kind === 'now' ? T('rmNow') : (hall ? '' : b.people + ' 👤 · ') + (b.pack ? plLabel(b.pack) + ' · ' : '') + b.amount + ' ' + T('unitSom') + (b.posted ? ' ✓' : '');
           h += '<td class="bk' + (b.kind === 'training' ? ' tr' : b.kind === 'now' ? ' use' : b.posted ? ' done' : '') + '" rowspan="' + rows + '"><b>' + esc(b.name) + '</b> · ' + esc(extra) +
             (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-adm data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
-        } else if (ts + H <= now) h += '<td class="past"></td>';
+        } else if (ts + H <= now || hr >= D.close) h += '<td class="past"></td>';
         else {
-          let max = 1; while (hr + max < D.close && max < (D.rooms[rmRoom].hours || 24) && !hit(c, at(c, hr + max))) max++;
-          h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" data-max="' + max + '" title="' + esc(T('bReserve')) + '">+</button></td>';
+          h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" title="' + esc(T('bReserve')) + '">+</button></td>';
         }
       }
       h += '</tr>';
@@ -450,7 +454,7 @@ async function refreshRooms() {
   if (h !== rmHtml || !box.firstChild) { rmHtml = h; box.innerHTML = h; }        // същото → не пипай, за да не бяга бутонът
   box.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.now) await walkInFlow(rmRoom);
+    if (b.dataset.now) await timeForm({ room: rmRoom });
     else if (b.dataset.more) await moreTime({ room: rmRoom });
     else if (b.dataset.end) { if (await uiConfirm(T('rmEndAsk'))) await window.api.ask({ action: 'endRoom', payload: { room: rmRoom } }); }
     else if (b.dataset.wash) await washFlow(Number(b.dataset.wash));
@@ -461,7 +465,7 @@ async function refreshRooms() {
     }
     else if (b.dataset.day) rmPick = Number(b.dataset.day);
     else if (b.dataset.move) rmFrom = rmDay(Number(b.dataset.move)).getTime();
-    else if (b.dataset.ts) await bookRoomFlow({ room: rmRoom, slot: Number(b.dataset.slot) || null, fromTs: Number(b.dataset.ts) }, Number(b.dataset.max), D.rooms[rmRoom].max);
+    else if (b.dataset.ts) await timeForm({ room: rmRoom, slot: Number(b.dataset.slot) || null, fromTs: Number(b.dataset.ts) });
     else if (b.dataset.cancel) {
       const room = rmRoom, x = D.bookings.find(y => !y.kind && y.room === room && y.id === Number(b.dataset.cancel));
       if (x && await uiConfirm(T('rmCancel', { name: x.name, sum: x.amount }))) { const r = await window.api.ask({ action: 'cancelRoom', payload: { room, id: x.id } }); if (!r.ok) await uiConfirm(T('rmError')); }
@@ -491,16 +495,37 @@ function washHtml(list) {
 
 /* ── Плащане: първо какво, после подробностите, цената и „плати ли?". Без плащане не се записва нищо. ── */
 const paid = (name, sum) => uiConfirm(T('rmPaid', { name, sum }));
-async function walkInFlow(room) {
-  const D = await window.api.getRooms({ from: rmDay(0).getTime(), to: rmDay(1).getTime() }), upTo = (n) => Array.from({ length: n }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), free = D.state[room].free;
-  const max = Math.max(1, Math.min(12, Math.floor((new Date(free).setHours(D.close, 0, 0, 0) - free) / 3600e3)));
-  const r = await uiForm(T(ROOM_KEY[room]) + ' — ' + T('pyFrom', { time: clock(free) }), [{ key: 'name', label: T('phUser') }, { key: 'people', label: T('rmPeople'), type: 'select', options: upTo(D.rooms[room].max) }, { key: 'hours', label: T('rvHours'), type: 'select', options: upTo(max) }]);
-  if (!r || !r.name.trim()) return;
-  const payload = { room, walkIn: true, name: r.name, people: Number(r.people), hours: Number(r.hours) }, q = await window.api.ask({ action: 'quoteRoom', payload });
-  if (!q.ok) { await uiConfirm(T(q.error === 'busy' ? 'rmBusy' : 'rmError')); return; }
-  if (!(await paid(q.booking.name, q.booking.amount))) return;
-  const done = await window.api.ask({ action: 'bookRoom', payload: { ...payload, paid: true, amount: q.booking.amount } });
-  if (!done.ok) await uiConfirm(T(done.error === 'busy' ? 'rmBusy' : 'rmError'));
+const busyText = (b) => T('rmTaken') + ': ' + (b.name || '—') + ' ' + T('rmUntil', { time: clock(b.until) }), nextText = (n) => T('ofReserved', { time: clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())), name: n.name });
+const stateText = (busy, next) => [busy ? busyText(busy) : '', next && next.fromTs < rmDay0() + 864e5 ? nextText(next) : ''].filter(Boolean).join('; ');
+const rmDay0 = () => new Date().setHours(0, 0, 0, 0);
+// Компютрите за избор при плащане: и свободните, и заетите, и резервираните, и несвързаните.
+const pcOptions = (list) => list.filter(c => c.kind !== 'unassigned').map(c => {
+  const now = Date.now(), res = (c.reservations || []).slice().sort((a, b) => a.fromTs - b.fromTs), cur = res.find(r => r.fromTs <= now), next = res.find(r => r.fromTs > now);
+  const until = Math.max(c.status === 'active' ? now + c.remainingSec * 1000 : 0, cur ? cur.fromTs + cur.hours * 3600e3 : 0), busy = until ? { name: c.status === 'active' && c.user ? c.user : cur ? cur.name : '', until } : null;
+  return { value: c.code, disabled: !c.online, label: (c.slot ? '№' + c.slot + ' ' : '') + (c.name || c.host || (c.admin ? T('stAdmin') : '')) + ' — ' + (!c.online ? T('stEmpty') : [busy ? '' : T(c.busy ? 'pcWork' : 'pcFree'), stateText(busy, next)].filter(Boolean).join('; ')) };
+});
+/* Часове за компютър или стая. Обикновените часове и пакетите са отделни; показва се само каквото се побира
+   до следващия човек и до края на работното време. where: { pick } | { code } | { room } | { room, slot, fromTs } */
+async function timeForm(where) {
+  const list = where.pick || where.code ? await window.api.getClients() : [], room = where.room, some = room && room !== 'hall'; let O = null;
+  const D = some ? await window.api.getRooms({ from: rmDay0(), to: rmDay0() + 864e5 }) : null;
+  const ask = async (v) => { O = await window.api.ask({ action: 'offers', payload: { code: where.code || v.code, room, slot: where.slot, fromTs: where.fromTs, people: Number(v.people || 1), name: v.name } }); };
+  const c = list.find(x => x.code === where.code), title = (some || where.slot ? T(ROOM_KEY[room]) : T('ofPc')) + (where.slot || (c && c.slot) ? ' №' + (where.slot || c.slot) : '') + (where.fromTs ? ' — ' + clock(where.fromTs, true) : '');
+  const time = (x) => ' (' + clock(x.from) + '–' + (clock(x.end) === '00:00' ? '24:00' : clock(x.end)) + ')', som = ' ' + T('unitSom');
+  const r = await uiForm(title, [{ key: 'name', label: T('phUser'), value: c && c.status === 'active' ? c.user || '' : '' },
+    ...(where.pick ? [{ key: 'code', label: T('thMachine'), type: 'select', options: pcOptions(list), value: ((pcOptions(list).find(o => !o.disabled && !list.find(x => x.code === o.value).admin && list.find(x => x.code === o.value).status !== 'active')) || {}).value }] : []),
+    ...(some ? [{ key: 'people', label: T('rmPeople'), type: 'select', options: Array.from({ length: D.rooms[room].max }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })) }] : []),
+    { key: 'info', type: 'info', text: () => (!O || !O.ok ? (O ? T(O.error === 'work' ? 'pcWorkNow' : 'pyOffline') : '') : [stateText(O.busy, O.next) || T('pcFree'), O.hours.length || O.packs.length ? '' : T('ofClosed')].filter(Boolean).join('. ')) },
+    { key: 'kind', label: T('ofKind'), type: 'select', options: () => [{ value: 'h', label: T('ofHours') }, { value: 'p', label: T('ofPacks') }] },
+    { key: 'v', label: T('xtMuch'), type: 'select', options: (v) => { const L = O && O.ok ? (v.kind === 'p' ? O.packs.map(p => ({ value: p.pack, label: plLabel(p.pack) + time(p) + ' — ' + p.amount + som })) : O.hours.map(h => ({ value: String(h.hours), label: h.hours + ' h' + time(h) + ' — ' + h.amount + som }))) : []; return L.length ? L : [{ value: '', label: T('ofNone') }]; } },
+  ], ask);
+  if (!r) return; if (!O || !O.ok) return uiConfirm(T(O && O.error === 'work' ? 'pcWorkNow' : 'pyOffline')); if (!r.v) return uiConfirm(T('ofClosed'));
+  const x = r.kind === 'p' ? O.packs.find(p => p.pack === r.v) : O.hours.find(h => String(h.hours) === r.v), name = r.name.trim() || (O.busy && O.mode === 'now' ? O.busy.name : ''), pack = r.kind === 'p' ? r.v : undefined;
+  if (O.mode !== 'now' && !name) return uiConfirm(T('ofName'));
+  if (!(await paid(name || '—', x.amount))) return;
+  const booking = { room: some ? room : 'hall', slot: where.slot || O.slot || null, name, people: Number(r.people || 1), fromTs: O.mode === 'after' ? O.from : where.fromTs, walkIn: O.mode !== 'book', hours: x.hours, pack, paid: true, amount: x.amount };
+  const d = await window.api.ask(O.mode === 'now' ? { action: 'buyTime', code: where.code || r.code, hours: x.hours, name, payload: { pack } } : { action: 'bookRoom', payload: booking });
+  if (!d.ok) await uiConfirm(d.error === 'closed' ? T('ofClosed') : d.error === 'offline' ? T('pyOffline') : T(d.error === 'busy' || d.error === 'taken' ? 'rmBusy' : 'rmError'));
 }
 // Още време: до половин час безплатно (модераторът пише защо), повече — само с отметка „Платено!“. Никога върху следващия човек.
 async function moreTime(where) {
@@ -529,26 +554,19 @@ async function washFlow(machine) {
   if (!r || !r.name.trim()) return;
   await payAnd({ item: 'laundry', name: r.name.trim(), machine: Number(r.machine), minutes: Number(r.minutes), repeat: !!r.repeat, softener: !!r.softener, hot90: !!r.hot90, note: [r.repeat && T('plRepeat'), r.softener && T('plSoftener'), r.hot90 && T('plHot90')].filter(Boolean).join(', ') });
 }
-async function sellTime(code, hours, user) {
-  const why = (r) => uiConfirm(r.error === 'taken' ? T('pyTaken', { time: clock(r.at), name: [r.course ? '🎓 ' + courseName(r.course) : '', r.name].filter(Boolean).join(' ') }) : T(r.error === 'offline' ? 'pyOffline' : r.error === 'work' ? 'pcWorkNow' : 'rmError'));
-  const q = await window.api.ask({ action: 'quotePay', payload: { item: 'time', hours, code, name: user } }); if (!q.ok) return why(q);
-  if (!(await paid(user || '—', q.amount))) return;
-  const r = await window.api.ask({ action: 'buyTime', code, hours, name: user }); if (r.ok) return;
-  await why(r);
-}
 async function payFlow() {
-  const a = await uiForm(T('bPay'), [{ key: 'w', label: T('pyWhat'), type: 'select', options: [['time', T('plComputerTime')], ['room3', T('plRoom3')], ['ps5', T('rmPs')], ['laundry', T('plLaundry')], ...COURSES().map(([k, l]) => ['c:' + k, T('itTraining') + ': ' + l]), ['printer', T('plPrinter')], ['service', T('svTab').replace(/^\S+ /, '') + ': ' + T('plPcService') + ', ' + T('svRepair')], ['other', T('itOther')]].map(([value, label]) => ({ value, label })) }]);
+  const D = await window.api.getRooms({ from: rmDay0(), to: rmDay0() + 864e5 }), pcs = (await window.api.getClients()).filter(c => c.kind === 'office'), free = pcs.filter(c => c.online && c.status !== 'active' && !c.busy && !(c.reservations || []).some(r => r.fromTs <= Date.now())).length + '/' + pcs.length;
+  const rs = (k) => { const s = D.state[k], c = s.current; return ' — ' + (stateText(c && { name: c.name, until: c.fromTs + c.hours * 3600e3 }, s.next) || T('rmFree')); };
+  const a = await uiForm(T('bPay'), [{ key: 'w', label: T('pyWhat'), type: 'select', options: [['time', T('ofPc') + ' — ' + T('rmFree').toLowerCase() + ': ' + free], ['room3', T('plRoom3') + rs('room3')], ['ps5', T('rmPs') + rs('ps5')], ['laundry', T('plLaundry')], ...COURSES().map(([k, l]) => ['c:' + k, T('itTraining') + ': ' + l]), ['printer', T('plPrinter')], ['service', T('svTab').replace(/^\S+ /, '') + ': ' + T('plPcService') + ', ' + T('svRepair')], ['other', T('itOther')]].map(([value, label]) => ({ value, label })) }]);
   if (a) await payFor(a.w);
 }
 async function payFor(w) {
-  if (w === 'room3' || w === 'ps5') { await walkInFlow(w); return openView(w); }
+  if (w === 'room3' || w === 'ps5') { openView(w); return timeForm({ room: w }); }
   if (w === 'service') { await serviceFlow(); return openView('service'); }
   if (w === 'laundry') { await washFlow(); return openView('wash'); }
   if (w.startsWith('c:')) { rsCourse = w.slice(2); await buyTrainFlow(rsCourse); return openView('courses'); }
   if (w === 'time') {
-    const on = (await window.api.getClients()).filter(c => c.online && c.kind !== 'unassigned'); openView('hall'); if (!on.length) return uiConfirm(T('pyOffline'));
-    const r = await uiForm(T('plComputerTime'), [{ key: 'name', label: T('phUser') }, { key: 'code', label: T('thMachine'), type: 'select', options: on.map(c => ({ value: c.code, label: (c.slot ? '№' + c.slot + ' ' : '') + (c.name || c.host || (c.admin ? T('stAdmin') : '')) + (c.status === 'active' ? ' — ' + T('rmTaken') + ', ' + T('rmLeft', { n: Math.ceil(c.remainingSec / 60) }) : ' — ' + T(c.busy ? 'pcWork' : 'pcFree')) })) }, { key: 'hours', label: T('rvHours'), type: 'select', options: Array.from({ length: 10 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })) }]);
-    if (r) await sellTime(r.code, Number(r.hours), r.name.trim()); return;
+    openView('hall'); return timeForm({ pick: true });
   }
   const r = await uiForm(T(w === 'printer' ? 'plPrinter' : 'itOther'), [{ key: 'name', label: T('phUser') },
     ...(w === 'printer' ? [{ key: 'type', label: T('pyNote'), type: 'select', options: ['copy', 'print', 'scan', 'color'].map(k => ({ value: k, label: plLabel(k) })) }, { key: 'pages', label: T('pyPages'), type: 'number', min: 1, value: 1 }] : []),
@@ -627,22 +645,6 @@ async function addPcFlow() {
   const r = await uiForm(T('bAddPc'), [{ key: 'kind', label: T('thType'), type: 'select', options: [{ value: 'office', label: T('kOffice') }, { value: 'home', label: T('kHome') }] }, { key: 'name', label: T('phName') }]);
   if (r) await window.api.ask({ action: 'addComputer', kind: r.kind, name: r.name });
 }
-async function bookRoomFlow({ room, slot, fromTs }, maxHours, maxPeople) {
-  const upTo = (n) => Array.from({ length: n }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })), d = new Date(fromTs);
-  const r = await uiForm(T(ROOM_KEY[room]) + (slot ? ' №' + slot : '') + ' — ' + isoDay(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':00', [
-    { key: 'name', label: T('rvName'), type: 'text' },
-    ...(slot ? [] : [{ key: 'people', label: T('rmPeople'), type: 'select', options: upTo(maxPeople) }]),
-    { key: 'hours', label: T('rvHours'), type: 'select', options: upTo(maxHours) },
-  ]);
-  if (!r || !r.name.trim()) return;
-  const payload = { room, slot, fromTs, name: r.name, people: Number(r.people || 1), hours: Number(r.hours) };
-  const q = await window.api.ask({ action: 'quoteRoom', payload });
-  if (!q.ok) { await uiConfirm(T(q.error === 'busy' ? 'rmBusy' : 'rmError')); return; }
-  if (!(await uiConfirm(T('rmPaid', { name: q.booking.name, sum: q.booking.amount })))) return;    // без плащане няма записване
-  const done = await window.api.ask({ action: 'bookRoom', payload: { ...payload, paid: true, amount: q.booking.amount } });
-  if (!done.ok) await uiConfirm(T(done.error === 'busy' ? 'rmBusy' : 'rmError'));
-}
-
 let schYear = null, schMonth = null;
 async function refreshSched() {
   const box = $('#sched'); if (!box || !window.api || !window.api.getSchedule) return;
@@ -702,8 +704,13 @@ async function refreshPrices() {
   const box = $('#prices'); if (!box || !window.api || !window.api.getPricelist) return;
   const data = await window.api.getPricelist();
   const shown = Object.fromEntries(Object.entries(data.current).filter(([k]) => !LEARN || k === 'trainingPeriods' || k === 'appService'));
-  box.innerHTML = '<div class="rtitle">' + T('plTitle') + ' <button class="mini" id="plSave">' + T('plSave') + '</button></div>' + plNode(shown, []);
+  box.innerHTML = '<div class="rtitle">' + T('plTitle') + ' <button class="mini" id="plSave">' + T('plSave') + '</button>' + (LEARN ? '' : ' <button class="mini" id="plFeast">📅 ' + T('ofFeast') + '</button>') + '</div>' + plNode(shown, []);
   $('#plSave').onclick = savePrices;
+  if ($('#plFeast')) $('#plFeast').onclick = async () => {                 // Орозо Айт и Курман Айт: датите се обявяват всяка година
+    const D = await window.api.getRooms({ from: rmDay0(), to: rmDay0() + 864e5 }), v = await uiPrompt(T('ofFeastHint'), D.feastDates.map(d => d.split('-').reverse().join('.')).join(', ')); if (v == null) return;
+    const parts = v.split(/[,;\s]+/).filter(Boolean), out = parts.map(x => { const m = x.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/), k = m && m[3] + '-' + two(m[2]) + '-' + two(m[1]); return m && isoDay(new Date(Number(m[3]), m[2] - 1, Number(m[1]))) === k ? k : null; });
+    if (out.includes(null)) return uiConfirm(T('ofFeastBad', { d: parts[out.indexOf(null)] })); await window.api.ask({ action: 'setFeasts', value: out });
+  };
 }
 async function savePrices() {
   const data = await window.api.getPricelist();

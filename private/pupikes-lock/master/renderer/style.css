@@ -139,3 +139,4 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .print-t { max-width:620px; } .print-t td { text-align:center; padding:7px; }
 .st.over { color:#ff8fa3; } .st.over .dot { background:#ff5470; }
 .st.free { color:var(--ok, #3ecf8e); } .st.free .dot { background:#3ecf8e; } .st.work { color:#ffb36b; } .st.work .dot { background:#ffb36b; }
+.modal-info { color:#ffd27a; font-size:14px; line-height:1.4; min-height:20px; max-width:460px; } .modal-box { max-width:540px; }
