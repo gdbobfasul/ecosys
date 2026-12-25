@@ -347,8 +347,8 @@ function reservationWarning(store, slot, now, withinMs) {
 /* ─────────────────────────── Компютърна зала и стаи: предварително записване с предплащане ───────────────────────────
  * Записва се само платен час. Парите влизат в счетоводния дневник, след като часът мине (postEndedRooms).
  * Залата (hall) пази записванията в store.reservations — по тях компютърът знае да не се заключва; стаите са в roomBookings. */
-const ROOMS = { hall: { max: 1, hours: 10 }, room3: { max: 6 }, ps5: { max: 4 } };
-const ROOM_OPEN = 8, ROOM_CLOSE = 22;                     // работно време; до 24 е само пакетът „празнична вечер“ за стаята за отдих
+const ROOMS = { hall: { max: 1, hours: 10, open: 10 }, room3: { max: 6 }, ps5: { max: 4, open: 10 } };   // open: залата и PlayStation работят от 10
+const ROOM_OPEN = 8, ROOM_CLOSE = 22, openHour = (room) => (ROOMS[room] || {}).open || ROOM_OPEN;                     // работно време; до 24 е само пакетът „празнична вечер“ за стаята за отдих
 // Специалните празници от документ 3; Орозо Айт и Курман Айт се местят — администраторът ги въвежда (store.feasts).
 const FEASTS = ['12-31', '01-01', '03-08', '03-21', '05-01', '05-05', '05-09', '08-31', '11-07', '11-08'];
 const isFeast = (store, ts) => { const d = CRS.dateKey(new Date(ts)); return FEASTS.includes(d.slice(5)) || (store.feasts || []).includes(d); };
@@ -549,12 +549,12 @@ function endRoom(store, { room } = {}, now) {
 // walkIn = човекът е тук и плаща сега: започва веднага (или щом си тръгне сегашният).
 function quoteRoom(store, { room, slot, name, people, fromTs, hours, walkIn, pack } = {}, now, usedUntil) {
   ensureStore(store); now = now || Date.now(); if (room === 'wash') return quoteWash(store, arguments[1], now);
-  if (walkIn && room !== 'hall') fromTs = Math.max(freeFrom(store, room, now), hourAt(now, ROOM_OPEN));
+  if (walkIn && room !== 'hall') fromTs = Math.max(freeFrom(store, room, now), hourAt(now, openHour(room)));
   const b = { room: String(room || ''), name: String(name || '').trim().slice(0, 80), people: Number(people), fromTs: Number(fromTs), hours: Number(hours) };
   if (b.room === 'hall') { b.slot = Number(slot); b.people = 1; if (!officeSlots(store, true).includes(b.slot)) return { ok: false, error: 'bad-booking' }; }
   const R = Object.prototype.hasOwnProperty.call(ROOMS, b.room) ? ROOMS[b.room] : null, d = new Date(b.fromTs);
   if (!R || !b.name || !Number.isInteger(b.people) || b.people < 1 || b.people > R.max) return { ok: false, error: 'bad-booking' };
-  if (!(b.fromTs > 0) || (!walkIn && d.getMinutes()) || d.getSeconds() || d.getMilliseconds() || d.getHours() < ROOM_OPEN) return { ok: false, error: 'bad-time' };
+  if (!(b.fromTs > 0) || (!walkIn && d.getMinutes()) || d.getSeconds() || d.getMilliseconds() || d.getHours() < openHour(b.room)) return { ok: false, error: 'bad-time' };
   if (pack) {
     const p = offers(store, { ...b, name: null, from: b.fromTs, now: walkIn }).packs.find(x => x.pack === pack); if (!p) return { ok: false, error: 'bad-time' };
     if (b.room === 'hall' && usedUntil > p.from) return { ok: false, error: 'busy' };
@@ -697,7 +697,7 @@ module.exports = {
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
   FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, washCheck, payJob, lapseJobs, jobItem, startBooked, payRest, refundLapsed, lapseUnpaid, halfOk, keeps, DUE_MS, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
-  overlaps, trainingsOn, ROOMS, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
+  overlaps, trainingsOn, ROOMS, openHour, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,
   DEFAULT_PRICELIST, currentPricelist, setPricelist, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,

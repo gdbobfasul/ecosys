@@ -55,6 +55,11 @@ test('отмяна само преди началото', () => {
   assert(M.cancelRoom(s, { room: 'room3', id }, at(11, 9)).ok); M.postEndedRooms(s, at(12, 0)); assert.strictEqual(s.ledger.length, 0); assert(book(s, {}).ok);
 });
 const hallStore = () => { const s = M.ensureStore({}); for (const n of [1, 2]) { M.registerComputer(s, { code: 'K' + n }); M.assignComputer(s, 'K' + n, 'office', n); } return s; };
+test('работно време: зала и PlayStation 10–22, стая за отдих от 8', () => {
+  const s = hallStore(), hall = { room: 'hall', slot: 1 };
+  for (const o of [hall, { room: 'ps5' }]) { assert.strictEqual(book(s, { ...o, fromTs: at(11, 9) }).error, 'bad-time'); assert(book(s, { ...o, fromTs: at(11, 10) }).ok); assert(book(s, { ...o, fromTs: at(11, 21) }).ok); assert.strictEqual(book(s, { ...o, fromTs: at(11, 21), hours: 2 }).error, 'bad-time'); }
+  assert(book(s, { fromTs: at(11, 8) }).ok);
+});
 test('зала: всеки компютър отделно, само съществуващ, до 10 часа, пакетни цени', () => {
   const s = hallStore(), o = { room: 'hall', slot: 1, hours: 3 }, r = book(s, { ...o, pack: 'pack3' }); assert.strictEqual(r.booking.amount, 200);
   assert.strictEqual(book(s, { ...o, fromTs: at(11, 12) }).error, 'busy'); assert(book(s, { ...o, slot: 2 }).ok && book(s, { ...o, fromTs: at(11, 13), hours: 8 }).ok && book(s, { room: 'room3' }).ok);

@@ -434,7 +434,8 @@ async function refreshRooms() {
   else {
     h += '<table class="rooms-t"><tr><th></th>' + cols.map(c => '<th class="' + (c.now ? 'now' : '') + '">' + esc(c.head) + '</th>').join('') + '</tr>';
     const last = cols.some(c => c.list.some(x => x.fromTs < at(c, 24) && x.fromTs + x.hours * H > at(c, D.close))) || (rmRoom === 'room3' && D.feasts.length) ? 24 : D.close;
-    for (let hr = D.open; hr < last; hr++) {
+    const open = (D.rooms[rmRoom] || {}).open || D.open, first = Math.min(open, ...cols.flatMap(c => c.list.filter(x => x.fromTs >= at(c, 0) && x.fromTs < at(c, open)).map(x => new Date(x.fromTs).getHours())));   // по-ранен курс също се вижда
+    for (let hr = first; hr < last; hr++) {
       h += '<tr><th>' + String(hr).padStart(2, '0') + ':00</th>';
       for (const c of cols) {
         if (c.skip > 0) { c.skip--; continue; }
@@ -444,7 +445,7 @@ async function refreshRooms() {
           const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) + (b.whole ? '' : ' · ' + mark(b)) : b.kind === 'now' ? T('rmNow') + ' · ' + mark(b) : b.kind === 'wash' ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + (b.note ? ' · ' + b.note : '') + ' · ' + mark(b) : (wash ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + ' · ' + (b.note ? b.note + ' · ' : '') : hall ? '' : b.people + ' 👤 · ') + (b.pack ? plLabel(b.pack) + ' · ' : '') + b.amount + ' ' + T('unitSom') + ' · ' + mark(b) + (b.posted ? ' ✓' : '');
           h += '<td class="bk' + (b.kind === 'training' ? ' tr' : b.kind === 'now' || b.kind === 'wash' ? ' use' : b.posted ? ' done' : b.due > 0 ? ' half' : '') + '" rowspan="' + rows + '"><b>' + esc(b.name) + '</b> · ' + esc(extra) +
             (!b.kind ? restBtn(rmRoom, b) : '') + (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-adm data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
-        } else if (ts + H <= now || hr >= D.close || (wash && ts <= now)) h += '<td class="past"></td>';
+        } else if (ts + H <= now || hr < open || hr >= D.close || (wash && ts <= now)) h += '<td class="past"></td>';
         else {
           h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" data-mach="' + (c.machine || '') + '" title="' + esc(T('bReserve')) + '">+</button></td>';
         }

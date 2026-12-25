@@ -216,7 +216,7 @@ class LockServer {
   _cannotSell(code, h, user) {
     const l = this.live.get(code), c = this.store.computers[code], t = Date.now(); if (!l || !l.online) return { ok: false, error: 'offline' };
     if (c && c.admin && c.busy && !this._stay(code).sec) return { ok: false, error: 'work' };          // на №1 сега се върши офис работа
-    const from = t + this._stay(code, user).sec * 1000; if (this._places && c && c.kind === 'office' && from + h * M.HOUR_MS > new Date(t).setHours(M.ROOM_CLOSE, 0, 0, 0)) return { ok: false, error: 'closed' };
+    const from = t + this._stay(code, user).sec * 1000; if (this._places && c && c.kind === 'office' && (t < new Date(t).setHours(M.openHour('hall'), 0, 0, 0) || from + h * M.HOUR_MS > new Date(t).setHours(M.ROOM_CLOSE, 0, 0, 0))) return { ok: false, error: 'closed' };
     const x = c && c.kind === 'office' && this._taken(c.slot, from, from + h * M.HOUR_MS, user); return x ? { ok: false, error: 'taken', at: x.fromTs, name: x.name, course: x.course || null } : null;
   }
   // №1: клиентска част няма, платеното време го брои самата програма (c.until, пази се и след рестарт). Не се заключва.
@@ -241,10 +241,10 @@ class LockServer {
   // Какво може да се плати за компютър (code) или стая сега, или от избран час: само каквото се побира до следващия човек и до затваряне.
   _offers({ code, room, slot, people, name, fromTs } = {}) {
     const S = this.store, now = Date.now(), H = M.HOUR_MS; name = String(name || '').trim();
-    const min = (t) => Math.ceil(t / 60000) * 60000, start = Math.max(min(now), new Date(now).setHours(M.ROOM_OPEN, 0, 0, 0)), later = (r, s, from) => { const b = (r === 'hall' ? S.reservations.filter(x => x.slot === s) : S.roomBookings.filter(x => x.room === r)).filter(x => x.fromTs >= from).sort((a, c) => a.fromTs - c.fromTs)[0]; return b ? { name: b.name, fromTs: b.fromTs, due: b.due || 0 } : null; };
+    const min = (t) => Math.ceil(t / 60000) * 60000, start = Math.max(min(now), new Date(now).setHours(M.openHour(room || 'hall'), 0, 0, 0)), later = (r, s, from) => { const b = (r === 'hall' ? S.reservations.filter(x => x.slot === s) : S.roomBookings.filter(x => x.room === r)).filter(x => x.fromTs >= from).sort((a, c) => a.fromTs - c.fromTs)[0]; return b ? { name: b.name, fromTs: b.fromTs, due: b.due || 0 } : null; };
     if (fromTs) return { ok: true, mode: 'book', busy: null, next: later(room, slot, fromTs), ...M.offers(S, { room, slot, people, from: Number(fromTs) }) };
     if (room === 'room3' || room === 'ps5') {
-      const cur = M.currentIn(S, room, now), from = cur ? Math.max(M.freeFrom(S, room, now), start) : Math.max(M.freeFrom(S, room, now), new Date(now).setHours(M.ROOM_OPEN, 0, 0, 0));
+      const cur = M.currentIn(S, room, now), from = cur ? Math.max(M.freeFrom(S, room, now), start) : Math.max(M.freeFrom(S, room, now), new Date(now).setHours(M.openHour(room), 0, 0, 0));
       return { ok: true, mode: 'room', busy: cur ? { name: cur.name, until: cur.fromTs + cur.hours * H } : null, next: later(room, null, from), ...M.offers(S, { room, people, from, now: true }) };
     }
     const c = S.computers[code], l = this.live.get(code); if (!c || !l || !l.online) return { ok: false, error: 'offline' };
