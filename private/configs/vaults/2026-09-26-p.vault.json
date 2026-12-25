@@ -1,0 +1,15 @@
+{
+ "about": "Шифрован zip. Отваряне: node deploy-scripts/folder-vault.mjs unlock 2026-09-26-p <нова папка>",
+ "v": 1,
+ "kdf": "scrypt",
+ "N": 524288,
+ "r": 8,
+ "p": 1,
+ "cipher": "aes-256-gcm",
+ "salt": "bJLZWdAY8g4M8fBMA2kVUw==",
+ "iv": "6vazyx+r+QciYVvK",
+ "tag": "6Ub+T5VXOE+gAg75R04psA==",
+ "parts": 1,
+ "size": 22272000,
+ "sha256": "972352465b35ca4beb5ad6d974fe9633f1b59bd66350dada02dacd4d56cbe8d8"
+}
