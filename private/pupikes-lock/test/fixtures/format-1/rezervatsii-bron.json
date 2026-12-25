@@ -1,0 +1,35 @@
+{
+  "kind": "reservations",
+  "format": 1,
+  "rev": 7,
+  "program": "1.0.15",
+  "saved": "2027-01-10T06:00:00.000Z",
+  "data": {
+    "reservations": [
+      {
+        "id": 1,
+        "slot": 3,
+        "name": "Тимур",
+        "fromTs": 1799578800000,
+        "hours": 2,
+        "amount": 160,
+        "posted": false
+      }
+    ],
+    "roomBookings": [
+      {
+        "id": 1,
+        "room": "room3",
+        "name": "Бакыт",
+        "people": 5,
+        "fromTs": 1799668800000,
+        "hours": 4,
+        "pack": "evening",
+        "amount": 500,
+        "posted": false
+      }
+    ],
+    "resSeq": 1,
+    "roomSeq": 1
+  }
+}

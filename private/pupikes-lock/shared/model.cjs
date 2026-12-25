@@ -261,7 +261,7 @@ function recordAnswer(store, a = {}) {
 
 /* ─────────────────────────── Счетоводство (САМО предплатено, Р5) ─────────────────────────── */
 // Записва реално ПОСТЪПИЛА (предплатена) сума. Няма вземания/кредит/отложено.
-function recordPayment(store, { ts, item, amount, slot, room, name } = {}) {
+function recordPayment(store, { ts, item, amount, slot, room, name, from, hours, ref } = {}) {
   ensureStore(store);
   const e = {
     ts: ts || Date.now(),
@@ -271,6 +271,8 @@ function recordPayment(store, { ts, item, amount, slot, room, name } = {}) {
     room: room == null ? null : String(room),
     name: name ? String(name) : null,
   };
+  if (from) { e.from = Number(from); e.hours = Number(hours) || 0; }   // заетост: от кога и колко часа
+  if (ref) e.ref = ref;
   store.ledger.push(e);
   return e;
 }
@@ -548,7 +550,7 @@ const unposted = (store) => [...store.reservations, ...store.roomBookings].filte
 function postEndedRooms(store, now) {
   ensureStore(store); now = now || Date.now();
   const done = unposted(store).filter(b => b.fromTs + b.hours * HOUR_MS <= now);
-  for (const b of done) { recordPayment(store, { ts: b.fromTs + b.hours * HOUR_MS - 1, item: b.slot != null ? 'reservation' : b.room, amount: b.amount, slot: b.slot, room: b.slot != null ? null : b.room, name: b.name }); b.posted = true; }
+  for (const b of done) { const ref = (b.slot != null ? 'hall' : b.room) + ':' + b.id + ':' + b.fromTs; if (!store.ledger.some(e => e.ref === ref)) recordPayment(store, { from: b.fromTs, hours: b.hours, ref, ts: b.fromTs + b.hours * HOUR_MS - 1, item: b.slot != null ? 'reservation' : b.room, amount: b.amount, slot: b.slot, room: b.slot != null ? null : b.room, name: b.name }); b.posted = true; }
   return done;
 }
 const roomsPending = (store) => unposted(ensureStore(store)).reduce((s, b) => s + b.amount, 0);

@@ -1,0 +1,40 @@
+{
+  "kind": "accounting",
+  "format": 1,
+  "rev": 7,
+  "program": "1.0.15",
+  "saved": "2027-01-10T06:00:00.000Z",
+  "data": {
+    "ledger": [
+      {
+        "ts": 1799560800000,
+        "item": "time",
+        "amount": 160,
+        "slot": 2,
+        "room": null,
+        "name": "Бек",
+        "from": 1799560800000,
+        "hours": 2
+      },
+      {
+        "ts": 1799560800001,
+        "item": "laundry",
+        "amount": 150,
+        "slot": null,
+        "room": null,
+        "name": "Гүлнара"
+      },
+      {
+        "ts": 1799560800002,
+        "item": "printer",
+        "amount": 50,
+        "slot": null,
+        "room": null,
+        "name": "Анна"
+      }
+    ],
+    "extra": [],
+    "washes": [],
+    "washSeq": 0
+  }
+}

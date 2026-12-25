@@ -1,18 +1,19 @@
 /* Pupikes-Club-Manager — МАСТЕР (Electron обвивка около server.cjs). */
 'use strict';
 const { app, BrowserWindow, ipcMain } = require('electron');
-const path = require('path'); const fs = require('fs'); const os = require('os');
+const path = require('path'); const os = require('os');
 const { LockServer } = require('./server.cjs');
 const { link } = require('./learn-link.cjs');
 const { announce } = require('../shared/lan.cjs');
+const { ClubFiles } = require('../shared/club-files.cjs');
 const { Access, allowed } = require('../shared/access.cjs');
 
 const PORT = 7711;
 let win = null, server = null, access = null;
 
-const dataFile = () => path.join(app.getPath('userData'), 'clients.json');
-function loadStore() { try { return JSON.parse(fs.readFileSync(dataFile(), 'utf8')); } catch { return {}; } }
-function saveStore() { try { fs.writeFileSync(dataFile(), JSON.stringify(server.store, null, 2)); } catch {} }
+let files = null;                                          // резервациите и счетоводството са в отделни файлове
+const loadStore = () => (files = new ClubFiles(app.getPath('userData'))).load();
+const saveStore = () => files.save(server.store);
 
 function pushList() { if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
 function localIps() { const n = os.networkInterfaces(); const out = []; for (const k in n) for (const a of n[k] || []) if (a.family === 'IPv4' && !a.internal) out.push(a.address); return out; }

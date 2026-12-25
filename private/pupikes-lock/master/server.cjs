@@ -585,7 +585,7 @@ class LockServer {
       const no = this._places && this._cannotSell(code, h, user); if (no) return no;
       const st = this._stay(code, user), sec = h * 3600 + st.sec - st.left; if (c && !st.sec) c.freeMin = 0;   // остатъкът продължава да тече
       if (c) c.user = user;
-      M.recordPayment(S, { item: 'time', amount, slot: slotN, name: user });
+      M.recordPayment(S, { item: 'time', amount, slot: slotN, name: user, from: Date.now() + st.sec * 1000, hours: h });
       this.saveStore(); this._send(code, { type: 'grant', hours: h, sec, add: st.left > 0 }); { const l = this.live.get(code); if (l) { l.remainingSec = st.left + sec; l.status = 'active'; } } this.onChange('list');
       return { ok: true, hours: h, user };
     }
