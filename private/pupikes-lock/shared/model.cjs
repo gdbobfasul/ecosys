@@ -254,6 +254,7 @@ function recordAnswer(store, a = {}) {
     groupStart: a.groupStart || null, dateKey: a.dateKey || null,
     lessonNo: (a.lessonNo != null ? a.lessonNo : null), taskId: a.taskId || null,
     text: a.text || '', drawing: a.drawing || null, ts: a.ts || Date.now(),
+    enroll: a.enroll || null, audio: a.audio || null, score: a.score || null, exam: !!a.exam, grade: null, note: '',
   };
   store.answers.push(rec);
   return rec;

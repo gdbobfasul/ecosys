@@ -221,8 +221,10 @@ function courseData(store, e) {
   const g = ensure(store).groups.find(x => x.id === e.group); if (!g) return null;
   const c = g.start ? cal(store, g) : null, src = CRS.courseByKey(CRS.contentKey(g.course, g.period));
   if (!src) return null;
-  return { type: 'course-data', course: { key: g.course, title: src.title.replace(/\s*\(.*\)$/, ''), lessons: c ? c.lessons : [] },
-    group: { start: g.start, from: g.from, to: g.to, entries: c ? c.entries : [] }, active: !!(g.go && g.start), waiting: g.go ? null : { count: people(store, g).length, min: minOf(g) },
+  // Само платен и започнал курс получава уроците; останалите: датите и защо чакат.
+  const paid = !(e.due > 0), open = paid && !!(g.go && g.start);
+  return { type: 'course-data', course: { key: g.course, title: src.title.replace(/\s*\(.*\)$/, ''), lessons: c && open ? c.lessons : [] },
+    group: { start: g.start, from: g.from, to: g.to, entries: !c ? [] : open ? c.entries : c.entries.map(x => ({ date: x.date, kind: x.kind, no: x.no })) }, active: open, unpaid: !paid, waiting: g.go ? null : { count: people(store, g).length, min: minOf(g) },
     enrollment: { id: e.id, name: e.name, course: e.course, period: e.period, place: e.place, slot: e.slot, groupStart: e.groupStart || null, endTs: e.endTs } };
 }
 

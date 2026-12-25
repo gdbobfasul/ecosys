@@ -59,6 +59,14 @@
   };
   for (var _l in D2) { D[_l] = D[_l] || {}; for (var _k in D2[_l]) D[_l][_k] = D2[_l][_k]; }
   for (var _l3 in D3) { D[_l3] = D[_l3] || {}; for (var _k3 in D3[_l3]) D[_l3][_k3] = D3[_l3][_k3]; }
+  // Упражнения и оценки
+  var DX = {
+    "bg": { exCpm:"знака/мин", exSkip:"без глас:", exProgress:"Напредък", exTests:"тестове", exAvg:"среден резултат", exExams:"изпити", exExam:"изпит", exWrong:"Грешни отговори", exNote:"бележка за курсиста", exSave:"Запиши оценката" },
+    "en": { exCpm:"chars/min", exSkip:"no voice:", exProgress:"Progress", exTests:"tests", exAvg:"average", exExams:"exams", exExam:"exam", exWrong:"Wrong answers", exNote:"note for the student", exSave:"Save grade" },
+    "ru": { exCpm:"зн/мин", exSkip:"без голоса:", exProgress:"Успеваемость", exTests:"тестов", exAvg:"средний результат", exExams:"экзамены", exExam:"экзамен", exWrong:"Неверные ответы", exNote:"заметка для ученика", exSave:"Сохранить оценку" },
+    "ky": { exCpm:"белги/мүн", exSkip:"үнсүз:", exProgress:"Жетишүү", exTests:"тест", exAvg:"орточо жыйынтык", exExams:"экзамендер", exExam:"экзамен", exWrong:"Туура эмес жооптор", exNote:"окуучуга белги", exSave:"Бааны сактоо" }
+  };
+  for (var _lx in DX) for (var _kx in DX[_lx]) D[_lx][_kx] = DX[_lx][_kx];
   // Цени по ценоразписа: ИИ курс, „половин година", наем-пакети, PS5, инсталиране.
   var D4 = {
     "bg": { cAi:"изкуствен интелект", pM6:"половин година", plComputerTime:"Наем компютър (пакети)", plPack3:"пакет 3 ч", plPack5:"пакет 5 ч", plDay:"цял ден (до 8 ч)", plInstallPrep:"Инсталиране (подготовка)", plEasy:"лесна", plMedium:"средна", plHeavy:"тежка", plVeryHeavy:"много тежка", plPs5:"PS5 (по играчи)", plPerPlayer:"на играч", plPack3h:"пакет 3 ч/играч", plPack5h:"пакет 5 ч/играч" },

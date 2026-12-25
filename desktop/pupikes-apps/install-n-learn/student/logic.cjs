@@ -16,7 +16,7 @@ function toUrl(text) {
 class Lessons {
   constructor(saved, started) { this.courses = saved || {}; this.started = started || {}; this.asked = {}; }   // started: {id: ден} — запазва се
   reset() { this.courses = {}; }
-  set(m) { if (m && m.enrollment && m.course && m.group) this.courses[m.enrollment.id] = { course: m.course, group: m.group, active: !!m.active, waiting: m.waiting || null, enrollment: m.enrollment }; }
+  set(m) { if (m && m.enrollment && m.course && m.group) this.courses[m.enrollment.id] = { course: m.course, group: m.group, active: !!m.active, waiting: m.waiting || null, unpaid: !!m.unpaid, enrollment: m.enrollment }; }
   remove(id) { delete this.courses[id]; }
 
   _today(cd, now) {
@@ -53,7 +53,7 @@ class Lessons {
     const dk = CRS.dateKey(new Date(now));
     return Object.entries(this.courses).map(([id, cd]) => {
       const l = this._today(cd, now), e = cd.group.entries, next = (e.find((x) => x.date > dk) || {}).date || null, last = e.length ? e[e.length - 1].date : null;
-      const state = !cd.active ? 'waiting' : l ? (l.open ? (this.started[id] === dk ? 'again' : 'today') : 'hour') : cd.group.start > dk ? 'soon' : last && last < dk ? 'done' : 'rest';
+      const state = cd.unpaid ? 'unpaid' : !cd.active ? 'waiting' : l ? (l.open ? (this.started[id] === dk ? 'again' : 'today') : 'hour') : cd.group.start > dk ? 'soon' : last && last < dk ? 'done' : 'rest';
       return { id, title: cd.course.title, club: cd.enrollment.place === 'club', seat: cd.enrollment.slot, from: cd.group.from, to: cd.group.to, start: cd.group.start, state, next, waiting: cd.waiting, no: l ? l.no : null, total: e.length, lesson: l ? l.lesson.title : null };
     });
   }

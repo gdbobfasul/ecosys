@@ -31,6 +31,11 @@
   .good { color: #58d68d; } .bad { color: #ff8f9e; }
   .voice { margin-top: 10px; padding: 10px; background: #0f1623; border: 1px solid #1d2a42; border-radius: 8px; }
   .task { border-color: #3a5db0; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; } .tabs button { background: #23324e; } .tabs button.on { background: #3a5db0; }
+  .opts { display: grid; gap: 8px; margin: 10px 0; } .opt { background: #1b2740; border: 1px solid #2c3f63; text-align: left; white-space: pre-wrap; } .opt.on { border-color: #7ea2ff; background: #2a3f70; } .opt.yes { border-color: #58d68d; } .opt.no { border-color: #ff8f9e; }
+  .opts:has(.chip) { display: flex; flex-wrap: wrap; } .line { min-height: 44px; padding: 10px; background: #0f1623; border: 1px solid #2c3f63; border-radius: 8px; font-size: 17px; cursor: pointer; }
+  .verdict { margin: 10px 0; } .verdict span { margin-right: 10px; } .copy { font-size: 18px; letter-spacing: .03em; } .copy .cur { background: #3a5db0; } .copy .bad { text-decoration: underline; }
+  input[type=text] { flex: 1; min-width: 200px; background: #0f1623; color: #e8eef7; border: 1px solid #2c3f63; border-radius: 8px; padding: 10px; font: inherit; } .dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; } .dot { padding: 4px 8px; background: #1b2740; } .dot.on { background: #2f6b4b; } .dot.cur { outline: 2px solid #7ea2ff; }
   .homework { margin-top: 10px; padding: 8px 10px; background: #1b2335; border-radius: 8px; font-size: 13px; color: #cbd6e6; }
 </style>
 </head>
@@ -45,6 +50,9 @@
 </header>
 <main>
   <section class="pane" id="slidePane">
+    <div class="tabs" id="tabs"><button id="tabMat"></button><button id="tabEx"></button></div>
+    <div id="exView" hidden></div>
+    <div id="matView">
     <h2 id="slideTitle"></h2>
     <div id="slideBody"></div>
     <div class="nav">
@@ -54,6 +62,7 @@
       <span class="spacer"></span>
       <button id="toTask"></button>
     </div>
+    </div>
   </section>
   <section class="pane task" id="taskPane">
     <h3 id="taskH"></h3>
@@ -62,12 +71,13 @@
     <div class="voice" id="voiceBox" hidden>
       <div class="row">
         <button class="ghost" id="readBtn"></button>
-        <button class="ghost" id="listenBtn"></button>
+        <button class="ghost" id="nextSay">▶</button>
         <label class="meta">⏩ <input type="range" id="rate" min="0.6" max="1.2" step="0.1" value="0.9" style="width:90px"></label>
       </div>
       <div class="meta" id="voiceText" style="margin-top:6px"></div>
-      <div id="voiceResult" style="margin-top:4px"></div>
+      <div id="voiceResult" class="bad" style="margin-top:4px"></div>
     </div>
+    <div class="voice" id="recBox"></div>
     <h3 id="answerH" style="margin-top:12px"></h3>
     <textarea id="answer"></textarea>
     <canvas id="cv" width="420" height="160" style="margin-top:8px"></canvas>
@@ -76,6 +86,8 @@
   </section>
 </main>
 <script src="../engine/client/renderer/i18n.js"></script>
+<script src="../engine/shared/grade.cjs"></script>
+<script src="exercises.js"></script>
 <script>
   const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
   const $ = id => document.getElementById(id);
@@ -83,14 +95,14 @@
   const VLANG = { english: 'en-US', italian: 'it-IT', bulgarian: 'bg-BG' };
 
   let L = null;            // текущият урок (lesson-data)
-  let slides = [], si = 0, startedAt = 0, taskForced = false;
+  let slides = [], si = 0, startedAt = 0;
   const MATERIAL_MIN = 45, TASK_MIN = 15, EXAM_MIN = 60;
 
   function labels() {
     $('prev').textContent = TL('lPrev'); $('next').textContent = TL('lNext'); $('toTask').textContent = TL('lToTask');
     $('taskH').textContent = TL('lTask'); $('answerH').textContent = TL('paneAnswer');
     $('answer').placeholder = TL('answerPh'); $('clear').textContent = TL('clearSketch'); $('send').textContent = TL('sendAnswer');
-    $('readBtn').textContent = TL('lRead'); $('listenBtn').textContent = TL('lListen');
+    $('readBtn').textContent = TL('lRead'); $('tabMat').textContent = '📖 ' + EX.t('mat'); $('tabEx').textContent = EX.label();
   }
 
   function renderSlide() {
@@ -108,14 +120,19 @@
   }
 
   function render(d) {
-    L = d || {}; slides = (L.lesson && L.lesson.slides) || []; si = 0; startedAt = Date.now(); taskForced = false;
+    L = d || {}; slides = (L.lesson && L.lesson.slides) || []; si = 0; startedAt = Date.now();
     $('title').textContent = L.courseTitle || TL('trainTitle');
     $('meta').textContent = (L.no != null ? (TL('lLessonNo') + ' #' + L.no) : '') + (L.date ? ' · ' + L.date : '');
     $('taskText').textContent = (L.lesson && L.lesson.task) || '';
     if (L.homework) { $('homeworkBox').hidden = false; $('homeworkBox').textContent = '🏠 ' + TL('lHomework') + ': ' + L.homework; }
     else $('homeworkBox').hidden = true;
-    labels(); renderSlide();
+    $('answer').value = ''; EX.clear(); EX.recorder($('recBox')); $('recBox').hidden = !voiceLangFor(); labels(); renderSlide();
+    const has = !!((L.lesson && L.lesson.ex) || []).length; $('tabs').hidden = !has; EX.load(L, $('exView'), (s) => { $('tabEx').textContent = s; }); view(false); turned = false;
   }
+  // Материалът и упражненията са на едно място; след 45 минути материал упражненията се отварят сами.
+  let turned = false;
+  function view(ex) { $('exView').hidden = !ex; $('matView').hidden = ex; $('tabEx').classList.toggle('on', ex); $('tabMat').classList.toggle('on', !ex); }
+  $('tabEx').onclick = () => { turned = true; view(true); }; $('tabMat').onclick = () => view(false);
 
   /* ---------- фазов таймер 45 мин материал → 15 мин задача ---------- */
   function phase() {
@@ -132,16 +149,16 @@
     $('phase').textContent = p.label; $('phase').className = 'phase ' + (p.cls || '');
     const sec = Math.max(0, Math.round((p.left || 0) * 60));
     $('timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-    if ((p.task || taskForced) && $('taskPane').scrollIntoView) { /* задачата е винаги видима вдясно */ }
+    if (L.kind === 'exam' && !p.left) EX.timeUp();
+    if (p.task && !turned && !$('tabs').hidden) { turned = true; view(true); }
   }, 1000);
 
   /* ---------- глас (езиковите курсове) ---------- */
   const synth = window.speechSynthesis;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function voiceLangFor() { return VLANG[L && L.course] || null; }
   function phrasesOf(slide) {
     const out = [], L2 = voiceLangFor();
-    const addEn = seg => { seg = seg.replace(/\[[^\]]*\]/g, ' ').replace(/^[✗✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
+    const addEn = seg => { if (/^\s*[✗×]/.test(seg)) return; seg = seg.replace(/\[[^\]]*\]/g, ' ').replace(/^[✗✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
       const lat = (seg.match(/[A-Za-zÀ-ÿ]/g) || []).length, cyr = (seg.match(/[А-Яа-яЁё]/g) || []).length;
       if (lat >= 3 && cyr === 0 && !out.includes(seg)) out.push(seg); };
     const addBg = seg => { seg = seg.replace(/\([^)]*\)/g, ' ').replace(/^[✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
@@ -159,31 +176,12 @@
     voiceList = phrasesOf(slide); vi = 0;
     $('voiceBox').hidden = voiceList.length === 0;
     $('voiceText').textContent = voiceList[0] || '';
-    $('voiceResult').innerHTML = '';
+    $('voiceResult').textContent = EX.hasVoice(vl.slice(0, 2)) ? '' : EX.t('noVoice');
   }
   function say(text) {
     if (!synth || !text) return;
     synth.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = voiceLangFor() || 'en-US'; u.rate = +$('rate').value; synth.speak(u);
   }
-  const norm = t => t.toLowerCase().replace(/[’']/g, "'").replace(/[^\p{L}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
-  function score(said, target) {
-    const s = norm(said), t = norm(target); if (!t.length) return 0;
-    let hit = 0; const pool = [...s]; t.forEach(w => { const k = pool.indexOf(w); if (k >= 0) { hit++; pool.splice(k, 1); } });
-    return Math.round(100 * hit / t.length);
-  }
-  function listen() {
-    const target = voiceList[vi]; if (!target) return;
-    if (!SR) { $('voiceResult').innerHTML = '<span class="bad">' + TL('lNoMic') + '</span>'; return; }
-    const r = new SR(); r.lang = voiceLangFor() || 'en-US'; r.interimResults = false; r.maxAlternatives = 3;
-    $('voiceResult').textContent = '…';
-    r.onresult = e => { const alts = Array.from(e.results[0]).map(a => a.transcript);
-      const best = alts.map(a => ({ a, p: score(a, target) })).sort((x, y) => y.p - x.p)[0];
-      const ok = best.p >= 80;
-      $('voiceResult').innerHTML = TL('lHeard') + ': „' + esc(best.a) + '“<br><span class="' + (ok ? 'good' : 'bad') + '">' + TL('lMatch') + ' ' + best.p + '% — ' + (ok ? TL('lExcellent') : TL('lTryAgain')) + '</span>'; };
-    r.onerror = () => { $('voiceResult').innerHTML = '<span class="bad">' + TL('lNoMic') + '</span>'; };
-    r.start();
-  }
-
   /* ---------- скица ---------- */
   const cv = $('cv'), ctx = cv.getContext('2d');
   function fit() { const r = cv.getBoundingClientRect(); cv.width = r.width; cv.height = r.height; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.strokeStyle = '#123'; ctx.lineWidth = 2; ctx.lineCap = 'round'; }
@@ -197,21 +195,21 @@
   /* ---------- бутони ---------- */
   $('prev').onclick = () => { if (si > 0) { si--; renderSlide(); } };
   $('next').onclick = () => { if (si < slides.length - 1) { si++; renderSlide(); } };
-  $('toTask').onclick = () => { taskForced = true; $('taskPane').scrollIntoView({ behavior: 'smooth' }); $('answer').focus(); };
+  $('toTask').onclick = () => { $('taskPane').scrollIntoView({ behavior: 'smooth' }); $('answer').focus(); };
   $('clear').onclick = fit;
   $('readBtn').onclick = () => say(voiceList[vi]);
-  $('listenBtn').onclick = listen;
+  $('nextSay').onclick = () => { if (!voiceList.length) return; vi = (vi + 1) % voiceList.length; $('voiceText').textContent = voiceList[vi]; say(voiceList[vi]); };
   $('send').onclick = () => {
     const text = $('answer').value;
     let drawingData = null;
     try { const blank = document.createElement('canvas'); blank.width = cv.width; blank.height = cv.height; const b = blank.getContext('2d'); b.fillStyle = '#fff'; b.fillRect(0, 0, blank.width, blank.height); if (cv.toDataURL() !== blank.toDataURL()) drawingData = cv.toDataURL('image/png'); } catch {}
-    const payload = { course: L.course, groupStart: L.groupStart, dateKey: L.date, lessonNo: L.no, taskId: 'l' + (L.no || 0), text, drawing: drawingData };
+    const payload = { id: L.id, audio: EX.audio(), course: L.course, groupStart: L.groupStart, dateKey: L.date, lessonNo: L.no, taskId: 'l' + (L.no || 0), text, drawing: drawingData };
     if (window.lesson) window.lesson.sendAnswer(payload);
     $('sent').textContent = TL('sentOk');
     setTimeout(() => { $('sent').textContent = ''; }, 2500);
   };
 
-  if (window.CLI18N) { window.onI18n = () => { labels(); if (L) { $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length; } }; window.CLI18N.apply(window.CLI18N.cur()); }
+  if (window.CLI18N) { window.onI18n = () => { labels(); EX.redraw(); EX.recorder($('recBox')); if (L) { $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length; } }; window.CLI18N.apply(window.CLI18N.cur()); }
   if (window.CLI18N && window.CLI18N.mountPicker) { /* клиентът няма mountPicker; пропуска */ }
   if (window.lesson) window.lesson.onLesson(render);
 </script>

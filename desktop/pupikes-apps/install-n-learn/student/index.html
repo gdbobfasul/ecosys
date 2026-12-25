@@ -40,6 +40,7 @@ function draw(s) {
     p.textContent = fill(t['s_' + c.state], { ...c, start: day(c.start), next: day(c.next), count: (c.waiting || {}).count, min: (c.waiting || {}).min }) + (c.club ? ' ' + fill(t.club, c) : '');
     d.append(h, p);
     if (c.lesson) { const l = document.createElement('p'); l.className = 'muted'; l.textContent = c.lesson; d.append(l); }
+    if (c.marks.length) { const m = document.createElement('p'); m.className = 'muted'; m.textContent = t.marks + ': ' + c.marks.map((x) => '№' + x.no + ' ' + [x.percent != null ? x.percent + '%' : '', x.grade != null ? '★ ' + x.grade : '', x.note || ''].filter(Boolean).join(' ')).join(' · '); d.append(m); }
     if (c.state === 'today' || c.state === 'again') { const b = document.createElement('button'); b.className = c.state === 'today' ? 'main' : ''; b.textContent = t[c.state === 'today' ? 'begin' : 'again']; b.onclick = () => window.student.open(c.id); d.append(b); }
     return d;
   }));

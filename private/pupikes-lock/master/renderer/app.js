@@ -787,26 +787,37 @@ async function refreshAcct() {
 }
 
 // Събрани отговори от обучението (v1 — само събиране/преглед; оценяването е стъпка 2).
+const scoreOf = (a) => (a.score && a.score.percent != null ? ' · <b class="' + (a.score.percent >= 60 ? 'ok' : 'low') + '">' + a.score.right + '/' + a.score.total + ' = ' + a.score.percent + '%</b>' + (a.score.cpm != null ? ' · ' + a.score.cpm + ' ' + T('exCpm') + ', ' + a.score.acc + '%' : '') + (a.score.skipped ? ' · ' + T('exSkip') + ' ' + a.score.skipped : '') : '');
 async function refreshAnswers() {
-  const box = $('#answers'); if (!box || !window.api || !window.api.getAnswers) return;
+  const box = $('#answers'); if (box && box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // пише се оценка if (!box || !window.api || !window.api.getAnswers) return;
   const list = await window.api.getAnswers();
   const times = (window.api.getTrainTime && await window.api.getTrainTime()) || [];                   // времето за обучение го мерят клиентските програми
   let h = times.length ? '<div class="rtitle">⏱ ' + T('bCourses').replace(/^\W+/u, '') + '</div>' + times.slice(0, 60).map(t => '<div class="rrow">' + esc(t.date.split('-').reverse().join('.')) + ' · <b>' + esc(t.name) + '</b> · ' + esc(courseName(t.course)) + (t.no ? ' · ' + T('ansLesson') + ' #' + Number(t.no) : '') + ' · <b>' + Math.max(1, Math.round(t.sec / 60)) + ' ' + T('unitMin') + '</b></div>').join('') : '';
+  // Напредък: по човек и курс — направени тестове, среден резултат, изпити.
+  const by = {}; for (const a of list) if (a.score && a.score.percent != null) (by[(a.name || '—') + '|' + a.course] = by[(a.name || '—') + '|' + a.course] || []).push(a);
+  if (Object.keys(by).length) h += '<div class="rtitle">📈 ' + T('exProgress') + '</div>' + Object.values(by).map(v => { const e = v.filter(a => a.exam); return '<div class="rrow"><b>' + esc(v[0].name || '—') + '</b> · ' + esc(courseName(v[0].course)) + ' · ' + T('exTests') + ' ' + v.length + ' · ' + T('exAvg') + ' <b>' + Math.round(v.reduce((s, a) => s + a.score.percent, 0) / v.length) + '%</b>' + (e.length ? ' · ' + T('exExams') + ': ' + e.map(a => (a.grade != null ? '★ ' + a.grade : a.score.percent + '%')).join(', ') : '') + '</div>'; }).join('');
   h += '<div class="rtitle">' + T('bAnswers') + '</div>';
-  if (!list.length) { box.innerHTML = h + '<div class="rrow muted">' + T('ansNone') + '</div>'; return; }
+  if (!list.length) { delete box.dataset.h; box.innerHTML = h + '<div class="rrow muted">' + T('ansNone') + '</div>'; return; }
   for (const a of list) {
     const when = new Date(a.ts).toLocaleString(LANGCUR());
     h += '<div class="rrow"><b>' + esc(a.code || '') + '</b>' +
       (a.name ? ' ' + esc(a.name) : '') + (a.course ? ' · ' + esc(courseName(a.course)) : '') +
       (a.lessonNo != null ? ' · ' + T('ansLesson') + ' #' + a.lessonNo : '') +
       (a.dateKey ? ' · ' + esc(a.dateKey) : '') +
-      ' <span class="muted">' + esc(when) + '</span>' +
+      (a.exam ? ' · 🎓 ' + T('exExam') : '') + scoreOf(a) + ' <span class="muted">' + esc(when) + '</span>' +
+      (a.score && a.score.wrong.length ? '<details data-w="' + Number(a.id) + '"' + (openW.has(String(a.id)) ? ' open' : '') + '><summary>' + T('exWrong') + ': ' + a.score.wrong.length + '</summary>' + a.score.wrong.map(w => '<div class="student">' + esc(w.q) + '<br>✗ ' + esc(w.v == null ? '—' : w.v) + '<br>✓ ' + esc(w.a) + '</div>').join('') + '</details>' : '') +
       (a.text ? '<div class="student">' + esc(a.text) + '</div>' : '') +
       (/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(a.drawing || '') ? '<div><img src="' + a.drawing + '" style="max-width:220px;border-radius:6px;background:#fff;margin-top:4px"></div>' : '') +
+      (/^data:audio\/webm;base64,[A-Za-z0-9+/=]+$/.test(a.audio || '') ? '<div><audio controls src="' + a.audio + '"></audio></div>' : '') +
+      '<div>★ <input type="number" min="0" max="100" style="width:70px" data-g="' + Number(a.id) + '" value="' + (a.grade != null ? Number(a.grade) : '') + '" placeholder="0–100"> <input data-n="' + Number(a.id) + '" style="width:320px" value="' + esc(a.note || '') + '" placeholder="' + T('exNote') + '"> <button class="buy ghost" data-gs="' + Number(a.id) + '">' + T('exSave') + '</button></div>' +
       '</div>';
   }
+  if (box.dataset.h === h) return; box.dataset.h = h;       // записът на глас да не спира при всяко опресняване
   box.innerHTML = h;
+  box.querySelectorAll('details[data-w]').forEach(d => { d.ontoggle = () => { openW[d.open ? 'add' : 'delete'](d.dataset.w); }; });
+  box.querySelectorAll('[data-gs]').forEach(b => { b.onclick = async () => { const id = b.dataset.gs, r = await window.api.ask({ action: 'gradeAnswer', id, value: box.querySelector('[data-g="' + id + '"]').value, text: box.querySelector('[data-n="' + id + '"]').value }); b.textContent = r && r.ok ? '✓' : '✗ 0–100'; }; });
 }
+const openW = new Set();
 
 // Избор на сървърния ИИ (с цензура / без цензура) — един клик, като останалите панели.
 // Пресетите сочат двете Ollama инстанции: стандартната (11434, C:) и нецензурираната (11435, E:\uncensored).

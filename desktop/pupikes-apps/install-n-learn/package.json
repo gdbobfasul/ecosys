@@ -29,6 +29,7 @@
       "engine/shared/courses.cjs",
       "engine/shared/login.cjs",
       "engine/shared/seal.cjs",
+      "engine/shared/grade.cjs",
       "engine/shared/club-key.json",
       "engine/client/renderer/i18n.js",
       "node_modules/ws/**/*",

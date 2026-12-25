@@ -21,10 +21,10 @@ const save = () => { try { fs.mkdirSync(path.dirname(file), { recursive: true })
 const lessons = new Lessons({}, cfg.started), now = () => (!app.isPackaged && process.env.PL_NOW ? Number(process.env.PL_NOW) : Date.now());
 let user = cfg.login ? cfg.login.user : null, trying = null, session = cfg.login, loginError = null;   // session: ключът за ново влизане след прекъсната връзка (само в паметта); user = влязъл; без „запомни ме“ нищо не остава на компютъра
 let ws = null, retry = null, connected = false, win = null, lessonWin = null, trainWin = null, tray = null;
-let installing = null, disks = [];
+let installing = null, disks = [], marks = {};              // marks: оценките от клуба по курс
 global.__learnBusy = () => !!installing || [lessonWin, trainWin].some((w) => w && !w.isDestroyed());
 
-const state = () => ({ code: cfg.code, connected, user, name: cfg.name || '', loginError, seat: !clubHome, courses: lessons.list(now()) });
+const state = () => ({ code: cfg.code, connected, user, name: cfg.name || '', loginError, seat: !clubHome, courses: lessons.list(now()).map((c) => ({ ...c, marks: marks[c.id] || [] })) });
 const show = () => { if (win && !win.isDestroyed()) win.webContents.send('state', state()); if (tray) tray.setToolTip('Pupikes-Install-n-Learn' + (connected ? ' ✓' : '')); };
 
 function connect() {
@@ -44,7 +44,7 @@ function onMsg(m) {
   if (m.type === 'club') { clubHome = m.home; cfg.code = m.code; wasBusy = ''; if (!clubHome) { user = session = cfg.login = null; } send({ type: 'who', user: cfg.login ? cfg.login.user : null }); show(); return; }
   if (m.type === 'show') return showMain();
   if (m.type === 'away') { connected = false; show(); return; }
-  if (m.type === 'courses') { for (const id of Object.keys(lessons.courses)) if (!m.ids.includes(Number(id))) lessons.remove(id); keep(); show(); return; }
+  if (m.type === 'courses') { marks = m.marks || {}; for (const id of Object.keys(lessons.courses)) if (!m.ids.includes(Number(id))) lessons.remove(id); keep(); show(); return; }
   if (m.type === 'welcome') { connected = true; show(); if (session) { trying = { ...session, keep: !!cfg.login }; send({ type: 'login', user: trying.user }); return; } flush(); }     // текущите курсове идват веднага след това
   else if (m.type === 'login-challenge') {
     if (!trying) return;
@@ -64,7 +64,7 @@ let ticking = null, asking = false;
 const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const keep = save;
 function signOut(error) {
-  user = null; trying = null; session = null; cfg.login = null; cfg.name = ''; loginError = error || null; lessons.reset(); keep();
+  user = null; trying = null; session = null; cfg.login = null; cfg.name = ''; loginError = error || null; marks = {}; lessons.reset(); keep();
   for (const w of [lessonWin, trainWin]) if (w && !w.isDestroyed()) w.close();
   send({ type: 'logout' }); show();
 }
@@ -123,7 +123,7 @@ ipcMain.on('logout', () => signOut());
 ipcMain.on('open-lesson', (_e, id) => showLesson(lessons.open(String(id), now())));
 ipcMain.on('train-answer', (_e, p) => {
   p = p || {};
-  cfg.outbox.push({ type: 'train-answer', taskId: p.taskId || null, text: String(p.text || ''), drawing: p.drawing || null, course: p.course || null, groupStart: p.groupStart || null, dateKey: p.dateKey || null, lessonNo: p.lessonNo != null ? p.lessonNo : null });
+  cfg.outbox.push({ type: 'train-answer', id: Number(p.id) || null, given: Array.isArray(p.given) ? p.given : null, audio: p.audio || null, taskId: p.taskId || null, text: String(p.text || ''), drawing: p.drawing || null, course: p.course || null, groupStart: p.groupStart || null, dateKey: p.dateKey || null, lessonNo: p.lessonNo != null ? p.lessonNo : null });
   flush();
 });
 
