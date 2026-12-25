@@ -1,0 +1,79 @@
+﻿; Version: 1.0252
+; Ясен край на инсталирането и деинсталирането на програмите на клуба. При тихо пускане (/S: ъпдейт, Pupikes-Manager) няма прозорци.
+!define PL_TOP "MB_OK|MB_TOPMOST|MB_SETFOREGROUND"
+
+!ifndef BUILD_UNINSTALLER
+  Var plDone
+  Function .onGUIEnd        ; прозорецът се затваря, а краят не е стигнат
+    StrCmp $plDone "1" +2
+    MessageBox ${PL_TOP}|MB_ICONSTOP "${PRODUCT_NAME} НЕ Е инсталирана.$\r$\n$\r$\nПусни инсталатора още веднъж.$\r$\n$\r$\nПрограмма НЕ установлена. Запустите установщик ещё раз."
+  FunctionEnd
+!endif
+
+; Стандартната проверка не затваряше отворената програма и половината файлове оставаха. Първо се затваря нормално (да си запише данните), после насила.
+!macro customCheckAppRunning
+  Push $R0
+  Push $R1
+  StrCpy $R1 0
+  ${Do}
+    nsExec::Exec '"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO csv /NH | "$SYSDIR\find.exe" /i "${APP_EXECUTABLE_FILENAME}""'
+    Pop $R0
+    ${If} $R0 != 0
+      ${ExitDo}
+    ${EndIf}
+    ${If} $R1 >= 10
+      !ifdef BUILD_UNINSTALLER
+        MessageBox ${PL_TOP}|MB_ICONSTOP "${PRODUCT_NAME} НЕ Е деинсталирана: програмата още работи и не може да се затвори.$\r$\n$\r$\nРестартирай компютъра и опитай пак.$\r$\n$\r$\nПрограмма НЕ удалена. Перезагрузите компьютер и повторите." /SD IDOK
+      !endif
+      SetErrorLevel 2
+      Quit
+    ${EndIf}
+    ${If} $R1 < 3
+      nsExec::Exec '"$SYSDIR\taskkill.exe" /im "${APP_EXECUTABLE_FILENAME}"'
+    ${Else}
+      nsExec::Exec '"$SYSDIR\taskkill.exe" /f /im "${APP_EXECUTABLE_FILENAME}"'
+    ${EndIf}
+    Pop $R0
+    Sleep 1000
+    IntOp $R1 $R1 + 1
+  ${Loop}
+  Pop $R1
+  Pop $R0
+!macroend
+
+!macro customInstall
+  ${IfNot} ${Silent}
+    ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+    ${AndIf} ${FileExists} "$INSTDIR\resources\app.asar"
+      StrCpy $plDone "1"
+      MessageBox ${PL_TOP}|MB_ICONINFORMATION "${PRODUCT_NAME} ${VERSION} Е ИНСТАЛИРАНА успешно.$\r$\n$\r$\nНатисни ОК и програмата се отваря. После я пускаш от иконата на работния плот.$\r$\n$\r$\nПрограмма установлена. Нажмите ОК, и она откроется."
+    ${Else}
+      Quit
+    ${EndIf}
+  ${EndIf}
+!macroend
+
+!macro customUnInstall
+  ${IfNot} ${isUpdated}
+    SetOutPath $TEMP                                         ; иначе самата папка е заета от деинсталатора
+    StrCpy $R1 0
+    ${DoWhile} ${FileExists} "$INSTDIR\*.*"
+      ${If} $R1 >= 10
+        ${ExitDo}
+      ${EndIf}
+      RMDir /r "$INSTDIR"
+      IntOp $R1 $R1 + 1
+      Sleep 500
+    ${Loop}
+    ClearErrors
+    ${GetParameters} $R0
+    ${GetOptions} $R0 "/S" $R1
+    ${If} ${Errors}                                          ; без /S = човек го е пуснал
+      ${If} ${FileExists} "$INSTDIR\*.*"
+        MessageBox ${PL_TOP}|MB_ICONEXCLAMATION "${PRODUCT_NAME} е деинсталирана, но НЕ НАПЪЛНО: останаха заети файлове в$\r$\n$INSTDIR$\r$\n$\r$\nРестартирай компютъра и изтрий тази папка.$\r$\n$\r$\nПрограмма удалена не полностью: перезагрузите компьютер и удалите эту папку."
+      ${Else}
+        MessageBox ${PL_TOP}|MB_ICONINFORMATION "${PRODUCT_NAME} Е ДЕИНСТАЛИРАНА успешно.$\r$\n$\r$\nДанните ѝ (записи и настройки) са запазени и ще са тук, ако я инсталираш пак.$\r$\n$\r$\nПрограмма удалена. Данные сохранены."
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+!macroend

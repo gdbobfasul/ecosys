@@ -24,7 +24,7 @@ function stage(v) {
   if (v !== 'admin') for (const f of ['access.cjs', 'club-files.cjs', 'env-file.cjs', 'exercises.cjs', 'typing-texts.cjs', 'grade.cjs', 'lesson-langs.cjs', 'lesson-templates.cjs', 'lesson-texts', 'courses.json']) fs.rmSync(path.join(to, 'shared', f), { recursive: true });   // без courses.json: уроците ги дава само администраторът   // входът и счетоводните файлове са само при администратора
   const electron = JSON.parse(fs.readFileSync(path.join(HERE, 'node_modules/electron/package.json'), 'utf8')).version, files = ['launch.cjs', V.part + '/**/*', 'shared/**/*', 'node_modules/ws/**/*', 'package.json'];
   fs.writeFileSync(path.join(to, 'package.json'), JSON.stringify({ name: id, productName: V.name, version: src.version, private: true, description: V.name + ' — ' + V.about, main: 'launch.cjs', author: src.author, clubApp: v, ...(v === 'admin' && { clubSecrets: path.join(ROOT, 'private/configs/.env') }), dependencies: src.dependencies,
-    build: { ...src.build, appId: 'com.daigroup.' + id.replace(/-/g, ''), productName: V.name, electronVersion: electron, npmRebuild: false, files, nsis: { artifactName: '${productName}-Setup-${version}.${ext}' } } }, null, 2) + '\n');
+    build: { ...src.build, appId: 'com.daigroup.' + id.replace(/-/g, ''), productName: V.name, electronVersion: electron, npmRebuild: false, files, nsis: { artifactName: '${productName}-Setup-${version}.${ext}', include: 'build/setup.nsh' } } }, null, 2) + '\n');
   return to;
 }
 function eb(v, dirOnly) {
