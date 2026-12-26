@@ -365,6 +365,8 @@
     "ja":["支払い済み","予約済み","一部支払い済み"],
     "ky":["төлөндү","брондолду","бир бөлүгү төлөндү"],
     "zh-Hant":["已付清","已預訂","已付部分"]};                    // заплатено / резервирано
+  var D33 = {"bg":"Код (отключва и деинсталира)","en":"Code (unlocks and uninstalls)","ru":"Код (разблокировка и удаление)","uk":"Код (розблокування і видалення)","de":"Code (entsperrt und deinstalliert)","fr":"Code (déverrouille et désinstalle)","es":"Código (desbloquea y desinstala)","es-MX":"Código (desbloquea y desinstala)","it":"Codice (sblocca e disinstalla)","pt":"Código (desbloqueia e desinstala)","ar":"الرمز (لفتح القفل وإلغاء التثبيت)","hi":"कोड (अनलॉक और अनइंस्टॉल)","ja":"コード（ロック解除・アンインストール）","ky":"Код (кулпуну ачат жана өчүрөт)","zh-Hant":"代碼（解鎖與解除安裝）"};
+  for (var _l33 in D33) D[_l33].thCodeClub = D33[_l33];
   for (var _l18 in D18) { D[_l18].hpFull = D18[_l18][0]; D[_l18].hpHalf = D18[_l18][1]; D[_l18].hpHalfWhy = D18[_l18][2]; }
   var K19 = ["hpLeft","hpKept","hpGone","hpGiven","hpBack","hpBackAsk","hpKeptRule","hpGoneRule","hpFirst"];                    // пази се, връща се или пропада
   var D19 = {

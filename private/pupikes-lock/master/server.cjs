@@ -119,7 +119,10 @@ class LockServer {
     let code = null, guest = null;          // guest = домашен компютър от интернет, който клубът още не познава: може само да влезе с потребител
     const enter = (m) => {
       const c = M.registerComputer(this.store, { code, host: String(m.host || '').slice(0, 80) }); guest = null; if (this._guests.get(code) === hail) this._guests.delete(code);
-      if (m.want === 'home' && c.kind === 'unassigned') M.assignComputer(this.store, code, 'home');   // Pupikes-Club-Client-home сама казва какво е; номер в залата дава само администраторът
+      // Програмата сама казва какъв е компютърът: home → домашен, office → офис на първото свободно място (номерът се сменя при администратора). През интернет не се става офис.
+      if (m.want === 'home' && c.kind === 'unassigned') M.assignComputer(this.store, code, 'home');
+      // Компютърът на самия администратор не става офис сам, за да не се заключи.
+      if (m.want === 'office' && this._places && !ws.__remote && String(m.host || '').toLowerCase() !== require('os').hostname().toLowerCase() && c.kind !== 'office' && !c.admin) { M.assignComputer(this.store, code, 'office'); M.setupPlaces(this.store); }
       const pair = m.pair != null && !c.pair ? (c.pair = LAN.newPair()) : undefined; this.saveStore();   // ключът се дава веднъж, от клиент през мрежата на клуба (през интернет m.pair липсва)
       this.live.set(code, { wait: !!m.learn && !ws.__have, lang: ws.__lang || 'bg', ws, host: String(m.host || c.host || '').slice(0, 80), online: true, status: STATUS(m.status), remainingSec: SEC(m.remainingSec), warn: null, disks: DISKS(m.disks) });
       this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot, pair });
@@ -198,7 +201,7 @@ class LockServer {
   // Вход на курсист: име → случайно число → доказателство за паролата. След 5 грешки този потребител чака 15 минути.
   _login(ws, m, peer) {
     const S = this.store, user = LOGIN.norm(m.user), key = 'user|' + peer + '|' + user, now = Date.now();
-    if (m.type === 'logout') { ws.__user = null; ws.__have = null; return; }
+    if (m.type === 'logout') { ws.__user = null; ws.__have = null; this.onChange('list'); return; }
     for (const [k, v] of this._controlFails) if (v.until <= now) this._controlFails.delete(k);
     const f = this._controlFails.get(key);
     if (f && f.n >= MAX_CONTROL_FAILS) return this._sendRaw(ws, { type: 'login-fail', error: 'wait' });
@@ -209,7 +212,7 @@ class LockServer {
       this._controlFails.set(k, { n: (was ? was.n : 0) + 1, until: now + CONTROL_BLOCK_MS });
       return this._sendRaw(ws, { type: 'login-fail', error: 'bad' });
     }
-    ws.__user = t.user;
+    ws.__user = t.user; setImmediate(() => this.onChange('list'));
     this._sendRaw(ws, { type: 'login-ok', user: t.user, name: LOGIN.find(S.students, t.user).name });
     if (this._lessons) for (const e of S.enrollments) if (e.user === t.user) this._sendRaw(ws, TR.courseData(S, e));   // в клуба ги праща _syncEnrolls
   }
@@ -489,18 +492,19 @@ class LockServer {
       const tasks = M.tasksForComputer(this.store, c, ['pending', 'approved', 'running']);
       const ended = M.tasksForComputer(this.store, c, ['done', 'failed', 'rejected']).filter(t => (t.kind === 'install' || t.kind === 'maintenance') && t.at > now - 15 * 60 * 1000);
       const res = c.kind === 'office' ? (this.store.reservations || []).filter(r => r.slot === c.slot && r.fromTs + r.hours * M.HOUR_MS > now) : [];
-      const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : [];
+      const who = c.kind === 'home' && l.online && l.ws && l.ws.__user || null, person = who && LOGIN.find(this.store.students, who);      // вкъщи: кой курсист е влязъл с потребителя и паролата си
+      const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : who ? (this.store.enrollments || []).filter(e => e.user === who) : [];
       return {
         code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot,
         user: (own && own.booking && !own.left ? own.booking.name : c.user) || null, admin: !!c.admin, busy: !!c.busy, virtual: !!c.virtual, fixed: this._places && M.isFixed(c),
         online: !!l.online, status: c.admin ? (own && own.sec ? 'active' : own && l.status === 'expired' ? 'over' : 'admin') : c.virtual ? 'empty' : l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: own ? own.sec : (l.remainingSec == null ? null : l.remainingSec),
-        warn: l.warn || null,
+        warn: l.warn || null, login: who, student: person ? person.name || who : null,
         disks: l.disks || [],
         tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null, mode: (t.payload || {}).mode || null, dir: (t.payload || {}).dir || null, version: (t.payload || {}).version || null, hasLicense: !!(t.payload || {}).licenseKey })),
         ended: ended.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, log: t.log || '' })),
         reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours, due: r.due || 0 })),
-        students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, groupStart: e.groupStart, code: e.code, endTs: e.endTs })),
+        students: students.map(e => ({ id: e.id, name: e.name, course: e.course, period: e.period, groupStart: e.groupStart, code: e.code, endTs: e.endTs, due: e.due || 0 })),
       };
     }).sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
   }
@@ -612,10 +616,13 @@ class LockServer {
       this._send(code, { type: 'rename', seq: c.seq, name: c.name }); this.onChange('list'); return r;
     }
     if (action === 'assign') {
-      const r = payload && payload.place ? M.takePlace(S, code, payload.place) : M.assignComputer(S, code, kind, slot); if (!r.ok) return r;
+      const to = payload && payload.place && S.computers[payload.place], swap = to && !to.virtual, on = (x) => { const l = this.live.get(x); return !!l && l.online && l.status === 'active'; };
+      if (this._places && payload && payload.place && (on(code) || (swap && on(to.code)))) return { ok: false, error: 'busy' };           // докато тече платено време, номерът не се сменя
+      const r = swap ? M.swapPlaces(S, code, to.code) : payload && payload.place ? M.takePlace(S, code, payload.place) : M.assignComputer(S, code, kind, slot); if (!r.ok) return r;
+      if (swap) { this._pushStateTo(to.code); this._send(to.code, { type: 'assign', kind: 'office', slot: to.slot }); this._sendReservations(to.slot); }
       if (this._places) { M.setupPlaces(S); this._pushStateTo(code); }
       this.saveStore(); this._send(code, { type: 'assign', kind: r.computer.kind, slot: r.computer.slot }); if (r.computer.slot != null) this._sendReservations(r.computer.slot);
-      this.onChange('list'); return r;
+      if (this._places) this._syncEnrolls(); this.onChange('list'); return r;
     }
     if (action === 'addComputer' && kind === 'home' && String(code || '').trim()) {   // домашен компютър през интернет: клиентът казва кода от своя екран
       const k = String(code).trim().toUpperCase(), was = S.computers[k]; if (!CODE.test(k) || (was && was.kind === 'office')) return { ok: false, error: 'bad-code' };

@@ -148,7 +148,7 @@ function updateRow(R, c) {
   R.c = c;
   applyRowI18n(R);
   setIfNotFocused(R.numInput, c.seq ?? '');
-  setIfNotFocused(R.userInput, c.user || '');
+  setIfNotFocused(R.userInput, c.student || c.user || ''); if (!LEARN) R.userInput.disabled = c.kind === 'home';      // вкъщи името идва от входа на курсиста
   // име на машината: ако не е зададено — показва hostname (напр. ai-agent13), но е редактируемо
   setIfNotFocused(R.nameInput, (c.name && c.name !== String(c.seq)) ? c.name : (c.host || ''));
   R.tdCode.textContent = c.code;
@@ -156,12 +156,14 @@ function updateRow(R, c) {
     let opts = [['home', T('kHome')], ['office', T('kOffice')]];
     if (c.kind !== 'home' && c.kind !== 'office') opts.unshift(['unassigned', T('optChoose')]);
     if (!LEARN) {                                                          // №1–7 са само офис; новият компютър избира кое място заема
-      if (c.fixed || c.virtual) opts = opts.filter(o => o[0] === c.kind);
+      const moved = c.kind === 'office' && !c.virtual && !c.admin;                                    // номерът се сменя със свободно място или се разменя с друг компютър
+      if (moved) opts = [['office', T('kOffice') + ' №' + c.slot], ...(window.__lastList || []).filter(x => x.kind === 'office' && !x.admin && x.code !== c.code && x.status !== 'active').sort((a, b) => a.slot - b.slot).map(x => ['place:' + x.code, '→ №' + x.slot + (x.virtual ? '' : ' ⇄ ' + (x.name || x.host || x.code))])];
+      else if (c.fixed || c.virtual || c.kind === 'home') opts = opts.filter(o => o[0] === c.kind);
       else if (c.kind === 'unassigned') {
         const free = (window.__lastList || []).filter(x => x.virtual).map(x => ['place:' + x.code, (x.kind === 'office' ? T('kOffice') + ' №' + x.slot : T('kHome')) + (x.name ? ' ' + x.name : '')]);
         opts = [['unassigned', T('pcConnect')], ...free, ['office:' + (Math.max(7, ...(window.__lastList || []).map(x => x.slot || 0)) + 1), T('kOffice') + ' — ' + T('kNew')], ['home', T('kHome') + ' — ' + T('kNew')]];
       }
-      R.sel.disabled = c.fixed || c.virtual || !ADMIN(); R.nameInput.disabled = !ADMIN(); R.nameInput.nextSibling.style.display = ADMIN() ? '' : 'none';
+      R.sel.disabled = c.admin || c.virtual || c.kind === 'home' || !ADMIN() || (moved && c.status === 'active'); R.nameInput.disabled = !ADMIN(); R.nameInput.nextSibling.style.display = ADMIN() ? '' : 'none';
     }
     const want = opts.map(o => o.join('=')).join(',') + '|' + LANGCUR();
     if (R.sel.__opts !== want) { R.sel.innerHTML = ''; for (const [v, l] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = l; R.sel.appendChild(o); } R.sel.__opts = want; }
@@ -203,7 +205,7 @@ function trainCmd(c) {
 function studentsOf(td, c) {
   for (const st of (c.students || [])) {
     const d = document.createElement('div'); d.className = 'student';
-    d.textContent = '🎓 ' + st.name + ' — ' + courseName(st.course) + ' (' + periodName(st.period) + ')';
+    d.textContent = '🎓 ' + st.name + ' — ' + courseName(st.course) + ' (' + periodName(st.period) + ')' + (LEARN ? '' : ' · ' + (st.due ? '💰 ' + T('hpHalfWhy') + ' (−' + st.due + ' ' + T('unitSom') + ')' : '🔒 ' + T('hpFull')));
     td.appendChild(d);
   }
 }
@@ -880,6 +882,7 @@ async function init() {
   if (window.PLI18N) {
     window.onI18n = () => { if (!LEARN) renderMenu(); if (window.__lastList) renderClients(window.__lastList); refreshOpenPanels(); };
     window.PLI18N.mountPicker($('#langbox'));
+    if (!LEARN) document.querySelector('[data-i18n=thCode]').dataset.i18n = 'thCodeClub';           // в клуба кодът прескача заключването и разрешава деинсталиране
     window.PLI18N.apply(window.PLI18N.cur());
   }
   if (!window.api) return;                     // статичен режим (без Electron)

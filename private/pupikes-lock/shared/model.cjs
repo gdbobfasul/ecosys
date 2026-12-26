@@ -127,6 +127,13 @@ function takePlace(store, code, place) {
   return { ok: true, computer: c };
 }
 
+// Двата компютъра в залата си сменят номерата: резервациите и курсистите са по номер и остават на мястото си.
+function swapPlaces(store, code, other) {
+  const a = store.computers[code], b = store.computers[other];
+  if (!a || !b || a === b || [a, b].some(x => x.admin || x.virtual || x.kind !== 'office')) return { ok: false, error: 'no-such-computer' };
+  [a.slot, b.slot] = [b.slot, a.slot]; [a.seq, b.seq] = [b.seq, a.seq]; return { ok: true, computer: a, other: b };
+}
+
 /* ─────────────────────────── Правило за заключване ───────────────────────────
  * SPEC §3 + Р5: заключва САМО офис машина, която в текущия час НЕ е легитимно заета.
  * Легитимна заетост (всичко ПРЕДПЛАТЕНО): активно платено време ИЛИ поименна платена
@@ -709,7 +716,7 @@ module.exports = {
   ensureStore, registerComputer, renameComputer, assignComputer,
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
-  FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, washCheck, payJob, lapseJobs, jobItem, startBooked, payRest, refundLapsed, lapseUnpaid, halfOk, keeps, DUE_MS, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
+  FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, swapPlaces, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, washCheck, payJob, lapseJobs, jobItem, startBooked, payRest, refundLapsed, lapseUnpaid, halfOk, keeps, DUE_MS, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
   overlaps, trainingsOn, ROOMS, AHEAD, tooFar, openHour, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,

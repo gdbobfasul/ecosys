@@ -29,6 +29,13 @@ test('свързан компютър заема избраното място �
   assert.strictEqual(s.list().length, 7); assert.strictEqual(row(s, 'K').slot, 4); assert.strictEqual(row(s, 'K').name, 'До прозореца'); assert.strictEqual(row(s, 'K').seq, 4);
   assert.strictEqual(s.cmd({ action: 'assign', code: 'K', kind: 'home' }).error, 'office-only'); assert(s.cmd({ action: 'forget', code: 'K' }).ok); assert(by(s, 4).virtual, 'мястото остава'); });
 test('без номер → първото свободно; №1 не може да се вземе', () => { const s = club(); pc(s, 'A'); pc(s, 'B'); s.cmd({ action: 'assign', code: 'A', kind: 'office' }); s.cmd({ action: 'assign', code: 'B', kind: 'office', slot: 1 }); assert.deepStrictEqual([row(s, 'A').slot, row(s, 'B').slot], [2, 3]); });
+test('два компютъра си разменят номерата; курсистът и резервацията остават на мястото; докато тече време — не', () => {
+  const s = club(), a = pc(s, 'A'), b = pc(s, 'B'); s.cmd({ action: 'assign', code: 'A', kind: 'office' }); s.cmd({ action: 'assign', code: 'B', kind: 'office' }); assert.deepStrictEqual([row(s, 'A').slot, row(s, 'B').slot], [2, 3]);
+  M.addReservation(s.store, { slot: 2, name: 'Ева', fromTs: at(1, 12), hours: 1, amount: 80 }); assert(s.cmd({ action: 'assign', code: 'A', payload: { place: 'B' } }).ok);
+  assert.deepStrictEqual([row(s, 'A').slot, row(s, 'A').seq, row(s, 'B').slot, row(s, 'B').seq, row(s, 'B').reservations[0].name], [3, 3, 2, 2, 'Ева']);
+  assert.strictEqual(a.filter(m => m.type === 'assign').pop().slot, 3); assert.strictEqual(b.filter(m => m.type === 'assign').pop().slot, 2);
+  s.live.get('B').status = 'active'; for (const [x, y] of [['A', 'B'], ['B', 'A'], ['B', 'PC-7']]) assert.strictEqual(s.cmd({ action: 'assign', code: x, payload: { place: y } }).error, 'busy');
+  assert.strictEqual(s.cmd({ action: 'assign', code: 'A', payload: { place: 'ADMIN' } }).ok, false); assert.strictEqual(s.list().length, 7); });
 test('добавяне: офис №8, №9 и домашен; свързване; премахване', () => {
   const s = club(), add = (kind, name) => s.cmd({ action: 'addComputer', kind, name }).computer; assert.strictEqual(add('office').slot, 8); assert.strictEqual(add('office').slot, 9); const h = add('home', 'Лаптоп Иван'); assert.strictEqual(h.slot, null);
   assert.strictEqual(s.cmd({ action: 'addComputer', kind: 'x' }).ok, false); pc(s, 'L'); assert(s.cmd({ action: 'assign', code: 'L', payload: { place: h.code } }).ok); assert.deepStrictEqual([row(s, 'L').kind, row(s, 'L').name], ['home', 'Лаптоп Иван']);

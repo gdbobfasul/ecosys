@@ -85,7 +85,7 @@ function onMsg(m) {
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
       if (curUrl !== RELAY && !cfg.masterUrl) {
-        if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(HOME ? 'Свързан с администратора като домашен компютър.' : 'Свързан с администратора. От неговата програма избери тип „офис“ за този компютър.'); }
+        if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(HOME ? 'Свързан с администратора като домашен компютър.' : 'Свързан с администратора като офис компютър. Номерът и кодът му се виждат в неговата програма.'); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
         saveCfg();
       }   // надолу: общо с rename
