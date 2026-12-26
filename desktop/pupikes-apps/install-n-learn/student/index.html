@@ -28,6 +28,11 @@ const $ = (id) => document.getElementById(id);
 const fill = (s, p) => s.replace(/\{(\w+)\}/g, (_m, k) => p[k] == null ? '' : p[k]);
 const day = (d) => d ? d.split('-').reverse().join('.') : '';
 let first = true;
+// Програмата е за един компютър: защо курсистът е изписан оттук.
+const OUT = { bg: { bound: 'Програмата вече е на друг компютър с този потребител. Деинсталирай я там с паролата си, после влез тук.', other: 'Влезе от друг компютър. Един курсист може да е вписан само на едно място.', freed: 'Този компютър е освободен от клуба. Влез отново, за да учиш тук.' },
+  ru: { bound: 'Программа уже на другом компьютере с этим пользователем. Удалите её там своим паролем, затем войдите здесь.', other: 'Выполнен вход с другого компьютера. Ученик может быть только на одном.', freed: 'Клуб освободил этот компьютер. Войдите снова, чтобы учиться здесь.' },
+  ky: { bound: 'Программа бул колдонуучу менен башка компьютерде бар. Аны ошол жерден сырсөзүңүз менен өчүрүп, анан бул жерден кириңиз.', other: 'Башка компьютерден кирилди. Окуучу бир гана жерде боло алат.', freed: 'Клуб бул компьютерди бошотту. Бул жерде окуу үчүн кайра кириңиз.' },
+  en: { bound: 'The program is already on another computer with this user. Uninstall it there with your password, then sign in here.', other: 'You signed in on another computer. A student can be signed in on one only.', freed: 'The club released this computer. Sign in again to study here.' } };
 LANGS15.CODES.forEach((c, i) => { const o = document.createElement('option'); o.value = c; o.textContent = LANGS15.NAMES[i]; $('lang').append(o); });
 $('lang').value = LC; $('lang').onchange = () => window.student.setLang($('lang').value);
 function draw(s) {
@@ -37,7 +42,7 @@ function draw(s) {
   $('me').hidden = !s.user;
   if (first) { first = false; $('keep').checked = true; }
   $('who').textContent = s.user ? s.name || s.user : '';
-  $('loginErr').textContent = s.loginError ? t[s.loginError === 'wait' ? 'errWait' : 'errLogin'] : '';
+  $('loginErr').textContent = s.loginError ? (OUT[LC] || OUT.en)[s.loginError] || t[s.loginError === 'wait' ? 'errWait' : 'errLogin'] : '';
   $('list').replaceChildren(...s.courses.map((c) => {
     const d = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p'); d.className = 'card';
     h.textContent = c.title + (c.no ? ' — ' + fill(t.lesson, c) : '');

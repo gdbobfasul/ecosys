@@ -10,7 +10,7 @@ const state = require('./state.cjs');
 const { Session } = require('./session.cjs');
 const { AgentLogic } = require('./agent-logic.cjs');
 let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
-const LAN = require('../shared/lan.cjs'), { ask } = require('../shared/ask.cjs');
+const G = require('../shared/guard.cjs'), LAN = require('../shared/lan.cjs'), { ask } = require('../shared/ask.cjs');
 const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
 global.__plBusy = () => (!!session && session.status === 'active') || (!!learn && learn.busy());
 
@@ -21,7 +21,7 @@ const cfgFile = () => path.join(app.getPath('userData'), 'client.json');
 const logFile = () => path.join(app.getPath('userData'), 'client.log');
 // Администраторът се намира сам в мрежата на клуба (shared/lan.cjs). Ръчен адрес: masterUrl в client.json.
 // Докато още не е намерен нито веднъж — връзка със сървъра в интернет, но търсенето продължава.
-const RELAY = (!app.isPackaged && process.env.PL_RELAY) || 'wss://take.offbitch.com/lock/';
+const RELAY = (!app.isPackaged && process.env.PL_RELAY) || G.RELAY;
 let cfg = { code: null, masterUrl: null, pair: null, lastUrl: null, blocker: { enabled: true, mode: 'log' } };
 
 function log(s) { try { fs.appendFileSync(logFile(), new Date().toISOString() + ' ' + s + '\n'); } catch {} }
@@ -43,14 +43,27 @@ async function connect() {
   if (!WebSocket) { log('ws липсва'); return; }
   const url = cfg.masterUrl || await LAN.find({ pair: cfg.pair }) || (cfg.pair && !HOME ? cfg.lastUrl : RELAY);   // домашният, вързан веднъж в клуба, вкъщи минава през интернет
   try { ws = new WebSocket(url, { handshakeTimeout: 6000 }); curUrl = url; } catch { return scheduleReconnect(); }
-  ws.on('open', () => { log('свързан към ' + url); refreshDisks(() => sendHello()); updateLock(); });
+  ws.on('open', () => { lostAt = 0; log('свързан към ' + url); refreshDisks(() => sendHello()); updateLock(); });
   ws.on('message', buf => { let m; try { m = JSON.parse(buf); } catch { return; } onMsg(m); });
   ws.on('close', () => { if (learn) learn.online(false); updateLock(); scheduleReconnect(); });
   ws.on('error', () => { try { ws.close(); } catch {} });
 }
 // Закачен за сървъра в интернет, а администраторът се появи в мрежата → минава при него.
 async function lookForClub() { if (curUrl === RELAY && (HOME || !cfg.pair) && ws && ws.readyState === 1 && await LAN.find({ pair: cfg.pair }) && curUrl === RELAY) ws.close(); }
-function scheduleReconnect() { clearTimeout(reconnectT); reconnectT = setTimeout(connect, 2500); }
+let deniedAt = 0, lostAt = 0, strayAt = 0;
+function scheduleReconnect() { clearTimeout(reconnectT); lostAt = lostAt || Date.now(); lookAway(); reconnectT = setTimeout(connect, Date.now() - deniedAt < 5000 ? 60000 : 2500); }
+// Компютър от залата, който 10 минути не намира клуба, пита сървъра дали още е в мрежата му. Изнесен ли е — собственикът получава писмо.
+async function lookAway() {
+  if (HOME || global.__plClub !== 'office' || !cfg.pair || Date.now() - lostAt < 600000 || Date.now() - strayAt < 6 * 3600000) return; strayAt = Date.now();
+  const r = await G.askHub(RELAY, { what: 'office', code: cfg.code, ...G.machine() }); if (!r) { strayAt = Date.now() - 6 * 3600000 + 600000; return; }
+  if (r.result !== 'foreign') return r.close(); log('извън мрежата на клуба'); foreign('blocked', (text) => r.contact(text));
+}
+// Отказан компютър: екранът пита веднъж; данните се пращат и ако връзката междувременно е сменена.
+let contactText = null, asking = false;
+function foreign(show, send) {
+  if (contactText) { const t = contactText; contactText = null; return void send(t); } if (asking) return; asking = true;
+  ask(show, () => true).then((t) => { if (t && /:\s*\S/.test(t)) { contactText = t; send(t); } });
+}
 function safeSend(m) { try { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } } catch {} return false; }
 let lastDisks = [], backups = null;
 // Докладва локалните дискове (буква, общо/свободно ГБ) — за ръчния режим и проверката за място.
@@ -73,8 +86,7 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function myMacs() { try { const n = os.networkInterfaces(), out = []; for (const k in n) for (const a of n[k] || []) if (!a.internal && a.mac && a.mac !== '00:00:00:00:00:00') out.push(a.mac.toUpperCase()); return [...new Set(out)].slice(0, 8); } catch { return []; } }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: myMacs(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: G.machine().macs, status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
@@ -84,9 +96,12 @@ function onMsg(m) {
   switch (m.type) {
     case 'away': if (learn) learn.online(false); break;             // програмата на администратора в момента не е пусната
     case 'kicked':                                                   // курсистът е влязъл от друг компютър → тук излиза
-      if (learn) { learn.loggedOut && learn.loggedOut(); learn.online(true); } tell('Влезе от друг компютър. Един курсист може да е вписан само на едно място.'); break;
-    case 'denied':                                                   // office извън мрежата на клуба: честен отказ + поле за контакт
-      if (m.reason === 'foreign') require('../shared/ask.cjs').ask('blocked', () => true).then((txt) => { if (txt && /\S/.test(txt.replace(/^[^:]*:/gm, ''))) safeSend({ type: 'contact', text: txt }); }); break;
+      if (learn) learn.loggedOut(m.reason === 'freed' ? 'freed' : 'other'); break;
+    case 'home-bound':                                               // чии пароли деинсталират тази програма (само отпечатък)
+      cfg.owners = Array.isArray(m.list) ? m.list.slice(0, 20) : []; saveCfg(); break;
+    case 'denied':                                                   // чужда мрежа или втори домашен компютър: честен отказ + данни за контакт
+      if (m.reason === 'foreign') { deniedAt = Date.now(); foreign('blocked', (text) => safeSend({ type: 'contact', text })); }
+      if (m.reason === 'reinstall') { asking = false; foreign('reinstall', (text) => { contactText = null; safeSend({ type: 'contact', text }); }); } break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
       if (curUrl !== RELAY && !cfg.masterUrl) {

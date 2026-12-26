@@ -54,7 +54,7 @@ function onMsg(m) {
     delete trying.pass; send({ type: 'login-proof', proof: LOGIN.proof(trying.key, m.nonce) }); return;
   }
   else if (m.type === 'login-ok') { user = m.user; cfg.name = m.name; loginError = null; if (trying) session = { user: m.user, salt: trying.salt, key: trying.key }; cfg.login = trying && trying.keep ? session : null; trying = null; flush(); }
-  else if (m.type === 'login-fail') { if (m.error === 'bad') signOut('bad'); else { trying = null; loginError = m.error; show(); } flush(); return; }
+  else if (m.type === 'login-fail') { if (['bad', 'bound', 'other', 'freed'].includes(m.error)) signOut(m.error); else { trying = null; loginError = m.error; show(); } flush(); return; }
   else if (m.type === 'course-data') { const old = (lessons.courses[m.enrollment.id] || {}).lang; lessons.set(SEAL.openCourse(PUB, cfg.code, m)); if (old && old !== m.lang && current && current.id === m.enrollment.id && lessonWin && !lessonWin.isDestroyed()) showLesson(lessons.open(String(current.id), now())); clearTimeout(ticking); ticking = setTimeout(tick, 300); }
   else if (m.type === 'enroll-remove') lessons.remove(m.id);
   else if (m.type === 'train-screen') trainWin = open(trainWin, 'train.html', 'train-items', m);

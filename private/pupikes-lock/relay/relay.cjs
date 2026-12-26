@@ -23,7 +23,7 @@ function saveStore() {
 
 const server = new LockServer({ store: load(), saveStore, onChange: () => {}, controlPassword: process.env.PUPIKES_LOCK_OPERATOR_PASSWORD });
 if (!server._controlHash) console.warn('PUPIKES_LOCK_OPERATOR_PASSWORD липсва или е под 12 знака → отдалеченото управление е ИЗКЛЮЧЕНО (агентите работят).');
-new (require('./hub.cjs').Hub)(server);               // домашните компютри ⇄ програмата на администратора
+new (require('./hub.cjs').Hub)(server, { file: path.join(path.dirname(DATA), path.basename(DATA, '.json') + '-hub.json') });               // домашните компютри ⇄ програмата на администратора
 server.start(PORT);
 console.log(`Pupikes-Club-Manager relay слуша на :${PORT} · данни: ${DATA}`);
 process.on('SIGINT', () => { try { server.stop(); } catch {} process.exit(0); });

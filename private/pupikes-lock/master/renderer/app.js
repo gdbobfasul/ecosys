@@ -170,6 +170,8 @@ function updateRow(R, c) {
     R.sel.value = c.kind;
   }
   R.tdSt.innerHTML = '<span class="st ' + c.status + '"><span class="dot"></span>' + stName(c.status) + (!LEARN && c.status === 'active' && c.remainingSec > 0 ? ' · ' + T('rmUntil', { time: clock(Math.round((Date.now() + c.remainingSec * 1000) / 60000) * 60000) }) : '') + '</span>';
+  if (c.gone) R.tdSt.innerHTML += '<div class="st">' + esc(T('hbGone', { day: new Date(c.gone).toLocaleDateString('bg-BG') })) + '</div>';
+  else if (c.bound && c.bound.length) R.tdSt.innerHTML += '<div class="st">🔗 ' + esc(T('hbBound', { who: c.bound.join(', ') })) + '</div>';
   if (c.admin && c.status !== 'active') R.tdSt.innerHTML += '<div class="st ' + (c.busy ? 'work' : 'free') + '"><span class="dot"></span>' + esc(T(c.busy ? 'pcWork' : 'pcFree')) + '</div>';
   if (!LEARN) {
     R.numInput.disabled = c.kind === 'office' || !ADMIN(); R.tr.classList.toggle('soon', !!c.virtual); R.tr.classList.toggle('fresh', c.kind === 'unassigned');
@@ -269,6 +271,7 @@ function fillActions(td, c) {
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'scan', payload: { path: r.path.trim() || null } });
     }));
   }
+  if (!LEARN && ADMIN() && c.kind === 'home' && c.bound && c.bound.length) { const b = mk(T('hbFree'), '', () => cmd({ action: 'freeHome', code: c.code })); b.title = T('hbFreeWhy'); wrap.appendChild(b); }      // развален или сменен компютър, който не може да се деинсталира
   wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code })));
   td.appendChild(wrap);
   studentsOf(td, c);

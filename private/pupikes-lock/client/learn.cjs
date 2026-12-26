@@ -80,6 +80,8 @@ module.exports = function learn({ home, code, send, log, tell, onResult, start }
       if (m.type === 'course-data') courses.set(m.enrollment.id, m); else if (m.type === 'courses') { for (const id of courses.keys()) if (!m.ids.includes(id)) courses.delete(id); }
       if (m.type === 'login-ok') owner = m.user; dirty = true; down(m); return true;
     },
+    // Курсистът влезе другаде ('other') или компютърът е освободен: Install-n-Learn излиза и не се вписва пак сама.
+    loggedOut(why) { courses.clear(); owner = null; dirty = true; down({ type: 'login-fail', error: why || 'other' }); },
     online(on) { online = on; if (on) have(); down({ type: on ? 'welcome' : 'away' }); if (on) { flush(); setTimeout(report, 3000); } },
     install(m) { jobs.set(m.id, m); down(m); if (!ws) { startedAt = 0; keep(); } },
     open() { if (ws) down({ type: 'show' }); else { wantShow = true; startedAt = 0; keep(); } },

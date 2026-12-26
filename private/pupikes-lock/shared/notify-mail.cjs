@@ -1,5 +1,5 @@
 // Version: 1.0252
-// notify-mail.cjs — известяване на собственика по имейл (само от програмата на администратора, която има .env).
+// notify-mail.cjs — известяване на собственика по имейл (от моста на сървъра и от програмата на администратора).
 // Ползва СЪЩИТЕ ключове като обратните връзки на портала (виж docs/PORTAL-FEEDBACK-EMAIL.md): Brevo/Resend HTTP API
 // на порт 443 (DigitalOcean не го блокира), без външни пакети. Ако нищо не е настроено или няма получател — тихо
 // не праща (само се връща {ok:false,reason}); извикващият записва събитието в лог така или иначе.
@@ -21,7 +21,7 @@ function postJson(host, pathName, headers, payload) {
 
 // Праща едно текстово писмо. envFile = пътят до private/configs/.env. Връща { ok, provider?, reason? }.
 async function sendMail(envFile, subject, text) {
-  const g = (k) => String(ENV.read(envFile, k) || '').trim();
+  const g = (k) => String((envFile ? ENV.read(envFile, k) : process.env[k]) || '').trim();        // на сървъра (мостът) ключовете са в средата на услугата
   const to = g('BUG_ALERT_TO'); if (!to) return { ok: false, reason: 'no_to' };
   const fromEmail = g('BUG_ALERT_FROM') || 'no-reply@pupikes.com';
   const fromName = g('BUG_ALERT_FROM_NAME') || 'Pupikes';
@@ -46,12 +46,14 @@ async function sendMail(envFile, subject, text) {
 function intrusion(envFile, kind, info = {}) {
   const T = { 'office-foreign': 'Опит за ползване на Client-office извън мрежата на клуба',
     'admin-foreign': 'Опит за пускане на администраторската програма на чужд компютър',
-    'home-reinstall': 'Опит за повторна инсталация на Client-home без деинсталиране' };
-  const when = new Date().toLocaleString('bg-BG');
+    'home-reinstall': 'Опит за инсталиране на Client-home на втори компютър, без да е деинсталиран от първия' };
+  const when = new Date().toLocaleString('bg-BG', { timeZone: 'Asia/Bishkek' }) + ' (Бишкек)';
   const lines = [T[kind] || kind, '', 'Час: ' + when,
     'IP: ' + (info.peer || '?'), 'Име на компютъра: ' + (info.host || '?'),
     'MAC на мрежовите карти: ' + (Array.isArray(info.macs) && info.macs.length ? info.macs.join(', ') : '?'),
     'Код на компютъра/курсиста: ' + (info.code || '?')];
+  if (info.user) lines.push('Потребител на курсиста: ' + info.user);
+  if (info.first) lines.push('Инсталирана е на: ' + info.first);
   if (info.contact) lines.push('', 'Данни, въведени от човека (твърди, че е грешка):', info.contact);
   lines.push('', 'Това е автоматично известие от Pupikes-Club-Manager.');
   return sendMail(envFile, '[Pupikes-Club] ' + (T[kind] || kind), lines.join('\n'));

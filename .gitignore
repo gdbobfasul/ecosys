@@ -247,3 +247,6 @@ desktop/pupikes-apps/manager/bundle.nsh
 # сървърът за синхронизиране: само номера и отпечатъци, но не са за git
 private/pupikes-authsync/data/
 .claude/
+
+# company registration certificate: stays only on this computer
+private/configs/svidetelstvo-*.pdf

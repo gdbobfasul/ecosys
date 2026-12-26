@@ -12,20 +12,28 @@
   FunctionEnd
 !endif
 
-; Стандартната проверка не затваряше отворената програма и половината файлове оставаха. Първо се затваря нормално (да си запише данните), после насила.
-!macro customCheckAppRunning
-  !ifdef BUILD_UNINSTALLER
-  !if "${PRODUCT_NAME}" == "Pupikes-Club-Client-office"        ; компютър в залата се освобождава само с кода му (shared/uninstall-check.cjs)
+; Пита програмата може ли да се махне; изход 3 = не.
+!macro plAsk BG RU
     ${IfNot} ${isUpdated}
     ${AndIf} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
       ClearErrors
       ExecWait '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --uninstall-check' $R0
       ${If} $R0 == 3
-        MessageBox ${PL_TOP}|MB_ICONSTOP "${PRODUCT_NAME} НЕ Е деинсталирана: трябва кодът на този компютър от администратора.$\r$\n$\r$\nПрограмма НЕ удалена: нужен код этого компьютера от администратора."
+        MessageBox ${PL_TOP}|MB_ICONSTOP "${PRODUCT_NAME} НЕ Е деинсталирана: ${BG}.$\r$\n$\r$\nПрограмма НЕ удалена: ${RU}."
         SetErrorLevel 2
         Quit
       ${EndIf}
     ${EndIf}
+!macroend
+
+; Стандартната проверка не затваряше отворената програма и половината файлове оставаха. Първо се затваря нормално (да си запише данните), после насила.
+!macro customCheckAppRunning
+  !ifdef BUILD_UNINSTALLER
+  !if "${PRODUCT_NAME}" == "Pupikes-Club-Client-office"        ; компютър в залата се освобождава само с кода му (shared/uninstall-check.cjs)
+    !insertmacro plAsk "трябва кодът на този компютър от администратора" "нужен код этого компьютера от администратора"
+  !endif
+  !if "${PRODUCT_NAME}" == "Pupikes-Club-Client-home"          ; вкъщи — с паролата на курсиста
+    !insertmacro plAsk "трябва паролата, с която влизаш в уроците" "нужен пароль, с которым вы входите в уроки"
   !endif
   !endif
   Push $R0

@@ -4,7 +4,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const fs = require('fs'); const path = require('path'); const os = require('os');
 const { LockServer } = require('./server.cjs');
 const { link } = require('./learn-link.cjs');
-const { announce } = require('../shared/lan.cjs');
+const { announce } = require('../shared/lan.cjs'), G = require('../shared/guard.cjs');
 const { ClubFiles } = require('../shared/club-files.cjs');
 const { Access, allowed } = require('../shared/access.cjs');
 const { cloud } = require('./cloud.cjs'), ENV = require('../shared/env-file.cjs');
@@ -76,23 +76,28 @@ function createWin() {
   page();
 }
 
-// Пръстов отпечатък на машината: name + MAC-ове. -admin се заключва за компютъра, на който е пуснат пръв.
-function liveFp() { const macs = []; const n = os.networkInterfaces(); for (const k in n) for (const a of n[k] || []) if (!a.internal && a.mac && a.mac !== '00:00:00:00:00:00') macs.push(a.mac.toUpperCase()); return { host: os.hostname(), macs: [...new Set(macs)].sort() }; }
-function machineCheck() {
-  const MACH = path.join(app.getPath('userData'), 'machine.json'), live = liveFp();
+// -admin работи само на един компютър. Своя го познава по machine.json; непознат компютър пита сървъра (shared/guard.cjs), който помни
+// къде е администраторът. Който има паролата на моста в .env, е собственикът: така програмата се мести на нов компютър.
+const LOG = () => path.join(app.getPath('userData'), 'opiti-kradba.log'), note = (kind, info) => { try { fs.appendFileSync(LOG(), new Date().toISOString() + ' ' + kind + ' ' + JSON.stringify(info) + '\n'); } catch {} };
+const HUB = (!app.isPackaged && process.env.PL_RELAY) || G.RELAY;
+async function machineCheck() {
+  const MACH = path.join(app.getPath('userData'), 'machine.json'), live = G.machine();
   let saved = null; try { saved = JSON.parse(fs.readFileSync(MACH, 'utf8')); } catch {}
-  if (!saved) { try { fs.writeFileSync(MACH, JSON.stringify({ ...live, firstAt: new Date().toISOString() })); } catch {} return true; }
-  if (saved.host === live.host || (saved.macs || []).some((m) => live.macs.includes(m))) return true;   // същата машина (търпи смяна на част от хардуера)
-  // Чужда машина: честен отказ + запис + (ако има ключове в .env) имейл; програмата не тръгва.
-  const info = { code: '-', peer: localIps()[0] || '?', host: live.host, macs: live.macs };
-  try { fs.appendFileSync(path.join(app.getPath('userData'), 'opiti-kradba.log'), new Date().toISOString() + ' admin-foreign ' + JSON.stringify(info) + '\n'); } catch {}
-  require('../shared/ask.cjs').ask('blocked', async (txt) => { try { await require('../shared/notify-mail.cjs').intrusion(SECRETS, 'admin-foreign', { ...info, contact: txt }); } catch {} return true; }).then(() => app.exit(0));
-  try { require('../shared/notify-mail.cjs').intrusion(SECRETS, 'admin-foreign', info).catch(() => {}); } catch {}
-  return false;
+  const keep = () => { try { fs.writeFileSync(MACH, JSON.stringify({ ...live, firstAt: (saved && saved.firstAt) || new Date().toISOString() })); } catch {} return true; };
+  if (saved && G.same(saved, live)) return true;
+  if (ENV.read(SECRETS, ENV.BRIDGE)) return keep();
+  if (!app.isPackaged && !process.env.PL_RELAY) return keep();                 // пускане от кода при разработка
+  const r = await G.askHub(HUB, { what: 'admin', ...live });
+  if (r && r.result !== 'foreign') { r.close(); return keep(); }
+  if (!r && !saved) { dialog.showErrorBox(app.getName(), 'Първото пускане на този компютър иска интернет: проверява се дали програмата не е вече на друг компютър. Свържи се и опитай пак.\n\nПервый запуск на этом компьютере требует интернета. Подключитесь и повторите.'); app.exit(0); return false; }
+  note('admin-foreign', live);
+  const stay = () => {}; app.on('window-all-closed', stay);
+  const text = await require('../shared/ask.cjs').ask('blocked', () => true); if (text && r) await r.contact(text);
+  app.exit(0); return false;
 }
 
-app.whenReady().then(() => {
-  if (!machineCheck()) return;
+app.whenReady().then(async () => {
+  if (!await machineCheck()) return;
   access = new Access(path.join(app.getPath('userData'), 'access.json'), SECRETS);
   server = new LockServer({
     store: loadStore(), saveStore, media, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN),
@@ -103,16 +108,15 @@ app.whenReady().then(() => {
   });
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
-  net = cloud(server, { password: () => ENV.read(SECRETS, ENV.BRIDGE), url: (!app.isPackaged && process.env.PL_RELAY) || undefined, onState: (s) => { if (access.role && win && !win.isDestroyed()) win.webContents.send('net', s); } });   // домашните компютри през интернет
+  net = cloud(server, { fp: G.machine(), onEvent: (ev) => server.hubEvent(ev), password: () => ENV.read(SECRETS, ENV.BRIDGE), url: (!app.isPackaged && process.env.PL_RELAY) || undefined, onState: (s) => { if (access.role && win && !win.isDestroyed()) win.webContents.send('net', s); } });   // домашните компютри през интернет
   createWin();
   backup = new Backup({ dir: app.getPath('userData'), flush: () => files.save(server.store), sign: () => ENV.read(SECRETS, ENV.SIGN), prefer: path.parse(path.resolve(SECRETS)).root.slice(0, 2), root: (!app.isPackaged && process.env.PL_BACKUP) || null,
     online: () => server.officeOnline(), send: (code, m) => { if (!server.officeOnline().some((x) => x.code === code)) return false; server._send(code, m); return true; } });
   server.onBackup = (code, m) => backup.onMsg(code, m);
   // Непознат компютър (office извън мрежата, чужд админ, повторна home-инсталация): записваме следите и те известяваме по имейл.
-  const intruLog = path.join(app.getPath('userData'), 'opiti-kradba.log');
-  server.onIntrusion = (kind, info) => {
-    try { fs.appendFileSync(intruLog, new Date().toISOString() + ' ' + kind + ' ' + JSON.stringify(info) + '\n'); } catch {}
-    try { require('../shared/notify-mail.cjs').intrusion(SECRETS, kind, info).catch(() => {}); } catch {}
+  // Писмото за случилото се през интернет го праща сървърът; ако не е успял (ev.mailed = false) или е в нашата мрежа — ние.
+  server.onIntrusion = (kind, info, ev) => { note(kind, info); if (ev && ev.mailed) return;
+    net.mail(kind, info).then((ok) => ok || require('../shared/notify-mail.cjs').intrusion(SECRETS, kind, info).then((r) => { if (!r.ok) note('писмото не тръгна', { why: r.reason || r.status }); })).catch(() => {});
   };
   const copy = () => backup.tick().catch((e) => console.error('копие:', e.message)); setTimeout(copy, 60000); setInterval(copy, 600000);
   const fr = () => { fresh = RELEASE ? NEW.look(RELEASE, app.getVersion()) : null; }; fr(); setInterval(fr, 600000);

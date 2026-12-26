@@ -11,7 +11,8 @@ const nonce = () => crypto.randomBytes(16).toString('hex');
 
 function setPassword(students, user, pass, name) {
   const salt = crypto.randomBytes(16).toString('hex');
-  students[norm(user)] = { name: name || (students[norm(user)] || {}).name || '', salt, key: makeKey(pass, salt), at: Date.now() };
+  const was = students[norm(user)] || {};
+  students[norm(user)] = { name: name || was.name || '', salt, key: makeKey(pass, salt), at: Date.now(), ...(was.home ? { home: was.home } : {}) };       // home: на кой домашен компютър е програмата
 }
 const find = (students, user) => (Object.prototype.hasOwnProperty.call(students, norm(user)) ? students[norm(user)] : null);
 // За непознат потребител солта е измислена, но постоянна: отвън не личи дали има такъв.
@@ -27,7 +28,7 @@ function suggest() {
 }
 // Клубът и Install-n-Learn имат общи курсисти: важи по-новата парола. Връща дали има промяна.
 function merge(mine, theirs) {
-  let n = 0; for (const u of Object.keys(theirs || {})) if (!find(mine, u) || (theirs[u].at || 0) > (mine[u].at || 0)) { mine[u] = { ...theirs[u] }; n++; }
+  let n = 0; for (const u of Object.keys(theirs || {})) if (!find(mine, u) || (theirs[u].at || 0) > (mine[u].at || 0)) { const h = (mine[u] || {}).home; mine[u] = { ...theirs[u] }; delete mine[u].home; if (h) mine[u].home = h; n++; }
   return n > 0;
 }
 module.exports = { merge, norm, makeKey, proof, nonce, setPassword, find, saltOf, check, suggest };

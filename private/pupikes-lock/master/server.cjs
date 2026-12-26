@@ -4,7 +4,7 @@
 'use strict';
 const crypto = require('crypto');
 const os = require('os');
-let NMAIL = null; try { NMAIL = require('../shared/notify-mail.cjs'); } catch {}
+const G = require('../shared/guard.cjs');
 const { WebSocketServer } = require('ws');
 let LAN = null; try { LAN = require('../shared/lan.cjs'); } catch { LAN = { newPair: () => undefined }; }   // няма го в Pupikes-Install-n-Learn
 const M =require('../shared/model.cjs');
@@ -129,7 +129,27 @@ class LockServer {
     }
     return false;
   }
-  _report(kind, info) { try { if (this.onIntrusion) this.onIntrusion(kind, info); } catch {} }
+  // Един и същи отказан компютър опитва непрекъснато: едно известие на час, а данни за контакт — винаги.
+  _report(kind, info) {
+    const R = this._reports = this._reports || new Map(), k = kind + '|' + info.code + '|' + (info.user || ''), now = Date.now();
+    if (!info.contact) { if (now - (R.get(k) || 0) < 3600000) return; if (R.size > 2000) R.clear(); R.set(k, now); }
+    try { if (this.onIntrusion) this.onIntrusion(kind, info); } catch {}
+  }
+  // Client-home се слага на един компютър: първият вход я връзва за него, деинсталирането с паролата (или администраторът) я освобождава.
+  _bound(code) { return Object.entries(this.store.students || {}).filter(([, s]) => s.home && s.home.code === code); }
+  _sayBound(code) { this._send(code, { type: 'home-bound', list: this._bound(code).map(([user, s]) => ({ user, salt: s.salt, ver: G.verifier(s.key) })) }); }
+  _freeHome(code, why) {
+    const his = this._bound(code), c = this.store.computers[code]; for (const [, s] of his) delete s.home;
+    if (why === 'uninstalled' && c) c.gone = Date.now();
+    const l = this.live.get(code); if (l && l.ws && l.ws.__user) { l.ws.__user = null; this._sendRaw(l.ws, { type: 'kicked', reason: 'freed' }); try { l.ws.close(); } catch {} } else this._sayBound(code);
+    this.saveStore(); this.onChange('list'); return { ok: true, n: his.length };
+  }
+  // Събитие от моста на сървъра, случило се и докато тази програма е била спряна.
+  hubEvent(ev) {
+    if (ev.kind !== 'uninstalled') { if (this.onIntrusion) this.onIntrusion(ev.kind, ev.info, ev); return; }
+    const { code, user, ts, proof } = ev.info || {}, s = LOGIN.find(this.store.students, user); if (!s || !s.home || s.home.code !== code || ev.at < s.home.at) return;       // старо събитие след ново вписване не важи
+    if (proof === G.goneProof(s.key, code, ts)) this._freeHome(code, 'uninstalled');
+  }
 
   _onConn(ws, req) {
     const peer = this._peer(req);
@@ -140,18 +160,19 @@ class LockServer {
         const info = { code, peer, host: String(m.host || '').slice(0, 80), macs: MACS(m.macs) };
         this._report('office-foreign', info); ws.__denied = { kind: 'office-foreign', info };
         this._sendRaw(ws, { type: 'denied', reason: 'foreign' });
-        const timer = setTimeout(() => { try { ws.close(); } catch {} }, 20000); if (timer.unref) timer.unref(); return;   // чака по избор контакт от човека, после затваря
+        const timer = setTimeout(() => { try { ws.close(); } catch {} }, 600000); if (timer.unref) timer.unref(); return;   // чака по избор контакт от човека, после затваря
       }
       const c = M.registerComputer(this.store, { code, host: String(m.host || '').slice(0, 80) }); guest = null; if (this._guests.get(code) === hail) this._guests.delete(code);
       // Програмата сама казва какъв е компютърът: home → домашен, office → офис на първото свободно място (номерът се сменя при администратора). През интернет не се става офис.
       if (m.want === 'home' && c.kind === 'unassigned') M.assignComputer(this.store, code, 'home');
       // Компютърът на самия администратор не става офис сам, за да не се заключи.
       if (m.want === 'office' && this._places && !ws.__remote && String(m.host || '').toLowerCase() !== require('os').hostname().toLowerCase() && c.kind !== 'office' && !c.admin) { M.assignComputer(this.store, code, 'office'); M.setupPlaces(this.store); }
-      if (Array.isArray(m.macs)) c.macs = MACS(m.macs);
+      if (Array.isArray(m.macs)) c.macs = MACS(m.macs); if (ws.__user) delete c.gone;
       if ((m.want === 'home' || m.want === 'office') && c.kind !== 'unassigned') c.declared = true;   // типът е подаден от програмата → не се сменя повече
       const pair = m.pair != null && !c.pair ? (c.pair = LAN.newPair()) : undefined; this.saveStore();   // ключът се дава веднъж, от клиент през мрежата на клуба (през интернет m.pair липсва)
       this.live.set(code, { wait: !!m.learn && !ws.__have, lang: ws.__lang || 'bg', ws, host: String(m.host || c.host || '').slice(0, 80), online: true, status: STATUS(m.status), remainingSec: SEC(m.remainingSec), warn: null, disks: DISKS(m.disks) });
       this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot, pair });
+      if (c.kind === 'home') this._sayBound(code);
       this._pushStateTo(code);            // текущи резервации/задачи/бележка за слота
       this.onChange('list');
     };
@@ -161,6 +182,7 @@ class LockServer {
       // ── Контролен канал (операторски GUI по интернет) ──
       if (!m || typeof m !== 'object') return;
       if (ws.__denied) { if (m.type === 'contact' && typeof m.text === 'string') { this._report(ws.__denied.kind, { ...ws.__denied.info, contact: String(m.text).slice(0, 2000) }); try { ws.close(); } catch {} } return; }
+      if (m.type === 'contact') { if (ws.__twice && typeof m.text === 'string') { this._report('home-reinstall', { ...ws.__twice, contact: m.text.slice(0, 2000) }); ws.__twice = null; } return; }
       if (m.type === 'control-hello') {
         const error = this._checkControl(m.password, peer);
         if (error) { this._sendRaw(ws, { type: 'control-denied', error }); ws.close(); return; }
@@ -168,7 +190,7 @@ class LockServer {
       if (m.type === 'cmd' && ws.__control) { const r = this.cmd(m.cmd || {}); this._sendRaw(ws, { type: 'cmd-result', id: m.id, result: r }); return; }
       if (m.type === 'hello') {
         code = String(m.code || '').trim(); if (!code || code === 'ADMIN') { code = null; return; }   // №1 няма клиентска част
-        const known = this.store.computers[code];
+        const known = this.store.computers[code]; ws.__pc = { code, peer, host: String(m.host || '').slice(0, 80), macs: MACS(m.macs) };
         if (ws.__remote) {                  // през интернет: само домашни; непознатият чака вход на курсист или кода му при администратора
           if (m.want !== 'home' || !CODE.test(code) || (known && known.kind === 'office')) { code = null; ws.close(); return; }
           m = { ...m, pair: undefined }; if (!known || known.kind !== 'home') { guest = m; this._guests.set(code, hail); this._sendRaw(ws, { type: 'welcome', code, guest: true }); return; }
@@ -238,6 +260,14 @@ class LockServer {
       const k = 'user|' + peer + '|' + (t ? t.user : ''), was = this._controlFails.get(k);
       this._controlFails.set(k, { n: (was ? was.n : 0) + 1, until: now + CONTROL_BLOCK_MS });
       return this._sendRaw(ws, { type: 'login-fail', error: 'bad' });
+    }
+    const pc = ws.__pc, st = LOGIN.find(S.students, t.user), known = pc && S.computers[pc.code];
+    if (this._places && pc && (!known || known.kind === 'home')) {
+      if (st.home && st.home.code !== pc.code) {
+        ws.__twice = { ...pc, user: t.user, first: (st.home.host || '?') + ' (' + st.home.code + ')' }; this._report('home-reinstall', ws.__twice);
+        this._sendRaw(ws, { type: 'login-fail', error: 'bound' }); return this._sendRaw(ws, { type: 'denied', reason: 'reinstall' });
+      }
+      if (!st.home) st.home = { code: pc.code, host: pc.host, at: now }; if (known) delete known.gone; this.saveStore(); setImmediate(() => this._sayBound(pc.code));
     }
     for (const l of this.live.values()) if (l.ws && l.ws !== ws && l.ws.__user === t.user) { l.ws.__user = null; this._sendRaw(l.ws, { type: 'kicked' }); try { l.ws.close(); } catch {} }   // един курсист — само на един компютър
     ws.__user = t.user; setImmediate(() => this.onChange('list'));
@@ -405,7 +435,8 @@ class LockServer {
   _taken(slot, from, to, user) {
     return [...this.store.reservations.filter(r => r.slot === Number(slot) && r.name !== user && M.overlaps(r, from, to)), ...M.trainingsOn(this.store, slot, from, to)].sort((a, b) => a.fromTs - b.fromTs)[0] || null;
   }
-  _afterTraining(r, id) { this._syncEnrolls(); this.saveStore(); if (id != null) this._refreshGroup(id); this.onChange('list'); return r; }
+  _afterTraining(r, id) { for (const s of Object.values(this.store.students || {})) if (s.home) this._sayBound(s.home.code);        // новата парола е и нов код за деинсталиране
+    this._syncEnrolls(); this.saveStore(); if (id != null) this._refreshGroup(id); this.onChange('list'); return r; }
 
   _codeForTask(t) { return t.code || this._codeForSlot(t.slot); }
 
@@ -527,7 +558,7 @@ class LockServer {
         user: (own && own.booking && !own.left ? own.booking.name : c.user) || null, admin: !!c.admin, busy: !!c.busy, virtual: !!c.virtual, fixed: this._places && M.isFixed(c),
         online: !!l.online, status: c.admin ? (own && own.sec ? 'active' : own && l.status === 'expired' ? 'over' : 'admin') : c.virtual ? 'empty' : l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: own ? own.sec : (l.remainingSec == null ? null : l.remainingSec),
-        warn: l.warn || null, login: who, student: person ? person.name || who : null,
+        warn: l.warn || null, bound: c.kind === 'home' ? this._bound(c.code).map(([u, s]) => s.name || u) : [], gone: c.gone || null, login: who, student: person ? person.name || who : null,
         disks: l.disks || [],
         tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null, mode: (t.payload || {}).mode || null, dir: (t.payload || {}).dir || null, version: (t.payload || {}).version || null, hasLicense: !!(t.payload || {}).licenseKey })),
         ended: ended.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, log: t.log || '' })),
@@ -742,6 +773,7 @@ class LockServer {
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
     if (action === 'reassignEnroll') { const r = TR.setSeat(S, id, slot != null ? slot : value, this._hall()); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
     if (action === 'removeEnroll') { const r = TR.remove(S, id, this._places); if (!r.ok) return r; this._toStudent(r.enrollment, { type: 'enroll-remove', id: r.enrollment.id }); return this._afterTraining(r, r.enrollment.group); }
+    if (action === 'freeHome') return S.computers[code] && S.computers[code].kind === 'home' ? this._freeHome(code, 'admin') : { ok: false, error: 'no-such-computer' };
     if (action === 'newPassword') {
       if (!LOGIN.find(S.students, payload.user) || String(payload.pass || '').trim().length < 6) return { ok: false, error: 'bad-login' };
       LOGIN.setPassword(S.students, payload.user, payload.pass); return this._afterTraining({ ok: true });
@@ -754,6 +786,7 @@ class LockServer {
     if (action === 'unlock') { this._send(code, { type: 'unlock' }); return { ok: true }; }
     if (action === 'forget') {
       const c = S.computers[code], l = this.live.get(code); if (!c || c.admin || (c.virtual && M.isFixed(c) && this._places)) return { ok: false, error: 'no-such-computer' };
+      for (const [, s] of this._bound(code)) delete s.home;
       delete S.computers[code]; this.live.delete(code); if (this._places) { M.setupPlaces(S); try { if (l) l.ws.close(); } catch {} }   // ако още работи, ще се появи отново като нов
       this.saveStore(); this.onChange('list'); return { ok: true }; }
     if (action === 'reserve') {
