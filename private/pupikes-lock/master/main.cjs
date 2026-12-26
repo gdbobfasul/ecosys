@@ -76,7 +76,23 @@ function createWin() {
   page();
 }
 
+// Пръстов отпечатък на машината: name + MAC-ове. -admin се заключва за компютъра, на който е пуснат пръв.
+function liveFp() { const macs = []; const n = os.networkInterfaces(); for (const k in n) for (const a of n[k] || []) if (!a.internal && a.mac && a.mac !== '00:00:00:00:00:00') macs.push(a.mac.toUpperCase()); return { host: os.hostname(), macs: [...new Set(macs)].sort() }; }
+function machineCheck() {
+  const MACH = path.join(app.getPath('userData'), 'machine.json'), live = liveFp();
+  let saved = null; try { saved = JSON.parse(fs.readFileSync(MACH, 'utf8')); } catch {}
+  if (!saved) { try { fs.writeFileSync(MACH, JSON.stringify({ ...live, firstAt: new Date().toISOString() })); } catch {} return true; }
+  if (saved.host === live.host || (saved.macs || []).some((m) => live.macs.includes(m))) return true;   // същата машина (търпи смяна на част от хардуера)
+  // Чужда машина: честен отказ + запис + (ако има ключове в .env) имейл; програмата не тръгва.
+  const info = { code: '-', peer: localIps()[0] || '?', host: live.host, macs: live.macs };
+  try { fs.appendFileSync(path.join(app.getPath('userData'), 'opiti-kradba.log'), new Date().toISOString() + ' admin-foreign ' + JSON.stringify(info) + '\n'); } catch {}
+  require('../shared/ask.cjs').ask('blocked', async (txt) => { try { await require('../shared/notify-mail.cjs').intrusion(SECRETS, 'admin-foreign', { ...info, contact: txt }); } catch {} return true; }).then(() => app.exit(0));
+  try { require('../shared/notify-mail.cjs').intrusion(SECRETS, 'admin-foreign', info).catch(() => {}); } catch {}
+  return false;
+}
+
 app.whenReady().then(() => {
+  if (!machineCheck()) return;
   access = new Access(path.join(app.getPath('userData'), 'access.json'), SECRETS);
   server = new LockServer({
     store: loadStore(), saveStore, media, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN),
@@ -92,6 +108,12 @@ app.whenReady().then(() => {
   backup = new Backup({ dir: app.getPath('userData'), flush: () => files.save(server.store), sign: () => ENV.read(SECRETS, ENV.SIGN), prefer: path.parse(path.resolve(SECRETS)).root.slice(0, 2), root: (!app.isPackaged && process.env.PL_BACKUP) || null,
     online: () => server.officeOnline(), send: (code, m) => { if (!server.officeOnline().some((x) => x.code === code)) return false; server._send(code, m); return true; } });
   server.onBackup = (code, m) => backup.onMsg(code, m);
+  // Непознат компютър (office извън мрежата, чужд админ, повторна home-инсталация): записваме следите и те известяваме по имейл.
+  const intruLog = path.join(app.getPath('userData'), 'opiti-kradba.log');
+  server.onIntrusion = (kind, info) => {
+    try { fs.appendFileSync(intruLog, new Date().toISOString() + ' ' + kind + ' ' + JSON.stringify(info) + '\n'); } catch {}
+    try { require('../shared/notify-mail.cjs').intrusion(SECRETS, kind, info).catch(() => {}); } catch {}
+  };
   const copy = () => backup.tick().catch((e) => console.error('копие:', e.message)); setTimeout(copy, 60000); setInterval(copy, 600000);
   const fr = () => { fresh = RELEASE ? NEW.look(RELEASE, app.getVersion()) : null; }; fr(); setInterval(fr, 600000);
   const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Install-n-Learn', 'learn.json'));

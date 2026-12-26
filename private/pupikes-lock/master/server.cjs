@@ -3,6 +3,8 @@
  * бележки, задачи, ценоразпис, счетоводство. Препредава команди и състояние към агентите. */
 'use strict';
 const crypto = require('crypto');
+const os = require('os');
+let NMAIL = null; try { NMAIL = require('../shared/notify-mail.cjs'); } catch {}
 const { WebSocketServer } = require('ws');
 let LAN = null; try { LAN = require('../shared/lan.cjs'); } catch { LAN = { newPair: () => undefined }; }   // няма го в Pupikes-Install-n-Learn
 const M =require('../shared/model.cjs');
@@ -22,6 +24,7 @@ const CONTROL_BLOCK_MS = 15 * 60 * 1000;        // …после адресът 
 
 // Каквото идва от чужд компютър, се чисти, преди да стигне до екрана на администратора.
 const CODE = /^PK-[0-9A-F]{4}-[0-9A-F]{4}$/, STATUS = (s) => (['waiting', 'active', 'expired', 'unlocked'].includes(s) ? s : 'waiting'), SEC = (n) => (n != null && Number.isFinite(Number(n)) ? Number(n) : null);
+const MACS = (a) => (Array.isArray(a) ? a : []).map(x => String(x || '').trim().toUpperCase()).filter(x => /^[0-9A-F]{2}([:-][0-9A-F]{2}){5}$/.test(x)).slice(0, 8);
 const DISKS = (a) => (Array.isArray(a) ? a : []).slice(0, 26).filter(d => d && /^[A-Za-z]:$/.test(d.drive)).map(d => ({ drive: d.drive, totalGB: Number(d.totalGB) || 0, freeGB: Number(d.freeGB) || 0 }));
 
 class LockServer {
@@ -114,15 +117,38 @@ class LockServer {
     return 'bad-password';
   }
 
+  // Истински компютри по MAC на мрежовите карти (до 8, за доказателство при кражба).
+  // Дали даден адрес е в мрежата на администратора (своя подмрежа или локален).
+  _sameLan(peer) {
+    peer = String(peer || '').replace(/^::ffff:/, '');
+    if (!peer || peer === '127.0.0.1' || peer === '::1' || peer.startsWith('net:')) return true;
+    const ifs = os.networkInterfaces();
+    for (const k in ifs) for (const a of ifs[k] || []) if (a.family === 'IPv4' && !a.internal) {
+      const m = a.netmask.split('.').map(Number), ip = a.address.split('.').map(Number), p = peer.split('.').map(Number);
+      if (p.length === 4 && ip.every((x, i) => (x & m[i]) === ((p[i] || 0) & m[i]))) return true;
+    }
+    return false;
+  }
+  _report(kind, info) { try { if (this.onIntrusion) this.onIntrusion(kind, info); } catch {} }
+
   _onConn(ws, req) {
     const peer = this._peer(req);
     let code = null, guest = null;          // guest = домашен компютър от интернет, който клубът още не познава: може само да влезе с потребител
     const enter = (m) => {
+      // Office само в мрежата на клуба: чужда подмрежа → отказ + известие до собственика (IP, MAC, име, час).
+      if (m.want === 'office' && this._places && !ws.__remote && code !== 'ADMIN' && !this._sameLan(peer)) {
+        const info = { code, peer, host: String(m.host || '').slice(0, 80), macs: MACS(m.macs) };
+        this._report('office-foreign', info); ws.__denied = { kind: 'office-foreign', info };
+        this._sendRaw(ws, { type: 'denied', reason: 'foreign' });
+        const timer = setTimeout(() => { try { ws.close(); } catch {} }, 20000); if (timer.unref) timer.unref(); return;   // чака по избор контакт от човека, после затваря
+      }
       const c = M.registerComputer(this.store, { code, host: String(m.host || '').slice(0, 80) }); guest = null; if (this._guests.get(code) === hail) this._guests.delete(code);
       // Програмата сама казва какъв е компютърът: home → домашен, office → офис на първото свободно място (номерът се сменя при администратора). През интернет не се става офис.
       if (m.want === 'home' && c.kind === 'unassigned') M.assignComputer(this.store, code, 'home');
       // Компютърът на самия администратор не става офис сам, за да не се заключи.
       if (m.want === 'office' && this._places && !ws.__remote && String(m.host || '').toLowerCase() !== require('os').hostname().toLowerCase() && c.kind !== 'office' && !c.admin) { M.assignComputer(this.store, code, 'office'); M.setupPlaces(this.store); }
+      if (Array.isArray(m.macs)) c.macs = MACS(m.macs);
+      if ((m.want === 'home' || m.want === 'office') && c.kind !== 'unassigned') c.declared = true;   // типът е подаден от програмата → не се сменя повече
       const pair = m.pair != null && !c.pair ? (c.pair = LAN.newPair()) : undefined; this.saveStore();   // ключът се дава веднъж, от клиент през мрежата на клуба (през интернет m.pair липсва)
       this.live.set(code, { wait: !!m.learn && !ws.__have, lang: ws.__lang || 'bg', ws, host: String(m.host || c.host || '').slice(0, 80), online: true, status: STATUS(m.status), remainingSec: SEC(m.remainingSec), warn: null, disks: DISKS(m.disks) });
       this._send(code, { type: 'welcome', code, seq: c.seq, name: c.name, kind: c.kind, slot: c.slot, pair });
@@ -134,6 +160,7 @@ class LockServer {
       let m; try { m = JSON.parse(buf); } catch { return; }
       // ── Контролен канал (операторски GUI по интернет) ──
       if (!m || typeof m !== 'object') return;
+      if (ws.__denied) { if (m.type === 'contact' && typeof m.text === 'string') { this._report(ws.__denied.kind, { ...ws.__denied.info, contact: String(m.text).slice(0, 2000) }); try { ws.close(); } catch {} } return; }
       if (m.type === 'control-hello') {
         const error = this._checkControl(m.password, peer);
         if (error) { this._sendRaw(ws, { type: 'control-denied', error }); ws.close(); return; }
@@ -212,6 +239,7 @@ class LockServer {
       this._controlFails.set(k, { n: (was ? was.n : 0) + 1, until: now + CONTROL_BLOCK_MS });
       return this._sendRaw(ws, { type: 'login-fail', error: 'bad' });
     }
+    for (const l of this.live.values()) if (l.ws && l.ws !== ws && l.ws.__user === t.user) { l.ws.__user = null; this._sendRaw(l.ws, { type: 'kicked' }); try { l.ws.close(); } catch {} }   // един курсист — само на един компютър
     ws.__user = t.user; setImmediate(() => this.onChange('list'));
     this._sendRaw(ws, { type: 'login-ok', user: t.user, name: LOGIN.find(S.students, t.user).name });
     if (this._lessons) for (const e of S.enrollments) if (e.user === t.user) this._sendRaw(ws, TR.courseData(S, e));   // в клуба ги праща _syncEnrolls
@@ -616,6 +644,7 @@ class LockServer {
       this._send(code, { type: 'rename', seq: c.seq, name: c.name }); this.onChange('list'); return r;
     }
     if (action === 'assign') {
+      const d = S.computers[code]; if (d && d.declared && !(payload && payload.place) && kind && kind !== d.kind) return { ok: false, error: 'fixed-type' };   // типът е подаден от самата програма
       const to = payload && payload.place && S.computers[payload.place], swap = to && !to.virtual, on = (x) => { const l = this.live.get(x); return !!l && l.online && l.status === 'active'; };
       if (this._places && payload && payload.place && (on(code) || (swap && on(to.code)))) return { ok: false, error: 'busy' };           // докато тече платено време, номерът не се сменя
       const r = swap ? M.swapPlaces(S, code, to.code) : payload && payload.place ? M.takePlace(S, code, payload.place) : M.assignComputer(S, code, kind, slot); if (!r.ok) return r;

@@ -73,7 +73,8 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
+function myMacs() { try { const n = os.networkInterfaces(), out = []; for (const k in n) for (const a of n[k] || []) if (!a.internal && a.mac && a.mac !== '00:00:00:00:00:00') out.push(a.mac.toUpperCase()); return [...new Set(out)].slice(0, 8); } catch { return []; } }
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: myMacs(), status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
@@ -82,6 +83,10 @@ function onMsg(m) {
   if (learn && learn.onMsg(m)) return;
   switch (m.type) {
     case 'away': if (learn) learn.online(false); break;             // програмата на администратора в момента не е пусната
+    case 'kicked':                                                   // курсистът е влязъл от друг компютър → тук излиза
+      if (learn) { learn.loggedOut && learn.loggedOut(); learn.online(true); } tell('Влезе от друг компютър. Един курсист може да е вписан само на едно място.'); break;
+    case 'denied':                                                   // office извън мрежата на клуба: честен отказ + поле за контакт
+      if (m.reason === 'foreign') require('../shared/ask.cjs').ask('blocked', () => true).then((txt) => { if (txt && /\S/.test(txt.replace(/^[^:]*:/gm, ''))) safeSend({ type: 'contact', text: txt }); }); break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
       if (curUrl !== RELAY && !cfg.masterUrl) {

@@ -7,7 +7,7 @@ function ask(show, check) {
   if (win) { win.show(); win.focus(); return Promise.resolve(null); }
   return new Promise((resolve) => {
     let got = null;
-    win = new BrowserWindow({ width: 560, height: show === 'role' ? 400 : 270, resizable: false, maximizable: false, minimizable: false, alwaysOnTop: show === 'code', backgroundColor: '#12151b',
+    win = new BrowserWindow({ width: 560, height: show === 'role' ? 400 : show === 'blocked' ? 560 : 270, resizable: false, maximizable: false, minimizable: false, alwaysOnTop: show === 'code' || show === 'blocked', backgroundColor: '#12151b',
       webPreferences: { preload: path.join(__dirname, 'ask-preload.cjs') } });
     win.setMenuBarVisibility(false);
     ipcMain.handle('pl-ask', async (e, v) => {
