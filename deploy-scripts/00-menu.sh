@@ -285,9 +285,9 @@ menu_body() {
     item "14" "View live logs" \
         "Дава SSH команда за 'journalctl -u kcy-chat -u kcy-eco3 -f' (live следене)." \
         "Полезно когато правиш deploy и искаш да видиш как се стартират."
-    item "15" "Setup Tailscale VPN" \
-        "Инсталира Tailscale на сървъра (VPS или VM) — нужно за failover." \
-        "Безплатно за лична употреба. Минава през SSH command."
+    item "15" "Пусни Tailscale на сървъра" \
+        "Включва частната връзка до сървъра, през която минават качванията. После тръгва сама и след рестарт на сървъра." \
+        "Пусни я, когато при качване пише „Tailscale недостъпен“. Ако поиска вход, показва връзка за потвърждаване."
     item "16" "Setup failover proxy (VPS)" \
         "На production VPS: превръща nginx в reverse proxy към VM." \
         "Ако VM падне → VPS автоматично пое. Изисква Tailscale на двете машини."
@@ -2763,24 +2763,7 @@ run_choice() {
 
         # ── FAILOVER ──
         15)
-            echo ""
-            target=$(ask_choice "На коя машина?" "VPS (${MAIN_DOMAIN})" "VM (100.119.216.84)")
-            case "$target" in
-                "VPS (${MAIN_DOMAIN})")
-                    echo ""
-                    echo "  Изпълни на VPS-а:"
-                    echo -e "  ${CYAN}ssh deploy@${MAIN_DOMAIN} -p 2222${NC}"
-                    echo -e "  ${CYAN}sudo /var/www/deploy/deploy-scripts/server/11-setup-tailscale.sh${NC}"
-                    ;;
-                "VM (100.119.216.84)")
-                    echo ""
-                    echo "  Изпълни на VM-а:"
-                    echo -e "  ${CYAN}ssh deploy@100.119.216.84${NC}"
-                    echo -e "  ${CYAN}sudo /var/www/deploy/deploy-scripts/server/11-setup-tailscale.sh${NC}"
-                    ;;
-                *) echo "Отказано" ;;
-            esac
-            press_enter
+            run_cmd bash "$SCRIPT_DIR/tailscale-on.sh"
             ;;
         16)
             echo ""

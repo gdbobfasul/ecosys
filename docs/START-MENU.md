@@ -50,7 +50,7 @@
 - **12) Setup domain / SSL** — SSH cmd за nginx + Let's Encrypt (изисква DNS A-запис).
 - **13) Service status** — SSH cmd за `systemctl status kcy-chat kcy-eco3 nginx`.
 - **14) View live logs** — SSH cmd за `journalctl -u ... -f`.
-- **15) Setup Tailscale VPN** — инсталира Tailscale (VPS или VM) — нужно за failover.
+- **15) Пусни Tailscale на сървъра** — Включва частната връзка до сървъра, през която минават качванията. После тръгва сама и след рестарт на сървъра. Пусни я, когато при качване пише „Tailscale недостъпен“. Ако поиска вход, показва връзка за потвърждаване.
 - **16) Setup failover proxy (VPS)** — превръща nginx на VPS в reverse proxy към VM (VM primary, VPS поема при срив). Изисква Tailscale на двете.
 - **17) Тест робот — инсталирай (Playwright + Chromium)** — npm install + сваля Chromium на сървъра, прави папка за репорти, рестартира kcy-diag. После пускаш робота от админ менюто на сайта: 🤖 Робот (/shared/robot.html). Chromium яде RAM — на малък сървър пускай по едно обхождане.
 - **18) Disable SSH password auth** — ⚠ само ключ за SSH. Само за сървъри с recovery console, НЕ за локалната VM.

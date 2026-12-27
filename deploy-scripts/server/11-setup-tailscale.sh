@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0093
+# Version: 1.0253
 ##############################################################################
 # KCY Ecosystem — Tailscale setup
 #
@@ -40,6 +40,19 @@ else
     echo "  Инсталирам Tailscale..."
     curl -fsSL https://tailscale.com/install.sh | sh
     echo -e "  ${GREEN}✓${NC} Tailscale инсталиран"
+fi
+
+# ═══ STEP 1б: УСЛУГАТА ═══ (спряна услуга = машината стои offline, макар че входът ѝ още важи)
+ts_online() { tailscale status --json 2>/dev/null | tr -d ' \n\t' | grep -qE '"Self":\{.*"Online":true' && tailscale status >/dev/null 2>&1; }
+ts_wait()   { local i; for i in $(seq 1 "${1:-20}"); do ts_online && return 0; sleep 1; done; return 1; }
+systemctl enable tailscaled >/dev/null 2>&1 && echo -e "  ${GREEN}✓${NC} ще тръгва сам след рестарт на машината"
+if ! systemctl is-active --quiet tailscaled; then
+    echo -e "  ${YELLOW}Услугата е спряна — пускам я...${NC}"
+    systemctl start tailscaled || { echo -e "  ${RED}✗ услугата не тръгва:${NC}"; journalctl -u tailscaled -n 15 --no-pager; exit 1; }
+    ts_wait 20 || true
+elif tailscale status >/dev/null 2>&1 && ! ts_wait 5; then
+    echo -e "  ${YELLOW}Услугата върви, но няма връзка — рестартирам я...${NC}"
+    systemctl restart tailscaled; ts_wait 20 || true
 fi
 
 # ═══ STEP 2: AUTHENTICATE ═══
