@@ -47,9 +47,10 @@ class Session {
   /* заключване по сигнал от мастера (дори да остава време — пази се за по-късно) */
   lockNow() { this.status = 'expired'; this.save(); this._emit(); }
 
-  /* отключване по сигнал от мастера */
+  /* „Отключи“ от администратора: с останало време то продължава да тече; без платено време компютърът е отключен
+     без брояч, докато администраторът не го заключи или не бъде рестартиран („waiting“ в залата значи пак заключен екран) */
   masterUnlock() {
-    this.status = this.remainingSec > 0 ? 'active' : 'waiting';
+    if (this.remainingSec > 0) this.status = 'active'; else { this.status = 'unlocked'; this.remainingSec = -1; }
     this.save(); this._emit();
   }
 
