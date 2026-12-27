@@ -25,7 +25,7 @@ function fmt(sec) {
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
   return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
 }
-function cmd(payload) { if (window.api) window.api.cmd(payload); }
+function cmd(payload) { if (payload.action === 'lock') unlockTry.delete(payload.code); if (window.api) window.api.cmd(payload); }
 
 /* ── Модален диалог (Electron НЕ поддържа window.prompt/confirm) ── */
 // options и text може да са функция от попълненото: тогава се преизчисляват при всяка промяна (before чете пресните данни).
@@ -184,10 +184,15 @@ async function updateProg(exe) { const r = await window.api.ask({ action: progRu
 const progKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeProgs(); } };
 function closeProgs() { progCode = null; $('#progs').style.display = 'none'; document.removeEventListener('keydown', progKey, true); }
 function openProgs(code, run) { progCode = code; progRun = !!run; delete $('#pgList').dataset.seen; $('#progs').style.display = 'flex'; $('#pgClose').onclick = closeProgs; document.addEventListener('keydown', progKey, true); $('#pgClose').focus(); drawProgs(); cmd({ action: 'programs', code }); askLatest(); }
-// Unlock: ако до 4 секунди компютърът не се отключи, казва защо.
+// Unlock: ако до 10 секунди компютърът нито веднъж не се отключи, казва защо. Натиснато след това „Заключи“ (или ново „Отключи“) спира чакането.
+const unlockTry = new Map();
 async function unlockPc(code) {
-  cmd({ action: 'unlock', code }); await new Promise((r) => setTimeout(r, 4000));
-  const c = (window.__lastList || []).find((x) => x.code === code); if (!c || c.status === 'unlocked' || c.status === 'active') return;
+  const me = {}; let c = null; unlockTry.set(code, me); cmd({ action: 'unlock', code });
+  for (let i = 0; i < 50; i++) {
+    await new Promise((r) => setTimeout(r, 200)); if (unlockTry.get(code) !== me) return;
+    c = (window.__lastList || []).find((x) => x.code === code); if (!c || c.status === 'unlocked' || c.status === 'active') return void unlockTry.delete(code);
+  }
+  unlockTry.delete(code);
   await uiConfirm(T(c.online ? 'ulNo' : 'ulOff', { code }));
 }
 

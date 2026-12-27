@@ -74,8 +74,10 @@ get('shots', async ({ do: what, code, name }) => {
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
   return { ok: false };
 }, true);
-get('get-new', () => fresh && fresh.version, true);
-get('install-new', () => { if (!fresh || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
+// Поглежда се при всяко питане и при самото натискане: след нова компилация старият инсталатор вече го няма.
+const lookNew = () => (fresh = RELEASE ? NEW.look(RELEASE, app.getVersion()) : null);
+get('get-new', () => (lookNew() || {}).version || null, true);
+get('install-new', () => { if (!lookNew() || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
 // Копията: do = state | now | copies | restore | file
 let seen = []; get('backup', async (q) => {
   if (q.do === 'now') { backup.set(q); return backup.run(); }
@@ -148,7 +150,6 @@ app.whenReady().then(async () => {
     net.mail(kind, info).then((ok) => ok || require('../shared/notify-mail.cjs').intrusion(SECRETS, kind, info).then((r) => { if (!r.ok) note('писмото не тръгна', { why: r.reason || r.status }); })).catch(() => {});
   };
   const copy = () => backup.tick().catch((e) => console.error('копие:', e.message)); setTimeout(copy, 60000); setInterval(copy, 600000);
-  const fr = () => { fresh = RELEASE ? NEW.look(RELEASE, app.getVersion()) : null; }; fr(); setInterval(fr, 600000);
   const sync = link(server, path.join(app.getPath('appData'), 'Pupikes-Install-n-Learn', 'learn.json'));
   sync(); setInterval(sync, 10000);
 });

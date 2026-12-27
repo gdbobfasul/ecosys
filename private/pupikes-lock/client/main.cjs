@@ -114,7 +114,7 @@ function onMsg(m) {
       if (m.reason === 'reinstall') { asking = false; foreign('reinstall', (text) => { contactText = null; safeSend({ type: 'contact', text }); }); } break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
-      runs.online(); shots.online(true); programs.report();
+      runs.online(); shots.online(true); programs.report(); safeSend({ type: 'run-ready', run: canRun() });      // мостът пази старото hello: режимът вкъщи се казва наново
       if (curUrl !== RELAY && !cfg.masterUrl) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(T(HOME ? 'linkHome' : 'linkOffice')); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
