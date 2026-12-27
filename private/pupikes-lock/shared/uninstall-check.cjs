@@ -14,11 +14,12 @@ function goneMsg(file, pass) {
   return null;
 }
 function check(app, file, club) {
-  const home = club === 'home', code = home ? null : needs(file); if (home ? !owners(file).length : !code) return app.exit(0);
+  const home = club === 'home', code = home ? null : needs(file), clean = async () => { try { await require('../client/run.cjs').remove(); } catch {} };
+  if (home ? !owners(file).length : !code) return void clean().then(() => app.exit(0));
   app.setPath('userData', path.join(os.tmpdir(), 'pupikes-uninstall')); app.on('window-all-closed', () => {}); let bad = 0, msg = null, lang = read(file).lang; const A = require('./ask.cjs'); A.useLang({ get: () => lang, set: (c) => { lang = c; } });      // клиентът още работи със своята папка
   const fits = (v) => (home ? !!(msg = goneMsg(file, v)) : v.trim().toUpperCase() === code.toUpperCase());
   app.whenReady().then(() => require('./ask.cjs').ask(home ? 'pass' : 'code', (v) => { if (fits(v)) return true; if (++bad >= 5) setImmediate(() => app.exit(3)); return false; })).then(async (v) => {
-    if (v == null) return app.exit(3); if (!home) { try { await require('../client/run.cjs').remove(); } catch {} return app.exit(0); }
+    if (v == null) return app.exit(3); await clean(); if (!home) return app.exit(0);
     const G = require('./guard.cjs'); let r = null; for (let i = 0; i < 2 && !r; i++) r = await G.askHub((!app.isPackaged && process.env.PL_RELAY) || G.RELAY, msg);
     // Без връзка програмата пак се маха: човекът не е заключен с нея, но клубът трябва да го освободи ръчно.
     if (r) r.close(); else await A.say(require('./texts.cjs').all(() => app.getName()), ['noServer']);

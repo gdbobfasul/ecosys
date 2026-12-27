@@ -27,7 +27,7 @@ const CONTROL_BLOCK_MS = 15 * 60 * 1000;        // …после адресът 
 const CODE = /^PK-[0-9A-F]{4}-[0-9A-F]{4}$/, STATUS = (s) => (['waiting', 'active', 'expired', 'unlocked'].includes(s) ? s : 'waiting'), SEC = (n) => (n != null && Number.isFinite(Number(n)) ? Number(n) : null);
 const MACS = (a) => (Array.isArray(a) ? a : []).map(x => String(x || '').trim().toUpperCase()).filter(x => /^[0-9A-F]{2}([:-][0-9A-F]{2}){5}$/.test(x)).slice(0, 8);
 const VER = (v) => (typeof v === 'string' && /^\d{1,4}(\.\d{1,5}){1,3}$/.test(v) ? v : '');      // версията на клиента; до 1.0.51 не я казваше
-const CANRUN = (r) => (r && r.v === 1 ? { v: 1, admin: r.admin === true } : null);
+const CANRUN = (r) => (r && r.v === 1 ? { v: 1, admin: r.admin === true, watch: Number(r.watch) > 0 ? Number(r.watch) : 0 } : null);
 const DISKS = (a) => (Array.isArray(a) ? a : []).slice(0, 26).filter(d => d && /^[A-Za-z]:$/.test(d.drive)).map(d => ({ drive: d.drive, totalGB: Number(d.totalGB) || 0, freeGB: Number(d.freeGB) || 0 }));
 
 class LockServer {
@@ -575,7 +575,7 @@ class LockServer {
       const who = c.kind === 'home' && l.online && l.ws && l.ws.__user || null, person = who && LOGIN.find(this.store.students, who);      // вкъщи: кой курсист е влязъл с потребителя и паролата си
       const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : who ? (this.store.enrollments || []).filter(e => e.user === who) : [];
       return {
-        code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot, ver: c.ver == null ? null : c.ver, shot: this._places ? this.runs.shotState(c.code) : null, progs: c.progs || null, upd: this._places && c.progs ? this.runs.updates(c.code) : null, opn: this._places && c.progs ? this.runs.updates(c.code, 'open') : null,
+        code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot, ver: c.ver == null ? null : c.ver, shot: this._places ? this.runs.shotState(c.code) : null, watch: c.kind === 'home' && l.online && l.run && l.run.watch || 0, progs: c.progs || null, upd: this._places && c.progs ? this.runs.updates(c.code) : null, opn: this._places && c.progs ? this.runs.updates(c.code, 'open') : null,
         user: (own && own.booking && !own.left ? own.booking.name : c.user) || null, admin: !!c.admin, busy: !!c.busy, virtual: !!c.virtual, fixed: this._places && M.isFixed(c),
         online: !!l.online, status: c.admin ? (own && own.sec ? 'active' : own && l.status === 'expired' ? 'over' : 'admin') : c.virtual ? 'empty' : l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: own ? own.sec : (l.remainingSec == null ? null : l.remainingSec),

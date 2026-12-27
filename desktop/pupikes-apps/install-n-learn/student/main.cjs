@@ -42,7 +42,9 @@ function connect() {
 // Клиентът на клуба е спрян: и ние спираме, но не по средата на урок.
 let lonely = null; function leave() { if (global.__learnBusy()) lonely = setTimeout(leave, 60000); else app.quit(); }
 global.__setClub = (url) => { if (url !== viaClub) { viaClub = url; connect(); } };
+let watchUntil = 0;      // домашният човек е разрешил всичко до този час (режимът е в Pupikes-Club-Client-home)
 function onMsg(m) {
+  if (m.type === 'watch') { watchUntil = Number(m.until) || 0; return; }
   if (m.type === 'club') { clubHome = m.home; cfg.code = m.code; wasBusy = ''; if (!clubHome) { user = session = cfg.login = null; } send({ type: 'lang', lang: cfg.lang }); send({ type: 'who', user: cfg.login ? cfg.login.user : null }); show(); return; }
   if (m.type === 'show') return showMain();
   if (m.type === 'away') { connected = false; show(); return; }
@@ -77,7 +79,7 @@ async function install(m) {
   if (installing) { if (installing !== key) setTimeout(() => install(m), 3000); return; }
   if (!cfg.installed[key]) {
     installing = key; busyNow();
-    try { cfg.installed[key] = await I.run({ proposal: p, licenseKey: m.licenseKey, disks, lang: cfg.lang, documents: app.getPath('documents'), ask: async (o) => { if (!clubHome) return true; showMain(); return (await dialog.showMessageBox(win, o)).response === 1; } }); }
+    try { cfg.installed[key] = await I.run({ proposal: p, licenseKey: m.licenseKey, disks, lang: cfg.lang, documents: app.getPath('documents'), ask: async (o) => { if (!clubHome || Date.now() < watchUntil) return true; showMain(); return (await dialog.showMessageBox(win, o)).response === 1; } }); }
     catch (e) { cfg.installed[key] = { status: 'failed', log: String(e.message || e).slice(0, 300) }; }
     installing = null; busyNow();
   }

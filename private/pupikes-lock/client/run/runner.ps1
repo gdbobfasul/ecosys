@@ -29,7 +29,7 @@ while ($idle -lt 3) {
     $res = "$out\$($j.job).json"
     if ((Test-Path -LiteralPath $done) -and ([IO.File]::ReadAllLines($done) -ccontains $j.job)) { continue }
     $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-    if ($now -ge $j.exp -or $now -le ($j.exp - 172800000)) { Save-Club @{ job = $j.job; code = 1; late = $false; log = 'CLOCK' } $res; continue }
+    if ($now -ge $j.exp -or ($cfg.until -and $now -ge $cfg.until) -or $now -le ($j.exp - 172800000)) { Save-Club @{ job = $j.job; code = 1; late = $false; log = 'CLOCK' } $res; continue }
     [IO.File]::AppendAllText($done, "$($j.job)`r`n"); $d = "$work\$($j.job)"; New-Item -ItemType Directory $d | Out-Null
     try { $r = Invoke-Club $j.script $d $Minutes } catch { $r = @{ code = 1; late = $false; log = "$_" } }
     $r.job = $j.job; Save-Club $r $res; Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue

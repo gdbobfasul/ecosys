@@ -151,9 +151,14 @@ const oldVer = (c) => !c.ver || (ownVer !== '' && older(c.ver, ownVer));
 function showVer(td, c) {
   if (c.admin || c.virtual || c.ver == null) return;
   const d = document.createElement('div'), old = oldVer(c); d.className = 'ver' + (old ? ' old' : ''); d.textContent = (old ? '⚠ ' : '') + [c.ver && 'v' + c.ver, old && T('rnOld')].filter(Boolean).join(' — '); td.appendChild(d);
-  if (!ADMIN() || !window.api || !window.api.getLatest) return;
-  const b = document.createElement('button'), n = (c.progs || []).filter((p) => isOld(p)).length; b.className = 'shot-tag upd'; b.textContent = '⟳' + (n ? ' ' + n : ''); b.title = T('pgOpen'); b.setAttribute('aria-label', T('pgOpen') + ': ' + c.code); b.onclick = () => openProgs(c.code); td.appendChild(b);
-  const r = document.createElement('button'); r.className = 'shot-tag upd'; r.textContent = '🖥'; r.title = T('poOpen'); r.setAttribute('aria-label', T('poOpen') + ': ' + c.code); r.onclick = () => openProgs(c.code, true); td.append(' ', r);
+}
+// Иконите на реда: ⟳ обнови програма, 🖥 пусни програма, 📷 скрийншоти. Последната отваря направените; няма ли — прави нов.
+function rowIcons(td, c) {
+  if (!ADMIN() || c.admin || c.virtual || c.kind === 'unassigned' || !window.api || !window.api.getLatest) return;
+  const box = document.createElement('div'), n = (c.progs || []).filter((p) => isOld(p)).length, w = shotWait.has(c.code); box.className = 'icons';
+  const icon = (text, tip, go, off) => { const b = document.createElement('button'); b.className = 'shot-tag upd'; b.textContent = text; b.title = tip; b.setAttribute('aria-label', tip + ': ' + c.code); b.disabled = !!off; b.onclick = go; box.appendChild(b); };
+  icon('⟳' + (n ? ' ' + n : ''), T('pgOpen'), () => openProgs(c.code)); icon('🖥', T('poOpen'), () => openProgs(c.code, true));
+  icon((w ? '⏳' : '📷') + (c.shots ? ' ' + c.shots : ''), T(c.shots ? 'shOpen' : 'shTake'), () => (c.shots ? openShots(c) : takeShot(c.code)), w || (!c.shots && !c.online)); td.appendChild(box);
 }
 // Програмите на един компютър. Старата е бутон: натискането я обновява. Какво има и кое е ново се пита при всяко отваряне.
 let latest = {}, latestOk = true, progCode = null, progRun = false;      // progRun: същият екран, но натискането пуска програмата
@@ -231,11 +236,9 @@ function updateRow(R, c) {
     R.numInput.disabled = c.kind === 'office' || !ADMIN(); R.tr.classList.toggle('soon', !!c.virtual); R.tr.classList.toggle('fresh', c.kind === 'unassigned');
     for (const x of [R.hoursInput, R.buyBtn]) x.disabled = !c.online || c.kind === 'unassigned' || (c.busy && c.status !== 'active');
     R.numInput.parentNode.style.visibility = c.kind === 'unassigned' ? 'hidden' : ''; R.numInput.nextSibling.style.visibility = c.kind === 'office' || !ADMIN() ? 'hidden' : '';
-    R.tdCode.textContent = c.admin || c.virtual ? '' : c.code; showVer(R.tdCode, c);
+    R.tdCode.textContent = c.admin || c.virtual ? '' : c.code; showVer(R.tdCode, c); rowIcons(R.tdCode, c);
   }
-  if (c.shots && ADMIN() && window.api && window.api.shots) {                       // малка значка: този компютър има скрийншоти
-    const b = document.createElement('button'); b.className = 'shot-tag'; b.textContent = '📷 ' + c.shots; b.title = T('shOpen'); b.setAttribute('aria-label', T('shOpen') + ': ' + c.shots); b.onclick = () => openShots(R.c); R.tdSt.appendChild(b);
-  }
+  if (c.watch) { const d = document.createElement('div'); d.className = 'st watch'; d.textContent = '👁 ' + T('waOn', { time: clock(c.watch) }); R.tdSt.appendChild(d); }
   R.tdRem.textContent = (c.admin && !c.remainingSec) || c.virtual ? '' : fmt(c.remainingSec);
   fillActions(R.tdActions, c);
 }
@@ -254,7 +257,8 @@ async function openShots(c) {
   const save = async () => { const r = await window.api.shots({ do: 'save', code, name: list[i] }); if (r && (r.ok || r.error !== 'cancel')) msg.textContent = T(r.ok ? 'shSaved' : 'shBad'); };
   const key = (e) => { const f = { Escape: close, ArrowLeft: () => go(-1), ArrowRight: () => go(1), Delete: del }[e.key]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
   $('#shName').textContent = '📷 ' + (c.kind === 'office' ? '№' + c.slot + ' ' : '') + ((c.name && c.name !== String(c.seq) ? c.name : c.host) || code);
-  for (const [id, k, f] of [['shSave', 'shSave', save], ['shDel', 'shDel', del], ['shClose', 'shClose', close]]) { $('#' + id).textContent = T(k); $('#' + id).onclick = f; }
+  for (const [id, k, f] of [['shNew', 'shTake', () => { close(); takeShot(code); }], ['shSave', 'shSave', save], ['shDel', 'shDel', del], ['shClose', 'shClose', close]]) { $('#' + id).textContent = T(k); $('#' + id).onclick = f; }
+  $('#shNew').textContent = '📷 ' + T('shTake'); $('#shNew').disabled = !c.online;
   const size = async () => { const n = await window.api.shots({ do: 'size' }); $('#shFolder').textContent = T('shFolder') + (n > 0 ? ' (' + (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB)' : ''); };
   size(); $('#shFolder').onclick = () => window.api.shots({ do: 'folder' });
   $('#shPrev').onclick = () => go(-1); $('#shNext').onclick = () => go(1); document.addEventListener('keydown', key, true); box.style.display = 'flex'; $('#shClose').focus(); show();
@@ -302,7 +306,6 @@ function fillActions(td, c) {
   if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
   if (!LEARN) wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
   if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => unlockPc(c.code)));
-  if (!LEARN && ADMIN() && c.online && c.kind !== 'unassigned') { const w = shotWait.has(c.code), b = mk((w ? '⏳ ' : '📷 ') + T('shTake'), '', () => takeShot(c.code)); b.disabled = w; wrap.appendChild(b); }
   if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   const office = c.kind === 'office' && !LEARN;
   if (office) {

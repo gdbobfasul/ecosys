@@ -39,7 +39,7 @@ const A = 'PK-AAAA-0001', H = 'PK-CCCC-0003';
     assert.strictEqual(await x.asked(), 'LOCKED'); assert(!sent); lock = false; assert.strictEqual(await x.asked(), 'ok'); x.onMsg({ type: 'shot-ok', id: sent.id, ok: true }); assert.deepStrictEqual(said, ['shotBy']); });
   await test('надписите ги има на 15-те езика; гледа само администраторът', () => {
     const r = {}; new Function('window', 'document', 'navigator', 'localStorage', fs.readFileSync(path.join(__dirname, '../master/renderer/i18n.js'), 'utf8'))(r, {}, {}, {}); assert.strictEqual(r.PLI18N.LANGS.length, 15);
-    for (const [l] of r.PLI18N.LANGS) for (const k of ['shOpen', 'shSave', 'shDel', 'shClose', 'shSaved', 'shBad', 'shFolder', 'shTake', 'shNoAns', 'shNo', 'shLock', 'shBad2']) { const v = r.PLI18N.tr(l, k); assert(v && v !== k, l + ' ' + k); if (l !== 'en' && k !== 'shX') assert.notStrictEqual(v, r.PLI18N.tr('en', k), l + ' ' + k); }
+    for (const [l] of r.PLI18N.LANGS) for (const k of ['shOpen', 'shSave', 'shDel', 'shClose', 'shSaved', 'shBad', 'shFolder', 'shTake', 'shNoAns', 'shNo', 'shLock', 'shBad2', 'waOn']) { const v = r.PLI18N.tr(l, k); assert(v && v !== k, l + ' ' + k); if (l !== 'en' && k !== 'shX') assert.notStrictEqual(v, r.PLI18N.tr('en', k), l + ' ' + k); }
     assert(/get\('shots',[\s\S]*?\n\}, true\);/.test(fs.readFileSync(path.join(__dirname, '../master/main.cjs'), 'utf8'))); });
   ws.close(); srv.stop(); fs.rmSync(T, { recursive: true, force: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
 })();

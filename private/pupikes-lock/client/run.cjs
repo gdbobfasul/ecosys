@@ -36,11 +36,11 @@ Save-Club $r ${q(res)}; Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction
   try { return c === DECLINED ? { declined: true } : read(res) || LOST; } finally { gone(d); }
 }
 
-module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, base = BASE, start = () => run(path.join(SYS, 'schtasks.exe'), ['/run', '/tn', TASK]), lift = asAdminHome, tools = null, poll = 2000 }) => {
+module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, trusted = () => false, base = BASE, start = () => run(path.join(SYS, 'schtasks.exe'), ['/run', '/tn', TASK]), lift = asAdminHome, tools = null, poll = 2000 }) => {
   // st.todo: { job → съобщението, както е дошло }, st.out: неприети резултати, st.done: приключени номера
   const st = Object.assign({ todo: {}, going: null, out: {}, done: [] }, read(file) || {}); let busy = false;
   const save = () => { try { fs.writeFileSync(file + '.tmp', JSON.stringify(st)); fs.renameSync(file + '.tmp', file); } catch (e) { log('команди, запис: ' + e.message); } };
-  const setupOk = () => { const j = read(path.join(base, 'runner.json')); return !!(j && j.code === code && j.ver === VER && j.mod === mod().mod); };
+  const setupOk = () => { const j = read(path.join(base, 'runner.json')); return !!(j && j.code === code && j.ver === VER && j.mod === mod().mod && (!home || Number(j.until) > Date.now())); };      // вкъщи разрешението е със срок
   const mod = () => { const std = (s) => Buffer.from(s, 'base64url').toString('base64'); return { mod: std(pub.n), exp: std(pub.e) }; };
   const say = (job, r) => { if (r.state !== 'run') { st.out[job] = r; save(); } send({ type: 'run-result', job, ...r }); };
   const verdict = (r) => (r.declined ? { state: 'refused', log: '' } : { state: r.late ? 'fail' : r.code === 0 ? 'done' : r.code === 3010 || r.code === 1641 ? 'reboot' : 'fail', code: r.code, log: (r.late ? 'TIMEOUT ' + LIMIT + ' min\n' : r.code && ![3010, 1641].includes(r.code) ? 'exit ' + r.code + '\n' : '') + (r.log || '') });
@@ -62,7 +62,7 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, base =
         if (r.error && !again) { finish(job, { state: 'fail', code: 1, log: { sign: 'BAD SIGNATURE', other: 'OTHER COMPUTER', clock: 'CLOCK' }[r.error] }); continue; }
         if (home) { const yes = await confirm(r.job); if (yes === null) return void setTimeout(work, 60000).unref(); if (!yes) { finish(job, { state: 'refused', log: '' }); continue; } }      // null: в момента е отворен друг въпрос
         st.going = job; save(); say(job, { state: 'run' }); let x;
-        try { x = r.job && r.job.tool ? (tools && tools[r.job.tool] ? await tools[r.job.tool](String(r.job.auth || ''), r.job) : { code: 1, log: 'OLD VERSION' }) : r.job && r.job.as === 'user' ? await asUser(r.job.script) : home ? await lift(r.job.script) : await runner(job, m); } catch (e) { x = { code: 1, log: e.message }; }
+        try { x = r.job && r.job.tool ? (tools && tools[r.job.tool] ? await tools[r.job.tool](String(r.job.auth || ''), r.job) : { code: 1, log: 'OLD VERSION' }) : r.job && r.job.as === 'user' ? await asUser(r.job.script) : home && !(trusted() && setupOk()) ? await lift(r.job.script) : await runner(job, m); } catch (e) { x = { code: 1, log: e.message }; }
         finish(job, verdict(x));
       }
     } finally { busy = false; }
@@ -78,8 +78,8 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, base =
       else { st.todo[job] = { p: m.p, sig: m.sig }; save(); work(); } return true;
     },
     // Едно „Да“ на компютър в залата. Връща true, ако вече е разрешено.
-    async setup() {
-      const json = JSON.stringify({ ver: VER, code, ...mod() }), files = ['core.ps1', 'runner.ps1'].map((n) => `${q(n)}=${q(bom(text(n)).toString('base64'))}`).join(';');
+    async setup(until) {
+      const json = JSON.stringify({ ver: VER, code, ...mod(), ...(home && { until }) }), files = ['core.ps1', 'runner.ps1'].map((n) => `${q(n)}=${q(bom(text(n)).toString('base64'))}`).join(';');
       const c = await elevated(`$Base = ${q(base)}; $Files = @{${files}}; $Json = ${q(json)}\n${text('setup.ps1')}`); log('разрешение за команди: ' + (setupOk() ? 'да' : 'не (' + c + ')')); return setupOk();
     },
   };
