@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Прави apk/updates.json — по него приложенията разбират, че има нова версия (версия, файл, sha256).
 //   node gen-updates.mjs <файлове за качване…>      (вика го sync-apps.sh)
 // android: само APK-та с вграден ъпдейт (…/site/); windows: по apk/other/desktop.json (publish-desktop.cjs).
@@ -26,6 +26,8 @@ try {
 const out = { v: 1, android: { ...base.android }, windows: { ...base.windows }, store: { ...base.store } };
 
 for (const id of ['pupikes-lock']) delete out.windows[id];   // спрени програми (старата обща на клуба)
+// Клубът е на сайта само като Setup: portable файлът се маха без код и не пази компютъра.
+for (const id of ['pupikes-club-client-office', 'pupikes-club-client-home']) if (out.windows[id]) { out.windows[id] = { ...out.windows[id] }; delete out.windows[id].portable; }
 
 function aapt() {
   const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || 'D:/Android/Sdk';

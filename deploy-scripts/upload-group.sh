@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0252
+# Version: 1.0253
 # Качва на pupikes.app САМО избраните програми (точки 113 и 122). Другите приложения, каталогът, домейните и
 # правните страници не се пипат — за тях е точка 8 (целият сайт).
 #   upload-group.sh club                       -office, -home, Install-n-Learn и Manager (той ги носи в себе си)
@@ -7,10 +7,11 @@
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
 F=()
+setup() { F+=("apk/$1-Setup.exe"); }          # клубът: само Setup (portable се маха без код)
 pc()    { F+=("apk/$1-Setup.exe" "apk/$1-portable.exe"); }
 phone() { F+=("apk/other/site/$1-android-release.apk"); }
 for a in "$@"; do case "$a" in
-    club)            pc Pupikes-Club-Client-office; pc Pupikes-Club-Client-home; pc Pupikes-Install-n-Learn; pc Pupikes-Manager ;;
+    club)            setup Pupikes-Club-Client-office; setup Pupikes-Club-Client-home; export KCY_SYNC_CATALOG=1; pc Pupikes-Install-n-Learn; pc Pupikes-Manager ;;
     manager)         pc Pupikes-Manager; phone Pupikes-Manager ;;
     sendto)          pc PupikesSendTo; phone PupikesSendTo ;;
     desk)            pc Pupikes-Desk; phone Pupikes-Desk ;;
@@ -51,6 +52,10 @@ const fs = require('fs'), path = require('path'), own = JSON.parse(fs.readFileSy
   for (const f of process.argv.slice(2).map((x) => path.basename(x))) {
     const a = all(own).find((x) => x.file === f), b = all(live).find((x) => x.file === f), ok = a && b && a.sha256 === b.sha256; if (!ok) bad++;
     console.log('  ' + (ok ? '✓' : '✗') + ' ' + f + ' ' + (b ? b.version : 'липсва в списъка'));
+  }
+  if (process.env.KCY_SYNC_CATALOG === '1') for (const v of ['office', 'home']) {
+    const f = `Pupikes-Club-Client-${v}-portable.exe`, r = await fetch('https://pupikes.app/' + f, { method: 'HEAD', cache: 'no-store' }), gone = [401, 404].includes(r.status) && !all(live).some((x) => x.file === f); if (!gone) bad++;
+    console.log('  ' + (gone ? '✓' : '✗') + ' ' + f + (gone ? ' — махнат от сайта' : ' — още е на сайта'));
   }
   process.exit(bad ? 1 : 0);
 })().catch((e) => { console.log('  ✗ сайтът не отговори: ' + e.message); process.exit(1); });

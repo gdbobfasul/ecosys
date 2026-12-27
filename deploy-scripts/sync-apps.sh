@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0252
+# Version: 1.0253
 ##############################################################################
 # Pupikes — Прехвърли САМО приложенията (папката apk/: каталог + инсталационни
 # файлове) към ЕДИН ИЛИ ПОВЕЧЕ сървъра, последователно. Архивира веднъж, качва
@@ -112,7 +112,7 @@ done
 if [ -z "$KCY_APPS_ONLY" ]; then for f in apk/other/site/*-release.apk; do [ -f "$f" ] && CAND_BIN+=("$f"); done; fi
 # Само избрани файлове: каталогът и другите приложения не се пипат, на сайта се сменят само тези версии.
 if [ -n "$KCY_SYNC_FILES" ]; then
-    CAND_CAT=(); CAND_BIN=()
+    CAND_CAT=(); CAND_BIN=(); [ "${KCY_SYNC_CATALOG:-0}" = 1 ] && CAND_CAT+=("apk/catalog.json")
     for f in $KCY_SYNC_FILES; do [ -s "$f" ] || { echo -e "${RED}✗ няма ${f} — първо създай инсталаторите${NC}"; exit 1; }; CAND_BIN+=("$f"); done
 fi
 # Списъкът с версии, по който приложенията разбират, че има ъпдейт (apk/updates.json).
@@ -292,6 +292,11 @@ for TNAME in "${VALID[@]}"; do
         echo -e "  ${RED}✗ $TNAME — сглобяването на архива на сървъра се провали${NC}"; FAILED+=("$TNAME"); continue
     fi
 
+    # Приемникът в staging се опреснява от проекта, за да важат и последните промени в него (спрени файлове и др.).
+    case "$REMOTE_SCRIPT" in "$STAGING"/*)
+        tr -d '\r' < deploy-scripts/server/17-sync-apps.sh | $SSH "${USER}@${SERVER}" "mkdir -p '${REMOTE_SCRIPT%/*}' && cat > '${REMOTE_SCRIPT}.new' && bash -n '${REMOTE_SCRIPT}.new' && chmod 755 '${REMOTE_SCRIPT}.new' && mv -f '${REMOTE_SCRIPT}.new' '${REMOTE_SCRIPT}'" \
+            || echo -e "  ${YELLOW}! сървърният скрипт не се опресни — ползвам стария${NC}" ;;
+    esac
     echo -e "${YELLOW}  [3] Прилагане на сървъра (overlay в /var/www/html/apk)...${NC}"
     if ssh -t -o ConnectTimeout=90 -o ServerAliveInterval=15 -p ${PORT} "${USER}@${SERVER}" "sudo ${REMOTE_SCRIPT} '${REMOTE_TAR}'"; then
         echo -e "  ${GREEN}✓ $TNAME — приложенията са прехвърлени${NC}"

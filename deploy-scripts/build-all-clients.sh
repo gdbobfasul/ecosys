@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0252
+# Version: 1.0253
 ##############################################################################
 # KCY — ЕДИННА компилация на ВСИЧКИ клиентски приложения (един източник на истина).
 #
@@ -80,7 +80,7 @@ eta_plan() {
     [ "$DO_SENDTO" = 1 ] && printf 'app:private/pupikes-sendto:%s\t90\n' "$PRIV_ONLY"
     [ "$DO_DESK" = 1 ] && printf 'app:private/pupikes-desk:%s\t90\n' "$PRIV_ONLY"
     [ "$DO_MPHONE" = 1 ] && [ "$PRIV_ONLY" != exe ] && printf 'app:manager-phone\t60\n'
-    if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != apk ]; then printf 'app:club\t60\n'; for _n in authenticator organizer chat install-n-learn ai tools manager; do printf 'exe:%s\t60\n' "$_n"; done; fi
+    if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != apk ]; then printf 'app:club\t60\n'; [ "$SCOPE" = apps ] || printf 'app:club-portable\t45\n'; for _n in authenticator organizer chat install-n-learn ai tools manager; do printf 'exe:%s\t60\n' "$_n"; done; fi
     [ "$DO_DOM" = 1 ] && printf 'app:dom:%s\t300\n' "$PRIV_ONLY"
 }
 eta_start 97 < <(eta_plan)
@@ -178,6 +178,14 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
           npm run dist >release-build.log 2>&1 || { tail -5 release-build.log; exit 1; }
           rm -f release-build.log   # build-variants.cjs сам слага клиентските в apk/; админската остава в release/
         ) && { rs_mark "app:club"; built "app:club"; } || { rs_fail "app:club"; echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"; }
+        fi
+        # Portable на -office и -home: само в точка 7 (всички приложения). Остават в private/pupikes-lock/release, не се качват на сайта.
+        if [ "$SCOPE" != apps ]; then
+            if same "app:club-portable"; then eta_skip "app:club-portable"
+            else
+                eta_step "app:club-portable" "portable на клуба"
+                ( cd "$PROJECT_ROOT/private/pupikes-lock" && node build-variants.cjs office home --portable ) && built "app:club-portable" || echo -e "  ${YELLOW}! portable на клуба не се направи — пропуснато${NC}"
+            fi
         fi
         # Програмите: готовите от предишното пускане се прескачат. Manager носи всички → зависи от кода на всички.
         _todo=()

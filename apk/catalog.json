@@ -1315,7 +1315,7 @@
      "download": true,
      "legal": false,
      "files": {
-      "windows": "Pupikes-Club-Client-office-portable.exe"
+      "windows": "Pupikes-Club-Client-office-Setup.exe"
      }
     },
     {
@@ -1326,7 +1326,7 @@
      "download": true,
      "legal": false,
      "files": {
-      "windows": "Pupikes-Club-Client-home-portable.exe"
+      "windows": "Pupikes-Club-Client-home-Setup.exe"
      }
     },
     {

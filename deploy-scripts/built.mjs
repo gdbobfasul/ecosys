@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Version: 1.0252
+// Version: 1.0253
 // built.mjs — помни от какъв код е направено всяко приложение, за да се прави наново само промененото (точка 7).
 //   node deploy-scripts/built.mjs same <ключ…>   пише ключовете без промяна (по един на ред); код 0 = всички са такива
 //   node deploy-scripts/built.mjs done <ключ…>   приложението е направено → записва отпечатъка и готовите файлове
@@ -8,7 +8,7 @@
 // Отпечатък = sha256 от всички файлове, от които се прави приложението. Смени ли се и една буква, е друг.
 // Прескача се само при KCY_ONLY_CHANGED=1 (слага го build-all-clients.sh). Подаването в магазините прави APK винаги
 // наново: там номерът на версията трябва да расте. KCY_REBUILD=1 = прави всичко наново.
-// Ключове: store:<ап>:<магазин> · app:<папка>:<само exe|apk|празно> · app:club · app:manager-phone · app:dom:<…> · exe:<програма>
+// Ключове: store:<ап>:<магазин> · app:<папка>:<само exe|apk|празно> · app:club · app:club-portable · app:manager-phone · app:dom:<…> · exe:<програма>
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -45,7 +45,8 @@ function spec(key) {
     return s;
   }
   const pick = (apk, pc) => (x === 'exe' ? pc : x === 'apk' ? apk : [...apk, ...pc]);
-  if (key === 'app:club') return { in: ['private/pupikes-lock', ...PC], out: [...exe('Pupikes-Club-Client-office'), ...exe('Pupikes-Club-Client-home'), 'private/pupikes-lock/release/Pupikes-Club-Manager-admin-Setup.exe'] };
+  if (key === 'app:club') return { in: ['private/pupikes-lock', ...PC], out: ['apk/Pupikes-Club-Client-office-Setup.exe', 'apk/Pupikes-Club-Client-home-Setup.exe', 'private/pupikes-lock/release/Pupikes-Club-Manager-admin-Setup.exe'] };
+  if (key === 'app:club-portable') return { in: ['private/pupikes-lock', ...PC], out: ['office', 'home'].map((v) => `private/pupikes-lock/release/Pupikes-Club-Client-${v}-portable.exe`) };   // само в точка 7, не се качват
   if (key === 'app:manager-phone') return { in: [DP + 'manager-phone', DP + 'manager', 'private/pupikes-sendto', 'private/pupikes-desk', 'rustore/authenticator', 'rustore/chat', ...APK, ...PC], out: ['apk/other/site/Pupikes-Manager-android-release.apk'] };
   if (kind === 'app' && id === 'dom') return { in: ['private/pupikes-dom/apps', 'private/pupikes-dom/apps/google-services.json', ...pick(PHONE, PC)], text: 'domain ' + (process.env.PUPIKES_DOM_DOMAIN || 'take.offbitch.com') + envs(GATE),
     out: pick(['admin', 'center', 'moderator', 'owner', 'tech'].map((r) => `apk/other/site/Pupikes-Dom-${r}-release.apk`), exe('Pupikes-Dom-Center')) };
