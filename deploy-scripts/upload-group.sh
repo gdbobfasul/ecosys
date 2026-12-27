@@ -42,7 +42,7 @@ if [ "${#OLD[@]}" -gt 0 ]; then
 fi
 [ "${KCY_DRY:-0}" = 1 ] && exit 0
 KCY_SYNC_FILES="${F[*]}" KCY_NO_PAUSE=1 KCY_REMOTE_SYNC=/var/www/deploy/deploy-scripts/server/17-sync-apps.sh bash deploy-scripts/sync-apps.sh "$(grep -q ^TARGET_prodts_SERVER .deploy-targets 2>/dev/null && echo prodts || echo prod)" || exit 1
-echo ""; echo -e "${CYAN}━━━ Какво дава сайтът сега ━━━${NC}"
+echo ""; echo -e "${CYAN}═══ Какво дава сайтът сега ═══${NC}"
 node - "${F[@]}" <<'J'
 const fs = require('fs'), path = require('path'), own = JSON.parse(fs.readFileSync('apk/updates.json', 'utf8'));
 (async () => {

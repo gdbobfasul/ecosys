@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 1.0252
+# Version: 1.0253
 ##############################################################################
 # KCY — Билд/компилация на мобилните апове от /rustore и /huawei.
 #
@@ -312,10 +312,11 @@ APK_VERSION_NAME="1.0001"   # фолбек, ако ап без нито един
 APK_VERSION_CODE="$(date +%s)"
 
 # Версия на един ап = max „Version: 1.XXXX" сред файловете му (src + коренни html/js/css).
+# Брои се и общият ъпдейтър (app-shared/auto-update): смени ли се той, всяко приложение получава нов номер и телефоните го обновяват.
 # Викa се ВЪТРЕ в build_one (след cd в папката на апа).
 compute_app_version() {
   local max
-  max="$(grep -rhoE "Version:[[:space:]]*1\.[0-9]{4}" src ./*.html ./*.js ./*.css 2>/dev/null \
+  max="$(grep -rhoE "Version:[[:space:]]*1\.[0-9]{4}" src ./*.html ./*.js ./*.css "$ROOT/app-shared/auto-update" 2>/dev/null \
         | grep -oE "1\.[0-9]{4}" | sort -t. -k2,2n | tail -1)"
   [ -z "$max" ] && max="1.0001"
   printf '%s' "$max"

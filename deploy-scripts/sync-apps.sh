@@ -314,7 +314,7 @@ fi
 # Изисквано от Huawei/RuStore; хваща 404/чуждо ВЕДНАГА след качване на приложенията.
 if [ -z "${KCY_IN_FULL_INSTALL:-}${KCY_SYNC_FILES:-}" ] && [ -f "deploy-scripts/check-legal-links.mjs" ] && command -v node >/dev/null 2>&1; then
   echo ""
-  echo -e "${CYAN}━━━ Правни документи (Privacy/Terms) — онлайн проверка ━━━${NC}"
+  echo -e "${CYAN}═══ Правни документи (Privacy/Terms) — онлайн проверка ═══${NC}"
   # shellcheck disable=SC2086
   node deploy-scripts/check-legal-links.mjs ${KCY_APPS_ONLY:-} || \
     echo -e "  ${YELLOW}⚠ правни документи с проблем (липсва/чуждо/404) — виж горе; пусни точка 12 и провери пак${NC}"

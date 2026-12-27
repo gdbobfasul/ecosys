@@ -1,4 +1,4 @@
-// Version: 1.0251
+// Version: 1.0253
 // Фоновата проверка по график (само изданието за pupikes.app). Android може да я забави с малко, за да пести батерия.
 package com.pupikes.update;
 

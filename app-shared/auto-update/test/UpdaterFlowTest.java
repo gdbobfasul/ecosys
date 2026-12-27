@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Истинският Android код в симулатор (Robolectric). Пуска се с test/run-android.ps1 върху вече билднато приложение.
 package com.pupikes.update;
 

@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Автоматичен ъпдейт за компютърните приложения (Electron). МАСТЕР: app-shared/auto-update/desktop —
 // копира се в приложенията от deploy-scripts/desktop-prebuild.cjs при билд; НЕ редактирай копията.
 //

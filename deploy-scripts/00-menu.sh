@@ -174,9 +174,9 @@ item() {
 
 # Заглавие на група точки: номера, име и какво има вътре.
 group() {
-    echo -e "${BOLD}${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${BOLD}${CYAN}════════════════════════════════════════════════════════════════════${NC}"
     echo -e "${BOLD}${CYAN}  ТОЧКИ $1:  $2${NC}"
-    echo -e "  ${CYAN}$3${NC}"
+    echo "  $3"
     echo ""
 }
 
@@ -213,7 +213,7 @@ show_menu() {
         "Изпълнява се ЕДИН път при нов VPS/VM. Генерира SSH ключ на Windows," \
         "копира го на сървъра, инсталира пакети, накрая пита да направи deploy."
     item " 2" "ПЪЛНА ИНСТАЛАЦИЯ на нов сървър" \
-        "Едно действие: ПЪЛЕН билд на ВСИЧКИ приложения (= т.38: магазинни + SendTo/Desk/Дом) → deploy (код+.env) →" \
+        "Едно действие: ПЪЛЕН билд на ВСИЧКИ приложения (= т.7: магазинни + SendTo/Desk/Дом) → deploy (код+.env) →" \
         "npm install (пита) → бази → услуги (chat/eco3/portals + HLB/WNB) → токен монитори. Пита: билд? асети? Drop бази?" \
         "За нов сървър или пълно пресъздаване от 0."
     item " 3" "SSH връзка към сървър (директно)" \
@@ -247,7 +247,7 @@ show_menu() {
         "Питат се всички environment стойности; записват се в production .env."
     item "11" "Setup / Reset database" \
         "Дава SSH команда за setup на DB на сървъра (SQLite или PostgreSQL)." \
-        "С опция reset — ⚠ изтрива ВСИЧКИ данни от production базата."
+        "С опция reset — ! изтрива ВСИЧКИ данни от production базата."
     item "12" "Setup domain / SSL" \
         "Дава SSH команда за конфигурация на nginx + Let's Encrypt SSL certificate." \
         "Изисква вече настроен DNS A-запис към сървъра."
@@ -265,13 +265,13 @@ show_menu() {
         "Ако VM падне → VPS автоматично пое. Изисква Tailscale на двете машини."
     item "17" "Тест робот — инсталирай (Playwright + Chromium)" \
         "npm install + сваля Chromium на сървъра, прави папка за репорти, рестартира kcy-diag." \
-        "После пускаш робота от админ менюто на сайта: 🤖 Робот (/shared/robot.html)." \
+        "После пускаш робота от админ менюто на сайта: Робот (/shared/robot.html)." \
         "Chromium яде RAM — на малък сървър пускай по едно обхождане."
     item "18" "Disable SSH password auth" \
-        "⚠ ОПАСНО! Изключва парола за SSH login (само ключ). Препоръчвам само за" \
+        "! ОПАСНО! Изключва парола за SSH login (само ключ). Препоръчвам само за" \
         "сървъри с recovery console (DigitalOcean). НЕ за локалната VM!"
     item "19" "Toggle kcy-admin sudo" \
-        "⚠ ОПАСНО! Добавя/премахва kcy-admin от sudo групата. Влияе на root достъп." \
+        "! ОПАСНО! Добавя/премахва kcy-admin от sudo групата. Влияе на root достъп." \
         "Двойно потвърждение (yes → no) за защита от случайно натискане."
     echo ""
     group "20-23" "РЕЗЕРВНИ КОПИЯ" \
@@ -309,7 +309,7 @@ show_menu() {
         "Нужно след clone, промяна на package.json, или липсващи модули локално."
     item "29" "Clean caches" \
         "Изтрива всички node_modules/, artifacts/, cache/ папки в проекта." \
-        "⚠ След това трябва пак npm install. Полезно при странни bug-ове."
+        "! След това трябва пак npm install. Полезно при странни bug-ове."
     item "30" "Status & info" \
         "Показва: версия на проекта, Node + npm версии, OS, deploy targets," \
         "локални DB файлове с размер, дали node_modules е инсталиран."
@@ -335,10 +335,10 @@ show_menu() {
         "Компилира Solidity контрактите → ABI + bytecode в artifacts/." \
         "Избор: всички / само KCY token / само BRCH1 token."
     item "36" "Deploy KCY token (mainnet)" \
-        "Деплойва KCY-meme-1 token на BSC Mainnet. ⚠ Харчи реален BNB за gas." \
+        "Деплойва KCY-meme-1 token на BSC Mainnet. ! Харчи реален BNB за gas." \
         "Изисква 'DEPLOY' confirm. Изпълни се само веднъж в живота на токена."
     item "37" "Deploy Multi-Sig (mainnet)" \
-        "Деплойва Multi-Sig wallet contract на BSC Mainnet. ⚠ Харчи реален BNB." \
+        "Деплойва Multi-Sig wallet contract на BSC Mainnet. ! Харчи реален BNB." \
         "Изисква 'DEPLOY' confirm. След това адресът се записва в production .env."
     item "38" "Deploy BRCH1 token" \
         "Деплойва BeRicH 1 (BRCH1) token. testnet = безплатно (фалшив BNB)." \
@@ -2069,7 +2069,7 @@ run_choice() {
             read -p "  Избери [1-2, Enter=2]: " PMODE
             # Правни документи (важат и за двата режима)
             echo ""
-            echo -e "  ${BOLD}${CYAN}━━━ Проверка на правните документи (Huawei): ${BAPP} ━━━${NC}"
+            echo -e "  ${BOLD}${CYAN}═══ Проверка на правните документи (Huawei): ${BAPP} ═══${NC}"
             ( cd "$SCRIPT_DIR/.." && node deploy-scripts/check-legal-links.mjs --store huawei "$BAPP" ) || \
                 echo -e "  ${RED}${BOLD}⚠ Документите на ${BAPP} имат проблем — НЕ подавай, докато не станат зелени!${NC}"
             if [ "$PMODE" = 1 ]; then
@@ -2167,7 +2167,7 @@ run_choice() {
                     q|Q|"") break ;;
                     r|R)
                         F="$(echo "$R_LIST" | awk '{print $1}')"
-                        echo -e "  ${BOLD}${CYAN}━━━ Развитие (RuStore): $(echo "$R_LIST" | wc -w) бр. ━━━${NC}"
+                        echo -e "  ${BOLD}${CYAN}═══ Развитие (RuStore): $(echo "$R_LIST" | wc -w) бр. ═══${NC}"
                         ( cd "$SCRIPT_DIR/.." && KCY_INSIGHTS_APPS="$R_LIST" node "$SCRIPT_DIR/rustore-release-bot.cjs" "$F" --insights )
                         press_enter; continue ;;
                 esac
@@ -2183,7 +2183,7 @@ run_choice() {
                 RACT="${RACT:-1}"
                 if [ "$RACT" != 3 ]; then
                     echo ""
-                    echo -e "  ${BOLD}${CYAN}━━━ Проверка на правните документи (RuStore): ${RAPP} ━━━${NC}"
+                    echo -e "  ${BOLD}${CYAN}═══ Проверка на правните документи (RuStore): ${RAPP} ═══${NC}"
                     ( cd "$SCRIPT_DIR/.." && node deploy-scripts/check-legal-links.mjs --store rustore "$RAPP" ) || \
                         echo -e "  ${RED}${BOLD}⚠ Документите на ${RAPP} имат проблем — внимавай преди подаване.${NC}"
                 fi
@@ -2204,7 +2204,7 @@ run_choice() {
                         echo -e "  ${YELLOW}► RuStore бот ${SUBFLAG} (нова версия заменя висящата)…${NC}"
                         ( cd "$SCRIPT_DIR/.." && node "$SCRIPT_DIR/rustore-release-bot.cjs" "$RAPP" $SUBFLAG ) ;;
                     3)
-                        echo -e "  ${BOLD}${CYAN}━━━ Развитие (RuStore): ${RAPP} ━━━${NC}"
+                        echo -e "  ${BOLD}${CYAN}═══ Развитие (RuStore): ${RAPP} ═══${NC}"
                         ( cd "$SCRIPT_DIR/.." && KCY_INSIGHTS_APPS="$RAPP" node "$SCRIPT_DIR/rustore-release-bot.cjs" "$RAPP" --insights ) ;;
                 esac
                 press_enter
@@ -2709,11 +2709,11 @@ run_choice() {
                 # ── ПРОВЕРКИ НАКРАЯ (както 2/4/5/57): правни документи + сървиси на всички приложения ──
                 if command -v node >/dev/null 2>&1; then
                     if [ -f "$SCRIPT_DIR/check-legal-links.mjs" ]; then
-                        echo ""; echo -e "${CYAN}  ━━━ Правни документи — живи ли са ━━━${NC}"
+                        echo ""; echo -e "${CYAN}  ═══ Правни документи — живи ли са ═══${NC}"
                         ( cd "$SCRIPT_DIR/.." && node deploy-scripts/check-legal-links.mjs ) || echo -e "  ${RED}⚠ правни документи с проблем — виж горе${NC}"
                     fi
                     if [ -f "$SCRIPT_DIR/check-all-app-services.mjs" ]; then
-                        echo ""; echo -e "${CYAN}  ━━━ Сървиси на приложенията — живи ли са ━━━${NC}"
+                        echo ""; echo -e "${CYAN}  ═══ Сървиси на приложенията — живи ли са ═══${NC}"
                         ( cd "$SCRIPT_DIR/.." && node deploy-scripts/check-all-app-services.mjs ) || echo -e "  ${RED}⚠ очакван сървис е ДОЛУ — виж горе${NC}"
                     fi
                 fi

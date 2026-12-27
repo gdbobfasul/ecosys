@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Автоматичен ъпдейт — ЕДИН екран за всички приложения (телефон и компютър). Не се импортира от приложенията:
 // нативната част го вкарва във всяка заредена страница и дава window.PupikesUpdater (info/setMode/check/install/tick).
 (function () {
@@ -10,11 +10,12 @@
   var T = {
     btn:    { bg:'Ъпдейт', ru:'Обновления', uk:'Оновлення', en:'Updates', de:'Updates', fr:'Mises à jour', es:'Actualizar', it:'Aggiorna', pt:'Atualizar', ar:'التحديثات', hi:'अपडेट', ja:'更新', ky:'Жаңыртуу', 'zh-Hant':'更新' },
     title:  { bg:'Автоматичен ъпдейт', ru:'Автоматическое обновление', uk:'Автоматичне оновлення', en:'Automatic updates', de:'Automatische Updates', fr:'Mises à jour automatiques', es:'Actualización automática', it:'Aggiornamento automatico', pt:'Atualização automática', ar:'التحديث التلقائي', hi:'स्वचालित अपडेट', ja:'自動更新', ky:'Автоматтык жаңыртуу', 'zh-Hant':'自動更新' },
+    half:   { bg:'На всеки половин час', ru:'Каждые полчаса', uk:'Кожні пів години', en:'Every half hour', de:'Jede halbe Stunde', fr:'Toutes les demi-heures', es:'Cada media hora', it:'Ogni mezz’ora', pt:'A cada meia hora', ar:'كل نصف ساعة', hi:'हर आधे घंटे में', ja:'30分ごと', ky:'Ар жарым саатта', 'zh-Hant':'每半小時' },
     daily:  { bg:'Всеки ден', ru:'Каждый день', uk:'Щодня', en:'Every day', de:'Täglich', fr:'Chaque jour', es:'Cada día', it:'Ogni giorno', pt:'Todos os dias', ar:'كل يوم', hi:'हर दिन', ja:'毎日', ky:'Күн сайын', 'zh-Hant':'每天' },
     weekly: { bg:'Всяка събота', ru:'Каждую субботу', uk:'Щосуботи', en:'Every Saturday', de:'Jeden Samstag', fr:'Chaque samedi', es:'Cada sábado', it:'Ogni sabato', pt:'Todos os sábados', ar:'كل يوم سبت', hi:'हर शनिवार', ja:'毎週土曜日', ky:'Ар ишемби', 'zh-Hant':'每週六' },
     monthly:{ bg:'На 1-во число от месеца', ru:'1-го числа каждого месяца', uk:'1-го числа щомісяця', en:'On the 1st of the month', de:'Am 1. des Monats', fr:'Le 1er du mois', es:'El día 1 de cada mes', it:'Il 1º del mese', pt:'No dia 1 de cada mês', ar:'في اليوم الأول من الشهر', hi:'महीने की 1 तारीख को', ja:'毎月1日', ky:'Ар айдын 1-күнү', 'zh-Hant':'每月1日' },
     off:    { bg:'Изключен', ru:'Выключено', uk:'Вимкнено', en:'Off', de:'Aus', fr:'Désactivé', es:'Desactivada', it:'Disattivato', pt:'Desativada', ar:'متوقف', hi:'बंद', ja:'オフ', ky:'Өчүк', 'zh-Hant':'關閉' },
-    when:   { bg:'В 3:00 през нощта или при първото пускане след това.', ru:'В 3:00 ночи или при первом запуске после этого.', uk:'О 3:00 ночі або під час першого запуску після цього.', en:'At 3:00 at night, or the first time you open the app after that.', de:'Um 3:00 Uhr nachts oder beim ersten Start danach.', fr:'À 3 h du matin ou à la première ouverture ensuite.', es:'A las 3:00 de la madrugada o al abrir la app por primera vez después.', it:'Alle 3:00 di notte o alla prima apertura successiva.', pt:'Às 3:00 da madrugada ou na primeira abertura depois disso.', ar:'الساعة 3:00 ليلاً أو عند أول تشغيل بعد ذلك.', hi:'रात 3:00 बजे या उसके बाद पहली बार खोलने पर।', ja:'深夜3時、またはその後最初に開いたとき。', ky:'Түнкү 3:00дө же андан кийинки биринчи ачууда.', 'zh-Hant':'凌晨 3:00，或之後首次開啟時。' },
+    when:   { bg:'Дневната, седмичната и месечната проверка са в 3:00 през нощта или при първото пускане след това.', ru:'Ежедневная, еженедельная и ежемесячная проверка — в 3:00 ночи или при первом запуске после этого.', uk:'Щоденна, щотижнева та щомісячна перевірка — о 3:00 ночі або під час першого запуску після цього.', en:'Daily, weekly and monthly checks run at 3:00 at night, or the first time you open the app after that.', de:'Tägliche, wöchentliche und monatliche Prüfungen laufen um 3:00 Uhr nachts oder beim ersten Start danach.', fr:'Les vérifications quotidiennes, hebdomadaires et mensuelles ont lieu à 3 h du matin ou à la première ouverture ensuite.', es:'Las comprobaciones diarias, semanales y mensuales se hacen a las 3:00 de la madrugada o al abrir la app por primera vez después.', it:'I controlli giornalieri, settimanali e mensili avvengono alle 3:00 di notte o alla prima apertura successiva.', pt:'As verificações diárias, semanais e mensais são às 3:00 da madrugada ou na primeira abertura depois disso.', ar:'يتم التحقق اليومي والأسبوعي والشهري الساعة 3:00 ليلاً أو عند أول تشغيل بعد ذلك.', hi:'दैनिक, साप्ताहिक और मासिक जाँच रात 3:00 बजे या उसके बाद पहली बार खोलने पर होती है।', ja:'毎日・毎週・毎月の確認は深夜3時、またはその後最初に開いたときに行います。', ky:'Күндүк, жумалык жана айлык текшерүү түнкү 3:00дө же андан кийинки биринчи ачууда болот.', 'zh-Hant':'每天、每週和每月的檢查在凌晨 3:00 進行，或在之後首次開啟時進行。' },
     check:  { bg:'Провери сега', ru:'Проверить сейчас', uk:'Перевірити зараз', en:'Check now', de:'Jetzt prüfen', fr:'Vérifier maintenant', es:'Comprobar ahora', it:'Controlla ora', pt:'Verificar agora', ar:'تحقق الآن', hi:'अभी जाँचें', ja:'今すぐ確認', ky:'Азыр текшерүү', 'zh-Hant':'立即檢查' },
     checking:{ bg:'Проверявам…', ru:'Проверяю…', uk:'Перевіряю…', en:'Checking…', de:'Wird geprüft…', fr:'Vérification…', es:'Comprobando…', it:'Controllo…', pt:'A verificar…', ar:'جارٍ التحقق…', hi:'जाँच हो रही है…', ja:'確認中…', ky:'Текшерилүүдө…', 'zh-Hant':'檢查中…' },
     downloading:{ bg:'Тегля новата версия', ru:'Загружаю новую версию', uk:'Завантажую нову версію', en:'Downloading the new version', de:'Neue Version wird geladen', fr:'Téléchargement de la nouvelle version', es:'Descargando la nueva versión', it:'Scarico la nuova versione', pt:'A transferir a nova versão', ar:'جارٍ تنزيل الإصدار الجديد', hi:'नया संस्करण डाउनलोड हो रहा है', ja:'新しいバージョンをダウンロード中', ky:'Жаңы версия жүктөлүүдө', 'zh-Hant':'正在下載新版本' },
@@ -95,7 +96,7 @@
     var box = el('div', 'width:100%;max-width:400px;max-height:90vh;overflow:auto;box-sizing:border-box;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:16px;padding:20px;text-align:start;user-select:none');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', t('title')); box.dir = lang() === 'ar' ? 'rtl' : 'ltr';
     box.append(el('div', 'font-size:19px;font-weight:700;margin-bottom:12px', t('title')));
-    ['daily', 'weekly', 'monthly', 'off'].forEach(function (m) {
+    ['half', 'daily', 'weekly', 'monthly', 'off'].forEach(function (m) {
       var l = el('label', 'display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer'), r = el('input', 'width:20px;height:20px;margin:0;flex:none;accent-color:#8bd450');
       r.type = 'radio'; r.name = 'pupikes-upd'; r.checked = s.mode === m; r.disabled = !!s.managed; if (s.managed) l.style.cssText += s.mode === m ? ';font-weight:700;color:#8bd450' : ';opacity:.45';
       r.onchange = function () { U.setMode(m); refresh(); };
@@ -127,7 +128,7 @@
   var n = 0, seek = setInterval(function () { if (mount(++n >= 8) || n > 120) clearInterval(seek); }, 500);
   mount(false);
 
-  // Приложението може да стои отворено през 3:00 → проверяваме по график и докато работи.
+  // Приложението може да стои отворено с часове → проверяваме по график и докато работи.
   var beat = 0;
   setInterval(function () {
     var s = info(), busy = /^(checking|downloading|installing)$/.test(s.status);

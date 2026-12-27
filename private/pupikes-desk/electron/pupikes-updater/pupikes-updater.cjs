@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Автоматичен ъпдейт за компютърните приложения (Electron). МАСТЕР: app-shared/auto-update/desktop —
 // копира се в приложенията от deploy-scripts/desktop-prebuild.cjs при билд; НЕ редактирай копията.
 //
@@ -9,7 +9,8 @@
 //     offers — бутони „Изтегли Pupikes-Manager/Tools" с парола (app-get.cjs), напр. ['pupikes-tools']
 //     ui   — бутон „Ъпдейт" в прозорците; false → само през trayItem() (заключващи екрани)
 //
-// Кога: всеки ден / събота / 1-во число, 3:00 местно време, или при първото пускане след това.
+// Кога: на всеки половин час (по подразбиране), или всеки ден / събота / 1-во число в 3:00 местно време
+// (пропуснато → при първото пускане след това).
 // Същото правило е в android/main/UpdateSchedule.java — сменяш ли едното, смени и другото.
 'use strict';
 const fs = require('fs');
@@ -18,12 +19,14 @@ const crypto = require('crypto');
 
 const SITE = 'https://pupikes.app/';
 const HOUR = 3;
-const MODES = ['daily', 'weekly', 'monthly', 'off'];
+const HALF = 30 * 60000;
+const MODES = ['half', 'daily', 'weekly', 'monthly', 'off'];
 
 /* ---------- график (чисти функции) ---------- */
-const clean = (m) => (MODES.includes(m) ? m : 'daily');
+const clean = (m) => (MODES.includes(m) ? m : 'half');
 function lastDue(mode, now) {
   mode = clean(mode); if (mode === 'off') return 0;
+  if (mode === 'half') return now - HALF;
   const d = new Date(now);
   const mk = (day, month = d.getMonth()) => new Date(d.getFullYear(), month, day, HOUR, 0, 0, 0);
   if (mode === 'monthly') { const c = mk(1); return +(c > now ? mk(1, d.getMonth() - 1) : c); }
@@ -31,6 +34,7 @@ function lastDue(mode, now) {
 }
 function nextDue(mode, now) {
   mode = clean(mode); if (mode === 'off') return 0;
+  if (mode === 'half') return now + HALF;
   const d = new Date(now);
   const mk = (day, month = d.getMonth()) => new Date(d.getFullYear(), month, day, HOUR, 0, 0, 0);
   if (mode === 'monthly') { const c = mk(1); return +(+c <= now ? mk(1, d.getMonth() + 1) : c); }
@@ -104,12 +108,13 @@ async function check(fetchImpl = fetch) {
     return true;
   } catch (x) { st.status = 'error'; log('грешка: ' + (x && x.message || x)); return false; }
 }
-/** Списъкът „Още от Pupikes" (лапата) с цените — обновява се при всяка проверка, и без нова версия. */
+/** Списъкът „Още от Pupikes" (лапата) с цените — обновява се веднъж на ден, и без нова версия. */
 async function savePromo(fetchImpl) {
+  if (Date.now() - (S.promoAt || 0) < 864e5 && S.promoAt <= Date.now()) return;      // голям е (300 KB) → веднъж на ден
   try {
     const r = await fetchImpl(SITE + 'promo.json?t=' + Date.now(), { cache: 'no-store' });
     const j = r.ok && await r.json();
-    if (j && Array.isArray(j.apps) && j.apps.length) fs.writeFileSync(path.join(dir, 'promo.json'), JSON.stringify(j));
+    if (j && Array.isArray(j.apps) && j.apps.length) { fs.writeFileSync(path.join(dir, 'promo.json'), JSON.stringify(j)); S.promoAt = Date.now(); }
   } catch {}
 }
 async function download(ver, f, fetchImpl) {
@@ -130,7 +135,7 @@ async function download(ver, f, fetchImpl) {
   } finally { fs.closeSync(fd); }
   if (h.digest('hex') !== f.sha256) { fs.rmSync(part, { force: true }); throw new Error('sha256'); }
   fs.renameSync(part, out);
-  S.ready = { version: ver, path: out, sha256: f.sha256 }; save();
+  S.ready = { version: ver, path: out, sha256: f.sha256 }; S.tries = 0; save();
 }
 function drop() { S.ready = null; save(); for (const n of ['update.exe', 'update.exe.part']) try { fs.rmSync(path.join(dir, n), { force: true }); } catch {} }
 
@@ -204,6 +209,9 @@ function install() {
   E.app.quit();
 }
 
+/** До 27.12.2026 „всеки ден" се записваше само, без човекът да го е избирал → веднъж минава на половин час. */
+function migrate(s) { if (!s.half) { if (s.mode === 'daily') s.mode = 'half'; s.half = 1; } return s; }
+
 /* ---------- закачане към приложението ---------- */
 function start(options) {
   E = require('electron');
@@ -213,7 +221,7 @@ function start(options) {
   app.whenReady().then(() => {
     dir = path.join(app.getPath('userData'), 'pupikes-update');
     try { S = JSON.parse(fs.readFileSync(file(), 'utf8')); } catch { S = {}; }
-    S = Object.assign({ mode: 'daily', lastCheck: Date.now(), ready: null, tries: 0 }, S);
+    S = migrate(Object.assign({ mode: 'half', lastCheck: 0, ready: null, tries: 0 }, S));
     if (S.ready && !isNewer(S.ready.version, version())) { drop(); S.tries = 0; }
     if (S.ready) { st.status = 'ready'; st.latest = S.ready.version; }
     save();
@@ -239,7 +247,7 @@ function start(options) {
     }
     const beat = async () => {
       const m = mode();
-      if (S.ready) return maybeInstall();
+      if (S.ready && S.tries < 5) return maybeInstall();
       if (isDue(m, S.lastCheck, Date.now()) && await check()) maybeInstall();
     };
     setTimeout(beat, 8000);
@@ -260,10 +268,10 @@ async function maybeInstall() {
 
 /** Подменю за трея: избор на интервал + „Обнови сега". onChange = направи менюто наново. */
 function trayItem(onChange) {
-  const L = { daily: 'Всеки ден', weekly: 'Всяка събота', monthly: 'На 1-во число', off: 'Изключен' };
+  const L = { half: 'На всеки половин час', daily: 'Всеки ден в 3:00', weekly: 'Всяка събота в 3:00', monthly: 'На 1-во число в 3:00', off: 'Изключен' };
   trayChanged = onChange || null;
-  const now = S ? mode() : 'daily', by = !!(S && policy());
-  return { label: 'Автоматичен ъпдейт (3:00)', submenu: [
+  const now = S ? mode() : 'half', by = !!(S && policy());
+  return { label: 'Автоматичен ъпдейт', submenu: [
     ...MODES.map((m) => ({ label: L[m], type: 'radio', checked: m === now, enabled: !by, click: () => { setMode(m); if (onChange) onChange(); } })),
     ...(by ? [{ label: 'Задава се от Pupikes-Manager', enabled: false }] : []),
     { type: 'separator' },
@@ -276,4 +284,4 @@ function trayItem(onChange) {
   ] };
 }
 
-module.exports = { start, trayItem, lastDue, nextDue, isDue, isNewer, _test: { spawnSwap, download, check, info, setMode, mode, writePolicy, install, init(e, o, d, s) { E = e; opt = o; dir = d; S = s; }, st } };
+module.exports = { start, trayItem, lastDue, nextDue, isDue, isNewer, _test: { migrate, spawnSwap, download, check, info, setMode, mode, writePolicy, install, init(e, o, d, s) { E = e; opt = o; dir = d; S = s; }, st } };

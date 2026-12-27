@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // node app-shared/auto-update/test/desktop.test.cjs — график, теглене/проверка и истинска смяна на .exe (без Electron).
 'use strict';
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), cp = require('child_process');
