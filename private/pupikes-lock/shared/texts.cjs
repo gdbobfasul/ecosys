@@ -82,6 +82,8 @@ const L = {
     '截圖已傳給俱樂部管理員。', '已截圖。連線到管理員後就會傳送。', '管理員尚未收到之前的截圖。請稍後再試。', '截圖失敗。請再試一次。',
     '✓ {name} {v} 已安裝並正在執行', '在背景執行，沒有視窗。圖示在時鐘旁邊。', '已連線到管理員。電腦編號 {n}。', '尚未連線到管理員：同一網路中管理員的電腦必須開啟 -admin 程式。會自動連線。之後若沒有付費時間，這台電腦會鎖定。', '傳截圖給管理員：Ctrl + Alt + S',
     '這是管理員的電腦。客戶端程式要安裝在其他電腦上。', '無法連線到俱樂部伺服器。程式將會移除，但請通知俱樂部，才能安裝到另一台電腦。', '在這台電腦首次啟動需要網際網路，以確認程式沒有安裝在其他電腦上。請連線後再試一次。'] };
+KEYS.push('upApps'); const UP_APPS = {"bg": "Обновява до последната версия: {apps}", "ru": "Обновляет до последней версии: {apps}", "uk": "Оновлює до останньої версії: {apps}", "en": "Updates to the latest version: {apps}", "de": "Aktualisiert auf die neueste Version: {apps}", "fr": "Met à jour vers la dernière version : {apps}", "es": "Actualiza a la última versión: {apps}", "es-MX": "Actualiza a la versión más reciente: {apps}", "it": "Aggiorna all’ultima versione: {apps}", "pt": "Atualiza para a versão mais recente: {apps}", "ar": "تحديث إلى أحدث إصدار: {apps}", "hi": "नवीनतम संस्करण में अपडेट: {apps}", "ja": "最新バージョンに更新します：{apps}", "ky": "Акыркы версияга жаңыртат: {apps}", "zh-Hant": "更新到最新版本：{apps}"};      // какво приема човекът вкъщи при „Обнови“ от -admin
+for (const c of CODES) L[c].push(UP_APPS[c]);
 // Ъпдейтът вече е преведен в неговия екран (pupikes-updater/update-ui.js): оттам се взима, а не се повтаря.
 let U = {}; try { U = new Function('return ' + /var T = (\{[\s\S]*?\n  \});/.exec(fs.readFileSync(path.join(__dirname, 'pupikes-updater/update-ui.js'), 'utf8'))[1])(); } catch {}
 const norm = (l) => { l = String(l || ''); if (NAMES[l]) return l; if (/^zh/i.test(l)) return 'zh-Hant'; if (/^es-(MX|419|US)/i.test(l)) return 'es-MX'; l = l.slice(0, 2).toLowerCase(); return NAMES[l] ? l : 'en'; };

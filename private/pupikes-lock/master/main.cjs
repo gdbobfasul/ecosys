@@ -46,6 +46,15 @@ get('get-groups', () => server.groups());
 get('get-rooms', (q) => server.rooms(q));
 get('get-printed', () => server.printed());
 get('get-service', () => server.service());
+// Последните версии на сайта: име на програмата → версия. Без връзка остава последното видяно.
+let latest = {}, latestAt = 0;
+get('get-latest', async () => {
+  if (Date.now() - latestAt > 60000) try {
+    const r = await fetch('https://pupikes.app/updates.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(15000) }), w = r.ok && (await r.json()).windows;
+    if (w) { latest = Object.fromEntries(Object.values(w).filter((x) => x.setup && /-Setup\.exe$/.test(x.setup.file)).map((x) => [x.setup.file.replace(/-Setup\.exe$/, ''), x.version])); latestAt = Date.now(); }
+  } catch {}
+  return { ok: Date.now() - latestAt < 120000, map: latest };
+}, true);
 get('get-runs', () => server.runs.view(), true);
 // Скрийншотите: do = list | size | folder | get | save | del. Изтритият отива в кошчето на Windows.
 get('shots', async ({ do: what, code, name }) => {

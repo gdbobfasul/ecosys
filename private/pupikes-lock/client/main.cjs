@@ -43,7 +43,7 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
-let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null;
+let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null, programs = null;
 
 /* ---------- връзка с мастера ---------- */
 let curUrl = null;
@@ -100,6 +100,7 @@ function report() { const s = session.snapshot(); safeSend({ type: 'status', cod
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
 function setKind(kind, slot) { agent.setAssign(kind, slot); cfg.assign = { kind, slot }; saveCfg(); }
 function onMsg(m) {
+  if (m.type === 'programs-ask') { if (programs) programs.report(); return; }
   if (learn && learn.onMsg(m)) return; if (runs && runs.onMsg(m)) return; if (shots && shots.onMsg(m)) return;
   switch (m.type) {
     case 'away': if (learn) learn.online(false); if (shots) shots.online(false); break;             // програмата на администратора в момента не е пусната
@@ -112,7 +113,7 @@ function onMsg(m) {
       if (m.reason === 'reinstall') { asking = false; foreign('reinstall', (text) => { contactText = null; safeSend({ type: 'contact', text }); }); } break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
-      runs.online(); shots.online(true);
+      runs.online(); shots.online(true); programs.report();
       if (curUrl !== RELAY && !cfg.masterUrl) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(T(HOME ? 'linkHome' : 'linkOffice')); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
@@ -310,6 +311,13 @@ function updateItem(menu) {
   }; } });
   return u;
 }
+// Команда от -admin да се обнови самата тази програма: тегли, отговаря „стана“ и чак тогава излиза, за да се смени. Започнало платено време се изчаква.
+async function updateSelf() {
+  const X = updater._test, busy = () => /^(checking|downloading|installing)$/.test(X.st.status);
+  for (let i = 0; busy() && i < 600; i++) await new Promise((r) => setTimeout(r, 1000));
+  if (!await X.check() || X.st.status !== 'ready' || !await X.fetchFound()) throw new Error(X.info().mode === 'off' ? 'Pupikes-Manager: OFF' : 'не се изтегли');
+  setTimeout(() => X.install(async () => session.status !== 'active'), 4000);
+}
 function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
   tray = new Tray(img);
@@ -353,8 +361,9 @@ else {
     } catch {}
     learn = require('./learn.cjs')({ home: HOME, code: cfg.code, send: safeSend, log, tell, t: T, onResult: (m) => { agent.setTaskStatus(m.taskId, m.status); evalLock(); }, start: (!app.isPackaged && global.__plLearn) || null });
     const K = require('../shared/club-key.json').run;
-    runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: require('./tools.cjs')({ dir: app.getPath('userData'), log }),
-      confirm: async (j) => { let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
+    programs = require('./programs.cjs')({ dir: app.getPath('userData'), send: safeSend, log, self: { exe: 'Pupikes-Club-Client-' + (HOME ? 'home' : 'office'), version: app.getVersion(), update: updateSelf } }); setInterval(() => programs.report(), 30 * 60000);
+    runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: { ...require('./tools.cjs')({ dir: app.getPath('userData'), log }), update: programs.update },
+      confirm: async (j) => { let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
     createTray();
     // Скрийншот: само по натискане на клавишите; докато екранът е заключен, не снима.
     shots = require('./shot.cjs')({ code: cfg.code, send: safeSend, tell, log, t: T, locked: () => lockWins.length > 0 });

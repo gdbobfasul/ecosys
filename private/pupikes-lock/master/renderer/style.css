@@ -155,3 +155,8 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .shots-mid { flex:1; min-height:0; display:flex; align-items:center; gap:10px; direction:ltr; } .shots-mid img { flex:1; min-width:0; height:100%; object-fit:contain; }
 .shots-nav { width:52px; height:90px; font-size:38px; color:#e8eef7; background:#1b2436; border:1px solid #2a3a5c; border-radius:10px; cursor:pointer; } .shots-nav:disabled { opacity:.25; cursor:default; } #shMsg { min-height:20px; text-align:center; color:#ffd27a; }
 .ver { font:11px/1.4 system-ui,'Segoe UI',sans-serif; color:#9aa4b2; white-space:normal; } .ver.old { color:#ffd27a; }
+
+/* програмите на един компютър */
+.upd { font-weight:700; } #progs { overflow:auto; } #pgMsg { min-height:20px; color:#ffd27a; } #pgList { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:10px; }
+.pg { display:grid; gap:3px; padding:12px 14px; text-align:start; font:inherit; color:#e8eef7; background:#121a29; border:1px solid #22314d; border-radius:10px; } .pg:disabled { opacity:1; cursor:default; } .pg.old { background:#33280f; border-color:#d4af37; } .pg.old:not(:disabled) { cursor:pointer; } .pg.old:not(:disabled):hover, .pg:focus-visible { outline:2px solid #ffd27a; }
+.pg-n { font-weight:700; overflow-wrap:anywhere; } .pg-v { direction:ltr; justify-self:start; font-variant-numeric:tabular-nums; } .pg-s { font-size:13px; color:#58d68d; } .pg.old .pg-s { color:#ffd27a; } .pg .pg-s.bad { color:#ff8f9e; }

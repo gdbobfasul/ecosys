@@ -7,6 +7,7 @@
 'use strict';
 const crypto = require('crypto'), RS = require('../shared/run-sign.cjs');
 const OPEN = new Set(['wait', 'sent', 'run', 'need']), GOOD = new Set(['done', 'reboot']), NO_WIDE = 77;       // 77: програмата няма инсталатор за целия компютър
+const PROG = /^Pupikes[\w-]{0,60}$/;
 const APP = /^[A-Za-z0-9][\w+-]*(\.[\w+-]+)+$/;
 
 const WINGET = (id) => `$id = '${id}'
@@ -42,6 +43,7 @@ exit 3010` },
   manager: { title: 'Pupikes-Manager', as: 'user', tool: 'manager', script: `Сваля и инсталира Pupikes-Manager от pupikes.app, заедно с програмите в него (Pupikes-Desk, SendTo, Chat, Organizer и други).
 
 Скачивает и устанавливает Pupikes-Manager с pupikes.app вместе с программами в нём (Pupikes-Desk, SendTo, Chat, Organizer и другие).` },
+  update: { title: 'Pupikes', as: 'user', tool: 'update', script: 'Pupikes' },      // apps: имената на програмите; какво пише на човека вкъщи — client/main.cjs
   restart: { title: 'Restart', as: 'admin', free: true, script: `shutdown.exe /r /t 60 /c "Pupikes-Club: restart"` },
 };
 
@@ -61,9 +63,10 @@ class Commands {
   _save() { this.S.saveStore(); this.S.onChange('list'); }
   _new(at = Date.now()) { return { s: 'wait', at, log: '', job: null }; }
 
-  send({ preset, app, title, script, as, lang, group, codes, free } = {}) {
+  send({ preset, app, apps, title, script, as, lang, group, codes, free } = {}) {
     if (!this.key()) return { ok: false, error: 'no-key' };
     let r; if (preset === 'app') { app = String(app || '').trim(); if (!APP.test(app)) return { ok: false, error: 'bad-app' }; r = { title: app, app, as: 'admin', script: WINGET(app) }; }
+    else if (preset === 'update') { apps = [...new Set((Array.isArray(apps) ? apps : []).filter((x) => PROG.test(x)))].slice(0, 60); if (!apps.length) return { ok: false, error: 'empty' }; r = { preset, ...READY.update, title: '⟳ ' + apps.join(', '), apps }; }
     else if (READY[preset]) r = { preset, ...READY[preset] };
     else { script = String(script || '').replace(/\r\n?/g, '\n').trim(); if (!script || script.length > 100000) return { ok: false, error: 'empty' };
       if (lang === 'reg' && !/^(Windows Registry Editor Version 5\.00|REGEDIT4)/.test(script)) script = 'Windows Registry Editor Version 5.00\n\n' + script; const plain = script; if (WRAP[lang]) { if (/^'@/m.test(script)) return { ok: false, error: 'empty' }; script = WRAP[lang](script); }
@@ -81,6 +84,13 @@ class Commands {
     const have = new Set(this._pcs().map((c) => c.code)), to = (Array.isArray(codes) ? codes : this.missing(run)).filter((c) => have.has(c) && !(run.to[c] && OPEN.has(run.to[c].s))); if (!to.length) return { ok: false, error: 'nobody' };
     for (const c of to) run.to[c] = this._new(); this._save(); for (const c of to) this.deliver(c); return { ok: true, n: to.length };
   }
+  // Обновяване на програми на един компютър. -office се сменя отделно и чака клиентът да си тръгне; останалите не чакат.
+  update({ code, apps } = {}) {
+    const st = this.updates(code), own = 'Pupikes-Club-Client-office', all = (Array.isArray(apps) ? apps : []).filter((x) => !st[x] || !OPEN.has(st[x].s)), rest = all.filter((x) => x !== own); let r = { ok: true };
+    if (rest.length) r = this.send({ preset: 'update', apps: rest, codes: [code] }); if (r.ok && all.includes(own)) r = this.send({ preset: 'update', apps: [own], codes: [code], free: true }); return r;
+  }
+  // Програма → докъде е стигнало последното ѝ обновяване на този компютър.
+  updates(code) { const out = {}; for (const r of this.list) if (r.apps && r.to[code]) for (const x of r.apps) { const t = r.to[code], bad = t.s === 'fail' && new RegExp('^OK: ' + x + ' ', 'm').test(t.log); out[x] = { s: bad ? 'done' : t.s, at: t.at, log: t.log }; } return out; }
   // Спира само каквото още не е тръгнало: започнатото на компютъра се довършва.
   stop({ id, codes } = {}) {
     const run = this.list.find((r) => r.id === Number(id)); if (!run) return { ok: false, error: 'no-such-run' }; let n = 0;
@@ -98,7 +108,7 @@ class Commands {
       if (this._as(r, t, c) === 'admin' && !l.run.admin) { if (t.s !== 'need') { t.s = 'need'; this._save(); } return false; } return true; });
     if (!next) return; const t = next.to[code], now = Date.now();
     if (!t.job) t.job = next.id + '-' + crypto.randomBytes(8).toString('hex'); if (t.s !== 'run') t.s = 'sent'; t.at = now; this.sent.set(code, { job: t.job, ws: l.ws });
-    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: next.script, ...(next.tool && { tool: next.tool, auth: this.gate() }), as: this._as(next, t, c), exp: now + RS.DAY }) }); this._save();
+    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: next.script, ...(next.tool && { tool: next.tool, auth: this.gate() }), ...(next.apps && { apps: next.apps }), as: this._as(next, t, c), exp: now + RS.DAY }) }); this._save();
   }
   _as(run, t, c) { return t.as || (run.app && c.kind === 'home' ? 'user' : run.as); }
   result(code, m) {
@@ -117,4 +127,4 @@ class Commands {
   }
   _name(c) { const l = this.S.live.get(c.code) || {}, his = this.S._bound(c.code).map(([u, s]) => s.name || u).join(', '); return '№' + (c.slot != null ? c.slot : c.seq) + ' ' + (c.name || his || l.host || c.host || ''); }
 }
-module.exports = { Commands, READY, NO_WIDE };
+module.exports = { Commands, READY, NO_WIDE, PROG };

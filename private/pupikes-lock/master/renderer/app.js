@@ -151,7 +151,32 @@ const oldVer = (c) => !c.ver || (ownVer !== '' && older(c.ver, ownVer));
 function showVer(td, c) {
   if (c.admin || c.virtual || c.ver == null) return;
   const d = document.createElement('div'), old = oldVer(c); d.className = 'ver' + (old ? ' old' : ''); d.textContent = (old ? '⚠ ' : '') + [c.ver && 'v' + c.ver, old && T('rnOld')].filter(Boolean).join(' — '); td.appendChild(d);
+  if (!ADMIN() || !window.api || !window.api.getLatest) return;
+  const b = document.createElement('button'), n = (c.progs || []).filter((p) => isOld(p)).length; b.className = 'shot-tag upd'; b.textContent = '⟳' + (n ? ' ' + n : ''); b.title = T('pgOpen'); b.setAttribute('aria-label', T('pgOpen') + ': ' + c.code); b.onclick = () => openProgs(c.code); td.appendChild(b);
 }
+// Програмите на един компютър. Старата е бутон: натискането я обновява. Какво има и кое е ново се пита при всяко отваряне.
+let latest = {}, latestOk = true, progCode = null;
+const isOld = (p) => !!latest[p.exe] && (!p.v || older(p.v, latest[p.exe]));
+async function askLatest() { if (!window.api || !window.api.getLatest || !ADMIN()) return; const r = await window.api.getLatest(); if (r) { latest = r.map; latestOk = r.ok; } if (progCode) drawProgs(); }
+if (!LEARN) { setTimeout(askLatest, 3000); setInterval(askLatest, 600000); }
+const GOING = { wait: ['⏳', 'rnsWait'], need: ['⏳', 'rnsWait'], sent: ['⟳', 'pgNow'], run: ['⟳', 'pgNow'], fail: ['✗', 'rnsFail'], refused: ['✗', 'rnsRefused'] };
+const progState = (c, p) => { const u = (c.upd || {})[p.exe]; if (!u || !isOld(p)) return null; if (u.s === 'done') return Date.now() - u.at < 180000 ? { icon: '⟳', text: T('pgNow'), busy: true } : null; const g = GOING[u.s]; return g && { icon: g[0], text: T(g[1]), busy: g[0] !== '✗', log: u.log }; };
+function drawProgs() {
+  const c = (window.__lastList || []).find((x) => x.code === progCode); if (!c) return closeProgs();
+  $('#pgName').textContent = '⟳ ' + (c.kind === 'office' ? '№' + c.slot + ' ' : '') + ((c.name && c.name !== String(c.seq) ? c.name : c.host) || c.code); $('#pgWhen').textContent = c.code + (c.online ? '' : ' · ' + T('stOffline')); $('#pgClose').textContent = T('shClose');
+  const list = c.progs || [];
+  $('#pgMsg').textContent = [!latestOk && T('pgNet'), !c.progs ? T(c.online ? 'pgWait' : 'pgNone') : !c.online ? T('pgOff') : ''].filter(Boolean).join(' ');
+  const box = $('#pgList'), seen = JSON.stringify([LANGCUR(), c.online, list.map((p) => [p, latest[p.exe], progState(c, p)])]); if (box.dataset.seen === seen) return; box.dataset.seen = seen; const at = document.activeElement && document.activeElement.dataset.exe; box.replaceChildren();
+  for (const p of list) {
+    const b = document.createElement('button'), old = isOld(p), s = progState(c, p), line = (t, x) => { const e = document.createElement('span'); e.className = t; e.textContent = x; b.appendChild(e); };
+    b.className = 'pg' + (old ? ' old' : ''); b.dataset.exe = p.exe; b.disabled = !old || !!(s && s.busy); if (s && s.log) b.title = s.log; b.onclick = () => updateProg(p.exe);
+    line('pg-n', p.exe); line('pg-v', old ? (p.v || '?') + ' → ' + latest[p.exe] : p.v || '?'); line('pg-s' + (s && s.icon === '✗' ? ' bad' : ''), s ? s.icon + ' ' + s.text : old ? '⬆ ' + T('pgPress') : latest[p.exe] ? '✓ ' + T('pgLast') : ''); box.appendChild(b); if (p.exe === at) b.focus();
+  }
+}
+async function updateProg(exe) { const r = await window.api.ask({ action: 'update', code: progCode, payload: { apps: [exe] } }); if (r && !r.ok) $('#pgMsg').textContent = T(RUN_BAD[r.error] || 'rmError'); else drawProgs(); }
+const progKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeProgs(); } };
+function closeProgs() { progCode = null; $('#progs').style.display = 'none'; document.removeEventListener('keydown', progKey, true); }
+function openProgs(code) { progCode = code; delete $('#pgList').dataset.seen; $('#progs').style.display = 'flex'; $('#pgClose').onclick = closeProgs; document.addEventListener('keydown', progKey, true); $('#pgClose').focus(); drawProgs(); cmd({ action: 'programs', code }); askLatest(); }
 // Unlock: ако до 4 секунди компютърът не се отключи, казва защо.
 async function unlockPc(code) {
   cmd({ action: 'unlock', code }); await new Promise((r) => setTimeout(r, 4000));
@@ -339,7 +364,7 @@ function fillActions(td, c) {
 }
 
 function renderClients(list) {
-  window.__lastList = list;
+  window.__lastList = list; if (progCode) setTimeout(drawProgs, 0);
   const rows = $('#rows');
   $('#cnt').textContent = list.filter(c => c.online && !c.admin).length;
   $('#empty').style.display = list.length ? 'none' : 'block';

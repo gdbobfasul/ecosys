@@ -62,7 +62,7 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, base =
         if (r.error && !again) { finish(job, { state: 'fail', code: 1, log: { sign: 'BAD SIGNATURE', other: 'OTHER COMPUTER', clock: 'CLOCK' }[r.error] }); continue; }
         if (home) { const yes = await confirm(r.job); if (yes === null) return void setTimeout(work, 60000).unref(); if (!yes) { finish(job, { state: 'refused', log: '' }); continue; } }      // null: в момента е отворен друг въпрос
         st.going = job; save(); say(job, { state: 'run' }); let x;
-        try { x = r.job && r.job.tool ? (tools && tools[r.job.tool] ? await tools[r.job.tool](String(r.job.auth || '')) : { code: 1, log: 'OLD VERSION' }) : r.job && r.job.as === 'user' ? await asUser(r.job.script) : home ? await lift(r.job.script) : await runner(job, m); } catch (e) { x = { code: 1, log: e.message }; }
+        try { x = r.job && r.job.tool ? (tools && tools[r.job.tool] ? await tools[r.job.tool](String(r.job.auth || ''), r.job) : { code: 1, log: 'OLD VERSION' }) : r.job && r.job.as === 'user' ? await asUser(r.job.script) : home ? await lift(r.job.script) : await runner(job, m); } catch (e) { x = { code: 1, log: e.message }; }
         finish(job, verdict(x));
       }
     } finally { busy = false; }

@@ -12,7 +12,7 @@ const CRS = require('../shared/courses.cjs');
 const TR = require('../shared/trainings.cjs');
 const LOGIN = require('../shared/login.cjs');
 const EXR = require('../shared/exercises.cjs'), LL = require('../shared/lesson-langs.cjs'), GRADE = require('../shared/grade.cjs');
-const { Commands } = require('./commands.cjs');
+const { Commands, PROG } = require('./commands.cjs');
 let SEAL = null; try { SEAL = require('../shared/seal.cjs'); } catch {}                    // подпис и разбъркване на уроците за Install-n-Learn
 // ИИ-мостът за инсталации работи САМО на сървъра (клиентските машини са без ИИ). Инжектируем за тест.
 let DEFAULT_BRIDGE = null; try { DEFAULT_BRIDGE = require('../shared/ai-install-bridge.cjs'); } catch {}
@@ -220,6 +220,7 @@ class LockServer {
         l.online = true; l.status = STATUS(m.status); l.remainingSec = SEC(m.remainingSec); if (m.host) l.host = String(m.host).slice(0, 80); if (m.disks) l.disks = DISKS(m.disks); l.ws = ws;
         this.live.set(code, l); this.onChange('list'); if (this._places) this.runs.deliver(code);
       } else if (m.type === 'run-result' && code && this._places) { this.runs.result(code, m);
+      } else if (m.type === 'programs' && code && this._places) { const c = this.store.computers[code]; if (c && Array.isArray(m.list)) { c.progs = m.list.slice(0, 100).filter((x) => x && typeof x.exe === 'string' && PROG.test(x.exe)).map((x) => ({ exe: x.exe, v: VER(x.v) })); this.saveStore(); this.onChange('list'); }
       } else if (m.type === 'run-ready' && code) { const l = this.live.get(code); if (l) { l.run = CANRUN(m.run); this.onChange('list'); if (this._places) this.runs.deliver(code); }
       } else if (m.type === 'warn-reserve' && code) {
         const l = this.live.get(code); if (l) { l.warn = { minutesLeft: m.minutesLeft, name: m.name }; this.onChange('list'); }
@@ -574,7 +575,7 @@ class LockServer {
       const who = c.kind === 'home' && l.online && l.ws && l.ws.__user || null, person = who && LOGIN.find(this.store.students, who);      // вкъщи: кой курсист е влязъл с потребителя и паролата си
       const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : who ? (this.store.enrollments || []).filter(e => e.user === who) : [];
       return {
-        code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot, ver: c.ver == null ? null : c.ver,
+        code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot, ver: c.ver == null ? null : c.ver, progs: c.progs || null, upd: this._places && c.progs ? this.runs.updates(c.code) : null,
         user: (own && own.booking && !own.left ? own.booking.name : c.user) || null, admin: !!c.admin, busy: !!c.busy, virtual: !!c.virtual, fixed: this._places && M.isFixed(c),
         online: !!l.online, status: c.admin ? (own && own.sec ? 'active' : own && l.status === 'expired' ? 'over' : 'admin') : c.virtual ? 'empty' : l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: own ? own.sec : (l.remainingSec == null ? null : l.remainingSec),
@@ -793,6 +794,7 @@ class LockServer {
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
     if (action === 'reassignEnroll') { const r = TR.setSeat(S, id, slot != null ? slot : value, this._hall()); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
     if (action === 'removeEnroll') { const r = TR.remove(S, id, this._places); if (!r.ok) return r; this._toStudent(r.enrollment, { type: 'enroll-remove', id: r.enrollment.id }); return this._afterTraining(r, r.enrollment.group); }
+    if (action === 'programs' || action === 'update') { if (by !== 'admin') return { ok: false, error: 'denied' }; if (action === 'update') return this.runs.update({ ...payload, code }); this._send(code, { type: 'programs-ask' }); return { ok: true }; }
     if (action === 'run' || action === 'runAgain' || action === 'runStop' || action === 'runDrop') { if (by !== 'admin') return { ok: false, error: 'denied' }; return this.runs[{ run: 'send', runAgain: 'again', runStop: 'stop', runDrop: 'drop' }[action]](payload || {}); }
     if (action === 'freeHome') return S.computers[code] && S.computers[code].kind === 'home' ? this._freeHome(code, 'admin') : { ok: false, error: 'no-such-computer' };
     if (action === 'newPassword') {

@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('api', {
   getRooms: (q) => ipcRenderer.invoke('get-rooms', q),
   getPrinted: () => ipcRenderer.invoke('get-printed'),
   getService: () => ipcRenderer.invoke('get-service'),
+  getLatest: () => ipcRenderer.invoke('get-latest'),
   getRuns: () => ipcRenderer.invoke('get-runs'),
   shots: (q) => ipcRenderer.invoke('shots', q),
   getNew: () => ipcRenderer.invoke('get-new'),

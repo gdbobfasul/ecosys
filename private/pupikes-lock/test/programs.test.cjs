@@ -1,0 +1,32 @@
+// Version: 1.0253
+/* Програмите на другия компютър в -admin: списък, версии и обновяване с натискане. node test/programs.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), WebSocket = require('ws');
+const { LockServer } = require('../master/server.cjs'), P = require('../client/programs.cjs'), RUN = require('../client/run.cjs');
+let n = 0, bad = 0; const test = async (t, f) => { try { await f(); n++; console.log('  ✓ ' + t); } catch (e) { bad++; console.log('  ✗ ' + t + ' — ' + e.stack); } };
+const until = async (f) => { for (let i = 0; i < 400; i++) { const v = f(); if (v) return v; await new Promise((r) => setTimeout(r, 20)); } throw new Error('не дойде: ' + f); };
+const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }), KEY = pair.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'), PUB = pair.publicKey.export({ format: 'jwk' }), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plp-'));
+const OWN = 'Pupikes-Club-Client-office', SITE = { a: [OWN, '1.0.53'], 'pupikes-manager': ['Pupikes-Manager', '1.0.17'], c: ['PupikesSendTo', '1.0.12'], d: ['Pupikes-Desk', '1.0.6'], g: ['Pupikes-Game-Manager', '1.0.2'] };
+const list = { windows: Object.fromEntries(Object.entries(SITE).map(([id, [exe, version]]) => [id, { version, setup: { file: exe + '-Setup.exe', size: 1, sha256: 'a'.repeat(64) } }])) };
+(async () => {
+  await test('чете записите на Windows: само Pupikes, с версия и папка', () => {
+    const l = P.parse([{ n: 'PupikesSendTo 1.0.7', v: '1.0.7', d: '', i: 'C:\\П\\PupikesSendTo.exe,0' }, { n: 'Pupikes-Desk', v: '1.0.6', d: 'D:\\x' }, { n: 'Chrome', v: '1' }, { n: 'Pupikes лошо; име', v: '1' }]);
+    assert.deepStrictEqual(l.map((x) => [x.exe, x.v, x.dir]), [['Pupikes-Desk', '1.0.6', 'D:\\x'], ['PupikesSendTo', '1.0.7', 'C:\\П']]); });
+  const srv = new LockServer({ store: {}, saveStore() {}, lessons: false, places: true, runKey: () => KEY, siteAuth: () => 'TAINA', installBridge: {}, aiLauncher: {} }); srv.start(0, '127.0.0.1'); await new Promise((r) => srv.wss.once('listening', r));
+  const code = 'PK-AAAA-0001', ws = new WebSocket('ws://127.0.0.1:' + srv.wss.address().port), log = []; await new Promise((r) => ws.on('open', r)); const send = (m) => ws.send(JSON.stringify(m));
+  const have = { [OWN]: '1.0.52', 'Pupikes-Manager': '1.0.16', PupikesSendTo: '1.0.7', 'Pupikes-Desk': '1.0.6', 'Pupikes-Game-Manager': '1.0.1' };
+  const pr = P({ dir: tmp, send, self: { exe: OWN, version: '1.0.52', update: async () => { log.push('сама'); } }, read: async () => Object.entries(have).map(([k, v]) => ({ n: k + ' ' + v, v, d: 'C:\\' + k })), fetchImpl: async () => new Response(JSON.stringify(list)),
+    get: async (o) => { log.push([o.id, o.auth]); const [exe, v] = SITE[o.id]; if (exe !== 'Pupikes-Game-Manager') have[exe] = v; }, isRunning: async (e) => e === 'PupikesSendTo', open: async (e) => { log.push('пусната ' + path.basename(e)); } });
+  const runs = RUN({ home: false, code, pub: PUB, send, file: path.join(tmp, 'run.json'), base: tmp, tools: { update: pr.update } });
+  ws.on('message', (b) => { const m = JSON.parse(b); if (m.type === 'programs-ask') pr.report(); else if (!runs.onMsg(m) && m.type === 'welcome') pr.report(); });
+  send({ type: 'hello', code, want: 'office', host: 'z', v: '1.0.52', status: 'waiting', run: { v: 1, admin: false } });
+  const row = () => srv.list().find((c) => c.code === code), up = (e) => (row().upd || {})[e], prog = (e) => (row().progs.find((p) => p.exe === e) || {}).v, go = (e) => srv.cmd({ action: 'update', code, payload: { apps: [e] } });
+  await test('списъкът идва при свързване и при отваряне на екрана', async () => { await until(() => row() && row().progs); assert.strictEqual(row().progs.length, 5); assert.strictEqual(prog(OWN), '1.0.52'); have['Pupikes-Desk'] = '1.0.5'; assert(srv.cmd({ action: 'programs', code }).ok); await until(() => prog('Pupikes-Desk') === '1.0.5'); });
+  await test('натиснатата програма се обновява, работещата се пуска пак, новата версия се вижда', async () => { assert(go('PupikesSendTo').ok); await until(() => (up('PupikesSendTo') || {}).s === 'done'); await until(() => prog('PupikesSendTo') === '1.0.12'); assert.deepStrictEqual(log, [['c', ''], 'пусната PupikesSendTo.exe']); });
+  await test('паролата пътува само за Manager; недообновената казва грешка', async () => { log.length = 0; go('Pupikes-Manager'); await until(() => (up('Pupikes-Manager') || {}).s === 'done'); assert.deepStrictEqual(log, [['pupikes-manager', 'TAINA']]); go('Pupikes-Game-Manager'); await until(() => (up('Pupikes-Game-Manager') || {}).s === 'fail'); assert(/останала е 1\.0\.1/.test(up('Pupikes-Game-Manager').log)); });
+  await test('-office чака платеното време да свърши; второ натискане не я праща пак', async () => { log.length = 0; send({ type: 'status', status: 'active', remainingSec: 60 }); await until(() => row().status === 'active'); go(OWN); const k = srv.runs.list.length; go(OWN); assert.strictEqual(srv.runs.list.length, k); await new Promise((r) => setTimeout(r, 150)); assert.strictEqual(up(OWN).s, 'wait'); send({ type: 'status', status: 'waiting' }); await until(() => up(OWN).s === 'done'); assert.deepStrictEqual(log, ['сама']); });
+  await test('само администраторът; чуждо име не минава', () => { for (const action of ['update', 'programs']) { assert.strictEqual(srv.cmd({ action, code, payload: { apps: [OWN] } }, 'mod').error, 'denied'); assert(!require('../shared/access.cjs').allowed('mod', action)); } assert.strictEqual(srv.runs.send({ preset: 'update', apps: ['calc; rm'], codes: [code] }).ok, false); });
+  await test('истинското четене от Windows работи', async () => { assert(Array.isArray(P.parse(await P.readWindows()))); });
+  await test('надписите са на 15-те езика', () => { const w = {}; new Function('window', 'document', 'navigator', 'localStorage', fs.readFileSync(path.join(__dirname, '../master/renderer/i18n.js'), 'utf8'))(w, {}, {}, {}); const I = w.PLI18N; for (const [l] of I.LANGS) for (const k of ['pgOpen', 'pgNow', 'pgPress', 'pgLast', 'pgWait', 'pgNone', 'pgOff', 'pgNet']) { const t = I.tr(l, k); assert(t && t !== k, l + k); if (l !== 'en') assert.notStrictEqual(t, I.tr('en', k)); } });
+  ws.close(); srv.stop(); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {} console.log(`\n== Общо: ${n} успешни, ${bad} провалени ==`); process.exit(bad ? 1 : 0);
+})();
