@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Version: 1.0251
+# Version: 1.0253
 # run-logger.sh — централно ЛОГВАНЕ + СУМА НА ГРЕШКИТЕ за старт менюто.
 #
 # Изисквания на потребителя:
@@ -19,6 +19,10 @@
 _SLOG_ERR_RE='BUILD FAILED|FAILURE:|KeytoolException|No key with alias|npm ERR!|fatal:|Traceback|Exception:|Permission denied|command not found|Cannot find module|ENOSPC|ECONNREFUSED|✗ |ГРЕШКА|ОШИБКА| error TS[0-9]|[[:space:]]error:|^error:|FAILED|lost connection|Connection closed|Connection refused|Connection timed out|scp: |rsync: |не се качи|се провали'
 _SLOG_OK_RE='без грешки|не е грешка|не е реална грешка|not an error|no error|0 error|no errors|errorlevel 0|BUILD SUCCESSFUL|свеж backup|✓'
 
+# Към екрана: знаците, които шрифтът на прозореца няма, стават подобни (вместо „?").
+_SLOG_SHOW="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/show.pl"
+slog_show() { if command -v perl >/dev/null 2>&1; then perl "$_SLOG_SHOW"; else cat; fi; }
+
 # slog_run <choice> — пуска run_choice със захванат изход (екран + лог), после обобщава.
 slog_run() {
     local choice="$1"
@@ -33,7 +37,7 @@ slog_run() {
     } > "$log"
     # ЕДИН общ поток за stdout+stderr: с два отделни tee въпросите (read -p пише в stderr) изпреварваха редовете над тях.
     local ofd
-    exec {ofd}> >(stdbuf -o0 tee -a "$log")
+    exec {ofd}> >(stdbuf -o0 tee -a "$log" | slog_show)
     export KCY_NO_PAUSE=1              # точката да НЕ прави своята пауза — тя е СЛЕД обобщението (за да се вижда банерът)
     run_choice "$choice" >&$ofd 2>&1
     local rc=$?
@@ -42,7 +46,7 @@ slog_run() {
     # НЕ чакаме tee процесите: билд-демони (gradle) остават на заден фон и държат fd-а отворен →
     # `wait` би висял вечно и обобщението нямаше да се стигне. stdbuf -o0 вече е записал всичко.
     sleep 0.2   # микропауза само да флъшне последният ред към лога
-    slog_summary "$choice" "$rc" "$log" "${PICK_SRV:-}"
+    slog_summary "$choice" "$rc" "$log" "${PICK_SRV:-}" | slog_show
     return $rc
 }
 

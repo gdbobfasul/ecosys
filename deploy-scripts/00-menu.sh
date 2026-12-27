@@ -23,6 +23,7 @@ cd "$PROJECT_ROOT"
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'
 YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'
 MAGENTA=$'\033[0;35m'; GRAY=$'\033[0;37m'
+BLUE=$'\033[1;34m'; PINK=$'\033[38;5;218m'   # номерата на точките · заглавията на групите
 BOLD=$'\033[1m'; NC=$'\033[0m'
 
 trap 'echo ""; echo "Натисни Enter за затваряне..."; read DUMMY' EXIT
@@ -165,7 +166,7 @@ MENU_INDEX=()   # пълни се от item() при всяко показван
 item() {
     local num="$1"; local title="$2"; local desc1="$3"; local desc2="$4"; local note="$5"
     MENU_INDEX+=("${num}|${title}|${desc1} ${desc2} ${note}")
-    printf "  ${BOLD}%2s${NC})  %s\n" "$num" "$title"
+    printf "  ${BLUE}%2s)${NC}  %s\n" "$num" "$title"
     [ -n "$desc1" ] && echo -e "         ${GRAY}${desc1}${NC}"
     [ -n "$desc2" ] && echo -e "         ${GRAY}${desc2}${NC}"
     [ -n "$note" ] && echo -e "         ${YELLOW}${note}${NC}"
@@ -174,8 +175,8 @@ item() {
 
 # Заглавие на група точки: номера, име и какво има вътре.
 group() {
-    echo -e "${BOLD}${CYAN}════════════════════════════════════════════════════════════════════${NC}"
-    echo -e "${BOLD}${CYAN}  ТОЧКИ $1:  $2${NC}"
+    echo -e "${PINK}════════════════════════════════════════════════════════════════════${NC}"
+    echo -e "${PINK}  ТОЧКИ $1:  $2${NC}"
     echo "  $3"
     echo ""
 }
@@ -191,7 +192,7 @@ search_menu() {
     for entry in "${MENU_INDEX[@]}"; do
         if printf '%s' "$entry" | grep -iq -- "$term"; then
             num="${entry%%|*}"; rest="${entry#*|}"; title="${rest%%|*}"
-            printf "    ${BOLD}%2s${NC})  %s\n" "$num" "$title"
+            printf "    ${BLUE}%2s)${NC}  %s\n" "$num" "$title"
             found=$((found+1))
         fi
     done
@@ -590,7 +591,7 @@ show_menu() {
     echo ""
     echo -e "  ${GRAY}Свободни номера: 44, 54-55, 65-68, 78-79, 86, 93, 96-98, 108-109${NC}"
     echo ""
-    echo -e "  ${BOLD}q${NC})  Изход"
+    echo -e "  ${BLUE} q)${NC}  Изход"
     echo ""
 }
 
@@ -3240,7 +3241,7 @@ print_start_banner() {
     local RULE="════════════════════════════════════════════════════════════════════════════════"
     echo ""
     echo -e "${PURPLE}${RULE}${NC}"
-    echo -e "${PURPLE}${BOLD}  ▶  СТАРТИРА ТОЧКА ${opt} — $(menu_title "$opt")${NC}"
+    echo -e "${PURPLE}${BOLD}  ►  СТАРТИРА ТОЧКА ${opt} — $(menu_title "$opt")${NC}"
     echo -e "${PURPLE}${RULE}${NC}"
     echo ""
     # Изнасяме точката и заглавието ѝ към ДЕТСКИТЕ скриптове (02/04/sync…): техните
