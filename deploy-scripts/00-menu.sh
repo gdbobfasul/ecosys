@@ -174,7 +174,7 @@ titles_load() {   # рисува наново само ако някое заг�
         powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$SCRIPT_DIR/lib/menu-titles.ps1")" "$(cygpath -w "$PWD/$TITLES_DIR/in.txt")" "$(cygpath -w "$PWD/$TITLES_DIR/out.txt")" >/dev/null 2>&1 </dev/null
     fi
     TITLE_PNG=(); [ -s "$TITLES_DIR/out.txt" ] || return
-    while IFS=$'\t' read -r k w b; do [ "$w" -lt $(( COLUMNS * 7 )) ] && TITLE_PNG["$k"]="$b"; done < "$TITLES_DIR/out.txt"
+    while IFS=$'\t' read -r k w b; do [ "$w" -lt $(( COLUMNS * 8 )) ] && TITLE_PNG["$k"]="$b"; done < "$TITLES_DIR/out.txt"
 }
 # big_title <item|group> <номер> <текст>
 big_title() {
