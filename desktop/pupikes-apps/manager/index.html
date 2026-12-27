@@ -75,10 +75,11 @@ const saved = () => { try { return norm(localStorage.getItem(KEY)); } catch { re
   const { lang, version, apps } = await manager.list(), tag = {};
   document.getElementById('ver').textContent = version || '';
   // Версиите на бутоните: наново след инсталиране и щом прозорецът излезе отпред (програмите се обновяват и сами).
-  let soon = 0; const versions = () => { clearTimeout(soon); soon = setTimeout(async () => { const v = await manager.versions(); for (const id in tag) tag[id].textContent = v[id] || ''; for (const a of apps) { a.version = v[a.id]; if (v.installed) { a.installed = v.installed.includes(a.id); if (re[a.id]) re[a.id](); } } shot(); }, 300); };
+  let soon = 0; const versions = () => { clearTimeout(soon); soon = setTimeout(async () => { const v = await manager.versions(); for (const id in tag) tag[id].textContent = v[id] || ''; for (const a of apps) { if (a.version !== v[a.id] && fresh1[a.id] && !/^(downloading|installing)$/.test(fresh1[a.id].status)) delete fresh1[a.id]; a.version = v[a.id]; if (v.installed) { a.installed = v.installed.includes(a.id); if (re[a.id]) re[a.id](); } } shot(); }, 300); };
   // Клавишите за скрийншот ги слуша клубната програма (от 1.0.48): без нея надпис няма.
   const shot = () => { const p = document.getElementById('shot'), n = (v) => String(v || '').split('.').reduce((s, x) => s * 1000 + Number(x), 0), k = document.createElement('b'), [x, y] = t.shot.split('{k}'); k.dir = 'ltr'; const c = apps.find((a) => a.id.startsWith('pupikes-club-client-') && a.ready), v = c ? n(c.version) : 0; k.textContent = v >= n('1.0.55') ? 'Ctrl + Alt + Shift + 9 → 0' : 'Ctrl + Alt + S'; p.replaceChildren(x, k, y); p.hidden = v < n('1.0.48'); };
-  window.addEventListener('focus', versions); setInterval(versions, 300000);
+  window.addEventListener('focus', versions); document.addEventListener('visibilitychange', () => { if (!document.hidden) versions(); });
+  setInterval(() => { if (!document.hidden) versions(); }, manager.update ? 5000 : 300000);      // обновена от -admin или сама: новата версия се вижда до секунди (на телефона — на 5 минути)
   let code = saved() || norm(lang) || 'en', t = D[code];
   const re = {}, fresh1 = {}; if (manager.onUpdate) manager.onUpdate((s) => { const was = fresh1[s.id]; fresh1[s.id] = s; if (was && was.status === 'installing') versions(); });
   const made = {}, draw = [], bad = {}, box = document.getElementById('errs'), sel = document.getElementById('lang');
