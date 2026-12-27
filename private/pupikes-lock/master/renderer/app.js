@@ -179,10 +179,32 @@ function updateRow(R, c) {
     R.numInput.parentNode.style.visibility = c.kind === 'unassigned' ? 'hidden' : ''; R.numInput.nextSibling.style.visibility = c.kind === 'office' || !ADMIN() ? 'hidden' : '';
     R.tdCode.textContent = c.admin || c.virtual ? '' : c.code;
   }
+  if (c.shots && ADMIN() && window.api && window.api.shots) {                       // малка значка: този компютър има скрийншоти
+    const b = document.createElement('button'); b.className = 'shot-tag'; b.textContent = '📷 ' + c.shots; b.title = T('shOpen'); b.setAttribute('aria-label', T('shOpen') + ': ' + c.shots); b.onclick = () => openShots(R.c); R.tdSt.appendChild(b);
+  }
   R.tdRem.textContent = (c.admin && !c.remainingSec) || c.virtual ? '' : fmt(c.remainingSec);
   fillActions(R.tdActions, c);
 }
 
+// Скрийншотите на един компютър: стрелките ги сменят, Delete изтрива показания (в кошчето на Windows), Esc затваря.
+async function openShots(c) {
+  const box = $('#shots'), img = $('#shImg'), msg = $('#shMsg'), code = c.code; let list = await window.api.shots({ do: 'list', code }) || [], i = 0, turn = 0, busy = false;
+  const close = () => { turn++; box.style.display = 'none'; img.removeAttribute('src'); document.removeEventListener('keydown', key, true); };
+  const show = async () => {
+    if (!list.length) return close(); i = Math.max(0, Math.min(i, list.length - 1)); const my = ++turn, src = await window.api.shots({ do: 'get', code, name: list[i] }); if (my !== turn) return;
+    if (typeof src === 'string') { img.src = src; msg.textContent = ''; } else { img.removeAttribute('src'); const left = await window.api.shots({ do: 'list', code }) || []; if (my !== turn) return; if (!left.includes(list[i])) { list = left; return show(); } msg.textContent = T('shBad'); }
+    $('#shWhen').textContent = new Date(Number(list[i].slice(0, 13))).toLocaleString('bg-BG') + ' · ' + (i + 1) + ' / ' + list.length; $('#shPrev').disabled = i === 0; $('#shNext').disabled = i === list.length - 1;
+  };
+  const go = (d) => { if (i + d >= 0 && i + d < list.length) { i += d; show(); } };
+  const del = async () => { if (busy) return; busy = true; const r = await window.api.shots({ do: 'del', code, name: list[i] }); busy = false; if (r && r.ok) { list.splice(i, 1); show(); size(); } else msg.textContent = T('shBad'); };
+  const save = async () => { const r = await window.api.shots({ do: 'save', code, name: list[i] }); if (r && (r.ok || r.error !== 'cancel')) msg.textContent = T(r.ok ? 'shSaved' : 'shBad'); };
+  const key = (e) => { const f = { Escape: close, ArrowLeft: () => go(-1), ArrowRight: () => go(1), Delete: del }[e.key]; if (f) { e.preventDefault(); e.stopPropagation(); f(); } };
+  $('#shName').textContent = '📷 ' + (c.kind === 'office' ? '№' + c.slot + ' ' : '') + ((c.name && c.name !== String(c.seq) ? c.name : c.host) || code);
+  for (const [id, k, f] of [['shSave', 'shSave', save], ['shDel', 'shDel', del], ['shClose', 'shClose', close]]) { $('#' + id).textContent = T(k); $('#' + id).onclick = f; }
+  const size = async () => { const n = await window.api.shots({ do: 'size' }); $('#shFolder').textContent = T('shFolder') + (n > 0 ? ' (' + (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB)' : ''); };
+  size(); $('#shFolder').onclick = () => window.api.shots({ do: 'folder' });
+  $('#shPrev').onclick = () => go(-1); $('#shNext').onclick = () => go(1); document.addEventListener('keydown', key, true); box.style.display = 'flex'; $('#shClose').focus(); show();
+}
 function trainCmd(c) {
   return async () => {
     const topic = await uiPrompt(T('promptTopic'), '');

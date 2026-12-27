@@ -30,7 +30,7 @@ const CANRUN = (r) => (r && r.v === 1 ? { v: 1, admin: r.admin === true } : null
 const DISKS = (a) => (Array.isArray(a) ? a : []).slice(0, 26).filter(d => d && /^[A-Za-z]:$/.test(d.drive)).map(d => ({ drive: d.drive, totalGB: Number(d.totalGB) || 0, freeGB: Number(d.freeGB) || 0 }));
 
 class LockServer {
-  constructor({ store, saveStore, media, runKey, siteAuth, onChange, installBridge, aiLauncher, controlPassword, lessons = true, club, places = false, signKey } = {}) {
+  constructor({ store, saveStore, media, shots, runKey, siteAuth, onChange, installBridge, aiLauncher, controlPassword, lessons = true, club, places = false, signKey } = {}) {
     this._signKey = signKey || (() => null);  // CLUB_SIGN_KEY от .env
     this._places = places;                  // програмата на администратора: места 1–7, плащания и курсове на клуба
     this._club = club || (() => null);      // Install-n-Learn: данните на клуба (само се четат) — кои компютри има и кога са записани
@@ -48,6 +48,7 @@ class LockServer {
     if (lessons) TR.tick(this.store);
     this._secret = crypto.randomBytes(16);  // за солта на непознати потребители
     this.saveStore = saveStore || (() => {});
+    this._shots = shots || null;            // скрийншотите от компютрите (master/shots.cjs)
     this._media = media || null;            // { put(id, вид, данни), get(id, вид) }: големите неща да не тежат в общия файл
     const userOnChange = onChange || (() => {});
     // Контролните клиенти (операторски GUI по интернет) получават списъка при всяка промяна.
@@ -153,7 +154,7 @@ class LockServer {
     const S = this.store, nets = G.macs(m.macs), kind = m.want; if (S.computers[code] || !['office', 'home'].includes(kind) || (kind === 'office' && ws.__remote)) return;
     const was = Object.values(S.computers).filter(c => c.kind === kind && !c.virtual && !c.admin && !(this.live.get(c.code) || {}).online && (G.macs(c.macs).some(x => nets.includes(x)) || (kind === 'home' && ws.__user && c.last === ws.__user)) && !this._bound(c.code).length); if (was.length !== 1) return;
     const { pair, gone, code: old, ...rest } = was[0]; S.computers[code] = { ...rest, code, was: [...(rest.was || []), old].slice(-5), since: Date.now() }; delete S.computers[old]; this.live.delete(old);
-    for (const x of [...(S.enrollments || []), ...(S.tasks || [])]) if (x.code === old) x.code = code; this.runs.moved(old, code);
+    for (const x of [...(S.enrollments || []), ...(S.tasks || [])]) if (x.code === old) x.code = code; this.runs.moved(old, code); if (this._shots) try { this._shots.moved(old, code); } catch {}
   }
   // Събитие от моста на сървъра, случило се и докато тази програма е била спряна.
   hubEvent(ev) {
@@ -232,6 +233,9 @@ class LockServer {
         this._login(ws, m, peer);
         if (ws.__user && guest) enter(guest); else if (this._places && !guest) this._syncEnrolls(code);
       } else if (m.type === 'backup-reply' && code) { if (!ws.__remote && this.onBackup) this.onBackup(code, m);
+      } else if (m.type === 'shot' && code) {               // човекът е натиснал клавишите за скрийншот
+        if (!this._shots) return; let ok = false; try { ok = this._shots.put(code, m); } catch (e) { console.error('скрийншот:', e.message); }
+        this._sendRaw(ws, { type: 'shot-ok', id: Number(m.id) || 0, ok }); if (ok) this.onChange('list');
       } else if (m.type === 'train-time' && code) {        // колко време е ползван урокът: общо за деня, от всеки компютър отделно
         const e = this.store.enrollments.find(x => x.id === Number(m.id)), c = this.store.computers[code] || {}, sec = Math.min(86400, Math.max(0, Math.floor(Number(m.sec) || 0)));
         const his = e && ((e.code && e.code === code) || (ws.__user && e.user === ws.__user) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot));
@@ -574,7 +578,7 @@ class LockServer {
         online: !!l.online, status: c.admin ? (own && own.sec ? 'active' : own && l.status === 'expired' ? 'over' : 'admin') : c.virtual ? 'empty' : l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: own ? own.sec : (l.remainingSec == null ? null : l.remainingSec),
         warn: l.warn || null, bound: c.kind === 'home' ? this._bound(c.code).map(([u, s]) => s.name || u) : [], gone: c.gone || null, login: who, student: person ? person.name || who : null,
-        disks: l.disks || [],
+        disks: l.disks || [], shots: this._shots ? this._shots.count(c.code) : 0,
         tasks: tasks.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, proposal: (t.payload || {}).proposal || null, mode: (t.payload || {}).mode || null, dir: (t.payload || {}).dir || null, version: (t.payload || {}).version || null, hasLicense: !!(t.payload || {}).licenseKey })),
         ended: ended.map(t => ({ id: t.id, kind: t.kind, status: t.status, app: (t.payload || {}).app || null, log: t.log || '' })),
         reservations: res.map(r => ({ id: r.id, name: r.name, fromTs: r.fromTs, hours: r.hours, due: r.due || 0 })),

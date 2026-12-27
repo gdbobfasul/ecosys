@@ -148,3 +148,9 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .run-f input:not([type=checkbox]), .run-f select, .run-f textarea { width:100%; box-sizing:border-box; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:7px; padding:8px 10px; font:inherit; margin-bottom:6px; } .run-f textarea { font:13px/1.45 Consolas,monospace; resize:vertical; } #rnGo { align-self:flex-start; }
 #rnList { margin-top:16px; } .run-r { border-top:1px solid #22314d; padding:8px 0; } #run pre { background:#0f1623; border-radius:7px; padding:8px 10px; margin:6px 0; max-height:180px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.4 Consolas,monospace; } #run [hidden] { display:none; }
 .run-2 { display:flex; gap:8px; }
+
+/* скрийншотите от компютрите */
+.shot-tag { display:inline-block; margin-top:3px; padding:0 6px; font-size:11px; line-height:18px; color:#ffd27a; background:#1b2436; border:1px solid #3a5db0; border-radius:9px; cursor:pointer; } .shot-tag:hover, .shot-tag:focus-visible { border-color:#d4af37; outline:0; }
+.shots { position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; gap:10px; padding:14px; background:#0b0e14; } .shots-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; } .shots-top .spacer { flex:1; }
+.shots-mid { flex:1; min-height:0; display:flex; align-items:center; gap:10px; direction:ltr; } .shots-mid img { flex:1; min-width:0; height:100%; object-fit:contain; }
+.shots-nav { width:52px; height:90px; font-size:38px; color:#e8eef7; background:#1b2436; border:1px solid #2a3a5c; border-radius:10px; cursor:pointer; } .shots-nav:disabled { opacity:.25; cursor:default; } #shMsg { min-height:20px; text-align:center; color:#ffd27a; }

@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   getPrinted: () => ipcRenderer.invoke('get-printed'),
   getService: () => ipcRenderer.invoke('get-service'),
   getRuns: () => ipcRenderer.invoke('get-runs'),
+  shots: (q) => ipcRenderer.invoke('shots', q),
   getNew: () => ipcRenderer.invoke('get-new'),
   installNew: () => ipcRenderer.invoke('install-new'),
   backup: (q) => ipcRenderer.invoke('backup', q),

@@ -386,6 +386,23 @@
     "zh-Hant": "⚙ 指令|指令|所有店內電腦|所有家用電腦|個別電腦|安裝程式|winget 的確切名稱，例如 VideoLAN.VLC 或 Ollama.Ollama|重新啟動電腦|我的 指令|名稱（用於清單）|以登入的使用者身分，無系統管理員權限|店內：僅在無人使用電腦時|關機的電腦會在開機後收到。在家中，使用者會先看到指令並確認。|傳送|將「{what}」傳送到 {n} 台電腦。目前關機：{off} 台（稍後收到）。要傳送嗎？|未選擇電腦。|.env 缺少 CLUB_RUN_KEY。請執行：node deploy-scripts/club-key.mjs|名稱不正確，須類似 VideoLAN.VLC。|指令是空的。|舊版本，需要更新|於 {day} 重新安裝|在其餘電腦執行（{n}）|停止等待中的|在此執行|等待電腦|執行中|完成|完成，需要重新啟動|錯誤|使用者拒絕|需要在該電腦上按「是」（時鐘旁的圖示）|已停止|尚未在此執行",
     "es-MX": "⚙ Comandos|Comando|Todas las de la sala|Todas las de casa|Computadoras sueltas|Instalar un programa|El nombre exacto de winget, por ejemplo VideoLAN.VLC u Ollama.Ollama|Reiniciar la computadora|Mi comando|Nombre (para la lista)|Como el usuario conectado, sin permisos de administrador|En la sala: solo cuando nadie usa la computadora|Las apagadas lo reciben al encenderse. En casa la persona primero ve el comando y confirma.|Enviar|«{what}» a {n} computadoras. Apagadas ahora: {off} (lo recibirán después). ¿Enviar?|Ninguna computadora elegida.|Falta CLUB_RUN_KEY en .env. Ejecuta: node deploy-scripts/club-key.mjs|El nombre no es exacto. Debe ser como VideoLAN.VLC.|El comando está vacío.|versión antigua, hay que actualizar|reinstalado el {day}|Ejecutar en los demás ({n})|Parar los que esperan|Ejecutar aquí|espera a la computadora|en marcha|hecho|hecho, hay que reiniciar|error|la persona lo rechazó|hace falta un «Sí» en la propia computadora (icono junto al reloj)|parado|aún no ejecutado aquí"
   };
+  var K36 = ["shOpen", "shSave", "shDel", "shClose", "shSaved", "shBad", "shFolder"], D36 = {                                             // скрийншотите от компютрите
+    "bg": "Виж скрийншотите|⬇ Изтегли|🗑 Изтрий|Затвори|Записан е.|Не стана. Опитай пак.|📁 Папка",
+    "en": "View screenshots|⬇ Download|🗑 Delete|Close|Saved.|That failed. Try again.|📁 Folder",
+    "ru": "Посмотреть скриншоты|⬇ Скачать|🗑 Удалить|Закрыть|Сохранено.|Не получилось. Попробуйте ещё раз.|📁 Папка",
+    "uk": "Переглянути скриншоти|⬇ Завантажити|🗑 Видалити|Закрити|Збережено.|Не вдалося. Спробуйте ще раз.|📁 Тека",
+    "de": "Screenshots ansehen|⬇ Herunterladen|🗑 Löschen|Schließen|Gespeichert.|Fehlgeschlagen. Versuche es noch einmal.|📁 Ordner",
+    "fr": "Voir les captures d’écran|⬇ Télécharger|🗑 Supprimer|Fermer|Enregistré.|Échec. Réessayez.|📁 Dossier",
+    "es": "Ver capturas de pantalla|⬇ Descargar|🗑 Eliminar|Cerrar|Guardada.|No se pudo. Inténtalo de nuevo.|📁 Carpeta",
+    "es-MX": "Ver capturas de pantalla|⬇ Descargar|🗑 Eliminar|Cerrar|Guardada.|No se pudo. Intenta de nuevo.|📁 Carpeta",
+    "it": "Vedi gli screenshot|⬇ Scarica|🗑 Elimina|Chiudi|Salvato.|Non riuscito. Riprova.|📁 Cartella",
+    "pt": "Ver capturas de ecrã|⬇ Transferir|🗑 Eliminar|Fechar|Guardada.|Não foi possível. Tente de novo.|📁 Pasta",
+    "ar": "عرض لقطات الشاشة|⬇ تنزيل|🗑 حذف|إغلاق|تم الحفظ.|لم ينجح ذلك. حاول مرة أخرى.|📁 المجلد",
+    "hi": "स्क्रीनशॉट देखें|⬇ डाउनलोड करें|🗑 हटाएँ|बंद करें|सहेजा गया।|नहीं हो सका। फिर कोशिश करें।|📁 फ़ोल्डर",
+    "ja": "スクリーンショットを見る|⬇ ダウンロード|🗑 削除|閉じる|保存しました。|失敗しました。もう一度お試しください。|📁 フォルダー",
+    "ky": "Скриншотторду көрүү|⬇ Жүктөп алуу|🗑 Өчүрүү|Жабуу|Сакталды.|Болгон жок. Кайра аракет кылыңыз.|📁 Папка ачуу",
+    "zh-Hant": "查看螢幕截圖|⬇ 下載|🗑 刪除|關閉|已儲存。|未成功。請再試一次。|📁 資料夾" };
+  for (var _l36 in D36) D36[_l36].split('|').forEach(function (s, i) { D[_l36][K36[i]] = s; });
   for (var _l35 in D35) D35[_l35].split('|').forEach(function (s, i) { D[_l35][K35[i]] = s; });
   for (var _l18 in D18) { D[_l18].hpFull = D18[_l18][0]; D[_l18].hpHalf = D18[_l18][1]; D[_l18].hpHalfWhy = D18[_l18][2]; }
   var K19 = ["hpLeft","hpKept","hpGone","hpGiven","hpBack","hpBackAsk","hpKeptRule","hpGoneRule","hpFirst"];                    // пази се, връща се или пропада

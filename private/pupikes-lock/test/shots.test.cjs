@@ -1,0 +1,38 @@
+// Version: 1.0253
+/* Скрийншотите: от клавишите на компютъра (зала и дом) до администратора. Пусни: node test/shots.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), WebSocket = require('ws'), { EventEmitter } = require('events');
+const { LockServer } = require('../master/server.cjs'), { Shots } = require('../master/shots.cjs'), SHOT = require('../client/shot.cjs');
+let passed = 0, failed = 0; const test = async (n, f) => { try { await f(); passed++; console.log('  ✓ ' + n); } catch (e) { failed++; console.log('  ✗ ' + n + ' — ' + e.message); } };
+const until = async (f, ms = 8000) => { for (const t = Date.now(); Date.now() - t < ms; await new Promise((r) => setTimeout(r, 15))) { const v = f(); if (v) return v; } throw new Error('не дойде: ' + f); };
+const T = fs.mkdtempSync(path.join(os.tmpdir(), 'pls-')), jpg = (n = 900) => Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(n, 7)]);
+const A = 'PK-AAAA-0001', H = 'PK-CCCC-0003';
+(async () => {
+  const shots = new Shots(path.join(T, 's')), srv = new LockServer({ store: {}, lessons: false, places: true, shots, installBridge: {}, aiLauncher: {} }); srv.start(0, '127.0.0.1'); await new Promise((r) => srv.wss.once('listening', r));
+  const row = (c) => srv.list().find((x) => x.code === c), mk = (code, send, x = {}) => { const said = []; return Object.assign(SHOT({ code, send, tell: (t) => said.push(t), log() {}, lang: 'bg', capture: async () => jpg(), ...x }), { said }); };
+  let clock = 1e6; const tick = () => (clock += 5000);
+  const ws = new WebSocket('ws://127.0.0.1:' + srv.wss.address().port), say = (o) => { ws.send(JSON.stringify(o)); return true; }; await new Promise((r) => ws.on('open', r));
+  const a = mk(A, say, { now: tick }); ws.on('message', (b) => { const m = JSON.parse(b); if (!a.onMsg(m) && m.type === 'welcome') a.online(true); });
+  await test('без връзка чака в паметта; щом клубът приеме компютъра, отива при администратора и тук не остава', async () => {
+    assert(await a.take()); assert.strictEqual(a.waiting(), 1); assert(/щом има връзка/.test(a.said[0]));
+    say({ type: 'hello', code: A, want: 'office', host: 'pc-a', macs: ['AA:00:00:00:00:01'], status: 'waiting' }); await until(() => shots.count(A) === 1 && a.waiting() === 0); assert(/изпратен/.test(a.said[1])); assert.strictEqual(row(A).shots, 1); });
+  await test('домашен компютър през интернет: същото; непознат не може да праща', async () => {
+    const out = [], g = Object.assign(new EventEmitter(), { readyState: 1, __remote: true, send: (s) => out.push(JSON.parse(s)), close() {} }); srv._onConn(g, { socket: { remoteAddress: 'net:1.1.1.1' }, headers: {} });
+    const say2 = (o) => { g.emit('message', JSON.stringify(o)); return true; }, h = mk(H, say2, { now: tick }); say2({ type: 'hello', code: H, want: 'home', host: 'dom', macs: [] });
+    say2({ type: 'shot', id: 1, data: jpg().toString('base64') }); assert.strictEqual(shots.count(H), 0); srv.cmd({ action: 'addComputer', code: H, kind: 'home' });
+    if (!srv.store.computers[H]) srv.store.computers[H] = { code: H, seq: 50, kind: 'home', name: 'dom' }; say2({ type: 'hello', code: H, want: 'home', host: 'dom', macs: [] }); h.online(true); await h.take(); assert.strictEqual(shots.count(H), 1); assert.strictEqual(row(H).shots, 1);
+    h.onMsg(out.filter((m) => m.type === 'shot-ok').pop()); assert.strictEqual(h.waiting(), 0); });
+  await test('заключен екран не се снима; два пъти бързо е един; над 10 чакащи се отказват', async () => {
+    assert.strictEqual(await mk(A, () => true, { locked: () => true }).take(), false); const q = mk(A, () => true); assert(await q.take()); assert.strictEqual(await q.take(), false);
+    const w = mk(A, () => false, { now: tick }); for (let i = 0; i < 10; i++) assert(await w.take()); assert.strictEqual(await w.take(), false); });
+  await test('приема се само JPEG, само с истински код и име', () => {
+    assert.strictEqual(shots.put(A, { data: Buffer.alloc(900, 1).toString('base64') }), false); assert.strictEqual(shots.put(A, { data: 5 }), false); assert.throws(() => shots.put('..\\x', { data: jpg().toString('base64') })); assert.throws(() => shots.file(A, '..\\..\\clients.json')); });
+  await test('новите са първи; преинсталираният компютър си пази снимките; изтриването намалява броя', () => {
+    const now = Date.now(); shots.put(A, { data: jpg(500).toString('base64'), ago: 3600000 }, now); const l = shots.list(A); assert(l[0] > l[1]); shots.moved(A, 'PK-AAAA-9999'); assert.deepStrictEqual([shots.count(A), shots.list('PK-AAAA-9999').length], [0, 2]);
+    fs.unlinkSync(shots.file('PK-AAAA-9999', l[0])); shots.list('PK-AAAA-9999'); assert.strictEqual(shots.count('PK-AAAA-9999'), 1); });
+  await test('надписите ги има на 15-те езика; гледа само администраторът', () => {
+    const r = {}; new Function('window', 'document', 'navigator', 'localStorage', fs.readFileSync(path.join(__dirname, '../master/renderer/i18n.js'), 'utf8'))(r, {}, {}, {}); assert.strictEqual(r.PLI18N.LANGS.length, 15);
+    for (const [l] of r.PLI18N.LANGS) for (const k of ['shOpen', 'shSave', 'shDel', 'shClose', 'shSaved', 'shBad', 'shFolder']) { const v = r.PLI18N.tr(l, k); assert(v && v !== k, l + ' ' + k); if (l !== 'en' && k !== 'shX') assert.notStrictEqual(v, r.PLI18N.tr('en', k), l + ' ' + k); }
+    assert(/get\('shots',[\s\S]*?\n\}, true\);/.test(fs.readFileSync(path.join(__dirname, '../master/main.cjs'), 'utf8'))); });
+  ws.close(); srv.stop(); fs.rmSync(T, { recursive: true, force: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
+})();

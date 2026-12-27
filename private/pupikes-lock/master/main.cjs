@@ -8,7 +8,7 @@ const { announce } = require('../shared/lan.cjs'), G = require('../shared/guard.
 const { ClubFiles } = require('../shared/club-files.cjs');
 const { Access, allowed } = require('../shared/access.cjs');
 const { cloud } = require('./cloud.cjs'), ENV = require('../shared/env-file.cjs');
-const { Backup } = require('./backup.cjs'), NEW = require('./new-version.cjs');
+const { Shots } = require('./shots.cjs'), { Backup } = require('./backup.cjs'), NEW = require('./new-version.cjs');
 
 const PORT = 7711;
 let win = null, server = null, access = null, net = null;
@@ -23,6 +23,7 @@ const saveStore = calm(() => files.save(server.store), 2000);
 const MEDIA = () => path.join(app.getPath('userData'), 'otgovori'), mediaFile = (id, k) => path.join(MEDIA(), Number(id) + '-' + (k === 'audio' ? 'audio' : 'drawing') + '.txt');
 const media = { put(id, k, v) { fs.mkdirSync(MEDIA(), { recursive: true }); fs.writeFileSync(mediaFile(id, k), v); }, get(id, k) { try { return fs.readFileSync(mediaFile(id, k), 'utf8'); } catch { return null; } } };
 app.on('will-quit', () => { if (server) { saveStore.now(); if (backup) backup.local(); } });     // последните данни за деня
+const shots = new Shots(path.join(app.getPath('userData'), 'skriinshoti'));
 let backup = null, fresh = null; const RELEASE = require('../package.json').clubRelease || null;
 
 const pushList = calm(sendList, 700);
@@ -46,6 +47,24 @@ get('get-rooms', (q) => server.rooms(q));
 get('get-printed', () => server.printed());
 get('get-service', () => server.service());
 get('get-runs', () => server.runs.view(), true);
+// Скрийншотите: do = list | size | folder | get | save | del. Изтритият отива в кошчето на Windows.
+get('shots', async ({ do: what, code, name }) => {
+  try {
+    if (what === 'list') return shots.list(code);
+    if (what === 'size') return shots.size();
+    if (what === 'folder') return { ok: !await shell.openPath(shots.dir) };
+    const f = shots.file(code, name);
+    if (what === 'get') return 'data:image/jpeg;base64,' + fs.readFileSync(f).toString('base64');
+    if (what === 'del') { await shell.trashItem(f); shots.list(code); pushList(); return { ok: true }; }
+    if (what === 'save') {
+      const c = server.store.computers[code] || {}, d = new Date(Number(name.slice(0, 13))), z = (n) => String(n).padStart(2, '0');
+      const as = `${String((c.kind === 'office' ? 'PC-' + c.slot : c.name || c.host) || code).replace(/[^\p{L}\p{N}._-]+/gu, '_')}_${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}.jpg`;
+      const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), as), filters: [{ name: 'JPEG', extensions: ['jpg'] }] });
+      if (r.canceled) return { ok: false, error: 'cancel' }; fs.copyFileSync(f, r.filePath); return { ok: true };
+    }
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+  return { ok: false };
+}, true);
 get('get-new', () => fresh && fresh.version, true);
 get('install-new', () => { if (!fresh || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
 // Копията: do = state | now | copies | restore | file
@@ -101,7 +120,7 @@ app.whenReady().then(async () => {
   if (!await machineCheck()) return;
   access = new Access(path.join(app.getPath('userData'), 'access.json'), SECRETS);
   server = new LockServer({
-    store: loadStore(), saveStore, media, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN), runKey: () => ENV.read(SECRETS, ENV.RUN), siteAuth: () => { const p = ENV.read(SECRETS, 'APK_GATE_PASS'); return p ? Buffer.from((ENV.read(SECRETS, 'APK_GATE_USER') || 'pupikes') + ':' + p).toString('base64') : ''; },
+    store: loadStore(), saveStore, media, shots, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN), runKey: () => ENV.read(SECRETS, ENV.RUN), siteAuth: () => { const p = ENV.read(SECRETS, 'APK_GATE_PASS'); return p ? Buffer.from((ENV.read(SECRETS, 'APK_GATE_USER') || 'pupikes') + ':' + p).toString('base64') : ''; },
     onChange: (kind, data) => {
       if (kind === 'list') pushList();
       else if (kind === 'error' && win) win.webContents.send('server-error', data);

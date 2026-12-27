@@ -1,7 +1,7 @@
 /* Pupikes-Club-Manager — КЛИЕНТСКИ АГЕНТ. Фон: връзка с мастера, устойчив брояч на платено време
  * (оцелява при рестарт/ток), заключване при изтичане, пазач на не-системни приложения. */
 'use strict';
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage, dialog } = require('electron');
 const path = require('path'); const fs = require('fs'); const os = require('os'); const crypto = require('crypto');
 let WebSocket = null; try { WebSocket = require('ws'); } catch {}
 const MODEL = require('../shared/model.cjs');   // driveOf / diskFreeGB (проверка за място)
@@ -35,7 +35,7 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
-let agent = null, lastWarnMin = null, learn = null, runs = null;
+let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null;
 
 /* ---------- връзка с мастера ---------- */
 let curUrl = null;
@@ -45,7 +45,7 @@ async function connect() {
   try { ws = new WebSocket(url, { handshakeTimeout: 6000 }); curUrl = url; } catch { return scheduleReconnect(); }
   ws.on('open', () => { lostAt = 0; log('свързан към ' + url); refreshDisks(() => sendHello()); updateLock(); });
   ws.on('message', buf => { let m; try { m = JSON.parse(buf); } catch { return; } onMsg(m); });
-  ws.on('close', () => { if (learn) learn.online(false); updateLock(); scheduleReconnect(); });
+  ws.on('close', () => { if (learn) learn.online(false); if (shots) shots.online(false); updateLock(); scheduleReconnect(); });
   ws.on('error', () => { try { ws.close(); } catch {} });
 }
 // Закачен за сървъра в интернет, а администраторът се появи в мрежата → минава при него.
@@ -92,9 +92,9 @@ function report() { const s = session.snapshot(); safeSend({ type: 'status', cod
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
 function setKind(kind, slot) { agent.setAssign(kind, slot); cfg.assign = { kind, slot }; saveCfg(); }
 function onMsg(m) {
-  if (learn && learn.onMsg(m)) return; if (runs && runs.onMsg(m)) return;
+  if (learn && learn.onMsg(m)) return; if (runs && runs.onMsg(m)) return; if (shots && shots.onMsg(m)) return;
   switch (m.type) {
-    case 'away': if (learn) learn.online(false); break;             // програмата на администратора в момента не е пусната
+    case 'away': if (learn) learn.online(false); if (shots) shots.online(false); break;             // програмата на администратора в момента не е пусната
     case 'kicked':                                                   // курсистът е влязъл от друг компютър → тук излиза
       if (learn) learn.loggedOut(m.reason === 'freed' ? 'freed' : 'other'); break;
     case 'home-bound':                                               // чии пароли деинсталират тази програма (само отпечатък)
@@ -104,7 +104,7 @@ function onMsg(m) {
       if (m.reason === 'reinstall') { asking = false; foreign('reinstall', (text) => { contactText = null; safeSend({ type: 'contact', text }); }); } break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
-      runs.online();
+      runs.online(); shots.online(true);
       if (curUrl !== RELAY && !cfg.masterUrl) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(HOME ? 'Свързан с администратора като домашен компютър.' : 'Свързан с администратора като офис компютър. Номерът и кодът му се виждат в неговата програма.'); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
@@ -263,8 +263,9 @@ function updateLock() {
   const payload = { kind: lockKind, seq, remainingSec: s.remainingSec, status: s.status, masterConnected: !!(ws && ws.readyState === 1) };
   for (const w of lockWins) { try { w.webContents.send('lock-state', payload); } catch {} }
 }
-function registerLockShortcuts() { for (const c of ['Alt+F4', 'CommandOrControl+W', 'CommandOrControl+Shift+Esc', 'CommandOrControl+Esc', 'Super', 'Alt+Tab']) { try { globalShortcut.register(c, () => {}); } catch {} } }
-function unregisterLockShortcuts() { try { globalShortcut.unregisterAll(); } catch {} }
+const LOCK_KEYS = ['Alt+F4', 'CommandOrControl+W', 'CommandOrControl+Shift+Esc', 'CommandOrControl+Esc', 'Super', 'Alt+Tab'];   // само тези: клавишите за скрийншот остават
+function registerLockShortcuts() { for (const c of LOCK_KEYS) { try { globalShortcut.register(c, () => {}); } catch {} } }
+function unregisterLockShortcuts() { for (const c of LOCK_KEYS) { try { globalShortcut.unregister(c); } catch {} } }
 
 /* ---------- трей ---------- */
 function updateTray() {
@@ -284,6 +285,18 @@ async function exitAsk() {
   }) == null) return;
   log('изход от оператора'); app.__allowQuit = true; app.quit();
 }
+// Програмата в залата няма прозорец. Това се показва при първото пускане и при натискане на бутона ѝ в Pupikes-Manager.
+let hello = false;
+async function sayRunning() {
+  if (hello || lockWins.length) return; hello = true;
+  const t = RUNNING[app.getLocale().slice(0, 2)] || RUNNING.en, on = !!(ws && ws.readyState === 1 && seq != null);
+  try { await dialog.showMessageBox({ type: 'info', title: NAME, message: '✓ ' + NAME + ' ' + app.getVersion() + ' ' + t.ok, detail: [t.bg, on ? t.on + seq + '.' : t.off, t.shot].join('\n\n'), buttons: ['OK'], noLink: true }); } finally { hello = false; }
+}
+const RUNNING = {
+  bg: { ok: 'е инсталирана и работи.', bg: 'Работи във фонов режим, без прозорец. Иконата ѝ е до часовника.', on: 'Свързана е с администратора. Компютър №', off: 'Още не е свързана с администратора: програмата -admin трябва да е пусната на неговия компютър в същата мрежа. Свързва се сама. След това, без платено време, този компютър се заключва.', shot: 'Скрийншот към администратора: Ctrl + Alt + S' },
+  ru: { ok: 'установлена и работает.', bg: 'Работает в фоне, без окна. Её значок возле часов.', on: 'Связана с администратором. Компьютер №', off: 'Пока не связана с администратором: программа -admin должна быть запущена на его компьютере в той же сети. Связь установится сама. После этого без оплаченного времени этот компьютер блокируется.', shot: 'Скриншот администратору: Ctrl + Alt + S' },
+  ky: { ok: 'орнотулду жана иштеп жатат.', bg: 'Терезесиз, фондо иштейт. Белгиси сааттын жанында.', on: 'Администратор менен байланышта. Компьютер №', off: 'Администратор менен азырынча байланыш жок: анын ошол эле тармактагы компьютеринде -admin программасы иштеп турушу керек. Өзү байланышат. Андан кийин төлөнгөн убакыт жок болсо, бул компьютер кулпуланат.', shot: 'Администраторго скриншот: Ctrl + Alt + S' },
+  en: { ok: 'is installed and running.', bg: 'It runs in the background, without a window. Its icon is next to the clock.', on: 'Connected to the administrator. Computer No. ', off: 'Not connected to the administrator yet: the -admin program must be running on their computer in the same network. It connects by itself. After that, this computer locks when there is no paid time.', shot: 'Screenshot to the administrator: Ctrl + Alt + S' } };
 async function allowRuns() { const ok = await runs.setup(); tell(ok ? 'Готово: администраторът може да инсталира и настройва този компютър.' : 'Не е разрешено. Може и по-късно от тази икона.'); safeSend({ type: 'run-ready', run: runs.can() }); }
 function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
@@ -310,7 +323,7 @@ ipcMain.on('try-key', (ev, entered) => {
 /* ---------- старт ---------- */
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 else {
-  app.on('second-instance', () => { if (HOME && learn) learn.open(); });
+  app.on('second-instance', () => { if (HOME) { if (learn) learn.open(); } else sayRunning(); });
   app.whenReady().then(() => {
     loadCfg();
     agent = new AgentLogic(cfg.code);           // клиентска §3 логика (тип/слот/резервации/задачи)
@@ -330,8 +343,12 @@ else {
     runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: require('./tools.cjs')({ dir: app.getPath('userData'), log }),
       confirm: async (j) => { let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
     createTray();
+    // Скрийншот: само по натискане на клавишите; докато екранът е заключен, не снима.
+    shots = require('./shot.cjs')({ code: cfg.code, send: safeSend, tell, log, lang: app.getLocale(), locked: () => lockWins.length > 0 });
+    if (!globalShortcut.register(require('./shot.cjs').KEYS, () => shots.take())) log('клавишите за скрийншот са заети от друга програма');
     // Залата: при ръчно пускане (след инсталиране) веднъж се пита за командите на клуба; после — от иконата до часовника.
-    if (global.__plClub === 'office' && app.isPackaged && !DEV && !process.argv.includes('--hidden') && !runs.ready() && !cfg.runAsked) { cfg.runAsked = true; saveCfg(); setTimeout(allowRuns, 4000); }
+    if (global.__plClub === 'office' && app.isPackaged && !DEV && !process.argv.includes('--hidden') && !runs.ready() && !cfg.runAsked) { cfg.runAsked = true; saveCfg(); setTimeout(() => allowRuns().catch(() => {}).then(sayRunning), 4000); }
+    else if (global.__plClub === 'office' && app.isPackaged && !DEV && !process.argv.includes('--hidden') && !cfg.saidRunning) { cfg.saidRunning = true; saveCfg(); setTimeout(sayRunning, 4000); }
     if (HOME && !process.argv.includes('--hidden')) learn.open();                // при включване на компютъра тръгва тихо
 
     session.restore();                          // ← рестарт/ток: продължаваме с оставащото време
