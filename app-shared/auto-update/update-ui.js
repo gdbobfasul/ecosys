@@ -78,6 +78,7 @@
     banner = el('div', FONT + 'position:fixed;left:12px;right:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;z-index:2147483100;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)');
     banner.setAttribute('role', 'status'); banner.dir = lang() === 'ar' ? 'rtl' : 'ltr';
     banner.dataset.pupikesLift = '1';                     // лентата да не го мести допълнително
+    if (s.name) banner.append(el('div', 'font-size:17px;font-weight:700;margin-bottom:4px;color:#8bd450', s.name));      // коя програма
     banner.append(el('div', 'font-size:15px;font-weight:600;margin-bottom:10px', statusText(s)));
     var row = el('div', 'display:flex;gap:8px'), no = el('button', BTN + 'background:#30363d;color:#e6edf3', t('later')), yes = el('button', BTN + 'background:#8bd450;color:#0d1117', t(s.status === 'store' ? 'store' : 'install'));
     no.onclick = function () { dismissed = s.latest; refresh(); };

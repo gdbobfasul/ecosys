@@ -55,6 +55,7 @@ let n = 0; const ok = (name, c) => { assert(c, name); n++; console.log('  ✓ ' 
   let net = 0; asApp('t', A); A.ready = { version: '9.9.9', path: mgr, sha256: 'x' };
   ok('изключено от Manager → нито проверка, нито ръчно слагане', !(await U._test.check(async () => { net++; throw new Error('мрежа'); })) && net === 0 && U._test.install() === undefined && A.tries === 0);
   ok('графикът също мълчи', !U.isDue(U._test.mode(), 0, Date.now()));
+  ok('казва коя програма се обновява', 'name' in U._test.info());
   asApp('чужда', { ...M, mode: 'weekly' }); ok('програма извън Manager не се засяга', U._test.info().mode === 'weekly' && !U._test.info().managed);
   const good = fs.readFileSync(pf, 'utf8'); fs.writeFileSync(pf, '{счупен'); asApp('t', A); ok('повреден файл → последният избор остава', U._test.info().mode === 'off'); fs.writeFileSync(pf, good);
   const j = JSON.parse(good); fs.writeFileSync(pf, JSON.stringify({ ...j, managers: [path.join(dir, 'няма.exe')] }));

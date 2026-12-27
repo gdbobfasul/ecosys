@@ -82,7 +82,8 @@ function setMode(m) { if (policy()) return false; S.mode = clean(m); save(); if 
 const frozen = () => policy() === 'off';                  // изключено от Manager → и ръчно не се обновява
 const version = () => E.app.getVersion();
 const kind = () => (process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'setup');
-const info = () => ({ mode: mode(), managed: !!policy(), global: !!opt.manages, edition: 'site', version: version(), latest: st.latest, status: st.status, progress: st.progress, next: nextDue(S.mode, Date.now()) });
+const appName = () => { try { return E.app.getName(); } catch { return ''; } };      // коя програма се обновява: пише се в прозорчето
+const info = () => ({ name: appName(), mode: mode(), managed: !!policy(), global: !!opt.manages, edition: 'site', version: version(), latest: st.latest, status: st.status, progress: st.progress, next: nextDue(S.mode, Date.now()) });
 
 function auth() { try { return 'Basic ' + fs.readFileSync(path.join(__dirname, 'update-auth.txt'), 'utf8').trim(); } catch { return ''; } }
 
@@ -295,7 +296,7 @@ function trayItem(onChange) {
     { label: 'Провери и обнови сега', enabled: !(by && now === 'off'), click: async () => {
       const ok = await check();
       const text = !ok ? 'Няма връзка. Ще опитам пак по-късно.' : st.status === 'ready' ? 'Новата версия ' + st.latest + ' е готова за теглене. Да я изтегля и сложа ли сега?' : 'Това е последната версия (' + version() + ').';
-      const r = await E.dialog.showMessageBox({ message: text, buttons: ok && st.status === 'ready' ? ['Обнови сега', 'По-късно'] : ['Добре'], cancelId: 1 });
+      const r = await E.dialog.showMessageBox({ title: appName(), message: appName() + '\n' + text, buttons: ok && st.status === 'ready' ? ['Обнови сега', 'По-късно'] : ['Добре'], cancelId: 1 });
       if (ok && st.status === 'ready' && r.response === 0) install();
     } },
   ] };

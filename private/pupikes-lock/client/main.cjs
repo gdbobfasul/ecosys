@@ -332,8 +332,8 @@ function updateItem(menu) {
   const u = updater.trayItem(menu), modes = ['half', 'daily', 'weekly', 'monthly', 'off'], X = updater._test; u.label = T('up.title');
   u.submenu.forEach((x, i) => { if (x.type === 'radio') x.label = T('up.' + modes[i]); else if (x.enabled === false && !x.click) x.label = T('up.managed'); else if (x.click) { x.label = T('up.check'); x.click = async () => {
     const ok = await X.check(), v = X.info().version, ready = ok && X.st.status === 'ready';
-    const r = await say(ready ? TX.all((W) => W('up.ready') + ' ' + X.st.latest) : ok ? TX.all((W) => W('up.latest') + ' (' + v + ')') : 'up.error', [], ready ? ['up.install', 'up.later'] : undefined);
-    if (ready && r === '0') { tell(T('up.downloading') + ': ' + X.st.latest); if (await X.install() === false) tell(T('up.error')); }
+    const r = await say(TX.all(() => NAME), [ready ? TX.all((W) => W('up.ready') + ' ' + X.st.latest) : ok ? TX.all((W) => W('up.latest') + ' (' + v + ')') : 'up.error'], ready ? ['up.install', 'up.later'] : undefined);
+    if (ready && r === '0') { tell(NAME + ': ' + T('up.downloading') + ' ' + X.st.latest); if (await X.install() === false) tell(T('up.error')); }
   }; } });
   return u;
 }
