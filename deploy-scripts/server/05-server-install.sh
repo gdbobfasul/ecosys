@@ -748,7 +748,7 @@ cat > "$TMP_SUDOERS" << 'SUDO_EOF'
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/05-server-install.sh
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/05-server-install.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/05-server-install.sh
-# 03 — нужно за опция 30 (update-sudoers). Без него всеки deploy отрязва sudo 03 и 30 спира.
+# 03 — нужно за опция 9 (update-sudoers). Без него всеки deploy отрязва sudo 03 и 30 спира.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/03-kcy-admin-sudo.sh
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/03-kcy-admin-sudo.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/03-kcy-admin-sudo.sh
@@ -836,7 +836,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/20-setup-eco3-database.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/20-setup-eco3-database.sh *
 
-# Selflearning Friend relay (точка 38) — setup на услугата.
+# Selflearning Friend relay (точка 80) — setup на услугата.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/22-setup-selflearning-server.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/22-setup-selflearning-server.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/22-setup-selflearning-server.sh
@@ -904,7 +904,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh *
 
-# Selflearning Friend — свързване на робот към сървър (точка 39); приема --deploy/--transfer.
+# Selflearning Friend — свързване на робот към сървър (точка 81); приема --deploy/--transfer.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh
@@ -920,7 +920,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/30-update-app.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/30-update-app.sh *
 
-# Токен монитори (точка 52 / точка 2) — приема token|brch1|multisig.
+# Токен монитори (точка 69 / точка 2) — приема token|brch1|multisig.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh
@@ -928,7 +928,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh *
 
-# Тест робот (точка 53)
+# Тест робот (точка 17)
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/32-setup-robot.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/32-setup-robot.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/32-setup-robot.sh
@@ -2085,7 +2085,7 @@ if [ -d "$STAGING" ]; then
     STAGING_SIZE_BEFORE=$(du -sh "$STAGING" 2>/dev/null | awk '{print $1}')
     # ВАЖНО: ЗАПАЗИ deploy-scripts/ — СТАРТ менюто вика server скриптовете оттам
     # СЛЕД деплой (sudo /var/www/deploy/deploy-scripts/server/NN-*.sh). Ако ги изтрием,
-    # опции 41–44 (и др.) дават "command not found". Трием само едрите неща
+    # опции 50–53 (и др.) дават "command not found". Трием само едрите неща
     # (public/private/node_modules/docs/tests…), не самите скриптове.
     find "$STAGING" -mindepth 1 -maxdepth 1 ! -name 'deploy-scripts' -exec rm -rf {} + 2>/dev/null || true
     # дръж скриптовете изпълними (менюто ги вика директно)
@@ -2148,7 +2148,7 @@ echo -e "  ${CYAN}journalctl -u kcy-eco3 -f${NC}        ECO-3 логове (live
 echo -e "  ${CYAN}nano ${GLOBAL_ENV}${NC}    Редактирай .env"
 echo ""
 echo -e "${CYAN}─── DB Reset (отделно от инсталацията) ───${NC}"
-echo -e "  От менюто: опция 32 (Setup / Reset database)"
+echo -e "  От менюто: опция 11 (Setup / Reset database)"
 echo -e "  Ръчно (за разширени флагове):"
 echo -e "  ${CYAN}cd ${PROJECT_DIR}/deploy-scripts/server${NC}"
 echo -e "  ${CYAN}sudo bash 07-setup-database.sh --reset ?${NC}    Покажи help"

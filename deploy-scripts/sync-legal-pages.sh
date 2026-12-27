@@ -94,8 +94,8 @@ say "  ${CYAN}→ качвам ${files} задължителни докумен�
 _nm="${KCY_NET_MAX_ATTEMPTS:-0}"; _a=0; _conn=0
 while :; do
   _a=$((_a+1)); if _err="$(ssh -n $SSHO "${SUSER}@${HOST}" "true" 2>&1)"; then _conn=1; break; fi
-  # Отказан ключ няма да се оправи с чакане (root не приема ключа на deploy) → точка 113 качва страниците.
-  case "$_err" in *"Permission denied"*) say "  ${YELLOW}◦ правните страници се качват с точка 113 (няма вход като ${SUSER})${NC}"; exit 0 ;; esac
+  # Отказан ключ няма да се оправи с чакане (root не приема ключа на deploy) → точка 8 качва страниците.
+  case "$_err" in *"Permission denied"*) say "  ${YELLOW}◦ правните страници се качват с точка 8 (няма вход като ${SUSER})${NC}"; exit 0 ;; esac
   [ "$_nm" -gt 0 ] && [ "$_a" -ge "$_nm" ] && break
   say "  ${YELLOW}! сървърът е недостъпен (опит ${_a}) — пак след 15с… (Ctrl+C/Ctrl+D за спиране)${NC}"; net_wait 15; [ $? -eq 2 ] && break
 done

@@ -13,7 +13,7 @@
 #
 # ⚠ ИЗОЛАЦИЯ: създава САМО kcy-wnb.service и wherenobiz.conf.
 #   НЕ докосва chat / eco3 / portals / основния сайт. Базата НЕ се пипа тук
-#   (тя е отделно — опция 42 / 17-setup-wherenobiz-database.sh).
+#   (тя е отделно — 17-setup-wherenobiz-database.sh).
 #
 # Базата остава на localhost — само node я докосва. Frontend-ът е изцяло
 # релативен → когато се купи отделен домейн, той сочи към СЪЩАТА поддиректория

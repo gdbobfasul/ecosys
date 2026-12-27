@@ -17,6 +17,8 @@ try {
   else if (r.status === 404) base = read(OUT) || {};
   else throw new Error('HTTP ' + r.status);
 } catch (e) {
+  // Качват се само избрани файлове: местният списък може да обещава и други, още некачени версии → не се ползва.
+  if (process.env.KCY_SYNC_FILES) { console.log('✗ не прочетох списъка с версии от сайта (' + e.message + ')'); process.exit(1); }
   base = read(OUT);
   console.log('! не прочетох живия списък (' + e.message + ') — ' + (base ? 'ползвам местния' : 'започвам нов'));
   base ||= {};

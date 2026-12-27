@@ -28,7 +28,11 @@ public class ScheduleTest {
     eq("проверено днес", UpdateSchedule.isDue("daily", at(2026,12,23,3,1), at(2026,12,23,20,0), tz), false);
     eq("пропуснато снощи", UpdateSchedule.isDue("daily", at(2026,12,22,20,0), at(2026,12,23,8,0), tz), true);
     eq("изключено", UpdateSchedule.isDue("off", 0, at(2026,12,23,8,0), tz), false);
-    eq("по подразбиране", UpdateSchedule.clean(null), "daily");
+    eq("по подразбиране", UpdateSchedule.clean(null), "half");
+    eq("daily остава", UpdateSchedule.clean("daily"), "daily");
+    eq("половин час 31 мин", UpdateSchedule.isDue("half", at(2026,12,23,9,0), at(2026,12,23,9,31), tz), true);
+    eq("половин час 29 мин", UpdateSchedule.isDue("half", at(2026,12,23,9,0), at(2026,12,23,9,29), tz), false);
+    eq("половин час следващ", UpdateSchedule.next("half", at(2026,12,23,9,0), tz), at(2026,12,23,9,30));
     eq("версии 1", UpdateSchedule.isNewer("1.0251", "1.0019"), true);
     eq("версии 2", UpdateSchedule.isNewer("1.0.10", "1.0.9"), true);
     eq("версии 3", UpdateSchedule.isNewer("1.0251", "1.0251"), false);

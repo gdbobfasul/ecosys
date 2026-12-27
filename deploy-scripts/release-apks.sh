@@ -125,7 +125,7 @@ for app in "${NAMES[@]}"; do
     for store in $STORES; do is_app "$store/$app" && [ ! -f "apk/${store}/release/${_sl}-${store}-release.apk" ] && _have=0; done
     if [ "$_have" = 1 ]; then echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"; eta_skip "rel:$app:${KCY_BUILD_VARIANT:-}"; OK+=("${_sl} (готов)"); continue; fi
   fi
-  # Без промяна в кода от последния билд → остава готовият файл (само при точка 112; виж built.mjs).
+  # Без промяна в кода от последния билд → остава готовият файл (само при точка 7; виж built.mjs).
   _keys=(); for store in $STORES; do is_app "$store/$app" && _keys+=("store:$app:$store"); done
   _same=""; _todo=0
   if [ "${#_keys[@]}" -gt 0 ]; then _same=" $(node deploy-scripts/built.mjs same "${_keys[@]}" | tr '\r\n' '  ') "; else _todo=1; fi
@@ -232,7 +232,7 @@ fi
 echo ""
 node deploy-scripts/apk-coverage.mjs --summary 2>/dev/null || true
 echo -e "\n  За магазините: ${BOLD}apk/<магазин>/release/<Име>-<магазин>-release.apk${NC}"
-echo -e "  За pupikes.app (сами се обновяват, НЕ ги качвай в магазин): ${BOLD}apk/<магазин>/site/${NC} — качва ги точка 113"
+echo -e "  За pupikes.app (сами се обновяват, НЕ ги качвай в магазин): ${BOLD}apk/<магазин>/site/${NC} — качва ги точка 8"
 echo -e "  Ключовете и паролите: ${BOLD}keystores/${NC} (влизат в резервните копия — НЕ ги губи)"
 
 # ── ЗАДЪЛЖИТЕЛНО: качи правната документация на всички билднати сега апове (накуп, веднъж) ──

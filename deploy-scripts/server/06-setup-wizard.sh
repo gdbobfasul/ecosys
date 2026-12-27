@@ -257,7 +257,7 @@ step_domain_config() {
             if [ -f "/etc/nginx/sites-available/kcy-ecosystem" ]; then
                 nano /etc/nginx/sites-available/kcy-ecosystem
             else
-                echo -e "${RED}Nginx config not found. Първо пусни опция 33 (Setup domain).${NC}"
+                echo -e "${RED}Nginx config not found. Първо пусни опция 12 (Setup domain).${NC}"
             fi
         fi
     fi
@@ -595,7 +595,7 @@ step_summary() {
     echo -e "     ${YELLOW}pm2 logs kcy-chat${NC}"
     echo ""
     echo "  4. Configure domain (if not done):"
-    echo -e "     ${YELLOW}от менюто: опция 33 (Setup domain)${NC}"
+    echo -e "     ${YELLOW}от менюто: опция 12 (Setup domain)${NC}"
     echo ""
     echo "  5. Setup SSL certificate:"
     echo -e "     ${YELLOW}certbot --nginx -d ${MAIN_DOMAIN}${NC}"

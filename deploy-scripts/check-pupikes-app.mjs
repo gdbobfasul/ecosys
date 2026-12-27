@@ -51,7 +51,7 @@ if (process.env.MGR_PASS) {   // бутоните „Изтегли Pupikes-Mana
   const auth = { Authorization: 'Basic ' + Buffer.from('manager:' + process.env.MGR_PASS).toString('base64') };
   for (const [id, name] of [['pupikes-manager', 'Pupikes-Manager за компютър'], ['pupikes-manager-apk', 'Pupikes-Manager за телефон'], ['pupikes-tools', 'Pupikes-Tools за компютър'], ['pupikes-tools-apk', 'Pupikes-Tools за телефон']]) {
     const [no, yes] = [await status('get/' + id), await status('get/' + id, auth)];
-    report(no === 401 && yes === 200, `бутон ${name}: без парола → ${no} (очаква се 401), с паролата → ${yes} (очаква се 200${yes === 404 ? '; файлът още не е билднат — точка 112' : ''})`);
+    report(no === 401 && yes === 200, `бутон ${name}: без парола → ${no} (очаква се 401), с паролата → ${yes} (очаква се 200${yes === 404 ? '; файлът още не е билднат — точка 7' : ''})`);
   }
 }
 console.log(bad ? `  ✗ проблеми: ${bad}` : '  ✓ pupikes.app работи изцяло');

@@ -28,7 +28,7 @@ echo -e "${CYAN}─── Tailscale проверка (failover линк) ──�
 # 1) ИНСТАЛИРАН ли е?
 if ! command -v tailscale >/dev/null 2>&1; then
     echo -e "  ${YELLOW}⚠ Tailscale НЕ е инсталиран на тази машина.${NC}"
-    echo -e "    Без него failover-ът (опция 37) и частният път между VM↔VPS не работят."
+    echo -e "    Без него failover-ът (опция 16) и частният път между VM↔VPS не работят."
     echo -e "    Инсталирай го веднъж: ${CYAN}${SETUP}${NC}"
     echo -e "${CYAN}──────────────────────────────────────────────────────────────${NC}"
     exit 0

@@ -1,5 +1,5 @@
 // Version: 1.0251
-// Фоновата проверка в 3:00 (само изданието за pupikes.app). Android може да я забави с малко, за да пести батерия.
+// Фоновата проверка по график (само изданието за pupikes.app). Android може да я забави с малко, за да пести батерия.
 package com.pupikes.update;
 
 import android.app.job.JobParameters;

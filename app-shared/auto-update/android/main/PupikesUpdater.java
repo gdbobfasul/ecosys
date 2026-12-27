@@ -74,7 +74,7 @@ public class PupikesUpdater {
   /** Настройката, която важи в момента. */
   public static String mode(Context c) {
     String m = managedMode(c);
-    return m != null ? m : UpdateSchedule.clean(prefs(c).getString("mode", "daily"));
+    return m != null ? m : UpdateSchedule.clean(prefs(c).getString("mode", "half"));
   }
 
   static Backend backend() {
@@ -194,14 +194,16 @@ public class PupikesUpdater {
     return s == null ? "" : s.optString(pkg, "");
   }
 
-  /** Списъкът „Още от Pupikes" (лапата) с цените — обновява се при всяка проверка, и без нова версия. */
+  /** Списъкът „Още от Pupikes" (лапата) с цените — обновява се веднъж на ден, и без нова версия. */
   private static void savePromo(Context c) {
+    long ago = System.currentTimeMillis() - prefs(c).getLong("promoAt", 0);
+    if (ago >= 0 && ago < 86400000L) return;                     // голям е (300 KB) → не на всеки половин час
     try {
       String s = get(SITE + "promo.json?t=" + System.currentTimeMillis());
       if (new JSONObject(s).getJSONArray("apps").length() == 0) return;
       java.io.File f = new java.io.File(c.getFilesDir(), "pupikes-promo.json"), t = new java.io.File(f.getPath() + ".tmp");
       try (java.io.FileOutputStream o = new java.io.FileOutputStream(t)) { o.write(s.getBytes("UTF-8")); }
-      t.renameTo(f);
+      if (t.renameTo(f)) prefs(c).edit().putLong("promoAt", System.currentTimeMillis()).apply();
     } catch (Exception e) {}
   }
 

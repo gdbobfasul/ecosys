@@ -8,6 +8,7 @@
 #
 #   ./deploy-scripts/sync-apps.sh                 # пита (пресети: prod+vm, prod+…)
 #   ./deploy-scripts/sync-apps.sh prod vm         # директно към тези цели, последователно
+#   KCY_SYNC_FILES="apk/a.exe apk/b.exe"          # САМО тези файлове + списъка с версии (вика го upload-group.sh)
 ##############################################################################
 trap '[ -n "$KCY_NO_PAUSE" ] || { echo ""; echo "Натисни Enter за затваряне..."; read DUMMY; }' EXIT
 
@@ -62,7 +63,7 @@ done
 
 # ── Покритие ПРЕДИ качване: кои апове изобщо нямат построен release APK (значи няма да се качат
 #    и ще дадат 404 на сайта). Информативно — пропуска се, ако node липсва. ──
-node deploy-scripts/apk-coverage.mjs --summary 2>/dev/null || true
+[ -n "$KCY_SYNC_FILES" ] || node deploy-scripts/apk-coverage.mjs --summary 2>/dev/null || true
 echo ""
 
 # ── ДЕЛТА КАЧВАНЕ (мащабируемо). НЕ тарваме всичко наведнъж (расте → таймаут при 2-4+ GB), а
@@ -74,7 +75,7 @@ WEB_APK="/var/www/html/apk"
 # НОВА структура: release APK са в apk/<магазин>/release/ ; каталог + .exe са в apk/ (най-горе).
 # СЪРВЪРЪТ получава ПЛОСКО (само release, по basename) — затова качваме apk/*/release/*.apk + каталога.
 # Списъкът „Още от Pupikes" (лапата) с цените: приложенията го теглят от https://pupikes.app/promo.json
-[ -f app-shared/promo-catalog.json ] && cp -f app-shared/promo-catalog.json apk/promo.json
+[ -z "$KCY_SYNC_FILES" ] && [ -f app-shared/promo-catalog.json ] && cp -f app-shared/promo-catalog.json apk/promo.json
 declare -a CAND_CAT=() CAND_BIN=()
 while IFS= read -r f; do CAND_CAT+=("$f"); done < <(find apk -maxdepth 1 -type f ! -name '*.apk' ! -name '*.exe')
 # САМО избраните магазини (KCY_STORES): избереш Huawei → нула RuStore в качването. По подр. двата.
@@ -109,11 +110,16 @@ for i in "${!CAND_BIN[@]}"; do
 done
 # Телефонните версии на частните приложения (Desk/SendTo/Дом) — от точки 87/88/95/97.
 if [ -z "$KCY_APPS_ONLY" ]; then for f in apk/other/site/*-release.apk; do [ -f "$f" ] && CAND_BIN+=("$f"); done; fi
+# Само избрани файлове: каталогът и другите приложения не се пипат, на сайта се сменят само тези версии.
+if [ -n "$KCY_SYNC_FILES" ]; then
+    CAND_CAT=(); CAND_BIN=()
+    for f in $KCY_SYNC_FILES; do [ -s "$f" ] || { echo -e "${RED}✗ няма ${f} — първо създай инсталаторите${NC}"; exit 1; }; CAND_BIN+=("$f"); done
+fi
 # Списъкът с версии, по който приложенията разбират, че има ъпдейт (apk/updates.json).
 node deploy-scripts/gen-updates.mjs "${CAND_BIN[@]}" || { echo -e "${RED}✗ списъкът с версиите не се направи — спирам, за да не остане разминат със сайта${NC}"; exit 1; }
 [[ " ${CAND_CAT[*]} " == *" apk/updates.json "* ]] || CAND_CAT+=("apk/updates.json")
 
-eta_start upload < <(printf '%s\t%s\n' compare 90 icons 60 apply 60)   # в точка 113 важи нейният план
+eta_start upload < <(printf '%s\t%s\n' compare 90 icons 60 apply 60)   # в точка 8 важи нейният план
 eta_step compare "сравнявам файловете със сървъра"
 # локални sha1 на бинарните кандидати (за сравнение със сървъра)
 declare -A LH=()
@@ -217,6 +223,11 @@ for TNAME in "${VALID[@]}"; do
     # Качваме ФАЙЛ ПО ФАЙЛ в staging папка (НЕ един голям тар). Папката ОСТАВА при прекъсване → следващото
     # пускане продължава оттам. На сайта отива само пълен и сверен комплект (иначе updates.json би сочил липсващи).
     STAGE="${STAGING}/apk-stage"
+    # Избраните имат своя папка, за да не изтрият започнатото общо качване; каквото то вече е качило, се взима оттам.
+    if [ -n "$KCY_SYNC_FILES" ]; then
+        STAGE="${STAGING}/apk-stage-izbrani"; _take=""; for f in "${CAND_BIN[@]}"; do _take+=" $(printf '%q' "$(basename "$f")")"; done
+        $SSH -n "${USER}@${SERVER}" "mkdir -p '${STAGE}/apk' && cd '${STAGING}/apk-stage/apk' 2>/dev/null && for b in${_take}; do [ -f \"\$b\" ] && [ ! -e '${STAGE}/apk/'\"\$b\" ] && cp -p \"\$b\" '${STAGE}/apk/'; done; true"
+    fi
     if ! $SSH -n "${USER}@${SERVER}" "mkdir -p '${STAGE}/apk' && rm -f ${STAGING}/pupikes-apps-*-${TNAME}.tgz" || ! remote_hashes "${STAGE}/apk" '*'; then
         echo -e "${RED}  ✗ сървърът не отговаря — пусни пак${NC}"; FAILED+=("$TNAME"); continue; fi
     # Останали от предишно пускане, които вече не са за качване → махат се, за да не върнат стара версия на сайта.
@@ -259,7 +270,7 @@ for TNAME in "${VALID[@]}"; do
     # Икони на приложенията (apk/icons/*.png) — качват се В ПОДПАПКА (пътят се пази), защото
     # началната страница и админът ги четат от /icons/<ап>.png. Основният цикъл сплесква по basename,
     # затова тук отделен трансфер със запазен път apk/icons/.
-    if [ -d apk/icons ]; then
+    if [ -z "$KCY_SYNC_FILES" ] && [ -d apk/icons ]; then
         $SSH "${USER}@${SERVER}" "mkdir -p '${STAGE}/apk/icons'" >/dev/null 2>&1
         _ic=0; ICONS=(); for f in apk/icons/*; do [ -f "$f" ] && ICONS+=("$f"); done; _it=${#ICONS[@]}
         # По 10 в една връзка (една по една = ~5 с на икона) + процент на екрана.
@@ -301,12 +312,12 @@ fi
 
 # ── В КРАЯ: правните документи на приложенията важат ли ОНЛАЙН (200, не 404) и конкретни ли са? ──
 # Изисквано от Huawei/RuStore; хваща 404/чуждо ВЕДНАГА след качване на приложенията.
-if [ -z "${KCY_IN_FULL_INSTALL:-}" ] && [ -f "deploy-scripts/check-legal-links.mjs" ] && command -v node >/dev/null 2>&1; then
+if [ -z "${KCY_IN_FULL_INSTALL:-}${KCY_SYNC_FILES:-}" ] && [ -f "deploy-scripts/check-legal-links.mjs" ] && command -v node >/dev/null 2>&1; then
   echo ""
   echo -e "${CYAN}━━━ Правни документи (Privacy/Terms) — онлайн проверка ━━━${NC}"
   # shellcheck disable=SC2086
   node deploy-scripts/check-legal-links.mjs ${KCY_APPS_ONLY:-} || \
-    echo -e "  ${YELLOW}⚠ правни документи с проблем (липсва/чуждо/404) — виж горе; пусни точка 33 и провери пак${NC}"
+    echo -e "  ${YELLOW}⚠ правни документи с проблем (липсва/чуждо/404) — виж горе; пусни точка 12 и провери пак${NC}"
 fi
 
 [ "${#FAILED[@]}" -eq 0 ]   # изходът казва дали качването е пълно (точките помнят завършените стъпки)

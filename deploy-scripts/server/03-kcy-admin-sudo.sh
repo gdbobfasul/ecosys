@@ -154,7 +154,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/20-setup-eco3-database.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/20-setup-eco3-database.sh *
 
-# Selflearning Friend relay (точка 38) — setup на услугата.
+# Selflearning Friend relay (точка 80) — setup на услугата.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/22-setup-selflearning-server.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/22-setup-selflearning-server.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/22-setup-selflearning-server.sh
@@ -197,7 +197,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/33-setup-token-guard.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/33-setup-token-guard.sh *
 
-# Selflearning Friend — свързване на робот към сървър (точка 39); приема --deploy/--transfer.
+# Selflearning Friend — свързване на робот към сървър (точка 81); приема --deploy/--transfer.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/23-link-selflearning-robot.sh
@@ -221,7 +221,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/30-update-app.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/30-update-app.sh *
 
-# Токен монитори (точка 52 / точка 2) — приема token|brch1|multisig.
+# Токен монитори (точка 69 / точка 2) — приема token|brch1|multisig.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh
@@ -229,7 +229,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/31-setup-token-monitor.sh *
 
-# Тест робот (точка 53) — инсталира Playwright+Chromium за робота.
+# Тест робот (точка 17) — инсталира Playwright+Chromium за робота.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/32-setup-robot.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/32-setup-robot.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/32-setup-robot.sh
@@ -237,7 +237,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/32-setup-robot.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/32-setup-robot.sh *
 
-# PupikesSendTo (трансфер на файлове) — точка 86. kcy-sendto (node :3016) + nginx /sendto/. Приема --status.
+# PupikesSendTo (трансфер на файлове) — точка 87. kcy-sendto (node :3016) + nginx /sendto/. Приема --status.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/28-setup-sendto-server.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/28-setup-sendto-server.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/28-setup-sendto-server.sh
@@ -346,7 +346,7 @@ fi
 echo "  ✓ Цялата sudo конфигурация е валидна"
 
 # ── Права за СВАЛЯНЕ от pupikes.app (оправя 500 при сваляне на APK) ──────────────
-# Пуска се тук, защото опция 30 върви като root и е бърз начин да се оправят правата
+# Пуска се тук, защото опция 9 върви като root и е бърз начин да се оправят правата
 # БЕЗ пълна пренастройка на домейна. Оправя два неща:
 #   1) папката /apk (директория + файлове) → четими от nginx;
 #   2) htpasswd файла с паролата → четим от воркера на nginx (www-data). Ако не е —

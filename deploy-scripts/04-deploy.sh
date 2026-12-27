@@ -813,7 +813,7 @@ TARGETINFO
             log ""
             log "  ${CYAN}→ Failover авто-възстановяване (ако е бил активен)...${NC}"
             ssh -t ${SSH_OPTS} "${USER}@${SERVER}" "sudo ${STAGING}/deploy-scripts/server/12-setup-failover.sh --auto-restore" || \
-                log "  ${YELLOW}! Failover restore не мина — пусни ръчно опция 37${NC}"
+                log "  ${YELLOW}! Failover restore не мина — пусни ръчно опция 16${NC}"
         fi
     else
         EXIT_CODE=$?
@@ -824,7 +824,7 @@ TARGETINFO
         log ""
         log "${YELLOW}Възможни причини:${NC}"
         log "  1. ${USER} още няма limited sudo за инсталацията"
-        log "     → Пусни опция 30 (Update sudoers на сървъра)"
+        log "     → Пусни опция 9 (Update sudoers на сървъра)"
         log "  2. Инсталацията падна по време на изпълнение"
         log "     → Пусни отново опция 4 (Deploy проекта) — изпълнява инсталацията автоматично"
         log ""
@@ -883,8 +883,8 @@ log ""
 log "  ${CYAN}Група kcy${NC} — обща група, .env е root:kcy с mode 640 (read-only за services)"
 log ""
 log "  sudo управление:"
-log "     ${GREEN}опция 51${NC} (kcy-admin sudo вкл./изкл.) — дай или премахни sudo"
-log "     ${GREEN}опция 30${NC} (Update sudoers на сървъра) — обнови white-list правата"
+log "     ${GREEN}опция 19${NC} (kcy-admin sudo вкл./изкл.) — дай или премахни sudo"
+log "     ${GREEN}опция 9${NC} (Update sudoers на сървъра) — обнови white-list правата"
 log ""
 log "${YELLOW}  Бърз ъпдейт (без пълен deploy):${NC}"
 log "  ${CYAN}опция 5 (Прехвърли само СОРС)${NC} — качва само кода"
@@ -951,7 +951,7 @@ if command -v node >/dev/null 2>&1 && [ -f "$PROJECT_ROOT/deploy-scripts/check-l
         log "  ${GREEN}✓ Всички правни документи са живи и конкретни за приложенията.${NC}"
     else
         log "  ${RED}⚠ Има приложения с проблемни/липсващи документи (виж горе).${NC}"
-        log "  ${RED}  НЕ подавай в магазина, докато не станат зелени! Пусни точка 33 и провери пак.${NC}"
+        log "  ${RED}  НЕ подавай в магазина, докато не станат зелени! Пусни точка 12 и провери пак.${NC}"
     fi
 else
     log "  ${YELLOW}(пропуснато — липсва node или скриптът за проверка)${NC}"

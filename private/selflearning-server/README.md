@@ -94,5 +94,5 @@ curl -s "$BASE/sync/$TOKEN"                            # → { ok, snapshot, upd
 ## Деплой
 
 systemd + nginx маршрутът се вдигат от
-`deploy-scripts/server/22-setup-selflearning-server.sh` (меню опция **38**).
+`deploy-scripts/server/22-setup-selflearning-server.sh` (меню опция **80**).
 nginx проксира `/api/selflearning/` → `127.0.0.1:3013`.

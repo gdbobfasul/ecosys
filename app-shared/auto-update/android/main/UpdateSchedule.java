@@ -1,5 +1,5 @@
 // Version: 1.0251
-// Кога се проверява за нова версия: всеки ден / събота / 1-во число, в 3:00 МЕСТНО време.
+// Кога се проверява за нова версия: на всеки половин час (по подразбиране), или всеки ден / събота / 1-во число в 3:00 МЕСТНО време.
 // Пропуснат час (спрян телефон) → при първото пускане след него. Чиста Java (без Android) → тества се с JDK.
 // Същото правило е в desktop/pupikes-updater.cjs — сменяш ли едното, смени и другото.
 package com.pupikes.update;
@@ -9,10 +9,11 @@ import java.util.TimeZone;
 
 public final class UpdateSchedule {
   public static final int HOUR = 3;
+  public static final long HALF = 30 * 60000L;
   private UpdateSchedule() {}
 
   public static String clean(String mode) {
-    return "off".equals(mode) || "weekly".equals(mode) || "monthly".equals(mode) ? mode : "daily";
+    return "off".equals(mode) || "daily".equals(mode) || "weekly".equals(mode) || "monthly".equals(mode) ? mode : "half";
   }
 
   private static Calendar at3(long now, TimeZone tz) {
@@ -29,6 +30,7 @@ public final class UpdateSchedule {
   public static long lastDue(String mode, long now, TimeZone tz) {
     mode = clean(mode);
     if ("off".equals(mode)) return 0;
+    if ("half".equals(mode)) return now - HALF;
     Calendar c = at3(now, tz);
     if ("monthly".equals(mode)) {
       c.set(Calendar.DAY_OF_MONTH, 1);
@@ -46,6 +48,7 @@ public final class UpdateSchedule {
   public static long next(String mode, long now, TimeZone tz) {
     mode = clean(mode);
     if ("off".equals(mode)) return 0;
+    if ("half".equals(mode)) return now + HALF;
     Calendar c = at3(now, tz);
     if ("monthly".equals(mode)) {
       c.set(Calendar.DAY_OF_MONTH, 1);

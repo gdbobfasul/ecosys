@@ -313,7 +313,7 @@ echo -e "  ${GRAY}Изтрива се САМО оттук с --reset (ресет
 echo -e "${YELLOW}══════════════════════════════════════════════════════════════════${NC}"
 echo ""
 echo -e "  ${YELLOW}Ако ${SELF_DOMAIN} още не отваря: насочи DNS (A запис) към сървъра и пусни${NC}"
-echo -e "  ${YELLOW}опция 33 (домейни + SSL) — domains.conf вече знае за ${SELF_DOMAIN}.${NC}"
+echo -e "  ${YELLOW}опция 12 (домейни + SSL) — domains.conf вече знае за ${SELF_DOMAIN}.${NC}"
 
 ##############################################################################
 # ЕДИН ТАЕН КЛЮЧ — пише connection.bot.token на таен URL (за ЛЕСНО прехвърляне)
@@ -399,7 +399,7 @@ JSON
   WROTE_ANY=0
   for _root in $PUB_ROOTS; do
     if [ ! -d "$_root" ]; then
-      echo -e "  ${YELLOW}! Уеб-коренът $_root още го няма (пусни опция 33) — пропускам него.${NC}"
+      echo -e "  ${YELLOW}! Уеб-коренът $_root още го няма (пусни опция 12) — пропускам него.${NC}"
       continue
     fi
     _dir="$_root/$CONN_KEY"

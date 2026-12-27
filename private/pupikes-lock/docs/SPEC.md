@@ -293,7 +293,7 @@ UI за ценоразпис/счетоводство (моделът е гот�
   я конвертира в .ico и я вгражда. Конфиг: `package.json` → `build.icon` + `build.win.icon`.
 - **Билд:** `cd private/pupikes-lock && npm install && npm run dist` → `release/Pupikes-Club-Manager Setup 1.0.0.exe`
   (nsis инсталатор) + `release/Pupikes-Club-Manager 1.0.0.exe` (portable). ✓ билднато успешно.
-- **Старт-меню, група „Клуб“ 110–120** (`00-menu.sh`): 111 билд на .exe · 114 деплой на relay-а (сървърна част) · 119 `npm test`.
+- **Старт-меню, група „Клуб“ 110–119** (`00-menu.sh`): 111 билд на .exe · 113 качва само програмите на клуба · 114 деплой на relay-а (сървърна част) · 119 `npm test`.
 - Ролята при пускане: мастер (по подр.) или `--role=client`. Сървърната част (relay) се инсталира и от
   **точка 2**, и от точка 114.
 

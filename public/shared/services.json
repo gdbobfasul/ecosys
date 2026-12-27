@@ -1,6 +1,6 @@
 {
   "_note": "ЕДИНСТВЕН ИЗТОЧНИК за бекенд сървисите на приложенията. Четат го: deploy-scripts/check-all-app-services.mjs (край на 2/4/5/57 + робот), public/shared/admin-status.html, apk/index.html (pupikes.app) и сървър setup-ите.",
-  "_domainNote": "ДОМЕЙНЪТ Е НА ЕДНО МЯСТО — полето `domain` по-долу. Всеки health URL се строи като domain + healthPath. Смениш `domain` ТУК → сменя се навсякъде (проверка + админ + pupikes.app). Апове: пусни set-service-domain.mjs. nginx: pupikes.app проксира /api/* (08-setup-domain.sh, точка 33).",
+  "_domainNote": "ДОМЕЙНЪТ Е НА ЕДНО МЯСТО — полето `domain` по-долу. Всеки health URL се строи като domain + healthPath. Смениш `domain` ТУК → сменя се навсякъде (проверка + админ + pupikes.app). Апове: пусни set-service-domain.mjs. nginx: pupikes.app проксира /api/* (08-setup-domain.sh, точка 12).",
   "_legend": "perApp:true → показва ⚙ на реда на всяко изброено приложение. deployed:true → долу=❗; false=⏳. softHealth:true → 4xx с JSON също е живо.",
   "domain": "https://pupikes.app",
   "services": [

@@ -119,7 +119,7 @@ else
     echo -e "     Това качва новите deploy-scripts/ на сървъра"
     echo -e "     (вкл. сорс, асети и обновените sudo права)."
     echo ""
-    echo -e "  ${CYAN}2)${NC} После пусни ${GREEN}опция 30 (Update sudoers на сървъра)${NC}."
+    echo -e "  ${CYAN}2)${NC} После пусни ${GREEN}опция 9 (Update sudoers на сървъра)${NC}."
     echo ""
     echo -e "  ${CYAN}3)${NC} След това пусни пак ${GREEN}опция 6 (Прехвърли само АСЕТИ)${NC} — вече без парола."
     echo ""

@@ -1,0 +1,60 @@
+#!/bin/bash
+# Version: 1.0252
+# Качва на pupikes.app САМО избраните програми (точки 113 и 122). Другите приложения, каталогът, домейните и
+# правните страници не се пипат — за тях е точка 8 (целият сайт).
+#   upload-group.sh club                       -office, -home, Install-n-Learn и Manager (той ги носи в себе си)
+#   upload-group.sh manager sendto desk …      изброените: файловете им за компютър и за телефон
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
+F=()
+pc()    { F+=("apk/$1-Setup.exe" "apk/$1-portable.exe"); }
+phone() { F+=("apk/other/site/$1-android-release.apk"); }
+for a in "$@"; do case "$a" in
+    club)            pc Pupikes-Club-Client-office; pc Pupikes-Club-Client-home; pc Pupikes-Install-n-Learn; pc Pupikes-Manager ;;
+    manager)         pc Pupikes-Manager; phone Pupikes-Manager ;;
+    sendto)          pc PupikesSendTo; phone PupikesSendTo ;;
+    desk)            pc Pupikes-Desk; phone Pupikes-Desk ;;
+    install-n-learn) pc Pupikes-Install-n-Learn ;;
+    organizer)       pc Pupikes-Organizer ;;
+    authenticator)   pc Pupikes-Authenticator ;;
+    chat)            pc Pupikes-Chat ;;
+    ai)              pc Pupikes-AI ;;
+    tools)           pc Pupikes-Tools ;;
+    *) echo -e "${RED}✗ непозната програма: $a${NC}"; exit 2 ;;
+esac; done
+[ "${#F[@]}" -gt 0 ] || { echo "употреба: upload-group.sh club | <програма…>"; exit 2; }
+echo ""; echo -e "${CYAN}  Качвам САМО тези файлове на pupikes.app:${NC}"
+for f in "${F[@]}"; do [ -s "$f" ] && echo "    ${f##*/}  ($(date -r "$f" '+%d.%m %H:%M'))" || { echo -e "  ${RED}✗ няма ${f##*/} — първо създай инсталаторите${NC}"; exit 1; }; done
+# Кодът да не е по-нов от инсталатора: иначе на сайта би отишла старата програма.
+export KCY_ONLY_CHANGED=1; unset KCY_REBUILD
+same() { node deploy-scripts/built.mjs same "$1" >/dev/null 2>&1; }
+OLD=()
+for a in "$@"; do case "$a" in
+    club)        for k in app:club exe:install-n-learn exe:manager; do same "$k" || OLD+=("${k#*:}"); done ;;
+    manager)     same exe:manager || OLD+=("manager"); same app:manager-phone || OLD+=("manager за телефон") ;;
+    sendto|desk) same "app:private/pupikes-$a:" || { same "app:private/pupikes-$a:exe" && same "app:private/pupikes-$a:apk"; } || OLD+=("$a") ;;
+    *)           same "exe:$a" || OLD+=("$a") ;;
+esac; done
+if [ "${#OLD[@]}" -gt 0 ]; then
+    echo -e "  ${YELLOW}! Кодът е променен, след като са създадени инсталаторите: ${OLD[*]}.${NC}"
+    echo "    Първо ги създай наново (клуба с точка 111, другите с точка 88)."
+    read -r -p "  Да кача ли въпреки това готовите? [y/N]: " Q; case "${Q,,}" in y|yes|д|да) ;; *) echo "  Нищо не е качено."; exit 1 ;; esac
+fi
+[ "${KCY_DRY:-0}" = 1 ] && exit 0
+KCY_SYNC_FILES="${F[*]}" KCY_NO_PAUSE=1 KCY_REMOTE_SYNC=/var/www/deploy/deploy-scripts/server/17-sync-apps.sh bash deploy-scripts/sync-apps.sh "$(grep -q ^TARGET_prodts_SERVER .deploy-targets 2>/dev/null && echo prodts || echo prod)" || exit 1
+echo ""; echo -e "${CYAN}━━━ Какво дава сайтът сега ━━━${NC}"
+node - "${F[@]}" <<'J'
+const fs = require('fs'), path = require('path'), own = JSON.parse(fs.readFileSync('apk/updates.json', 'utf8'));
+(async () => {
+  const live = await (await fetch('https://pupikes.app/updates.json?t=' + Date.now(), { cache: 'no-store' })).json(); let bad = 0;
+  const all = (j) => [...Object.values(j.android || {}), ...Object.values(j.windows || {}).flatMap((w) => ['setup', 'portable'].filter((k) => w[k]).map((k) => ({ version: w.version, ...w[k] })))];
+  for (const f of process.argv.slice(2).map((x) => path.basename(x))) {
+    const a = all(own).find((x) => x.file === f), b = all(live).find((x) => x.file === f), ok = a && b && a.sha256 === b.sha256; if (!ok) bad++;
+    console.log('  ' + (ok ? '✓' : '✗') + ' ' + f + ' ' + (b ? b.version : 'липсва в списъка'));
+  }
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.log('  ✗ сайтът не отговори: ' + e.message); process.exit(1); });
+J
+RC=$?
+[ "$RC" = 0 ] && echo -e "${GREEN}✓ Качени са. На другите компютри: Pupikes-Manager → Ъпдейт → Провери сега → Обнови сега.${NC}" || echo -e "${YELLOW}⚠ Нещо не съвпада — пусни точката пак, продължава оттам.${NC}"
+exit "$RC"

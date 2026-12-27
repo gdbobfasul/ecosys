@@ -2,7 +2,7 @@
 // Version: 1.0252
 // Билд на програмите в тази папка: node build.cjs [име …] [--prepare] [--dir]
 //   без име = всички; --prepare = само подготвя кода; --dir = без инсталатор (бърза проба, нищо не публикува)
-// Готовите .exe отиват в <име>/release и в apk/ (оттам точка 113 ги качва на pupikes.app).
+// Готовите .exe отиват в <име>/release и в apk/ (оттам точка 8 ги качва на pupikes.app).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -60,7 +60,7 @@ for (const n of names) {
     built.push(dir);
     if (!args.includes('--dir')) node('deploy-scripts/publish-desktop.cjs', dir, 'release', 'pupikes-' + n, pub);
     if (process.env.KCY_RS_FILE && !args.includes('--dir')) fs.appendFileSync(process.env.KCY_RS_FILE, 'D\t' + (process.env.KCY_RS_HEAD || '') + '\texe:' + n + '\n');   // виж deploy-scripts/lib/resume.sh
-    if (!args.includes('--dir')) try { node('deploy-scripts/built.mjs', 'done', 'exe:' + n); } catch {}   // от какъв код е направена (само при точка 112)
+    if (!args.includes('--dir')) try { node('deploy-scripts/built.mjs', 'done', 'exe:' + n); } catch {}   // от какъв код е направена (само при точка 7)
     console.log('  ✓ ' + pub);
   } catch (e) { bad++; console.error('  ✗ ' + pub + ': ' + e.message); }
 }

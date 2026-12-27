@@ -308,7 +308,7 @@ _PD_DOM="${PUPIKES_DOM_DOMAIN:-${MAIN_DOMAIN:-take.offbitch.com}}"
 if [ "$BUILD_APPS" = 1 ] && rs_done build rustore huawei desktop private app-shared; then
     echo -e "  ${GREEN}✓ билдът вече е направен при предишното пускане${NC}"
 elif [ "$BUILD_APPS" = 1 ]; then
-    # ПЪЛЕН билд през единния build-all-clients.sh (точка 112): магазинни + SendTo + Desk.
+    # ПЪЛЕН билд през единния build-all-clients.sh (точка 7): магазинни + SendTo + Desk.
     # Pupikes Дом се билдва ОТДЕЛНО (BAC_NO_DOM=1 тук) — контролира се от собствения въпрос по-долу.
     step "0/5  ПЪЛЕН билд на приложенията (вариант: ${BUILD_VARIANT} · магазини: ${BUILD_STORES:-rustore huawei} · обхват: $(sdesc "$BUILD_APPS_LIST") + SendTo/Desk)"
     _bt0=$SECONDS
@@ -428,7 +428,7 @@ else
 fi
 
 # ══ Домейни и SSL (nginx блокове на приложните домейни + пренасочвания + Let's Encrypt) ══
-# (11.09.2026) Преди се пускаше ръчно (точка 33) след деплой; сега е част от точка 2. САМО за продукцията:
+# (11.09.2026) Преди се пускаше ръчно (точка 12) след деплой; сега е част от точка 2. САМО за продукцията:
 # сертификатите и публичните домейни са там; на vm не се пуска (виж паметта kcy-app-domains-ssl).
 if [ "$t" = "prodts" ] || [ "$t" = "prod" ]; then
     step "Домейни и SSL (08-setup-domain.sh — само продукция)"
@@ -471,13 +471,13 @@ echo -e "  Услуги:   ${CYAN}kcy-chat, kcy-eco3, kcy-portals, kcy-hlb, kcy-
 echo -e "  Монитори: ${CYAN}kcy-tokmon-token, kcy-tokmon-brch1, kcy-tokmon-multisig${NC}"
 echo -e "            (чакат адрес на токена в .env — бездействат докато не го впишеш)"
 echo ""
-echo -e "  Следва (по желание): опция 33 — домейн/SSL (nginx + Let's Encrypt)."
+echo -e "  Следва (по желание): опция 12 — домейн/SSL (nginx + Let's Encrypt)."
 echo ""
 
 # ── ПРОВЕРКА НАКРАЯ: правните документи важат ли ОНЛАЙН (200 + на ТОВА приложение)? ──
 if [ -f deploy-scripts/check-legal-links.mjs ] && command -v node >/dev/null 2>&1; then
     echo -e "${BOLD}${CYAN}━━━ Правни документи (Privacy/Terms) — онлайн проверка ━━━${NC}"
-    node deploy-scripts/check-legal-links.mjs || echo -e "  ${RED}⚠ правни документи с проблем — виж горе; пусни точка 33 и провери пак${NC}"
+    node deploy-scripts/check-legal-links.mjs || echo -e "  ${RED}⚠ правни документи с проблем — виж горе; пусни точка 12 и провери пак${NC}"
     echo ""
 fi
 # ── ПРОВЕРКА НАКРАЯ: сървисите на ВСИЧКИ приложения живи ли са (истински JSON, не SPA HTML)? ──

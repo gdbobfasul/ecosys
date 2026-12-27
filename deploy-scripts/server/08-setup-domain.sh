@@ -345,7 +345,7 @@ sync_privacy_pages() {
     done <<EOF
 $(find "$PROJECT_DIR" -type f \( -name '*-privacy.html' -o -name '*-terms.html' \) -path '*/publish/*' 2>/dev/null)
 EOF
-    # Точка 113 качва public/privacy/<приложение>/*.html тук (deploy няма права върху dest_root) → копираме и чистим.
+    # Точка 8 качва public/privacy/<приложение>/*.html тук (deploy няма права върху dest_root) → копираме и чистим.
     local in="/var/www/deploy/legal-pages"
     if [ -d "$in/privacy" ] && [ ! -L "$in" ] && [ ! -L "$in/privacy" ]; then
         while IFS= read -r f; do
@@ -406,7 +406,7 @@ sync_pupikes_catalog
 
 # ── APK потребител/парола от .env (ако са зададени) — .env е източникът на истината ──
 APK_ENV_FILE="$PROJECT_DIR/private/configs/.env"
-# Точка 113 подава потребителя/паролата във временен файл → вписваме ги в .env и трием файла.
+# Точка 8 подава потребителя/паролата във временен файл → вписваме ги в .env и трием файла.
 APK_GATE_IN="/var/www/deploy/.apk-gate"
 if [ -f "$APK_GATE_IN" ] && [ ! -L "$APK_GATE_IN" ]; then
     if [ -f "$APK_ENV_FILE" ]; then
@@ -508,5 +508,5 @@ FAILOVER_SH="$(dirname "$0")/12-setup-failover.sh"
 if [ -f "$FAILOVER_SH" ] && [ -f /etc/kcy-failover.conf ]; then
     echo ""
     echo -e "${CYAN}  Failover е бил активен — възстановявам след пресъздаването...${NC}"
-    bash "$FAILOVER_SH" --auto-restore || echo -e "  ${YELLOW}! Failover restore не мина — пусни ръчно опция 37${NC}"
+    bash "$FAILOVER_SH" --auto-restore || echo -e "  ${YELLOW}! Failover restore не мина — пусни ръчно опция 16${NC}"
 fi

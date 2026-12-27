@@ -51,11 +51,11 @@ public class UpdaterFlowTest {
   @After public void down() throws Exception { srv.close(); }
   JobInfo job() { return ((JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE)).getPendingJob(UpdateInstaller.JOB); }
 
-  @Test public void firstRunIsDailyAndScheduled() {
+  @Test public void firstRunIsHalfHourlyAndScheduled() {
     PupikesUpdater.init(c);
-    assertEquals("daily", PupikesUpdater.mode(c));
+    assertEquals("half", PupikesUpdater.mode(c));
     assertFalse(PupikesUpdater.due(c));
-    long wait = job().getMinLatencyMillis(); assertTrue(wait > 0 && wait <= DAY + 3600000L); assertTrue(job().isPersisted());
+    long wait = job().getMinLatencyMillis(); assertTrue(wait > 0 && wait <= 1800000L); assertTrue(job().isPersisted());
     PupikesUpdater.prefs(c).edit().putString("mode", "off").apply(); new UpdateInstaller().schedule(c); assertNull(job());
   }
   @Test public void downloadsVerifiesInstalls() {

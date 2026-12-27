@@ -38,7 +38,7 @@ let LOG = (s) => console.log(new Date().toISOString().slice(11, 19) + "  " + s);
 function loadPlaywright() {
   const paths = [path.resolve(__dirname, "../.."), path.resolve(__dirname, "../../desktop/selflearning-friend"), path.resolve(__dirname, "../../desktop/selflearning-friend/node_modules"), __dirname];
   try { return require(require.resolve("playwright", { paths })); }
-  catch (_) { throw new Error("Няма Playwright. Инсталирай: npm i playwright (в корена на репото) или пусни точка 53 от менюто."); }
+  catch (_) { throw new Error("Няма Playwright. Инсталирай: npm i playwright (в корена на репото) или пусни точка 17 от менюто."); }
 }
 
 // ── Къде е разширението: Edge (предпочитан) → Chrome (резерва). Сканира всички профили в User Data. ──

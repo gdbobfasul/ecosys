@@ -15,6 +15,10 @@ let n = 0; const ok = (name, c) => { assert(c, name); n++; console.log('  ✓ ' 
   ok('следваща събота', U.nextDue('weekly', at(2026, 12, 26, 3)) === at(2027, 1, 2, 3));
   ok('пропуснато през нощта', U.isDue('daily', at(2026, 12, 22, 20), at(2026, 12, 23, 8)));
   ok('вече проверено', !U.isDue('daily', at(2026, 12, 23, 3, 1), at(2026, 12, 23, 20)));
+  ok('половин час: минали 31 мин → проверява', U.isDue('half', at(2026, 12, 23, 9, 0), at(2026, 12, 23, 9, 31)));
+  ok('половин час: минали 29 мин → чака', !U.isDue('half', at(2026, 12, 23, 9, 0), at(2026, 12, 23, 9, 29)));
+  ok('без избор → половин час', U.isDue('', at(2026, 12, 23, 9, 0), at(2026, 12, 23, 9, 31)) && U._test.migrate({ mode: 'daily' }).mode === 'half');
+  ok('избраното от човека остава', U._test.migrate({ mode: 'daily', half: 1 }).mode === 'daily' && U._test.migrate({ mode: 'off' }).mode === 'off' && U._test.migrate({ mode: 'weekly' }).mode === 'weekly');
   ok('изключено', !U.isDue('off', 0, Date.now()));
   ok('версии', U.isNewer('1.0.10', '1.0.9') && !U.isNewer('1.0.1', '1.0.1') && !U.isNewer('', '1.0'));
 

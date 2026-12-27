@@ -163,7 +163,7 @@ if [ $RC -eq 0 ]; then
     if [ -f deploy-scripts/check-legal-links.mjs ] && command -v node >/dev/null 2>&1; then
         echo ""
         echo -e "${CYAN}  ━━━ Правни документи (Privacy/Terms) — онлайн проверка ━━━${NC}"
-        node deploy-scripts/check-legal-links.mjs || echo -e "  ${RED}⚠ правни документи с проблем — виж горе (пусни точка 4/33 и провери пак)${NC}"
+        node deploy-scripts/check-legal-links.mjs || echo -e "  ${RED}⚠ правни документи с проблем — виж горе (пусни точка 4/12 и провери пак)${NC}"
     fi
     # Проверка НАКРАЯ и за сървисите на ВСИЧКИ приложения (живи ли са бекендите).
     if [ -f deploy-scripts/check-all-app-services.mjs ] && command -v node >/dev/null 2>&1; then
@@ -186,7 +186,7 @@ else
     echo -e "  ${CYAN}1)${NC} Пусни ${GREEN}опция 4 — Deploy проекта → prod${NC}"
     echo -e "     Това качва обновените деплой-настройки на сървъра."
     echo ""
-    echo -e "  ${CYAN}2)${NC} После пусни ${GREEN}опция 30 — Update sudoers на сървъра${NC}."
+    echo -e "  ${CYAN}2)${NC} После пусни ${GREEN}опция 9 — Update sudoers на сървъра${NC}."
     echo ""
     echo -e "  ${CYAN}3)${NC} След това пусни пак ${GREEN}опция 5 — Прехвърли само СОРС${NC} — вече без парола."
     echo ""

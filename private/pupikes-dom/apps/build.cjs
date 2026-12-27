@@ -133,7 +133,7 @@ if (wantApk) {
           if (apk) {
             const dest = path.join(RELEASE, `Pupikes-Dom-${role.role}-${VERSION}-debug.apk`);
             fs.copyFileSync(apk, dest);
-            const pub = path.join(ROOT, '../../../apk/other/site');   // за автоматичния ъпдейт (качва го точка 113)
+            const pub = path.join(ROOT, '../../../apk/other/site');   // за автоматичния ъпдейт (качва го точка 8)
             fs.mkdirSync(pub, { recursive: true });
             fs.copyFileSync(apk, path.join(pub, `Pupikes-Dom-${role.role}-release.apk`));
             summary.push(`${C.g}✓${C.x} APK ${role.role} → release/${path.basename(dest)}`);
