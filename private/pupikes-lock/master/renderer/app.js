@@ -730,9 +730,6 @@ async function refreshRun() {
       (open ? '<pre>' + esc(r.script) + '</pre>' + r.to.map(t => { const [i, k] = ST[t.s] || ['', 'rnsWait']; return '<div class="rrow">' + i + ' <b>' + esc(by[t.code] ? by[t.code].name : t.code) + '</b> — ' + esc(T(k)) + ' <span class="muted">' + clock(t.at, true) + '</span> ' + (by[t.code] && !['wait', 'need', 'sent', 'run'].includes(t.s) ? btn('one', r.id, T('rnHere'), t.code) : '') + (t.log ? '<pre>' + esc(t.log) + '</pre>' : '') + '</div>'; }).join('') + rest.map(c => '<div class="rrow">○ <b>' + esc(by[c] ? by[c].name : c) + '</b> — ' + esc(T('rnsNew')) + ' ' + btn('one', r.id, T('rnHere'), c) + '</div>').join('') : '') + '</div>';
   }).join(''); $('#rnList').scrollTop = top;
 }
-async function installNew() { const r = await window.api.installNew(); if (r && !r.ok) uiConfirm(T('rmError')); }
-// При пускане: има ли нова версия, пита. „Не“ → остава бутонът горе.
-async function offerNew(old) { const v = await window.api.offerNew(); if (v && await uiConfirm(T('upAsk', { v, old }))) installNew(); }
 async function showNew() { const v = await window.api.getNew(), b = $('#newver'); if (!b) return; b.style.display = v ? '' : 'none'; if (v) b.textContent = '⬆ ' + T('upNew', { v }); }
 /* ── Менюто: всички услуги са наравно и винаги се виждат (курсовете са подменю на „Обучения“).
       Натискането само отваря раздела — второ натискане не го затваря. ── */
@@ -949,7 +946,7 @@ async function init() {
   }
   if (!window.api) return;                     // статичен режим (без Electron)
   const info = await window.api.getInfo(); if (!info) return;
-  if (!LEARN) { document.body.dataset.role = info.role; $('#who').textContent = T(info.role === 'mod' ? 'acRoleMod' : 'stAdmin'); $('#logout').onclick = () => window.api.logout(); $('#passes').onclick = passFlow; $('#ver').textContent = info.version || ''; $('#copies').onclick = backupFlow; $('#newver').onclick = installNew; if (info.role === 'admin') { showNew(); setInterval(showNew, 60000); offerNew(info.version); } document.body.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) openView(b.dataset.view); }); }
+  if (!LEARN) { document.body.dataset.role = info.role; $('#who').textContent = T(info.role === 'mod' ? 'acRoleMod' : 'stAdmin'); $('#logout').onclick = () => window.api.logout(); $('#passes').onclick = passFlow; $('#ver').textContent = info.version || ''; $('#copies').onclick = backupFlow; $('#newver').onclick = async () => { const r = await window.api.installNew(); if (r && !r.ok) uiConfirm(T('rmError')); }; if (info.role === 'admin') { showNew(); setInterval(showNew, 60000); } document.body.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) openView(b.dataset.view); }); }
   $('#srv').textContent = (info.ips[0] ? info.ips.join(', ') : 'localhost') + ':' + info.port;
   if (window.api.onNet) { const net = (s) => { $('#net').textContent = '· 🌐 ' + (s === 'on' ? '✓' : '✗'); $('#net').title = 'take.offbitch.com: ' + s; }; net(info.net); window.api.onNet(net); }   // връзката за домашните компютри
   renderClients(await window.api.getClients());
