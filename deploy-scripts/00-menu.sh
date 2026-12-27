@@ -162,20 +162,27 @@ ask_choice() {
     fi
 }
 
-# Заглавие на точка с двойно по-големи букви (прозорецът на Git Bash го може; в друг прозорец — обикновен ред).
-# Един голям ред побира половината знаци → дългите заглавия се пренасят по думи.
+# Заглавия с букви 14 пункта, а текстът остава нормален. Терминалът сам не може (само двойно по-големи) → прозорецът
+# на Git Bash ги показва като картинки, нарисувани веднъж от lib/menu-titles.ps1. В друг прозорец: обикновен ред.
+TITLES_DIR="private/bug-bot/built/menu-titles"; declare -A TITLE_PNG=(); TITLE_LIST=""
+titles_load() {   # рисува наново само ако някое заглавие е сменено
+    [ "$TERM_PROGRAM" = mintty ] || return
+    local k w b; TITLE_LIST=""; TITLE_COLLECT=1; menu_body >/dev/null; TITLE_COLLECT=""
+    mkdir -p "$TITLES_DIR"
+    if [ ! -s "$TITLES_DIR/out.txt" ] || [ "$SCRIPT_DIR/lib/menu-titles.ps1" -nt "$TITLES_DIR/out.txt" ] || [ "$TITLE_LIST" != "$(cat "$TITLES_DIR/in.txt" 2>/dev/null)"$'\n' ]; then
+        printf '%s' "$TITLE_LIST" > "$TITLES_DIR/in.txt"; rm -f "$TITLES_DIR/out.txt"
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$SCRIPT_DIR/lib/menu-titles.ps1")" "$(cygpath -w "$PWD/$TITLES_DIR/in.txt")" "$(cygpath -w "$PWD/$TITLES_DIR/out.txt")" >/dev/null 2>&1 </dev/null
+    fi
+    TITLE_PNG=(); [ -s "$TITLES_DIR/out.txt" ] || return
+    while IFS=$'\t' read -r k w b; do [ "$w" -lt $(( COLUMNS * 7 )) ] && TITLE_PNG["$k"]="$b"; done < "$TITLES_DIR/out.txt"
+}
+# big_title <item|group> <номер> <текст>
 big_title() {
-    if [ "$TERM_PROGRAM" != mintty ]; then printf "  ${BLUE}%2s)${NC}  %s\n" "$1" "$2"; return; fi
-    local LC_ALL=C.UTF-8 max=$(( ${COLUMNS:-100} / 2 - 6 )) head line="" w
-    printf -v head '%3s) ' "${1// /}"
-    set -f
-    for w in $2 $'\n'; do
-        if [ "$w" = $'\n' ] || { [ -n "$line" ] && [ $(( ${#line} + 1 + ${#w} )) -gt "$max" ]; }; then
-            printf '\033#3%s%s%s%s\n\033#4%s%s%s%s\n' "$BLUE" "$head" "$NC" "$line" "$BLUE" "$head" "$NC" "$line"
-            head="     "; line="$w"
-        else line="${line:+$line }$w"; fi
-    done
-    set +f
+    if [ -n "$TITLE_COLLECT" ]; then TITLE_LIST+="$1"$'\t'"$2"$'\t'"$3"$'\n'; return; fi
+    local b="${TITLE_PNG["$1|$2|$3"]}"
+    if [ -n "$b" ]; then printf '\033]1337;File=inline=1;height=2;preserveAspectRatio=1:%s\a' "$b"
+    elif [ "$1" = item ]; then printf "  ${BLUE}%2s)${NC}  ${BOLD}%s${NC}\n" "$2" "$3"
+    else echo "${PINK}  $3${NC}"; fi
 }
 
 # Print one menu item with 2-line description
@@ -183,7 +190,7 @@ MENU_INDEX=()   # пълни се от item() при всяко показван
 item() {
     local num="$1"; local title="$2"; local desc1="$3"; local desc2="$4"; local note="$5"
     MENU_INDEX+=("${num}|${title}|${desc1} ${desc2} ${note}")
-    big_title "$num" "$title"
+    big_title item "${num// /}" "$title"
     [ -n "$desc1" ] && echo -e "         ${GRAY}${desc1}${NC}"
     [ -n "$desc2" ] && echo -e "         ${GRAY}${desc2}${NC}"
     [ -n "$note" ] && echo -e "         ${YELLOW}${note}${NC}"
@@ -193,8 +200,7 @@ item() {
 # Заглавие на група точки: номера, име и какво има вътре.
 group() {
     echo -e "${PINK}════════════════════════════════════════════════════════════════════${NC}"
-    if [ "$TERM_PROGRAM" = mintty ]; then printf '\033#3%s\n\033#4%s\n' "${PINK}ТОЧКИ $1: $2${NC}" "${PINK}ТОЧКИ $1: $2${NC}"
-    else echo "${PINK}  ТОЧКИ $1:  $2${NC}"; fi
+    big_title group "$1" "ТОЧКИ $1: $2"
     echo "  $3"
     echo ""
 }
@@ -220,8 +226,10 @@ search_menu() {
 }
 
 show_menu() {
-    clear
     COLUMNS="$(stty size </dev/tty 2>/dev/null | cut -d" " -f2)"; COLUMNS="${COLUMNS:-100}"
+    titles_load; clear; menu_body
+}
+menu_body() {
     MENU_INDEX=()   # нулирай индекса преди всяко изреждане (за търсачката)
     echo -e "${MAGENTA}╔════════════════════════════════════════════════════════════════════════════╗${NC}"
     echo -e "${MAGENTA}║         KCY Ecosystem — Admin Menu        $(date '+%Y-%m-%d %H:%M:%S')          ║${NC}"
