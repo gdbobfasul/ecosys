@@ -161,12 +161,28 @@ ask_choice() {
     fi
 }
 
+# Заглавие на точка с двойно по-големи букви (прозорецът на Git Bash го може; в друг прозорец — обикновен ред).
+# Един голям ред побира половината знаци → дългите заглавия се пренасят по думи.
+big_title() {
+    if [ "$TERM_PROGRAM" != mintty ]; then printf "  ${BLUE}%2s)${NC}  %s\n" "$1" "$2"; return; fi
+    local LC_ALL=C.UTF-8 max=$(( ${COLUMNS:-100} / 2 - 6 )) head line="" w
+    printf -v head '%3s) ' "${1// /}"
+    set -f
+    for w in $2 $'\n'; do
+        if [ "$w" = $'\n' ] || { [ -n "$line" ] && [ $(( ${#line} + 1 + ${#w} )) -gt "$max" ]; }; then
+            printf '\033#3%s%s%s%s\n\033#4%s%s%s%s\n' "$BLUE" "$head" "$NC" "$line" "$BLUE" "$head" "$NC" "$line"
+            head="     "; line="$w"
+        else line="${line:+$line }$w"; fi
+    done
+    set +f
+}
+
 # Print one menu item with 2-line description
 MENU_INDEX=()   # пълни се от item() при всяко показване — за търсачката (виж search_menu)
 item() {
     local num="$1"; local title="$2"; local desc1="$3"; local desc2="$4"; local note="$5"
     MENU_INDEX+=("${num}|${title}|${desc1} ${desc2} ${note}")
-    printf "  ${BLUE}%2s)${NC}  %s\n" "$num" "$title"
+    big_title "$num" "$title"
     [ -n "$desc1" ] && echo -e "         ${GRAY}${desc1}${NC}"
     [ -n "$desc2" ] && echo -e "         ${GRAY}${desc2}${NC}"
     [ -n "$note" ] && echo -e "         ${YELLOW}${note}${NC}"
@@ -176,7 +192,8 @@ item() {
 # Заглавие на група точки: номера, име и какво има вътре.
 group() {
     echo -e "${PINK}════════════════════════════════════════════════════════════════════${NC}"
-    echo -e "${PINK}  ТОЧКИ $1:  $2${NC}"
+    if [ "$TERM_PROGRAM" = mintty ]; then printf '\033#3%s\n\033#4%s\n' "${PINK}ТОЧКИ $1: $2${NC}" "${PINK}ТОЧКИ $1: $2${NC}"
+    else echo "${PINK}  ТОЧКИ $1:  $2${NC}"; fi
     echo "  $3"
     echo ""
 }
@@ -203,6 +220,7 @@ search_menu() {
 
 show_menu() {
     clear
+    COLUMNS="$(stty size </dev/tty 2>/dev/null | cut -d" " -f2)"; COLUMNS="${COLUMNS:-100}"
     MENU_INDEX=()   # нулирай индекса преди всяко изреждане (за търсачката)
     echo -e "${MAGENTA}╔════════════════════════════════════════════════════════════════════════════╗${NC}"
     echo -e "${MAGENTA}║         KCY Ecosystem — Admin Menu        $(date '+%Y-%m-%d %H:%M:%S')          ║${NC}"

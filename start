@@ -1,5 +1,10 @@
 #!/bin/bash
+# Version: 1.0253
 # Shortcut за стартиране на admin меню.
 # Eкзекутирай с:
 #   ./start
-exec "$(dirname "$0")/deploy-scripts/00-menu.sh" "$@"
+# На Windows отваря прозореца на Git Bash: само той показва заглавията на точките с по-големи букви.
+MENU="$(cd "$(dirname "$0")" && pwd)/deploy-scripts/00-menu.sh"
+if [ -z "$MSYSTEM$KCY_TEXT_MENU" ] || [ "$TERM_PROGRAM" = mintty ] || [ $# -gt 0 ] || [ ! -t 0 ] || ! [ -x /usr/bin/mintty ]; then exec "$MENU" "$@"; fi
+exec /usr/bin/mintty -D -w max -t "Pupikes старт меню" -o Font=Consolas -o FontHeight=10 -o ScrollbackLines=20000 \
+    -o BoldAsFont=no -o ConfirmExit=yes /usr/bin/bash "$MENU"
