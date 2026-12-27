@@ -67,7 +67,7 @@ async function main([cmd, ...args]) {
       for (const n of names) for (const f of fs.readdirSync(DIR)) if (f.startsWith(n + '.vault.')) fs.unlinkSync(path.join(DIR, f));
       for (const f of fs.readdirSync(tmp)) fs.renameSync(path.join(tmp, f), path.join(DIR, f));
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
-    console.log('Готово. Сега кажи на Claude „готово“, за да го качи в git.');
+    console.log('Готово. Заключено е на този компютър; в git се качва от старт-менюто, точка 101 (или кажи на Claude „готово“).');
   } else if (cmd === 'unlock' && args.length === 2) {
     const [name, to] = args; if (fs.existsSync(to)) stop('Папката вече съществува, избери нова: ' + to);
     const pw = await ask('Парола: '), zip = path.resolve(to) + '.zip.tmp';

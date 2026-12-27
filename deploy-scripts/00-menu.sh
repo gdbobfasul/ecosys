@@ -583,6 +583,10 @@ show_menu() {
         "Прекъсне ли интернетът, пусни пак — продължава от същото място. На работния плот остава икона „AI без ограничения\"." \
         "За друг компютър: програмата Pupikes-AI (влиза и в Pupikes-Manager) — избор между Claude Code и ИИ без ограничения."
 
+    item "101" "Заключи паролите (.env и ключовете) — шифровано копие за git" \
+        "Пита за паролата два пъти (не се вижда, докато пишеш) и заключва .env, ключовете за телефонните приложения и папката 2026-09-26-p." \
+        "Накрая пита дали да качи заключеното копие в git. Пускай я след всяка нова или сменена парола. Същото като ZAKLUCHI-PAROLITE.cmd."
+
     echo -e "  ${GRAY}Свободни номера: (няма 87-89 вече)   ·   запазени: 60-64 (FILL DATA), 70-76 (токени), 78 (имейл-бот), 79 (organizer-бот), 80-85 (selflearning/medikit), 86 (job-бот), 87-89 (sendto/desk/turn), 90-92 (ботове), 93 (ads-бот), 94 (Pupikes Дом локален тест), 95 (Pupikes Дом сървър+апове)${NC}"
     echo ""
     echo -e "  ${BOLD}q${NC})  Изход"
@@ -3136,6 +3140,31 @@ run_choice() {
             else echo -e "  ${RED}✗ Липсва Node.${NC}"; false; fi
             ;;
 
+        101)
+            # ── Заключване на паролите: същият файл като за двоен клик; после по желание само заключеното копие в git ──
+            echo ""
+            if ! ( cd "$PROJECT_ROOT" && KCY_NO_PAUSE=1 cmd.exe //c '.\ZAKLUCHI-PAROLITE.cmd' ); then
+                echo -e "  ${RED}✗ Паролите не са заключени. Старото копие в git не е пипано.${NC}"; false
+            else
+                echo ""
+                read -r -p "  Да кача ли заключеното копие в git? (y = да): " VOK
+                case "$VOK" in
+                    y|Y|yes|д|Д|да|Да|ДА)
+                        (
+                            cd "$PROJECT_ROOT" || exit 1
+                            VP=(private/configs/env.vault private/configs/vaults)
+                            [ "$(git branch --show-current)" = "main" ] || { echo "  ✗ Проектът не е в клон main — не качвам."; exit 1; }
+                            git add -A -- "${VP[@]}" || exit 1
+                            if git diff --cached --quiet -- "${VP[@]}"; then echo "  Няма ново за записване."
+                            else git commit -q -m "Encrypted password copy refreshed" -- "${VP[@]}" || exit 1; fi
+                            git push origin main
+                        ) && echo -e "  ${GREEN}✓ Заключеното копие е в git.${NC}" \
+                          || { echo -e "  ${RED}✗ Не се качи в git. Заключеното копие е готово на този компютър.${NC}"; false; } ;;
+                    *) echo "  Не е качено. Заключеното копие е само на този компютър." ;;
+                esac
+            fi
+            ;;
+
         q|Q) trap - EXIT; echo "Чао!"; exit 0 ;;
         *) echo "Невалиден избор."; sleep 1 ;;
     esac
@@ -3179,7 +3208,7 @@ print_end_banner() {
 # === MAIN LOOP ===
 while true; do
     show_menu
-    read -p "Избери [1-100, q · напиши /дума за търсене]: " choice
+    read -p "Избери [1-101, q · напиши /дума за търсене]: " choice
     # Търсачка в менюто: „/дума" филтрира опциите (по номер/заглавие/описание).
     case "$choice" in
         /*) search_menu "${choice#/}"; press_enter; continue ;;
