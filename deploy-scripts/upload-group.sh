@@ -7,15 +7,15 @@
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
 F=()
-setup() { F+=("apk/$1-Setup.exe"); }          # клубът: само Setup (portable се маха без код)
+setup() { F+=("apk/$1-Setup.exe"); }          # клубът, Install-n-Learn и Manager: само Setup
 pc()    { F+=("apk/$1-Setup.exe" "apk/$1-portable.exe"); }
 phone() { F+=("apk/other/site/$1-android-release.apk"); }
 for a in "$@"; do case "$a" in
-    club)            setup Pupikes-Club-Client-office; setup Pupikes-Club-Client-home; export KCY_SYNC_CATALOG=1; pc Pupikes-Install-n-Learn; pc Pupikes-Manager ;;
-    manager)         pc Pupikes-Manager; phone Pupikes-Manager ;;
+    club)            setup Pupikes-Club-Client-office; setup Pupikes-Club-Client-home; setup Pupikes-Install-n-Learn; setup Pupikes-Manager; export KCY_SYNC_CATALOG=1 ;;
+    manager)         setup Pupikes-Manager; phone Pupikes-Manager ;;
     sendto)          pc PupikesSendTo; phone PupikesSendTo ;;
     desk)            pc Pupikes-Desk; phone Pupikes-Desk ;;
-    install-n-learn) pc Pupikes-Install-n-Learn ;;
+    install-n-learn) setup Pupikes-Install-n-Learn ;;
     organizer)       pc Pupikes-Organizer ;;
     authenticator)   pc Pupikes-Authenticator ;;
     chat)            pc Pupikes-Chat ;;
@@ -53,8 +53,8 @@ const fs = require('fs'), path = require('path'), own = JSON.parse(fs.readFileSy
     const a = all(own).find((x) => x.file === f), b = all(live).find((x) => x.file === f), ok = a && b && a.sha256 === b.sha256; if (!ok) bad++;
     console.log('  ' + (ok ? '✓' : '✗') + ' ' + f + ' ' + (b ? b.version : 'липсва в списъка'));
   }
-  if (process.env.KCY_SYNC_CATALOG === '1') for (const v of ['office', 'home']) {
-    const f = `Pupikes-Club-Client-${v}-portable.exe`, r = await fetch('https://pupikes.app/' + f, { method: 'HEAD', cache: 'no-store' }), gone = [401, 404].includes(r.status) && !all(live).some((x) => x.file === f); if (!gone) bad++;
+  if (process.env.KCY_SYNC_CATALOG === '1') for (const v of ['Club-Client-office', 'Club-Client-home', 'Install-n-Learn', 'Manager']) {
+    const f = `Pupikes-${v}-portable.exe`, r = await fetch('https://pupikes.app/' + f, { method: 'HEAD', cache: 'no-store' }), gone = [401, 404].includes(r.status) && !all(live).some((x) => x.file === f); if (!gone) bad++;
     console.log('  ' + (gone ? '✓' : '✗') + ' ' + f + (gone ? ' — махнат от сайта' : ' — още е на сайта'));
   }
   process.exit(bad ? 1 : 0);

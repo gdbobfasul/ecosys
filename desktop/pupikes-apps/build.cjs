@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Version: 1.0252
+// Version: 1.0253
 // Билд на програмите в тази папка: node build.cjs [име …] [--prepare] [--dir]
+//   install-n-learn и manager са на сайта само като Setup; --portable (точка 7) прави само техните portable в private/pupikes-lock/release
 //   без име = всички; --prepare = само подготвя кода; --dir = без инсталатор (бърза проба, нищо не публикува)
 // Готовите .exe отиват в <име>/release и в apk/ (оттам точка 8 ги качва на pupikes.app).
 'use strict';
@@ -11,7 +12,8 @@ const HERE = __dirname, ROOT = path.join(HERE, '../..');
 const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'ai', 'tools', 'manager'];   // Manager е последен: носи всички останали в себе си
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));
-const names = only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];
+const SETUP_ONLY = ['install-n-learn', 'manager'], PORT = args.includes('--portable'), PORT_DIR = path.join(ROOT, 'private/pupikes-lock/release');
+const names = PORT ? SETUP_ONLY.filter((n) => !only.length || only.includes(n)) : only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];
 for (const n of only) if (!ALL.includes(n)) { console.error('✗ непозната програма: ' + n + ' (има: ' + ALL.join(', ') + ')'); process.exit(1); }
 const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit' });
 const npm = (cwd, a) => execFileSync('npm ' + a, { cwd, stdio: 'inherit', shell: true });
@@ -52,10 +54,18 @@ for (const n of names) {
   try {
     if (PREPARE[n]) PREPARE[n]();
     if (args.includes('--prepare')) continue;
+    if (PORT) {                                              // кодът и чантата на Manager са от току-що готовия Setup
+      if (n === 'manager' && !(fs.existsSync(path.join(HERE, 'manager/bundle')) && fs.readdirSync(path.join(HERE, 'manager/bundle')).filter((f) => f.endsWith('.exe')).length === 9)) require('./manager/bundle.cjs')(built);
+      const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', 'portable'], { cwd: HERE, encoding: 'utf8' });
+      if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
+      const v = JSON.parse(fs.readFileSync(path.join(HERE, n, 'package.json'), 'utf8')).version;
+      fs.mkdirSync(PORT_DIR, { recursive: true }); fs.copyFileSync(path.join(HERE, n, 'release', pub + '-' + v + '-portable.exe'), path.join(PORT_DIR, pub + '-portable.exe'));
+      console.log('  ✓ ' + pub + ' portable (не се качва)'); continue;
+    }
     if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), ['update-ui.js', 'app-get-ui.js'].forEach((f) => fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update', f), path.join(HERE, n, 'pupikes-updater', f))), fs.copyFileSync(path.join(ROOT, 'app-shared/installer/setup.nsh'), path.join(HERE, n, 'pupikes-updater/setup.nsh'));
     else node('deploy-scripts/desktop-prebuild.cjs', dir, 'pupikes-updater');
     if (n === 'manager') require('./manager/bundle.cjs')(built);
-    const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : ['nsis', 'portable'])], { cwd: HERE, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : SETUP_ONLY.includes(n) ? ['nsis'] : ['nsis', 'portable'])], { cwd: HERE, encoding: 'utf8' });
     if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
     built.push(dir);
     if (!args.includes('--dir')) node('deploy-scripts/publish-desktop.cjs', dir, 'release', 'pupikes-' + n, pub);

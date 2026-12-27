@@ -46,8 +46,8 @@ else
 fi
 # Спрени програми: overlay-ът не трие, затова се махат по име (админската част на клуба не бива да се сваля).
 rm -f "$WEB_ROOT/apk/Pupikes-Lock-portable.exe" "$WEB_ROOT/apk/Pupikes-Club-Manager-portable.exe" "$WEB_ROOT/apk/Pupikes-Club-Manager-Setup.exe"
-# Клиентските на клуба са на сайта само като Setup (portable се маха без код).
-rm -f "$WEB_ROOT/apk/Pupikes-Club-Client-office-portable.exe" "$WEB_ROOT/apk/Pupikes-Club-Client-home-portable.exe"
+# Клубът, Install-n-Learn и Manager са на сайта само като Setup.
+for n in Club-Client-office Club-Client-home Install-n-Learn Manager; do rm -f "$WEB_ROOT/apk/Pupikes-$n-portable.exe"; done
 chown -R root:"$SVC_GROUP" "$WEB_ROOT/apk" 2>/dev/null || true
 chmod -R 755 "$WEB_ROOT/apk" 2>/dev/null || true
 

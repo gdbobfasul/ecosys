@@ -56,7 +56,10 @@ function spec(key) {
       authenticator: ['rustore/authenticator'], tools: ['rustore/services-toolkit'], 'install-n-learn': ['private/pupikes-lock', 'private/migrate-bot/app-install.mjs'],
       manager: [...all.map((n) => DP + n), 'private/pupikes-lock', 'private/pupikes-desk', 'private/pupikes-sendto', 'rustore/authenticator', 'private/migrate-bot/app-install.mjs']
     };
-    if (fs.existsSync(path.join(ROOT, DP + id, 'package.json'))) return { in: [DP + id, DP + 'build.cjs', DP + 'package.json', ...PC, ...(more[id] || [])], out: exe(name(DP + id)) };
+    if (fs.existsSync(path.join(ROOT, DP + id, 'package.json'))) {
+      const n = name(DP + id), only = ['install-n-learn', 'manager'].includes(id);   // на сайта само Setup; portable е отделен ключ exe:<програма>:portable
+      return { in: [DP + id, DP + 'build.cjs', DP + 'package.json', ...PC, ...(more[id] || [])], out: x === 'portable' ? [`private/pupikes-lock/release/${n}-portable.exe`] : only ? [`apk/${n}-Setup.exe`] : exe(n) };
+    }
   }
   throw new Error('непознат ключ: ' + key);
 }

@@ -80,7 +80,7 @@ eta_plan() {
     [ "$DO_SENDTO" = 1 ] && printf 'app:private/pupikes-sendto:%s\t90\n' "$PRIV_ONLY"
     [ "$DO_DESK" = 1 ] && printf 'app:private/pupikes-desk:%s\t90\n' "$PRIV_ONLY"
     [ "$DO_MPHONE" = 1 ] && [ "$PRIV_ONLY" != exe ] && printf 'app:manager-phone\t60\n'
-    if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != apk ]; then printf 'app:club\t60\n'; [ "$SCOPE" = apps ] || printf 'app:club-portable\t45\n'; for _n in authenticator organizer chat install-n-learn ai tools manager; do printf 'exe:%s\t60\n' "$_n"; done; fi
+    if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != apk ]; then printf 'app:club\t60\n'; [ "$SCOPE" = apps ] || printf 'app:club-portable\t45\nexe:install-n-learn:portable\t30\nexe:manager:portable\t60\n'; for _n in authenticator organizer chat install-n-learn ai tools manager; do printf 'exe:%s\t60\n' "$_n"; done; fi
     [ "$DO_DOM" = 1 ] && printf 'app:dom:%s\t300\n' "$PRIV_ONLY"
 }
 eta_start 97 < <(eta_plan)
@@ -203,6 +203,12 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
             else _todo+=("$_n"); rs_fail "exe:$_n"; fi   # „провалена", докато build.cjs не я отбележи като готова
         done
         [ "${#_todo[@]}" -eq 0 ] || { rs_at "билд на програмите: ${_todo[*]}"; node "$PROJECT_ROOT/desktop/pupikes-apps/build.cjs" "${_todo[@]}"; } || echo -e "  ${YELLOW}  ! някоя от програмите не се билдна — виж горе${NC}"
+        # Portable на Install-n-Learn и Manager: и те само в точка 7, при portable на клуба (не се качват).
+        if [ "$SCOPE" != apps ]; then for _n in install-n-learn manager; do
+            if same "exe:$_n:portable"; then eta_skip "exe:$_n:portable"; continue; fi
+            eta_step "exe:$_n:portable" "portable на $_n"
+            node "$PROJECT_ROOT/desktop/pupikes-apps/build.cjs" "$_n" --portable && built "exe:$_n:portable" || echo -e "  ${YELLOW}! portable на $_n не се направи — пропуснато${NC}"
+        done; fi
     else echo -e "  ${YELLOW}! node липсва — прескачам desktop/pupikes-apps.${NC}"; fi
 fi
 

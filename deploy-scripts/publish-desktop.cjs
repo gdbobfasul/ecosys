@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Version: 1.0252
+// Version: 1.0253
 // СЛЕД билд: node publish-desktop.cjs <папка> <изходна папка> <id> <Име>
 // Готовите .exe → apk/<Име>-portable.exe и apk/<Име>-Setup.exe + бележка за версията (apk/other/desktop.json),
 // по която gen-updates.mjs ги вписва в списъка за автоматичния ъпдейт. Качват ги точки 8, 88 и 113.
@@ -17,7 +17,10 @@ const note = path.join(ROOT, 'apk/other/desktop.json');
 fs.mkdirSync(path.dirname(note), { recursive: true });
 let j = {}; try { j = JSON.parse(fs.readFileSync(note, 'utf8')); } catch {}
 let n = 0;
-for (const kind of ['portable', 'setup']) {
+// На сайта само като Setup (portable се прави в точка 7 и не се качва): старият portable се маха от apk/ и от бележките.
+const SETUP_ONLY = /^Pupikes-(Manager|Install-n-Learn|Club-Client-.*)$/.test(name);
+if (SETUP_ONLY) { fs.rmSync(path.join(ROOT, 'apk', name + '-portable.exe'), { force: true }); delete j[name + '-portable.exe']; }
+for (const kind of SETUP_ONLY ? ['setup'] : ['portable', 'setup']) {
   const f = list.find((x) => (kind === 'portable') === /portable/i.test(x));
   if (!f) continue;
   const to = name + (kind === 'portable' ? '-portable.exe' : '-Setup.exe');

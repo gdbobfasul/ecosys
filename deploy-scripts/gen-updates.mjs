@@ -26,8 +26,8 @@ try {
 const out = { v: 1, android: { ...base.android }, windows: { ...base.windows }, store: { ...base.store } };
 
 for (const id of ['pupikes-lock']) delete out.windows[id];   // спрени програми (старата обща на клуба)
-// Клубът е на сайта само като Setup: portable файлът се маха без код и не пази компютъра.
-for (const id of ['pupikes-club-client-office', 'pupikes-club-client-home']) if (out.windows[id]) { out.windows[id] = { ...out.windows[id] }; delete out.windows[id].portable; }
+// Клубът, Install-n-Learn и Manager са на сайта само като Setup (portable се прави в точка 7 и не се качва).
+for (const id of ['pupikes-club-client-office', 'pupikes-club-client-home', 'pupikes-install-n-learn', 'pupikes-manager']) if (out.windows[id]) { out.windows[id] = { ...out.windows[id] }; delete out.windows[id].portable; }
 
 function aapt() {
   const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || 'D:/Android/Sdk';

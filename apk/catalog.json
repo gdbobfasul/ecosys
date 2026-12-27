@@ -1237,7 +1237,7 @@
      "download": true,
      "legal": false,
      "files": {
-      "windows": "Pupikes-Manager-portable.exe"
+      "windows": "Pupikes-Manager-Setup.exe"
      },
      "updateFiles": [
       "Pupikes-Manager-android-release.apk"
@@ -1337,7 +1337,7 @@
      "download": true,
      "legal": false,
      "files": {
-      "windows": "Pupikes-Install-n-Learn-portable.exe"
+      "windows": "Pupikes-Install-n-Learn-Setup.exe"
      }
     }
    ]
