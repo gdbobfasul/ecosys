@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Страницата е същата като на компютъра (../manager/index.html); тук е само връзката ѝ с телефона.
 (function () {
   var P = window.PhoneManager, cb = null, waiting = {}, info = JSON.parse(P.list());
@@ -49,6 +49,7 @@
       info.apps.sort(function (a, b) { return a.pc - b.pc; });       // работещите на телефон са първи
       return Promise.resolve(info);
     },
+    versions: function () { var v = {}; JSON.parse(P.list()).apps.forEach(function (a) { v[a.id] = a.version || ''; }); return Promise.resolve(v); },
     open: function (id) { return new Promise(function (ok) { waiting[id] = ok; P.open(id); }); },
     onState: function (f) { cb = f; }
   };

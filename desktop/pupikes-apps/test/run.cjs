@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // node test/run.cjs — проверява логиката на Manager, Organizer, AI и Learn без прозорци. Работи само във временна папка.
 // Преди това веднъж: node build.cjs install-n-learn --prepare
 'use strict';
@@ -42,6 +42,14 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     const exe = put(T + '/prog/Pupikes-Club-Client-office.exe', 'x'), dir = path.dirname(exe);
     const list = M.parseUninstall('HKEY_CURRENT_USER\\X\\{1}\r\n    DisplayName    REG_SZ    Pupikes-Club-Client-office 1.0.2\r\n    UninstallString    REG_SZ    "' + dir + '\\Uninstall.exe" /currentuser\r\n    DisplayIcon    REG_SZ    ' + dir + '\\Pupikes-Club-Client-office.exe,0\r\n\r\nHKEY_CURRENT_USER\\X\\{2}\r\n    DisplayName    REG_SZ    Друго\r\n');
     assert.equal(list.length, 2); assert.equal(path.resolve(M.installedExe(list, club)), path.resolve(exe)); assert.equal(M.installedExe(list, send), null);
+  });
+  await ok('manager: версиите на бутоните са инсталираната, на portable файла или на чантата', async () => {
+    const pe = (f, a, b, c) => { const x = Buffer.alloc(400); x.set([0xBD, 0x04, 0xEF, 0xFE], 100); x.writeUInt16LE(a, 110); x.writeUInt16LE(b, 108); x.writeUInt16LE(c, 114); return put(f, x); };
+    const none = () => Object.fromEntries(M.APPS.map((a) => [a.id, { installed: false, exe: null, version: '' }])), bag = T + '/bagv', f = none();
+    pe(bag + '/' + send.exe + '.exe', 1, 0, 11); f[club.id] = { installed: true, exe: 'x', version: '1.0.45' }; f['pupikes-desk'] = { installed: false, exe: pe(T + '/d.exe', 1, 0, 9), version: '' };
+    const v = M.versions(f, bag); assert.equal(v[send.id], '1.0.11'); assert.equal(v[club.id], '1.0.45'); assert.equal(v['pupikes-desk'], '1.0.9'); assert.equal(v['pupikes-ai'], '');
+    const exe = put(T + '/pv/' + send.exe + '.exe', 'x'), r = M.parseUninstall('HKEY_CURRENT_USER\\X\r\n    DisplayName    REG_SZ    PupikesSendTo 1.0.7\r\n    DisplayVersion    REG_SZ    1.0.7\r\n    InstallLocation    REG_SZ    ' + path.dirname(exe));
+    assert.equal(M.installedApp(r, send).version, '1.0.7');
   });
   await ok('manager: цялата страница е на 15-те езика', async () => {
     const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8'), html = read('../manager/index.html');

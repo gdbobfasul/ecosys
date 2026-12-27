@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Какво носи Pupikes-Manager на телефона. Вика се от app-shared/android-apk/build.cjs.
 // Програмите без файл тук (клуб, обучения, подредба на файлове, ИИ) управляват Windows → на телефона са показани, но
 // изключени: „Само за компютър".
@@ -33,7 +33,7 @@ exports.before = ({ tool }) => {
     const [file, twin] = PHONE[a.id], src = path.join(ROOT, file());
     if (!fs.existsSync(src)) throw new Error('няма телефонен файл за ' + a.name + ' (' + file() + ') — първо билд: точка 7, избор 1');
     const m = execFileSync(tool('aapt2'), ['dump', 'badging', src], { encoding: 'utf8', maxBuffer: 1 << 26 }).match(/package: name='([^']+)' versionCode='\d+' versionName='([^']*)'/);
-    x.pkgs = [m[1]]; if (twin) x.pkgs.push(JSON.parse(fs.readFileSync(path.join(ROOT, twin, 'capacitor.config.json'), 'utf8')).appId);
+    x.version = m[2]; x.pkgs = [m[1]]; if (twin) x.pkgs.push(JSON.parse(fs.readFileSync(path.join(ROOT, twin, 'capacitor.config.json'), 'utf8')).appId);
     x.file = a.id + '.apk'; fs.copyFileSync(src, path.join(bag, x.file));
     sum.update(m[1] + m[2]); console.log('  + ' + a.name + ' ' + m[2]);
     return x;

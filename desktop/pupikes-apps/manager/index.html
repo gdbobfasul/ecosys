@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Version: 1.0252 -->
+<!-- Version: 1.0253 -->
 <html lang="bg">
 <head>
 <meta charset="utf-8">
@@ -25,7 +25,9 @@
   #allow button{min-height:48px;padding:10px 22px;font:inherit;font-weight:700;color:#fff;background:#6b4226;border:0;border-radius:8px}
   @media (max-width:480px){body{padding:20px 16px 72px}#apps{grid-template-columns:1fr}}
   .ic{grid-row:1/3;font-size:32px;text-align:center}
-  .nm{font-weight:700;align-self:end}
+  .nm{font-weight:700;align-self:end;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.nm .vr{margin:0}
+  .vr{display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:9px;font-size:13px;line-height:18px;font-weight:700;color:#fff;background:#0b7a3b;vertical-align:1px;white-space:nowrap}
+  .vr:empty{display:none}
   .ds{font-size:14px;color:#755f4d;align-self:start}
   .ds.bad{color:#a32a1c}
   #errs{margin:20px 0 0;padding:14px 16px;color:#b00020;background:#fff1f0;border:2px solid #b00020;border-radius:10px;user-select:text}
@@ -34,7 +36,7 @@
 </style>
 </head>
 <body>
-<header><h1><img src="icon.png" alt=""><span dir="ltr">Pupikes-Manager</span></h1><label>🌐 <select id="lang"></select></label></header>
+<header><h1><img src="icon.png" alt=""><span dir="ltr">Pupikes-Manager<span class="vr" id="ver"></span></span></h1><label>🌐 <select id="lang"></select></label></header>
 <main id="apps"></main>
 <section id="errs" role="alert" hidden><h2></h2></section>
 <script>
@@ -63,7 +65,11 @@ const saved = () => { try { return norm(localStorage.getItem(KEY)); } catch { re
 (async () => {
   const early = []; let rows = null;
   manager.onState((s) => (rows ? rows[s.id](s) : early.push(s)));
-  const { lang, apps } = await manager.list();
+  const { lang, version, apps } = await manager.list(), tag = {};
+  document.getElementById('ver').textContent = version || '';
+  // Версиите на бутоните: наново след инсталиране и щом прозорецът излезе отпред (програмите се обновяват и сами).
+  let soon = 0; const versions = () => { clearTimeout(soon); soon = setTimeout(async () => { const v = await manager.versions(); for (const id in tag) tag[id].textContent = v[id] || ''; }, 300); };
+  window.addEventListener('focus', versions); setInterval(versions, 300000);
   let code = saved() || norm(lang) || 'en', t = D[code];
   const made = {}, draw = [], bad = {}, box = document.getElementById('errs'), sel = document.getElementById('lang');
   // Най-долу, с червено: коя програма не се инсталира и защо. Изчезва, щом програмата се инсталира.
@@ -80,7 +86,7 @@ const saved = () => { try { return norm(localStorage.getItem(KEY)); } catch { re
   for (const a of apps) {
     const b = document.createElement('button'); b.className = 'app'; b.id = a.id;
     const el = (c, x) => { const s = document.createElement('span'); s.className = c; s.textContent = x; b.appendChild(s); return s; };
-    el('ic', a.icon).setAttribute('aria-hidden', 'true'); el('nm', a.name);
+    el('ic', a.icon).setAttribute('aria-hidden', 'true'); const nm = el('nm', a.name); tag[a.id] = document.createElement('span'); tag[a.id].className = 'vr'; tag[a.id].dir = 'ltr'; tag[a.id].textContent = a.version || ''; nm.append(tag[a.id]);
     const idle = () => t[a.id] + (a.pc ? ' · ' + t.pc : a.ready ? '' : ' (' + (a.pick ? t.pick : t.first) + ')'), ds = el('ds', '');
     let now = null;      // ключът на показания текст; null = описанието на програмата
     const say = (k, red) => { now = k; ds.textContent = k ? t[k] : idle(); ds.classList.toggle('bad', !!red); };
@@ -91,8 +97,8 @@ const saved = () => { try { return norm(localStorage.getItem(KEY)); } catch { re
     const why = (e) => ({ install: 'failed', perm: 'perm', other: 'other' })[e] || 'launch';
     made[a.id] = (s) => {
       if (s.step === 'wait' || s.step === 'install') say(s.step);
-      else if (s.step === 'done') { a.ready = true; err(a); say(null); }
-      else if (s.step === 'gone') { if (!a.ready) return; a.ready = false; say(null); }
+      else if (s.step === 'done') { a.ready = true; err(a); say(null); versions(); }
+      else if (s.step === 'gone') { if (!a.ready) return; a.ready = false; say(null); versions(); }
       else { say(why(s.error), true); err(a, s); }
       b.disabled = /^(wait|install)$/.test(s.step);
     };

@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Кои програми пуска Pupikes-Manager и как ги намира. Инсталаторите им са вътре в него (resources/bundle,
 // прави ги bundle.cjs) — нищо не се тегли.
 'use strict';
@@ -27,19 +27,28 @@ function parseUninstall(text) {
   const out = []; let cur = null;
   for (const line of String(text).split(/\r?\n/)) {
     if (/^HKEY_/.test(line)) { cur = {}; out.push(cur); continue; }
-    const m = /^\s+(DisplayName|InstallLocation|DisplayIcon|UninstallString)\s+REG_\w+\s+(.*)$/.exec(line);
+    const m = /^\s+(DisplayName|DisplayVersion|InstallLocation|DisplayIcon|UninstallString)\s+REG_\w+\s+(.*)$/.exec(line);
     if (m && cur) cur[m[1]] = m[2].trim();
   }
   return out.filter((x) => x.DisplayName);
 }
-function installedExe(list, app) {
+const installedExe = (list, app) => (installedApp(list, app) || {}).exe || null;
+function installedApp(list, app) {
   const re = new RegExp('^' + app.exe + '(\\s+[\\d.]+)?$', 'i');
   for (const e of list) {
     if (!re.test(e.DisplayName)) continue;
     const dirs = [e.InstallLocation, path.dirname(String(e.DisplayIcon || '').replace(/^"|"?(,-?\d+)?$/g, '')), path.dirname((/^"([^"]+)"/.exec(e.UninstallString || '') || [])[1] || '')];
-    for (const d of dirs) if (d && d !== '.' && isFile(path.join(d, app.exe + '.exe'))) return path.join(d, app.exe + '.exe');
+    for (const d of dirs) if (d && d !== '.' && isFile(path.join(d, app.exe + '.exe'))) return { exe: path.join(d, app.exe + '.exe'), version: e.DisplayVersion || '' };
   }
   return null;
+}
+// Версията, записана в самия файл (инсталатор или portable), напр. 1.0.13; няма ли я → ''.
+function fileVersion(file) {
+  let h; try {
+    h = fs.openSync(file, 'r'); const b = Buffer.alloc(Math.min(fs.fstatSync(h).size, 2 << 20)); fs.readSync(h, b, 0, b.length, 0);
+    const i = b.indexOf(Buffer.from([0xBD, 0x04, 0xEF, 0xFE])); if (i < 0 || i + 20 > b.length) return '';
+    return [b.readUInt16LE(i + 10), b.readUInt16LE(i + 8), b.readUInt16LE(i + 14)].join('.');
+  } catch { return ''; } finally { if (h !== undefined) try { fs.closeSync(h); } catch {} }
 }
 function readRegistry() {
   const keys = ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', 'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', 'HKLM\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall'];
@@ -61,10 +70,13 @@ function portableExe(dirs, app) {
 async function locate({ dirs, memo }) {
   const reg = await readRegistry();
   const out = {};
-  for (const a of APPS) { const i = installedExe(reg, a); out[a.id] = { installed: !!i, exe: i || (isFile(memo[a.id]) ? memo[a.id] : null) || portableExe(dirs, a) }; }
+  for (const a of APPS) { const i = installedApp(reg, a); out[a.id] = { installed: !!i, version: i ? i.version : '', exe: (i && i.exe) || (isFile(memo[a.id]) ? memo[a.id] : null) || portableExe(dirs, a) }; }
   return out;
 }
 
+
+// Какво пише на бутона: инсталираната версия; няма ли → на portable файла; няма ли и него → на тази, която ще се сложи.
+const versions = (found, bundle) => Object.fromEntries(APPS.map((a) => { const f = found[a.id]; return [a.id, f.version || (f.exe && !f.installed && fileVersion(f.exe)) || (f.exe ? '' : fileVersion(path.join(bundle, a.exe + '.exe')))]; }));
 
 // Коя от другите програми „по избор“ вече е на компютъра: в залата е office, вкъщи е home, двете заедно не се слагат.
 const rival = (app, found) => (app.pick && !found[app.id].exe && APPS.find((a) => a.pick && a.id !== app.id && found[a.id].exe)) || null;
@@ -101,4 +113,4 @@ function launch(exe, args = []) {
     p.once('error', no); p.once('spawn', () => { p.unref(); ok(); });
   });
 }
-module.exports = { APPS, parseUninstall, installedExe, portableExe, locate, install, launch, cleanEnv, rival };
+module.exports = { APPS, parseUninstall, installedExe, installedApp, fileVersion, versions, portableExe, locate, install, launch, cleanEnv, rival };

@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 // Pupikes-Manager на телефона: слага програмите, които носи в себе си (assets/apps), и ги отваря. Нищо не се тегли.
 // Android винаги пита човека за всяко инсталиране — тихо инсталиране като на компютъра на телефон няма.
 package com.pupikes.manager;
@@ -58,6 +58,12 @@ public class PhoneManager {
       try { a.getPackageManager().getPackageInfo(p.optString(i), 0); return p.optString(i); } catch (PackageManager.NameNotFoundException e) {}
     return null;
   }
+  /** Версията на бутона: инсталираната; няма ли → тази в чантата (за програмите само за компютър — празно). */
+  private String version(JSONObject x) {
+    String p = installed(x);
+    try { if (p != null) return String.valueOf(a.getPackageManager().getPackageInfo(p, 0).versionName); } catch (PackageManager.NameNotFoundException e) {}
+    return x.optString("version", "");
+  }
   private boolean allowed() { return Build.VERSION.SDK_INT < 26 || a.getPackageManager().canRequestPackageInstalls(); }
   private SharedPreferences prefs() { return a.getSharedPreferences("manager", Context.MODE_PRIVATE); }
 
@@ -67,9 +73,9 @@ public class PhoneManager {
       for (int i = 0; i < apps.length(); i++) {
         JSONObject x = apps.getJSONObject(i);
         out.put(new JSONObject().put("id", x.get("id")).put("name", x.get("name")).put("icon", x.get("icon"))
-          .put("pc", !x.has("file")).put("ready", installed(x) != null).put("asked", prefs().getBoolean("asked:" + x.get("id"), false)));
+          .put("pc", !x.has("file")).put("version", version(x)).put("ready", installed(x) != null).put("asked", prefs().getBoolean("asked:" + x.get("id"), false)));
       }
-      return new JSONObject().put("allowed", allowed()).put("lang", java.util.Locale.getDefault().getLanguage()).put("apps", out).toString();
+      return new JSONObject().put("version", a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName).put("allowed", allowed()).put("lang", java.util.Locale.getDefault().getLanguage()).put("apps", out).toString();
     } catch (Exception e) { return "{\"apps\":[]}"; }
   }
   /** Екранът на Android „Разреши инсталиране от това приложение". Отговорът идва с „allow". */
