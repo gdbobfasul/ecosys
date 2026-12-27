@@ -27,6 +27,7 @@ BLUE=$'\033[1;34m'; PINK=$'\033[38;5;218m'   # номерата на точки�
 BOLD=$'\033[1m'; NC=$'\033[0m'
 
 trap 'echo ""; echo "Натисни Enter за затваряне..."; read DUMMY' EXIT
+trap 'trap - EXIT; exit 129' HUP   # затворен с хиксчето прозорец: излиза веднага, без „Натисни Enter“
 
 press_enter() { [ "${KCY_NO_PAUSE:-0}" = "1" ] && return 0; echo ""; read -p "Натисни Enter да продължиш... " _; }
 run_cmd()     { echo ""; echo -e "${YELLOW}► $*${NC}"; echo ""; "$@"; press_enter; }
