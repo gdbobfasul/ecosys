@@ -47,6 +47,7 @@ get('get-printed', () => server.printed());
 get('get-service', () => server.service());
 get('get-runs', () => server.runs.view(), true);
 get('get-new', () => fresh && fresh.version, true);
+let offered = false; get('offer-new', () => { if (offered) return null; offered = true; return fresh && fresh.version; }, true);   // пита се веднъж на пускане; сама не се обновява
 get('install-new', () => { if (!fresh || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
 // Копията: do = state | now | copies | restore | file
 let seen = []; get('backup', async (q) => {
