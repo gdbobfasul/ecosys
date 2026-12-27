@@ -8,6 +8,7 @@ body.waiting{background:linear-gradient(160deg,#eef1f6,#dfe5ee);color:#2b3344}
 /* изтекло — БЛЕДОРОЗОВ екран */
 body.expired{background:radial-gradient(1200px 800px at 50% 35%,#ffd7e0,#f6bfcd 60%,#efb0c1);color:#6a1230}
 
+.langbox{position:fixed;top:24px;inset-inline-end:28px;font-size:20px}.langbox select{font:inherit;font-size:18px;color:inherit;padding:10px 14px;border:2px solid #0003;border-radius:10px;background:#ffffffcc;cursor:pointer}.langbox select:focus-visible{border-color:#4a9eff;outline:0}
 .wrap{text-align:center;padding:40px;max-width:900px}
 .lockicon{font-size:64px;margin-bottom:10px;opacity:.85}
 .big{font-weight:800;line-height:1.1;letter-spacing:-.5px}

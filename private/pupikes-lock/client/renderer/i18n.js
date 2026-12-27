@@ -45,10 +45,12 @@
     if (params) for (var k in params) s = s.split("{" + k + "}").join(params[k]);
     return s;
   }
-  function pick() { try { return localStorage.getItem("pl.lang") || (navigator.language || "bg").slice(0, 2); } catch (_) { return "bg"; } }
+  // Езикът идва от програмата (?lang=…) и се помни в нея; localStorage е само за преглед без Electron.
+  var now = null;
+  function pick() { if (now) return now; try { return new URLSearchParams(location.search).get("lang") || localStorage.getItem("pl.lang") || (navigator.language || "bg").slice(0, 2); } catch (_) { return "bg"; } }
   function norm(l) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === l) return l; return (l === "zh" ? "zh-Hant" : (D[l] ? l : "bg")); }
   function apply(lang) {
-    lang = norm(lang);
+    lang = now = norm(lang);
     try { localStorage.setItem("pl.lang", lang); } catch (_) {}
     document.documentElement.lang = lang;
     document.documentElement.dir = (RTL.indexOf(lang) >= 0) ? "rtl" : "ltr";
@@ -58,7 +60,12 @@
     for (var j = 0; j < phs.length; j++) phs[j].setAttribute("placeholder", tr(lang, phs[j].getAttribute("data-i18n-ph")));
     if (root.onI18n) try { root.onI18n(lang); } catch (_) {}
   }
+  // Дроп-даун с 15-те езика; onPick казва на програмата какво е избрано.
+  function mountPicker(sel, onPick) {
+    LANGS.forEach(function (l) { var o = document.createElement("option"); o.value = o.lang = l[0]; o.textContent = l[1]; sel.appendChild(o); });
+    sel.value = cur(); sel.onchange = function () { apply(sel.value); if (onPick) onPick(sel.value); };
+  }
   function cur() { return norm(pick()); }
   function t(key, params) { return tr(cur(), key, params); }
-  root.CLI18N = { LANGS: LANGS, tr: tr, t: t, apply: apply, pick: pick, norm: norm, cur: cur };
+  root.CLI18N = { LANGS: LANGS, tr: tr, t: t, apply: apply, mountPicker: mountPicker, pick: pick, norm: norm, cur: cur };
 })(typeof window !== "undefined" ? window : this);

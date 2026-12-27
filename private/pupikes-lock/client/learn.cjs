@@ -14,7 +14,7 @@ const DOWN = new Set(['login-challenge', 'login-ok', 'login-fail', 'course-data'
 
 const getLearn = require('./get-learn.cjs'), auth = () => { try { return fs.readFileSync(path.join(__dirname, '../shared/pupikes-updater/update-auth.txt'), 'utf8').trim(); } catch { return ''; } };
 
-module.exports = function learn({ home, code, send, log, tell, onResult, start }) {
+module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onResult, start }) {
   const token = crypto.randomBytes(18).toString('hex'); let ws = null, online = false, wantShow = false, busy = false, told = false, startedAt = 0, lesson = null, last = Date.now();
   const timeFile = path.join(app.getPath('userData'), 'learn-time.json'); let times = {}; try { times = JSON.parse(fs.readFileSync(timeFile, 'utf8')); } catch {}   // 'записване|ден' → { id, date, no, sec, sent }
   const cacheFile = path.join(app.getPath('userData'), 'learn-courses.bin'); let owner = null, lang = 'bg', dirty = false;      // owner: чии са уроците вкъщи
@@ -69,7 +69,7 @@ module.exports = function learn({ home, code, send, log, tell, onResult, start }
     if (ws || getting || !wss.address() || Date.now() - startedAt < 25000) return; startedAt = Date.now();
     if (run(['--hidden', '--club=ws://127.0.0.1:' + wss.address().port + '/' + token])) return;
     if (!told) { told = true; log('Pupikes-Install-n-Learn липсва'); }
-    goneAt = goneAt || Date.now(); if (wantShow && Date.now() - saidAt > 600000) { saidAt = Date.now(); tell('Слагам програмата за уроци, отваря се сама след няколко минути. / Устанавливаю программу для уроков, откроется сама через несколько минут.'); }
+    goneAt = goneAt || Date.now(); if (wantShow && Date.now() - saidAt > 600000) { saidAt = Date.now(); tell(t('learn')); }
     fetchIt(); if (!getting && Date.now() < tryAt) failJobs();
   }
   wss.on('listening', keep); setInterval(keep, 5000);

@@ -1,7 +1,7 @@
 /* Pupikes-Club-Manager — КЛИЕНТСКИ АГЕНТ. Фон: връзка с мастера, устойчив брояч на платено време
  * (оцелява при рестарт/ток), заключване при изтичане, пазач на не-системни приложения. */
 'use strict';
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage } = require('electron');
 const path = require('path'); const fs = require('fs'); const os = require('os'); const crypto = require('crypto');
 let WebSocket = null; try { WebSocket = require('ws'); } catch {}
 const MODEL = require('../shared/model.cjs');   // driveOf / diskFreeGB (проверка за място)
@@ -10,7 +10,7 @@ const state = require('./state.cjs');
 const { Session } = require('./session.cjs');
 const { AgentLogic } = require('./agent-logic.cjs');
 let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
-const G = require('../shared/guard.cjs'), LAN = require('../shared/lan.cjs'), { ask } = require('../shared/ask.cjs');
+const G = require('../shared/guard.cjs'), LAN = require('../shared/lan.cjs'), { ask, say, useLang } = require('../shared/ask.cjs'), TX = require('../shared/texts.cjs');
 const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
 global.__plBusy = () => (!!session && session.status === 'active') || (!!learn && learn.busy()) || (!!runs && runs.busy());
 
@@ -30,6 +30,14 @@ function loadCfg() {
   if (cfg.masterUrl === RELAY) cfg.masterUrl = null;      // стара настройка по подразбиране
   if (!cfg.code) { cfg.code = genCode(); saveCfg(); }   // УНИКАЛЕН НЕПРОМЕНИМ код
 }
+// Езикът: избира се от дроп-дауна на заключения екран, от всяко прозорче или от иконата до часовника; важи навсякъде и се помни.
+const lang = () => TX.norm(cfg.lang || app.getLocale()), T = (k, p) => TX.T(lang(), k, p);
+function setLang(c) {
+  if (!TX.NAMES[c]) return; cfg.lang = c; saveCfg(); if (trayMenu) trayMenu(); updateTray();
+  for (const w of [...lockWins, noticeWin]) try { if (w && !w.isDestroyed()) w.webContents.send('lang', c); } catch {}
+}
+useLang({ get: () => cfg.lang, set: setLang }); ipcMain.on('set-lang', (_e, c) => setLang(c));
+let trayMenu = null;
 function saveCfg() { try { fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); } catch {} }
 function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase(); return 'PK-' + b.slice(0, 4) + '-' + b.slice(4, 8); }
 
@@ -106,7 +114,7 @@ function onMsg(m) {
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
       runs.online(); shots.online(true);
       if (curUrl !== RELAY && !cfg.masterUrl) {
-        if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(HOME ? 'Свързан с администратора като домашен компютър.' : 'Свързан с администратора като офис компютър. Номерът и кодът му се виждат в неговата програма.'); }
+        if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(T(HOME ? 'linkHome' : 'linkOffice')); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
         saveCfg();
       }   // надолу: общо с rename
@@ -219,7 +227,7 @@ function showNotice(data) {
       webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
     });
     try { noticeWin.setAlwaysOnTop(true, 'screen-saver'); } catch {}
-    noticeWin.loadFile(path.join(__dirname, 'renderer', 'notice.html'));
+    noticeWin.loadFile(path.join(__dirname, 'renderer', 'notice.html'), { query: { lang: lang() } });
     noticeWin.webContents.on('did-finish-load', () => { try { noticeWin.webContents.send('notice-text', data); } catch {} });
   } else { try { noticeWin.webContents.send('notice-text', data); noticeWin.showInactive(); } catch {} }
 }
@@ -246,7 +254,7 @@ function showLock(kind) {
           closable: false, minimizable: false, maximizable: false, resizable: false, movable: false }, base);
     const w = new BrowserWindow(opts);
     if (!DEV) { try { w.setAlwaysOnTop(true, 'screen-saver'); } catch {} try { w.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); } catch {} }
-    w.loadFile(path.join(__dirname, 'renderer', 'lock.html'));
+    w.loadFile(path.join(__dirname, 'renderer', 'lock.html'), { query: { lang: lang() } });
     w.on('close', e => { if (!app.__allowQuit && !DEV) e.preventDefault(); });
     if (!DEV) w.on('blur', () => { if (uiStatus === 'expired' || uiStatus === 'waiting') setTimeout(() => { try { w.show(); w.focus(); } catch {} }, 80); });
     w.webContents.on('did-finish-load', () => updateLock());
@@ -271,7 +279,7 @@ function unregisterLockShortcuts() { for (const c of LOCK_KEYS) { try { globalSh
 function updateTray() {
   if (!tray) return;
   const s = session ? session.status : '—';
-  const txt = { waiting: 'чака активиране', active: 'активен', expired: 'ЗАКЛЮЧЕН', unlocked: 'отключен' }[s] || s;
+  const txt = TX.KEYS.includes(s) ? T(s) : s;
   tray.setToolTip(NAME + ' · ' + txt + (seq != null ? ' · №' + seq : ''));
 }
 function tell(text) { try { if (tray) tray.displayBalloon({ title: NAME, content: text }); } catch {} }
@@ -289,25 +297,30 @@ async function exitAsk() {
 let hello = false;
 async function sayRunning() {
   if (hello || lockWins.length) return; hello = true;
-  const t = RUNNING[app.getLocale().slice(0, 2)] || RUNNING.en, on = !!(ws && ws.readyState === 1 && seq != null);
-  try { await dialog.showMessageBox({ type: 'info', title: NAME, message: '✓ ' + NAME + ' ' + app.getVersion() + ' ' + t.ok, detail: [t.bg, on ? t.on + seq + '.' : t.off, t.shot].join('\n\n'), buttons: ['OK'], noLink: true }); } finally { hello = false; }
+  try { await say(['run', { name: NAME, v: app.getVersion() }], ['back', ws && ws.readyState === 1 && seq != null ? ['on', { n: seq }] : 'off', 'shot']); } finally { hello = false; }
 }
-const RUNNING = {
-  bg: { ok: 'е инсталирана и работи.', bg: 'Работи във фонов режим, без прозорец. Иконата ѝ е до часовника.', on: 'Свързана е с администратора. Компютър №', off: 'Още не е свързана с администратора: програмата -admin трябва да е пусната на неговия компютър в същата мрежа. Свързва се сама. След това, без платено време, този компютър се заключва.', shot: 'Скрийншот към администратора: Ctrl + Alt + S' },
-  ru: { ok: 'установлена и работает.', bg: 'Работает в фоне, без окна. Её значок возле часов.', on: 'Связана с администратором. Компьютер №', off: 'Пока не связана с администратором: программа -admin должна быть запущена на его компьютере в той же сети. Связь установится сама. После этого без оплаченного времени этот компьютер блокируется.', shot: 'Скриншот администратору: Ctrl + Alt + S' },
-  ky: { ok: 'орнотулду жана иштеп жатат.', bg: 'Терезесиз, фондо иштейт. Белгиси сааттын жанында.', on: 'Администратор менен байланышта. Компьютер №', off: 'Администратор менен азырынча байланыш жок: анын ошол эле тармактагы компьютеринде -admin программасы иштеп турушу керек. Өзү байланышат. Андан кийин төлөнгөн убакыт жок болсо, бул компьютер кулпуланат.', shot: 'Администраторго скриншот: Ctrl + Alt + S' },
-  en: { ok: 'is installed and running.', bg: 'It runs in the background, without a window. Its icon is next to the clock.', on: 'Connected to the administrator. Computer No. ', off: 'Not connected to the administrator yet: the -admin program must be running on their computer in the same network. It connects by itself. After that, this computer locks when there is no paid time.', shot: 'Screenshot to the administrator: Ctrl + Alt + S' } };
-async function allowRuns() { const ok = await runs.setup(); tell(ok ? 'Готово: администраторът може да инсталира и настройва този компютър.' : 'Не е разрешено. Може и по-късно от тази икона.'); safeSend({ type: 'run-ready', run: runs.can() }); }
+async function allowRuns() { const ok = await runs.setup(); tell(T(ok ? 'allowOk' : 'allowNo')); safeSend({ type: 'run-ready', run: runs.can() }); }
+// Менюто за ъпдейт е общо за всички програми и е само на български: тук надписите му се сменят с преведените.
+function updateItem(menu) {
+  const u = updater.trayItem(menu), modes = ['half', 'daily', 'weekly', 'monthly', 'off'], X = updater._test; u.label = T('up.title');
+  u.submenu.forEach((x, i) => { if (x.type === 'radio') x.label = T('up.' + modes[i]); else if (x.enabled === false && !x.click) x.label = T('up.managed'); else if (x.click) { x.label = T('up.check'); x.click = async () => {
+    const ok = await X.check(), v = X.info().version, ready = ok && X.st.status === 'ready';
+    const r = await say(ready ? TX.all((W) => W('up.ready') + ' ' + X.st.latest) : ok ? TX.all((W) => W('up.latest') + ' (' + v + ')') : 'up.error', [], ready ? ['up.install', 'up.later'] : undefined);
+    if (ready && r === '0') X.install();
+  }; } });
+  return u;
+}
 function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
   tray = new Tray(img);
-  const menu = () => tray.setContextMenu(Menu.buildFromTemplate([
+  const menu = trayMenu = () => tray.setContextMenu(Menu.buildFromTemplate([
     { label: NAME, enabled: false },
     { type: 'separator' },
     ...(HOME ? [{ label: 'Pupikes-Install-n-Learn', click: () => learn.open() }] : []),
-    updater.trayItem(menu),
-    ...(!HOME && runs && !runs.ready() ? [{ label: 'Разреши команди от администратора', click: () => allowRuns().then(menu) }] : []),
-    { label: 'Изход (оператор)', click: exitAsk },
+    updateItem(menu),
+    { label: '🌐 ' + T('lang'), submenu: TX.CODES.map((c) => ({ label: TX.NAMES[c], type: 'radio', checked: c === lang(), click: () => setLang(c) })) },
+    ...(!HOME && runs && !runs.ready() ? [{ label: T('allow'), click: () => allowRuns().then(menu) }] : []),
+    { label: T('exit'), click: exitAsk },
   ]));
   menu(); if (HOME) tray.on('click', () => learn.open());
   updateTray();
@@ -338,13 +351,13 @@ else {
         app.setLoginItemSettings({ openAtLogin: true, path: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath, args: ['--role=client', '--hidden'] });
       } else app.setLoginItemSettings({ openAtLogin: true });
     } catch {}
-    learn = require('./learn.cjs')({ home: HOME, code: cfg.code, send: safeSend, log, tell, onResult: (m) => { agent.setTaskStatus(m.taskId, m.status); evalLock(); }, start: (!app.isPackaged && global.__plLearn) || null });
+    learn = require('./learn.cjs')({ home: HOME, code: cfg.code, send: safeSend, log, tell, t: T, onResult: (m) => { agent.setTaskStatus(m.taskId, m.status); evalLock(); }, start: (!app.isPackaged && global.__plLearn) || null });
     const K = require('../shared/club-key.json').run;
     runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: require('./tools.cjs')({ dir: app.getPath('userData'), log }),
       confirm: async (j) => { let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
     createTray();
     // Скрийншот: само по натискане на клавишите; докато екранът е заключен, не снима.
-    shots = require('./shot.cjs')({ code: cfg.code, send: safeSend, tell, log, lang: app.getLocale(), locked: () => lockWins.length > 0 });
+    shots = require('./shot.cjs')({ code: cfg.code, send: safeSend, tell, log, t: T, locked: () => lockWins.length > 0 });
     if (!globalShortcut.register(require('./shot.cjs').KEYS, () => shots.take())) log('клавишите за скрийншот са заети от друга програма');
     // Залата: при ръчно пускане (след инсталиране) веднъж се пита за командите на клуба; после — от иконата до часовника.
     if (global.__plClub === 'office' && app.isPackaged && !DEV && !process.argv.includes('--hidden') && !runs.ready() && !cfg.runAsked) { cfg.runAsked = true; saveCfg(); setTimeout(() => allowRuns().catch(() => {}).then(sayRunning), 4000); }

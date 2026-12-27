@@ -22,7 +22,8 @@
       } else { el.textContent = d || ''; }
     }
     if (window.CLI18N) window.CLI18N.apply(window.CLI18N.cur());
-    if (window.notice) window.notice.onText(show);
+    var last = null; if (window.notice) window.notice.onText(function (d) { last = d; show(d); });
+    if (window.lock) window.lock.onLang(function (c) { window.CLI18N.apply(c); if (last) show(last); });
   </script>
 </body>
 </html>

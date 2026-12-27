@@ -9,7 +9,7 @@ const T = fs.mkdtempSync(path.join(os.tmpdir(), 'pls-')), jpg = (n = 900) => Buf
 const A = 'PK-AAAA-0001', H = 'PK-CCCC-0003';
 (async () => {
   const shots = new Shots(path.join(T, 's')), srv = new LockServer({ store: {}, lessons: false, places: true, shots, installBridge: {}, aiLauncher: {} }); srv.start(0, '127.0.0.1'); await new Promise((r) => srv.wss.once('listening', r));
-  const row = (c) => srv.list().find((x) => x.code === c), mk = (code, send, x = {}) => { const said = []; return Object.assign(SHOT({ code, send, tell: (t) => said.push(t), log() {}, lang: 'bg', capture: async () => jpg(), ...x }), { said }); };
+  const row = (c) => srv.list().find((x) => x.code === c), mk = (code, send, x = {}) => { const said = []; return Object.assign(SHOT({ code, send, tell: (t) => said.push(t), log() {}, t: (k) => require('../shared/texts.cjs').T('bg', k), capture: async () => jpg(), ...x }), { said }); };
   let clock = 1e6; const tick = () => (clock += 5000);
   const ws = new WebSocket('ws://127.0.0.1:' + srv.wss.address().port), say = (o) => { ws.send(JSON.stringify(o)); return true; }; await new Promise((r) => ws.on('open', r));
   const a = mk(A, say, { now: tick }); ws.on('message', (b) => { const m = JSON.parse(b); if (!a.onMsg(m) && m.type === 'welcome') a.online(true); });

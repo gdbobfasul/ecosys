@@ -109,7 +109,7 @@ async function machineCheck() {
   if (!app.isPackaged && !process.env.PL_RELAY) return keep();                 // пускане от кода при разработка
   const r = await G.askHub(HUB, { what: 'admin', ...live });
   if (r && r.result !== 'foreign') { r.close(); return keep(); }
-  if (!r && !saved) { dialog.showErrorBox(app.getName(), 'Първото пускане на този компютър иска интернет: проверява се дали програмата не е вече на друг компютър. Свържи се и опитай пак.\n\nПервый запуск на этом компьютере требует интернета. Подключитесь и повторите.'); app.exit(0); return false; }
+  if (!r && !saved) { const stay = () => {}; app.on('window-all-closed', stay); await require('../shared/ask.cjs').say(require('../shared/texts.cjs').all(() => app.getName()), ['noNet']); app.exit(0); return false; }
   note('admin-foreign', live);
   const stay = () => {}; app.on('window-all-closed', stay);
   const text = await require('../shared/ask.cjs').ask('blocked', () => true); if (text && r) await r.contact(text);

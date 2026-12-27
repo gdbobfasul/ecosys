@@ -14,7 +14,7 @@ const role = own || ok(arg) || ok(process.env.PL_ROLE) || ok(json('role.json').r
 
 function run(r) {
   if (own === 'client' && fs.existsSync(file('access.json'))) {      // компютърът на администратора не бива да стане клиентски
-    app.whenReady().then(() => { require('electron').dialog.showErrorBox(app.getName(), 'Това е компютърът на администратора. Клиентската програма се слага на другите компютри.\n\nЭто компьютер администратора. Клиентская программа ставится на другие компьютеры.'); app.quit(); }); return;
+    app.whenReady().then(() => require('./shared/ask.cjs').say(require('./shared/texts.cjs').all(() => app.getName()), ['adminPc'])).then(() => app.quit()); return;
   }
   // Автоматичен ъпдейт. На клиента — само през трея (заключващият екран няма бутони) и никога в платено време.
   // Програмата на администратора не е на сайта: нова версия се слага с новия инсталатор.

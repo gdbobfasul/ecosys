@@ -22,7 +22,7 @@ if (!LANGS.CODES.includes(cfg.lang)) cfg.lang = LANGS.pick(app.getLocale());    
 const save = () => { try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(cfg, null, 1)); } catch {} };
 const lessons = new Lessons({}, cfg.started), now = () => (!app.isPackaged && process.env.PL_NOW ? Number(process.env.PL_NOW) : Date.now());
 let user = cfg.login ? cfg.login.user : null, trying = null, session = cfg.login, loginError = null;   // session: ключът за ново влизане след прекъсната връзка (само в паметта); user = влязъл; без „запомни ме“ нищо не остава на компютъра
-let ws = null, retry = null, connected = false, win = null, lessonWin = null, trainWin = null, tray = null;
+let ws = null, retry = null, connected = false, win = null, lessonWin = null, trainWin = null, tray = null, trayMenu = null;
 let installing = null, disks = [], marks = {};              // marks: оценките от клуба по курс
 global.__learnBusy = () => !!installing || [lessonWin, trainWin].some((w) => w && !w.isDestroyed());
 
@@ -125,7 +125,7 @@ ipcMain.on('logout', () => signOut());
 ipcMain.on('open-lesson', (_e, id) => showLesson(lessons.open(String(id), now())));
 ipcMain.on('lang', (e) => { e.returnValue = cfg.lang; });
 ipcMain.on('set-lang', (_e, code, id) => {
-  if (!LANGS.CODES.includes(code)) return; if (id == null || clubHome) { cfg.lang = code; save(); send({ type: 'lang', lang: code }); }
+  if (!LANGS.CODES.includes(code)) return; if (id == null || clubHome) { cfg.lang = code; save(); send({ type: 'lang', lang: code }); if (trayMenu) trayMenu(); }
   for (const k of id != null ? [id] : clubHome ? Object.keys(lessons.courses) : []) send({ type: 'lang', lang: code, id: Number(k) });
   if (id == null && win && !win.isDestroyed()) win.reload();
 });
@@ -143,8 +143,19 @@ let wasBusy = ''; function busyNow() {
 app.on('window-all-closed', () => {});                 // остава до часовника, за да отвори урока навреме
 app.whenReady().then(() => {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '../icon.png')).resize({ width: 16, height: 16 }));
-  const { trayItem } = require('../pupikes-updater/pupikes-updater.cjs');
-  const menu = () => tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Pupikes-Install-n-Learn', click: showMain }, trayItem(menu)]));
+  // Менюто за ъпдейт идва само на български; преводите са в екрана на самия ъпдейт (update-ui.js), езикът е избраният в програмата.
+  const UP = require('../pupikes-updater/pupikes-updater.cjs'), X = UP._test, W = new Function('return ' + /var T = (\{[\s\S]*?\n  \});/.exec(fs.readFileSync(path.join(__dirname, '../pupikes-updater/update-ui.js'), 'utf8'))[1])();
+  const u = (k) => W[k][cfg.lang] || W[k][String(cfg.lang).slice(0, 2)] || W[k].en, modes = ['half', 'daily', 'weekly', 'monthly', 'off'];
+  const trayItem = (again) => {
+    const it = UP.trayItem(again); it.label = u('title');
+    it.submenu.forEach((x, i) => { if (x.type === 'radio') x.label = u(modes[i]); else if (x.enabled === false && !x.click) x.label = u('managed'); else if (x.click) { x.label = u('check'); x.click = async () => {
+      const ok = await X.check(), ready = ok && X.st.status === 'ready';
+      const r = await dialog.showMessageBox({ title: 'Pupikes-Install-n-Learn', message: ready ? u('ready') + ' ' + X.st.latest : ok ? u('latest') + ' (' + app.getVersion() + ')' : u('error'), buttons: ready ? [u('install'), u('later')] : ['OK'], cancelId: 1 });
+      if (ready && r.response === 0) X.install();
+    }; } });
+    return it;
+  };
+  const menu = trayMenu = () => tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Pupikes-Install-n-Learn', click: showMain }, trayItem(menu)]));
   menu();
   tray.on('click', showMain);
   keep(); if (!process.argv.includes('--hidden')) showMain(); tick();

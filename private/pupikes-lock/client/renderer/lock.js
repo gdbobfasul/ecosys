@@ -46,11 +46,12 @@ function keyResult(ok) {
 }
 
 // превод на статичните текстове при зареждане; след смяна на езика пре-рисува текущото състояние
-if (window.CLI18N) { window.onI18n = () => { if (window.__lastState) applyState(window.__lastState); }; window.CLI18N.apply(window.CLI18N.cur()); }
+if (window.CLI18N) { window.onI18n = () => { if (window.__lastState) applyState(window.__lastState); }; window.CLI18N.apply(window.CLI18N.cur()); window.CLI18N.mountPicker(document.getElementById('lang'), c => { if (window.lock) window.lock.setLang(c); }); }
 const _applyState = applyState;
 applyState = function (st) { window.__lastState = st; return _applyState(st); };
 
 if (window.lock) {
   window.lock.onState(applyState);
+  window.lock.onLang(c => { window.CLI18N.apply(c); document.getElementById('lang').value = c; });
   window.lock.onKeyResult(keyResult);
 }

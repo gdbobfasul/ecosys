@@ -1,0 +1,17 @@
+// Version: 1.0253
+/* Всичко видимо в -office и -home е на 15 езика и всеки прозорец има дроп-даун за език. Пусни: node test/client-langs.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), path = require('path'), X = require('../shared/texts.cjs'), at = (f) => path.join(__dirname, '..', f), read = (f) => fs.readFileSync(at(f), 'utf8');
+let passed = 0, failed = 0; const test = (n, f) => { try { f(); passed++; console.log('  ✓ ' + n); } catch (e) { failed++; console.log('  ✗ ' + n + ' — ' + e.message); } };
+const L = new Function(read('shared/ask-lang.js') + ';return L')(), w = {}; new Function('window', 'document', 'navigator', 'localStorage', read('client/renderer/i18n.js'))(w, {}, {}, {});
+const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+test('15 езика навсякъде', () => { assert.strictEqual(X.CODES.length, 15); assert.deepStrictEqual(Object.keys(L).sort(), [...X.CODES].sort()); assert.deepStrictEqual(w.CLI18N.LANGS.map((l) => l[0]).sort(), [...X.CODES].sort()); });
+test('съобщенията: всеки ключ на всеки език, със същите {места}', () => { for (const c of X.CODES) { assert.strictEqual(X.L[c].length, X.KEYS.length, c); X.L[c].forEach((s, i) => { assert(s && s.trim(), c + ' ' + X.KEYS[i]); assert.strictEqual(holes(s), holes(X.L.bg[i]), c + ' ' + X.KEYS[i]); }); } });
+test('прозорчетата с въпрос: всеки ключ на всеки език', () => { const k = Object.keys(L.bg).sort(); assert(k.length > 25); for (const c of X.CODES) { assert.deepStrictEqual(Object.keys(L[c]).sort(), k, c); for (const x of k) assert(L[c][x].trim(), c + ' ' + x); } });
+test('заключеният екран: всеки надпис на всеки език', () => { const used = [...(read('client/renderer/lock.html') + read('client/renderer/lock.js')).matchAll(/data-i18n(?:-ph)?="(\w+)"|TL\('(\w+)'\)/g)].map((m) => m[1] || m[2]).concat('noticeReserve'); assert(used.length > 12);
+  for (const c of X.CODES) for (const k of used) { const v = w.CLI18N.tr(c, k); assert(v && v !== k, c + ' ' + k); if (!['en', 'bg'].includes(c) && k.endsWith('Big')) assert.notStrictEqual(v, w.CLI18N.tr('en', k), c + ' ' + k); } });
+test('ъпдейтът в менюто на иконата', () => { for (const k of ['title', 'half', 'daily', 'weekly', 'monthly', 'off', 'managed', 'check', 'latest', 'ready', 'install', 'later', 'error']) for (const c of X.CODES) assert(X.T(c, 'up.' + k) !== 'up.' + k && X.T(c, 'up.' + k), c + ' ' + k); });
+test('дроп-даун за език: заключеният екран, прозорчетата и иконата', () => { assert(/<select id="lang"/.test(read('client/renderer/lock.html'))); assert(/<select id="lang"/.test(read('shared/ask.html'))); assert(/submenu: TX\.CODES\.map/.test(read('client/main.cjs'))); });
+test('в кода няма съобщение само на един език', () => { for (const f of ['client/main.cjs', 'client/learn.cjs', 'client/shot.cjs', 'client/run.cjs', 'client/get-learn.cjs', 'launch.cjs', 'shared/ask.cjs', 'shared/uninstall-check.cjs']) for (const [i, l] of read(f).split('\n').entries()) for (const m of l.replace(/\s\/\/.*$/, '').matchAll(/(?:tell|say|showErrorBox|showMessageBox|label:|title:|message:|content:)\s*\(?\s*[^;]{0,40}?(['"`])[^'"`]*[А-Яа-я]{3}/g)) assert.fail(f + ':' + (i + 1) + ' ' + m[0]); });
+test('езикът на Windows се познава', () => assert.deepStrictEqual(['bg-BG', 'es-419', 'es-ES', 'zh-TW', 'pt-BR', 'xx', ''].map(X.norm), ['bg', 'es-MX', 'es', 'zh-Hant', 'pt', 'en', 'en']));
+console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
