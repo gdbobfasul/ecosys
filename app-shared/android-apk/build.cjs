@@ -3,7 +3,7 @@
 // Телефонното издание (APK) на приложение, което не е в магазините: SendTo, Desk, Manager.
 //   node app-shared/android-apk/build.cjs <папка> <име в apk/> [--no-publish]
 // Един и същ ред за всички: android проект → разрешения → икона → запис на файлове → ъпдейтър → подпис → APK в
-// <папка>/release и в apk/other/site (оттам точка 65 го качва). Подписът е постоянен (keystores/): с друг подпис
+// <папка>/release и в apk/other/site (оттам точка 113 го качва). Подписът е постоянен (keystores/): с друг подпис
 // Android отказва новата версия върху старата.
 // По избор в папката: android-permissions.txt (по едно на ред), android-extra.cjs (собствен код: Manager).
 'use strict';

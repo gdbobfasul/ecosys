@@ -26,7 +26,7 @@ Club-Client-office, Club-Client-home, Install-n-Learn, Organizer, AI.
 
 **Инсталиране при курсист:** ИИ при преподавателя предлага пакет → преподавателят одобрява → курсистът потвърждава на своя екран. Само winget и choco.
 
-**Билд:** старт-меню, точка 97 (избор 3 или 4). Ръчно: `node build.cjs [име]`; бърза проба без инсталатор: `node build.cjs име --dir`.
-**Качване:** точка 65. **Тестове:** `node build.cjs install-n-learn --prepare`, после `node test/run.cjs`.
+**Билд:** старт-меню, точка 112 (избор 3 или 4). Ръчно: `node build.cjs [име]`; бърза проба без инсталатор: `node build.cjs име --dir`.
+**Качване:** точка 113. **Тестове:** `node build.cjs install-n-learn --prepare`, после `node test/run.cjs`.
 
 **Install-n-Learn и клубът:** записванията са в Pupikes-Club-Manager-admin. Старите курсисти от `%APPDATA%\Pupikes-Install-n-Learn\learn.json` на същия компютър още се виждат там.

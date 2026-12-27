@@ -113,7 +113,7 @@ if [ -z "$KCY_APPS_ONLY" ]; then for f in apk/other/site/*-release.apk; do [ -f 
 node deploy-scripts/gen-updates.mjs "${CAND_BIN[@]}" || { echo -e "${RED}✗ списъкът с версиите не се направи — спирам, за да не остане разминат със сайта${NC}"; exit 1; }
 [[ " ${CAND_CAT[*]} " == *" apk/updates.json "* ]] || CAND_CAT+=("apk/updates.json")
 
-eta_start upload < <(printf '%s\t%s\n' compare 90 icons 60 apply 60)   # в точка 65 важи нейният план
+eta_start upload < <(printf '%s\t%s\n' compare 90 icons 60 apply 60)   # в точка 113 важи нейният план
 eta_step compare "сравнявам файловете със сървъра"
 # локални sha1 на бинарните кандидати (за сравнение със сървъра)
 declare -A LH=()

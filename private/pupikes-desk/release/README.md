@@ -12,4 +12,4 @@
 | `Pupikes-Desk-1.0.0-android-debug.apk` | Android приложение | `npm run android:apk` |
 
 Уеб-версията НЕ се компилира тук — тя е живата страница на сървъра:
-**https://take.offbitch.com/desk/** (вдига се от стартовото меню, точка 88).
+**https://take.offbitch.com/desk/** (вдига се от стартовото меню, точка 115).

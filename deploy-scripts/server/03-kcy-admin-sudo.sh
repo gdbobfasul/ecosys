@@ -245,7 +245,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/28-setup-sendto-server.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/28-setup-sendto-server.sh *
 
-# Pupikes-Desk (отдалечена връзка) — точка 88. kcy-desk (node :3017) + nginx /desk/. Приема --status.
+# Pupikes-Desk (отдалечена връзка) — точка 115. kcy-desk (node :3017) + nginx /desk/. Приема --status.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/29-setup-desk-server.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/29-setup-desk-server.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/29-setup-desk-server.sh
@@ -277,7 +277,7 @@ deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/36-setup-pupikes-lock-relay.sh
 deploy ALL=(root) NOPASSWD: /bin/bash /var/www/deploy/deploy-scripts/server/36-setup-pupikes-lock-relay.sh *
 
-# Синхронизиране на Pupikes-Authenticator (ws :7714 + nginx /authsync/) — точка 99.2. Приема --status.
+# Синхронизиране на Pupikes-Authenticator (ws :7714 + nginx /authsync/) — точка 114. Приема --status.
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh
 deploy ALL=(root) NOPASSWD: /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh *
 deploy ALL=(root) NOPASSWD: /usr/bin/bash /var/www/deploy/deploy-scripts/server/37-setup-pupikes-authsync.sh

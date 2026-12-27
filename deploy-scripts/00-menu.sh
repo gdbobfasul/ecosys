@@ -137,10 +137,10 @@ pick_target() {
 
 # Компилира клиентските приложения ЛОКАЛНО (на тази Windows машина) и слага готовото в <app>/release/.
 # Нефатално: ако липсва npm/toolchain/интернет за някоя форма — предупреждава и връща 0, за да продължи
-# деплоят на сървъра. Викa се в началото на точки 87 (sendto) и 88 (desk) → „едно действие = всичко готово".
+# деплоят на сървъра. Викa се в началото на точки 87 (sendto) и 115 (desk) → „едно действие = всичко готово".
 build_pupikes_client() {
     local app="$1"   # "sendto" | "desk"
-    # Делегира към единния build-all-clients.sh (точка 97), за да НЯМА дублирана билд-логика.
+    # Делегира към единния build-all-clients.sh (точка 112), за да НЯМА дублирана билд-логика.
     # PD_ONLY (по избор, "exe"|"apk") се предава през BAC_PRIV_ONLY.
     BAC_SCOPE="$app" BAC_PRIV_ONLY="${PD_ONLY:-}" bash "$SCRIPT_DIR/build-all-clients.sh"
     return 0
@@ -205,7 +205,7 @@ show_menu() {
         "Изпълнява се ЕДИН път при нов VPS/VM. Генерира SSH ключ на Windows," \
         "копира го на сървъра, инсталира пакети, накрая пита да направи deploy."
     item " 2" "ПЪЛНА ИНСТАЛАЦИЯ на нов сървър" \
-        "Едно действие: ПЪЛЕН билд на ВСИЧКИ приложения (= т.97: магазинни + SendTo/Desk/Дом) → deploy (код+.env) →" \
+        "Едно действие: ПЪЛЕН билд на ВСИЧКИ приложения (= т.112: магазинни + SendTo/Desk/Дом) → deploy (код+.env) →" \
         "npm install (пита) → бази → услуги (chat/eco3/portals + HLB/WNB) → токен монитори. Пита: билд? асети? Drop бази?" \
         "За нов сървър или пълно пресъздаване от 0."
     item " 4" "Deploy проекта" \
@@ -218,12 +218,6 @@ show_menu() {
     item " 6" "Прехвърли само АСЕТИ (видеа/картинки/css)" \
         "Качва само public/assets към живия web root. Пита кой сървър." \
         "Без рестарт, без реконфигурация — nginx сервира статично."
-
-    item "65" "Качи приложенията на pupikes.app, за да могат хората да ги свалят" \
-        "Качва новите и променените приложения и списъка с тях. Не ги прави — първо пусни т.97." \
-        "Слага паролата за Toolkit и Manager, оправя адресите и сертификатите (SSL) на сайта" \
-        "и накрая проверява всяко приложение на живо. Може да трае часове; ако спре, продължава оттам." \
-        "Пускай я и когато сайтът не се отваря (грешка 403/404). От нов компютър пита ВЕДНЪЖ паролата на сървъра."
 
     item " 3" "SSH връзка към сървър (директно)" \
         "Отваря интерактивна SSH сесия в терминала. След избор питам коя машина:" \
@@ -422,7 +416,7 @@ show_menu() {
     echo ""
     # РЕЗЕРВИРАНО: позиции 60-70 СА САМО за FILL DATA задачи (пълнене на данни по
     # сайтовете). Не ги ползвай за друго. План: 61 чат авто-отговори · 62 FBP скрапер
-    # · 63 WNB пълнител · 64 HLB пълнител · 65-70 свободни за бъдещи.
+    # · 63 WNB пълнител · 64 HLB пълнител · 65-69 свободни.
     item "60" "Чат — попълни системни потребители" \
         "Създава N бот-потребители от различни държави (флаг is_system=1) в чата." \
         "Питам колко. НЕ са реални хора — само оживяват чата."
@@ -438,7 +432,7 @@ show_menu() {
     item "64" "House-Look-Book — генерирай модели къщи" \
         "Създава системни модели странни къщи (форма/покрив/етажи/стаи/цвят) — рендерират се." \
         "Параметрични, без картинки (надеждно); маркира is_system."
-    echo -e "  ${GRAY}(65-70 запазени за бъдещи FILL DATA задачи)${NC}"
+    echo -e "  ${GRAY}(65-69 са свободни)${NC}"
 
     echo -e "${BOLD}${CYAN}━━━ МОБИЛНИ ПРИЛОЖЕНИЯ (RUStore / Huawei) — локално ━━━━━━━━━━━━━━━━${NC}"
     echo ""
@@ -448,11 +442,6 @@ show_menu() {
     item "57" "Билд/компилирай мобилните апове (rustore/huawei) + качване" \
         "В началото пита за качване след билда: всички / избрани апове / без; и къде (prod / VM / Tailscale)." \
         "После билд (1 апп → двата магазина или 'a' = всички; selflearning-friend + десктоп .exe), после качва избраното."
-    item "97" "Направи всички приложения от кода — файлове за телефон и за Windows (само на този компютър)" \
-        "Взима кода на всяко приложение и го превръща в готов файл за инсталиране: .apk за телефон, .exe за Windows." \
-        "Телефонните прави поотделно за RuStore и Huawei и ги подписва с нашия ключ. Готовите отиват в папка apk/ и release/." \
-        "Пита кои да направи: всички / само за магазините / само частните / само за Windows / само за телефон." \
-        "Прави само приложенията с промяна (има и избор „всички наново“). НИЩО не качва — за сайта после пусни т.65."
     item "58" "Тест RUStore апове — консистентност + тест-робот" \
         "Статични проверки + безглав браузър над всички /rustore апове." \
         "Дали се билдват, дали стартират/'играят' + console грешки + скрийншоти."
@@ -487,12 +476,8 @@ show_menu() {
         "(2 GB по подразбиране) — показва размер/лимит и позволява смяна. Статус: sudo …/27-setup-medikit-server.sh --status"
     item "87" "Сървърни настройки за приложението Pupikes-SendTo (прехвърляне на файлове)" \
         "Обновява на сървъра страницата /sendto/ и услугата, която свързва двете устройства по 6-цифрен код." \
-        "Преди това прави и самата програма за компютър и телефон, но НЕ я качва за сваляне — това е т.65." \
+        "Преди това прави и самата програма за компютър и телефон, но НЕ я качва за сваляне — това е т.113." \
         "Пускай я, когато има промяна в SendTo. На въпроса за сървър избери prod (живия сайт)."
-    item "88" "Deploy Pupikes-Desk (отдалечена връзка, systemd+nginx) → сървър" \
-        "Вдига kcy-desk (node :3017) + nginx /desk/ с WebSocket. Уеб-интерфейс + сигнализация по 9-цифрен ID;" \
-        "екранът/файловете вървят P2P (не през сървъра). Телефон/браузър може да е КОНТРОЛЕР." \
-        "ВСИЧКО готово: компилира клиента (.exe + APK → release/) + качва + вдига услугата (без парола)."
     item "89" "Deploy НАШ TURN/STUN сървър (coturn) → сървър" \
         "Вдига coturn на същата машина — резерва за WebRTC, когато директната P2P връзка не стане заради" \
         "строг NAT/фаъруол. Обслужва и /sendto/, и /desk/. Безплатно (само трафик при реле). Ползва Let's Encrypt." \
@@ -573,11 +558,6 @@ show_menu() {
         "Инсталира оптимално: Node/git + Claude Code CLI + БЕЗПЛАТЕН локален ИИ (Ollama, модел по RAM/VRAM). Акаунтът НЕ се клонира — влизаш ти на място." \
         "Опции: 1) croc пренос  2) офлайн пакет (USB)  3) само план (probe)  4) самотест. private/migrate-bot/."
 
-    item "99" "Pupikes-Club-Manager — билд (.exe) + сървърна част (relay)" \
-        "Компютърен клуб: заключва офис компютри 1–6 по предплатено време/график, инсталира приложения през локалния ИИ, счетоводство." \
-        "Опции: 1) билд на трите програми (Pupikes-Club-Manager-admin → release/, само за този компютър; Client-office и Client-home → apk/)   2) деплой на relay-а (сървърна част: услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/) + сървъра за синхронизиране на Pupikes-Authenticator (ws :7714 + /authsync/)   3) тестове (npm test)   4) настройка на сървърния ИИ (Ollama + нецензуриран модел, отделна инстанция :11435)." \
-        "Агентите се връзват към relay-а (wss://<домейн>/lock/) без ръчна настройка. Админската не се качва на сайта. private/pupikes-lock/."
-
     item "100" "Изкуствен интелект без ограничения — инсталирай на ТОЗИ компютър" \
         "Сваля и инсталира Ollama + модел, който не отказва теми, избран според видеокартата и паметта. После работи без интернет и такси." \
         "Прекъсне ли интернетът, пусни пак — продължава от същото място. На работния плот остава икона „AI без ограничения\"." \
@@ -591,7 +571,43 @@ show_menu() {
         "Пита за паролата веднъж. Връща .env (ако е различен, показва какво се различава и първо пита; старият се пази) и keystores, ако липсва." \
         "Другото отива в нова папка до проекта (Pupikes-otkliucheno), нищо не се презаписва. За нов компютър или загубени пароли."
 
-    echo -e "  ${GRAY}Свободни номера: (няма 87-89 вече)   ·   запазени: 60-64 (FILL DATA), 70-76 (токени), 78 (имейл-бот), 79 (organizer-бот), 80-85 (selflearning/medikit), 86 (job-бот), 87-89 (sendto/desk/turn), 90-92 (ботове), 93 (ads-бот), 94 (Pupikes Дом локален тест), 95 (Pupikes Дом сървър+апове)${NC}"
+    echo -e "${BOLD}${CYAN}━━━ КЛУБ — администриране (Pupikes-Club-Manager) ━━━━━━━━━━━━━━━━━━━${NC}"
+    echo ""
+    item "110" "Инсталирай програмата -admin на ТОЗИ компютър" \
+        "Пуска готовия инсталатор от private/pupikes-lock/release/. Показва коя версия слага и коя е инсталирана." \
+        "Ако инсталаторът е по-стар от кода, казва първо да пуснеш 111. Само за твоя компютър — админската не се качва на сайта."
+    item "111" "Създай инсталаторите (.exe) на клуба: -admin, -office и -home" \
+        "От сегашния код създава три файла за инсталиране. Пускай я, когато в програмите на клуба има промяна." \
+        "-admin.exe остава на този компютър (инсталира се със 110); -office и -home после се качват на сайта със 113."
+    item "112" "Създай инсталаторите на ВСИЧКИ приложения: .apk за телефон и .exe за Windows" \
+        "Взима кода на всяко приложение и го превръща в готов файл за инсталиране: .apk за телефон, .exe за Windows." \
+        "Телефонните прави поотделно за RuStore и Huawei и ги подписва с нашия ключ. Готовите отиват в папка apk/ и release/." \
+        "Пита кои да направи: всички / само за магазините / само частните / само за Windows / само за телефон." \
+        "Прави само приложенията с промяна (има и избор „всички наново“). НИЩО не качва — за сайта после пусни т.113."
+    item "113" "Качи инсталаторите (.apk и .exe) на сайта pupikes.app, за да се свалят оттам" \
+        "Качва новите и променените приложения и списъка с тях. Файловете ги създава 112, пусни първо нея." \
+        "Слага паролата за Toolkit и Manager, оправя адресите и сертификатите (SSL) на сайта" \
+        "и накрая проверява всяко приложение на живо. Може да трае часове; ако спре, продължава оттам." \
+        "Пускай я и когато сайтът не се отваря (грешка 403/404). От нов компютър пита ВЕДНЪЖ паролата на сървъра."
+    item "114" "Обнови на сървъра връзката между -admin и компютрите на клуба" \
+        "relay на клуба (услуга kcy-pupikes-lock-relay ws :7712 + nginx /lock/) + синхронизиране на Pupikes-Authenticator (ws :7714 + /authsync/)." \
+        "Компютрите се свързват сами (wss://<домейн>/lock/)."
+    item "115" "Обнови на сървъра Pupikes-Desk (гледане и управление на екран от разстояние)" \
+        "Вдига kcy-desk (node :3017) + nginx /desk/ с WebSocket. Уеб-интерфейс + сигнализация по 9-цифрен ID;" \
+        "екранът/файловете вървят P2P (не през сървъра). Телефон/браузър може да е КОНТРОЛЕР." \
+        "ВСИЧКО готово: компилира клиента (.exe + APK → release/) + качва + вдига услугата (без парола)."
+    item "116" "Виж или смени паролите за вход в -admin" \
+        "Същото като PAROLI-KLUB.cmd. След смяна пусни 101, за да се обнови заключеното копие."
+    item "117" "Преведи уроците от курсовете на други езици" \
+        "Пита на кои езици (Enter = всички). Прекъсне ли, пусни пак — продължава. Същото като PREVEDI-UROCITE.cmd."
+    item "118" "Създай 9-те договора (.odt и .pdf) с цените от ценоразписите" \
+        "Взима цените от private/pupikes-lock/docs/12-dokumenta/NN-*.odt и ги вписва в договорите. Пускай я след смяна на цена. Затвори договорите в OpenOffice преди това."
+    item "119" "Провери с автоматични тестове дали програмите на клуба работят" \
+        "npm test в private/pupikes-lock — нищо не променя."
+    item "120" "Инсталирай изкуствения интелект на клуба (Ollama) на ТОЗИ компютър" \
+        "Ollama + нецензуриран модел, отделна инстанция :11435."
+
+    echo -e "  ${GRAY}Свободни номера: 38-39, 65-69, 88, 97, 99, 103-109   ·   запазени: 60-64 (FILL DATA), 70-76 (токени), 78 (имейл-бот), 79 (organizer-бот), 80-85 (selflearning/medikit), 86 (job-бот), 87, 89 (sendto/turn), 90-92 (ботове), 93 (ads-бот), 94 (Pupikes Дом локален тест), 95 (Pupikes Дом сървър+апове)${NC}"
     echo ""
     echo -e "  ${BOLD}q${NC})  Изход"
     echo ""
@@ -1588,7 +1604,7 @@ run_choice() {
                     echo -e "    3) Само APK-тата"
                     read -p "  Избери [1-3, Enter=1]: " PDB; PDB="${PDB:-1}"
                     read -p "  Домейн на сървъра за апаве [Enter = ${PD_DOMAIN}]: " PDDOM; PDDOM="${PDDOM:-$PD_DOMAIN}"
-                    # Единна билд-логика (точка 97): BAC_SCOPE=dom + формат през BAC_PRIV_ONLY
+                    # Единна билд-логика (точка 112): BAC_SCOPE=dom + формат през BAC_PRIV_ONLY
                     case "$PDB" in 2) PDONLY="exe" ;; 3) PDONLY="apk" ;; *) PDONLY="" ;; esac
                     BAC_SCOPE="dom" BAC_PRIV_ONLY="$PDONLY" PUPIKES_DOM_DOMAIN="$PDDOM" bash "$SCRIPT_DIR/build-all-clients.sh"
                     echo -e "  ${GREEN}Приложенията са в: private/pupikes-dom/apps/release/${NC}"
@@ -1785,7 +1801,7 @@ run_choice() {
             else echo "  Отказано"; fi
             press_enter
             ;;
-        88)
+        115)
             echo ""
             echo -e "${BOLD}${CYAN}  DEPLOY Pupikes-Desk (отдалечена връзка, systemd+nginx) — на кой сървър?${NC}"
             echo ""
@@ -1881,7 +1897,7 @@ run_choice() {
                 print_run_summary
                 echo ""
                 if [ "$RC" -eq 0 ]; then
-                    echo -e "  ${GREEN}✓ Готово (exit 0) — наш TURN е вдигнат на ${PICK_SRV}. Сега пусни пак 87 и 88 за новия TURN адрес.${NC}"
+                    echo -e "  ${GREEN}✓ Готово (exit 0) — наш TURN е вдигнат на ${PICK_SRV}. Сега пусни пак 87 и 115 за новия TURN адрес.${NC}"
                 else
                     echo -e "  ${RED}✗ Скриптът върна грешка (exit ${RC}) — виж изхода по-горе${NC}"
                 fi
@@ -2768,7 +2784,7 @@ run_choice() {
             bash "$SCRIPT_DIR/install-mobile-env.sh"
             press_enter
             ;;
-        65)
+        113)
             run_cmd bash "$SCRIPT_DIR/restore-pupikes-app.sh"
             ;;
         57)
@@ -2905,10 +2921,10 @@ run_choice() {
             press_enter ;;
             esac
             ;;
-        97)
+        112)
             # ── Компилирай ВСИЧКИ приложения локално (чрез споделения build-all-clients.sh). БЕЗ деплой. ──
             echo ""
-            rs_offer 97
+            rs_offer 112
             if [ "$RS_RESUME" != 1 ]; then
             echo -e "${BOLD}${CYAN}  Направи приложенията от кода (нищо не се качва) — кои?${NC}"
             echo -e "    1) Всичко — магазинни APK + SendTo + Desk + Дом (.exe + APK) + програмите на Manager  [по подразбиране]"
@@ -2949,10 +2965,10 @@ run_choice() {
             read -p "  Избери [1-2, Enter=1]: " RBLD
             [ "$RBLD" = 2 ] && KCY_REBUILD=1
             fi
-            rs_begin 97 "обхват: ${BAC} · вариант: ${CVAR}$([ "${KCY_REBUILD:-0}" = 1 ] && echo ' · всички наново')" BAC CVAR PDDOM KCY_REBUILD
+            rs_begin 112 "обхват: ${BAC} · вариант: ${CVAR}$([ "${KCY_REBUILD:-0}" = 1 ] && echo ' · всички наново')" BAC CVAR PDDOM KCY_REBUILD
             KCY_REBUILD="${KCY_REBUILD:-0}" BAC_SCOPE="$BAC" KCY_BUILD_VARIANT="$CVAR" PUPIKES_DOM_DOMAIN="$PDDOM" bash "$SCRIPT_DIR/build-all-clients.sh"
             rs_end
-            echo -e "  ${GRAY}Качване/деплой: магазин=т.57 · SendTo=т.87 · Desk=т.88 · Дом=т.95 · пълна инсталация=т.2.${NC}"
+            echo -e "  ${GRAY}Качване/деплой: магазин=т.57 · SendTo=т.87 · Desk=т.115 · Дом=т.95 · пълна инсталация=т.2.${NC}"
             press_enter
             ;;
         98)
@@ -3065,76 +3081,111 @@ run_choice() {
             press_enter
             ;;
 
-        99)
-            echo ""
-            echo -e "${BOLD}${CYAN}  Pupikes-Club-Manager — компютърен клуб (заключване/инсталации; обученията са в Pupikes-Install-n-Learn)${NC}"
-            echo ""
-            cd "$SCRIPT_DIR/.."
-            echo -e "    1) Билд на трите програми (admin → release/ · Client-office и Client-home → apk/)"
-            echo -e "    2) Деплой на сървърната част: relay на клуба (/lock/) + синхронизиране на Pupikes-Authenticator (/authsync/)"
-            echo -e "    3) Тестове (npm test)"
-            echo -e "    4) Настрой сървърния ИИ на ТАЗИ машина (Ollama + нецензуриран модел, отделна инстанция :11435)"
-            echo ""
-            read -p "  Избери [1-4]: " PLX
-            case "$PLX" in
-                1)
-                    if ! command -v npm >/dev/null 2>&1; then echo -e "  ${RED}✗ npm липсва — инсталирай Node.js${NC}"; else
-                        ( cd private/pupikes-lock
-                          [ -d node_modules ] || { echo -e "  ${YELLOW}[0/2] npm install (electron + builder, еднократно, дълго)...${NC}"; npm install; }
-                          echo -e "  ${YELLOW}[1/2] Билд (electron-builder)...${NC}"
-                          node "$PROJECT_ROOT/deploy-scripts/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 0
-                          if npm run dist; then echo -e "  ${GREEN}✓ Готово → private/pupikes-lock/release/${NC}"; ls -1 release/*.exe 2>/dev/null
-                              # клиентските вече са в apk/ (точка 65 ги качва); админската остава само в release/ на този компютър
-                          else echo -e "  ${RED}✗ билдът се провали${NC}"; fi )
-                    fi ;;
-                2)
-                    echo ""; echo -e "${BOLD}${CYAN}  DEPLOY relay (сървърна част) — на кой сървър?${NC}"; echo ""
-                    if pick_target; then
-                        STG="/var/www/deploy"; TARN="kcy-lock-relay-deploy-$(date +%Y%m%d-%H%M%S).tar.gz"; TAR="${HOME}/${TARN}"
-                        echo -e "  ${YELLOW}[1/3] Качвам private/pupikes-lock + private/pupikes-authsync + скриптовете в staging...${NC}"
-                        tar -czf "$TAR" --exclude='node_modules' --exclude='.git' --exclude='release' --exclude='private/pupikes-authsync/data' \
-                            deploy-scripts/server/03-kcy-admin-sudo.sh \
-                            deploy-scripts/server/36-setup-pupikes-lock-relay.sh \
-                            deploy-scripts/server/37-setup-pupikes-authsync.sh \
-                            private/pupikes-lock private/pupikes-authsync 2>/dev/null
-                        ssh -o ConnectTimeout=90 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "mkdir -p ${STG}" 2>/dev/null
-                        if scp -o ConnectTimeout=90 -P "$PICK_PORT" -q "$TAR" "${PICK_USER}@${PICK_SRV}:${STG}/${TARN}"; then
-                            rm -f "$TAR"
-                            # Паролата на оператора: само нейният ред от общия private/configs/.env (през stdin) → 36 я вписва в .env на сървъра.
-                            if grep -q '^PUPIKES_LOCK_OPERATOR_PASSWORD=.' private/configs/.env 2>/dev/null; then
-                                grep '^PUPIKES_LOCK_OPERATOR_PASSWORD=.' private/configs/.env | tail -1 | tr -d '\r' \
-                                    | ssh -o ConnectTimeout=90 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "umask 077; cat > ${STG}/.lock-operator" \
-                                    && echo -e "  ${GREEN}✓ паролата на оператора: от private/configs/.env${NC}" \
-                                    || echo -e "  ${RED}✗ паролата на оператора не се предаде — пусни точката пак${NC}"
-                            else echo -e "  ${YELLOW}! няма PUPIKES_LOCK_OPERATOR_PASSWORD в private/configs/.env — остава тази от .env на сървъра${NC}"; fi
-                            echo -e "  ${YELLOW}[2/3] sudoers (03) + [3/3] вдигам relay-а (36) и синхронизирането (37)...${NC}"; echo ""
-                            ssh -t -o ConnectTimeout=180 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "
-                                set -e
-                                cd ${STG}
-                                tar -xzf '${TARN}'; rm -f '${TARN}'
-                                find deploy-scripts/server -name '36-*.sh' -o -name '37-*.sh' -o -name '03-*.sh' 2>/dev/null | xargs -r sed -i 's/\r\$//' 2>/dev/null || true
-                                chmod +x deploy-scripts/server/03-kcy-admin-sudo.sh deploy-scripts/server/36-setup-pupikes-lock-relay.sh deploy-scripts/server/37-setup-pupikes-authsync.sh 2>/dev/null || true
-                                sudo ${STG}/deploy-scripts/server/03-kcy-admin-sudo.sh >/dev/null
-                                sudo ${STG}/deploy-scripts/server/36-setup-pupikes-lock-relay.sh
-                                sudo ${STG}/deploy-scripts/server/37-setup-pupikes-authsync.sh
-                            "
-                            RC=$?
-                        else rm -f "$TAR"; echo -e "  ${RED}✗ Качването (scp) не успя${NC}"; RC=1; fi
-                        print_run_summary
-                        echo ""
-                        if [ "${RC:-1}" -eq 0 ]; then echo -e "  ${GREEN}✓ готово на ${PICK_SRV} — клубът: wss://<домейн>/lock/ · синхронизиране: wss://pupikes.app/authsync/${NC}"; else echo -e "  ${RED}✗ грешка (exit ${RC})${NC}"; fi
-                    else echo "  Отказано"; fi ;;
-                3)
-                    ( cd private/pupikes-lock; [ -d node_modules ] || npm install >/dev/null 2>&1; npm test ) ;;
-                4)
-                    # Провизиране на сървърния ИИ (операторската машина с видеокарта). Скриптът е в git.
-                    echo ""; read -p "  Папка за нецензурираните модели [Enter = E:\\uncensored]: " AIDIR
-                    echo -e "  ${YELLOW}Настройвам сървърния ИИ (Ollama + нецензуриран модел)...${NC}"
-                    ( cd private/pupikes-lock/server-ai && MSYS_NO_PATHCONV=1 cmd //c "setup.cmd ${AIDIR}" )
-                    print_end_banner ;;
-                *) echo "  Отказано" ;;
+        # ── КЛУБ — администриране (110-120) ──
+        110)
+            echo ""; cd "$PROJECT_ROOT"
+            CLX="Pupikes-Club-Manager-admin-Setup.exe"; CLV="$(sed -n 's/^  "version": "\(.*\)".*/\1/p' private/pupikes-lock/package.json | tr -d '\r')"
+            clv_file() { ( cd private/pupikes-lock/release && powershell.exe -NoProfile -Command "(Get-Item '.\\$CLX').VersionInfo.ProductVersion" ) | tr -d '\r '; }
+            clv_now()  { powershell.exe -NoProfile -Command "(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -EA SilentlyContinue | Where-Object { \$_.DisplayName -like 'Pupikes-Club-Manager-admin*' } | Select-Object -First 1).DisplayVersion" | tr -d '\r '; }
+            if [ ! -f "private/pupikes-lock/release/$CLX" ]; then echo -e "  ${RED}✗ Няма готов инсталатор. Пусни първо 111.${NC}"; false
+            else
+                CLF="$(clv_file)"; CLI="$(clv_now)"; CLOK=y
+                echo -e "  Инсталатор: ${BOLD}${CLF:-?}${NC}   ·   инсталирана сега: ${BOLD}${CLI:-няма}${NC}"
+                if [ "${CLF%.0}" != "$CLV" ] && [ "$CLF" != "$CLV" ]; then
+                    echo -e "  ${YELLOW}! Кодът е ${CLV}, а инсталаторът е ${CLF:-?}. По-добре пусни първо 111.${NC}"
+                    read -r -p "  Да инсталирам ли все пак този? (y = да): " CLOK
+                fi
+                case "$CLOK" in
+                    y|Y|д|Д|да|Да)
+                        echo "  Отварям инсталатора… Ако -admin работи, той ще я затвори."
+                        ( cd private/pupikes-lock/release && powershell.exe -NoProfile -Command "try { \$p = Start-Process -FilePath '.\\$CLX' -PassThru -EA Stop; \$null = \$p.Handle; \$p.WaitForExit(); exit \$p.ExitCode } catch { Write-Host \$_.Exception.Message; exit 1 }" ); CLRC=$?; CLI="$(clv_now)"
+                        if [ "$CLRC" -eq 0 ] && [ "$CLI" = "$CLF" ]; then echo -e "  ${GREEN}✓ Инсталирана е ${CLI}.${NC}"
+                        else echo -e "  ${RED}✗ Не е инсталирана ${CLF} (сега: ${CLI:-няма}, код ${CLRC}).${NC}"; false; fi ;;
+                    *) echo "  Отказано." ;;
+                esac
+            fi
+            ;;
+
+        111)
+            cd "$PROJECT_ROOT"
+            if ! command -v npm >/dev/null 2>&1; then echo -e "  ${RED}✗ npm липсва — инсталирай Node.js${NC}"; else
+                ( cd private/pupikes-lock
+                  [ -d node_modules ] || { echo -e "  ${YELLOW}[0/2] npm install (electron + builder, еднократно, дълго)...${NC}"; npm install; }
+                  echo -e "  ${YELLOW}[1/2] Билд (electron-builder)...${NC}"
+                  node "$PROJECT_ROOT/deploy-scripts/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 0
+                  if npm run dist; then echo -e "  ${GREEN}✓ Готово → private/pupikes-lock/release/${NC}"; ls -1 release/*.exe 2>/dev/null
+                      # клиентските вече са в apk/ (точка 113 ги качва); админската остава само в release/ на този компютър
+                  else echo -e "  ${RED}✗ билдът се провали${NC}"; fi )
+            fi
+            ;;
+
+        114)
+            cd "$PROJECT_ROOT"
+            echo ""; echo -e "${BOLD}${CYAN}  DEPLOY relay (сървърна част) — на кой сървър?${NC}"; echo ""
+            if pick_target; then
+                STG="/var/www/deploy"; TARN="kcy-lock-relay-deploy-$(date +%Y%m%d-%H%M%S).tar.gz"; TAR="${HOME}/${TARN}"
+                echo -e "  ${YELLOW}[1/3] Качвам private/pupikes-lock + private/pupikes-authsync + скриптовете в staging...${NC}"
+                tar -czf "$TAR" --exclude='node_modules' --exclude='.git' --exclude='release' --exclude='private/pupikes-authsync/data' \
+                    deploy-scripts/server/03-kcy-admin-sudo.sh \
+                    deploy-scripts/server/36-setup-pupikes-lock-relay.sh \
+                    deploy-scripts/server/37-setup-pupikes-authsync.sh \
+                    private/pupikes-lock private/pupikes-authsync 2>/dev/null
+                ssh -o ConnectTimeout=90 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "mkdir -p ${STG}" 2>/dev/null
+                if scp -o ConnectTimeout=90 -P "$PICK_PORT" -q "$TAR" "${PICK_USER}@${PICK_SRV}:${STG}/${TARN}"; then
+                    rm -f "$TAR"
+                    # Паролата на оператора: само нейният ред от общия private/configs/.env (през stdin) → 36 я вписва в .env на сървъра.
+                    if grep -q '^PUPIKES_LOCK_OPERATOR_PASSWORD=.' private/configs/.env 2>/dev/null; then
+                        grep '^PUPIKES_LOCK_OPERATOR_PASSWORD=.' private/configs/.env | tail -1 | tr -d '\r' \
+                            | ssh -o ConnectTimeout=90 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "umask 077; cat > ${STG}/.lock-operator" \
+                            && echo -e "  ${GREEN}✓ паролата на оператора: от private/configs/.env${NC}" \
+                            || echo -e "  ${RED}✗ паролата на оператора не се предаде — пусни точката пак${NC}"
+                    else echo -e "  ${YELLOW}! няма PUPIKES_LOCK_OPERATOR_PASSWORD в private/configs/.env — остава тази от .env на сървъра${NC}"; fi
+                    echo -e "  ${YELLOW}[2/3] sudoers (03) + [3/3] вдигам relay-а (36) и синхронизирането (37)...${NC}"; echo ""
+                    ssh -t -o ConnectTimeout=180 -p "$PICK_PORT" "${PICK_USER}@${PICK_SRV}" "
+                        set -e
+                        cd ${STG}
+                        tar -xzf '${TARN}'; rm -f '${TARN}'
+                        find deploy-scripts/server -name '36-*.sh' -o -name '37-*.sh' -o -name '03-*.sh' 2>/dev/null | xargs -r sed -i 's/\r\$//' 2>/dev/null || true
+                        chmod +x deploy-scripts/server/03-kcy-admin-sudo.sh deploy-scripts/server/36-setup-pupikes-lock-relay.sh deploy-scripts/server/37-setup-pupikes-authsync.sh 2>/dev/null || true
+                        sudo ${STG}/deploy-scripts/server/03-kcy-admin-sudo.sh >/dev/null
+                        sudo ${STG}/deploy-scripts/server/36-setup-pupikes-lock-relay.sh
+                        sudo ${STG}/deploy-scripts/server/37-setup-pupikes-authsync.sh
+                    "
+                    RC=$?
+                else rm -f "$TAR"; echo -e "  ${RED}✗ Качването (scp) не успя${NC}"; RC=1; fi
+                print_run_summary
+                echo ""
+                if [ "${RC:-1}" -eq 0 ]; then echo -e "  ${GREEN}✓ готово на ${PICK_SRV} — клубът: wss://<домейн>/lock/ · синхронизиране: wss://pupikes.app/authsync/${NC}"; else echo -e "  ${RED}✗ грешка (exit ${RC})${NC}"; fi
+            else echo "  Отказано"; fi
+            ;;
+
+        116)
+            ( cd "$PROJECT_ROOT" && KCY_NO_PAUSE=1 cmd.exe //c '.\PAROLI-KLUB.cmd' )
+            ;;
+
+        117)
+            echo ""; read -r -p "  Езици, напр. ru ky en [Enter = всички]: " TRL
+            case "$TRL" in
+                *[!A-Za-z\ -]*) echo -e "  ${RED}✗ Пиши само кодове на езици с интервал.${NC}"; false ;;
+                *) ( cd "$PROJECT_ROOT" && KCY_NO_PAUSE=1 cmd.exe //c ".\\PREVEDI-UROCITE.cmd $TRL" ) ;;
             esac
-            press_enter
+            ;;
+
+        118)
+            ( cd "$PROJECT_ROOT" && bash private/pupikes-lock/docs/contracts/make-contracts.sh )
+            ;;
+
+        119)
+            cd "$PROJECT_ROOT"
+            ( cd private/pupikes-lock; [ -d node_modules ] || npm install >/dev/null 2>&1; npm test )
+            ;;
+
+        120)
+            cd "$PROJECT_ROOT"
+            # Провизиране на сървърния ИИ (операторската машина с видеокарта). Скриптът е в git.
+            echo ""; read -p "  Папка за нецензурираните модели [Enter = E:\\uncensored]: " AIDIR
+            echo -e "  ${YELLOW}Настройвам сървърния ИИ (Ollama + нецензуриран модел)...${NC}"
+            ( cd private/pupikes-lock/server-ai && cmd.exe //c ".\\setup.cmd ${AIDIR}" )
             ;;
 
         100)
@@ -3219,7 +3270,7 @@ print_end_banner() {
 # === MAIN LOOP ===
 while true; do
     show_menu
-    read -p "Избери [1-102, q · напиши /дума за търсене]: " choice
+    read -p "Избери [1-120, q · напиши /дума за търсене]: " choice
     # Търсачка в менюто: „/дума" филтрира опциите (по номер/заглавие/описание).
     case "$choice" in
         /*) search_menu "${choice#/}"; press_enter; continue ;;

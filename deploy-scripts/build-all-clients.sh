@@ -4,7 +4,7 @@
 # KCY — ЕДИННА компилация на ВСИЧКИ клиентски приложения (един източник на истина).
 #
 # Вика се от:
-#   • старт-меню точка 97 (интерактивният избор на обхват/вариант)
+#   • старт-меню точка 112 (интерактивният избор на обхват/вариант)
 #   • 02-full-install.sh стъпка 0/5 (пълната инсталация — пълен билд)
 #   • старт-меню точки 87 / 88 / 95 (деплой на SendTo / Desk / Дом — билд частта)
 # Така „навсякъде, където деплой изисква билд" минава ПРЕЗ ТУК — няма дублирана логика.
@@ -126,13 +126,13 @@ build_ecap_app() {
           : # само .exe
       elif [ -n "${ANDROID_HOME:-}" ] || [ -n "${ANDROID_SDK_ROOT:-}" ]; then
           echo -e "  ${GRAY}  Android APK → release/…${NC}"
-          # постоянен подпис, разрешения, ъпдейтър; копира и в apk/other/site за точка 65
+          # постоянен подпис, разрешения, ъпдейтър; копира и в apk/other/site за точка 113
           node "$PROJECT_ROOT/app-shared/android-apk/build.cjs" "$dir" "$pub" 2>&1 | tail -4 || { _bad=1; echo -e "  ${YELLOW}  ! APK билдът се провали — пропуснато${NC}"; }
       else
           echo -e "  ${YELLOW}  APK пропуснат: няма Android SDK (ANDROID_HOME) на тази машина.${NC}"
       fi
       [ -d release ] && { echo -e "  ${GREEN}  Готово в ${dir}/release/:${NC}"; ls -1 release 2>/dev/null | grep -vi '^readme' | sed 's/^/      • /' || true; }
-      # Най-новият portable .exe → apk/<pub> (оттам точка 65 / sync-apps го качва на pupikes.app,
+      # Най-новият portable .exe → apk/<pub> (оттам точка 113 / sync-apps го качва на pupikes.app,
       # където се сваля от картата на приложението; описан е в apk/catalog.json → files.windows).
       if [ -n "$pub" ]; then
           [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pub" || _bad=1

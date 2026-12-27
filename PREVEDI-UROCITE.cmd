@@ -6,5 +6,8 @@ cd /d "%~dp0"
 set L=%*
 if "%L%"=="" set L=all
 node deploy-scripts\translate-lessons.mjs %L%
+set RC=%ERRORLEVEL%
+if defined KCY_NO_PAUSE exit /b %RC%
 echo.
 pause
+exit /b %RC%

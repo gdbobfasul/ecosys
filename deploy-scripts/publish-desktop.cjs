@@ -2,7 +2,7 @@
 // Version: 1.0252
 // СЛЕД билд: node publish-desktop.cjs <папка> <изходна папка> <id> <Име>
 // Готовите .exe → apk/<Име>-portable.exe и apk/<Име>-Setup.exe + бележка за версията (apk/other/desktop.json),
-// по която gen-updates.mjs ги вписва в списъка за автоматичния ъпдейт. Качва ги точка 65.
+// по която gen-updates.mjs ги вписва в списъка за автоматичния ъпдейт. Качва ги точка 113.
 'use strict';
 const fs = require('fs');
 const path = require('path');

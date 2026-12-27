@@ -345,7 +345,7 @@ sync_privacy_pages() {
     done <<EOF
 $(find "$PROJECT_DIR" -type f \( -name '*-privacy.html' -o -name '*-terms.html' \) -path '*/publish/*' 2>/dev/null)
 EOF
-    # Точка 65 качва public/privacy/<приложение>/*.html тук (deploy няма права върху dest_root) → копираме и чистим.
+    # Точка 113 качва public/privacy/<приложение>/*.html тук (deploy няма права върху dest_root) → копираме и чистим.
     local in="/var/www/deploy/legal-pages"
     if [ -d "$in/privacy" ] && [ ! -L "$in" ] && [ ! -L "$in/privacy" ]; then
         while IFS= read -r f; do
@@ -406,7 +406,7 @@ sync_pupikes_catalog
 
 # ── APK потребител/парола от .env (ако са зададени) — .env е източникът на истината ──
 APK_ENV_FILE="$PROJECT_DIR/private/configs/.env"
-# Точка 65 подава потребителя/паролата във временен файл → вписваме ги в .env и трием файла.
+# Точка 113 подава потребителя/паролата във временен файл → вписваме ги в .env и трием файла.
 APK_GATE_IN="/var/www/deploy/.apk-gate"
 if [ -f "$APK_GATE_IN" ] && [ ! -L "$APK_GATE_IN" ]; then
     if [ -f "$APK_ENV_FILE" ]; then

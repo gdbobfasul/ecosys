@@ -52,7 +52,7 @@ mkdir -p "$LOG_DIR" "$NGINX_INC_DIR" "$DATA_DIR"
 chown -R root:"$SVC_GROUP" "$APP_DIR" 2>/dev/null || true; chmod -R a+rX "$APP_DIR"
 chown -R "$SVC_USER":"$SVC_GROUP" "$DATA_DIR" 2>/dev/null || true; chmod -R u+rwX "$DATA_DIR"
 # Парола на оператора: САМО от общия private/configs/.env (PUPIKES_LOCK_OPERATOR_PASSWORD), като другите услуги.
-# Точка 99.2 я подава от локалния .env във временен файл → вписваме я в .env на сървъра и трием файла.
+# Точка 114 я подава от локалния .env във временен файл → вписваме я в .env на сървъра и трием файла.
 PW_KEY="PUPIKES_LOCK_OPERATOR_PASSWORD"; PW_IN="/var/www/deploy/.lock-operator"
 if [ -f "$PW_IN" ] && [ ! -L "$PW_IN" ]; then
   if [ -f "$GLOBAL_ENV" ] && grep -qE "^${PW_KEY}=." "$PW_IN"; then

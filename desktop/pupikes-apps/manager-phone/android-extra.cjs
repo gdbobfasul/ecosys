@@ -31,7 +31,7 @@ exports.before = ({ tool }) => {
   const list = APPS.map((a) => {
     const x = { id: a.id, name: a.name, icon: a.icon }; if (!PHONE[a.id]) return x;
     const [file, twin] = PHONE[a.id], src = path.join(ROOT, file());
-    if (!fs.existsSync(src)) throw new Error('няма телефонен файл за ' + a.name + ' (' + file() + ') — първо билд: точка 97, избор 1');
+    if (!fs.existsSync(src)) throw new Error('няма телефонен файл за ' + a.name + ' (' + file() + ') — първо билд: точка 112, избор 1');
     const m = execFileSync(tool('aapt2'), ['dump', 'badging', src], { encoding: 'utf8', maxBuffer: 1 << 26 }).match(/package: name='([^']+)' versionCode='\d+' versionName='([^']*)'/);
     x.pkgs = [m[1]]; if (twin) x.pkgs.push(JSON.parse(fs.readFileSync(path.join(ROOT, twin, 'capacitor.config.json'), 'utf8')).appId);
     x.file = a.id + '.apk'; fs.copyFileSync(src, path.join(bag, x.file));

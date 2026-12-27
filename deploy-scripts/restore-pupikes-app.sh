@@ -1,7 +1,7 @@
 #!/bin/bash
 # Version: 1.0252
 ##############################################################################
-# Точка 65 — ВЪЗСТАНОВИ pupikes.app (403/404): каталог + приложения + парола +
+# Точка 113 — ВЪЗСТАНОВИ pupikes.app (403/404): каталог + приложения + парола +
 # домейни/SSL, без билд и без пълен деплой. Безопасно за повторно пускане.
 #   0) SSH ключът на тази машина → ако сървърът не го познава, пита паролата ВЕДНЪЖ
 #   1) качва сървърните скриптове в staging (както точка 30)
@@ -44,7 +44,7 @@ OPTS=(-o ConnectTimeout=30 -o ServerAliveInterval=15 -o StrictHostKeyChecking=ac
 [ -f "$KEY" ] && OPTS+=(-o IdentitiesOnly=yes -i "$KEY")
 key_ok() { ssh -n -o BatchMode=yes "${OPTS[@]}" -p "$PORT" "$DEST" true 2>/dev/null; }
 
-rs_offer 65; rs_begin 65 ""
+rs_offer 113; rs_begin 113 ""
 step "0/4 Достъп до сървъра (${DEST}:${PORT})"
 if key_ok; then
     echo -e "  ${GREEN}✓ ключът на тази машина е приет${NC}"

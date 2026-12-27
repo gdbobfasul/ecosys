@@ -308,7 +308,7 @@ _PD_DOM="${PUPIKES_DOM_DOMAIN:-${MAIN_DOMAIN:-take.offbitch.com}}"
 if [ "$BUILD_APPS" = 1 ] && rs_done build rustore huawei desktop private app-shared; then
     echo -e "  ${GREEN}✓ билдът вече е направен при предишното пускане${NC}"
 elif [ "$BUILD_APPS" = 1 ]; then
-    # ПЪЛЕН билд през единния build-all-clients.sh (точка 97): магазинни + SendTo + Desk.
+    # ПЪЛЕН билд през единния build-all-clients.sh (точка 112): магазинни + SendTo + Desk.
     # Pupikes Дом се билдва ОТДЕЛНО (BAC_NO_DOM=1 тук) — контролира се от собствения въпрос по-долу.
     step "0/5  ПЪЛЕН билд на приложенията (вариант: ${BUILD_VARIANT} · магазини: ${BUILD_STORES:-rustore huawei} · обхват: $(sdesc "$BUILD_APPS_LIST") + SendTo/Desk)"
     _bt0=$SECONDS
