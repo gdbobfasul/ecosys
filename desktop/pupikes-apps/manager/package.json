@@ -1,7 +1,7 @@
 {
   "name": "pupikes-manager",
   "productName": "Pupikes-Manager",
-  "version": "1.0.16",
+  "version": "1.0.18",
   "private": true,
   "description": "Една страница с бутони; носи в себе си и инсталира всички програми Pupikes за компютър",
   "main": "main.cjs",

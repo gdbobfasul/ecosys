@@ -30,9 +30,16 @@ const A = 'PK-AAAA-0001', H = 'PK-CCCC-0003';
   await test('новите са първи; преинсталираният компютър си пази снимките; изтриването намалява броя', () => {
     const now = Date.now(); shots.put(A, { data: jpg(500).toString('base64'), ago: 3600000 }, now); const l = shots.list(A); assert(l[0] > l[1]); shots.moved(A, 'PK-AAAA-9999'); assert.deepStrictEqual([shots.count(A), shots.list('PK-AAAA-9999').length], [0, 2]);
     fs.unlinkSync(shots.file('PK-AAAA-9999', l[0])); shots.list('PK-AAAA-9999'); assert.strictEqual(shots.count('PK-AAAA-9999'), 1); });
+  await test('клавишите: 9 и до 3 секунди 0 с другите три; само 9 или закъсняло 0 не снима; надписите са същите навсякъде', async () => {
+    const C = require('../client/shot.cjs'), on = {}, G = { register: (k, f) => { if (on[k]) return false; on[k] = f; return true; }, unregister: (k) => { delete on[k]; } }; let took = 0; const press = (k) => on[C.KEYS[k]] && on[C.KEYS[k]]();
+    assert(C.keys(G, () => took++, 60)); press(1); assert.strictEqual(took, 0); press(0); press(1); assert.strictEqual(took, 1); press(1); assert.strictEqual(took, 1); press(0); press(0); press(1); assert.strictEqual(took, 2); press(0); await new Promise((r) => setTimeout(r, 120)); press(1); assert.strictEqual(took, 2);
+    const X = require('../shared/texts.cjs'); for (const c of X.CODES) assert(X.T(c, 'shot').includes(C.SHOWN), c); assert(fs.readFileSync(path.join(__dirname, '../../../desktop/pupikes-apps/manager/index.html'), 'utf8').includes("'" + C.SHOWN + "'")); });
+  await test('поискан от администратора: заключен екран → LOCKED; човекът вижда кой го е направил', async () => {
+    let lock = true, sent = null; const said = [], x = require('../client/shot.cjs')({ code: A, send: (m) => { sent = m; return true; }, tell: (k) => said.push(k), log() {}, locked: () => lock, capture: async () => jpg() }); x.online(true);
+    assert.strictEqual(await x.asked(), 'LOCKED'); assert(!sent); lock = false; assert.strictEqual(await x.asked(), 'ok'); x.onMsg({ type: 'shot-ok', id: sent.id, ok: true }); assert.deepStrictEqual(said, ['shotBy']); });
   await test('надписите ги има на 15-те езика; гледа само администраторът', () => {
     const r = {}; new Function('window', 'document', 'navigator', 'localStorage', fs.readFileSync(path.join(__dirname, '../master/renderer/i18n.js'), 'utf8'))(r, {}, {}, {}); assert.strictEqual(r.PLI18N.LANGS.length, 15);
-    for (const [l] of r.PLI18N.LANGS) for (const k of ['shOpen', 'shSave', 'shDel', 'shClose', 'shSaved', 'shBad', 'shFolder']) { const v = r.PLI18N.tr(l, k); assert(v && v !== k, l + ' ' + k); if (l !== 'en' && k !== 'shX') assert.notStrictEqual(v, r.PLI18N.tr('en', k), l + ' ' + k); }
+    for (const [l] of r.PLI18N.LANGS) for (const k of ['shOpen', 'shSave', 'shDel', 'shClose', 'shSaved', 'shBad', 'shFolder', 'shTake', 'shNoAns', 'shNo', 'shLock', 'shBad2']) { const v = r.PLI18N.tr(l, k); assert(v && v !== k, l + ' ' + k); if (l !== 'en' && k !== 'shX') assert.notStrictEqual(v, r.PLI18N.tr('en', k), l + ' ' + k); }
     assert(/get\('shots',[\s\S]*?\n\}, true\);/.test(fs.readFileSync(path.join(__dirname, '../master/main.cjs'), 'utf8'))); });
   ws.close(); srv.stop(); fs.rmSync(T, { recursive: true, force: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
 })();

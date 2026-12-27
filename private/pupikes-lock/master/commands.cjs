@@ -43,6 +43,8 @@ exit 3010` },
   manager: { title: 'Pupikes-Manager', as: 'user', tool: 'manager', script: `Сваля и инсталира Pupikes-Manager от pupikes.app, заедно с програмите в него (Pupikes-Desk, SendTo, Chat, Organizer и други).
 
 Скачивает и устанавливает Pupikes-Manager с pupikes.app вместе с программами в нём (Pupikes-Desk, SendTo, Chat, Organizer и другие).` },
+  shot: { title: '📷', as: 'user', tool: 'shot', script: '📷' },      // вкъщи човекът приема всяка снимка; в залата вижда съобщение, че е направена
+  open: { title: 'Pupikes', as: 'user', tool: 'open', script: 'Pupikes' },
   update: { title: 'Pupikes', as: 'user', tool: 'update', script: 'Pupikes' },      // apps: имената на програмите; какво пише на човека вкъщи — client/main.cjs
   restart: { title: 'Restart', as: 'admin', free: true, script: `shutdown.exe /r /t 60 /c "Pupikes-Club: restart"` },
 };
@@ -66,7 +68,7 @@ class Commands {
   send({ preset, app, apps, title, script, as, lang, group, codes, free } = {}) {
     if (!this.key()) return { ok: false, error: 'no-key' };
     let r; if (preset === 'app') { app = String(app || '').trim(); if (!APP.test(app)) return { ok: false, error: 'bad-app' }; r = { title: app, app, as: 'admin', script: WINGET(app) }; }
-    else if (preset === 'update') { apps = [...new Set((Array.isArray(apps) ? apps : []).filter((x) => PROG.test(x)))].slice(0, 60); if (!apps.length) return { ok: false, error: 'empty' }; r = { preset, ...READY.update, title: '⟳ ' + apps.join(', '), apps }; }
+    else if (preset === 'update' || preset === 'open') { apps = [...new Set((Array.isArray(apps) ? apps : []).filter((x) => PROG.test(x)))].slice(0, 60); if (!apps.length) return { ok: false, error: 'empty' }; r = { preset, ...READY[preset], title: (preset === 'open' ? '🖥 ' : '⟳ ') + apps.join(', '), apps }; }
     else if (READY[preset]) r = { preset, ...READY[preset] };
     else { script = String(script || '').replace(/\r\n?/g, '\n').trim(); if (!script || script.length > 100000) return { ok: false, error: 'empty' };
       if (lang === 'reg' && !/^(Windows Registry Editor Version 5\.00|REGEDIT4)/.test(script)) script = 'Windows Registry Editor Version 5.00\n\n' + script; const plain = script; if (WRAP[lang]) { if (/^'@/m.test(script)) return { ok: false, error: 'empty' }; script = WRAP[lang](script); }
@@ -89,8 +91,17 @@ class Commands {
     const st = this.updates(code), own = 'Pupikes-Club-Client-office', all = (Array.isArray(apps) ? apps : []).filter((x) => !st[x] || !OPEN.has(st[x].s)), rest = all.filter((x) => x !== own); let r = { ok: true };
     if (rest.length) r = this.send({ preset: 'update', apps: rest, codes: [code] }); if (r.ok && all.includes(own)) r = this.send({ preset: 'update', apps: [own], codes: [code], free: true }); return r;
   }
+  // Скрийншот по искане: само на свързан компютър и само един наведнъж. Невзетата команда се маха, за да не снима по-късно.
+  shot({ code } = {}) {
+    const l = this.S.live.get(code), was = this.shotState(code); if (!l || !l.online) return { ok: false, error: 'offline' }; if (was && OPEN.has(was.s)) return { ok: true, id: was.id }; return this.send({ preset: 'shot', codes: [code] });
+  }
+  // Пуска програма на свързан компютър; чакаща не остава за после.
+  open({ code, apps } = {}) {
+    const l = this.S.live.get(code), st = this.updates(code, 'open'), x = (Array.isArray(apps) ? apps : [])[0]; if (!l || !l.online) return { ok: false, error: 'offline' }; if (st[x] && OPEN.has(st[x].s)) return { ok: true }; return this.send({ preset: 'open', apps: [x], codes: [code] });
+  }
+  shotState(code) { const r = this.list.filter((x) => x.preset === 'shot' && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, s: t.s, log: t.log } : null; }
   // Програма → докъде е стигнало последното ѝ обновяване на този компютър.
-  updates(code) { const out = {}; for (const r of this.list) if (r.apps && r.to[code]) for (const x of r.apps) { const t = r.to[code], bad = t.s === 'fail' && new RegExp('^OK: ' + x + ' ', 'm').test(t.log); out[x] = { s: bad ? 'done' : t.s, at: t.at, log: t.log }; } return out; }
+  updates(code, preset = 'update') { const out = {}; for (const r of this.list) if (r.preset === preset && r.apps && r.to[code]) for (const x of r.apps) { const t = r.to[code], bad = t.s === 'fail' && new RegExp('^OK: ' + x + ' ', 'm').test(t.log); out[x] = { s: bad ? 'done' : t.s, at: t.at, log: t.log }; } return out; }
   // Спира само каквото още не е тръгнало: започнатото на компютъра се довършва.
   stop({ id, codes } = {}) {
     const run = this.list.find((r) => r.id === Number(id)); if (!run) return { ok: false, error: 'no-such-run' }; let n = 0;
@@ -100,6 +111,7 @@ class Commands {
 
   // Праща следващата чакаща команда; компютърът ги върши една по една.
   deliver(code) {
+    for (const r of this.list) if (['shot', 'open'].includes(r.preset) && r.to[code] && ['wait', 'sent'].includes(r.to[code].s) && Date.now() - r.at > (r.to[code].s === 'sent' ? 180000 : 60000)) r.to[code].s = 'stop';
     const c = this.S.store.computers[code], l = this.S.live.get(code); if (!c || c.virtual || c.admin || !l || !l.online || !l.ws || !l.run || !this.key()) return;
     const flying = this.sent.get(code), mine = this.list.filter((r) => r.to[code]);
     if (flying && flying.ws === l.ws && mine.some((r) => r.to[code].job === flying.job && ['sent', 'run'].includes(r.to[code].s))) return;

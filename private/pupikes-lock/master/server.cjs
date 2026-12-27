@@ -575,7 +575,7 @@ class LockServer {
       const who = c.kind === 'home' && l.online && l.ws && l.ws.__user || null, person = who && LOGIN.find(this.store.students, who);      // вкъщи: кой курсист е влязъл с потребителя и паролата си
       const students = c.kind === 'office' ? (this.store.enrollments || []).filter(e => e.slot === c.slot) : who ? (this.store.enrollments || []).filter(e => e.user === who) : [];
       return {
-        code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot, ver: c.ver == null ? null : c.ver, progs: c.progs || null, upd: this._places && c.progs ? this.runs.updates(c.code) : null,
+        code: c.code, seq: c.seq, name: c.name, host: l.host || c.host || '', kind: c.kind, slot: c.slot, ver: c.ver == null ? null : c.ver, shot: this._places ? this.runs.shotState(c.code) : null, progs: c.progs || null, upd: this._places && c.progs ? this.runs.updates(c.code) : null, opn: this._places && c.progs ? this.runs.updates(c.code, 'open') : null,
         user: (own && own.booking && !own.left ? own.booking.name : c.user) || null, admin: !!c.admin, busy: !!c.busy, virtual: !!c.virtual, fixed: this._places && M.isFixed(c),
         online: !!l.online, status: c.admin ? (own && own.sec ? 'active' : own && l.status === 'expired' ? 'over' : 'admin') : c.virtual ? 'empty' : l.online ? (l.status || 'waiting') : 'offline',
         remainingSec: own ? own.sec : (l.remainingSec == null ? null : l.remainingSec),
@@ -794,6 +794,8 @@ class LockServer {
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
     if (action === 'reassignEnroll') { const r = TR.setSeat(S, id, slot != null ? slot : value, this._hall()); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
     if (action === 'removeEnroll') { const r = TR.remove(S, id, this._places); if (!r.ok) return r; this._toStudent(r.enrollment, { type: 'enroll-remove', id: r.enrollment.id }); return this._afterTraining(r, r.enrollment.group); }
+    if (action === 'open') return by === 'admin' ? this.runs.open({ ...payload, code }) : { ok: false, error: 'denied' };
+    if (action === 'shot') return by === 'admin' ? this.runs.shot({ code }) : { ok: false, error: 'denied' };
     if (action === 'programs' || action === 'update') { if (by !== 'admin') return { ok: false, error: 'denied' }; if (action === 'update') return this.runs.update({ ...payload, code }); this._send(code, { type: 'programs-ask' }); return { ok: true }; }
     if (action === 'run' || action === 'runAgain' || action === 'runStop' || action === 'runDrop') { if (by !== 'admin') return { ok: false, error: 'denied' }; return this.runs[{ run: 'send', runAgain: 'again', runStop: 'stop', runDrop: 'drop' }[action]](payload || {}); }
     if (action === 'freeHome') return S.computers[code] && S.computers[code].kind === 'home' ? this._freeHome(code, 'admin') : { ok: false, error: 'no-such-computer' };

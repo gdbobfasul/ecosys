@@ -37,6 +37,14 @@ module.exports = ({ self, dir, send, log = () => {}, read = readWindows, get = r
   }
   return {
     report,
+    /** Командата „Пусни“ от -admin: отваря инсталирана програма на този екран. */
+    async open(_auth, job) {
+      const out = []; let bad = 0;
+      try { const all = await list(); for (const exe of (Array.isArray(job && job.apps) ? job.apps : []).filter((x) => EXE.test(x))) try {
+        const p = all.find((x) => x.exe === exe); if (!p) throw new Error('не е инсталирана'); await open(exe === self.exe ? self.path || process.execPath : path.join(p.dir, exe + '.exe')); out.push('OK: ' + exe + ' ' + p.v);
+      } catch (e) { bad++; out.push('ERROR: ' + exe + ': ' + e.message); } } catch (e) { return { code: 1, log: 'ERROR: ' + e.message }; }
+      return { code: bad || !out.length ? 1 : 0, log: out.join('\n') };
+    },
     /** Командата „Обнови“: грешка при една програма не спира другите. */
     async update(auth, job) {
       const apps = [...new Set((Array.isArray(job && job.apps) ? job.apps : []).filter((x) => EXE.test(x)))].sort((a, b) => (a === self.exe) - (b === self.exe)), out = []; let bad = 0, site;
