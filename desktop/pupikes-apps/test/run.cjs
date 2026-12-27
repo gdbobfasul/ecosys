@@ -43,6 +43,31 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     const list = M.parseUninstall('HKEY_CURRENT_USER\\X\\{1}\r\n    DisplayName    REG_SZ    Pupikes-Club-Client-office 1.0.2\r\n    UninstallString    REG_SZ    "' + dir + '\\Uninstall.exe" /currentuser\r\n    DisplayIcon    REG_SZ    ' + dir + '\\Pupikes-Club-Client-office.exe,0\r\n\r\nHKEY_CURRENT_USER\\X\\{2}\r\n    DisplayName    REG_SZ    Друго\r\n');
     assert.equal(list.length, 2); assert.equal(path.resolve(M.installedExe(list, club)), path.resolve(exe)); assert.equal(M.installedExe(list, send), null);
   });
+  await ok('manager: цялата страница е на 15-те езика', async () => {
+    const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8'), html = read('../manager/index.html');
+    const { D, NAMES } = new Function(html.slice(html.indexOf('const D'), html.indexOf('// Избраният език')) + ';return { D, NAMES }')();
+    const all = fs.readdirSync(path.join(__dirname, '../../../public/translations')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+    assert.equal(all.length, 15); assert.deepEqual(Object.keys(D).sort(), all); assert.deepEqual(Object.keys(NAMES).sort(), all);
+    for (const l of all) { assert.deepEqual(Object.keys(D[l]), Object.keys(D.bg), l); for (const k in D[l]) assert(D[l][k].trim(), l + ' ' + k); if (l !== 'bg') assert.notEqual(D[l].failed, D.bg.failed); }
+    for (const a of M.APPS) assert(D.bg[a.id], a.id);
+    const phone = read('../manager-phone/phone.js'), TXT = new Function(phone.slice(phone.indexOf('var TXT'), phone.indexOf('var box')) + ';return TXT')();
+    assert.deepEqual(Object.keys(TXT).sort(), all);
+    for (const f of ['update-ui.js', 'app-get-ui.js']) for (const l of ['bg', 'ru', 'uk', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ar', 'hi', 'ja', 'ky', 'zh']) assert.match(read('../../../app-shared/auto-update/' + f), new RegExp('[ {\']' + l + '(-Hant)?\'?:'), f + ' ' + l);
+  });
+  await ok('manager: неуспешна инсталация казва защо и опитва пак', async () => {
+    const bag = path.join(T, 'bag'), none = async () => [], q = { pause: 1, reg: none }; let n = 0; fs.mkdirSync(bag, { recursive: true });
+    await assert.rejects(M.install(club, bag, q), (e) => e.code === 'install' && e.why === 'missing' && e.tries === 1);
+    const f = put(bag + '/' + club.exe + '.exe', 'това не е програма');
+    await assert.rejects(M.install(club, bag, { ...q, onTry: () => n++ }), (e) => e.why === 'blocked' && !!e.detail && e.tries === 3); assert.equal(n, 3);
+    if (process.platform !== 'win32') return;
+    const sys = (x) => path.join(process.env.SystemRoot, 'System32', x);
+    fs.copyFileSync(sys('where.exe'), f); await assert.rejects(M.install(club, bag, q), (e) => e.why === 'exit' && e.detail === '2');   // не разбира /S → код 2
+    fs.copyFileSync(sys('whoami.exe'), f); await assert.rejects(M.install(club, bag, q), (e) => e.why === 'exit' && /^\d+$/.test(e.detail));
+  });
+  await ok('инсталаторът не затваря сам себе си, когато се казва като програмата', async () => {
+    const s = fs.readFileSync(path.join(__dirname, '../../../app-shared/installer/setup.nsh'), 'utf8'), kills = s.split(/\r?\n/).filter((l) => /tasklist\.exe|taskkill\.exe/.test(l));
+    assert(kills.length >= 3); for (const l of kills) assert.match(l, /PID ne \$R2/); assert.match(s, /GetCurrentProcessId\(\) i \.R2/);
+  });
   await ok('manager: носи клиентските програми на клуба, но не и админската', async () => {
     assert(M.APPS.some((a) => a.id === 'pupikes-club-client-home')); assert(!M.APPS.some((a) => /admin|club-manager|pupikes-lock/i.test(a.id + a.name + a.exe)));
     assert(!/release\/admin/.test(fs.readFileSync(path.join(__dirname, '../manager/bundle.cjs'), 'utf8')));

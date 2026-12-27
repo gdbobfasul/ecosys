@@ -2926,7 +2926,7 @@ run_choice() {
             echo ""
             rs_offer 112
             if [ "$RS_RESUME" != 1 ]; then
-            echo -e "${BOLD}${CYAN}  Направи приложенията от кода (нищо не се качва) — кои?${NC}"
+            echo -e "${BOLD}${CYAN}  Създай инсталаторите (.apk и .exe; нищо не се качва) — на кои приложения?${NC}"
             echo -e "    1) Всичко — магазинни APK + SendTo + Desk + Дом (.exe + APK) + програмите на Manager  [по подразбиране]"
             echo -e "    2) Само магазинните апове (rustore/huawei)"
             echo -e "    3) Само частните (SendTo · Desk · Дом · трите на клуба · Manager · Install-n-Learn · Organizer · Authenticator · Chat · AI · Tools)"
@@ -2959,7 +2959,7 @@ run_choice() {
             fi
             KCY_REBUILD=0
             echo ""
-            echo -e "${BOLD}${CYAN}  Кои да направя?${NC}"
+            echo -e "${BOLD}${CYAN}  На кои да създам инсталатор?${NC}"
             echo -e "    1) Само тези с промяна — другите остават както са  [по подразбиране]"
             echo -e "    2) Всички наново"
             read -p "  Избери [1-2, Enter=1]: " RBLD

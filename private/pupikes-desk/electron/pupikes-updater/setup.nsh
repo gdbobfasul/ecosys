@@ -38,9 +38,12 @@
   !endif
   Push $R0
   Push $R1
+  Push $R2
+  ; Инсталаторите в Pupikes-Manager се казват като самата програма: без този номер инсталаторът затваря и себе си.
+  System::Call 'kernel32::GetCurrentProcessId() i .R2'
   StrCpy $R1 0
   ${Do}
-    nsExec::Exec '"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO csv /NH | "$SYSDIR\find.exe" /i "${APP_EXECUTABLE_FILENAME}""'
+    nsExec::Exec '"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FI "PID ne $R2" /FO csv /NH | "$SYSDIR\find.exe" /i "${APP_EXECUTABLE_FILENAME}""'
     Pop $R0
     ${If} $R0 != 0
       ${ExitDo}
@@ -53,14 +56,15 @@
       Quit
     ${EndIf}
     ${If} $R1 < 3
-      nsExec::Exec '"$SYSDIR\taskkill.exe" /im "${APP_EXECUTABLE_FILENAME}"'
+      nsExec::Exec '"$SYSDIR\taskkill.exe" /FI "PID ne $R2" /im "${APP_EXECUTABLE_FILENAME}"'
     ${Else}
-      nsExec::Exec '"$SYSDIR\taskkill.exe" /f /im "${APP_EXECUTABLE_FILENAME}"'
+      nsExec::Exec '"$SYSDIR\taskkill.exe" /f /FI "PID ne $R2" /im "${APP_EXECUTABLE_FILENAME}"'
     ${EndIf}
     Pop $R0
     Sleep 1000
     IntOp $R1 $R1 + 1
   ${Loop}
+  Pop $R2
   Pop $R1
   Pop $R0
 !macroend

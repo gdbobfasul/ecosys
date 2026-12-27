@@ -17,6 +17,7 @@ else {
   const dirs = () => [process.env.PORTABLE_EXECUTABLE_DIR, app.getPath('desktop'), app.getPath('downloads')].filter(Boolean);
   const find = () => A.locate({ dirs: dirs(), memo: memo().exe });
   const tell = (id, o) => { if (win && !win.isDestroyed()) win.webContents.send('app-state', Object.assign({ id }, o)); };
+  const note = (a, o) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'install-errors.log'), `${new Date().toISOString()} ${a.name} ${o.why} ${o.detail} опити ${o.tries} Manager ${o.version}\r\n`); } catch {} };
   const code = (e) => (e.code === 'install' ? e.code : 'launch');
   // по една наведнъж: инсталаторите и диска не се бият, а бутонът само изчаква реда си
   let line = Promise.resolve();
@@ -26,7 +27,7 @@ else {
       const f = (await find())[a.id]; if (f.installed) return f.exe;
       tell(a.id, { step: 'install' });
       return A.install(a, path.join(process.resourcesPath, 'bundle'));
-    }).then((exe) => { remember('done', a.id, true); tell(a.id, { step: 'done' }); return exe; }, (e) => { tell(a.id, { step: 'error', error: code(e) }); throw e; }).finally(() => busy.delete(a.id));
+    }).then((exe) => { remember('done', a.id, true); tell(a.id, { step: 'done' }); return exe; }, (e) => { const o = { step: 'error', error: code(e), why: e.why, detail: e.detail, tries: e.tries, version: app.getVersion() }; note(a, o); tell(a.id, o); throw e; }).finally(() => busy.delete(a.id));
     line = job.catch(() => {});
     return job;
   };
