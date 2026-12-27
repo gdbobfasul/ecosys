@@ -32,8 +32,15 @@ let n = 0; const ok = (name, c) => { assert(c, name); n++; console.log('  ✓ ' 
   ok('същата версия → нищо', U._test.st.status === 'latest' && !S.ready && S.lastCheck > 0);
   ok('списъкът с приложения е обновен и без нова версия', JSON.parse(fs.readFileSync(path.join(data, 'promo.json'))).apps[0].price === '$2');
   S.lastCheck = 0;
-  ok('подменен файл → отказ, ще опита пак', !(await U._test.check(reply(list('1.0.2', 'a'.repeat(64)), body))) && !S.ready && S.lastCheck === 0);
-  ok('нова версия → изтеглена', await U._test.check(reply(list('1.0.2'), body)) && S.ready.version === '1.0.2' && fs.readFileSync(S.ready.path).equals(body));
+  let hits = 0; const count = (f) => async (u) => { if (/\.exe/.test(u)) hits++; return f(u); };
+  const bad = count(reply(list('1.0.2', 'a'.repeat(64)), body)), good2 = count(reply(list('1.0.2'), body));
+  ok('проверката само казва, че има нова версия, и не тегли', await U._test.check(good2) && U._test.st.status === 'ready' && U._test.st.latest === '1.0.2' && hits === 0 && !S.ready);
+  await U._test.check(bad);
+  ok('подменен файл → отказ, ще опита пак', (await U._test.install(null, bad)) === false && hits === 1 && U._test.st.status === 'error' && !S.ready && S.lastCheck === 0);
+  await U._test.check(good2);
+  ok('„Обнови“ тегли; човекът се е върнал → изтеглената чака', (await U._test.install(async () => false, good2)) === true && hits === 2 && U._test.st.status === 'ready' && S.tries === 0);
+  await U._test.check(good2);
+  ok('изтеглената не се тегли втори път', await U._test.fetchFound(good2) && hits === 2 && S.ready.version === '1.0.2' && fs.readFileSync(S.ready.path).equals(body));
 
   // общата настройка на Pupikes-Manager
   const was = process.env.APPDATA; process.env.APPDATA = path.join(dir, 'roaming');

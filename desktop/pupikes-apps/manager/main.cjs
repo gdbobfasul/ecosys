@@ -31,6 +31,16 @@ else {
     line = job.catch(() => {});
     return job;
   };
+  const isNewer = require('./pupikes-updater/pupikes-updater.cjs').isNewer;
+  const UP = require('./update.cjs')({ apps: A, find, newer: isNewer, dir: path.join(app.getPath('userData'), 'app-updates'),
+    auth: () => { try { return 'Basic ' + fs.readFileSync(path.join(__dirname, 'pupikes-updater', 'update-auth.txt'), 'utf8').trim(); } catch { return ''; } },
+    onState: (id, s) => { if (win && !win.isDestroyed()) win.webContents.send('app-update', Object.assign({ id }, s)); } });
+  ipcMain.handle('update-app', async (_e, id, what) => {
+    const a = A.APPS.find((x) => x.id === id); if (!a) return;
+    if (what !== 'install') return UP.check(a);
+    if (busy.has(id)) return;
+    busy.add(id); const job = line.then(() => UP.update(a)).finally(() => busy.delete(id)); line = job.catch(() => {}); await job;
+  });
   // Инсталаторът на Manager слага всичките без клубните (те са по избор, с бутона); тук се слагат само при portable или ако нещо е прекъснало инсталацията.
   const installAll = async () => {
     const f = await find(), d = memo().done;
@@ -38,11 +48,11 @@ else {
   };
 
   const bag = () => path.join(process.resourcesPath, 'bundle');
-  ipcMain.handle('versions', async () => A.versions(await find(), bag()));
+  ipcMain.handle('versions', async () => { const f = await find(); return Object.assign(A.versions(f, bag()), { installed: A.APPS.filter((a) => f[a.id].installed).map((a) => a.id) }); });
   ipcMain.handle('apps', async () => {
     const f = await find(), v = A.versions(f, bag());
     if (app.isPackaged && process.env.PUPIKES_NO_AUTOINSTALL !== '1') installAll();
-    return { lang: app.getLocale(), version: app.getVersion(), apps: A.APPS.map((a) => ({ id: a.id, name: a.name, icon: a.icon, pick: a.pick, version: v[a.id], ready: !!f[a.id].exe })) };
+    return { lang: app.getLocale(), version: app.getVersion(), apps: A.APPS.map((a) => ({ id: a.id, name: a.name, icon: a.icon, pick: a.pick, version: v[a.id], ready: !!f[a.id].exe, installed: f[a.id].installed })) };
   });
   ipcMain.handle('open-app', async (_e, id) => {
     const a = A.APPS.find((x) => x.id === id);

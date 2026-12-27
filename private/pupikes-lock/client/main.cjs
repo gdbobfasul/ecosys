@@ -94,7 +94,7 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: G.machine().macs, status: s.status, remainingSec: s.remainingSec, disks: lastDisks, run: runs.can(), pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, v: app.getVersion(), code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: G.machine().macs, status: s.status, remainingSec: s.remainingSec, disks: lastDisks, run: runs.can(), pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
@@ -306,7 +306,7 @@ function updateItem(menu) {
   u.submenu.forEach((x, i) => { if (x.type === 'radio') x.label = T('up.' + modes[i]); else if (x.enabled === false && !x.click) x.label = T('up.managed'); else if (x.click) { x.label = T('up.check'); x.click = async () => {
     const ok = await X.check(), v = X.info().version, ready = ok && X.st.status === 'ready';
     const r = await say(ready ? TX.all((W) => W('up.ready') + ' ' + X.st.latest) : ok ? TX.all((W) => W('up.latest') + ' (' + v + ')') : 'up.error', [], ready ? ['up.install', 'up.later'] : undefined);
-    if (ready && r === '0') X.install();
+    if (ready && r === '0') { tell(T('up.downloading') + ': ' + X.st.latest); if (await X.install() === false) tell(T('up.error')); }
   }; } });
   return u;
 }

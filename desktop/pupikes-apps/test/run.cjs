@@ -76,6 +76,15 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     const s = fs.readFileSync(path.join(__dirname, '../../../app-shared/installer/setup.nsh'), 'utf8'), kills = s.split(/\r?\n/).filter((l) => /tasklist\.exe|taskkill\.exe/.test(l));
     assert(kills.length >= 3); for (const l of kills) assert.match(l, /PID ne \$R2/); assert.match(s, /GetCurrentProcessId\(\) i \.R2/);
   });
+  await ok('manager: бутончето ⟳ проверява, а тегли, инсталира и пуска пак само с „Обнови“', async () => {
+    const body = Buffer.from('нова програма'), sha = require('crypto').createHash('sha256').update(body).digest('hex'), dir = T + '/upd', log = []; let have = '1.0.49', hits = 0, want = sha, on = true;
+    const get = async (u) => { if (u.includes('updates.json')) return new Response(JSON.stringify({ windows: { [club.id]: { version: '1.0.52', setup: { file: 'X-Setup.exe', size: body.length, sha256: want } } } })); hits++; return new Response(body); };
+    const U = require('../manager/update.cjs')({ apps: { launch: async (e) => log.push('пусната ' + e) }, find: async () => ({ [club.id]: { version: have, installed: true } }), dir, get, onState: (_i, s) => log.push(s.status), isRunning: async () => on,
+      newer: require('../../../app-shared/auto-update/desktop/pupikes-updater.cjs').isNewer, install: async (a, d, o) => { assert(fs.readFileSync(path.join(d, a.exe + '.exe')).equals(body)); assert.deepEqual(o.args, ['/S', '--updated']); have = '1.0.52'; return 'x.exe'; } });
+    assert.equal(await U.update(club), false); await U.check(club); assert.equal(U.state(club.id).status, 'ready'); assert.equal(U.state(club.id).latest, '1.0.52'); assert.equal(hits, 0);
+    assert.equal(await U.update(club), true); assert.equal(hits, 1); assert(log.includes('пусната x.exe')); assert.equal(U.state(club.id).status, 'latest'); assert.equal(U.state(club.id).version, '1.0.52'); assert(!fs.existsSync(dir));
+    await U.check(club); assert.equal(U.state(club.id).status, 'latest'); have = '1.0.49'; want = 'a'.repeat(64); await U.check(club); assert.equal(await U.update(club), false); assert.equal(have, '1.0.49'); assert.equal(U.state(club.id).status, 'error');
+  });
   await ok('manager: носи клиентските програми на клуба, но не и админската', async () => {
     assert(M.APPS.some((a) => a.id === 'pupikes-club-client-home')); assert(!M.APPS.some((a) => /admin|club-manager|pupikes-lock/i.test(a.id + a.name + a.exe)));
     assert(!/release\/admin/.test(fs.readFileSync(path.join(__dirname, '../manager/bundle.cjs'), 'utf8')));

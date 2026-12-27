@@ -16,6 +16,9 @@
   h1 img{width:40px;height:40px}
   #apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
   button.app{display:grid;grid-template-columns:44px 1fr;gap:2px 12px;align-items:center;width:100%;min-height:84px;padding:14px 16px;text-align:start;font:inherit;color:inherit;background:#fffdf9;border:1px solid #dccab5;border-radius:10px;cursor:pointer}
+  .cell{position:relative;display:grid}.cell.up button.app{padding-inline-end:64px}
+  .re{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;font:700 22px/1 'Segoe UI',system-ui,sans-serif;color:#6b4226;background:#f7f1e8;border:1px solid #dccab5;border-radius:50%;cursor:pointer}
+  .re:hover{border-color:#a8713f;background:#fff}.re:focus-visible{outline:3px solid #a8713f;outline-offset:2px}
   button.app:hover{border-color:#a8713f;background:#fff}
   button.app:focus-visible{outline:3px solid #a8713f;outline-offset:2px}
   button.app:disabled{cursor:progress}
@@ -72,11 +75,12 @@ const saved = () => { try { return norm(localStorage.getItem(KEY)); } catch { re
   const { lang, version, apps } = await manager.list(), tag = {};
   document.getElementById('ver').textContent = version || '';
   // Версиите на бутоните: наново след инсталиране и щом прозорецът излезе отпред (програмите се обновяват и сами).
-  let soon = 0; const versions = () => { clearTimeout(soon); soon = setTimeout(async () => { const v = await manager.versions(); for (const id in tag) tag[id].textContent = v[id] || ''; for (const a of apps) a.version = v[a.id]; shot(); }, 300); };
+  let soon = 0; const versions = () => { clearTimeout(soon); soon = setTimeout(async () => { const v = await manager.versions(); for (const id in tag) tag[id].textContent = v[id] || ''; for (const a of apps) { a.version = v[a.id]; if (v.installed) { a.installed = v.installed.includes(a.id); if (re[a.id]) re[a.id](); } } shot(); }, 300); };
   // Клавишите за скрийншот ги слуша клубната програма (от 1.0.48): без нея надпис няма.
   const shot = () => { const p = document.getElementById('shot'), n = (v) => String(v || '').split('.').reduce((s, x) => s * 1000 + Number(x), 0), k = document.createElement('b'), [x, y] = t.shot.split('{k}'); k.dir = 'ltr'; k.textContent = 'Ctrl + Alt + S'; p.replaceChildren(x, k, y); p.hidden = !apps.some((a) => a.id.startsWith('pupikes-club-client-') && a.ready && n(a.version) >= n('1.0.48')); };
   window.addEventListener('focus', versions); setInterval(versions, 300000);
   let code = saved() || norm(lang) || 'en', t = D[code];
+  const re = {}, fresh1 = {}; if (manager.onUpdate) manager.onUpdate((s) => { const was = fresh1[s.id]; fresh1[s.id] = s; if (was && was.status === 'installing') versions(); });
   const made = {}, draw = [], bad = {}, box = document.getElementById('errs'), sel = document.getElementById('lang');
   // Най-долу, с червено: коя програма не се инсталира и защо. Изчезва, щом програмата се инсталира.
   const errors = () => {
@@ -98,7 +102,17 @@ const saved = () => { try { return norm(localStorage.getItem(KEY)); } catch { re
     const say = (k, red) => { now = k; ds.textContent = k ? t[k] : idle(); ds.classList.toggle('bad', !!red); ds.classList.toggle('good', k === 'done' || k === 'runs'); };
     const quiet = a.id === 'pupikes-club-client-office'; let fresh = false;      // залата работи без прозорец: казва се направо; „Инсталирана“ остава, докато Manager е отворен
     draw.push(() => { ds.textContent = now ? t[now] : idle(); }); say(null);
-    document.getElementById('apps').appendChild(b);
+    const cell = document.createElement('div'); cell.className = 'cell'; cell.appendChild(b); document.getElementById('apps').appendChild(cell);
+    // ⟳ само на инсталирана програма: същият прозорец като „Ъпдейт“ на Manager, но за нея.
+    if (manager.update && !a.pc) {
+      const r = document.createElement('button'); r.className = 're'; r.textContent = '⟳'; cell.appendChild(r);
+      re[a.id] = () => { r.hidden = !a.installed || !window.PupikesUpdatePanel; cell.classList.toggle('up', !r.hidden); }; re[a.id]();
+      draw.push(() => { r.title = t.upd; r.setAttribute('aria-label', t.upd + ': ' + a.name); });
+      r.onclick = () => window.PupikesUpdatePanel(a.name, {
+        info: () => { const own = JSON.parse(PupikesUpdater.info()), s = fresh1[a.id] || {}; return JSON.stringify({ mode: own.mode, global: true, version: s.version || a.version, latest: s.latest || '', status: s.status || 'idle', progress: s.progress || 0 }); },
+        setMode: (m) => PupikesUpdater.setMode(m), check: () => { manager.update(a.id, 'check'); }, install: () => { manager.update(a.id, 'install'); }
+      });
+    }
     if (a.pc) { b.classList.add('pc'); b.disabled = true; continue; }   // на телефона: само за компютър
     ds.setAttribute('role', 'status');
     const why = (e) => ({ install: 'failed', perm: 'perm', other: 'other' })[e] || 'launch';
@@ -128,6 +142,7 @@ const saved = () => { try { return norm(localStorage.getItem(KEY)); } catch { re
   for (const c of Object.keys(NAMES)) { const o = document.createElement('option'); o.value = o.lang = c; o.textContent = NAMES[c]; sel.appendChild(o); }
   sel.onchange = () => { try { localStorage.setItem(KEY, sel.value); } catch {} setLang(sel.value); };
   setLang(code);
+  const late = setInterval(() => { if (!window.PupikesUpdatePanel) return; clearInterval(late); for (const id in re) re[id](); }, 300);      // прозорецът „Ъпдейт“ се вкарва след зареждането
   rows = made; early.forEach((s) => rows[s.id] && rows[s.id](s));
 })();
 </script>

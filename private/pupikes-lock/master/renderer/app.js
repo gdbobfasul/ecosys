@@ -144,6 +144,21 @@ function applyRowI18n(R) {
   R.buyBtn.textContent = T('btnBuyTime');
 }
 
+// Версията на програмата под кода. Без версия (програма до 1.0.51) или по-стара от тази тук → „стара версия“.
+let ownVer = ''; if (!LEARN && window.api && window.api.getInfo) window.api.getInfo().then((i) => { ownVer = (i && i.version) || ''; });
+const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
+const oldVer = (c) => !c.ver || (ownVer !== '' && older(c.ver, ownVer));
+function showVer(td, c) {
+  if (c.admin || c.virtual || c.ver == null) return;
+  const d = document.createElement('div'), old = oldVer(c); d.className = 'ver' + (old ? ' old' : ''); d.textContent = (old ? '⚠ ' : '') + [c.ver && 'v' + c.ver, old && T('rnOld')].filter(Boolean).join(' — '); td.appendChild(d);
+}
+// Unlock: ако до 4 секунди компютърът не се отключи, казва защо.
+async function unlockPc(code) {
+  cmd({ action: 'unlock', code }); await new Promise((r) => setTimeout(r, 4000));
+  const c = (window.__lastList || []).find((x) => x.code === code); if (!c || c.status === 'unlocked' || c.status === 'active') return;
+  await uiConfirm(T(c.online ? 'ulNo' : 'ulOff', { code }));
+}
+
 function updateRow(R, c) {
   R.c = c;
   applyRowI18n(R);
@@ -177,7 +192,7 @@ function updateRow(R, c) {
     R.numInput.disabled = c.kind === 'office' || !ADMIN(); R.tr.classList.toggle('soon', !!c.virtual); R.tr.classList.toggle('fresh', c.kind === 'unassigned');
     for (const x of [R.hoursInput, R.buyBtn]) x.disabled = !c.online || c.kind === 'unassigned' || (c.busy && c.status !== 'active');
     R.numInput.parentNode.style.visibility = c.kind === 'unassigned' ? 'hidden' : ''; R.numInput.nextSibling.style.visibility = c.kind === 'office' || !ADMIN() ? 'hidden' : '';
-    R.tdCode.textContent = c.admin || c.virtual ? '' : c.code;
+    R.tdCode.textContent = c.admin || c.virtual ? '' : c.code; showVer(R.tdCode, c);
   }
   if (c.shots && ADMIN() && window.api && window.api.shots) {                       // малка значка: този компютър има скрийншоти
     const b = document.createElement('button'); b.className = 'shot-tag'; b.textContent = '📷 ' + c.shots; b.title = T('shOpen'); b.setAttribute('aria-label', T('shOpen') + ': ' + c.shots); b.onclick = () => openShots(R.c); R.tdSt.appendChild(b);
@@ -247,7 +262,7 @@ function fillActions(td, c) {
   if (c.virtual) { if (!c.fixed) { wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code }))); td.appendChild(wrap); } studentsOf(td, c); return; }
   if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
   if (!LEARN) wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
-  if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => cmd({ action: 'unlock', code: c.code })));
+  if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => unlockPc(c.code)));
   if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   const office = c.kind === 'office' && !LEARN;
   if (office) {

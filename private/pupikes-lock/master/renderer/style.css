@@ -154,3 +154,4 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .shots { position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; gap:10px; padding:14px; background:#0b0e14; } .shots-top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; } .shots-top .spacer { flex:1; }
 .shots-mid { flex:1; min-height:0; display:flex; align-items:center; gap:10px; direction:ltr; } .shots-mid img { flex:1; min-width:0; height:100%; object-fit:contain; }
 .shots-nav { width:52px; height:90px; font-size:38px; color:#e8eef7; background:#1b2436; border:1px solid #2a3a5c; border-radius:10px; cursor:pointer; } .shots-nav:disabled { opacity:.25; cursor:default; } #shMsg { min-height:20px; text-align:center; color:#ffd27a; }
+.ver { font:11px/1.4 system-ui,'Segoe UI',sans-serif; color:#9aa4b2; white-space:normal; } .ver.old { color:#ffd27a; }

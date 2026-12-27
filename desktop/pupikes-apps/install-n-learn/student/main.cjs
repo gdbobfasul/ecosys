@@ -151,7 +151,7 @@ app.whenReady().then(() => {
     it.submenu.forEach((x, i) => { if (x.type === 'radio') x.label = u(modes[i]); else if (x.enabled === false && !x.click) x.label = u('managed'); else if (x.click) { x.label = u('check'); x.click = async () => {
       const ok = await X.check(), ready = ok && X.st.status === 'ready';
       const r = await dialog.showMessageBox({ title: 'Pupikes-Install-n-Learn', message: ready ? u('ready') + ' ' + X.st.latest : ok ? u('latest') + ' (' + app.getVersion() + ')' : u('error'), buttons: ready ? [u('install'), u('later')] : ['OK'], cancelId: 1 });
-      if (ready && r.response === 0) X.install();
+      if (ready && r.response === 0) { const say = (content) => { try { tray.displayBalloon({ title: 'Pupikes-Install-n-Learn', content }); } catch {} }; say(u('downloading') + ': ' + X.st.latest); if (await X.install() === false) say(u('error')); }
     }; } });
     return it;
   };

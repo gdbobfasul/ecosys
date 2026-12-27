@@ -90,20 +90,20 @@ function cleanEnv(env) {
 // Тиха инсталация от чантата; готово е, когато инсталаторът приключи И програмата се вижда в Windows.
 // Не стане ли, грешката казва защо: why = missing | blocked | exit | unseen, detail = кодът от Windows или от инсталатора.
 const fail = (why, detail) => Object.assign(new Error(why + ' ' + detail), { code: 'install', why, detail: String(detail) });
-async function once(app, bundle, reg) {
+async function once(app, bundle, reg, args) {
   const file = path.join(bundle, app.exe + '.exe');
   if (!isFile(file)) throw fail('missing', app.exe + '.exe');
-  await new Promise((ok, no) => { const bad = (e) => no(fail('blocked', e.code || e.message)); let p; try { p = spawn(file, ['/S'], { stdio: 'ignore', cwd: bundle, env: cleanEnv(process.env) }); } catch (e) { return bad(e); }   // отказ от Windows идва и направо, и като събитие
+  await new Promise((ok, no) => { const bad = (e) => no(fail('blocked', e.code || e.message)); let p; try { p = spawn(file, args, { stdio: 'ignore', cwd: bundle, env: cleanEnv(process.env) }); } catch (e) { return bad(e); }   // отказ от Windows идва и направо, и като събитие
     p.once('error', bad); p.once('exit', (c, sig) => (c === 0 ? ok() : no(fail('exit', c === null ? sig : c)))); });
   const exe = installedExe(await reg(), app);
   if (!exe) throw fail('unseen', 0);
   return exe;
 }
 // Антивирусът понякога държи току-що записан файл: до tries опита. Липсващ файл не се чака.
-async function install(app, bundle, { tries = 3, pause = 2000, reg = readRegistry, onTry = () => {} } = {}) {
+async function install(app, bundle, { tries = 3, pause = 2000, reg = readRegistry, onTry = () => {}, args = ['/S'] } = {}) {
   for (let n = 1; ; n++) {
     onTry(n);
-    try { return await once(app, bundle, reg); }
+    try { return await once(app, bundle, reg, args); }
     catch (e) { e.tries = n; if (e.why === 'missing' || n >= tries) throw e; await new Promise((ok) => setTimeout(ok, pause)); }
   }
 }
