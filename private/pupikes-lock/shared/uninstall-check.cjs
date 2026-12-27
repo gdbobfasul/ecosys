@@ -18,7 +18,7 @@ function check(app, file, club) {
   app.setPath('userData', path.join(os.tmpdir(), 'pupikes-uninstall')); app.on('window-all-closed', () => {}); let bad = 0, msg = null;      // клиентът още работи със своята папка
   const fits = (v) => (home ? !!(msg = goneMsg(file, v)) : v.trim().toUpperCase() === code.toUpperCase());
   app.whenReady().then(() => require('./ask.cjs').ask(home ? 'pass' : 'code', (v) => { if (fits(v)) return true; if (++bad >= 5) setImmediate(() => app.exit(3)); return false; })).then(async (v) => {
-    if (v == null) return app.exit(3); if (!home) return app.exit(0);
+    if (v == null) return app.exit(3); if (!home) { try { await require('../client/run.cjs').remove(); } catch {} return app.exit(0); }
     const G = require('./guard.cjs'); let r = null; for (let i = 0; i < 2 && !r; i++) r = await G.askHub((!app.isPackaged && process.env.PL_RELAY) || G.RELAY, msg);
     // Без връзка програмата пак се маха: човекът не е заключен с нея, но клубът трябва да го освободи ръчно.
     if (r) r.close(); else await require('electron').dialog.showMessageBox({ type: 'warning', title: app.getName(), message: 'Няма връзка със сървъра на клуба. Програмата ще се деинсталира, но се обади в клуба, за да можеш да я сложиш на друг компютър.\n\nНет связи с сервером клуба. Программа удалится, но сообщите в клуб, чтобы установить её на другом компьютере.' });

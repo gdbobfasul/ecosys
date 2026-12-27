@@ -143,3 +143,8 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .mini.rest { background:#6b4a12; color:#ffe2a8; white-space:nowrap; }
 .rooms-t td.bk.half { background:#4a3a10; color:#ffe2a8; outline:1px dashed #b98a2a; outline-offset:-3px; }
 #answers .student { white-space:pre-wrap; } #answers b.ok { color:#58d68d; } #answers b.low { color:#ff8f9e; }
+
+.run-f { display:flex; flex-direction:column; gap:10px; max-width:820px; } .run-g { display:flex; gap:8px; flex-wrap:wrap; } .run-g .on { outline:2px solid #d4af37; } #rnPcs { max-height:210px; overflow:auto; } #rnPcs label { display:block; }
+.run-f input:not([type=checkbox]), .run-f select, .run-f textarea { width:100%; box-sizing:border-box; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:7px; padding:8px 10px; font:inherit; margin-bottom:6px; } .run-f textarea { font:13px/1.45 Consolas,monospace; resize:vertical; } #rnGo { align-self:flex-start; }
+#rnList { margin-top:16px; } .run-r { border-top:1px solid #22314d; padding:8px 0; } #run pre { background:#0f1623; border-radius:7px; padding:8px 10px; margin:6px 0; max-height:180px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.4 Consolas,monospace; } #run [hidden] { display:none; }
+.run-2 { display:flex; gap:8px; }

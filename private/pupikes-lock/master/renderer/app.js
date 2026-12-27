@@ -272,6 +272,8 @@ function fillActions(td, c) {
     }));
   }
   if (!LEARN && ADMIN() && c.kind === 'home' && c.bound && c.bound.length) { const b = mk(T('hbFree'), '', () => cmd({ action: 'freeHome', code: c.code })); b.title = T('hbFreeWhy'); wrap.appendChild(b); }      // развален или сменен компютър, който не може да се деинсталира
+  if (!LEARN && ADMIN() && c.kind !== 'unassigned') { const b = mk('🖥 Pupikes-Desk', '', async () => { if (await uiConfirm(T('rnSure', { what: 'Pupikes-Desk', n: 1, off: c.online ? 0 : 1 }))) { if (await runAct('run', { preset: 'desk', codes: [c.code] })) { runPick = { group: 'pick', codes: new Set([c.code]) }; runForm = null; openView('run'); } } }); wrap.appendChild(b); }
+  if (!LEARN && ADMIN() && c.kind !== 'unassigned') wrap.appendChild(mk(T('rnOne'), '', () => { runPick = { group: 'pick', codes: new Set([c.code]) }; runForm = null; openView('run'); }));
   wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code })));
   td.appendChild(wrap);
   studentsOf(td, c);
@@ -675,6 +677,59 @@ async function backupFlow() {
   const w = await uiForm(T('bkBack'), [{ key: 'i', label: T('bkWhich'), type: 'select', options: opts }]); if (!w || !(await uiConfirm(T('bkSure')))) return;
   const x = await window.api.backup({ do: 'restore', i: w.i === 'file' ? 'file' : Number(w.i) }); if (x && !x.ok && x.error !== 'cancel') await uiConfirm(T('bkBad'));
 }
+/* ── Команди до компютрите: всички офис, всички домашни или избрани. Формата не се преправя, докато се пише; обновяват се само списъците. ── */
+let runPick = { group: 'office', codes: new Set() }, runForm = null, runSeen = '', runOpen = new Set();
+// Заготовки: текстът в тях се сменя преди пращане
+const RUN_EX = [
+  ['Windows: optional feature', 'ps', "# Get-WindowsOptionalFeature -Online | Select-Object FeatureName, State\n$r = Enable-WindowsOptionalFeature -Online -FeatureName 'NetFx3' -All -NoRestart\nif ($r.RestartNeeded) { exit 3010 }"],
+  ['Windows: capability', 'ps', "# Get-WindowsCapability -Online | Select-Object Name, State\n$r = Add-WindowsCapability -Online -Name 'Media.MediaFeaturePack~~~~0.0.1.0'\nif ($r.RestartNeeded) { exit 3010 }"],
+  ['Program: .exe / .msi from address', 'ps', "$url = 'https://example.com/setup.exe'\n$args1 = '/S'            # .exe: /S  /silent  /quiet     .msi: /qn /norestart\n[Net.ServicePointManager]::SecurityProtocol = 'Tls12'\n$f = Join-Path $PSScriptRoot ([IO.Path]::GetFileName(([Uri]$url).LocalPath))\nInvoke-WebRequest $url -OutFile $f -UseBasicParsing\nif ($f -like '*.msi') { $p = Start-Process msiexec.exe ('/i \"' + $f + '\" ' + $args1) -PassThru } else { $p = Start-Process $f $args1 -PassThru }\n$null = $p.Handle; $p.WaitForExit(); exit $p.ExitCode"],
+  ['Registry', 'reg', "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Example]\n\"Name\"=\"text\"\n\"Number\"=dword:00000001"],
+  ['Service', 'ps', "Set-Service -Name 'Spooler' -StartupType Automatic\nStart-Service -Name 'Spooler'\nGet-Service -Name 'Spooler'"],
+  ['Firewall', 'ps', "New-NetFirewallRule -DisplayName 'Example' -Direction Inbound -Protocol TCP -LocalPort 27015 -Action Allow | Select-Object DisplayName, Enabled"],
+  ['Info', 'ps', "Get-ComputerInfo -Property OsName, OsVersion, WindowsEditionId, CsTotalPhysicalMemory\nGet-CimInstance Win32_VideoController | Select-Object Name, DriverVersion"],
+];
+const RUN_BAD = { nobody: 'rnNobody', 'no-key': 'rnNoKey', 'bad-app': 'rnBadApp', empty: 'rnEmpty' };
+async function runAct(action, payload) { const r = await window.api.ask({ action, payload }); if (r && !r.ok) await uiConfirm(T(RUN_BAD[r.error] || 'rmError')); refreshRun(); return r && r.ok; }
+async function refreshRun() {
+  const box = $('#run'), D = await window.api.getRuns(); if (!box || !D) return;
+  if (!runForm || runForm !== LANGCUR() || !box.firstChild) {
+    runForm = LANGCUR(); runSeen = '';
+    box.innerHTML = '<div class="rtitle"><b>' + esc(T('rnBtn')) + '</b></div><div class="run-f"><div class="run-g" id="rnTo"></div><div id="rnPcs"></div>' +
+      '<select id="rnWhat"><option value="own">' + esc(T('rnOwn')) + '</option><option value="app">' + esc(T('rnApp')) + '</option><option value="desk">🖥 Pupikes-Desk</option><option value="manager">Pupikes-Manager</option><option value="mfp">Media Feature Pack</option><option value="restart">' + esc(T('rnRestart')) + '</option></select>' +
+      '<div id="rnAppBox"><input id="rnApp" placeholder="VideoLAN.VLC" spellcheck="false"><div class="muted">' + esc(T('rnAppHint')) + '</div></div>' +
+      '<div id="rnOwnBox"><input id="rnTitle" maxlength="80" placeholder="' + esc(T('rnTitle')) + '"><div class="run-2"><select id="rnLang"><option value="ps">PowerShell</option><option value="cmd">CMD (.bat)</option><option value="reg">Registry (.reg)</option><option value="bash">Bash (Git Bash)</option></select><select id="rnEx"><option value="">📋 …</option>' + RUN_EX.map((x, i) => '<option value="' + i + '">' + esc(x[0]) + '</option>').join('') + '</select></div><textarea id="rnScript" rows="9" spellcheck="false"></textarea><label><input type="checkbox" id="rnUser"> ' + esc(T('rnUser')) + '</label></div>' +
+      '<label id="rnFreeL"><input type="checkbox" id="rnFree"> ' + esc(T('rnFree')) + '</label><div class="muted">' + esc(T('rnHome')) + '</div><button class="buy p" id="rnGo">' + esc(T('rnSend')) + '</button></div><div id="rnList"></div>';
+    const show = () => { const w = $('#rnWhat').value; $('#rnAppBox').hidden = w !== 'app'; $('#rnOwnBox').hidden = w !== 'own'; $('#rnFree').checked = w === 'restart'; }; $('#rnWhat').onchange = show; show(); $('#rnEx').onchange = (e) => { const x = RUN_EX[e.target.value]; e.target.value = ''; if (x) { $('#rnLang').value = x[1]; $('#rnScript').value = x[2]; $('#rnScript').focus(); } };
+    $('#rnTo').onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) { runPick.group = b.dataset.g; runSeen = ''; refreshRun(); } };
+    $('#rnPcs').onchange = (e) => { const c = e.target.value; if (e.target.checked) runPick.codes.add(c); else runPick.codes.delete(c); runSeen = ''; refreshRun(); };
+    $('#rnGo').onclick = async () => {
+      const S = (await window.api.getRuns()).pcs, to = runPick.group === 'pick' ? S.filter(p => runPick.codes.has(p.code)) : S.filter(p => p.kind === runPick.group), w = $('#rnWhat').value, off = to.filter(p => !p.online).length;
+      if (!to.length) return uiConfirm(T('rnNobody')); const what = w === 'app' ? $('#rnApp').value.trim() : w === 'own' ? $('#rnTitle').value.trim() || $('#rnScript').value.trim().split('\n')[0].slice(0, 60) : $('#rnWhat').selectedOptions[0].textContent;
+      if (!(await uiConfirm(T('rnSure', { what, n: to.length, off })))) return;
+      if (await runAct('run', { preset: w === 'own' ? null : w, app: $('#rnApp').value, title: $('#rnTitle').value, script: $('#rnScript').value, lang: $('#rnLang').value, as: $('#rnUser').checked ? 'user' : 'admin', free: $('#rnFree').checked, group: runPick.group, codes: [...runPick.codes] })) { $('#rnApp').value = $('#rnTitle').value = $('#rnScript').value = ''; }
+    };
+    $('#rnList').onclick = async (e) => {
+      const b = e.target.closest('[data-do]'); if (!b) return; const id = Number(b.dataset.id), code = b.dataset.code;
+      if (b.dataset.do === 'edit') { const r = (await window.api.getRuns()).runs.find(x => x.id === id); if (r) { $('#rnWhat').value = 'own'; show(); $('#rnTitle').value = r.title; $('#rnLang').value = r.lang; $('#rnScript').value = r.plain; $('#rnUser').checked = r.as === 'user'; $('#rnFree').checked = !!r.free; scrollTo(0, 0); } return; }
+      if (b.dataset.do === 'open') { if (!runOpen.delete(id)) runOpen.add(id); runSeen = ''; return refreshRun(); }
+      runAct({ again: 'runAgain', one: 'runAgain', stop: 'runStop', drop: 'runDrop' }[b.dataset.do], { id, ...(code && { codes: [code] }) });
+    };
+  }
+  const key = JSON.stringify([D, runPick.group, [...runPick.codes], [...runOpen]]); if (key === runSeen) return; runSeen = key;
+  const n = (k) => D.pcs.filter(p => p.kind === k), by = Object.fromEntries(D.pcs.map(p => [p.code, p])), top = $('#rnList').scrollTop;
+  $('#rnTo').innerHTML = [['office', T('rnAllOffice') + ' (' + n('office').length + ')'], ['home', T('rnAllHome') + ' (' + n('home').length + ')'], ['pick', T('rnPick')]].map(([g, l]) => '<button class="buy' + (runPick.group === g ? ' on' : ' ghost') + '" data-g="' + g + '">' + esc(l) + '</button>').join('');
+  const state = (p) => (!p.online ? T('stOffline') : p.run === 'need' ? '⚠ ' + T('rnsNeed') : p.run === 'old' ? '⚠ ' + T('rnOld') : '●');
+  $('#rnPcs').innerHTML = D.pcs.filter(p => runPick.group === 'pick' || p.kind === runPick.group).map(p => '<label class="rrow">' + (runPick.group === 'pick' ? '<input type="checkbox" value="' + esc(p.code) + '"' + (runPick.codes.has(p.code) ? ' checked' : '') + '> ' : '') + '<b>' + esc(p.name) + '</b> <span class="muted">' + esc(p.code) + ' · ' + esc(T(p.kind === 'office' ? 'kOffice' : 'kHome')) + ' · ' + esc(state(p)) + (p.fresh && p.fresh > Date.now() - 30 * 86400000 ? ' · ' + esc(T('rnFresh', { day: new Date(p.fresh).toLocaleDateString('bg-BG') })) : '') + '</span></label>').join('') || '<div class="muted">' + esc(T('rnNobody')) + '</div>';
+  const ST = { wait: ['⏳', 'rnsWait'], sent: ['⏳', 'rnsRun'], run: ['▶', 'rnsRun'], done: ['✓', 'rnsDone'], reboot: ['✓', 'rnsReboot'], fail: ['✗', 'rnsFail'], refused: ['✗', 'rnsRefused'], need: ['⚠', 'rnsNeed'], stop: ['■', 'rnsStop'] };
+  const btn = (d, id, label, code) => '<button class="mini" data-do="' + d + '" data-id="' + id + '"' + (code ? ' data-code="' + esc(code) + '"' : '') + '>' + esc(label) + '</button>';
+  $('#rnList').innerHTML = D.runs.map(r => {
+    const good = r.to.filter(t => t.s === 'done' || t.s === 'reboot').length, open = runOpen.has(r.id), wait = r.to.some(t => t.s === 'wait' || t.s === 'need'), going = r.to.some(t => t.s === 'sent' || t.s === 'run'), title = r.title === 'Restart' ? T('rnRestart') : r.title;
+    const rest = r.missing.filter(c => !r.to.some(t => t.code === c));
+    return '<div class="run-r"><div><button class="mini" data-do="open" data-id="' + r.id + '">' + (open ? '▾' : '▸') + '</button> <b>' + esc(title) + '</b> <span class="muted">' + clock(r.at, true) + ' · ' + esc(r.group ? T(r.group === 'office' ? 'rnAllOffice' : 'rnAllHome') : T('rnPick')) + '</span> · ' + good + '/' + (r.to.length + rest.length) + ' ✓ ' + (r.missing.length ? btn('again', r.id, T('rnRest', { n: r.missing.length })) : '') + ' ' + (wait ? btn('stop', r.id, T('rnStop')) : '') + ' ' + (r.own ? btn('edit', r.id, '✎') : '') + ' ' + (going ? '' : btn('drop', r.id, T('aRemove'))) + '</div>' +
+      (open ? '<pre>' + esc(r.script) + '</pre>' + r.to.map(t => { const [i, k] = ST[t.s] || ['', 'rnsWait']; return '<div class="rrow">' + i + ' <b>' + esc(by[t.code] ? by[t.code].name : t.code) + '</b> — ' + esc(T(k)) + ' <span class="muted">' + clock(t.at, true) + '</span> ' + (by[t.code] && !['wait', 'need', 'sent', 'run'].includes(t.s) ? btn('one', r.id, T('rnHere'), t.code) : '') + (t.log ? '<pre>' + esc(t.log) + '</pre>' : '') + '</div>'; }).join('') + rest.map(c => '<div class="rrow">○ <b>' + esc(by[c] ? by[c].name : c) + '</b> — ' + esc(T('rnsNew')) + ' ' + btn('one', r.id, T('rnHere'), c) + '</div>').join('') : '') + '</div>';
+  }).join(''); $('#rnList').scrollTop = top;
+}
 async function showNew() { const v = await window.api.getNew(), b = $('#newver'); if (!b) return; b.style.display = v ? '' : 'none'; if (v) b.textContent = '⬆ ' + T('upNew', { v }); }
 /* ── Менюто: всички услуги са наравно и винаги се виждат (курсовете са подменю на „Обучения“).
       Натискането само отваря раздела — второ натискане не го затваря. ── */
@@ -878,6 +933,7 @@ function refreshOpenPanels(tick) {
   if ($('#acct').style.display !== 'none') refreshAcct();
   if ($('#answers') && $('#answers').style.display !== 'none') refreshAnswers();
   if ($('#ai') && $('#ai').style.display !== 'none') refreshAI();
+  if ($('#run') && $('#run').style.display !== 'none') refreshRun();
 }
 
 async function init() {

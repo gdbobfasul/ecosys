@@ -19,7 +19,7 @@ class Doc(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
         if tag in('h1','h2'): self.cur=[]; self.curtag=tag
-        elif tag=='p': self.cur=[]; self.curtag='p'
+        elif tag=='p': self.cur=[]; self.curtag='p'; self.keep=a.get('class')=='decl'
         elif tag=='li': self.cur=[]; self.curtag='li'
         elif tag in('b','strong'): self.bold+=1
         elif tag=='span' and a.get('class')=='l':
@@ -34,7 +34,7 @@ class Doc(HTMLParser):
             lvl='1' if tag=='h1' else '2'; st='H1' if tag=='h1' else 'H2'
             self.out.append('<text:h text:style-name="%s" text:outline-level="%s">%s</text:h>'%(st,lvl,''.join(self.cur))); self.cur=None
         elif tag=='p':
-            self.out.append('<text:p text:style-name="P">%s</text:p>'%''.join(self.cur)); self.cur=None
+            self.out.append('<text:p text:style-name="%s">%s</text:p>'%('PK' if self.keep else 'P',''.join(self.cur))); self.cur=None
         elif tag=='li':
             self.out.append('<text:list-item><text:p text:style-name="LI">%s</text:p></text:list-item>'%''.join(self.cur)); self.cur=None
         elif tag=='ul':
@@ -51,7 +51,7 @@ class Doc(HTMLParser):
     def render_table(self, rows, n):
         s=['<table:table table:style-name="Tbl">','<table:table-column table:number-columns-repeated="%d"/>'%n]
         for r in rows:
-            s.append('<table:table-row>')
+            s.append('<table:table-row table:style-name="TR">')
             for i in range(n):
                 hdr,txt=(r[i] if i<len(r) else (False,''))
                 st='TH' if hdr else 'TD'; cst='TcTH' if hdr else 'TcTD'
@@ -62,9 +62,12 @@ class Doc(HTMLParser):
 
 STYLES=('<office:automatic-styles>'
 '<text:list-style style:name="L"><text:list-level-style-bullet text:level="1" text:bullet-char="\u2022"><style:list-level-properties text:space-before="0.2cm" text:min-label-width="0.5cm"/></text:list-level-style-bullet></text:list-style>'
-'<style:style style:name="H1" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0cm" fo:text-indent="0cm" fo:margin-top="0.3cm" fo:margin-bottom="0.2cm" fo:border-bottom="0.06cm solid #333333" fo:padding-bottom="0.1cm" fo:keep-with-next="always"/><style:text-properties fo:text-transform="uppercase" fo:font-size="16pt" fo:font-weight="bold" style:font-size-asian="16pt" style:font-weight-asian="bold" style:font-size-complex="16pt" style:font-weight-complex="bold"/></style:style>'
-'<style:style style:name="H2" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0cm" fo:text-indent="0cm" fo:margin-top="0.3cm" fo:margin-bottom="0.12cm" fo:keep-with-next="always"/><style:text-properties fo:font-size="13pt" fo:font-weight="bold" style:font-size-asian="13pt" style:font-weight-asian="bold" style:font-size-complex="13pt" style:font-weight-complex="bold"/></style:style>'
+'<style:style style:name="H1" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0cm" fo:text-indent="0cm" fo:margin-top="0.3cm" fo:margin-bottom="0.2cm" fo:border-bottom="0.06cm solid #333333" fo:padding-bottom="0.1cm" fo:keep-with-next="always"/><style:text-properties fo:text-transform="uppercase" fo:font-size="18pt" fo:font-weight="bold" style:font-size-asian="18pt" style:font-weight-asian="bold" style:font-size-complex="18pt" style:font-weight-complex="bold"/></style:style>'
+'<style:style style:name="H2" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0cm" fo:text-indent="0cm" fo:margin-top="0.3cm" fo:margin-bottom="0.12cm" fo:keep-with-next="always"/><style:text-properties fo:font-size="15pt" fo:font-weight="bold" style:font-size-asian="15pt" style:font-weight-asian="bold" style:font-size-complex="15pt" style:font-weight-complex="bold"/></style:style>'
+'<style:style style:name="H2N" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0cm" fo:text-indent="0cm" fo:margin-top="0.3cm" fo:margin-bottom="0.12cm" fo:keep-with-next="always" fo:break-before="page"/><style:text-properties fo:font-size="15pt" fo:font-weight="bold" style:font-size-asian="15pt" style:font-weight-asian="bold" style:font-size-complex="15pt" style:font-weight-complex="bold"/></style:style>'
 '<style:style style:name="P" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.1cm" fo:margin-bottom="0.1cm"/></style:style>'
+'<style:style style:name="TR" style:family="table-row"><style:table-row-properties fo:keep-together="always"/></style:style>'
+'<style:style style:name="PK" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.1cm" fo:margin-bottom="0.1cm" fo:keep-with-next="always"/></style:style>'
 '<style:style style:name="LI" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.05cm" fo:margin-bottom="0.05cm"/></style:style>'
 '<style:style style:name="TD" style:family="paragraph" style:parent-style-name="Standard"/>'
 '<style:style style:name="TH" style:family="paragraph" style:parent-style-name="Standard"><style:text-properties fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold"/></style:style>'
@@ -91,11 +94,12 @@ MANIFEST=('<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:mani
  '<manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>'
  '</manifest:manifest>')
 STYLES_XML=('<?xml version="1.0" encoding="UTF-8"?>\n<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
- 'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.2">'
- '<office:styles><style:default-style style:family="paragraph"><style:text-properties fo:font-family="Arial" fo:font-size="11pt" fo:language="bg" fo:country="BG" style:font-size-asian="11pt" style:font-size-complex="11pt"/></style:default-style>'
- '<style:style style:name="Standard" style:family="paragraph" style:class="text"><style:text-properties fo:font-size="11pt" fo:language="bg" fo:country="BG"/></style:style></office:styles>'
- '<office:automatic-styles><style:page-layout style:name="A4"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="1.8cm" fo:margin-bottom="1.8cm" fo:margin-left="2cm" fo:margin-right="2cm"/></style:page-layout></office:automatic-styles>'
- '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="A4"/></office:master-styles></office:document-styles>')
+ 'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.2">'
+ '<office:styles><style:default-style style:family="paragraph"><style:text-properties fo:font-family="&apos;Times New Roman&apos;" style:font-family-generic="roman" fo:font-size="14pt" fo:language="bg" fo:country="BG" style:font-size-asian="14pt" style:font-size-complex="14pt"/></style:default-style>'
+ '<style:style style:name="Standard" style:family="paragraph" style:class="text"><style:text-properties fo:font-size="14pt" fo:language="bg" fo:country="BG"/></style:style></office:styles>'
+ '<office:automatic-styles><style:page-layout style:name="A4"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="1.8cm" fo:margin-bottom="1.8cm" fo:margin-left="2cm" fo:margin-right="2cm"/><style:footer-style><style:header-footer-properties fo:min-height="1.2cm" fo:margin-top="0.5cm"/></style:footer-style></style:page-layout>'
+ '<style:style style:name="Foot" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:padding-top="0.25cm" fo:border-top="0.02cm solid #333333" fo:border-bottom="none" fo:border-left="none" fo:border-right="none"><style:tab-stops><style:tab-stop style:position="17cm" style:type="right"/></style:tab-stops></style:paragraph-properties></style:style></office:automatic-styles>'
+ '<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="A4"><style:footer><text:p text:style-name="Foot">@SIGN@<text:tab/>Страница <text:page-number text:select-page="current">1</text:page-number> от <text:page-count>1</text:page-count></text:p></style:footer></style:master-page></office:master-styles></office:document-styles>')
 META_XML=('<?xml version="1.0" encoding="UTF-8"?>\n<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
  'xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" office:version="1.2"><office:meta></office:meta></office:document-meta>')
 
@@ -109,6 +113,8 @@ def build(htmlfile, odtfile):
     body_m=re.search(r'<body[^>]*>(.*)</body>', html, re.S); src=body_m.group(1)
     d=Doc(); d.feed(src)
     body=group_lists(''.join(d.out))
+    # плащането и подписите: цели на своя страница
+    body,n=re.subn(r'"H2"( text:outline-level="2">(?:Заплащане и подпис|Описание и цени по ценоразпис)<)', r'"H2N"\1', body); assert n>=1, odtfile
     content=content_xml(STYLES, body)
     with zipfile.ZipFile(odtfile,'w') as z:
         # mimetype първо, без компресия
@@ -116,7 +122,8 @@ def build(htmlfile, odtfile):
         z.writestr(zi,'application/vnd.oasis.opendocument.text')
         z.writestr('META-INF/manifest.xml', MANIFEST)
         z.writestr('content.xml', content)
-        z.writestr('styles.xml', STYLES_XML)
+        # подписва се всяка страница
+        z.writestr('styles.xml', STYLES_XML.replace('@SIGN@', 'Подпис на курсиста: ______________________' if re.search(r'Dogovor-0[1-6]', odtfile) else 'Подпис на клиента: ______________________'))
         z.writestr('meta.xml', META_XML)
 
 d=sys.argv[1]

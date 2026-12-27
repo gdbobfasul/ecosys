@@ -13,4 +13,4 @@ function write(file, values) {
   }
   fs.writeFileSync(file + '.tmp', t); fs.renameSync(file + '.tmp', file);
 }
-module.exports = { read, write, ADMIN: 'CLUB_ADMIN_PASS', MOD: 'CLUB_MOD_PASS', BRIDGE: 'PUPIKES_LOCK_OPERATOR_PASSWORD', SIGN: 'CLUB_SIGN_KEY' };
+module.exports = { read, write, ADMIN: 'CLUB_ADMIN_PASS', MOD: 'CLUB_MOD_PASS', BRIDGE: 'PUPIKES_LOCK_OPERATOR_PASSWORD', SIGN: 'CLUB_SIGN_KEY', RUN: 'CLUB_RUN_KEY' };

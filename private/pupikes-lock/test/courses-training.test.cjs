@@ -107,6 +107,10 @@ test('клубът: не продава и не заключва компютъ�
   assert.strictEqual(lock(at('2027-04-15', 18, 30)), false); assert.strictEqual(lock(at('2027-04-15', 19, 0)), true); assert.strictEqual(lock(at('2027-04-16', 18, 30)), true);
   assert.strictEqual(q(17).error, 'busy'); assert(q(19).ok);
 });
+test('машинопис вкъщи няма: нито при записване, нито с преместване', () => {
+  const s = {}; assert.strictEqual(enroll(s, { course: 'typing', period: 'm1' }).error, 'no-place'); assert(enroll(s, { course: 'typing', period: 'm1', place: 'club' }).ok);
+  const e = s.enrollments[0]; assert.strictEqual(T.toHome(s, e.id).error, 'no-place'); assert.strictEqual(e.place, 'club');
+});
 test('смяна на мястото: заетото не се дава; към вкъщи освобождава', () => {
   const s = {}; many(s, 2, Y); const [a, b] = s.enrollments; assert.strictEqual(T.setSeat(s, a.id, 3, { now: NOW }).error, 'no-computer'); assert(T.setSeat(s, a.id, 6, { now: NOW }).ok);
   const was = M.report(s).total; assert(T.toHome(s, b.id).ok); assert.strictEqual(M.report(s).total, was); assert(T.setSeat(s, a.id, 3, { now: NOW }).ok);

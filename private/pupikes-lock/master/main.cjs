@@ -45,6 +45,7 @@ get('get-groups', () => server.groups());
 get('get-rooms', (q) => server.rooms(q));
 get('get-printed', () => server.printed());
 get('get-service', () => server.service());
+get('get-runs', () => server.runs.view(), true);
 get('get-new', () => fresh && fresh.version, true);
 get('install-new', () => { if (!fresh || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
 // Копията: do = state | now | copies | restore | file
@@ -100,7 +101,7 @@ app.whenReady().then(async () => {
   if (!await machineCheck()) return;
   access = new Access(path.join(app.getPath('userData'), 'access.json'), SECRETS);
   server = new LockServer({
-    store: loadStore(), saveStore, media, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN),
+    store: loadStore(), saveStore, media, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN), runKey: () => ENV.read(SECRETS, ENV.RUN), siteAuth: () => { const p = ENV.read(SECRETS, 'APK_GATE_PASS'); return p ? Buffer.from((ENV.read(SECRETS, 'APK_GATE_USER') || 'pupikes') + ':' + p).toString('base64') : ''; },
     onChange: (kind, data) => {
       if (kind === 'list') pushList();
       else if (kind === 'error' && win) win.webContents.send('server-error', data);

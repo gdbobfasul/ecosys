@@ -12,7 +12,7 @@ const { AgentLogic } = require('./agent-logic.cjs');
 let bridge = null; try { bridge = require('../shared/ai-install-bridge.cjs'); } catch {}
 const G = require('../shared/guard.cjs'), LAN = require('../shared/lan.cjs'), { ask } = require('../shared/ask.cjs');
 const updater = require('../shared/pupikes-updater/pupikes-updater.cjs');   // пуска го launch.cjs
-global.__plBusy = () => (!!session && session.status === 'active') || (!!learn && learn.busy());
+global.__plBusy = () => (!!session && session.status === 'active') || (!!learn && learn.busy()) || (!!runs && runs.busy());
 
 const HOME = global.__plClub === 'home', NAME = app.getName();   // домашната програма никога не заключва, каквото и да дойде отвън
 const DEV = !!process.env.PL_DEV;                      // мек режим: заключващите прозорци не са kiosk
@@ -35,7 +35,7 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
-let agent = null, lastWarnMin = null, learn = null;
+let agent = null, lastWarnMin = null, learn = null, runs = null;
 
 /* ---------- връзка с мастера ---------- */
 let curUrl = null;
@@ -86,13 +86,13 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: G.machine().macs, status: s.status, remainingSec: s.remainingSec, disks: lastDisks, pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
+function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: G.machine().macs, status: s.status, remainingSec: s.remainingSec, disks: lastDisks, run: runs.can(), pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
 function setKind(kind, slot) { agent.setAssign(kind, slot); cfg.assign = { kind, slot }; saveCfg(); }
 function onMsg(m) {
-  if (learn && learn.onMsg(m)) return;
+  if (learn && learn.onMsg(m)) return; if (runs && runs.onMsg(m)) return;
   switch (m.type) {
     case 'away': if (learn) learn.online(false); break;             // програмата на администратора в момента не е пусната
     case 'kicked':                                                   // курсистът е влязъл от друг компютър → тук излиза
@@ -104,6 +104,7 @@ function onMsg(m) {
       if (m.reason === 'reinstall') { asking = false; foreign('reinstall', (text) => { contactText = null; safeSend({ type: 'contact', text }); }); } break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
+      runs.online();
       if (curUrl !== RELAY && !cfg.masterUrl) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(HOME ? 'Свързан с администратора като домашен компютър.' : 'Свързан с администратора като офис компютър. Номерът и кодът му се виждат в неговата програма.'); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
@@ -283,6 +284,7 @@ async function exitAsk() {
   }) == null) return;
   log('изход от оператора'); app.__allowQuit = true; app.quit();
 }
+async function allowRuns() { const ok = await runs.setup(); tell(ok ? 'Готово: администраторът може да инсталира и настройва този компютър.' : 'Не е разрешено. Може и по-късно от тази икона.'); safeSend({ type: 'run-ready', run: runs.can() }); }
 function createTray() {
   const img = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAOUlEQVR42mNgGAWjYBSMglEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBQMAwAAG4wAAUjH6TkAAAAASUVORK5CYII=');
   tray = new Tray(img);
@@ -291,6 +293,7 @@ function createTray() {
     { type: 'separator' },
     ...(HOME ? [{ label: 'Pupikes-Install-n-Learn', click: () => learn.open() }] : []),
     updater.trayItem(menu),
+    ...(!HOME && runs && !runs.ready() ? [{ label: 'Разреши команди от администратора', click: () => allowRuns().then(menu) }] : []),
     { label: 'Изход (оператор)', click: exitAsk },
   ]));
   menu(); if (HOME) tray.on('click', () => learn.open());
@@ -323,7 +326,12 @@ else {
       } else app.setLoginItemSettings({ openAtLogin: true });
     } catch {}
     learn = require('./learn.cjs')({ home: HOME, code: cfg.code, send: safeSend, log, tell, onResult: (m) => { agent.setTaskStatus(m.taskId, m.status); evalLock(); }, start: (!app.isPackaged && global.__plLearn) || null });
+    const K = require('../shared/club-key.json').run;
+    runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: require('./tools.cjs')({ dir: app.getPath('userData'), log }),
+      confirm: async (j) => { let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
     createTray();
+    // Залата: при ръчно пускане (след инсталиране) веднъж се пита за командите на клуба; после — от иконата до часовника.
+    if (global.__plClub === 'office' && app.isPackaged && !DEV && !process.argv.includes('--hidden') && !runs.ready() && !cfg.runAsked) { cfg.runAsked = true; saveCfg(); setTimeout(allowRuns, 4000); }
     if (HOME && !process.argv.includes('--hidden')) learn.open();                // при включване на компютъра тръгва тихо
 
     session.restore();                          // ← рестарт/ток: продължаваме с оставащото време
