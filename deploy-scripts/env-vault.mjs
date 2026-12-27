@@ -86,5 +86,15 @@ if (cmd === 'lock') {
   const plain = await openVault();
   console.log('✓ Копието се отваря.');
   if (fs.existsSync(ENV) && fs.readFileSync(ENV).equals(plain)) console.log('✓ Еднакво е с текущия .env.');
-  else { console.log('! Различно е от текущия .env — пусни lock.'); process.exit(2); }
+  else {
+    console.log(fs.existsSync(ENV) ? '! Копието е различно от текущия .env.' : '! На този компютър няма .env.');
+    if (fs.existsSync(ENV)) {                          // само имената, никога стойностите
+      const vars = (t) => new Map(t.toString('utf8').split(/\r?\n/).map((l) => l.match(/^\s*([A-Za-z_]\w*)\s*=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
+      const now = vars(fs.readFileSync(ENV)), old = vars(plain), show = (t, l) => { if (l.length) console.log(`  ${t}: ${l.join(', ')}`); };
+      show('Има ги само в текущия .env', [...now.keys()].filter((k) => !old.has(k)));
+      show('Има ги само в заключеното копие', [...old.keys()].filter((k) => !now.has(k)));
+      show('С друга стойност', [...now.keys()].filter((k) => old.has(k) && old.get(k) !== now.get(k)));
+    }
+    process.exit(2);
+  }
 } else die('Употреба: node deploy-scripts/env-vault.mjs lock | unlock | check');

@@ -2,6 +2,7 @@
 // Шифровани архиви на папки, които не бива да се виждат в публичното хранилище. С една парола заключва и паролите (.env).
 //   node deploy-scripts/folder-vault.mjs lock <папка> [<папка>…]     папка → zip → шифър → private/configs/vaults/<име>.vault.NNN
 //   node deploy-scripts/folder-vault.mjs unlock <име> <нова папка>   архивът → нова папка (не презаписва съществуваща)
+//   node deploy-scripts/folder-vault.mjs unlock-all                  всичко от заключването: паролите (.env) и папките (точка 102 в менюто)
 //   node deploy-scripts/folder-vault.mjs check <име> [<име>…]        отварят ли се архивите
 // Архивът не минава през диска незашифрован. scrypt + AES-256-GCM. Забравена парола = не се отваря.
 import fs from 'node:fs';
@@ -28,6 +29,42 @@ async function ask(label) {
     const on = (chunk) => { for (const ch of chunk) { if (ch === '\u0003') return end(reject, new Stop('Отказано')); if (ch === '\r' || ch === '\n') return end(resolve, pw); if (ch === '\u007f' || ch === '\b') pw = [...pw].slice(0, -1).join(''); else if (ch >= ' ') pw += ch; } };
     inp.on('data', on);
   });
+}
+
+// Обикновен въпрос с да/не (отговорът се вижда)
+async function yes(label) {
+  process.stdout.write(label); if (!process.stdin.isTTY) return /^(y|yes|д|да)$/i.test((await ask('')).trim());
+  const { createInterface } = await import('node:readline/promises'), r = createInterface({ input: process.stdin }); const a = await r.question(''); r.close(); return /^(y|yes|д|да)$/i.test(a.trim());
+}
+async function unpack(name, pw, to) {
+  const zip = path.resolve(to) + '.zip.tmp'; fs.mkdirSync(path.dirname(zip), { recursive: true });
+  try { await open(DIR, name, pw, zip); fs.mkdirSync(to, { recursive: true }); const r = spawnSync(TAR, ['--options', 'hdrcharset=UTF-8', '-xf', zip, '-C', path.resolve(to)], { encoding: 'utf8', windowsHide: true }); if (r.status !== 0) stop('Разархивиране: ' + r.stderr); }
+  finally { fs.rmSync(zip, { force: true }); }
+}
+// Всичко от lock наведнъж. Нищо съществуващо не се презаписва без въпрос; папките отиват до проекта, извън git.
+async function unlockAll() {
+  const conf = path.resolve(DIR, '..'), root = path.resolve(conf, '..', '..'), envFile = path.join(conf, '.env');
+  const env = (cmd, pw) => { const r = spawnSync(process.execPath, [path.join(HERE, 'env-vault.mjs'), cmd], { input: pw + '\n', encoding: 'utf8', windowsHide: true, env: { ...process.env, ENV_VAULT_DIR: conf } }); return { code: r.status, out: (r.stdout || '').trimEnd(), err: (r.stderr || '').trim() }; };
+  const names = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith('.vault.json')).map((f) => f.slice(0, -11)) : [];
+  const pw = await ask('Парола (не се вижда, докато пишеш): '); if (!pw.trim()) stop('Празна парола.');
+  const c = env('check', pw); if (c.code !== 0 && c.code !== 2) stop(c.err.replace(/^✗ /, '') || 'Паролите (.env) не се отвориха.');
+  console.log('✓ паролата е вярна');
+  const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), out = path.join(path.dirname(root), `${path.basename(root)}-otkliucheno`, `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`);
+  let left = false;
+  for (const n of names) {
+    console.log('… ' + n); await unpack(n, pw, path.join(out, n + '.tmp')); const from = path.join(out, n + '.tmp', n), home = path.join(root, n);
+    const to = n === 'keystores' && !fs.existsSync(home) ? home : path.join(out, n);
+    if (to === home) fs.cpSync(from, to, { recursive: true, errorOnExist: true, force: false }); else { fs.renameSync(from, to); left = true; }
+    fs.rmSync(path.join(out, n + '.tmp'), { recursive: true, force: true }); console.log(`✓ ${n} → ${to}`);
+  }
+  if (!left) fs.rmSync(out, { recursive: true, force: true });
+  if (c.code === 0) console.log('✓ паролите (.env) вече са същите — нищо за смяна');
+  else {
+    const have = fs.existsSync(envFile); if (have) console.log(c.out.split('\n').filter((l) => !l.startsWith('✓')).join('\n'));
+    if (have && !await yes('Да сменя ли текущия .env със заключеното копие? Текущият се пази до него. (y = да, Enter = не): ')) console.log('  .env не е пипан.');
+    else { const r = env('unlock', pw); if (r.code !== 0) stop('Паролите (.env): ' + r.err); console.log(r.out); }
+  }
+  if (left) console.log(`\n⚠ В ${out} има отключени ключове и файлове. Изтрий папката, щом вземеш каквото ти трябва.`);
 }
 
 // zip на папката направо в шифъра, на части до 45 MB (границата на GitHub е 100 MB за файл)
@@ -70,11 +107,10 @@ async function main([cmd, ...args]) {
     console.log('Готово. Заключено е на този компютър; в git се качва от старт-менюто, точка 101 (или кажи на Claude „готово“).');
   } else if (cmd === 'unlock' && args.length === 2) {
     const [name, to] = args; if (fs.existsSync(to)) stop('Папката вече съществува, избери нова: ' + to);
-    const pw = await ask('Парола: '), zip = path.resolve(to) + '.zip.tmp';
-    try { await open(DIR, name, pw, zip); fs.mkdirSync(to, { recursive: true }); const r = spawnSync(TAR, ['--options', 'hdrcharset=UTF-8', '-xf', zip, '-C', path.resolve(to)], { encoding: 'utf8', windowsHide: true }); if (r.status !== 0) stop('Разархивиране: ' + r.stderr); }
-    finally { fs.rmSync(zip, { force: true }); }
+    await unpack(name, await ask('Парола: '), to);
     console.log('✓ Възстановено в ' + path.resolve(to));
+  } else if (cmd === 'unlock-all') { await unlockAll();
   } else if (cmd === 'check' && args.length) { const pw = await ask('Парола: '); for (const n of args) { await open(DIR, n, pw); console.log('✓ отваря се: ' + n); } }
-  else stop('Употреба: node deploy-scripts/folder-vault.mjs lock <папка>… | unlock <име> <нова папка> | check <име>…');
+  else stop('Употреба: node deploy-scripts/folder-vault.mjs lock <папка>… | unlock <име> <нова папка> | unlock-all | check <име>…');
 }
 main(process.argv.slice(2)).catch((e) => { console.error('✗ ' + (e instanceof Stop ? e.message : e.stack)); process.exitCode = 1; });

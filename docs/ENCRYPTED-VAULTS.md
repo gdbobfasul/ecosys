@@ -63,6 +63,14 @@ git push
 
 ## Отключване (нов компютър, загубен диск)
 
+**Най-лесно:** точка **102** в старт-менюто (`node deploy-scripts/folder-vault.mjs unlock-all`). Една парола за всичко:
+
+- `.env` — ако е различен, показва имената на различните пароли и пита, преди да го смени; старият се пази като `.env.replaced-<време>`;
+- `keystores` — връща се на мястото си, само ако липсва;
+- другите папки (и `keystores`, ако вече я има) отиват в нова папка `D:\Pupikes-otkliucheno\<дата-час>`, извън git. Изтрий я, щом вземеш каквото ти трябва.
+
+По отделно:
+
 ```
 node deploy-scripts/env-vault.mjs unlock
 node deploy-scripts/folder-vault.mjs unlock keystores D:\vazstanoveno
