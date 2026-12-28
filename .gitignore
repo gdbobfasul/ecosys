@@ -250,3 +250,10 @@ private/pupikes-authsync/data/
 
 # company registration certificate: stays only on this computer
 private/configs/svidetelstvo-*.pdf
+
+# Пакетите със снимки към уроците: прави ги deploy-scripts/lesson-pics.mjs
+/apk/*.pack
+
+# Пълните уроци и снимките им влизат в git само като архив: private/uroci-arhiv/uroci.zip
+/private/pupikes-lock/shared/lessons-full/
+/private/pupikes-lock/lesson-pics/src/
