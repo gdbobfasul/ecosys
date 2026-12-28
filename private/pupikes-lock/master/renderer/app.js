@@ -313,6 +313,10 @@ function fillActions(td, c) {
   if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => unlockPc(c.code)));
   if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   const office = c.kind === 'office' && !LEARN;
+  if (office && c.online) wrap.appendChild(mk('🎓 ' + T('aDemo'), '', async () => {                // показва урок веднага, без записване и плащане
+    const a = await uiForm(T('aDemo') + (c.slot ? ' — №' + c.slot : ''), [{ key: 'course', label: T('tfCourse'), type: 'select', value: 'programming', options: COURSES().map(([v, l]) => ({ value: v, label: l })) }]); if (!a) return;
+    const r = await window.api.ask({ action: 'demo', code: c.code, payload: { course: a.course } }); if (!r || !r.ok) uiConfirm(T(r && r.error === 'offline' ? 'ulOff' : 'rmError', { code: c.code }));
+  }));
   if (office) {
     wrap.appendChild(mk(T('aNote'), '', async () => {
       const text = await uiPrompt(T('promptNote'), ''); if (text == null) return;

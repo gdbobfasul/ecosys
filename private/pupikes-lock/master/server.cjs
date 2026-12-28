@@ -251,6 +251,7 @@ class LockServer {
         if (e) { if (!((e.code && e.code === code) || (ws.__user && e.user === ws.__user) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot))) return; e.lang = m.lang; this.saveStore(); } else l.lang = ws.__lang = m.lang;
         this._syncEnrolls(code);
       } else if (m.type === 'train-answer' && code) {
+        if (this._demos && this._demos.has(Number(m.id))) return;      // примерен урок: нищо не се записва
         const own = this.store.enrollments.find(x => x.id === Number(m.id)), pc = this.store.computers[code] || {}, his = own && ((own.code && own.code === code) || (ws.__user && own.user === ws.__user) || (pc.kind === 'office' && own.slot != null && Number(own.slot) === pc.slot)) ? own : null;
         const res = Array.isArray(m.given) ? his && this._score(his, String(m.dateKey), m.given, LL.CODES.includes(m.lang) ? m.lang : 'bg') : null; if (Array.isArray(m.given) && !res) return;
         const rec = M.recordAnswer(this.store, { enroll: his ? his.id : null, score: res && res.score, exam: res && res.exam, audio: typeof m.audio === 'string' && m.audio.length < 2e6 && /^data:audio\/webm;base64,[A-Za-z0-9+/=]+$/.test(m.audio) ? m.audio : null, code, name: ws.__user ? (LOGIN.find(this.store.students, ws.__user) || {}).name : this._seatName(code, m), course: m.course, groupStart: m.groupStart, dateKey: m.dateKey, lessonNo: res ? res.no : m.lessonNo, taskId: m.taskId, text: res ? res.text : String(m.text || '').slice(0, 20000), drawing: /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(m.drawing || '') ? m.drawing : null });
@@ -355,6 +356,23 @@ class LockServer {
     const d = this._lessonsOf(e, lang, date), l = d && CRS.lessonOn({ entries: d.group.entries, lessons: d.course.lessons }, date), ex = l && l.lesson && l.lesson.ex; if (!ex || !ex.length) return null;
     const cut = (s) => String(s == null ? '' : s).slice(0, 5000), g = ex.map((_x, i) => { const v = given[i]; return v == null ? null : typeof v === 'object' ? { text: cut(v.text), sec: Number(v.sec) || 0, skip: v.skip === true } : cut(v); }), r = GRADE.score(ex, g);
     return { exam: l.lesson.type === 'exam', no: l.no, score: { percent: r.percent, right: r.right, total: r.total, skipped: r.skipped, cpm: r.cpm, acc: r.acc, wrong: ex.map((x, i) => (r.ok[i] === false ? { q: x.q + (x.type === 'order' || x.type === 'dict' ? ': ' + x.a : ''), a: x.a, v: g[i] && g[i].text != null ? g[i].text : g[i] } : null)).filter(Boolean).slice(0, 40) }, text: ex.map((x, i) => (x.type === 'free' && g[i] ? x.q + '\n' + g[i] : '')).filter(Boolean).join('\n\n') };
+  }
+  // Примерен урок: първият урок с упражнения се отваря веднага на компютър в залата, за да се покаже как работи.
+  // Няма записване, плащане и график; отговорите не се пазят. След минута се маха от списъка на компютъра, отвореният урок остава.
+  _demo(code, course) {
+    const c = this.store.computers[code], l = this.live.get(code), period = (CRS.PERIODS[course] || []).slice(-1)[0], sign = this._signKey();
+    if (!c || c.kind !== 'office' || !period) return { ok: false, error: 'not-office' };
+    if (!l || !l.online) return { ok: false, error: 'offline' };
+    const id = this._demoId = Math.max((this._demoId || 0) + 1, Math.floor(Date.now() / 1000)), start = CRS.nextStart(), today = CRS.dateKey(new Date()), lang = l.lang || 'bg';
+    const g = { id, course, period, start, from: '00:00', to: '23:59', go: true }, e = { id, name: '', course, period, place: 'club', slot: c.slot, group: id, groupStart: today, endTs: null };
+    const all = TR.courseData({ groups: [g], enrollments: [e], holidays: this.store.holidays }, e, LL.data(lang)), days = all ? all.group.entries.filter(x => x.kind === 'core').slice(0, 8) : []; if (!days.length) return { ok: false, error: 'bad-enrollment' };
+    const d = EXR.attach({ ...all, group: { ...all.group, start: today, entries: days } }, lang), x = d.group.entries.find(y => d.course.lessons[y.i].ex.length) || d.group.entries[0];   // първият урок с упражнения
+    d.course.lessons = [d.course.lessons[x.i]]; d.group.entries = [{ ...x, i: 0, date: today }];
+    (this._demos = this._demos || new Set()).add(id);
+    if (l.status === 'waiting' || l.status === 'expired') this._send(code, { type: 'unlock' });
+    this._send(code, sign ? SEAL.sealCourse(sign, code, d) : d);
+    setTimeout(() => { const n = this.live.get(code); if (n && n.online) this._send(code, { type: 'courses', ids: Object.keys(n.enrolls || {}).map(Number), marks: n.marks ? JSON.parse(n.marks) : {} }); }, this._demoMs || 60000).unref();
+    return { ok: true, id };
   }
   _syncEnrolls(only) {
     if (!this._places) return;
@@ -789,6 +807,7 @@ class LockServer {
     // ── Обучения (само в Pupikes-Install-n-Learn) ──
     if (action === 'trainOptions') return { ok: true, options: TR.options(S, payload.course), time: CRS.courseTime(payload.course), known: !!LOGIN.find(S.students, payload.user), pass: LOGIN.suggest() };
     if ((action === 'setGroup' && !this._mine(payload.id)) || (['switchToHome', 'reassignEnroll', 'removeEnroll'].includes(action) && !this._mine(id))) return { ok: false, error: 'foreign' };
+    if (action === 'demo') return this._demo(code, String((payload || {}).course || ''));
     if (action === 'enroll') { const r = TR.enroll(S, { name, ...payload }, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'setGroup') { const r = TR.setGroup(S, payload, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
