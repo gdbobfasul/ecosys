@@ -123,7 +123,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/status') {
     const opens = load(OPENS), act = load(ACTIVE);
     res.writeHead(200, { 'content-type': MIME['.json'] });
-    res.end(JSON.stringify({ opens: opens[ip] || 0, free: CONFIG.FREE_OPENS, activated: !!act[ip], price: CONFIG.PRICE, paypal: CONFIG.PAYPAL_EMAIL, contact: CONFIG.CONTACT_EMAIL }));
+    res.end(JSON.stringify({ opens: opens[ip] || 0, free: CONFIG.FREE_OPENS, activated: !!act[ip], owner: !!act[ip] && act[ip].method === 'owner', price: CONFIG.PRICE, paypal: CONFIG.PAYPAL_EMAIL, contact: CONFIG.CONTACT_EMAIL }));
     return;
   }
   // Връзка/проблеми: потребителят описва проблема си → записваме за собственика (data/feedback.json).

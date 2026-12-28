@@ -539,10 +539,14 @@ function cleanupPc() {
 async function checkLicense() {
   if (!window.rd || !window.rd.licenseStatus) return;        // телефон/уеб → няма заключване
   const st = await window.rd.licenseStatus();
-  $('lic').textContent = st.activated ? ('активирано' + (st.method === 'owner' ? ' (код)' : '')) : ('безплатни употреби: ' + Math.min(st.uses, st.freeUses) + '/' + st.freeUses);
+  const T = (k) => RDI18N.tr(RDI18N.cur(), k), owner = st.activated && st.method === 'owner';
+  $('lic').textContent = owner ? T('freeOn') : st.activated ? T('licPaid') : T('licUses') + ' ' + Math.min(st.uses, st.freeUses) + '/' + st.freeUses;
+  $('lic').style.color = owner ? 'var(--ok)' : '';
+  if ($('openCode')) $('openCode').style.display = owner ? 'none' : '';   // отключено с код → няма какво да се въвежда
   $('pwPrice').textContent = st.price; $('pwEmail').textContent = st.paypal;
   if (st.locked) showPaywall();
 }
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'langSel') checkLicense(); });
 function showPaywall() { $('paywall').style.display = 'flex'; }
 if ($('openCode')) $('openCode').onclick = () => { showPaywall(); const f = $('pwCode'); if (f) f.focus(); };
 function hidePaywall() { $('paywall').style.display = 'none'; }
@@ -553,9 +557,11 @@ if ($('pwActivate')) $('pwActivate').onclick = async () => {
   else $('pwStatus').textContent = '✗ ' + r.error;
 };
 if ($('pwRedeem')) $('pwRedeem').onclick = async () => {
-  const r = await window.rd.licenseRedeem($('pwCode').value);
-  if (r.ok) { $('pwStatus').textContent = '✓ Отключено с код.'; setTimeout(() => { hidePaywall(); checkLicense(); }, 700); }
-  else $('pwStatus').textContent = '✗ ' + r.error;
+  const say = (k) => { $('pwStatus').textContent = RDI18N.tr(RDI18N.cur(), k); }, code = $('pwCode').value.trim();
+  if (!code) { say('codeAsk'); return; }
+  const r = await window.rd.licenseRedeem(code);
+  if (r.ok) { $('pwCode').value = ''; say('freeOn'); setTimeout(() => { hidePaywall(); $('pwStatus').textContent = ''; checkLicense(); }, 700); }   // кодът не остава на екрана
+  else say('codeBad');
 };
 
 // ── Връзка/проблем: праща описанието към нашия сървър (записва се за собственика) ──

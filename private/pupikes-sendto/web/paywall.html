@@ -74,10 +74,17 @@
     if (r.ok) { $('status').textContent = '✓ Активирано. Зареждам…'; setTimeout(() => location.reload(), 900); }
     else $('status').textContent = '✗ ' + (ERR[r.error] || r.error);
   };
+  // верен код → изчезва от полето и се отваря страницата, където пише само, че е отключено
+  const say = (key) => { $('status').textContent = PSI18N.tr(PSI18N.norm(PSI18N.pick()), key); };
   $('redeem').onclick = async () => {
-    const r = await post('api/redeem', { code: $('code').value });
-    if (r.ok) { $('status').textContent = '✓ Отключено. Зареждам…'; setTimeout(() => location.reload(), 700); }
-    else $('status').textContent = '✗ ' + r.error;
+    const code = $('code').value.trim();
+    if (!code) { say('codeAsk'); return; }
+    say('codeWait');
+    try {
+      const r = await post('api/redeem', { code });
+      if (r.ok) { $('code').value = ''; say('freeOn'); setTimeout(() => location.reload(), 700); }
+      else say('codeBad');
+    } catch (_) { say('codeNet'); }
   };
   $('fbSend').onclick = async () => {
     const message = $('fbMsg').value.trim();

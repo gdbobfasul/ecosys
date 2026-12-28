@@ -218,7 +218,7 @@ $('recvGo').onclick = () => { const c = $('codeIn').value.replace(/\D/g, ''); if
 // HTTP базата идва от същия адрес като ws (под-път /sendto/ зад nginx), или от нашия публичен сървър за мобилния пакет.
 function httpBase() { return wsURL().replace(/^ws/, 'http'); }
 const CONTACT_FALLBACK = 'kalaydzhievvaleri@gmail.com';
-fetch(httpBase() + 'api/status').then((r) => r.json()).then((s) => { if (s && s.contact) $('fbContact').textContent = s.contact; }).catch(() => {});
+fetch(httpBase() + 'api/status').then((r) => r.json()).then((s) => { if (s && s.contact) $('fbContact').textContent = s.contact; if (s && s.owner) showUnlocked(); }).catch(() => {});
 $('fbSend').onclick = async () => {
   const message = $('fbMsg').value.trim();
   if (!message) { $('fbStatus').textContent = 'Опиши проблема, за да го изпратиш.'; return; }
@@ -232,17 +232,22 @@ $('fbSend').onclick = async () => {
 };
 
 // ── Безплатен достъп със специален код (owner) — винаги достъпно, не само на заключващия екран ──
+// Отключено ли е: полето и кодът изчезват, остава само надписът (и след ново отваряне на страницата).
+function codeSay(key) { const e = $('codeStatus'); e.setAttribute('data-i18n', key); e.textContent = PSI18N.tr(PSI18N.norm(PSI18N.pick()), key); }
+function showUnlocked() {
+  $('freeCode').value = '';
+  $('openCode').classList.add('hidden'); $('codeBox').classList.add('hidden'); $('codeOn').classList.remove('hidden');
+}
 $('openCode').onclick = () => { $('codeBox').classList.toggle('hidden'); if (!$('codeBox').classList.contains('hidden')) $('freeCode').focus(); };
 $('redeemFree').onclick = async () => {
   const code = $('freeCode').value.trim();
-  if (!code) { $('codeStatus').textContent = 'Въведи кода.'; return; }
-  $('codeStatus').textContent = 'Проверявам…';
+  if (!code) { codeSay('codeAsk'); return; }
+  codeSay('codeWait');
   try {
     const r = await fetch(httpBase() + 'api/redeem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
     const d = await r.json();
-    if (d.ok) { $('codeStatus').textContent = '✓ Отключено! Достъпът е безплатен на това устройство.'; }
-    else $('codeStatus').textContent = '✗ ' + (d.error === 'грешен код' ? 'Грешен код.' : (d.error || 'грешка'));
-  } catch (_) { $('codeStatus').textContent = '✗ Няма връзка със сървъра.'; }
+    if (d.ok) showUnlocked(); else codeSay('codeBad');
+  } catch (_) { codeSay('codeNet'); }
 };
 
 // ── QR до кода (изпращане) + скенер (получаване) + авто-код от URL ──
