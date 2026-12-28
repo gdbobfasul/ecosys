@@ -10,6 +10,7 @@
 - [business-faq-bot](business-faq-bot.md) — отговори на ЧЗВ по ключови думи.
 - [routine-bot](routine-bot.md) — дневен режим, напомняния, бележки с глас.
 - [selflearning-friend](selflearning-friend.md) — самообучаващ се личен асистент (глас, зрение, учене), 15 езика.
+- [Pupikes-AI](pupikes-ai.md) — Claude Code или ИИ без ограничения на компютъра; как да работи директно с файлове и команди.
 
 ## Наблюдение
 - [baby-monitor](baby-monitor.md) — наблюдение на бебе с разпознаване на движение (на устройството).
