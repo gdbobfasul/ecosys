@@ -36,6 +36,32 @@
    "used": true
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "forklift",
+   "caption": "Вилков подемник, който повтаря движението си за натоварване на различни товари, символизирайки цикличното изпълнение на код.",
+   "search": "Forklift",
+   "by": "Ingolfson",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Canterbury%27s_Dedicated_Container_Lift.jpg"
+  },
+  {
+   "id": "thermostat",
+   "caption": "Термостат, който автоматично включва или изключва отоплението в зависимост от температурата, демонстрирайки логиката на условните оператори.",
+   "search": "Thermostat",
+   "by": "Flickr user midnightcomm",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Honeywell_round_thermostat.jpg"
+  },
+  {
+   "id": "carousel",
+   "caption": "Караусел, който върти кончетата си в непрекъснат цикъл, визуализирайки идеята за повторение в програмирането.",
+   "search": "Carousel (amusement ride)",
+   "by": "Smallbones",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:All_Hallows_White_Horses.JPG"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }

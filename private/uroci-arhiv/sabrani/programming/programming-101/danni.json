@@ -38,28 +38,28 @@
  ],
  "photos": [
   {
-   "id": "egg-carton",
-   "caption": "Кутия за яйца, която служи като визуална аналогия за масив – подредени елементи в определени позиции (индекси), които могат да се добавят или променят.",
-   "search": "Egg carton",
-   "by": "Ischa1",
-   "lic": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+   "id": "grocery-bag",
+   "caption": "Плик с продукти, който визуализира списъка от елементи в масива, където всеки продукт е отделен елемент.",
+   "search": "Grocery bag",
+   "by": "Nick Saltmarsh",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Food_waste_in_a_blue_waste_container.jpg"
   },
   {
-   "id": "conveyor-belt",
-   "caption": "Транспонтьорна лента, която илюстрира метода map – всеки елемент преминава през процес (като добавяне на ДДС) и излиза като нов, променен елемент.",
-   "search": "Conveyor belt",
-   "by": "HH58",
-   "lic": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Heimat-_und_Braunkohlemuseum_Steinberg_am_See_-_F%C3%B6rderbandger%C3%BCst_BBI.jpg"
-  },
-  {
-   "id": "sieve",
-   "caption": "Сито, което демонстрира метода filter – преминават само тези елементи, които отговарят на определено условие (напр. цена под 100).",
-   "search": "Sieve",
-   "by": "User:BMK",
+   "id": "shopping-cart",
+   "caption": "Количка за пазаруване, която символизира динамичното добавяне на нови елементи чрез метода push.",
+   "search": "Shopping cart",
+   "by": "Sandstein",
    "lic": "CC BY-SA 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Laboratory_sieves_BMK.jpg"
+   "page": "https://commons.wikimedia.org/wiki/File:Diamond_Chair_-_Harry_Bertoia,_MNAM.jpg"
+  },
+  {
+   "id": "calculator",
+   "caption": "Калкулатор, който нагледно показва пресмятането на сумата чрез метода reduce и трансформацията на стойностите с map.",
+   "search": "Calculator",
+   "by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CalculatorFractions-5550x.jpg"
   }
  ],
  "sentences": [],

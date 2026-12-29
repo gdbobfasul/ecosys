@@ -36,6 +36,32 @@
    "used": true
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "grid-paper",
+   "caption": "Квадратна хартия с мрежа, която визуализира структурата на 12-колонната мрежа в Bootstrap.",
+   "search": "Graph paper",
+   "by": "Semicircle2012",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Probability_Graph_Paper_Template-landscape.png"
+  },
+  {
+   "id": "interlocking-bricks",
+   "caption": "Строителни тухли, които се сглобяват в стабилна конструкция, символизирайки готовите компоненти.",
+   "search": "Interlocking brick",
+   "by": "Signalhead at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Relay_room.jpg"
+  },
+  {
+   "id": "folding-table",
+   "caption": "Сгъваема маса, която променя формата си според пространството, аналог на адаптивния дизайн.",
+   "search": "Folding table",
+   "by": "TurnedOut",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Folding_table.jpg"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }

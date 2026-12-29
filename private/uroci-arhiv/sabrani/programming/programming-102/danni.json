@@ -36,6 +36,32 @@
    "used": true
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "filing-cabinet",
+   "caption": "Файл-кабинет с чекмеджета, който визуализира структурата на обекта като съвкупност от ключове (етикети) и съответните им стойности.",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  },
+  {
+   "id": "passport",
+   "caption": "Паспорт с лични данни, който служи като реален пример за обект с свойства като име, възраст и гражданство.",
+   "search": "Passport",
+   "by": "Swapnil1101",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Indian_Emergency_Certificate_2020.jpg"
+  },
+  {
+   "id": "keychain",
+   "caption": "Ключодържател с множество ключове, илюстриращ идеята за уникални идентификатори (ключове), които дават достъп до конкретни стойности.",
+   "search": "Keychain",
+   "by": "Sergei S. Scurfield",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Keychain.jpg"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }

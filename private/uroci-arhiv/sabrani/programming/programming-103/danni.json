@@ -38,21 +38,30 @@
  ],
  "photos": [
   {
-   "id": "mobile-phone",
-   "caption": "Мобилен телефон, показващ адаптивен уебсайт",
-   "search": "Smartphone",
-   "by": "Senado Federal",
-   "lic": "CC BY 2.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Livraria_do_Senado_(22622160063).jpg"
+   "id": "coffee-cup",
+   "caption": "Чаша кафе, която визуализира темата за кафенето и потребителското съдържание на сайта.",
+   "search": "Coffee cup",
+   "by": "Coffeecupgals",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:12ozLatte.jpg"
   },
   {
-   "id": "laptop-coding",
-   "caption": "Лаптоп с отворен код за уебсайт",
-   "search": "Laptop",
-   "by": "Jim.henderson",
-   "lic": "CC0",
-   "page": "https://commons.wikimedia.org/wiki/File:3Com_modem_-_Ethernet_PCMCIA_in_IBM_9547.jpg"
+   "id": "business-card",
+   "caption": "Визитка с контакти, която илюстрира структурата на страницата 'Контакти' и важността на данните за връзка.",
+   "search": "Business card",
+   "by": "Besserwisser123",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Huge_collection_in_books.jpg"
+  },
+  {
+   "id": "menu-board",
+   "caption": "Дъска с менюто, която представя секцията 'Услуги' и начина, по който информацията е организирана за клиентите.",
+   "search": "Chalkboard",
+   "by": "Solomon203",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kyomachi_No.8_Caf%C3%A9_welcome_blackboard_20190406.jpg"
   }
  ],
- "sentences": []
+ "sentences": [],
+ "again": true
 }

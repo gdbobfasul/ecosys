@@ -39,28 +39,29 @@
  "photos": [
   {
    "id": "doorbell",
-   "caption": "Докато натискането на звънецът е събитието, което задейства реакцията (звънченето), в JavaScript click е събитието, което задейства функцията.",
+   "caption": "Дверен звънец, който илюстрира принципа на събитието: физическо действие (натискане) предизвиква конкретна реакция (звънене), подобно на click събитието в кода.",
    "search": "Doorbell",
-   "by": "Vincent de Groot - http://www.videgro.net",
+   "by": "Derzsi Elekes Andor",
    "lic": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Doorbell_shop_netherlands.jpg"
+   "page": "https://commons.wikimedia.org/wiki/File:Lak%C3%A1scseng%C5%91_-_Andr%C3%A1ssy_%C3%BAt_94_sz%C3%A1m_II._emelet_2_ajt%C3%B3sz%C3%A1m_(1).JPG"
   },
   {
-   "id": "traffic-light",
-   "caption": "Светофарът реагира на промяна в състоянието (зелено/червено), подобно на как input събитието реагира на промяна в стойността на полето.",
-   "search": "Traffic light",
-   "by": "Unisouth",
-   "lic": "CC BY 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Modern_British_LED_Traffic_Light.jpg"
+   "id": "thermostat",
+   "caption": "Термостат, който реагира на промяна в температурата (input/change), показвайки как системата автоматично отговаря на външни промени, както и JavaScript обработва събития.",
+   "search": "Thermostat",
+   "by": "Affemitwaffe",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Heizkoerperventil2008.JPG"
   },
   {
-   "id": "keyboard",
-   "caption": "Натискането на клавиш е физическо събитие (keydown), което браузърът превръща в цифров сигнал за програмата.",
-   "search": "Computer keyboard",
-   "by": "Raysonho @ Open Grid Scheduler / Grid Engine",
-   "lic": "CC0",
-   "page": "https://commons.wikimedia.org/wiki/File:CtrlWindowsAlt.jpg"
+   "id": "keychain",
+   "caption": "Ключодържател, който символизира връзката между потребителското действие (включване/изключване) и системната реакция, аналогично на обработването на събития в браузъра.",
+   "search": "Keychain",
+   "by": "Mateusz Adamowski , taken with Canon EOS.",
+   "lic": "CC BY-SA 1.0",
+   "page": "https://commons.wikimedia.org/wiki/File:RSA-SecurID-Tokens.jpg"
   }
  ],
- "sentences": []
+ "sentences": [],
+ "again": true
 }

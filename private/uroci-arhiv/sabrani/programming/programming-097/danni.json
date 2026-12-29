@@ -38,12 +38,28 @@
  ],
  "photos": [
   {
-   "id": "variables-box",
-   "caption": "Кутия за яйца като аналогия за променливите (let и const) – контейнер, който съхранява конкретни стойности, които могат да бъдат четени или променяни.",
-   "search": "Egg carton",
-   "by": "Ischa1",
-   "lic": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+   "id": "whiteboard",
+   "caption": "Дъска за писане, която служи като метафора за конзолата, където виждаме резултатите от кода.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "sticky-note",
+   "caption": "Самозалепваща бележка, символизираща променливата, която може лесно да се промени или замени.",
+   "search": "Sticky note",
+   "by": "DangApricot (Erik Breedon)",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PostItNotePad.JPG"
+  },
+  {
+   "id": "seal",
+   "caption": "Печат, който илюстрира идеята за константа – стойност, която е фиксирана и не се променя.",
+   "search": "Seal (emblem)",
+   "by": "Marc Baronnet",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Baronnet-signet-ring.JPG"
   }
  ],
  "sentences": [],

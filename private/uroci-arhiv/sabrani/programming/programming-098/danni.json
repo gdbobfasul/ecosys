@@ -38,28 +38,20 @@
  ],
  "photos": [
   {
-   "id": "traffic-light",
-   "caption": "Светофарът символизира условните оператори (if/else) в JavaScript, където кодът избира различен път на изпълнение в зависимост от условието.",
-   "search": "Traffic light",
-   "by": "わいはま",
-   "lic": "CC BY-SA 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
-  },
-  {
-   "id": "calculator",
-   "caption": "Калкулаторът илюстрира аритметичните оператори (+, -, *, /, %, **), които се използват за изчисления с числа от тип number.",
-   "search": "Calculator",
-   "by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
-   "lic": "CC BY-SA 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:CalculatorFractions-5550x.jpg"
-  },
-  {
-   "id": "egg-carton",
-   "caption": "Кутията за яйца служи като аналогия за структурите за данни и типизацията – всяко яйце е елемент с определена идентичност, подобно на стойностите в променливите.",
-   "search": "Egg carton",
-   "by": "Ischa1",
+   "id": "abacus",
+   "caption": "Абака за бързи аритметични операции, илюстрираща основните математически оператори като събиране и умножение.",
+   "search": "Abacus",
+   "by": "Pearson Scott Foresman",
    "lic": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+   "page": "https://commons.wikimedia.org/wiki/File:Abacus_(PSF).png"
+  },
+  {
+   "id": "color-coded-balls",
+   "caption": "Боулинг топки с различни цветове, символизиращи различните типове данни (числа, текст, булеви стойности) в JavaScript.",
+   "search": "Bowling ball",
+   "by": "RCraig09",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:20190103_Bowling_ball_sizes.png"
   }
  ],
  "sentences": [],

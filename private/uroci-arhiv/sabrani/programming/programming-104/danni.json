@@ -36,6 +36,32 @@
    "used": true
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "ruler",
+   "caption": "Линейка за измерване на дължини, която нагледно обяснява концепцията за пиксели и отзивчиви размери в адаптивния дизайн.",
+   "search": "Ruler",
+   "by": "Ejay",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Steel_ruler_closeup.jpg"
+  },
+  {
+   "id": "hinge",
+   "caption": "Врата, която свързва две части и позволява движение, символизираща логиката на показване и скриване на мобилното меню чрез JavaScript.",
+   "search": "Hinge",
+   "by": "Sindala",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Hamburgerpaumelle.JPG"
+  },
+  {
+   "id": "checklist",
+   "caption": "Списък с задачи за отбелязване, който представлява критерии за качество и проверка на грешки преди публикуване на сайта.",
+   "search": "Checklist",
+   "by": "Artaxerxes",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Construction_checklist_sign_Our_Community_Place_Harrisonburg_VA_March_2008.jpg"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }
