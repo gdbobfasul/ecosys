@@ -1,0 +1,223 @@
+{
+ "id": "programming-069-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: хора и фигури",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача създай отделен файл: task1.py, task2.py и така нататък. Първо опитай самостоятелно. Решенията са на следващия екран.\nЗадача 1. Направи базов клас Person с атрибут name и метод greet(), който връща „Здравей, Мира!“ за човек с име Мира. Направи наследник Student с още един атрибут group. Създай Student(\"Мира\", \"П2\"), отпечатай поздрава и групата."
+    },
+    {
+     "type": "code",
+     "text": "Здравей, Мира!\nП2"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Student не се нуждае от свой greet(). Нужен му е конструктор, който вика super().__init__(name).\nЗадача 2. Направи клас Rectangle с width и height. Методът area() връща лицето, а describe() връща текст с размерите и лицето. Направи наследник Square, който приема само една страна. Неговият describe() казва, че фигурата е квадрат. Отпечатай Rectangle(4, 3) и Square(5)."
+    },
+    {
+     "type": "code",
+     "text": "Правоъгълник 4 x 3, лице 12\nКвадрат със страна 5, лице 25"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: квадратът е правоъгълник с равни страни. Помисли какви две стойности да подадеш на базовия конструктор. area() не се пише втори път.\nПреди да продължиш, пусни и двата файла. Сравни изхода буква по буква с очаквания, включително запетаите и интервалите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой клас в задача 2 е базов и кой наследник?",
+       "a": "Rectangle е базов, Square е наследник. Квадратът е вид правоъгълник."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1 и 2",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "class Person:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        return f\"Здравей, {self.name}!\"\n\nclass Student(Person):\n    def __init__(self, name, group):\n        super().__init__(name)\n        self.group = group\n\nstudent = Student(\"Мира\", \"П2\")\nprint(student.greet())\nprint(student.group)"
+    },
+    {
+     "type": "text",
+     "text": "Student получава greet() наготово. Конструкторът му предава name на Person и добавя group.\nРешение на задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def describe(self):\n        return f\"Правоъгълник {self.width} x {self.height}, лице {self.area()}\"\n\nclass Square(Rectangle):\n    def __init__(self, side):\n        super().__init__(side, side)\n\n    def describe(self):\n        return f\"Квадрат със страна {self.width}, лице {self.area()}\"\n\nprint(Rectangle(4, 3).describe())\nprint(Square(5).describe())"
+    },
+    {
+     "type": "text",
+     "text": "Square подава side два пъти: веднъж за ширина и веднъж за височина. Така наследеният area() смята 5 * 5 без нито един нов ред.\ndescribe() е презаписан изцяло, защото старият текст не е подходящ.\nОпит: напиши super().__init__(side). Излиза следната грешка. Върни второто side."
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Rectangle.__init__() missing 1 required positional argument: 'height'"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: билети и сметки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3. В кино пълният билет струва 200 сом. Направи клас Ticket с атрибут price и метод final_price(). Наследникът ChildTicket струва наполовина. Наследникът StudentTicket е с 50 сом по-евтин. Сложи в списък Ticket, ChildTicket, StudentTicket и още един ChildTicket, всички с price 200. Отпечатай вида и цената на всеки, а накрая общата сума."
+    },
+    {
+     "type": "code",
+     "text": "Ticket: 200 сом\nChildTicket: 100 сом\nStudentTicket: 150 сом\nChildTicket: 100 сом\nОбщо: 550 сом"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: наследниците нямат нужда от конструктор. Презапиши само final_price() и ползвай super().final_price(). Името на класа взимаш с type(t).__name__. За цели числа дели с //.\nЗадача 4. Клас Account има owner и balance. Методът withdraw(amount) тегли пари и връща True, ако стигат. Иначе връща False и не променя нищо. Наследникът CreditAccount има и limit: позволява балансът да слезе под нулата, но най-много с limit.\nСъздай Account(\"Нур\", 500) и CreditAccount(\"Тимур\", 500, 300). Опитай да изтеглиш по 700 от двете. После опитай още 200 от втората."
+    },
+    {
+     "type": "code",
+     "text": "Нур False 500\nТимур True -200\nFalse"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: при кредитната сметка наличните пари са balance + limit. Презапиши withdraw и внимавай всеки път на изпълнение да има return."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 3 наследниците могат да минат без __init__?",
+       "a": "Те нямат нови атрибути. Изпълнява се конструкторът на Ticket."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 3 и 4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "class Ticket:\n    def __init__(self, price):\n        self.price = price\n    def final_price(self):\n        return self.price\n\nclass ChildTicket(Ticket):\n    def final_price(self):\n        return super().final_price() // 2\n\nclass StudentTicket(Ticket):\n    def final_price(self):\n        return super().final_price() - 50\n\ntickets = [Ticket(200), ChildTicket(200), StudentTicket(200), ChildTicket(200)]\ntotal = 0\nfor t in tickets:\n    print(f\"{type(t).__name__}: {t.final_price()} сом\")\n    total += t.final_price()\nprint(f\"Общо: {total} сом\")"
+    },
+    {
+     "type": "text",
+     "text": "Всеки наследник взема пълната цена от Ticket и я променя по своя начин. Цикълът е един и не пита за вида на билета. Сборът е 200 + 100 + 150 + 100 = 550.\nРешение на задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "class Account:\n    def __init__(self, owner, balance):\n        self.owner, self.balance = owner, balance\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n\nclass CreditAccount(Account):\n    def __init__(self, owner, balance, limit):\n        super().__init__(owner, balance)\n        self.limit = limit\n    def withdraw(self, amount):\n        if amount > self.balance + self.limit:\n            return False\n        self.balance -= amount\n        return True"
+    },
+    {
+     "type": "code",
+     "text": "acc = Account(\"Нур\", 500)\ncredit = CreditAccount(\"Тимур\", 500, 300)\nfor a in [acc, credit]:\n    ok = a.withdraw(700)\n    print(a.owner, ok, a.balance)\nprint(credit.withdraw(200))"
+    },
+    {
+     "type": "text",
+     "text": "Първата сметка има 500 и отказва 700. Втората разполага с 500 + 300 = 800, затова тегли и остава на -200. Тогава наличните са -200 + 300 = 100, така че 200 не стигат.\nОпит: изтрий последния return True в CreditAccount. Вторият ред става „Тимур None -200“. Метод без return връща None. Върни реда."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: герои и плейлист",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Клас Character има name и health. take_damage(points) намалява здравето, но не под 0. Наследникът Knight има armor: всеки удар се намалява с бронята и не може да стане отрицателен. Наследникът на Knight, наречен Paladin, има potions. Методът му heal() добавя 20 здраве и изразходва една отвара, ако има такава.\nСъздай Paladin(\"Арман\", 100, 10, 1). Нанеси удар 40, лекувай два пъти, после удари с 5 и с 200. Отпечатай здравето след удара с 40, след всяко лекуване и накрая."
+    },
+    {
+     "type": "code",
+     "text": "70\n90\n90\n0"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Knight смята намаления удар и го подава на super().take_damage(). Проверката за нулата остава само в Character.\nЗадача 6. Клас Track има title и seconds. info() връща например „Мрежи, 25 мин 0 сек“. Song добавя artist, а Podcast добавя episode. Клас Playlist пази списък и има методи add(track), total_seconds(), count_songs() и show().\nДобави песента „Изгрев“ (185 сек, Айпери), епизод 4 на „Мрежи“ (1500 сек) и песента „Път“ (240 сек, Азамат)."
+    },
+    {
+     "type": "code",
+     "text": "Изгрев, 3 мин 5 сек, изпълнител: Айпери\nЕп. 4: Мрежи, 25 мин 0 сек\nПът, 4 мин 0 сек, изпълнител: Азамат\nОбщо: 32 мин 5 сек\nПесни: 2"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Playlist не наследява Track, защото плейлистът има записи и не е запис. Минутите са seconds // 60, а остатъкът е seconds % 60. За броя на песните ползвай isinstance."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5 и 6 и преговор",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "class Character:\n    def __init__(self, name, health):\n        self.name, self.health = name, health\n    def take_damage(self, points):\n        self.health -= points\n        if self.health < 0:\n            self.health = 0\nclass Knight(Character):\n    def __init__(self, name, health, armor):\n        super().__init__(name, health)\n        self.armor = armor\n    def take_damage(self, points):\n        damage = points - self.armor\n        if damage < 0:\n            damage = 0\n        super().take_damage(damage)\nclass Paladin(Knight):\n    def __init__(self, name, health, armor, potions):\n        super().__init__(name, health, armor)\n        self.potions = potions\n    def heal(self):\n        if self.potions > 0:\n            self.health += 20\n            self.potions -= 1"
+    },
+    {
+     "type": "code",
+     "text": "hero = Paladin(\"Арман\", 100, 10, 1)\nhero.take_damage(40)\nprint(hero.health)\nhero.heal()\nprint(hero.health)\nhero.heal()\nprint(hero.health)\nhero.take_damage(5)\nhero.take_damage(200)\nprint(hero.health)"
+    },
+    {
+     "type": "text",
+     "text": "Paladin наследява take_damage от Knight. Ударът 40 става 30 и здравето е 70. Лекуването го прави 90. Вторият път отвари няма. Ударът 5 става 0, а ударът 200 става 190 и здравето спира на 0.\nРешение 6, класовете за записите:"
+    },
+    {
+     "type": "code",
+     "text": "class Track:\n    def __init__(self, title, seconds):\n        self.title, self.seconds = title, seconds\n    def info(self):\n        return f\"{self.title}, {self.seconds // 60} мин {self.seconds % 60} сек\"\nclass Song(Track):\n    def __init__(self, title, seconds, artist):\n        super().__init__(title, seconds)\n        self.artist = artist\n    def info(self):\n        return f\"{super().info()}, изпълнител: {self.artist}\"\nclass Podcast(Track):\n    def __init__(self, title, seconds, episode):\n        super().__init__(title, seconds)\n        self.episode = episode\n    def info(self):\n        return f\"Еп. {self.episode}: {super().info()}\""
+    },
+    {
+     "type": "code",
+     "text": "class Playlist:\n    def __init__(self):\n        self.tracks = []\n    def add(self, track):\n        self.tracks.append(track)\n    def total_seconds(self):\n        total = 0\n        for t in self.tracks:\n            total += t.seconds\n        return total\n    def count_songs(self):\n        count = 0\n        for t in self.tracks:\n            if isinstance(t, Song):\n                count += 1\n        return count\n    def show(self):\n        for t in self.tracks:\n            print(t.info())"
+    },
+    {
+     "type": "code",
+     "text": "mix = Playlist()\nmix.add(Song(\"Изгрев\", 185, \"Айпери\"))\nmix.add(Podcast(\"Мрежи\", 1500, 4))\nmix.add(Song(\"Път\", 240, \"Азамат\"))\nmix.show()\ntotal = mix.total_seconds()\nprint(f\"Общо: {total // 60} мин {total % 60} сек\")\nprint(f\"Песни: {mix.count_songs()}\")"
+    },
+    {
+     "type": "text",
+     "text": "Общото време е 185 + 1500 + 240 = 1925 секунди, тоест 32 минути и 5 секунди. show() не проверява вида на записа, защото всеки има info()."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога наследникът има нужда от свой конструктор?",
+       "a": "Когато добавя атрибути или приема други параметри. Тогава вика и super().__init__."
+      },
+      {
+       "q": "Какво прави Square(5) с базовия конструктор?",
+       "a": "Подава 5 и за width, и за height."
+      },
+      {
+       "q": "Защо в задача 3 сборът се смята с един цикъл за всички билети?",
+       "a": "Всеки билет има final_price(), а Python избира версията според класа на обекта."
+      },
+      {
+       "q": "Какъв е редът на търсене на метод за Paladin?",
+       "a": "Paladin, Knight, Character, object."
+      },
+      {
+       "q": "Защо Playlist не наследява Track?",
+       "a": "Връзката е „има“: плейлистът пази записи в списък. Това е композиция."
+      },
+      {
+       "q": "Какво връща isinstance(Podcast(\"Мрежи\", 1500, 4), Track)?",
+       "a": "True, защото Podcast наследява Track."
+      },
+      {
+       "q": "Какво връща метод, в който изпълнението стига до края без return?",
+       "a": "None."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл parcels.py.\n1. Клас Parcel има атрибут weight (цели килограми) и метод price(), който връща 100 + 20 * weight.\n2. Наследник ExpressParcel презаписва price(): взема базовата цена чрез super() и добавя 150 сом.\n3. Сложи в списък Parcel(3) и ExpressParcel(3).\n4. С един цикъл отпечатай вида и цената на всяка пратка и събери общата сума.\nОчакван изход:\nParcel: 160 сом\nExpressParcel: 310 сом\nОбщо: 470 сом"
+}

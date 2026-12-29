@@ -246,7 +246,7 @@ menu_body() {
         "За нов сървър или пълно пресъздаване от 0."
     item " 3" "SSH връзка към сървър (директно)" \
         "Отваря интерактивна SSH сесия в терминала. След избор питам коя машина:" \
-        "1) прод — root@take.offbitch.com:2222   2) VM — deploy@100.119.216.84:2222 (ключ id_ed25519)."
+        "1) прод — root@take.offbitch.com:2222   2) VM — виртуалната машина от .deploy-targets (ключ id_ed25519)."
     item " 4" "Deploy проекта" \
         "Архивира кода, качва на сървъра, разархивира, активира на production място." \
         "Извиква се при всяка промяна. След избор пита за target: vm / prod / custom." \
@@ -689,12 +689,13 @@ run_choice() {
             echo -e "${BOLD}${CYAN}  SSH връзка — към коя машина?${NC}"
             echo ""
             echo -e "    1) ${GREEN}прод${NC} — root@take.offbitch.com:2222"
-            echo -e "    2) ${GREEN}VM${NC}   — deploy@100.119.216.84:2222  (ключ id_ed25519)"
+            VM_IP="$( . ./.deploy-targets 2>/dev/null; echo "$TARGET_vm_SERVER")"; VM_PORT="$( . ./.deploy-targets 2>/dev/null; echo "${TARGET_vm_PORT:-2222}")"
+            echo -e "    2) ${GREEN}VM${NC}   — deploy@${VM_IP}:${VM_PORT}  (ключ id_ed25519)"
             echo ""
             read -p "  Избери [1-2]: " SSHPICK
             case "$SSHPICK" in
                 1) PICK_SRV="take.offbitch.com"; PICK_USER="root"; PICK_PORT="2222"; run_cmd ssh -v -p 2222 root@take.offbitch.com ;;
-                2) PICK_SRV="100.119.216.84"; PICK_USER="deploy"; PICK_PORT="2222"; run_cmd ssh -i ~/.ssh/id_ed25519 -p 2222 deploy@100.119.216.84 ;;
+                2) PICK_SRV="$VM_IP"; PICK_USER="deploy"; PICK_PORT="$VM_PORT"; run_cmd ssh -i ~/.ssh/id_ed25519 -p "$VM_PORT" "deploy@${VM_IP}" ;;
                 *) echo "  Отказано"; press_enter ;;
             esac
             ;;
@@ -2772,7 +2773,7 @@ run_choice() {
             echo ""
             LSH="$SCRIPT_DIR/server/12-setup-failover.sh"           # локалният (актуален) скрипт
             RPATH="/var/www/deploy/deploy-scripts/server/12-setup-failover.sh"   # whitelist-нат път на сървъра
-            VM_LAN="100.119.216.84"; VM_TS="100.119.216.84"
+            VM_LAN="$( . ./.deploy-targets 2>/dev/null; echo "$TARGET_vm_SERVER")"; VM_TS="$VM_LAN"
             if [ ! -f "$LSH" ]; then echo -e "  ${RED}Липсва $LSH${NC}"; press_enter
             else
               read -p "  Да настроя failover СЕГА (VM-prep + VPS)? [y/N]: " conf
@@ -3075,7 +3076,7 @@ run_choice() {
             if [ -f .deploy-targets ]; then
                 grep -E "^TARGET_.*_SERVER" .deploy-targets | sed 's/^/    /'
             else
-                echo "    (defaults — prod=${MAIN_DOMAIN}:2222, vm=100.119.216.84:2222)"
+                echo "    (defaults — prod=${MAIN_DOMAIN}:2222, vm=192.168.1.27:2222)"
             fi
             echo ""
             echo -e "  ${BOLD}Local databases:${NC}"

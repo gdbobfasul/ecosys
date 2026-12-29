@@ -190,7 +190,7 @@ async function pull(id, { step, signal, tries = 40, pause = 5000 }) {
   }
 }
 /** Указанието към модела: езикът от прозореца; при „мисли по-дълго“ без „направо“, иначе прескача мисленето. */
-const LANG = { bg: 'Bulgarian', ru: 'Russian', ky: 'Kyrgyz', en: 'English' };
+const LANG = { bg: 'Bulgarian', ru: 'Russian', ky: 'Kyrgyz', en: 'English', uk: 'Ukrainian', de: 'German', fr: 'French', es: 'Spanish', 'es-MX': 'Mexican Spanish', it: 'Italian', pt: 'European Portuguese', ar: 'Arabic', hi: 'Hindi', ja: 'Japanese', 'zh-Hant': 'Traditional Chinese' };
 const system = (lang, think) => ({ role: 'system', content: 'Answer in ' + (LANG[lang] || 'English') + ', unless the user writes in another language or asks for one: then use that language. '
   + (think ? 'Think the problem through step by step and check the result before you answer, even if a short answer is asked for. ' : 'Be direct and correct. ') + 'Write plain text: no LaTeX and no asterisks for bold; use code blocks only for code.' });
 /** Отговор на части. think: true → първо обмисля; моделите без такава настройка връщат грешка и се питат без нея. */

@@ -1,0 +1,228 @@
+{
+ "id": "programming-075-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: обекти, списъци, търсене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шест задачи, от лесна към трудна. За всяка направи отделен файл. Първо напиши кода, пусни го и чак тогава отвори следващия екран. Ако заседнеш, прочети подсказката и опитай още веднъж."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Шкафче в спортна зала (locker.py).\nКлас Locker с номер и атрибут free, който в началото е True. Метод take заема шкафчето, а release го освобождава. Създай шкафче 12. Отпечатай free в началото, след take и след release."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: free не е параметър на __init__. Промяната в метод минава през self."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "True\nFalse\nTrue"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Два отбора (team.py).\nКлас Team с име и списък с играчи. Метод add добавя име на играч, а size връща броя. Направи отбори „Червени“ и „Сини“. Добави Мира и Иво само в първия. Отпечатай двата размера."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: всеки отбор трябва да има собствен списък. Помисли къде се създава той."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "2\n0"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Търсачка за рецепти (recipes.py).\nКлас RecipeBook със списък от имена на рецепти. Метод add добавя име. Метод search(text) връща списък с имената, които съдържат text, без значение от главни и малки букви. Добави „Таратор“, „Баница със сирене“ и „Шопска салата“. Потърси „СИР“ и после „пица“."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: сравнявай text.lower() с name.lower(). return идва след цикъла."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "['Баница със сирене']\n[]"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1."
+    },
+    {
+     "type": "code",
+     "text": "class Locker:\n    def __init__(self, number):\n        self.number = number\n        self.free = True\n\n    def take(self):\n        self.free = False\n\n    def release(self):\n        self.free = True\n\nlocker = Locker(12)\nprint(locker.free)\nlocker.take()\nprint(locker.free)\nlocker.release()\nprint(locker.free)"
+    },
+    {
+     "type": "text",
+     "text": "__init__ приема само номера, защото новото шкафче е свободно. take и release сменят атрибута на точно този обект.\nТипична грешка: free = False без self. Няма съобщение, но шкафчето остава свободно. Така се създава локална променлива, която изчезва в края на метода. Пробвай и виж трите реда True."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2."
+    },
+    {
+     "type": "code",
+     "text": "class Team:\n    def __init__(self, name):\n        self.name = name\n        self.players = []\n\n    def add(self, player):\n        self.players.append(player)\n\n    def size(self):\n        return len(self.players)\n\nred = Team(\"Червени\")\nblue = Team(\"Сини\")\nred.add(\"Мира\")\nred.add(\"Иво\")\nprint(red.size())\nprint(blue.size())"
+    },
+    {
+     "type": "text",
+     "text": "Списъкът се създава в __init__, така че всеки отбор получава свой. size връща число и не печата. Така резултатът може да се ползва в сметка или тест.\nТипична грешка: print(red.size) без скоби. Излиза нещо като <bound method Team.size of ...>. Това е самият метод, а не резултатът му. Добави ()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3."
+    },
+    {
+     "type": "code",
+     "text": "class RecipeBook:\n    def __init__(self):\n        self.names = []\n\n    def add(self, name):\n        self.names.append(name)\n\n    def search(self, text):\n        found = []\n        for name in self.names:\n            if text.lower() in name.lower():\n                found.append(name)\n        return found\n\nbook = RecipeBook()\nbook.add(\"Таратор\")\nbook.add(\"Баница със сирене\")\nbook.add(\"Шопска салата\")\nprint(book.search(\"СИР\"))\nprint(book.search(\"пица\"))"
+    },
+    {
+     "type": "text",
+     "text": "found събира съвпаденията. lower() прави двата текста с малки букви само за сравнението, а в резултата остава оригиналното име. Когато няма съвпадение, излиза празен списък.\nТипична грешка: return found с отстъп вътре в for. Тогава се проверява само първата рецепта и търсенето на „СИР“ дава []."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: номера, правила, два обекта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Опашка с номерца (queue_desk.py).\nКлас Desk пази чакащите в речник номер → име. Метод join(name) дава следващ номер, записва човека и връща номера. Метод serve(number) маха този номер и връща името. При липсващ номер вдига ValueError. Номер не се дава втори път, дори след обслужване.\nЗапиши Нина и Петър, обслужи номер 1, запиши Яна, после опитай пак номер 1."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: пази брояч next_number. Методът pop маха ключ от речник и връща стойността му."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "Нина\n3\nНяма номер 1"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Кино салон (hall.py).\nКлас Hall с брой места и списък със запазените. Метод book(seat) вдига ValueError, ако мястото е извън салона или е заето. Метод free_count връща свободните места. В салон с 5 места опитай поред 2, 2, 9 и 5. Програмата не бива да спира."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: първо двете проверки, после append. try / except стои вътре в цикъла."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "2 запазено\n2 Мястото е заето\n9 Няма такова място\n5 запазено\n3"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Колела под наем (rental.py и test_rental.py).\nКлас Rental пази два речника. bikes: номер на колело → свободно ли е, с колела 1 и 2. clients: име → номер на взетото колело или None, с Ива и Калин.\nrent(name, bike_id) отказва с ValueError при непознат клиент, непознато колело, заето колело или клиент, който вече има колело. give_back(name) освобождава колелото, а ако няма такова, вдига ValueError.\nНапиши три теста: успешно наемане променя двата речника; неуспешно наемане не променя нищо за клиента; след връщане колелото е свободно."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: всички проверки са преди първата промяна. За очакваната грешка ползвай with pytest.raises(ValueError)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4."
+    },
+    {
+     "type": "code",
+     "text": "class Desk:\n    def __init__(self):\n        self.next_number = 1\n        self.waiting = {}\n\n    def join(self, name):\n        number = self.next_number\n        self.waiting[number] = name\n        self.next_number += 1\n        return number\n\n    def serve(self, number):\n        if number not in self.waiting:\n            raise ValueError(f\"Няма номер {number}\")\n        return self.waiting.pop(number)\n\ndesk = Desk()\ndesk.join(\"Нина\")\ndesk.join(\"Петър\")\nprint(desk.serve(1))\nprint(desk.join(\"Яна\"))"
+    },
+    {
+     "type": "code",
+     "text": "try:\n    desk.serve(1)\nexcept ValueError as error:\n    print(error)"
+    },
+    {
+     "type": "text",
+     "text": "Вторият блок е продължение на същия файл. Броячът само расте. Ако номерът беше len(self.waiting) + 1, Яна щеше да получи 2 и да изтрие Петър от речника.\n\nЗадача 5."
+    },
+    {
+     "type": "code",
+     "text": "class Hall:\n    def __init__(self, seats):\n        self.seats = seats\n        self.taken = []\n\n    def book(self, seat):\n        if seat < 1 or seat > self.seats:\n            raise ValueError(\"Няма такова място\")\n        if seat in self.taken:\n            raise ValueError(\"Мястото е заето\")\n        self.taken.append(seat)\n\n    def free_count(self):\n        return self.seats - len(self.taken)\n\nhall = Hall(5)\nfor seat in [2, 2, 9, 5]:\n    try:\n        hall.book(seat)\n        print(seat, \"запазено\")\n    except ValueError as error:\n        print(seat, error)\nprint(hall.free_count())"
+    },
+    {
+     "type": "text",
+     "text": "raise спира метода, затова append не се изпълнява при отказ. Съобщението „запазено“ се печата само ако book мине без грешка.\n\nЗадача 6, файл rental.py."
+    },
+    {
+     "type": "code",
+     "text": "class Rental:\n    def __init__(self):\n        self.bikes = {1: True, 2: True}\n        self.clients = {\"Ива\": None, \"Калин\": None}\n\n    def rent(self, name, bike_id):\n        if name not in self.clients:\n            raise ValueError(\"Няма такъв клиент\")\n        if bike_id not in self.bikes:\n            raise ValueError(\"Няма такова колело\")\n        if not self.bikes[bike_id]:\n            raise ValueError(\"Колелото е заето\")\n        if self.clients[name] is not None:\n            raise ValueError(\"Вече има взето колело\")\n        self.bikes[bike_id] = False\n        self.clients[name] = bike_id\n\n    def give_back(self, name):\n        if self.clients.get(name) is None:\n            raise ValueError(\"Няма колело за връщане\")\n        bike_id = self.clients[name]\n        self.bikes[bike_id] = True\n        self.clients[name] = None"
+    },
+    {
+     "type": "text",
+     "text": "Файл test_rental.py."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\nfrom rental import Rental\n\ndef test_rent_changes_both():\n    shop = Rental()\n    shop.rent(\"Ива\", 1)\n    assert shop.bikes[1] is False\n    assert shop.clients[\"Ива\"] == 1\n\ndef test_failed_rent_changes_nothing():\n    shop = Rental()\n    shop.rent(\"Ива\", 1)\n    with pytest.raises(ValueError):\n        shop.rent(\"Калин\", 1)\n    assert shop.clients[\"Калин\"] is None\n\ndef test_give_back_frees_bike():\n    shop = Rental()\n    shop.rent(\"Ива\", 2)\n    shop.give_back(\"Ива\")\n    assert shop.bikes[2] is True\n    assert shop.clients[\"Ива\"] is None"
+    },
+    {
+     "type": "text",
+     "text": "Пусни python -m pytest -q test_rental.py и трябва да видиш 3 passed. pytest.raises кара теста да мине само ако блокът вдигне ValueError. Опит: премести self.clients[name] = bike_id преди проверките и пусни тестовете. Виж кои падат и после върни реда."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и пусни кода с малка промяна."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво става, ако в метод напишеш free = False вместо self.free = False?",
+       "a": "Създава се локална променлива. Атрибутът на обекта не се променя и няма съобщение за грешка."
+      },
+      {
+       "q": "Защо списъкът с играчи се създава в __init__?",
+       "a": "Така всеки обект Team получава собствен списък и отборите не си смесват играчите."
+      },
+      {
+       "q": "Какво отпечатва print(red.size), без скоби?",
+       "a": "Описание на самия метод (bound method), а не броя. Методът се изпълнява със скоби."
+      },
+      {
+       "q": "Какво се обърква, ако return е вътре в цикъла на search?",
+       "a": "Методът излиза още след първия елемент и пропуска останалите."
+      },
+      {
+       "q": "Защо len(waiting) + 1 не става за нов номер?",
+       "a": "След обслужване броят намалява и може да се получи номер, който вече е зает. Старият запис се презаписва."
+      },
+      {
+       "q": "Защо проверките в rent са преди промените?",
+       "a": "Ако някоя проверка откаже, нито един от двата речника не е пипнат и данните остават съгласувани."
+      },
+      {
+       "q": "Кога тест с pytest.raises(ValueError) пада?",
+       "a": "Когато кодът в блока не вдигне грешка, или вдигне грешка от друг вид."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Задача (около 10 минути): в parking.py направи клас Parking с брой места и речник „регистрационен номер → място“. Метод enter(plate, spot) вдига ValueError, ако мястото е извън паркинга, заето е или колата вече е вътре. Метод leave(plate) освобождава мястото и връща номера му, а за непозната кола вдига ValueError. Пробвай всеки отказ с try / except и отпечатай съобщението."
+}

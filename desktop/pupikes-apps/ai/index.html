@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Version: 1.0252 -->
+<!-- Version: 1.0253 -->
 <html lang="bg">
 <head>
 <meta charset="utf-8">
@@ -22,10 +22,10 @@
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .say{margin:12px 0 0;min-height:0;overflow-wrap:anywhere}.say:empty{display:none}.bad{color:#a32a1c}.ok{color:#2f6b3c}
   progress{display:block;width:100%;height:10px;margin-top:12px;accent-color:#8a5a2f}
-  h1 label{margin:0 0 0 auto;font-weight:400;color:#755f4d;display:flex;align-items:center;gap:8px}h1 select{width:auto;margin:0;padding:6px 8px}
+  h1 label{margin:0;margin-inline-start:auto;font-weight:400;color:#755f4d;display:flex;align-items:center;gap:8px}h1 select{width:auto;margin:0;padding:6px 8px}
   .m img{display:block;max-width:240px;max-height:180px;border-radius:6px;margin-bottom:6px}
   #pic{display:flex;gap:10px;align-items:center;margin-bottom:8px}#pic img{height:56px;border-radius:6px}
-  .chk{display:flex;gap:6px;align-items:center;margin:0 0 0 auto}
+  .chk{display:flex;gap:6px;align-items:center;margin:0;margin-inline-start:auto}
   [hidden]{display:none!important}
   #talk{flex:1;display:flex;flex-direction:column;min-height:0}
   #log{flex:1;overflow:auto;padding:4px 2px;margin:12px 0}
@@ -34,7 +34,7 @@
 </style>
 </head>
 <body>
-<h1><img src="icon.png" alt="">Pupikes-AI<label><span data-t="lang"></span><select id="lang"><option value="bg">Български</option><option value="ru">Русский</option><option value="ky">Кыргызча</option><option value="en">English</option></select></label></h1>
+<h1><img src="icon.png" alt="">Pupikes-AI<label><span data-t="lang"></span><select id="lang"></select></label></h1>
 <main id="home">
   <section>
     <h2>Claude Code</h2><p data-t="cDesc"></p>
@@ -57,6 +57,7 @@
   <div id="pic" hidden><img id="shot" alt=""><button class="two" id="off" data-t="off"></button></div>
   <form id="f" class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="q" rows="2" style="margin:0;resize:none"></textarea><button type="button" id="photo" class="two" data-t="photo"></button><input type="file" id="file" accept="image/*" hidden><button id="send" data-t="send"></button><button type="button" id="hush" class="two" data-t="stop" hidden></button></form>
 </div>
+<script src="langs.js"></script>
 <script>
 const D = {
   bg: { lang: 'Език', use: 'За какво ще го ползваш', uses: { general: 'Общи неща: разговор, въпроси, превод', code: 'Програмиране', think: 'Трудни задачи: математика, логика', write: 'Писане: текстове, истории', see: 'Разпознаване на снимки' }, slow: 'ще е бавен тук', heavy: 'не се събира в паметта', deep: 'Мисли по-дълго', photo: 'Снимка', off: 'Махни снимката', what: 'Какво има на снимката?', cDesc: 'Помощникът на Anthropic за програмиране и работа с файлове. Иска интернет и платен акаунт в Claude.', lTitle: 'Изкуствен интелект без ограничения', lDesc: 'Работи на самия компютър: без акаунт, без такса и без интернет след инсталирането. Не отказва теми и може да греши.', model: 'Модел', drive: 'Диск за модела', install: 'Инсталирай', open: 'Отвори', talk: 'Разговор', stop: 'Спри', back: '← Назад', fresh: 'Нов разговор', send: 'Прати', ask: 'Напиши въпрос…',
@@ -76,7 +77,9 @@ const D = {
     claude: 'Installing Claude Code… This can take a few minutes.', ollama: 'Downloading the program', verify: 'Checking the signature…', setup: 'Installing the program…', start: 'Starting it…', modelS: 'Downloading the model', check: 'Checking the download…', test: 'Checking that it answers…', cDone: 'Done. There is a “Claude Code” icon on the desktop. It asks you to sign in the first time.',
     e: { net: 'The internet connection dropped. Press “Install” again and it continues where it stopped.', stopped: 'Stopped. The download is kept and continues where it stopped.', space: 'Not enough space on the drive.', disk: 'The file could not be written to the drive.', signature: 'The downloaded file is not from its maker and was not run.', setup: 'The installation failed.', start: 'The program did not start. Restart the computer and try again.', gone: 'This model is no longer offered. Choose another.', run: 'The model did not start. Choose a smaller one.', windows: 'A newer version of Windows is needed.', region: 'Claude is not available in this country.', drive: 'Choose a drive.', old: 'The program is out of date and could not be updated.', busy: 'Something else is already running. Wait for it.' } }
 };
+Object.assign(D, MORE);
 const $ = (id) => document.getElementById(id);
+$('lang').replaceChildren(...Object.entries(NAMES).map(([c, n]) => new Option(n, c)));
 let lang = 'en', shot = null, t = D.en, I = null, busy = false, history = [], live = null;
 const say = (el, x, c) => { el.textContent = x; el.className = 'say ' + (c || ''); };
 const why = (r) => (t.e[r.error] || t.e.setup) + (r.detail && r.detail !== r.error && /^(setup|run|start|gone)$/.test(r.error) ? '\n' + r.detail : '');
@@ -139,14 +142,14 @@ $('f').onsubmit = async (e) => {
 };
 $('q').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('f').requestSubmit(); } };
 function speak(l) {
-  lang = D[l] ? l : 'en'; t = D[lang]; document.documentElement.lang = lang; $('lang').value = lang;
+  lang = D[l] ? l : 'en'; t = D[lang]; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; $('lang').value = lang;
   document.querySelectorAll('[data-t]').forEach((x) => { x.textContent = t[x.dataset.t]; }); $('q').placeholder = t.ask;
   const u = $('use').value; $('use').replaceChildren(...Object.entries(t.uses).map(([k, x]) => new Option(x, k))); if (u) $('use').value = u;
   if (I) fill($('model').value); else $('cGo').textContent = $('lGo').textContent = t.install;
 }
 $('lang').onchange = () => { localStorage.lang = $('lang').value; speak($('lang').value); if (!busy) { say($('lSay'), ''); say($('cSay'), ''); } };
 (async () => {
-  speak(localStorage.lang || navigator.language.slice(0, 2)); say($('lSay'), t.look);
+  speak(localStorage.lang || pickLang(navigator.language)); say($('lSay'), t.look);
   I = await ai.info(); say($('lSay'), ''); fill();
 })();
 </script>

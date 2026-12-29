@@ -1,0 +1,58 @@
+{
+ "id": "programming-093",
+ "title": "Mobile first и относителни единици",
+ "course": "programming",
+ "words": 1333,
+ "why": "",
+ "sources": [
+  {
+   "title": "CSS values and units - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Values_and_units",
+   "used": true
+  },
+  {
+   "title": "CSS Units – When to Use rem, em, px, and More",
+   "url": "https://www.freecodecamp.org/news/css-units-when-to-use-each-one/",
+   "used": true
+  },
+  {
+   "title": "CSS Units",
+   "url": "https://www.w3schools.com/cssref/css_units.php",
+   "used": false
+  },
+  {
+   "title": "Responsive web design",
+   "url": "https://en.wikipedia.org/wiki/Responsive_web_design",
+   "used": true
+  },
+  {
+   "title": "CSS units - %, em, rem, px, vh, vw - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/css/css-units-em-rem-px-vh-vw/",
+   "used": true
+  },
+  {
+   "title": "CSS media queries - CSS | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "smartphone-screen",
+   "caption": "Смартфон с активен екран, показващ адаптивен уебсайт",
+   "search": "Smartphone",
+   "by": "Senado Federal",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Livraria_do_Senado_(22622160063).jpg"
+  },
+  {
+   "id": "laptop-monitor",
+   "caption": "Ноутбук с отворен браузър, демонстриращ десктоп версия на сайта",
+   "search": "Laptop",
+   "by": "Arnaud 25",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Alienware.JPG"
+  }
+ ],
+ "sentences": []
+}

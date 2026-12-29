@@ -1,0 +1,260 @@
+{
+ "id": "programming-070-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: пазене на данни и общи методи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш седем задачи, подредени от лесна към трудна. За всяка направи нов файл, например task1.py. Първо напиши решение, пусни го и сравни изхода с очаквания. После отвори следващия екран с решенията. Ако заседнеш, прочети подсказката и опитай още няколко минути."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Книга. Клас Book получава брой страници. Методът read(n) отбелязва прочетени страници. Той приема само положително n и не позволява да минеш края. Свойството left връща колко страници остават. Провери с книга от 200 страници: read(50), read(500), read(-10), после отпечатай left. Очакван изход: 150.\nПодсказка: пази две вътрешни числа, всички страници и прочетените."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Термометър. Клас Thermometer пази градуси по Целзий. Свойството celsius има setter, който отхвърля стойности под -273.15 с текст Невъзможна температура. Свойството fahrenheit се изчислява по формулата C * 9 / 5 + 32. Създай обект с 25, отпечатай fahrenheit, опитай -300, после задай 100 и отпечатай пак.\nПодсказка: fahrenheit не се пази никъде и няма нужда от setter."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Опашка за принтер. Клас PrintQueue пази документите в списък _items. Методът add(doc) добавя в края. Методът print_next() връща най-стария документ и го маха, а при празна опашка връща None. Свойството waiting връща броя на чакащите. Добави 'снимка' и 'есе' и изпразни опашката.\nПодсказка: спомни си реда при опашка: първият влязъл излиза първи."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Билети за кино. Клас Ticket получава цена и има метод cost(). StudentTicket струва половината, а ChildTicket е безплатен. Направи списък: обикновен, ученически, детски и пак обикновен, всички с цена 10. Отпечатай общата сума с два знака.\nПодсказка: наследниците предефинират само cost()."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя от четирите задачи разчита на полиморфизъм?",
+       "a": "Задача 4. Един цикъл вика cost() и всеки вид билет смята по свой начин."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1: Книга."
+    },
+    {
+     "type": "code",
+     "text": "class Book:\n    def __init__(self, pages):\n        self._pages = pages\n        self._done = 0\n\n    def read(self, n):\n        if n > 0 and self._done + n <= self._pages:\n            self._done += n\n\n    @property\n    def left(self):\n        return self._pages - self._done\n\nb = Book(200)\nb.read(50)\nb.read(500)\nb.read(-10)\nprint(b.left)"
+    },
+    {
+     "type": "code",
+     "text": "150"
+    },
+    {
+     "type": "text",
+     "text": "Проверката в read пази и двете граници. Заявката за 500 би минала края, а -10 не е положително. И двете се пренебрегват. Остатъкът се смята при всяко четене на left."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Термометър."
+    },
+    {
+     "type": "code",
+     "text": "class Thermometer:\n    def __init__(self, celsius):\n        self._celsius = 0\n        self.celsius = celsius\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value):\n        if value >= -273.15:\n            self._celsius = value\n        else:\n            print('Невъзможна температура')\n\n    @property\n    def fahrenheit(self):\n        return self._celsius * 9 / 5 + 32\n\nt = Thermometer(25)\nprint(t.fahrenheit)\nt.celsius = -300\nt.celsius = 100\nprint(t.fahrenheit)"
+    },
+    {
+     "type": "code",
+     "text": "77.0\nНевъзможна температура\n212.0"
+    },
+    {
+     "type": "text",
+     "text": "Операторът / винаги връща дробно число, затова виждаш 77.0 и 212.0. Стойността -300 не се записва."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Опашка за принтер."
+    },
+    {
+     "type": "code",
+     "text": "class PrintQueue:\n    def __init__(self):\n        self._items = []\n    def add(self, doc):\n        self._items.append(doc)\n    def print_next(self):\n        if self._items:\n            return self._items.pop(0)\n        return None\n    @property\n    def waiting(self):\n        return len(self._items)\n\nq = PrintQueue()\nq.add('снимка')\nq.add('есе')\nprint(q.waiting)\nprint(q.print_next())\nprint(q.print_next())\nprint(q.print_next())"
+    },
+    {
+     "type": "code",
+     "text": "2\nснимка\nесе\nNone"
+    },
+    {
+     "type": "text",
+     "text": "Извикването pop(0) взима първия елемент. Проверката if self._items пази от грешка при празен списък. Отвън никой не може да пререди опашката, без да наруши уговорката за _items."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Билети за кино."
+    },
+    {
+     "type": "code",
+     "text": "class Ticket:\n    def __init__(self, price):\n        self._price = price\n    def cost(self):\n        return self._price\n\nclass StudentTicket(Ticket):\n    def cost(self):\n        return self._price / 2\n\nclass ChildTicket(Ticket):\n    def cost(self):\n        return 0\n\ntickets = [Ticket(10), StudentTicket(10), ChildTicket(10), Ticket(10)]\ntotal = 0\nfor t in tickets:\n    total += t.cost()\nprint(f'Общо: {total:.2f} евро')"
+    },
+    {
+     "type": "code",
+     "text": "Общо: 25.00 евро"
+    },
+    {
+     "type": "text",
+     "text": "Наследниците ползват конструктора на Ticket. Сборът е 10 + 5 + 0 + 10 = 25."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: по-сложни ситуации",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Известия. Направи класове Email и Sms без общ родител. Email получава адрес, Sms получава номер. И двата имат метод send(text), който връща низ. Имейлът връща целия текст, а SMS само първите 10 знака. Напиши функция notify(channels, text), която отпечатва резултата за всеки канал. Ползвай адрес ani@example.com, номер 0000 и текст 'Клубът отваря в 10 часа'.\nПодсказка: първите 10 знака от низ се взимат с text[:10]."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Открий трите грешки. Кодът трябва да отпечата 10 и после 2. Препиши го, пускай го и поправяй грешка по грешка."
+    },
+    {
+     "type": "code",
+     "text": "class Player:\n    def __init__(self, score):\n        self._score = 0\n        self.score = score\n\n    @property\n    def score(self):\n        return self._score\n\n    @score.setter\n    def score(self, value):\n        if value >= 0:\n            self.score = value\n\n    def level(self):\n        return 1\n\nclass Pro(Player):\n    def levl(self):\n        return 2\n\np = Pro(10)\nprint(p.score())\nprint(p.level())"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: две от грешките дават съобщение. Третата само показва грешно число."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Папки и файлове. Клас File има име и размер в KB. Клас Folder има име и списък с елементи. В папка можеш да добавиш файл или друга папка. И двата класа имат метод size(). Размерът на папката е сборът от размерите на всичко в нея. Направи папка снимки с два файла, 300 и 200 KB. Сложи я в папка документи заедно с файл от 20 KB. Отпечатай двата размера. Очакван изход: 500 и 520.\nПодсказка: папката вика size() на всеки елемент. Ако елементът е папка, тя прави същото. Това е рекурсия."
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "документи",
+       "text": "Съдържа папка снимки и файла есе.txt (20 KB)."
+      },
+      {
+       "title": "снимки",
+       "text": "Съдържа два файла."
+      },
+      {
+       "title": "море.jpg и гора.jpg",
+       "text": "300 KB и 200 KB."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Известия."
+    },
+    {
+     "type": "code",
+     "text": "class Email:\n    def __init__(self, address):\n        self._address = address\n    def send(self, text):\n        return f'Имейл до {self._address}: {text}'\n\nclass Sms:\n    def __init__(self, number):\n        self._number = number\n    def send(self, text):\n        return f'SMS до {self._number}: {text[:10]}'\n\ndef notify(channels, text):\n    for c in channels:\n        print(c.send(text))\n\nchannels = [Email('ani@example.com'), Sms('0000')]\nnotify(channels, 'Клубът отваря в 10 часа')"
+    },
+    {
+     "type": "code",
+     "text": "Имейл до ani@example.com: Клубът отваря в 10 часа\nSMS до 0000: Клубът отв"
+    },
+    {
+     "type": "text",
+     "text": "Двата класа нямат връзка помежду си. За notify е важно само да имат send(). Интервалът също се брои за знак, затова SMS спира след „отв“. Тук нищо не се изпраща наистина: методите само връщат текст."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: трите поправки. Първо виждаш RecursionError, защото setter присвоява на себе си. Замени self.score = value с self._score = value. После идва TypeError: 'int' object is not callable. Махни скобите: print(p.score). Накрая излиза 1 вместо 2, защото методът в Pro се казва levl. Преименувай го на level."
+    },
+    {
+     "type": "code",
+     "text": "    @score.setter\n    def score(self, value):\n        if value >= 0:\n            self._score = value\n\n# в Pro\n    def level(self):\n        return 2\n\n# най-долу\nprint(p.score)\nprint(p.level())"
+    },
+    {
+     "type": "code",
+     "text": "10\n2"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Папки и файлове."
+    },
+    {
+     "type": "code",
+     "text": "class File:\n    def __init__(self, name, kb):\n        self.name = name\n        self._kb = kb\n    def size(self):\n        return self._kb\nclass Folder:\n    def __init__(self, name):\n        self.name = name\n        self._items = []\n    def add(self, item):\n        self._items.append(item)\n    def size(self):\n        total = 0\n        for item in self._items:\n            total += item.size()\n        return total\nphotos = Folder('снимки')\nphotos.add(File('море.jpg', 300))\nphotos.add(File('гора.jpg', 200))"
+    },
+    {
+     "type": "code",
+     "text": "root = Folder('документи')\nroot.add(photos)\nroot.add(File('есе.txt', 20))\nprint(photos.size())\nprint(root.size())"
+    },
+    {
+     "type": "code",
+     "text": "500\n520"
+    },
+    {
+     "type": "text",
+     "text": "Двата блока са един файл, пиши ги един след друг. Папката не пита дали елементът е файл или папка. Тя вика item.size(). Файлът връща числото си и там рекурсията спира. Папката вътре събира своите елементи и връща сбора нагоре. Полиморфизмът замества всяка проверка на типа."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: пазене на данни и много форми",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата с тази идея и промени нещо в кода. Например добави нов вид билет или още едно ниво папки."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Вътрешни данни: атрибути с долна черта, променяни през методи и setter.",
+      "Изчислено свойство: стойност, която се смята при четене, като fahrenheit и left.",
+      "Общ интерфейс: еднакви имена на методи, като cost(), send() и size().",
+      "Наследник: сменя само различното и ползва останалото наготово."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо left в Book е свойство, а не отделно пазен атрибут?",
+       "a": "Смята се от _pages и _done. Така няма трето число, което да забравиш да обновиш."
+      },
+      {
+       "q": "Какво става при read(200) за нова книга от 200 страници?",
+       "a": "Приема се, защото условието е <=. След това left е 0."
+      },
+      {
+       "q": "Може ли да запишеш t.fahrenheit = 50 в задача 2?",
+       "a": "Не. Свойството няма setter и получаваш AttributeError."
+      },
+      {
+       "q": "Нужен ли е общ родител на Email и Sms, за да работи notify?",
+       "a": "Не. Достатъчно е всеки обект да има метод send(text). Това е duck typing."
+      },
+      {
+       "q": "Какво ще върне size() на празна папка?",
+       "a": "0. Цикълът не се изпълнява нито веднъж и total остава 0."
+      },
+      {
+       "q": "Кой клас в задача 7 е дъното на рекурсията?",
+       "a": "File. Неговият size() връща число, без да вика друг size()."
+      },
+      {
+       "q": "ChildTicket няма конструктор. Откъде идва _price?",
+       "a": "От конструктора на Ticket, който се наследява."
+      },
+      {
+       "q": "Защо сбъркано име като levl не дава грешка?",
+       "a": "Python го приема за нов метод. При level() се изпълнява наследеният от родителя."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Паркинг. Направи клас Vehicle, който получава регистрационен номер и го пази в _plate. Добави свойство plate само за четене и метод fee(hours). Наследниците Car, Motorbike и Bus взимат съответно 2, 1 и 5 евро на час. Направи списък с по един обект и часове: кола 3, мотор 3, автобус 2. Отпечатай за всеки номера и таксата, после общата сума. Очакван общ резултат: 19 евро. Номерата можеш да измислиш."
+}

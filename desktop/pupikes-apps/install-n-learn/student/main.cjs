@@ -26,7 +26,8 @@ let ws = null, retry = null, connected = false, win = null, lessonWin = null, tr
 let installing = null, disks = [], marks = {};              // marks: оценките от клуба по курс
 global.__learnBusy = () => !!installing || [lessonWin, trainWin].some((w) => w && !w.isDestroyed());
 
-const state = () => ({ code: cfg.code, connected, user, name: cfg.name || '', loginError, seat: !clubHome, courses: lessons.list(now()).map((c) => ({ ...c, marks: marks[c.id] || [] })) });
+const state = () => ({ code: cfg.code, connected, user, name: cfg.name || '', loginError, seat: !clubHome, courses: lessons.list(now()).map((c) => ({ ...c, marks: marks[c.id] || [], pics: PICS.state(c.key) })) });
+const PICS = require('./pictures.cjs')({ dir: path.join(app.getPath('userData'), 'pics'), site: (!app.isPackaged && process.env.PL_SITE) || undefined, onChange: (done) => { show(); if (done && lessonWin && !lessonWin.isDestroyed()) lessonWin.webContents.send('pics-ready'); } });
 const show = () => { if (win && !win.isDestroyed()) win.webContents.send('state', state()); if (tray) tray.setToolTip('Pupikes-Install-n-Learn' + (connected ? ' ✓' : '')); };
 
 function connect() {
@@ -57,7 +58,7 @@ function onMsg(m) {
   }
   else if (m.type === 'login-ok') { user = m.user; cfg.name = m.name; loginError = null; if (trying) session = { user: m.user, salt: trying.salt, key: trying.key }; cfg.login = trying && trying.keep ? session : null; trying = null; flush(); }
   else if (m.type === 'login-fail') { if (['bad', 'bound', 'other', 'freed'].includes(m.error)) signOut(m.error); else { trying = null; loginError = m.error; show(); } flush(); return; }
-  else if (m.type === 'course-data') { const old = (lessons.courses[m.enrollment.id] || {}).lang; lessons.set(SEAL.openCourse(PUB, cfg.code, m)); if (old && old !== m.lang && current && current.id === m.enrollment.id && lessonWin && !lessonWin.isDestroyed()) showLesson(lessons.open(String(current.id), now())); clearTimeout(ticking); ticking = setTimeout(tick, 300); }
+  else if (m.type === 'course-data') { const old = (lessons.courses[m.enrollment.id] || {}).lang; lessons.set(SEAL.openCourse(PUB, cfg.code, m)); if (old && old !== m.lang && current && current.id === m.enrollment.id && lessonWin && !lessonWin.isDestroyed()) showLesson(lessons.open(String(current.id), now())); clearTimeout(ticking); ticking = setTimeout(tick, 300); pictures(m.course.key); }
   else if (m.type === 'enroll-remove') lessons.remove(m.id);
   else if (m.type === 'train-screen') trainWin = open(trainWin, 'train.html', 'train-items', m);
   else if (m.type === 'task-approved') return void install(m);
@@ -65,6 +66,9 @@ function onMsg(m) {
   keep(); show();
 }
 let ticking = null, asking = false;
+// Вкъщи снимките се теглят с бутон, веднъж; в залата — сами, щом курсът дойде.
+const pictures = (k) => PICS.look().then(() => { if (!clubHome && !PICS.state(k).have && PICS.state(k).size) PICS.get(k); });
+ipcMain.on('pics-get', (_e, k) => PICS.get(String(k))); ipcMain.handle('pic', (_e, k, id) => PICS.pic(String(k), String(id)));
 const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const keep = save;
 function signOut(error) {

@@ -1,0 +1,343 @@
+{
+ "id": "programming-070-sat",
+ "slides": [
+  {
+   "title": "Умен дом: какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малка програма за умен дом. В нея има лампа, отоплител и обикновен контакт. Всеки уред се включва и изключва. Всеки казва в какво състояние е. Накрая една функция ще отпечата отчет за всички уреди наведнъж.\nНапомняне с три реда. Капсулиране: данните са вътре в обекта, например self._on, и се променят само през методи или свойства. Свойство: метод с @property, който четеш без скоби, а setter проверява новата стойност. Полиморфизъм: различни класове имат метод с едно и също име и всеки го изпълнява по свой начин.\nОтвори редактора и създай празен файл home.py. Пиши кода на ръка. Пускай програмата след всяка стъпка с командата python home.py."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-house",
+       "word": "дом",
+       "text": "цялата програма"
+      },
+      {
+       "id": "f-light-bulb",
+       "word": "лампа",
+       "text": "има яркост"
+      },
+      {
+       "id": "f-thermometer",
+       "word": "отоплител",
+       "text": "има температура"
+      },
+      {
+       "id": "f-electric-plug",
+       "word": "контакт",
+       "text": "само вкл. и изкл."
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Клас Device",
+     "items": [
+      {
+       "title": "name",
+       "text": "Публично име на уреда."
+      },
+      {
+       "title": "_on",
+       "text": "Вътрешно състояние: True или False."
+      },
+      {
+       "title": "turn_on() и turn_off()",
+       "text": "Единственият позволен начин за промяна."
+      },
+      {
+       "title": "is_on",
+       "text": "Свойство само за четене."
+      },
+      {
+       "title": "status()",
+       "text": "Текст за отчета. Наследниците го предефинират."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Планът е в четири стъпки. Първо пишеш общия клас Device. После добавяш Lamp, която наследява Device и има яркост. Трето идват Heater и общият отчет. Накрая добавяш нов уред по свое решение, по дадени правила."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо състоянието е в _on, а не в on?",
+       "a": "Долната черта казва, че атрибутът е вътрешен. Отвън уредът се управлява с turn_on() и turn_off()."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: общият уред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започни с клас, който събира общото за всички уреди: име и състояние включено или изключено. Напиши този код в home.py и го пусни."
+    },
+    {
+     "type": "code",
+     "text": "class Device:\n    def __init__(self, name):\n        self.name = name\n        self._on = False\n\n    @property\n    def is_on(self):\n        return self._on\n\n    def turn_on(self):\n        self._on = True\n\n    def turn_off(self):\n        self._on = False\n\n    def status(self):\n        if self._on:\n            return 'вкл.'\n        return 'изкл.'\n\nd = Device('Контакт')\nprint(f'{d.name}: {d.status()}')\nd.turn_on()\nprint(f'{d.name}: {d.status()}')"
+    },
+    {
+     "type": "code",
+     "text": "Контакт: изкл.\nКонтакт: вкл."
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред. Конструкторът записва името. Състоянието започва от False, защото нов уред е изключен.\nСвойството is_on само връща _on. Setter няма, затова отвън не можеш да запишеш стойност в него.\nМетодите turn_on и turn_off са двата позволени начина за промяна.\nМетодът status връща текст. Когато _on е True, първият return приключва метода. Иначе се стига до втория.\nНакрая правиш обект, отпечатваш го, включваш го и отпечатваш пак. Обектът помни състоянието си между двете извиквания."
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави в края реда d.is_on = False и пусни. Програмата спира с това съобщение (Python 3.11 или по-нов):"
+    },
+    {
+     "type": "code",
+     "text": "AttributeError: property 'is_on' of 'Device' object has no setter"
+    },
+    {
+     "type": "text",
+     "text": "Това е защитата в действие. Замени реда с d.turn_off() и грешката изчезва."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща d.is_on веднага след създаването на уреда?",
+       "a": "False, защото конструкторът задава self._on = False."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: лампа с яркост",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Лампата е уред, който има и яркост от 1 до 100. Изтрий пробните редове от d = Device('Контакт') надолу. Класът Device остава. Под него добави Lamp."
+    },
+    {
+     "type": "code",
+     "text": "class Lamp(Device):\n    def __init__(self, name, brightness):\n        super().__init__(name)\n        self._brightness = 50\n        self.brightness = brightness\n\n    @property\n    def brightness(self):\n        return self._brightness\n\n    @brightness.setter\n    def brightness(self, value):\n        if 1 <= value <= 100:\n            self._brightness = value\n        else:\n            print('Невалидна яркост:', value)\n\n    def status(self):\n        if self.is_on:\n            return f'вкл., яркост {self.brightness}%'\n        return 'изкл.'"
+    },
+    {
+     "type": "text",
+     "text": "Сега добави пробата под класа и пусни."
+    },
+    {
+     "type": "code",
+     "text": "lamp = Lamp('Лампа', 80)\nlamp.turn_on()\nprint(f'{lamp.name}: {lamp.status()}')\nlamp.brightness = 150\nlamp.brightness = 30\nprint(f'{lamp.name}: {lamp.status()}')"
+    },
+    {
+     "type": "code",
+     "text": "Лампа: вкл., яркост 80%\nНевалидна яркост: 150\nЛампа: вкл., яркост 30%"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред. Записът class Lamp(Device) значи, че Lamp наследява всичко от Device. Редът super().__init__(name) вика конструктора на родителя. Така лампата получава name и _on.\nПосле даваме сигурна начална яркост 50. Следващият ред self.brightness = brightness минава през setter, така че проверката важи още при създаването.\nSetter приема стойности от 1 до 100. Числото 150 се отхвърля със съобщение и остава старата яркост 80. Числото 30 се приема.\nМетодът status предефинира родителския. Той пита self.is_on, тоест ползва свойството от Device."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква яркост има Lamp('Нощна', 0) след създаването?",
+       "a": "50. Нулата не минава проверката, отпечатва се съобщение и остава началната стойност."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: отоплител и общ отчет",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отоплителят пази температура от 10 до 30 градуса. Изтрий пробните редове за лампата. Под класа Lamp добави Heater."
+    },
+    {
+     "type": "code",
+     "text": "class Heater(Device):\n    def __init__(self, name, temp):\n        super().__init__(name)\n        self._temp = 20\n        self.temp = temp\n\n    @property\n    def temp(self):\n        return self._temp\n\n    @temp.setter\n    def temp(self, value):\n        if 10 <= value <= 30:\n            self._temp = value\n        else:\n            print('Невалидна температура:', value)\n\n    def status(self):\n        if self.is_on:\n            return f'вкл., {self.temp} градуса'\n        return 'изкл.'"
+    },
+    {
+     "type": "text",
+     "text": "Под трите класа добави функцията за отчет и главната част."
+    },
+    {
+     "type": "code",
+     "text": "def report(devices):\n    for d in devices:\n        print(f'{d.name}: {d.status()}')\n\nlamp = Lamp('Лампа', 80)\nheater = Heater('Отоплител', 22)\nsocket = Device('Контакт')\ndevices = [lamp, heater, socket]\nlamp.turn_on()\nheater.turn_on()\nreport(devices)"
+    },
+    {
+     "type": "code",
+     "text": "Лампа: вкл., яркост 80%\nОтоплител: вкл., 22 градуса\nКонтакт: изкл."
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред. Функцията report обхожда списъка и за всеки уред отпечатва име и състояние. Тя не проверява какъв е уредът. Един и същ запис d.status() изпълнява три различни неща според обекта. Това е полиморфизмът.\nКонтактът е обикновен Device, затова ползва status от родителя. Не сме го включвали и той показва изкл.\nОпит: добави heater.temp = 40 преди report(devices). Ще видиш Невалидна температура: 40, а в отчета остават 22 градуса."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "report(devices)",
+       "text": "Получава списъка с уреди."
+      },
+      {
+       "title": "Взима d",
+       "text": "Поред: лампа, отоплител, контакт."
+      },
+      {
+       "title": "Вика d.status()",
+       "text": "Python търси метода в класа на обекта."
+      },
+      {
+       "title": "Отпечатва реда",
+       "text": "Име и върнатия текст."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Трябва ли да променяш report, когато добавиш нов вид уред?",
+       "a": "Не. Стига новият уред да има name и метод status()."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: вентилатор и консумация",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега разшири програмата без да гледаш решението. Правилата са следните. Мощностите са условни, измислени за задачата.\n1. В Device добави метод watts(). Ако уредът е включен, връща self.active_watts(). Иначе връща 0.\n2. В Device добави active_watts(), който връща 5.\n3. Lamp предефинира само active_watts: яркостта, разделена целочислено на 10.\n4. Heater връща 1500.\n5. Нов клас Fan със скорост 1, 2 или 3, setter и status. Консумацията е скоростта по 20.\n6. Функция total_watts(devices) събира консумацията.\nДобави Fan('Вентилатор', 2), включи го, опитай fan.speed = 5, извикай отчета и отпечатай общото."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първите два метода отиват в Device, следващите в Lamp и Heater. Спазвай отстъпа."
+    },
+    {
+     "type": "code",
+     "text": "# в Device\n    def watts(self):\n        if self.is_on:\n            return self.active_watts()\n        return 0\n\n    def active_watts(self):\n        return 5\n\n# в Lamp\n    def active_watts(self):\n        return self.brightness // 10\n\n# в Heater\n    def active_watts(self):\n        return 1500"
+    },
+    {
+     "type": "code",
+     "text": "class Fan(Device):\n    def __init__(self, name, speed):\n        super().__init__(name)\n        self._speed = 1\n        self.speed = speed\n    @property\n    def speed(self):\n        return self._speed\n    @speed.setter\n    def speed(self, value):\n        if value in [1, 2, 3]:\n            self._speed = value\n        else:\n            print('Невалидна скорост:', value)\n    def status(self):\n        if self.is_on:\n            return f'вкл., скорост {self.speed}'\n        return 'изкл.'\n    def active_watts(self):\n        return self.speed * 20"
+    },
+    {
+     "type": "text",
+     "text": "Класът Fan стои над главната част. Замени главната част под report с тази."
+    },
+    {
+     "type": "code",
+     "text": "def total_watts(devices):\n    total = 0\n    for d in devices:\n        total += d.watts()\n    return total\n\nlamp = Lamp('Лампа', 80)\nheater = Heater('Отоплител', 22)\nsocket = Device('Контакт')\nfan = Fan('Вентилатор', 2)\ndevices = [lamp, heater, socket, fan]\nlamp.turn_on()\nheater.turn_on()\nfan.turn_on()\nfan.speed = 5\nreport(devices)\nprint(f'Общо: {total_watts(devices)} W')"
+    },
+    {
+     "type": "code",
+     "text": "Невалидна скорост: 5\nЛампа: вкл., яркост 80%\nОтоплител: вкл., 22 градуса\nКонтакт: изкл.\nВентилатор: вкл., скорост 2\nОбщо: 1548 W"
+    },
+    {
+     "type": "text",
+     "text": "Защо излиза така. Съобщението за скоростта е първо, защото присвояването става преди отчета. Сборът е 8 + 1500 + 0 + 40 = 1548. Контактът е изключен и дава 0. Проверката за включен уред е написана само веднъж, в watts(). Наследниците сменят само числото."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко ще върне lamp.watts(), ако лампата е изключена?",
+       "a": "0. Методът watts() проверява is_on и изобщо не вика active_watts()."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: забравяш super().__init__(name) в наследник. Изтрий този ред в Lamp и пусни. Програмата стига до отчета и спира:"
+    },
+    {
+     "type": "code",
+     "text": "AttributeError: 'Lamp' object has no attribute 'name'"
+    },
+    {
+     "type": "text",
+     "text": "Конструкторът на Device не се е изпълнил, затова name липсва. Върни реда като първи в __init__.\nГрешка 2: скоби след свойство. Ако напишеш if self.is_on(): в status на включена лампа, получаваш:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: 'bool' object is not callable"
+    },
+    {
+     "type": "text",
+     "text": "Свойството вече е върнало True, а скобите опитват да го извикат. Махни скобите.\nГрешка 3: текст вместо число. Редът heater.temp = '25' спира програмата в setter:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: '<=' not supported between instances of 'int' and 'str'"
+    },
+    {
+     "type": "text",
+     "text": "Python не сравнява число с низ. Подай heater.temp = 25. Ако стойността идва от input(), превърни я първо с int().\nГрешка 4: сбъркано име при запис. Редът lamp.brightnes = 10 не дава съобщение. Той създава нов атрибут, а яркостта остава същата. Когато промяна „не действа“, провери името буква по буква."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Поправка"
+     ],
+     "rows": [
+      [
+       "няма атрибут name",
+       "липсва super().__init__",
+       "извикай го в конструктора"
+      ],
+      [
+       "bool is not callable",
+       "скоби след is_on",
+       "махни скобите"
+      ],
+      [
+       "<= not supported",
+       "низ вместо число",
+       "подай число или ползвай int()"
+      ],
+      [
+       "нищо не се променя",
+       "сбъркано име",
+       "сравни буквите"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо грешка 4 е по-опасна от грешка 3?",
+       "a": "Няма съобщение и програмата продължава с грешно очакване. Грешка 3 те спира и сочи реда."
+      },
+      {
+       "q": "Къде трябва да стои super().__init__(name)?",
+       "a": "В конструктора на наследника, преди кода, който разчита на атрибутите от Device."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в home.py клас Speaker(Device) за тонколона. Тя има сила на звука volume от 0 до 10, свойство и setter с проверка. Началната сигурна стойност е 3. Методът status() показва „вкл., звук 4“ или „изкл.“. Методът active_watts() връща 3 + volume. Добави Speaker('Тонколона', 4) в списъка и я включи. Очаквана нова обща консумация: 1555 W. Накрая опитай volume = 11 и провери, че стойността остава 4."
+}

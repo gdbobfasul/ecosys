@@ -1,0 +1,316 @@
+{
+ "id": "programming-075-sat",
+ "slides": [
+  {
+   "title": "Шкафът с игри: клас и речник",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече имаш скелет на библиотека. Трите неща, които ти трябват сега, са тези. Обектите живеят само в паметта и изчезват, щом програмата спре. JSON разбира речници, списъци, низове, числа, True, False и None, но не и твоите класове. Затова обект с данни дава речник чрез метод to_dict."
+    },
+    {
+     "type": "text",
+     "text": "Новото днес е целият път до край: обекти → файл → пак обекти. Ще го направиш с друг пример: настолните игри в шкафа на един клуб. За всяка игра се помни име, брой играчи и дали е в шкафа."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Обекти Game",
+       "text": "Живеят в паметта, докато програмата работи."
+      },
+      {
+       "title": "Речници",
+       "text": "Методът to_dict вади данните от всеки обект."
+      },
+      {
+       "title": "JSON файл",
+       "text": "json.dump записва списъка на диска."
+      },
+      {
+       "title": "Речници",
+       "text": "json.load прочита файла."
+      },
+      {
+       "title": "Обекти Game",
+       "text": "От всеки речник се създава нов обект."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка game_club и в нея файл games.py. Напиши това и запази файла."
+    },
+    {
+     "type": "code",
+     "text": "import json\n\n\nclass Game:\n    \"\"\"Една настолна игра от шкафа на клуба.\"\"\"\n\n    def __init__(self, title, players, on_shelf=True):\n        self.title = title\n        self.players = players\n        self.on_shelf = on_shelf\n\n    def to_dict(self):\n        \"\"\"Връща данните на играта като речник.\"\"\"\n        return {\n            \"title\": self.title,\n            \"players\": self.players,\n            \"on_shelf\": self.on_shelf,\n        }"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport json зарежда модула, който ще ползваш след малко.\non_shelf=True е стойност по подразбиране. Ако не кажеш друго, играта е в шкафа. True не може да се променя, затова тук няма капана със споделения списък.\nТрите реда със self записват данните в обекта.\nto_dict връща речник. Ключовете са низове, а стойностите идват от обекта. Без return методът щеше да върне None.\nСега направи demo.py в същата папка и го пусни с python demo.py."
+    },
+    {
+     "type": "code",
+     "text": "from games import Game\n\nchess = Game(\"Шах\", 2)\nprint(chess.to_dict())"
+    },
+    {
+     "type": "code",
+     "text": "{'title': 'Шах', 'players': 2, 'on_shelf': True}"
+    },
+    {
+     "type": "text",
+     "text": "Това е речник на Python, още не е JSON. Познава се по единичните кавички и по True с главна буква."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо Game(\"Шах\", 2) работи, щом __init__ приема и on_shelf?",
+       "a": "on_shelf има стойност по подразбиране True. Подаваш го само когато искаш друга стойност."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Записване на списък във файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави в games.py следващата функция. Тя стои извън класа, затова def започва без отстъп. Причината: записва цял списък от игри, а не една игра."
+    },
+    {
+     "type": "code",
+     "text": "def save_games(path, games):\n    \"\"\"Записва списък с игри в JSON файл.\"\"\"\n    data = []\n    for game in games:\n        data.append(game.to_dict())\n    with open(path, \"w\", encoding=\"utf-8\") as file:\n        json.dump(data, file, ensure_ascii=False, indent=2)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ndata = [] е празен списък за речниците.\nЦикълът минава през игрите и добавя речника на всяка.\nopen отваря файла. \"w\" значи писане: ако файлът го има, старото съдържание се изтрива. encoding=\"utf-8\" казва как да се запишат буквите на кирилица.\nwith затваря файла, щом блокът свърши, дори при грешка.\njson.dump пише направо във файл. Познатата json.dumps (с s накрая) връща низ.\nensure_ascii=False оставя кирилицата четима, а indent=2 подрежда файла с отстъп."
+    },
+    {
+     "type": "text",
+     "text": "Замени съдържанието на demo.py и го пусни."
+    },
+    {
+     "type": "code",
+     "text": "from games import Game, save_games\n\ngames = [Game(\"Шах\", 2), Game(\"Домино\", 4, False)]\nsave_games(\"games.json\", games)\nprint(\"Записани игри:\", len(games))"
+    },
+    {
+     "type": "code",
+     "text": "Записани игри: 2"
+    },
+    {
+     "type": "text",
+     "text": "Отвори новия файл games.json в редактора. Ще видиш това."
+    },
+    {
+     "type": "code",
+     "text": "[\n  {\n    \"title\": \"Шах\",\n    \"players\": 2,\n    \"on_shelf\": true\n  },\n  {\n    \"title\": \"Домино\",\n    \"players\": 4,\n    \"on_shelf\": false\n  }\n]"
+    },
+    {
+     "type": "text",
+     "text": "Квадратните скоби са списъкът, а всеки блок в къдрави скоби е една игра. True и False вече са true и false.\nОпит: добави трета игра в demo.py и пусни пак. Файлът ще има три игри, а не пет, защото \"w\" пише отначало. После махни третата игра и пусни още веднъж."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще стане с games.json, ако извикаш save_games(\"games.json\", [])?",
+       "a": "Ще съдържа празен списък []. Старите игри се губят, защото режимът \"w\" презаписва файла."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Четене на файла и проверка с тест",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Файлът е полезен, ако можеш да го прочетеш обратно. Добави най-долу в games.py още една функция."
+    },
+    {
+     "type": "code",
+     "text": "def load_games(path):\n    \"\"\"Чете JSON файл и връща списък с обекти Game.\"\"\"\n    with open(path, encoding=\"utf-8\") as file:\n        data = json.load(file)\n    games = []\n    for item in data:\n        game = Game(item[\"title\"], item[\"players\"], item[\"on_shelf\"])\n        games.append(game)\n    return games"
+    },
+    {
+     "type": "text",
+     "text": "open без втора стойност отваря за четене.\njson.load връща списък с речници. Това още не са игри: нямат методи и не можеш да пишеш item.title.\nЗатова от всеки речник създаваш обект Game. Стойностите се взимат по ключ и се подават в реда от __init__.\nНакрая return връща списъка с обекти.\nНаправи файл read.py и го пусни с python read.py."
+    },
+    {
+     "type": "code",
+     "text": "from games import load_games\n\nfor game in load_games(\"games.json\"):\n    print(game.title, game.players, game.on_shelf)"
+    },
+    {
+     "type": "code",
+     "text": "Шах 2 True\nДомино 4 False"
+    },
+    {
+     "type": "text",
+     "text": "Тази програма не създава нито една игра на ръка. Всичко идва от файла.\nОпит: в games.json смени players на Домино от 4 на 3, запази и пусни read.py пак. Ще видиш новото число. После върни 4.\nСега заключи поведението с тест. Направи test_games.py."
+    },
+    {
+     "type": "code",
+     "text": "from games import Game, load_games, save_games\n\ndef test_save_and_load(tmp_path):\n    path = tmp_path / \"games.json\"\n    save_games(path, [Game(\"Дама\", 2, False)])\n    loaded = load_games(path)\n    assert loaded[0].title == \"Дама\"\n    assert loaded[0].players == 2\n    assert loaded[0].on_shelf is False"
+    },
+    {
+     "type": "text",
+     "text": "tmp_path е параметър, който pytest попълва: нова временна папка за теста. Така истинският games.json остава непокътнат. Пусни python -m pytest -q. Трябва да видиш 1 passed."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв тип е item в цикъла на load_games, а какъв е game?",
+       "a": "item е речник, прочетен от файла. game е обект от класа Game."
+      },
+      {
+       "q": "Защо тестът не записва направо в games.json?",
+       "a": "Щеше да изтрие истинските данни. Временната папка пази тестовете отделени от тях."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: ново поле и липсващ файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът иска да знае колко минути трае една игра. Освен това програмата не бива да спира при първото пускане, когато файлът още не съществува. Промени games.py така:\n1. Game получава атрибут minutes със стойност по подразбиране 30.\n2. to_dict записва и minutes.\n3. load_games чете minutes. Старият games.json няма такъв ключ и въпреки това трябва да се зарежда.\n4. Ако файлът липсва, load_games връща празен списък."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка за стария файл: item.get(\"minutes\", 30) връща 30, когато ключът липсва.",
+      "Подсказка за липсващия файл: хвани FileNotFoundError с try / except.",
+      "Новият параметър сложи последен, за да продължи да работи Game(\"Шах\", 2)."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Не пускай demo.py преди проверката, за да остане games.json в стария вид. Направи check.py с този код."
+    },
+    {
+     "type": "code",
+     "text": "from games import load_games\n\nfor game in load_games(\"games.json\"):\n    print(game.title, game.minutes)\n\nprint(load_games(\"missing.json\"))"
+    },
+    {
+     "type": "text",
+     "text": "Очакваният изход е долу. Опитай първо без да гледаш решението."
+    },
+    {
+     "type": "code",
+     "text": "Шах 30\nДомино 30\n[]"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква грешка щеше да даде item[\"minutes\"] със стария файл?",
+       "a": "KeyError: 'minutes', защото в речника няма такъв ключ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: минути и липсващ файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо класът. Променени са редът на __init__, един нов атрибут и един нов ключ в речника."
+    },
+    {
+     "type": "code",
+     "text": "class Game:\n    \"\"\"Една настолна игра от шкафа на клуба.\"\"\"\n\n    def __init__(self, title, players, on_shelf=True, minutes=30):\n        self.title = title\n        self.players = players\n        self.on_shelf = on_shelf\n        self.minutes = minutes\n\n    def to_dict(self):\n        \"\"\"Връща данните на играта като речник.\"\"\"\n        return {\n            \"title\": self.title,\n            \"players\": self.players,\n            \"on_shelf\": self.on_shelf,\n            \"minutes\": self.minutes,\n        }"
+    },
+    {
+     "type": "text",
+     "text": "save_games не се променя. Тя вика to_dict и получава новия ключ без нито един нов ред. Затова е добре данните на класа да се описват на едно място.\nСега замени load_games."
+    },
+    {
+     "type": "code",
+     "text": "def load_games(path):\n    \"\"\"Връща игрите от файла или [] ако файлът липсва.\"\"\"\n    try:\n        with open(path, encoding=\"utf-8\") as file:\n            data = json.load(file)\n    except FileNotFoundError:\n        return []\n    games = []\n    for item in data:\n        game = Game(\n            item[\"title\"],\n            item[\"players\"],\n            item[\"on_shelf\"],\n            item.get(\"minutes\", 30),\n        )\n        games.append(game)\n    return games"
+    },
+    {
+     "type": "text",
+     "text": "В try стои само отварянето и четенето. Там може да се появи очакваната грешка.\nexcept хваща единствено FileNotFoundError. Липсващ файл е нормално начало и връщаш празен списък. Повреден файл е друга грешка и тя остава видима. Ако напишеш само except:, ще скриеш и нея. После следващият запис може да изтрие данните ти.\nget пази съвместимостта със стария файл. Пусни check.py, а после и теста: той трябва пак да мине."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не хващаме всички грешки с except:?",
+       "a": "Повреден файл щеше да изглежда като празен шкаф. При следващ запис старите данни щяха да се изгубят."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: подаваш обектите направо на json. Пусни този код в отделен файл bad.py. Той пише в broken.json, за да не пипа истинските данни."
+    },
+    {
+     "type": "code",
+     "text": "import json\nfrom games import Game\n\nwith open(\"broken.json\", \"w\", encoding=\"utf-8\") as file:\n    json.dump([Game(\"Шах\", 2)], file)"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Object of type Game is not JSON serializable"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: първо направи списък от речници с to_dict. Отвори broken.json: файлът е останал недописан. Грешката идва по средата на записа, след като \"w\" вече е изтрил старото.\n\nГрешка 2: празен или повреден файл. Добави тези редове в нов файл empty.py."
+    },
+    {
+     "type": "code",
+     "text": "from games import load_games\n\nopen(\"empty.json\", \"w\").close()\nload_games(\"empty.json\")"
+    },
+    {
+     "type": "code",
+     "text": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението казва, че на ред 1, колона 1 се очаква стойност, а няма нищо. Оправяне: отвори файла и поправи съдържанието. За празен списък напиши [] и запази.\n\nГрешка 3: ключът при четене се различава от ключа при запис. Ако напишеш item[\"name\"], а във файла е title, получаваш следното."
+    },
+    {
+     "type": "code",
+     "text": "KeyError: 'name'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: сравни ключовете в to_dict и в load_games буква по буква."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Неразчетена кирилица или грешка с кодирането: провери дали и двата open имат encoding=\"utf-8\".",
+      "Файлът не се намира: пускай програмата от папката game_club, защото пътят games.json се търси в текущата папка.",
+      "load_games връща None: забравен е return games накрая."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш KeyError: 'players'. Къде ще гледаш?",
+       "a": "Във файла: някоя игра няма ключ players или той е изписан различно. После сравни с to_dict."
+      },
+      {
+       "q": "Защо след неуспешен json.dump файлът може да е повреден?",
+       "a": "Режимът \"w\" изтрива старото още при отварянето, а грешката спира записа по средата."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Задача (около 10 минути): добави в games.py функция games_for(games, count), която връща списък с имената на игрите в шкафа, подходящи за точно count играчи (players е равно на count и on_shelf е True). Направи тест в test_games.py с три игри: една подходяща, една с друг брой играчи и една, която не е в шкафа. Очакваният резултат съдържа само първата."
+}

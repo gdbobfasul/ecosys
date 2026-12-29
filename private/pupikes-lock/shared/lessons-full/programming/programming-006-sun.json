@@ -1,0 +1,233 @@
+{
+ "id": "programming-006-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: първи стъпки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук има седем задачи, подредени от лесна към трудна. Първо прочети условието и опитай в терминала. Ако заседнеш, виж подсказката. Решенията са на следващия екран.\nНаправи си отделна папка за упражненията. Всяка задача започва от нея."
+    },
+    {
+     "type": "code",
+     "text": "cd ~\nmkdir uprazhnenia\ncd uprazhnenia"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Зоопарк\nСъздай папка zoo и празен файл lion.txt в нея, без да влизаш в папката. Покажи какво има в zoo.\nПодсказка: на touch можеш да дадеш път, а не само име.\nЗадача 2. Два различни листа\nЗапиши в zoo/lion.txt текста „Лъвът спи“. Направи копие zoo/tiger.txt. Смени текста в копието с „Тигърът яде“. Покажи двата файла.\nПодсказка: ще ти трябват echo със знака >, cp и cat.\nЗадача 3. Книга, една папка нагоре\nС една команда създай library/books/old. В old направи файл atlas.txt. Влез в old и премести файла в books, като не пишеш името на books.\nПодсказка: двете точки означават папката едно ниво нагоре.\nЗадача 4. Върнатото меню\nВ нова папка kitchen запиши „Боб“ в menu.txt и направи копие menu_old.txt. Смени менюто с „Леща“. После върни старото съдържание, така че терминалът да те пита преди презаписването.\nПодсказка: опцията за въпрос при cp е една буква."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Условие",
+       "text": "прочети какво се иска накрая"
+      },
+      {
+       "title": "Опит",
+       "text": "напиши командите една по една"
+      },
+      {
+       "title": "Проверка",
+       "text": "ls или cat след всяка промяна"
+      },
+      {
+       "title": "Сравнение",
+       "text": "виж решението и обясни разликите"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "cd ~/uprazhnenia\nmkdir zoo\ntouch zoo/lion.txt\nls zoo"
+    },
+    {
+     "type": "code",
+     "text": "lion.txt"
+    },
+    {
+     "type": "text",
+     "text": "Отиваш в папката за упражнения, правиш zoo и създаваш файла по относителен път. ls zoo показва съдържанието, без да влизаш вътре.\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "echo \"Лъвът спи\" > zoo/lion.txt\ncp zoo/lion.txt zoo/tiger.txt\necho \"Тигърът яде\" > zoo/tiger.txt\ncat zoo/lion.txt\ncat zoo/tiger.txt"
+    },
+    {
+     "type": "code",
+     "text": "Лъвът спи\nТигърът яде"
+    },
+    {
+     "type": "text",
+     "text": "echo с > записва текста. cp прави второ копие. Вторият echo заменя текста само в tiger.txt. Двата cat доказват, че оригиналът е същият.\nЗадача 3"
+    },
+    {
+     "type": "code",
+     "text": "mkdir -p library/books/old\ntouch library/books/old/atlas.txt\ncd library/books/old\nmv atlas.txt ..\ncd ..\nls -F\ncd ~/uprazhnenia"
+    },
+    {
+     "type": "code",
+     "text": "atlas.txt  old/"
+    },
+    {
+     "type": "text",
+     "text": "mkdir -p прави трите нива. mv atlas.txt .. качва файла в books. cd .. те качва там, а ls -F показва файла и празната вече папка old. Последният ред те връща.\nЗадача 4"
+    },
+    {
+     "type": "code",
+     "text": "mkdir kitchen\ncd kitchen\necho \"Боб\" > menu.txt\ncp menu.txt menu_old.txt\necho \"Леща\" > menu.txt\ncp -i menu_old.txt menu.txt\ny\ncat menu.txt\ncd .."
+    },
+    {
+     "type": "code",
+     "text": "cp: overwrite 'menu.txt'? y\nБоб"
+    },
+    {
+     "type": "text",
+     "text": "Редът с y е твоят отговор на въпроса. Пиши го, след като въпросът се появи. cp -i пита, защото menu.txt вече съществува. След y старото съдържание се връща. С n в менюто щеше да остане „Леща“."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: по-заплетени",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук всяка задача има по няколко стъпки. Проверявай с ls след всяка промяна и не бързай с триенето. Всяка задача пак започва от ~/uprazhnenia.\nЗадача 5. Игри\nСъздай папка games с файлове chess1.txt, chess2.txt, cards1.txt и notes.txt. Премести само файловете за шах в нова папка chess. После преименувай тази папка на board. Покажи дървото на games.\nПодсказка: шаблонът трябва да хваща файловете, без да хваща папката chess.\nЗадача 6. Сезони без rm -r\nСъздай season/spring/rose.txt и season/summer/melon.txt. Направи копие season_copy. После махни папката spring от оригинала, без да ползваш rm -r. Копието трябва да остане цяло.\nПодсказка: rmdir маха само празна папка. Какво трябва да направиш преди него?\nЗадача 7. Отборът\nВ нова папка team създай goal1.jpg, goal2.jpg, players.txt, score.txt и old.tmp. Направи папки media/goals и docs. Снимките отиват в goals, текстовете в docs. Изтрий временния файл след проверка. Преименувай docs на info. Накрая копирай цялата team като team_final и покажи дървото на копието.\nПодсказка: една опция на mkdir прави и media, и goals. Копирането на папка също иска опция."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Задача",
+      "Нови неща за внимание",
+      "Проверка накрая"
+     ],
+     "rows": [
+      [
+       "5",
+       "шаблон и папка с подобно име",
+       "ls -R games"
+      ],
+      [
+       "6",
+       "празна и пълна папка",
+       "ls -R за двете папки"
+      ],
+      [
+       "7",
+       "няколко нива и копие",
+       "ls -R team_final"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "cd ~/uprazhnenia\nmkdir games\ncd games\ntouch chess1.txt chess2.txt cards1.txt notes.txt\nmkdir chess\nmv chess*.txt chess/\nmv chess board\ncd ..\nls -R games"
+    },
+    {
+     "type": "code",
+     "text": "games:\nboard  cards1.txt  notes.txt\n\ngames/board:\nchess1.txt  chess2.txt"
+    },
+    {
+     "type": "text",
+     "text": "chess*.txt избира двата файла за шах, но не и папката chess. mv chess board преименува папката, защото board още не съществува. Файловете остават в нея.\nЗадача 6"
+    },
+    {
+     "type": "code",
+     "text": "mkdir -p season/spring season/summer\ntouch season/spring/rose.txt season/summer/melon.txt\ncp -r season season_copy\nrm season/spring/rose.txt\nrmdir season/spring\nls -R season\nls -R season_copy"
+    },
+    {
+     "type": "code",
+     "text": "season:\nsummer\n\nseason/summer:\nmelon.txt\nseason_copy:\nspring  summer\n\nseason_copy/spring:\nrose.txt\n\nseason_copy/summer:\nmelon.txt"
+    },
+    {
+     "type": "text",
+     "text": "Първо изпразваш spring с rm, после rmdir я маха. Ако пропуснеш rm, излиза rmdir: failed to remove 'season/spring': Directory not empty. Копието е направено преди триенето, затова rose.txt още е в него.\nЗадача 7"
+    },
+    {
+     "type": "code",
+     "text": "mkdir team\ncd team\ntouch goal1.jpg goal2.jpg players.txt score.txt old.tmp\nmkdir -p media/goals docs\nmv *.jpg media/goals/\nmv *.txt docs/\nls *.tmp\nrm *.tmp\nmv docs info\ncd ..\ncp -r team team_final\nls -R team_final"
+    },
+    {
+     "type": "code",
+     "text": "old.tmp\nteam_final:\ninfo  media\n\nteam_final/info:\nplayers.txt  score.txt\n\nteam_final/media:\ngoals\n\nteam_final/media/goals:\ngoal1.jpg  goal2.jpg"
+    },
+    {
+     "type": "text",
+     "text": "mkdir -p прави media, goals и docs с един ред. Двата mv разделят файловете по разширение. ls *.tmp показва old.tmp, после rm го изтрива. mv docs info сменя името. cp -r копира всички нива."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист и чак тогава отвори отговора. Ако някой въпрос те затрудни, върни се на задачата с тази команда и я направи още веднъж в нова папка.\nТри навика помагат най-много. Провери къде си с pwd. Пробвай шаблона с ls, преди да го дадеш на rm или mv. Гледай резултата след всяка промяна. Те отнемат малко време и пазят файловете ти."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Път с / в началото е абсолютен и работи отвсякъде",
+      "Път без / в началото тръгва от текущата папка",
+      "cp и mv презаписват без въпрос, а -i ги кара да питат",
+      "rm изтрива без кошче"
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя команда създава наведнъж x/y/z, ако нито една папка я няма?",
+       "a": "mkdir -p x/y/z. Опцията -p създава и липсващите родителски папки."
+      },
+      {
+       "q": "Изпълняваш mv report.txt archive, а папка archive няма. Какво става?",
+       "a": "Файлът се преименува на archive. Грешка не се изписва."
+      },
+      {
+       "q": "Как копираш папка photos като photos_copy, ако photos_copy не съществува?",
+       "a": "cp -r photos photos_copy. Без -r папката се пропуска."
+      },
+      {
+       "q": "rmdir отказва да махне папка. Коя е причината най-често и как я проверяваш?",
+       "a": "В папката има нещо. Провери с ls -a, защото скритите файлове не се виждат с обикновен ls."
+      },
+      {
+       "q": "Намираш се в ~/uprazhnenia/team/media. Как стигаш до team?",
+       "a": "С cd .. , защото team е родителската папка на media."
+      },
+      {
+       "q": "Какво прави echo \"ново\" > a.txt, ако a.txt вече има текст?",
+       "a": "Заменя стария текст с „ново“. Старото съдържание се губи."
+      },
+      {
+       "q": "Защо преди rm *.log изпълняваш ls *.log?",
+       "a": "Виждаш точно кои файлове ще изчезнат. Триенето не може да се върне."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи малка фонотека само с терминала. 1) В ~/uprazhnenia създай папка music и влез в нея. 2) Създай файловете rock1.mp3, rock2.mp3, folk1.mp3 и info.txt. 3) Запиши в info.txt текста „Моята музика“ и го провери с cat. 4) Създай папки rock и folk и премести песните с шаблони, които не хващат самите папки. 5) Преименувай info.txt на about.txt. 6) Върни се една папка нагоре и направи копие music_copy. 7) В копието изтрий папката folk, като първо изпразниш съдържанието ѝ и после използваш rmdir. 8) Провери с ls -R music и ls -R music_copy, че оригиналът е цял, а в копието липсва само folk."
+}

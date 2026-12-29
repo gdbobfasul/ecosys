@@ -111,6 +111,7 @@ function buildRow(code) {
   const tdType = document.createElement('td');
   R.sel = document.createElement('select');
   R.sel.onchange = () => {
+    setTimeout(() => R.sel.blur(), 0);                                       // докато е на фокус, редът не го обновява
     const [kind, slot] = R.sel.value.split(':');
     if (kind === 'place') { cmd({ action: 'assign', code: R.code, payload: { place: R.sel.value.slice(6) } }); return; }
     if (slot) { cmd({ action: 'assign', code: R.code, kind, slot: Number(slot) }); return; }
@@ -144,13 +145,13 @@ function applyRowI18n(R) {
   R.buyBtn.textContent = T('btnBuyTime');
 }
 
-// Версията на програмата под кода. Без версия (програма до 1.0.51) или по-стара от тази тук → „стара версия“.
-let ownVer = ''; if (!LEARN && window.api && window.api.getInfo) window.api.getInfo().then((i) => { ownVer = (i && i.version) || ''; });
+// Версията на клиентската програма под кода. „Стара версия“ = на сайта има по-нова (само тогава „Обнови“ има какво да сложи) или е отпреди 1.0.51, без версия.
+const clientExe = (c) => 'Pupikes-Club-Client-' + (c.kind === 'home' ? 'home' : 'office');
 const older = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
-const oldVer = (c) => !c.ver || (ownVer !== '' && older(c.ver, ownVer));
+const oldVer = (c) => !c.ver || (!!latest[clientExe(c)] && older(c.ver, latest[clientExe(c)]));
 function showVer(td, c) {
   if (c.admin || c.virtual || c.ver == null) return;
-  const d = document.createElement('div'), old = oldVer(c); d.className = 'ver' + (old ? ' old' : ''); d.textContent = (old ? '⚠ ' : '') + [c.ver && 'v' + c.ver, old && T('rnOld')].filter(Boolean).join(' — '); td.appendChild(d);
+  const d = document.createElement('div'), old = oldVer(c); d.className = 'ver' + (old ? ' old' : ''); d.textContent = (old ? '⚠ ' : '') + [clientExe(c) + (c.ver ? ' ' + c.ver : ''), old && T('rnOld')].filter(Boolean).join(' — '); td.appendChild(d);
 }
 // Иконите на реда: ⟳ обнови програма, 🖥 пусни програма, 📷 скрийншоти. Последната отваря направените; няма ли — прави нов.
 function rowIcons(td, c) {
@@ -163,7 +164,7 @@ function rowIcons(td, c) {
 // Програмите на един компютър. Старата е бутон: натискането я обновява. Какво има и кое е ново се пита при всяко отваряне.
 let latest = {}, latestOk = true, progCode = null, progRun = false;      // progRun: същият екран, но натискането пуска програмата
 const isOld = (p) => !!latest[p.exe] && (!p.v || older(p.v, latest[p.exe]));
-async function askLatest() { if (!window.api || !window.api.getLatest || !ADMIN()) return; const r = await window.api.getLatest(); if (r) { latest = r.map; latestOk = r.ok; } if (progCode) drawProgs(); }
+async function askLatest() { if (!window.api || !window.api.getLatest || !ADMIN()) return; const r = await window.api.getLatest(); if (r) { const was = JSON.stringify(latest); latest = r.map; latestOk = r.ok; if (JSON.stringify(latest) !== was) for (const c of window.__lastList || []) if (rowCache[c.code]) updateRow(rowCache[c.code], c); } if (progCode) drawProgs(); }
 if (!LEARN) { setTimeout(askLatest, 3000); setInterval(askLatest, 600000); }
 const GOING = { wait: ['⏳', 'rnsWait'], need: ['⏳', 'rnsWait'], sent: ['⟳', 'pgNow'], run: ['⟳', 'pgNow'], fail: ['✗', 'rnsFail'], refused: ['✗', 'rnsRefused'] };
 const progState = (c, p) => { const u = (c.upd || {})[p.exe]; if (!u || !isOld(p)) return null; if (u.s === 'done') return Date.now() - u.at < 180000 ? { icon: '⟳', text: T('pgNow'), busy: true } : null; const g = GOING[u.s]; return g && { icon: g[0], text: T(g[1]), busy: g[0] !== '✗', log: u.log }; };
@@ -296,6 +297,17 @@ function studentsOf(td, c) {
     td.appendChild(d);
   }
 }
+// Примерен урок: показва избран урок веднага, без записване и плащане. Работи и на №1, този компютър.
+async function demoFlow(c) {
+  // първо курсът, после урокът: номерът е този, който курсистът вижда
+  const head = T('aDemo') + (c.slot ? ' — №' + c.slot : ''), PER = { programming: ['y2', 'm6', 'm3'] }, opts = COURSES().flatMap(([v, l]) => (PER[v] || ['']).map((p) => ({ value: v + '|' + p, label: l + (p ? ', ' + periodName(p) : '') })));
+  const a = await uiForm(head, [{ key: 'course', label: T('tfCourse'), type: 'select', value: 'programming|y2', options: opts }]); if (!a) return; const [course, period] = a.course.split('|');
+  const all = await window.api.ask({ action: 'demoList', payload: { course, period, lang: LANGCUR() } }); if (!all || !all.ok) return void uiConfirm(T('rmError', { code: c.code }));
+  const b = await uiForm(head + ' — ' + opts.find((o) => o.value === a.course).label, [{ key: 'no', label: T('dmLesson'), type: 'select', value: '1', options: all.list.map((x) => ({ value: String(x.no), label: x.no + (x.full ? ' ✓' : '') + ' — ' + x.title })) }]); if (!b) return;
+  const r = await window.api.ask({ action: 'demo', code: c.code, payload: { course, period, no: Number(b.no) } }); if (!r || !r.ok) uiConfirm(T(r && r.error === 'offline' ? 'ulOff' : 'rmError', { code: c.code }));
+  else if (r.getting) uiConfirm(T('dmGet'));
+}
+
 function fillActions(td, c) {
   td.innerHTML = '';
   const wrap = document.createElement('div'); wrap.className = 'acts';
@@ -305,6 +317,7 @@ function fillActions(td, c) {
     if (c.status !== 'admin') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
     if (c.status !== 'admin') { const b = mk(T('rmEnd'), 'danger', async () => { if (await uiConfirm(T('rmEndAsk'))) cmd({ action: 'lock', code: c.code }); }); delete b.dataset.adm; wrap.appendChild(b); }
     if (c.status !== 'active') { const b = mk(T(c.busy ? 'pcSetFree' : 'pcSetWork'), '', () => cmd({ action: 'ownBusy', value: !c.busy })); delete b.dataset.adm; wrap.appendChild(b); }
+    if (!LEARN) wrap.appendChild(mk('🎓 ' + T('aDemo'), '', () => demoFlow(c)));
     td.appendChild(wrap); return;
   }
   if (c.virtual) { if (!c.fixed) { wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code }))); td.appendChild(wrap); } studentsOf(td, c); return; }
@@ -313,10 +326,7 @@ function fillActions(td, c) {
   if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => unlockPc(c.code)));
   if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   const office = c.kind === 'office' && !LEARN;
-  if (office && c.online) wrap.appendChild(mk('🎓 ' + T('aDemo'), '', async () => {                // показва урок веднага, без записване и плащане
-    const a = await uiForm(T('aDemo') + (c.slot ? ' — №' + c.slot : ''), [{ key: 'course', label: T('tfCourse'), type: 'select', value: 'programming', options: COURSES().map(([v, l]) => ({ value: v, label: l })) }]); if (!a) return;
-    const r = await window.api.ask({ action: 'demo', code: c.code, payload: { course: a.course } }); if (!r || !r.ok) uiConfirm(T(r && r.error === 'offline' ? 'ulOff' : 'rmError', { code: c.code }));
-  }));
+  if (office && c.online) wrap.appendChild(mk('🎓 ' + T('aDemo'), '', () => demoFlow(c)));
   if (office) {
     wrap.appendChild(mk(T('aNote'), '', async () => {
       const text = await uiPrompt(T('promptNote'), ''); if (text == null) return;
@@ -403,7 +413,9 @@ function renderClients(list) {
     updateRow(R, c);
   }
   for (const code in rowCache) if (!seen.has(code)) { rowCache[code].tr.remove(); delete rowCache[code]; }
-  for (const c of [...list].sort((a, b) => (LEARN ? 0 : (a.kind === 'unassigned' ? 0 : a.kind === 'office' ? 1 : 2) - (b.kind === 'unassigned' ? 0 : b.kind === 'office' ? 1 : 2)) || (Number(a.seq) || 0) - (Number(b.seq) || 0))) { const R = rowCache[c.code]; if (R) rows.appendChild(R.tr); }
+  // Ред се мести само ако мястото му е друго: преместването всяка секунда затваряше отвореното падащо меню.
+  let at = rows.firstElementChild;
+  for (const c of [...list].sort((a, b) => (LEARN ? 0 : (a.kind === 'unassigned' ? 0 : a.kind === 'office' ? 1 : 2) - (b.kind === 'unassigned' ? 0 : b.kind === 'office' ? 1 : 2)) || (Number(a.seq) || 0) - (Number(b.seq) || 0))) { const R = rowCache[c.code]; if (!R) continue; if (R.tr === at) at = at.nextElementSibling; else rows.insertBefore(R.tr, at); }
 }
 
 function isoDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

@@ -1,0 +1,228 @@
+{
+ "id": "programming-092-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: кутия, цветове, връзки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделен HTML файл: task1.html, task2.html и така нататък. CSS пиши в style таг в head, за да е всичко на едно място. Проверявай в режима Responsive на DevTools.\nПърво опитай, после гледай решенията на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Покана за рожден ден\nНаправи кутия с клас invite, заглавие и едно изречение. Кутията е широка най-много 700px и стои в средата. Има отстояние 24px и пунктирана рамка. На тесен екран не трябва да има хоризонтален скрол.\nПодсказка: горна граница за ширина и margin с auto отляво и отдясно."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Витрина на пекарна\nЗаглавието е 36px, а фонът е бял. До 480px фонът става светложълт, а заглавието става 22px.\nПодсказка: в един блок @media можеш да сложиш две правила."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Връзки в долната част\nНаправи footer с три връзки: „Карта“, „Галерия“, „Пиши ни“. На широк екран са в ред, разпределени равномерно. До 550px са една под друга и центрирани.\nПодсказка: display: flex, после flex-direction в заявка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой ред в head ти трябва във всеки от тези файлове, за да работят заявките правилно на телефон?",
+       "a": "meta name=\"viewport\" с content=\"width=device-width, initial-scale=1\"."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1: Покана"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Покана</title>\n  <style>\n    .invite { box-sizing: border-box; max-width: 700px; margin: 0 auto;\n      padding: 24px; border: 3px dashed #aa3366; text-align: center; }\n  </style>\n</head>\n<body>\n  <div class=\"invite\">\n    <h1>Рожден ден</h1>\n    <p>Чакам те в събота от 17 часа.</p>\n  </div>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "max-width ограничава кутията отгоре, а на тесен екран тя се свива. box-sizing вкарва отстоянието и рамката в тези 700px. margin: 0 auto я центрира. Излиза рамка с тирета и текст в средата."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2: Пекарна"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Пекарна</title>\n  <style>\n    body { font-family: Arial, sans-serif; background: white; }\n    h1 { font-size: 36px; }\n    @media (max-width: 480px) {\n      body { background: #fff3cd; }\n      h1 { font-size: 22px; }\n    }\n  </style>\n</head>\n<body>\n  <h1>Топли кифли всяка сутрин</h1>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Основните правила са отгоре, заявката е под тях и ги презаписва. При 481px фонът е бял. При 480px става светложълт и заглавието се смалява."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3: Долни връзки"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Връзки</title>\n  <style>\n    .links { display: flex; justify-content: space-around; background: #eeeeee; }\n    .links a { padding: 12px; }\n    @media (max-width: 550px) {\n      .links { flex-direction: column; text-align: center; }\n    }\n  </style>\n</head>\n<body>\n  <footer class=\"links\">\n    <a href=\"#\">Карта</a> <a href=\"#\">Галерия</a> <a href=\"#\">Пиши ни</a>\n  </footer>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "space-around раздава свободното място около връзките. column ги нарежда отгоре надолу. text-align: center центрира текста във всяка от тях."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: планове, таблица, грешки, рецепта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Три абонамента в клуб\nНаправи три кутии: „Мини“, „Среден“, „Голям“, всяка с кратко описание. На широк екран са в три колони. До 650px отиват направо в една колона, без междинни две.\nПодсказка: стига една заявка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Разписание на автобус\nНаправи таблица с колони „Линия“, „Сутрин“, „Обяд“, „Вечер“, широка 600px. На телефон трябва да се плъзга само таблицата. Заглавието над нея стои на място.\nПодсказка: обвий таблицата в div и му дай overflow-x."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Намери трите грешки\nОтборът трябва да е в 3 колони, до 800px в 2, до 500px в 1. Кодът долу не го прави. Открий трите грешки."
+    },
+    {
+     "type": "code",
+     "text": ".team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\n@media (max-width: 500 px) {\n  .team { grid-template-columns: 1fr; }\n}\n@media (max-width: 800px) {\n  .team { grid-template-column: repeat(2, 1fr); }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: гледай числото, името на свойството и реда на блоковете.\nЗадача 7: Рецепта\nОтляво са продуктите, отдясно стъпките в съотношение 1 към 3. До 600px са един под друг, а продуктите са първи. Над тях има украсителен надпис „Добър апетит!“, който на телефон се скрива.\nПодсказка: редът в HTML определя кое е най-горе. За скриване ти трябва свойството display."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4 и 5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4: Абонаменти"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Абонаменти</title>\n  <style>\n    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }\n    .plans div { border: 2px solid #227766; padding: 12px; }\n    @media (max-width: 650px) {\n      .plans { grid-template-columns: 1fr; }\n    }\n  </style>\n</head>\n<body>\n  <main class=\"plans\">\n    <div><h2>Мини</h2><p>Един ден в седмицата.</p></div>\n    <div><h2>Среден</h2><p>Два дни в седмицата.</p></div>\n    <div><h2>Голям</h2><p>Всеки ден.</p></div>\n  </main>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "repeat(3, 1fr) прави три равни колони. .plans div дава рамка на всяка кутия. Заявката прескача двете колони, защото при три кутии третата щеше да остане сама на втори ред. При 650px и по-малко виждаш три кутии една под друга."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5: Разписание"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Разписание</title>\n  <style>\n    .wrap { overflow-x: auto; }\n    table { width: 600px; }\n    th, td { border: 1px solid #555555; padding: 8px; }\n  </style>\n</head>\n<body>\n  <h1>Автобуси</h1>\n  <div class=\"wrap\">\n    <table>\n      <tr><th>Линия</th><th>Сутрин</th><th>Обяд</th><th>Вечер</th></tr>\n      <tr><td>5</td><td>07:10</td><td>12:30</td><td>18:45</td></tr>\n    </table>\n  </div>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Таблицата е широка 600px и на телефон не се побира. .wrap е широка колкото екрана и overflow-x: auto ѝ дава собствено плъзгане. При 375px влачиш таблицата, а заглавието „Автобуси“ не мърда. Тук фиксираната ширина е нарочна и е затворена в обвивка."
+    }
+   ]
+  },
+  {
+   "title": "Решения 6 и 7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 6: Трите грешки\n1. „500 px“ има интервал. Условието е невалидно и блокът не се задейства.\n2. grid-template-column няма „s“ накрая. В Styles Chrome показва Unknown property name, тоест непознато свойство.\n3. Редът е разменен. Заявката за 800px трябва да е преди тази за 500px."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Отбор</title>\n  <style>\n    .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\n    @media (max-width: 800px) {\n      .team { grid-template-columns: repeat(2, 1fr); }\n    }\n    @media (max-width: 500px) {\n      .team { grid-template-columns: 1fr; }\n    }\n  </style>\n</head>\n<body>\n  <div class=\"team\">\n    <p>Вратар</p> <p>Защитник</p> <p>Нападател</p>\n  </div>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Какво излиза: над 800px трите думи са в ред. От 501px до 800px са две горе и една долу. До 500px са една под друга."
+    },
+    {
+     "type": "text",
+     "text": "Решение 7: Рецепта"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Рецепта</title>\n  <style>\n    .recipe { display: grid; grid-template-columns: 1fr 3fr; gap: 20px; }\n    @media (max-width: 600px) {\n      .recipe { grid-template-columns: 1fr; }\n      .deco { display: none; }\n    }\n  </style>\n</head>\n<body>\n  <p class=\"deco\">Добър апетит!</p>\n  <div class=\"recipe\">\n    <aside><h2>Продукти</h2><ul><li>2 яйца</li><li>сирене</li></ul></aside>\n    <main><h2>Стъпки</h2><ol><li>Разбий яйцата.</li><li>Изпечи ги със сиренето.</li></ol></main>\n  </div>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "1fr 3fr дава на продуктите един дял, а на стъпките три. aside е преди main в HTML, затова на телефон е отгоре. display: none маха надписа от екрана и не му пази място."
+    }
+   ]
+  },
+  {
+   "title": "Провери какво остана в главата",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "План",
+       "text": "Кои ширини и какво се променя."
+      },
+      {
+       "title": "HTML",
+       "text": "Съдържание и meta viewport."
+      },
+      {
+       "title": "Широк екран",
+       "text": "Основни правила."
+      },
+      {
+       "title": "Заявки",
+       "text": "От по-голямо число към по-малко."
+      },
+      {
+       "title": "Проверка",
+       "text": "DevTools при различни ширини."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв е редът на заявки с max-width за 900px, 700px и 450px?",
+       "a": "900px, после 700px, после 450px. Най-тясната е най-долу."
+      },
+      {
+       "q": "Изпълнено ли е (max-width: 550px) при ширина 551px?",
+       "a": "Не. Условието важи за 550px и по-малко."
+      },
+      {
+       "q": "Каква е разликата между width: 700px и max-width: 700px?",
+       "a": "width държи кутията 700px и на тесен екран. max-width я оставя да се свие."
+      },
+      {
+       "q": "Колко широка е всяка от колоните при 1fr 3fr, ако контейнерът е 820px и gap е 20px?",
+       "a": "820 − 20 = 800. Дяловете са 4, по 200px. Колоните са 200px и 600px."
+      },
+      {
+       "q": "Искаш елемент да изчезне на телефон. Какво пишеш?",
+       "a": "В заявката даваш на елемента display: none."
+      },
+      {
+       "q": "Таблица разпъва цялата страница на телефон. Как я укротяваш?",
+       "a": "Слагаш я в div с overflow-x: auto."
+      },
+      {
+       "q": "Защо в заявката често стои само едно свойство?",
+       "a": "Другите свойства идват от основното правило. Заявката презаписва само това, което се променя."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ако някой отговор те затрудни, отвори файла от съответната задача. Смени едно число, презареди и виж какво се случва."
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл program.html с програма за клубен ден: четири кутии с час и занимание. На широк екран са 4 колони, до 850px са 2, до 520px е 1. Заглавието е 32px, а до 520px става 24px. Добави meta viewport. Провери в DevTools при 1100, 700 и 375px."
+}

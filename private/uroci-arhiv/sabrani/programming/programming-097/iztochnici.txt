@@ -1,0 +1,6 @@
++ JavaScript var let and const  https://www.w3schools.com/js/js_varletconst.asp
++ What is the difference between 'let' and 'const' ECMAScript 2015 (ES6)?  https://stackoverflow.com/questions/22308071/what-is-the-difference-between-let-and-const-ecmascript-2015-es6
++ JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript
++ How to Open the Browser Console on Chrome, Safari, Firefox, and Edge  https://appuals.com/open-browser-console/
++ Difference between var, let and const keywords in JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/difference-between-var-let-and-const-keywords-in-javascript/
++ JavaScript Variables  https://www.w3schools.com/js/js_variables.asp

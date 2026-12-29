@@ -1,0 +1,290 @@
+{
+ "id": "programming-052-sat",
+ "slides": [
+  {
+   "title": "Изтриване на разход: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Бюджетът вече записва, показва и смята. Липсва нещо важно: поправяне на грешки. Ако напишеш 45 вместо 4.5, грешният разход остава във файла. Сега ще направиш изтриване по номер.\nНакратко, ето какво ще ти трябва от досега наученото. Разходите са списък от речници. load_data чете списъка от JSON файл, а save_data записва целия списък наново. enumerate(expenses, start=1) номерира разходите от 1. Функция, която проверява вход, връща добрата стойност или None.\nИма една тънкост. Хората броят от 1, а Python брои индексите от 0. Разход номер 1 стои на индекс 0, номер 2 стои на индекс 1. Затова при изтриване ще вадим единица.\nМетодът pop(индекс) маха елемента на този индекс и го връща. Останалите се преместват напред. Така номерата след изтрития се сменят."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Номер на екрана",
+      "Индекс в списъка",
+      "Категория",
+      "След изтриване на номер 2"
+     ],
+     "rows": [
+      [
+       "1",
+       "0",
+       "кино",
+       "остава номер 1"
+      ],
+      [
+       "2",
+       "1",
+       "книги",
+       "изтрит"
+      ],
+      [
+       "3",
+       "2",
+       "спорт",
+       "става номер 2"
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Покажи",
+       "text": "Списък с номера"
+      },
+      {
+       "title": "Питай",
+       "text": "Кой номер да се изтрие"
+      },
+      {
+       "title": "Провери",
+       "text": "Има ли такъв номер"
+      },
+      {
+       "title": "Потвърди",
+       "text": "Да или не"
+      },
+      {
+       "title": "Изтрий",
+       "text": "pop(номер - 1)"
+      },
+      {
+       "title": "Запиши",
+       "text": "save_data с целия списък"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ще работиш в отделен файл delete.py с пробни данни в practice.json. Така истинският ти budget.json е в безопасност. Отвори папката budget и създай новия файл."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "На кой индекс стои разходът с номер 3?",
+       "a": "На индекс 2. Индексът е с единица по-малък от номера на екрана."
+      },
+      {
+       "q": "Защо след изтриване трябва да се извика save_data?",
+       "a": "pop променя само списъка в паметта. Без запис файлът остава със стария разход."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: пробни данни и списък с номера",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши този код в delete.py. Той е цяла програма и тръгва така, както е."
+    },
+    {
+     "type": "code",
+     "text": "import json\n\nFILE_NAME = \"practice.json\"\n\n\ndef save_data(expenses):\n    with open(FILE_NAME, \"w\", encoding=\"utf-8\") as f:\n        json.dump(expenses, f, ensure_ascii=False, indent=2)\n\n\ndef load_data():\n    with open(FILE_NAME, \"r\", encoding=\"utf-8\") as f:\n        return json.load(f)\n\n\ndef show_all(expenses):\n    for number, item in enumerate(expenses, start=1):\n        print(f\"{number}. {item['category']:<12} {item['amount']:>8.2f} евро\")"
+    },
+    {
+     "type": "code",
+     "text": "sample = [\n    {\"category\": \"кино\", \"amount\": 6.0, \"note\": \"\"},\n    {\"category\": \"книги\", \"amount\": 12.5, \"note\": \"\"},\n    {\"category\": \"спорт\", \"amount\": 3.0, \"note\": \"\"}\n]\n\nsave_data(sample)\nshow_all(load_data())"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport json ти дава dump и load.\nFILE_NAME сочи към пробния файл, а не към истинския.\nsave_data отваря файла в режим \"w\" и записва списъка. ensure_ascii=False оставя буквите на кирилица.\nload_data чете файла обратно. Тук няма try, защото записваме файла точно преди да го прочетем.\nshow_all обхожда списъка. number е поредният номер, item е самият речник. :<12 подравнява категорията вляво, а :>8.2f подравнява сумата вдясно с два знака.\nsample са трите пробни разхода.\nПоследните два реда записват пробните данни и ги показват.\nПусни с python delete.py (или py delete.py). На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "1. кино             6.00 евро\n2. книги           12.50 евро\n3. спорт            3.00 евро"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави четвърти разход в sample и пусни пак. Появява се номер 4, без да променяш show_all. После махни добавения разход."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави start=1 в enumerate?",
+       "a": "Номерацията започва от 1. Без него първият разход щеше да е с номер 0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: проверка на номера и изтриване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Номерът идва от клавиатурата, тоест като текст. Той може да е „две“, 0 или 99. Изтрий последните два реда от файла (save_data и show_all). Под sample добави две нови функции и проби за тях."
+    },
+    {
+     "type": "code",
+     "text": "def parse_number(text, count):\n    try:\n        number = int(text)\n    except ValueError:\n        return None\n    if 1 <= number <= count:\n        return number\n    return None\n\n\ndef delete_expense(expenses, number):\n    return expenses.pop(number - 1)\n\n\nsave_data(sample)\ndata = load_data()\nprint(parse_number(\"2\", len(data)))\nprint(parse_number(\"0\", len(data)))\nprint(parse_number(\"4\", len(data)))\nprint(parse_number(\"две\", len(data)))\nremoved = delete_expense(data, 2)\nprint(removed[\"category\"])\nshow_all(data)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nparse_number получава текста и броя на разходите.\nint(text) прави от текста цяло число. Ако не може, възниква ValueError и връщаме None.\n1 <= number <= count пуска само номерата, които ги има в списъка. Всичко друго води до последния return None.\ndelete_expense вади разхода на индекс number - 1 и го връща. Така после можеш да кажеш какво е изтрито.\nПробите подават един добър и три лоши номера. После изтриваме номер 2 и показваме останалото."
+    },
+    {
+     "type": "code",
+     "text": "2\nNone\nNone\nNone\nкниги\n1. кино             6.00 евро\n2. спорт            3.00 евро"
+    },
+    {
+     "type": "text",
+     "text": "Виж последния ред: „спорт“ беше номер 3, а вече е номер 2. Номерът не е записан в разхода. Той се смята всеки път при показването.\nОпит: смени delete_expense(data, 2) с delete_expense(data, 1). Преди да пуснеш, кажи на глас какво очакваш да изчезне."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща parse_number(\"3\", 2)?",
+       "a": "None. При два разхода валидни са само номерата 1 и 2."
+      },
+      {
+       "q": "Какво връща pop?",
+       "a": "Елемента, който е махнал от списъка. Тук това е речникът на изтрития разход."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: въпроси, потвърждение и запис",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега сглоби цялата програма. Изтрий пробните редове от save_data(sample) до края. Остави функциите и sample. Накрая добави:"
+    },
+    {
+     "type": "code",
+     "text": "def main():\n    save_data(sample)\n    expenses = load_data()\n    show_all(expenses)\n    number = parse_number(input(\"Номер за изтриване: \"), len(expenses))\n    if number is None:\n        print(\"Няма такъв номер.\")\n        return\n    item = expenses[number - 1]\n    answer = input(f\"Да изтрия ли „{item['category']}“? (да/не): \")\n    if answer.strip().lower() != \"да\":\n        print(\"Отказано.\")\n        return\n    delete_expense(expenses, number)\n    save_data(expenses)\n    print(\"Изтрито.\")\n    show_all(load_data())\n\n\nmain()"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите три реда от main подготвят пробните данни и ги показват. Затова при всяко пускане започваш пак с три разхода.\ninput връща текст, който отива направо в parse_number.\nПри None печатаме съобщение и return спира функцията.\nitem е разходът, за който питаме. Показваме категорията му, за да се вижда какво ще изчезне.\nstrip() и lower() приемат „Да“, „ДА“ и „ да “. Всеки друг отговор е отказ. Така случаен Enter не трие нищо.\nСлед това изтриваме, записваме и четем файла отново. Последният ред доказва, че промяната е във файла."
+    },
+    {
+     "type": "code",
+     "text": "1. кино             6.00 евро\n2. книги           12.50 евро\n3. спорт            3.00 евро\nНомер за изтриване: 2\nДа изтрия ли „книги“? (да/не): да\nИзтрито.\n1. кино             6.00 евро\n2. спорт            3.00 евро"
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни още два пъти. Веднъж напиши номер 7. Втория път избери 1 и отговори „не“. Отвори practice.json и провери, че трите разхода са там."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо питаме за потвърждение само с „да“, а не отказваме само при „не“?",
+       "a": "Изтриването не се връща. Безопасно е да трием само при ясно „да“, а всичко друго да е отказ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: смяна на сумата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Често разходът е верен, а само сумата е сбъркана. Промени програмата: тя пита за номер, после за нова сума и я записва. Запетаята трябва да се приема. Отрицателна сума и текст се отказват.\nПодсказки: вземи parse_amount от бюджета. Напиши функция change_amount(expenses, number, amount). Един разход се стига с expenses[number - 1], а сумата му е под ключа \"amount\". Опитай 10 минути, преди да четеш надолу.\nРешение: изтрий старите main и main() и добави двата блока в края."
+    },
+    {
+     "type": "code",
+     "text": "def parse_amount(text):\n    try:\n        amount = round(float(text.strip().replace(\",\", \".\")), 2)\n    except ValueError:\n        return None\n    if 0 < amount <= 1000000:\n        return amount\n    return None\n\n\ndef change_amount(expenses, number, amount):\n    expenses[number - 1][\"amount\"] = amount"
+    },
+    {
+     "type": "code",
+     "text": "def main():\n    save_data(sample)\n    expenses = load_data()\n    show_all(expenses)\n    number = parse_number(input(\"Номер за промяна: \"), len(expenses))\n    if number is None:\n        print(\"Няма такъв номер.\")\n        return\n    amount = parse_amount(input(\"Нова сума: \"))\n    if amount is None:\n        print(\"Невалидна сума.\")\n        return\n    change_amount(expenses, number, amount)\n    save_data(expenses)\n    show_all(load_data())\n\n\nmain()"
+    },
+    {
+     "type": "code",
+     "text": "1. кино             6.00 евро\n2. книги           12.50 евро\n3. спорт            3.00 евро\nНомер за промяна: 3\nНова сума: 4,80\n1. кино             6.00 евро\n2. книги           12.50 евро\n3. спорт            4.80 евро"
+    },
+    {
+     "type": "text",
+     "text": "parse_amount маха интервалите, сменя запетаята и превръща текста в число. change_amount не връща нищо, защото променя речника вътре в списъка. Проверяваме номера и сумата преди промяната. Ако някое е лошо, файлът остава същият."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо change_amount няма return?",
+       "a": "Тя променя самия речник в подадения списък. Промяната се вижда и извън функцията."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: номер извън списъка. Ако пропуснеш проверката и извикаш pop с твърде голям индекс, програмата спира:"
+    },
+    {
+     "type": "code",
+     "text": "IndexError: pop index out of range"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: мини номера през parse_number. Внимание, номер 0 е по-коварен. 0 - 1 дава -1, а pop(-1) маха последния елемент без никакво съобщение.\nГрешка 2: номерът е останал текст, например number = input(\"Номер: \")."
+    },
+    {
+     "type": "code",
+     "text": "TypeError: unsupported operand type(s) for -: 'str' and 'int'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: превърни го с int, по възможност вътре в parse_number.\nГрешка 3: забравено - 1. Изтрива се следващият разход, а при последния номер излиза IndexError.\nГрешка 4: забравено save_data. Списъкът изглежда верен, но след ново пускане на бюджета разходът се връща.\nГрешка 5: триене, докато обхождаш същия списък. Опитай:"
+    },
+    {
+     "type": "code",
+     "text": "numbers = [1, 2, 2, 3]\nfor n in numbers:\n    if n == 2:\n        numbers.remove(n)\nprint(numbers)\n\nnumbers = [1, 2, 2, 3]\nprint([n for n in numbers if n != 2])"
+    },
+    {
+     "type": "code",
+     "text": "[1, 2, 3]\n[1, 3]"
+    },
+    {
+     "type": "text",
+     "text": "Първият цикъл пропуска едната двойка, защото елементите се преместват под краката му. Направи нов списък с comprehension.\nНакрая добави изтриването в budget.py. Сложи там parse_number, delete_expense и функцията долу над реда if __name__. В show_menu добави print(\"4. Изтрий разход\"), а в main – elif choice == \"4\": delete_from_input(expenses). Ако 4 вече е заето, вземи 5."
+    },
+    {
+     "type": "code",
+     "text": "def delete_from_input(expenses):\n    if not expenses:\n        print(\"Още няма разходи.\")\n        return\n    show_all(expenses)\n    number = parse_number(input(\"Номер за изтриване: \"), len(expenses))\n    if number is None:\n        print(\"Няма такъв номер.\")\n        return\n    answer = input(\"Сигурно ли? (да/не): \")\n    if answer.strip().lower() == \"да\":\n        delete_expense(expenses, number)\n        save_data(expenses)\n        print(\"Изтрито.\")"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Въвеждаш 0 и изчезва последният разход. Каква е причината?",
+       "a": "Липсва проверка на номера. pop(0 - 1) е pop(-1), а той маха последния елемент."
+      },
+      {
+       "q": "Изтрит разход се появява пак след ново пускане. Какво проверяваш?",
+       "a": "Дали след delete_expense се вика save_data и дали записва в същия файл, от който се чете."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В нов файл last.py напиши функция delete_last(expenses). Тя маха последния разход и го връща. При празен списък връща None и не дава грешка. Провери я със списък от два разхода: извикай я три пъти и отпечатай всеки резултат. Очакваш първо втория разход, после първия, накрая None."
+}

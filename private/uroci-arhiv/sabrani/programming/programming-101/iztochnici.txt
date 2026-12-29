@@ -1,0 +1,6 @@
+- TypedArray.prototype.filter() - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/filter
++ JavaScript: Difference between .forEach() and .map()  https://stackoverflow.com/questions/34426458/javascript-difference-between-foreach-and-map
+- Array (data structure)  https://en.wikipedia.org/wiki/Array_%28data_structure%29
++ JavaScript Array Methods Cheat Sheet (2026)  https://mugilan93.com/javascript-array-methods-cheat-sheet/
++ map() filter() and reduce() in JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/how-to-use-map-filter-and-reduce-in-javascript/
+- Functional programming  https://en.wikipedia.org/wiki/Functional_programming

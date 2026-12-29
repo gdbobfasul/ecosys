@@ -54,7 +54,7 @@ class Lessons {
     return Object.entries(this.courses).map(([id, cd]) => {
       const l = this._today(cd, now), e = cd.group.entries, next = (e.find((x) => x.date > dk) || {}).date || null, last = e.length ? e[e.length - 1].date : null;
       const state = cd.unpaid ? 'unpaid' : !cd.active ? 'waiting' : l ? (l.open ? (this.started[id] === dk ? 'again' : 'today') : 'hour') : cd.group.start > dk ? 'soon' : last && last < dk ? 'done' : 'rest';
-      return { id, title: cd.course.title, club: cd.enrollment.place === 'club', seat: cd.enrollment.slot, from: cd.group.from, to: cd.group.to, start: cd.group.start, state, next, waiting: cd.waiting, no: l ? l.no : null, total: e.length, lesson: l ? l.lesson.title : null };
+      return { id, key: cd.course.key, title: cd.course.title, club: cd.enrollment.place === 'club', seat: cd.enrollment.slot, from: cd.group.from, to: cd.group.to, start: cd.group.start, state, next, waiting: cd.waiting, no: l ? l.no : null, total: e.length, lesson: l ? l.lesson.title : null };
     });
   }
 }

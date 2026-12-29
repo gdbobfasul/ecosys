@@ -77,7 +77,7 @@ WEB_APK="/var/www/html/apk"
 # Списъкът „Още от Pupikes" (лапата) с цените: приложенията го теглят от https://pupikes.app/promo.json
 [ -z "$KCY_SYNC_FILES" ] && [ -f app-shared/promo-catalog.json ] && cp -f app-shared/promo-catalog.json apk/promo.json
 declare -a CAND_CAT=() CAND_BIN=()
-while IFS= read -r f; do CAND_CAT+=("$f"); done < <(find apk -maxdepth 1 -type f ! -name '*.apk' ! -name '*.exe')
+while IFS= read -r f; do CAND_CAT+=("$f"); done < <(find apk -maxdepth 1 -type f ! -name '*.apk' ! -name '*.exe' ! -name '*.pack')
 # САМО избраните магазини (KCY_STORES): избереш Huawei → нула RuStore в качването. По подр. двата.
 STORES="${KCY_STORES:-rustore huawei}"
 if [ -n "$KCY_APPS_ONLY" ]; then
@@ -95,7 +95,7 @@ else
     for st in $STORES; do
         while IFS= read -r f; do CAND_BIN+=("$f"); done < <(find apk -type f -path '*/release/*' -name "*-${st}-release.apk")
     done
-    while IFS= read -r f; do CAND_BIN+=("$f"); done < <(find apk -maxdepth 1 -type f -name '*.exe')
+    while IFS= read -r f; do CAND_BIN+=("$f"); done < <(find apk -maxdepth 1 -type f \( -name '*.exe' -o -name '*.pack' \))   # .pack = снимките към уроците
 fi
 # дедупликация по basename (предпазна мрежа: един и същ APK да не влиза в списъка два пъти)
 if [ "${#CAND_BIN[@]}" -gt 0 ]; then
@@ -214,7 +214,7 @@ for TNAME in "${VALID[@]}"; do
     if [ "$_mk" != 1 ]; then echo -e "${RED}  ✗ няма достъп до ${STAGING}${NC}"; FAILED+=("$TNAME"); continue; fi
 
     # ДЕЛТА: вземи sha1 на вече качените release/exe на ТОЗИ сървър, тарни само различните/новите.
-    if ! remote_hashes "$WEB_APK" '*-release.apk *.exe'; then echo -e "${RED}  ✗ сървърът не отговаря — пусни пак${NC}"; FAILED+=("$TNAME"); continue; fi
+    if ! remote_hashes "$WEB_APK" '*-release.apk *.exe *.pack lesson-pics.json'; then echo -e "${RED}  ✗ сървърът не отговаря — пусни пак${NC}"; FAILED+=("$TNAME"); continue; fi
     declare -A SH=(); for b in "${!RH[@]}"; do SH["$b"]="${RH[$b]}"; done
     declare -a FILES=("${CAND_CAT[@]}")
     for f in "${CAND_BIN[@]}"; do b="$(basename "$f")"; [ "${SH[$b]:-x}" = "${LH[$b]}" ] || FILES+=("$f"); done
@@ -247,7 +247,7 @@ for TNAME in "${VALID[@]}"; do
     for f in "${FILES[@]}"; do
         ni=$((ni+1)); b="$(basename "$f")"; sz="$(du -h "$f" 2>/dev/null | cut -f1)"
         if [ "${RH[$b]:-}" = "${LH[$b]}" ]; then echo -e "    ${GREEN}✓ [${ni}/${ntot}] ${b} (${sz}) — вече е качен${NC}"; continue; fi
-        _pt=0; [ -n "${RH[$b]:-}" ] && case "$b" in *.apk|*.exe) _pt=1 ;; esac
+        _pt=0; [ -n "${RH[$b]:-}" ] && case "$b" in *.apk|*.exe|*.pack) _pt=1 ;; esac
         eta_step "up:$TNAME:$b" -
         echo -e "    ${CYAN}↑ [${ni}/${ntot}] ${b} (${sz})…$([ "$_pt" = 1 ] && echo ' (започнат — продължавам)')${ETA_LINE:+  ⏱ $ETA_LINE}${NC}"
         _t0=$(date +%s)

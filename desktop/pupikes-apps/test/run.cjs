@@ -104,6 +104,12 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
   });
 
   const AI = require('../ai/engine.cjs'), http = require('http');
+  await ok('ai: прозорецът и отговорите са на 15-те езика', async () => {
+    const L = require('../ai/langs.js'), all = Object.keys(L.NAMES), html = fs.readFileSync(path.join(__dirname, '../ai/index.html'), 'utf8'), s = html.indexOf('const D = {'), D = Object.assign(new Function(html.slice(s, html.indexOf('\n};', s) + 3) + 'return D;')(), L.MORE);
+    assert.equal(all.length, 15); for (const [l, x] of Object.entries(L.W)) assert.equal(x.split('\n').length, L.KEYS.length, l);
+    for (const l of all) { for (const k in D.bg) for (const v of typeof D.bg[k] === 'object' ? Object.keys(D.bg[k]).map((j) => D[l][k][j]) : [D[l][k]]) assert(v && v.trim(), l + ' ' + k); assert.match(AI.system(l).content, l === 'en' ? /English/ : /^Answer in (?!English)/); }
+    assert.equal(L.pickLang('zh-TW'), 'zh-Hant'); assert.equal(L.pickLang('es-MX'), 'es-MX'); assert.equal(L.pickLang('es-ES'), 'es'); assert.equal(L.pickLang('de-AT'), 'de'); assert.equal(L.pickLang('sv'), 'en');
+  });
   await ok('ai: моделът и дискът се избират според компютъра', async () => {
     const r = (vram, ram, use) => AI.recommend({ vram, ram }, use).name;
     assert.deepEqual([r(24, 40), r(16, 16), r(12, 16), r(8, 16), r(4, 8), r(0, 32), r(0, 16), r(0, 8), r(0, 4)], ['Qwen 3.8 27B', 'Gemma 4 12B', 'Gemma 4 12B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 9B', 'Qwen 3.5 4B', 'Qwen 3.5 2B', 'Qwen 3.5 0.8B']);

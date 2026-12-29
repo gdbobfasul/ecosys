@@ -36,6 +36,18 @@
   .opts:has(.chip) { display: flex; flex-wrap: wrap; } .line { min-height: 44px; padding: 10px; background: #0f1623; border: 1px solid #2c3f63; border-radius: 8px; font-size: 17px; cursor: pointer; }
   .verdict { margin: 10px 0; } .verdict span { margin-right: 10px; } .copy { font-size: 18px; letter-spacing: .03em; } .copy .cur { background: #3a5db0; } .copy .bad { text-decoration: underline; }
   input[type=text] { flex: 1; min-width: 200px; background: #0f1623; color: #e8eef7; border: 1px solid #2c3f63; border-radius: 8px; padding: 10px; font: inherit; } .dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; } .dot { padding: 4px 8px; background: #1b2740; } .dot.on { background: #2f6b4b; } .dot.cur { outline: 2px solid #7ea2ff; }
+  #slidePane { font-size: 17px; } .txt p { margin: 0 0 12px; line-height: 1.65; max-width: 72ch; } #slideBody { margin-bottom: 14px; } li { margin-bottom: 5px; }
+  figure { margin: 14px 0; } figcaption { color: #9fb6d6; font-size: 14px; margin-top: 6px; max-width: 72ch; } .pic { position: relative; } figure .pic img { display: block; max-width: 100%; max-height: 420px; border-radius: 8px; cursor: zoom-in; } .credit { display: block; color: #6f84a3; font-size: 11px; margin-top: 3px; }
+  .zoom { position: fixed; inset: 0; background: rgba(5,9,16,.93); display: grid; place-items: center; z-index: 9; cursor: zoom-out; } .zoom img { max-width: 96vw; max-height: 96vh; }
+  .nopic { background: #0f1623; border: 1px dashed #2c3f63; border-radius: 8px; padding: 18px; text-align: center; color: #9fb6d6; } .nopic span { font-size: 30px; } .nopic p { margin: 6px 0 10px; }
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; } .card { background: #0f1623; border: 1px solid #1d2a42; border-radius: 10px; padding: 10px; text-align: center; } .card img { width: 80px; height: 80px; object-fit: contain; } .card b, .card span { display: block; } .card span { color: #9fb6d6; font-size: 14px; } .card .nopic { padding: 8px; }
+  .dg { margin: 0; } .dg b { display: block; } .dg span { color: #b9cbe4; font-size: 14px; }
+  .flow { list-style: none; padding: 0; } .flow li { position: relative; margin: 0 0 20px; padding: 10px 14px; padding-inline-start: 52px; background: #1b2740; border: 1px solid #2c3f63; border-radius: 10px; } .flow li:not(:last-child)::after { content: '↓'; position: absolute; bottom: -21px; inset-inline-start: 22px; color: #7ea2ff; } .flow i { position: absolute; inset-inline-start: 14px; top: 11px; width: 26px; height: 26px; border-radius: 50%; background: #3a5db0; text-align: center; font-style: normal; line-height: 26px; font-size: 14px; }
+  .hub { background: #0f1623; border: 1px solid #2c3f63; border-radius: 12px; padding: 12px; } .hub .mid { background: #3a5db0; border-radius: 8px; padding: 10px; text-align: center; font-weight: 600; } .ring { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 10px; margin-top: 16px; } .node { background: #1b2740; border: 1px solid #2c3f63; border-radius: 8px; padding: 10px; text-align: center; position: relative; } .ring .node::before { content: '⇅'; position: absolute; top: -17px; left: 0; right: 0; color: #7ea2ff; font-size: 13px; }
+  .keys { background: #0f1623; border: 1px solid #2c3f63; border-radius: 12px; padding: 14px; overflow-x: auto; } .kr { display: flex; gap: 5px; margin-bottom: 5px; } kbd { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 7px; font: 600 17px Segoe UI, sans-serif; color: #0b1220; } .f0, .f7 { background: #f2a7b5; } .f1, .f6 { background: #f4cf86; } .f2, .f5 { background: #9fdcae; } .f3 { background: #92c5f7; } .f4 { background: #c3b1f5; } kbd.off { background: #23324e; color: #6f84a3; }
+  .layers .node { margin-bottom: 4px; } .bar { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 70px; gap: 10px; align-items: center; margin-bottom: 8px; } .track { background: #0f1623; border-radius: 6px; overflow: hidden; } .fill { height: 22px; background: #3a5db0; border-radius: 6px; }
+  .tbl { width: 100%; border-collapse: collapse; } .tbl th, .tbl td { text-align: start; padding: 8px 10px; border-bottom: 1px solid #22314d; } .tbl th { color: #9fb6d6; font-weight: 600; background: #0f1623; }
+  .check { background: #14261f; border: 1px solid #24553f; border-radius: 10px; padding: 12px 14px; margin: 14px 0; } .check h4 { margin: 0 0 8px; color: #7fdcab; } .check details { margin: 6px 0; } .check summary { cursor: pointer; line-height: 1.5; } .check p { margin: 6px 0 10px; padding-inline-start: 16px; color: #bfe9d2; }
   .homework { margin-top: 10px; padding: 8px 10px; background: #1b2335; border-radius: 8px; font-size: 13px; color: #cbd6e6; }
 </style>
 </head>
@@ -89,6 +101,7 @@
 <script src="../engine/shared/grade.cjs"></script>
 <script src="langs.js"></script>
 <script src="exercises.js"></script>
+<script src="blocks.js"></script>
 <script>
   const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
   const $ = id => document.getElementById(id);
@@ -97,7 +110,7 @@
 
   let L = null;            // текущият урок (lesson-data)
   let slides = [], si = 0, startedAt = 0;
-  const MATERIAL_MIN = 45, TASK_MIN = 15, EXAM_MIN = 60;
+  const MATERIAL_MIN = 70, TASK_MIN = 20, EXAM_MIN = 60;
 
   function labels() {
     $('prev').textContent = TL('lPrev'); $('next').textContent = TL('lNext'); $('toTask').textContent = TL('lToTask');
@@ -109,12 +122,7 @@
   function renderSlide() {
     const s = slides[si] || { title: '', blocks: [] };
     $('slideTitle').textContent = s.title || '';
-    let h = '';
-    for (const b of (s.blocks || [])) {
-      if (b.type === 'code') h += '<pre>' + esc(b.text || '') + '</pre>';
-      else if (b.type === 'bullets') h += '<ul>' + (b.items || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
-    }
-    $('slideBody').innerHTML = h;
+    BLOCKS.draw($('slideBody'), s.blocks, L && L.course); $('slidePane').scrollTop = 0;
     $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length;
     $('prev').disabled = si === 0; $('next').disabled = si >= slides.length - 1;
     setupVoice(s);
@@ -130,12 +138,12 @@
     $('answer').value = ''; EX.clear(); EX.recorder($('recBox')); $('recBox').hidden = !voiceLangFor(); labels(); renderSlide();
     const has = !!((L.lesson && L.lesson.ex) || []).length; $('tabs').hidden = !has; EX.load(L, $('exView'), (s) => { $('tabEx').textContent = s; }); view(false); turned = false;
   }
-  // Материалът и упражненията са на едно място; след 45 минути материал упражненията се отварят сами.
+  // Материалът и упражненията са на едно място; след 70 минути материал упражненията се отварят сами.
   let turned = false;
   function view(ex) { $('exView').hidden = !ex; $('matView').hidden = ex; $('tabEx').classList.toggle('on', ex); $('tabMat').classList.toggle('on', !ex); }
   $('tabEx').onclick = () => { turned = true; view(true); }; $('tabMat').onclick = () => view(false);
 
-  /* ---------- фазов таймер 45 мин материал → 15 мин задача ---------- */
+  /* ---------- фазов таймер 70 мин материал → 20 мин задача ---------- */
   function phase() {
     const exam = L && L.kind === 'exam';
     const el = (Date.now() - startedAt) / 60000;
@@ -164,7 +172,7 @@
       if (lat >= 3 && cyr === 0 && !out.includes(seg)) out.push(seg); };
     const addBg = seg => { seg = seg.replace(/\([^)]*\)/g, ' ').replace(/^[✓•\-\d\.\s]+/, '').replace(/\s+/g, ' ').trim();
       if ((seg.match(/[А-Яа-я]/g) || []).length >= 3 && !out.includes(seg)) out.push(seg); };
-    (slide.blocks || []).forEach(b => {
+    (slide.blocks || []).filter(b => b.type === 'code' || b.type === 'bullets').forEach(b => {
       const lines = b.type === 'code' ? (b.text || '').split('\n') : (b.items || []);
       lines.forEach(line => line.split(/\s{2,}|\s[—→=]\s|\t|\s\/\s|\|/).forEach(L2 === 'bg-BG' ? addBg : addEn));
     });
@@ -213,7 +221,7 @@
   if (window.CLI18N) { window.onI18n = () => { labels(); EX.redraw(); EX.recorder($('recBox')); if (L) { $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length; } }; window.CLI18N.apply(window.lesson ? window.lesson.lang : window.CLI18N.cur()); }
   // Езикът на урока: избира го курсистът, уроците идват преведени от клуба
   { const s = document.createElement('select'); s.className = 'langpick'; s.id = 'langSel'; for (const [c, n] of CLI18N.LANGS) { const o = document.createElement('option'); o.value = c; o.textContent = n; s.append(o); } s.value = CLI18N.cur(); s.onchange = () => { s.disabled = true; window.lesson.setLang(s.value, L && L.id); setTimeout(() => { s.disabled = false; }, 3000); }; $('langbox').append(s); }
-  if (window.lesson) window.lesson.onLesson(render);
+  if (window.lesson) { window.lesson.onLesson(render); window.lesson.onPics(() => { if (L) renderSlide(); }); }
 </script>
 </body>
 </html>

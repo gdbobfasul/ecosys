@@ -1,0 +1,937 @@
+{
+ "atm": {
+  "by": "No machine-readable author provided. Man vyi assumed (based on copyright claims)",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Dual_currency_cash_machines_in_Jersey.jpg"
+ },
+ "blueprint": {
+  "by": "Adrian Michael",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Waldhaus_Gasterntal_Plan5.JPG"
+ },
+ "braille-display": {
+  "by": "Sebastien.delorme",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Plage-braille.jpg"
+ },
+ "calculator": {
+  "by": "Morn",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Braun_4856_solar_card_calculator,_2.jpg"
+ },
+ "card-catalog": {
+  "by": "ScottishTshirt",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_fine_art_of_literary_mayhem_(card_catalog_card).jpg"
+ },
+ "case-open": {
+  "by": "Bretwa",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:ATX_computer_case_-_left_-_2018-05-18.jpg"
+ },
+ "chessboard": {
+  "by": "Paul Lloyd",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Empty_wooden_chessboard.jpg"
+ },
+ "computer-keyboard": {
+  "by": "Karl432",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Apple_Wireless_Keyboard_(German_QWERTZ_layout)_2012.jpg"
+ },
+ "cooler": {
+  "by": "osman gucel",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cooler_Master_Hyper_212_EVO_-_CPU_Cooler_with_120mm_PWM_Fan_(RR-212E-20PK-R2).jpg"
+ },
+ "cpu-both": {
+  "by": "FritzchensFritz",
+  "lic": "CC0",
+  "page": "https://www.flickr.com/photos/130561288@N04/51373058295"
+ },
+ "cpu-socket": {
+  "by": "htomari",
+  "lic": "Public domain",
+  "page": "https://www.flickr.com/photos/34923408@N07/55045896543"
+ },
+ "dice": {
+  "by": "Diacritica",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:6sided_dice_(cropped).jpg"
+ },
+ "f-abacus": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-admission-tickets": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-alarm-clock": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-antenna-bars": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-artist-palette": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-automobile": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-back-arrow": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-backpack": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-balance-scale": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-banana": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bank": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bar-chart": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bathtub": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bear": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-beverage-box": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bicycle": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-blossom": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-books": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bread": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-briefcase": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bubbles": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bug": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bullseye": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-bus": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-busts-in-silhouette": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-calendar": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-camera": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-camera-with-flash": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-canoe": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-card-file-box": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-cat": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-chair": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-check-mark": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-chequered-flag": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-chocolate-bar": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-cloud-with-rain": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-coat": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-coin": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-compass": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-computer-mouse": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-cow": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-cross-mark": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-deciduous-tree": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-desert-island": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-desktop-computer": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-dog": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-door": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-down-arrow": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-e-mail": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-electric-plug": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-elephant": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-envelope": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-eye": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-farmer": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-file-folder": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-fish": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-flashlight": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-foot": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-footprints": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-framed-picture": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-frog": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-game-die": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-gear": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-globe-with-meridians": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-goat": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-grapes": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-guitar": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-handbag": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-handshake": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-headphone": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-honeybee": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-hot-beverage": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-hotel": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-house": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-ice-cream": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-identification-card": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-jeans": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-joker": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-key": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-keyboard": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-kitchen-knife": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-kiwi-fruit": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-koala": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-label": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-ladder": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-laptop": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-leafy-green": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-light-bulb": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-link": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-lion": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-locked": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-locomotive": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-magnifying-glass-tilted-left": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-memo": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-mirror": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-mobile-phone": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-mouse": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-musical-note": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-nesting-dolls": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-new-moon": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-newspaper": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-nose": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-nut-and-bolt": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-octopus": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-office-building": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-office-worker": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-open-book": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-open-file-folder": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-package": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-page-facing-up": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-pancakes": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-pencil": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-person-mage": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-pizza": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-printer": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-puzzle-piece": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-rabbit": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-railway-car": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-raised-hand": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-receipt": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-red-apple": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-red-question-mark": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-rose": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-scissors": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-screwdriver": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-scroll": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-shield": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-shopping-cart": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-speech-balloon": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-spiral-calendar": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-station": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-stop-sign": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-stopwatch": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-straight-ruler": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-studio-microphone": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-sun": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-taxi": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-teapot": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-technologist": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-telephone": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-thermometer": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-toolbox": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-train": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-umbrella": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-up-arrow": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-vertical-traffic-light": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-violin": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-wastebasket": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-watch": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-wind-face": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-wolf": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-world-map": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-wrapped-gift": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-x-ray": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-yo-yo": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-zebra": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "filing-cabinet": {
+  "by": "Pptudela at English Wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+ },
+ "gpu": {
+  "by": "FritzchensFritz",
+  "lic": "CC0",
+  "page": "https://www.flickr.com/photos/130561288@N04/53157139504"
+ },
+ "hdd": {
+  "by": "Mk2010",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hard_disk_drive_platter,_Samsung_MP0402H.jpg"
+ },
+ "kettle": {
+  "by": "Schekinov Alexey Victorovich",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Electric_kettle_-_%D0%AD%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D1%87%D0%B0%D0%B9%D0%BD%D0%B8%D0%BA.JPG"
+ },
+ "light-switch": {
+  "by": "DemonDays64",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rocker_light_switch.jpg"
+ },
+ "matryoshka": {
+  "by": "No machine-readable author provided. Fanghong assumed (based on copyright claims",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Russian-Matroshka.jpg"
+ },
+ "motherboard": {
+  "by": "davidsonfrancis",
+  "lic": "CC0",
+  "page": "https://www.flickr.com/photos/186981135@N08/53161965807"
+ },
+ "office-chair": {
+  "by": "Cobracs999",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:S%C3%A6de.jpg"
+ },
+ "psu": {
+  "by": "Victor Korniyenko",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Power_Supply_ATX-450PNF.jpg"
+ },
+ "ram": {
+  "by": "PantheraLeo1359531",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:16_GiB-DDR4-RAM-Riegel_RAM019FIX_Small_Crop_90_PCNT.png"
+ },
+ "rear-panel": {
+  "by": "Bretwa",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:ATX_computer_case_-_back_-_2018-03-18.jpg"
+ },
+ "server-rack": {
+  "by": "Victorgrigas",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_08.jpg"
+ },
+ "server-room": {
+  "by": "Victorgrigas",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wikimedia_Foundation_Servers-8055_08.jpg"
+ },
+ "smart-speaker": {
+  "by": "Jdubman",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Harman_Kardon_Invoke_Speaker_-_aerial.jpg"
+ },
+ "smartphone": {
+  "by": "Acabashi",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Blackview_A60_Smartphone_Android_mobile_phone_front_face_logged_in_screen.jpg"
+ },
+ "ssd": {
+  "by": "D-Kuru",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr%C2%B00915.jpg"
+ },
+ "telephone-directory": {
+  "by": "ProjectManhattan",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Singapore_Yellow_Pages_2.jpg"
+ },
+ "traffic-light": {
+  "by": "Unisouth",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Modern_British_LED_Traffic_Light.jpg"
+ },
+ "weighing-scale": {
+  "by": "Photographie personnelle User:Poussin jean",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Balance_%C3%A0_tabac_1850.JPG"
+ }
+}

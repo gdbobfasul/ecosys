@@ -1,0 +1,58 @@
+{
+ "id": "programming-103",
+ "title": "Практикум: сайт на фирма — структура",
+ "course": "programming",
+ "words": 1031,
+ "why": "",
+ "sources": [
+  {
+   "title": "Responsive web design - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+   "used": true
+  },
+  {
+   "title": "Best Responsive Web Design Practices in 2024",
+   "url": "https://www.liwebsitedesigners.com/best-responsive-web-design-practices-in-2024/",
+   "used": true
+  },
+  {
+   "title": "How To Create a Mobile Navigation Menu",
+   "url": "https://www.w3schools.com/howto/howto_js_mobile_navbar.asp",
+   "used": true
+  },
+  {
+   "title": "Responsive web design",
+   "url": "https://en.wikipedia.org/wiki/Responsive_web_design",
+   "used": true
+  },
+  {
+   "title": "Test your skills: Responsive web design and media queries - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Test_your_skills/Responsive_design",
+   "used": false
+  },
+  {
+   "title": "How To Create a Responsive Top Navigation Menu",
+   "url": "https://www.w3schools.com/howto/howto_js_topnav_responsive.asp",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "mobile-phone",
+   "caption": "Мобилен телефон, показващ адаптивен уебсайт",
+   "search": "Smartphone",
+   "by": "Senado Federal",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Livraria_do_Senado_(22622160063).jpg"
+  },
+  {
+   "id": "laptop-coding",
+   "caption": "Лаптоп с отворен код за уебсайт",
+   "search": "Laptop",
+   "by": "Jim.henderson",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:3Com_modem_-_Ethernet_PCMCIA_in_IBM_9547.jpg"
+  }
+ ],
+ "sentences": []
+}

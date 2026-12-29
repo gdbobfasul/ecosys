@@ -1,13 +1,24 @@
-// Version: 1.0252
+// Version: 1.0253
 // Pupikes-Club-Manager / Pupikes-Install-n-Learn — курсов слой: правила за всеки курс и кой урок е на коя дата.
 // Датите НЕ са записани предварително: смятат се от началото на всеки отделен курс, затова едновременно могат
 // да вървят колкото трябва курсове с различни начала. Уроците са в courses.json (прави го docs/platform/build.py).
 'use strict';
 
+const fs = require('fs'), path = require('path');
 let BUNDLED = null;
 function loadBundled() {
   if (BUNDLED) return BUNDLED;
   try { BUNDLED = require('./courses.json'); } catch (_) { BUNDLED = { courses: [] }; }
+  // Пълните уроци (час и десет минути материал, снимки, схеми, въпроси) са по един файл: lessons-full/<курс>/<id на урока>.json. Заменят кратките.
+  // PL_LESSONS: папката на проекта; нов урок влиза в -admin с ново пускане, без нов инсталатор.
+  const dirs = [process.env.PL_LESSONS, path.join(__dirname, 'lessons-full')].filter((d) => d && fs.existsSync(d));
+  const read = (key, id) => { for (const d of dirs) { const f = path.join(d, key, id + '.json'); if (!fs.existsSync(f)) continue; try { const x = JSON.parse(fs.readFileSync(f, 'utf8')); if (Array.isArray(x.slides) && x.slides.length) return { slides: x.slides, ...(x.task && { task: x.task }), full: true }; } catch {} } return null; };
+  for (const c of dirs.length ? BUNDLED.courses : []) {
+    // <урок>-sat и <урок>-sun: частта на урока в съботния практикум и в неделните упражнения; <курс>-w<месец>-<номер>: готово занятие от плана
+    c.parts = {};
+    for (const l of c.lessons) { const x = read(c.key, l.id), sat = read(c.key, l.id + '-sat'), sun = read(c.key, l.id + '-sun'); if (x) Object.assign(l, x); if (sat || sun) c.parts[l.n] = { sat, sun }; }
+    for (const m in c.weekendLessons) c.weekendLessons[m].forEach((l, j) => Object.assign(l, read(c.key, c.key + '-w' + m + '-' + (j + 1))));
+  }
   return BUNDLED;
 }
 
@@ -60,6 +71,11 @@ function weekendLesson(c, core, saturday, month, T) {
   const titles = (f) => study.flatMap(l => l.slides.filter(s => s.title).map(s => f(s, l) + ' (' + T('lesson', { n: l.n }) + ')')).slice(0, 8);
   const line = (l, x) => T('Lesson', { n: l.n }) + ': ' + x;
   const out = (title, type, slides, task) => ({ title, type, slides, task, month, monthTitle: core[core.length - 1].monthTitle, sources: nums });
+  // Пълните части към уроците от седмицата; има ли урок без такава част, цялото занятие остава кратко
+  const own = study.map(l => ((c.parts || {})[l.n] || {})[saturday ? 'sat' : 'sun']), full = own.every(Boolean), parts = full ? own.flatMap(p => p.slides) : [], tasks = own.map((p, k) => p && p.task && line(study[k], p.task)).filter(Boolean).join('\n'), whole = (x) => ({ ...x, full: true });
+  if (saturday && exam && full) return whole(out(T('br', { t: exam.title.replace(/^[^:：]*[:：]\s*/, '') }), 'practice', [bullets(T('breakdown'), [T('br1'), T('br2'), T('br3')]), ...exam.slides, ...parts], tasks));
+  if (saturday && full) return whole(out(T('practicum', { t: study.map(l => l.title).join('; ') }), 'practice', [bullets(T('week'), core.map(l => line(l, l.title))), ...parts], tasks));
+  if (full) return whole(out(T(c.language ? 'revision' : 'exercises', { n: rng }), 'review', parts, tasks));
   if (saturday && exam) return out(T('br', { t: exam.title.replace(/^[^:：]*[:：]\s*/, '') }), 'practice',
     [bullets(T('breakdown'), [T('br1'), T('br2'), T('br3')]), ...exam.slides], T('brtask'));
   if (saturday) {

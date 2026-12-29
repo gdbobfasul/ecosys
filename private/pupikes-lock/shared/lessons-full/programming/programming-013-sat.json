@@ -1,0 +1,292 @@
+{
+ "id": "programming-013-sat",
+ "slides": [
+  {
+   "title": "Прегледай клона, преди да го слееш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко това, което ти трябва днес. Клонът е отделна линия от commit-и. Командата git switch -c ime създава клон и те прехвърля в него. Командата git switch main те връща в главния клон. Сливането става от получаващия клон: първо отиваш в main, после пишеш git merge ime.\nНовото днес е прегледът преди сливане. Ако клонът е на няколко дни, трудно се помни какво точно има в него. Git може да ти покаже два неща: кои commit-и ще влязат в main и кои редове ще се променят. Така хващаш забравен пробен ред, преди да стигне до работещата версия.\nТова прилича на раздела Files changed в pull request. Разликата е, че тук всичко става в терминала, на твоя компютър, и не ти трябва интернет."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клон",
+       "text": "Работиш и записваш отделно от main."
+      },
+      {
+       "title": "Списък",
+       "text": "git log показва кои commit-и са нови."
+      },
+      {
+       "title": "Разлики",
+       "text": "git diff показва кои редове се променят."
+      },
+      {
+       "title": "Сливане",
+       "text": "git merge вкарва работата в main."
+      },
+      {
+       "title": "Чистене",
+       "text": "git branch -d трие слетия клон."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ще направиш малък Bash скрипт, който изписва информация за компютърен клуб. Отвори терминала и напиши редовете един по един."
+    },
+    {
+     "type": "code",
+     "text": "mkdir ~/klub\ncd ~/klub\ngit init -b main\nprintf '#!/bin/bash\\necho \"Компютърен клуб\"\\n' > info.sh\nbash info.sh\ngit add info.sh\ngit commit -m \"Добави info.sh\""
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmkdir създава папката klub, а cd влиза в нея.\ngit init -b main прави хранилище с главен клон main.\nprintf записва два реда в info.sh. Знакът \\n означава нов ред. Единичните кавички пазят текста точно както е написан.\nbash info.sh пуска скрипта. Винаги го пускай, преди да запишеш.\ngit add и git commit правят първата снимка."
+    },
+    {
+     "type": "code",
+     "text": "Initialized empty Git repository in /home/uchenik/klub/.git/\nКомпютърен клуб\n[main (root-commit) 1a2b3c4] Добави info.sh\n 1 file changed, 2 insertions(+)\n create mode 100644 info.sh"
+    },
+    {
+     "type": "text",
+     "text": "Пътят и кодът 1a2b3c4 са примерни. При теб ще са други. Това важи за всички кодове на commit-и по-нататък."
+    }
+   ]
+  },
+  {
+   "title": "Клон с часовете на клуба",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Искаш скриптът да показва и кога работи клубът. Това е нова възможност, затова отива в отделен клон. Ще направиш два commit-а, за да има какво да разглеждаш после."
+    },
+    {
+     "type": "code",
+     "text": "git switch -c chasove\necho 'echo \"Сряда: 17:00\"' >> info.sh\ngit commit -am \"Добави сряда\"\necho 'echo \"Събота: 10:00\"' >> info.sh\ngit commit -am \"Добави събота\"\nbash info.sh"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ngit switch -c chasove създава клона и те прехвърля в него.\nПървият echo добавя в края на скрипта нов ред с командата echo \"Сряда: 17:00\". Външните единични кавички са за терминала. Вътрешните двойни остават във файла.\ngit commit -am записва промяната. Това работи, защото info.sh вече се следи от Git.\nСледващите два реда правят същото за съботните часове.\nНакрая bash info.sh проверява, че скриптът тръгва."
+    },
+    {
+     "type": "code",
+     "text": "Switched to a new branch 'chasove'\n[chasove 2b3c4d5] Добави сряда\n 1 file changed, 1 insertion(+)\n[chasove 3c4d5e6] Добави събота\n 1 file changed, 1 insertion(+)\nКомпютърен клуб\nСряда: 17:00\nСъбота: 10:00"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: върни се в main, пусни скрипта и пак отиди в chasove."
+    },
+    {
+     "type": "code",
+     "text": "git switch main\nbash info.sh\ngit switch chasove"
+    },
+    {
+     "type": "code",
+     "text": "Switched to branch 'main'\nКомпютърен клуб\nSwitched to branch 'chasove'"
+    },
+    {
+     "type": "text",
+     "text": "В main скриптът изписва само един ред. Часовете съществуват единствено в клона chasove. Файлът е с едно и също име, но Git подменя съдържанието му според клона."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо във файла попада цял ред echo \"Сряда: 17:00\", а не само думите?",
+       "a": "Единичните кавички правят целия текст един аргумент на външния echo. Той записва във файла командата, заедно с двойните кавички."
+      },
+      {
+       "q": "Колко реда изписва bash info.sh в main в този момент?",
+       "a": "Един: Компютърен клуб. Двата commit-а са само в chasove."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво ще влезе в main",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега идва прегледът. Първият въпрос е: кои commit-и има в chasove, а ги няма в main?"
+    },
+    {
+     "type": "code",
+     "text": "git log --oneline main..chasove"
+    },
+    {
+     "type": "code",
+     "text": "3c4d5e6 (HEAD -> chasove) Добави събота\n2b3c4d5 Добави сряда"
+    },
+    {
+     "type": "text",
+     "text": "Записът main..chasove е с две точки и без интервали. Чете се така: „покажи това, което е в chasove, без онова, което вече е в main“. Най-новият commit е най-горе. Първият ти commit липсва, защото го има и в двата клона.\nВторият въпрос е: кои редове ще се променят?"
+    },
+    {
+     "type": "code",
+     "text": "git diff main...chasove"
+    },
+    {
+     "type": "code",
+     "text": "diff --git a/info.sh b/info.sh\nindex 5d1e0aa..9f3c2b1 100644\n--- a/info.sh\n+++ b/info.sh\n@@ -1,2 +1,4 @@\n #!/bin/bash\n echo \"Компютърен клуб\"\n+echo \"Сряда: 17:00\"\n+echo \"Събота: 10:00\""
+    },
+    {
+     "type": "text",
+     "text": "Тук точките са три. Така git diff показва какво е променено в chasove, откакто се е отделил от main.\nКак се чете изходът:\nРедовете с --- и +++ казват кой файл се сравнява, преди и след.\n@@ -1,2 +1,4 @@ значи: преди парчето е започвало от ред 1 и е имало 2 реда, а сега има 4.\nРед с + отпред е добавен. Ред с - отпред е изтрит. Ред с интервал отпред не е променен и стои там за ориентир.\nАко долу се появи двоеточие и терминалът чака, натисни q, за да излезеш.\nКогато файловете са много, удобно е първо кратко обобщение:"
+    },
+    {
+     "type": "code",
+     "text": "git diff --stat main...chasove"
+    },
+    {
+     "type": "code",
+     "text": " info.sh | 2 ++\n 1 file changed, 2 insertions(+)"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво показва git log --oneline main..chasove?",
+       "a": "Commit-ите, които са в chasove и още не са в main."
+      },
+      {
+       "q": "Какво означава + в началото на ред от git diff?",
+       "a": "Редът е добавен спрямо старата версия."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Сливане след прегледа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Прегледът показа два commit-а и два добавени реда. Точно това искаш, затова сливаш."
+    },
+    {
+     "type": "code",
+     "text": "git switch main\ngit merge chasove\nbash info.sh\ngit log --oneline main..chasove\ngit branch -d chasove"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ngit switch main те поставя в получаващия клон.\ngit merge chasove вкарва работата. main не е мърдал след разклоняването, затова Git само го премества напред. Това е fast-forward.\nbash info.sh проверява резултата.\nСлед сливането git log main..chasove не изписва нищо. Празният изход значи, че в клона няма нищо, което да липсва в main.\ngit branch -d chasove трие вече ненужното етикетче."
+    },
+    {
+     "type": "code",
+     "text": "Switched to branch 'main'\nUpdating 1a2b3c4..3c4d5e6\nFast-forward\n info.sh | 2 ++\n 1 file changed, 2 insertions(+)\nКомпютърен клуб\nСряда: 17:00\nСъбота: 10:00\nDeleted branch chasove (was 3c4d5e6)."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Въпрос",
+      "Команда"
+     ],
+     "rows": [
+      [
+       "Кои commit-и са нови в клона?",
+       "git log --oneline main..ime"
+      ],
+      [
+       "Кои редове се променят?",
+       "git diff main...ime"
+      ],
+      [
+       "Колко файла са засегнати?",
+       "git diff --stat main...ime"
+      ],
+      [
+       "Остана ли нещо неслято?",
+       "git log --oneline main..ime"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: main също се е променил",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега направи същото с една разлика: докато клонът ти съществува, main получава свой commit.\nЗадача:\n1. Създай клон zala. Добави в info.sh ред, който изписва Зала: 12, и го запиши.\n2. Върни се в main. Направи файл pravila.txt с едно правило и го запиши.\n3. Виж кой commit ще влезе от zala и кои редове ще се променят.\n4. Слей и начертай историята.\nОпитай без да гледаш надолу. После сравни."
+    },
+    {
+     "type": "code",
+     "text": "git switch -c zala\necho 'echo \"Зала: 12\"' >> info.sh\ngit commit -am \"Добави зала\"\ngit switch main\necho \"Без напитки до компютрите.\" > pravila.txt\ngit add pravila.txt\ngit commit -m \"Добави правила\"\ngit log --oneline main..zala\ngit diff main...zala\ngit merge zala -m \"Слей клона zala\"\ngit log --oneline --graph -4"
+    },
+    {
+     "type": "text",
+     "text": "git log main..zala показва един ред: Добави зала. git diff main...zala показва един добавен ред в info.sh. pravila.txt го няма там, защото не е променян в zala.\nАко напишеш git diff main zala без точки, Git сравнява двата края. Тогава pravila.txt излиза като изтрит, понеже в zala го няма. Сливането няма да го изтрие. Затова за преглед ползвай трите точки.\nИ двата клона имат нови записи, затова Git прави commit за сливане. С -m му даваш съобщение и редактор не се отваря."
+    },
+    {
+     "type": "code",
+     "text": "Merge made by the 'ort' strategy.\n info.sh | 1 +\n 1 file changed, 1 insertion(+)\n*   7a8b9c0 (HEAD -> main) Слей клона zala\n|\\\n| * 4d5e6f7 (zala) Добави зала\n* | 5e6f7a8 Добави правила\n|/\n* 3c4d5e6 Добави събота"
+    },
+    {
+     "type": "text",
+     "text": "Накрая изтрий клона с git branch -d zala."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо този път няма fast-forward?",
+       "a": "main е получил нов commit след разклоняването. Двете линии трябва да се съберат с commit за сливане."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: сбъркано име на клон."
+    },
+    {
+     "type": "code",
+     "text": "$ git log --oneline main..chasov\nfatal: ambiguous argument 'main..chasov': unknown revision\nor path not in the working tree."
+    },
+    {
+     "type": "text",
+     "text": "Git не намира нищо с име chasov. Виж точните имена с git branch и напиши командата отново. Ако клонът вече е изтрит, ще получиш същото съобщение.\nГрешка 2: прегледът е празен, а работата ти я има във файла. git log и git diff между клонове виждат само записани промени. Пусни git status. Ако пише Changes not staged for commit, запиши с git commit -am и прегледай пак.\nГрешка 3: сливане от грешния клон."
+    },
+    {
+     "type": "code",
+     "text": "$ git switch zala\n$ git merge zala\nAlready up to date."
+    },
+    {
+     "type": "text",
+     "text": "Клонът се слива сам със себе си, затова няма какво да се случи. Провери къде си с git branch, после изпълни git switch main и чак тогава git merge zala.\nГрешка 4: разменени имена в прегледа. git log zala..main показва обратното: какво има в main и липсва в zala. Правилото е: вляво е получаващият клон, вдясно е този с новата работа.\nГрешка 5: триеш клон с неслята работа."
+    },
+    {
+     "type": "code",
+     "text": "$ git branch -d proba\nerror: the branch 'proba' is not fully merged"
+    },
+    {
+     "type": "text",
+     "text": "Текстът след първия ред зависи от версията на Git. Виж какво има в клона с git log --oneline main..proba. Ако commit-ите ти трябват, слей клона. Ако наистина са за изхвърляне, git branch -D proba го трие насила и работата в него се губи."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "git merge отговаря Already up to date, а чакаш промени. Какво проверяваш?",
+       "a": "На кой клон си и дали промените в другия клон са записани с commit."
+      },
+      {
+       "q": "Кой клон пишеш вляво от точките при преглед?",
+       "a": "Получаващия, обикновено main. Вдясно е клонът с новата работа."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В хранилището klub създай клон mesta. Добави в info.sh два реда: mesta=15 и echo \"Свободни места: $mesta\". Пусни скрипта и направи commit. Преди сливането провери с git log --oneline main..mesta и git diff main...mesta, че влизат един commit и два реда. Слей в main, пусни скрипта пак и изтрий клона."
+}

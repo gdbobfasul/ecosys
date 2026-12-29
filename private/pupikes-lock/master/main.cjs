@@ -24,7 +24,7 @@ const MEDIA = () => path.join(app.getPath('userData'), 'otgovori'), mediaFile = 
 const media = { put(id, k, v) { fs.mkdirSync(MEDIA(), { recursive: true }); fs.writeFileSync(mediaFile(id, k), v); }, get(id, k) { try { return fs.readFileSync(mediaFile(id, k), 'utf8'); } catch { return null; } } };
 app.on('will-quit', () => { if (server) { saveStore.now(); if (backup) backup.local(); } });     // последните данни за деня
 const shots = new Shots(path.join(app.getPath('userData'), 'skriinshoti'));
-let backup = null, fresh = null; const RELEASE = require('../package.json').clubRelease || null;
+let backup = null, fresh = null, own = null; const RELEASE = require('../package.json').clubRelease || null; if (RELEASE) process.env.PL_LESSONS = path.join(RELEASE, '../shared/lessons-full');
 
 const pushList = calm(sendList, 700);
 function sendList() { if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
@@ -88,7 +88,7 @@ let seen = []; get('backup', async (q) => {
   }
   return backup.state();
 }, true);
-const run = (p) => (p && allowed(access.role, p.action) ? server.cmd(p, access.role) : { ok: false, error: 'denied' });
+const run = (p) => { if (!p || !allowed(access.role, p.action)) return { ok: false, error: 'denied' }; const r = server.cmd(p, access.role); return p.action === 'demo' && p.code === 'ADMIN' && r && r.ok && own ? { ...r, getting: own.missing() } : r; };
 ipcMain.handle('ask', (_ev, p) => run(p));                 // като cmd, но с отговор
 ipcMain.on('cmd', (_ev, p) => run(p));
 const page = () => { if (win && !win.isDestroyed()) win.loadFile(path.join(__dirname, 'renderer', access.role ? 'index.html' : 'login.html')); };
@@ -137,6 +137,11 @@ app.whenReady().then(async () => {
       else if (kind === 'error' && win) win.webContents.send('server-error', data);
     },
   });
+  // Примерен урок на този компютър: Install-n-Learn се пуска чак при първия такъв урок; ако я няма, се тегля сама.
+  server.onOwnLesson = (m, demo) => {
+    if (!own) { if (!demo) return; own = require('../client/learn.cjs')({ home: false, code: 'ADMIN', send: (x) => { if (x.type === 'lang') server.ownLang(x); return true; }, log: (t) => console.log(t), tell: () => {}, onResult: () => {} }); own.online(true); }
+    own.onMsg(m);
+  };
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
   net = cloud(server, { fp: G.machine(), onEvent: (ev) => server.hubEvent(ev), password: () => ENV.read(SECRETS, ENV.BRIDGE), url: (!app.isPackaged && process.env.PL_RELAY) || undefined, onState: (s) => { if (access.role && win && !win.isDestroyed()) win.webContents.send('net', s); } });   // домашните компютри през интернет

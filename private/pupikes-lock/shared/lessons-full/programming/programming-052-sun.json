@@ -1,0 +1,269 @@
+{
+ "id": "programming-052-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: функции, низове, списъци, множества",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 7 задачи, от лесна към трудна. За всяка направи отделен файл: task1.py, task2.py и така нататък. Първо опитай без да гледаш решението. Отдели около 3 минути на задача. Ако не тръгва, прочети подсказката."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Часове и минути\nНапиши функция format_time(minutes). Тя получава цяло число минути и връща текст. За 125 връща „2 ч 05 мин“, а за 45 връща „0 ч 45 мин“.\nПодсказка: // дава целите часове, % дава остатъка. В f-низ :02d допълва с нула до две цифри."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Инициали\nНапиши функция initials(name). За „ада байрон“ връща „А.Б.“. Излишните интервали не бива да пречат.\nПодсказка: split() без нищо в скобите дели по интервали и не оставя празни части. Първата буква е word[0]."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Над средното\nНапиши функция above_average(values). Тя връща нов списък само с числата, които са по-големи от средната стойност. За празен списък връща празен списък.\nПодсказка: средното е sum(values) / len(values). Помисли какво става при len равно на 0."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Два клуба\nИмаш два списъка с имена: за шах и за роботика. Напиши функция compare(first, second). Тя връща кортеж: имената и в двата списъка, и имената само в първия. И двете части да са подредени по азбучен ред.\nПодсказка: множествата имат & за общите елементи и - за разликата. sorted връща списък."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да пишеш: колко е 125 // 60 и колко е 125 % 60?",
+       "a": "2 и 5. Два цели часа и остатък от пет минути."
+      },
+      {
+       "q": "Кой тип не пази повторения?",
+       "a": "Множеството (set). Всеки елемент в него се среща само веднъж."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "def format_time(minutes):\n    hours = minutes // 60\n    rest = minutes % 60\n    return f\"{hours} ч {rest:02d} мин\"\n\n\nprint(format_time(125))\nprint(format_time(45))\nprint(format_time(60))"
+    },
+    {
+     "type": "code",
+     "text": "2 ч 05 мин\n0 ч 45 мин\n1 ч 00 мин"
+    },
+    {
+     "type": "text",
+     "text": "hours са целите часове, rest са останалите минути. Функцията връща текста, а print го показва отвън.\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "def initials(name):\n    result = \"\"\n    for word in name.split():\n        result += word[0].upper() + \".\"\n    return result\n\n\nprint(initials(\"ада байрон\"))\nprint(initials(\"  христо   ботев \"))"
+    },
+    {
+     "type": "code",
+     "text": "А.Б.\nХ.Б."
+    },
+    {
+     "type": "text",
+     "text": "Започваме с празен низ. За всяка дума долепяме главната ѝ първа буква и точка.\nОпит: смени split() със split(\" \"). Вторият пример дава IndexError: string index out of range. Между два съседни интервала се получава празен низ, а той няма буква на индекс 0. Върни split().\nЗадача 3"
+    },
+    {
+     "type": "code",
+     "text": "def above_average(values):\n    if not values:\n        return []\n    average = sum(values) / len(values)\n    return [v for v in values if v > average]\n\n\nprint(above_average([18, 21, 25, 19, 22]))\nprint(above_average([]))"
+    },
+    {
+     "type": "code",
+     "text": "[25, 22]\n[]"
+    },
+    {
+     "type": "text",
+     "text": "Средното тук е 21.0. Числото 21 не влиза, защото не е по-голямо от него. Без проверката за празен списък излиза ZeroDivisionError: division by zero.\nЗадача 4"
+    },
+    {
+     "type": "code",
+     "text": "def compare(first, second):\n    both = sorted(set(first) & set(second))\n    only_first = sorted(set(first) - set(second))\n    return both, only_first\n\n\nchess = [\"Ани\", \"Борис\", \"Вера\", \"Дани\"]\nrobots = [\"Вера\", \"Георги\", \"Ани\"]\nboth, only_chess = compare(chess, robots)\nprint(both)\nprint(only_chess)"
+    },
+    {
+     "type": "code",
+     "text": "['Ани', 'Вера']\n['Борис', 'Дани']"
+    },
+    {
+     "type": "text",
+     "text": "Двете стойности след return образуват кортеж. Редът both, only_chess = ... го разопакова в две променливи."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: речници и файлове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Гласуване за обяд\nИмаш списък с гласове: \"пица\", \"Салата\", \" пица\", \"супа\", \"ПИЦА \", \"салата\". Напиши count_votes(votes), която връща речник с броя гласове за всяко ястие. Напиши и winner(counts), която връща кортеж от ястието с най-много гласове и броя им. Приеми, че има поне един глас и няма равенство за първото място.\nПодсказка: първо strip() и lower(), после get. За победителя пази най-добрия досега."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Списък с книги\nПази заглавия в books.txt, по едно на ред. Напиши load_titles(), save_titles(titles) и add_title(titles, title). Последната добавя заглавието само ако го няма, без значение от главни и малки букви. Тя връща True при добавяне и False иначе. Липсващ файл значи празен списък.\nПодсказка: при запис долепяй \"\\n\". При четене махай го със strip()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Класиране от CSV\nСъздай points.csv с колони name и points. Редове: Мира 10, Калин 7, Мира 5. Прочети файла, събери точките на всеки, запиши сборовете в totals.json и отпечатай класиране от най-много към най-малко точки.\nПодсказка: csv.DictReader дава всеки ред като речник. Стойностите са текст. За подреждане направи списък от кортежи (точки, име)."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при гласовете трябва lower() и strip()?",
+       "a": "Без тях „пица“, „ПИЦА “ и „ пица“ са три различни ключа."
+      },
+      {
+       "q": "Какъв тип са стойностите, прочетени от CSV файл с DictReader?",
+       "a": "Текст (str). Преди събиране се превръщат с int или float."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "def count_votes(votes):\n    counts = {}\n    for vote in votes:\n        dish = vote.strip().lower()\n        counts[dish] = counts.get(dish, 0) + 1\n    return counts\n\n\ndef winner(counts):\n    best_name = \"\"\n    best_count = 0\n    for name, count in counts.items():\n        if count > best_count:\n            best_name = name\n            best_count = count\n    return best_name, best_count\n\n\nvotes = [\"пица\", \"Салата\", \" пица\", \"супа\", \"ПИЦА \", \"салата\"]\nresult = count_votes(votes)\nprint(result)\nprint(winner(result))"
+    },
+    {
+     "type": "code",
+     "text": "{'пица': 3, 'салата': 2, 'супа': 1}\n('пица', 3)"
+    },
+    {
+     "type": "text",
+     "text": "get дава 0 за ново ястие. В winner сменяме най-добрия само при по-голям брой.\nЗадача 6"
+    },
+    {
+     "type": "code",
+     "text": "def load_titles():\n    try:\n        with open(\"books.txt\", \"r\", encoding=\"utf-8\") as f:\n            return [line.strip() for line in f if line.strip()]\n    except FileNotFoundError:\n        return []\n\ndef save_titles(titles):\n    with open(\"books.txt\", \"w\", encoding=\"utf-8\") as f:\n        for title in titles:\n            f.write(title + \"\\n\")\n\ndef add_title(titles, title):\n    if title.lower() in [t.lower() for t in titles]:\n        return False\n    titles.append(title)\n    return True\n\nbooks = load_titles()\nprint(add_title(books, \"Под игото\"))\nprint(add_title(books, \"ПОД ИГОТО\"))\nsave_titles(books)\nprint(load_titles())"
+    },
+    {
+     "type": "code",
+     "text": "True\nFalse\n['Под игото']"
+    },
+    {
+     "type": "text",
+     "text": "Това е изходът при първо пускане. Пусни пак: първият ред вече е False, защото книгата е във файла.\nЗадача 7"
+    },
+    {
+     "type": "code",
+     "text": "import csv\nimport json\n\nrows = [[\"name\", \"points\"], [\"Мира\", \"10\"], [\"Калин\", \"7\"], [\"Мира\", \"5\"]]\nwith open(\"points.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerows(rows)\n\ntotals = {}\nwith open(\"points.csv\", \"r\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        name = row[\"name\"]\n        totals[name] = totals.get(name, 0) + int(row[\"points\"])\n\nwith open(\"totals.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(totals, f, ensure_ascii=False, indent=2)\n\nranking = sorted([(p, n) for n, p in totals.items()], reverse=True)\nfor place, (points, name) in enumerate(ranking, start=1):\n    print(f\"{place}. {name} - {points}\")"
+    },
+    {
+     "type": "code",
+     "text": "1. Мира - 15\n2. Калин - 7"
+    },
+    {
+     "type": "text",
+     "text": "Първо записваме пробния CSV. DictReader взима имената на колоните от първия ред. Кортежите се сравняват първо по точки, а reverse=True слага най-големите отгоре.\nОпит: махни int. Излиза TypeError: unsupported operand type(s) for +: 'int' and 'str'."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: какво ползва всяка задача",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задачите изглеждат различни, но ходът е един. Взимаш вход, изчистваш го, смяташ и показваш или записваш резултата. Ако нещо не тръгне, прочети последния ред на съобщението. Там са видът на грешката и причината."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Трябва ти",
+      "Инструмент",
+      "Задача"
+     ],
+     "rows": [
+      [
+       "Цели части и остатък",
+       "// и %",
+       "1"
+      ],
+      [
+       "Делене на текст",
+       "split()",
+       "2"
+      ],
+      [
+       "Избор на елементи",
+       "comprehension",
+       "3"
+      ],
+      [
+       "Общи и различни",
+       "set, &, -",
+       "4"
+      ],
+      [
+       "Броене",
+       "речник и get",
+       "5"
+      ],
+      [
+       "Памет във файл",
+       "open, CSV, JSON",
+       "6 и 7"
+      ]
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "return — връща стойност от функцията; print само я показва",
+      "Кортеж — подредена група стойности, която не се променя",
+      "get(ключ, 0) — дава 0, ако ключът липсва",
+      "strip() и lower() — изчистват текста преди сравнение",
+      "newline=\"\" — подава се на open при работа с CSV файлове"
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между return и print?",
+       "a": "return дава стойността на този, който е извикал функцията. print само я изписва на екрана."
+      },
+      {
+       "q": "Какво дава set([3, 1, 3, 1])?",
+       "a": "Множество с два елемента: 1 и 3. Повторенията отпадат."
+      },
+      {
+       "q": "Как предпазваш деленето при празен списък?",
+       "a": "С проверка if not values преди деленето и връщане на подходяща стойност."
+      },
+      {
+       "q": "Защо dict[ключ] понякога спира програмата, а get не?",
+       "a": "При липсващ ключ квадратните скоби дават KeyError. get връща резервна стойност или None."
+      },
+      {
+       "q": "Какво става с books.txt, ако го отвориш в режим \"w\"?",
+       "a": "Старото съдържание се изтрива. Затова записваме целия списък."
+      },
+      {
+       "q": "Какъв е резултатът от \"  Ябълка \".strip().lower()?",
+       "a": "„ябълка“. Интервалите в краищата изчезват и буквите стават малки."
+      },
+      {
+       "q": "Защо преди json.dump сборовете са в речник?",
+       "a": "Всяко име сочи своя сбор. JSON записва речника като обект с ключове и стойности."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши функция word_lengths(text). Тя връща речник: всяка дума с малки букви и броя на буквите ѝ. Повторена дума се записва веднъж. Провери с \"Кот кот и куче\". Очакваш {'кот': 3, 'и': 1, 'куче': 4}. После намери с цикъл най-дългата дума и я отпечатай."
+}

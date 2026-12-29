@@ -1,0 +1,272 @@
+{
+ "id": "programming-073-sat",
+ "slides": [
+  {
+   "title": "Карта за игрална зала: план и подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма от нулата: карта за игрална зала. На картата има жетони. Можеш да я зареждаш и да плащаш игри с нея. Новото е в реда на работа: за всяка възможност първо пишеш теста, после кода. Този ред се нарича TDD.\nНакратко, за припомняне: тестът е функция с име, започващо с test. В нея има проверка с assert. pytest търси файлове test_*.py или *_test.py и пуска тестовете един по един. Очаквана грешка се проверява с pytest.raises."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Тест",
+       "text": "записваш какво очакваш"
+      },
+      {
+       "title": "Червено",
+       "text": "пускаш pytest и тестът пада"
+      },
+      {
+       "title": "Код",
+       "text": "пишеш колкото да мине"
+      },
+      {
+       "title": "Зелено",
+       "text": "всички тестове минават"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо тестът да падне нарочно? Така виждаш, че той наистина проверява нещо. Тест, който минава още преди да има код за него, буди съмнение.\nСега подготви мястото. Направи нова папка game_card, отвори я в редактора и пусни терминал в нея. За Windows с PowerShell напиши:"
+    },
+    {
+     "type": "code",
+     "text": "python -m venv .venv\n.venv\\Scripts\\Activate.ps1\npython -m pip install pytest"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред създава виртуална среда. Вторият я активира и пред реда в терминала се появява (.venv). Третият инсталира pytest в нея.\nНа Linux и macOS активираш със source .venv/bin/activate.\nМалък опит: напиши python -m pytest --version. Трябва да видиш pytest и номер на версия. Ако излезе No module named pytest, провери дали средата е активна."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пускаш новия тест, преди да има код за него?",
+       "a": "За да видиш, че пада. Така знаеш, че тестът проверява нещо и че pytest го намира."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Първа стъпка: новата карта е празна",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първото правило на картата: новата карта има 0 жетона. Записваш го като тест. Създай файл test_card.py:"
+    },
+    {
+     "type": "code",
+     "text": "# test_card.py\nfrom card import GameCard\n\ndef test_new_card_has_zero():\n    card = GameCard()\n    assert card.balance == 0"
+    },
+    {
+     "type": "text",
+     "text": "from card import GameCard взима класа GameCard от файла card.py. Този файл още го няма.\ncard = GameCard() създава нова карта.\nassert card.balance == 0 твърди, че наличността ѝ е 0.\nЗапиши файла и напиши pytest. Излиза грешка. Ето важната част от нея:"
+    },
+    {
+     "type": "code",
+     "text": "E   ModuleNotFoundError: No module named 'card'\n=============== short test summary info ===============\nERROR test_card.py\n!!!!!!!! Interrupted: 1 error during collection !!!!!!!!\n================== 1 error in 0.10s ==================="
+    },
+    {
+     "type": "text",
+     "text": "Тук пише error, а не failed. pytest не стига до самия тест, защото не може да зареди файла. Лекът е да създадеш липсващия модул. Направи card.py в същата папка:"
+    },
+    {
+     "type": "code",
+     "text": "# card.py\nclass GameCard:\n    def __init__(self):\n        self.balance = 0"
+    },
+    {
+     "type": "text",
+     "text": "class GameCard: описва какво е една карта.\n__init__ се изпълнява при създаването на всяка нова карта.\nself.balance = 0 дава на картата атрибут balance със стойност 0.\nПусни pytest -v. Ключът -v показва всеки тест по име:"
+    },
+    {
+     "type": "code",
+     "text": "test_card.py::test_new_card_has_zero PASSED      [100%]\n\n================== 1 passed in 0.01s =================="
+    },
+    {
+     "type": "text",
+     "text": "Първият кръг е затворен: тест, червено, код, зелено. Времето в секунди при теб може да е друго.\nМалък опит: смени 0 на 3 в card.py и пусни pytest. В отчета търси реда E assert 3 == 0. Лявото число е полученото, дясното е очакваното. Върни 0."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между error и failed в този пример?",
+       "a": "При error pytest не успява да зареди файла с тестовете. При failed тестът се изпълнява, но проверка или код в него не минава."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Втора стъпка: зареждане на жетони",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Второ правило: при зареждане жетоните се добавят към наличните. Един тест проверява едно зареждане. Втори тест проверява две поред. Добави в края на test_card.py:"
+    },
+    {
+     "type": "code",
+     "text": "def test_load_adds_tokens():\n    card = GameCard()\n    card.load(10)\n    assert card.balance == 10\n\ndef test_load_twice():\n    card = GameCard()\n    card.load(10)\n    card.load(5)\n    assert card.balance == 15"
+    },
+    {
+     "type": "text",
+     "text": "Защо са нужни два теста? Представи си метод, който пише self.balance = tokens. Първият тест ще мине, защото 0 плюс 10 и просто 10 дават едно и също. Вторият ще го хване: ще получи 5 вместо 15.\nВсеки тест прави своя карта. Така жетоните от един тест не отиват в друг.\nПусни pytest. Методът load още го няма, затова двата нови теста падат:"
+    },
+    {
+     "type": "code",
+     "text": "E       AttributeError: 'GameCard' object has no attribute 'load'\n...\n============= 2 failed, 1 passed in 0.03s ============="
+    },
+    {
+     "type": "text",
+     "text": "AttributeError значи, че обектът няма нито атрибут, нито метод с това име. Добави метода в класа. Отстъпът му е същият като на __init__:"
+    },
+    {
+     "type": "code",
+     "text": "    def load(self, tokens):\n        self.balance += tokens"
+    },
+    {
+     "type": "text",
+     "text": "self е картата, върху която извикваш метода.\ntokens е броят жетони, които зареждаш.\n+= добавя към старата стойност, вместо да я замени.\nПусни pytest отново. Трябва да видиш 3 passed."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени += с = и пусни pytest. Пада само test_load_twice с assert 5 == 15. После върни +=."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо test_load_adds_tokens не открива грешката self.balance = tokens?",
+       "a": "Картата започва с 0. След едно зареждане добавянето и замяната дават еднакъв резултат. Разликата се вижда чак при второто зареждане."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Трета стъпка: плащане на игра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Трето правило: играта взима жетони. Ако не стигат, картата отказва с ValueError и наличността остава същата. Случаите са три: има повече от нужното, има точно колкото трябва, не стигат.\nНай-горе в test_card.py добави import pytest. В края на файла добави:"
+    },
+    {
+     "type": "code",
+     "text": "def test_play_takes_tokens():\n    card = GameCard()\n    card.load(10)\n    card.play(3)\n    assert card.balance == 7\n\ndef test_play_all_tokens():\n    card = GameCard()\n    card.load(3)\n    card.play(3)\n    assert card.balance == 0\n\ndef test_play_not_enough():\n    card = GameCard()\n    card.load(2)\n    with pytest.raises(ValueError):\n        card.play(3)\n    assert card.balance == 2"
+    },
+    {
+     "type": "text",
+     "text": "Виж отстъпа в последния тест. card.play(3) е вътре в блока with, защото там очакваш грешката. assert card.balance == 2 е извън блока и проверява, че отказаната игра не взима жетони.\nПусни pytest: 3 failed, 3 passed. Трите нови теста падат, защото няма метод play. Добави го в card.py, вътре в класа:"
+    },
+    {
+     "type": "code",
+     "text": "    def play(self, cost):\n        if cost > self.balance:\n            raise ValueError(\"Няма достатъчно жетони\")\n        self.balance -= cost"
+    },
+    {
+     "type": "text",
+     "text": "if cost > self.balance проверява дали цената е по-голяма от наличното.\nraise спира метода веднага. Редът за изваждане не се изпълнява.\nself.balance -= cost вади цената, когато жетоните стигат.\nСега pytest показва 6 passed.\nМалък опит: смени > с >=. Пада test_play_all_tokens с ValueError: Няма достатъчно жетони. Картата отказва игра, за която жетоните стигат точно. Върни >."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след блока with има още един assert?",
+       "a": "pytest.raises проверява само, че грешката се появява. Вторият assert проверява, че наличността не се променя при отказ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бонус при голямо зареждане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ново правило: при еднократно зареждане на 20 или повече жетона картата получава още 5 подарък.\nНаправи го в същия ред:\n1. Напиши три теста: за зареждане на 19, 20 и 21 жетона.\n2. Пусни pytest и виж кои падат.\n3. Промени load.\n4. Пусни pytest пак.\nПодсказка: сметни на ръка очакваната наличност за всеки от трите случая. Спри тук и опитай, преди да четеш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо тестовете:"
+    },
+    {
+     "type": "code",
+     "text": "def test_load_19_no_bonus():\n    card = GameCard()\n    card.load(19)\n    assert card.balance == 19\n\ndef test_load_20_gets_bonus():\n    card = GameCard()\n    card.load(20)\n    assert card.balance == 25\n\ndef test_load_21_gets_bonus():\n    card = GameCard()\n    card.load(21)\n    assert card.balance == 26"
+    },
+    {
+     "type": "text",
+     "text": "Преди промяната в кода излиза 2 failed, 7 passed. Тестът за 19 минава, защото там бонус не се полага. Тестът за 20 показва assert 20 == 25.\nСега новият load:"
+    },
+    {
+     "type": "code",
+     "text": "    def load(self, tokens):\n        self.balance += tokens\n        if tokens >= 20:\n            self.balance += 5"
+    },
+    {
+     "type": "text",
+     "text": "Първо добавяш заредените жетони. После проверяваш tokens, тоест сегашното зареждане. Ако провериш self.balance, две малки зареждания по 10 също ще донесат бонус, а правилото не казва това.\npytest вече показва 9 passed. Старите шест теста също минават. Те пазят предишните правила, докато добавяш ново."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой от трите нови теста хваща грешката tokens > 20 вместо tokens >= 20?",
+       "a": "test_load_20_gets_bonus. Само при точно 20 двете условия дават различен отговор."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първа грешка: в метода липсва self. Пише def load(tokens): вместо def load(self, tokens):. Излиза:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: GameCard.load() takes 1 positional argument but 2 were given"
+    },
+    {
+     "type": "text",
+     "text": "Python подава картата като първи аргумент, а после и числото. Лекът: първият параметър на метода е self.\nВтора грешка: пише balance += tokens без self. отпред:"
+    },
+    {
+     "type": "code",
+     "text": "UnboundLocalError: cannot access local variable 'balance' where it is not associated with a value"
+    },
+    {
+     "type": "text",
+     "text": "Python търси локална променлива balance, а такава няма. Напиши self.balance. При по-стара версия на Python текстът на грешката е малко по-различен.\nТрета грешка: методът е написан без отстъп и остава извън класа. Тогава виждаш AttributeError: 'GameCard' object has no attribute 'play', макар че play е във файла. Премести целия метод с 4 интервала навътре.\nЧетвърта грешка е тиха. Проверката е вътре в блока with:"
+    },
+    {
+     "type": "code",
+     "text": "    with pytest.raises(ValueError):\n        card.play(3)\n        assert card.balance == 100"
+    },
+    {
+     "type": "text",
+     "text": "Този тест минава, макар че 100 е грешно число. play предизвиква грешка и изпълнението напуска блока. Редът с assert изобщо не се изпълнява. Изнеси го наляво, на нивото на with.\nПета грешка: файлът не е записан. pytest чете това, което е на диска. Ако отчетът не отговаря на кода на екрана, натисни Ctrl+S (на macOS Cmd+S) и пусни пак.\nМалък опит: махни self от load, пусни pytest -x и прочети грешката. С -x pytest спира при първия паднал тест. После върни self."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Тестът минава, а assert в него проверява явно грешно число. Къде да гледаш?",
+       "a": "Дали редът е вътре в блока with pytest.raises след извикването, което предизвиква грешка. Там той не се изпълнява."
+      },
+      {
+       "q": "Какво прави pytest -x?",
+       "a": "Спира при първия паднал тест. Удобно е, когато много тестове падат по една и съща причина."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в GameCard метод can_play(self, cost). Той връща True, ако жетоните стигат за игра с тази цена, и False, ако не стигат. Методът не променя наличността.\nПърво напиши три теста: жетоните са повече от цената; точно колкото цената; с един по-малко. Добави и проверка, че balance остава същият след can_play. Пусни pytest и виж как новите тестове падат. После напиши метода и постигни зелен отчет."
+}

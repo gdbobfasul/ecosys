@@ -116,6 +116,13 @@ class Handler(BaseHTTPRequestHandler):
                     out["file"] = scraper.save_to_file(results, os.path.join(base, "results.txt"))
             return self._send(200, out)
 
+        if path == "/task":                         # универсалната задача, виж task.py
+            import task
+            try:
+                return self._send(200, task.run(data))
+            except (ValueError, TypeError, AttributeError) as e:
+                return self._send(400, {"ok": False, "error": str(e)})
+
         if path == "/extract":
             urls = [u for u in (data.get("urls") or []) if isinstance(u, str) and u.startswith("http")]
             if not urls:

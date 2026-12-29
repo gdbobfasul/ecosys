@@ -2,7 +2,7 @@
 # Version: 1.0253
 # Качва на pupikes.app САМО избраните програми (точки 113 и 122). Другите приложения, каталогът, домейните и
 # правните страници не се пипат — за тях е точка 8 (целият сайт).
-#   upload-group.sh club                       -office, -home, Install-n-Learn и Manager (той ги носи в себе си)
+#   upload-group.sh club                       -office, -home, Install-n-Learn и Manager (той ги носи в себе си), и снимките към уроците
 #   upload-group.sh manager sendto desk …      изброените: файловете им за компютър и за телефон
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'; CYAN=$'\033[0;36m'; NC=$'\033[0m'
@@ -11,7 +11,9 @@ setup() { F+=("apk/$1-Setup.exe"); }          # клубът, Install-n-Learn и
 pc()    { F+=("apk/$1-Setup.exe" "apk/$1-portable.exe"); }
 phone() { F+=("apk/other/site/$1-android-release.apk"); }
 for a in "$@"; do case "$a" in
-    club)            setup Pupikes-Club-Client-office; setup Pupikes-Club-Client-home; setup Pupikes-Install-n-Learn; setup Pupikes-Manager; export KCY_SYNC_CATALOG=1 ;;
+    club)            setup Pupikes-Club-Client-office; setup Pupikes-Club-Client-home; setup Pupikes-Install-n-Learn; setup Pupikes-Manager; export KCY_SYNC_CATALOG=1
+                     # снимките към уроците: по един пакет за курс, курсистът ги тегли веднъж
+                     node deploy-scripts/lesson-pics.mjs || exit 1; for p in apk/lesson-pics-*.pack apk/lesson-pics.json; do [ -s "$p" ] && F+=("$p"); done ;;
     manager)         setup Pupikes-Manager; phone Pupikes-Manager ;;
     sendto)          pc PupikesSendTo; phone PupikesSendTo ;;
     desk)            pc Pupikes-Desk; phone Pupikes-Desk ;;
@@ -49,7 +51,12 @@ const fs = require('fs'), path = require('path'), own = JSON.parse(fs.readFileSy
 (async () => {
   const live = await (await fetch('https://pupikes.app/updates.json?t=' + Date.now(), { cache: 'no-store' })).json(); let bad = 0;
   const all = (j) => [...Object.values(j.android || {}), ...Object.values(j.windows || {}).flatMap((w) => ['setup', 'portable'].filter((k) => w[k]).map((k) => ({ version: w.version, ...w[k] })))];
-  for (const f of process.argv.slice(2).map((x) => path.basename(x))) {
+  if (process.argv.includes('apk/lesson-pics.json')) {
+    const mine = fs.readFileSync('apk/lesson-pics.json', 'utf8'), r = await fetch('https://pupikes.app/lesson-pics.json?t=' + Date.now(), { cache: 'no-store' }), ok = r.ok && JSON.stringify(await r.json()) === JSON.stringify(JSON.parse(mine)); if (!ok) bad++;
+    console.log('  ' + (ok ? '✓' : '✗') + ' снимките към уроците');
+    for (const x of Object.values(JSON.parse(mine))) { const h = await fetch('https://pupikes.app/' + x.file, { method: 'HEAD', cache: 'no-store' }), good = h.ok && Number(h.headers.get('content-length')) === x.size; if (!good) bad++; console.log('  ' + (good ? '✓ ' : '✗ ') + x.file + ' ' + (x.size / 1048576).toFixed(1) + ' MB'); }
+  }
+  for (const f of process.argv.slice(2).filter((x) => !x.includes('lesson-pics')).map((x) => path.basename(x))) {
     const a = all(own).find((x) => x.file === f), b = all(live).find((x) => x.file === f), ok = a && b && a.sha256 === b.sha256; if (!ok) bad++;
     console.log('  ' + (ok ? '✓' : '✗') + ' ' + f + ' ' + (b ? b.version : 'липсва в списъка'));
   }

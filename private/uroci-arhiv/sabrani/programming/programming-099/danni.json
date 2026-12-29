@@ -1,0 +1,41 @@
+{
+ "id": "programming-099",
+ "title": "JavaScript: условия и цикли",
+ "course": "programming",
+ "words": 1026,
+ "why": "",
+ "sources": [
+  {
+   "title": "SyntaxError: for-in loop head declarations may not have initializers - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Invalid_for-in_initializer",
+   "used": false
+  },
+  {
+   "title": "JavaScript Conditionals",
+   "url": "https://www.w3schools.com/js/js_conditionals.asp",
+   "used": true
+  },
+  {
+   "title": "Difference between async await in python vs JavaScript",
+   "url": "https://stackoverflow.com/questions/68139555/difference-between-async-await-in-python-vs-javascript",
+   "used": false
+  },
+  {
+   "title": "Conditional Statements in JavaScript - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/conditional-statements-in-javascript/",
+   "used": true
+  },
+  {
+   "title": "if...else - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else",
+   "used": true
+  },
+  {
+   "title": "JavaScript Loops",
+   "url": "https://www.w3schools.com/js/js_loops.asp",
+   "used": true
+  }
+ ],
+ "photos": [],
+ "sentences": []
+}

@@ -1,0 +1,156 @@
+{
+ "id": "programming-062-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: обхождане с условие",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл zadachi.py. Тези редове стоят най-отгоре и ти трябват за всички задачи:"
+    },
+    {
+     "type": "code",
+     "text": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\n\ndef print_list(head):\n    node = head\n    parts = []\n    while node is not None:\n        parts.append(str(node.value))\n        node = node.next\n    parts.append('None')\n    print(' -> '.join(parts))\n\nhead = Node(18)\nhead.next = Node(31)\nhead.next.next = Node(25)"
+    },
+    {
+     "type": "text",
+     "text": "Числата са температури. Пиши всяка функция под тези редове. Първо опитай без решението.\nЗадача 1. Напиши count_above(head, limit). Тя връща колко стойности са по-големи от limit. За нашия списък и limit 20 отговорът е 2.\nПодсказка: брояч, който расте само когато условието е изпълнено.\nЗадача 2. Напиши last_value(head). Тя връща стойността на последния възел, а при празен списък None. За нашия списък отговорът е 25.\nПодсказка: спри върху възела, чието next е None.\nЗадача 3. Напиши is_sorted(head). Тя връща True, ако всяка стойност е по-малка или равна на следващата, и False в противен случай. Празен списък и списък с един възел се смятат за подредени.\nПодсказка: сравнявай node.value с node.next.value. Помисли докъде може да стигне цикълът."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "def count_above(head, limit):\n    result = 0\n    node = head\n    while node is not None:\n        if node.value > limit:\n            result += 1\n        node = node.next\n    return result\n\nprint(count_above(head, 20))\nprint(count_above(head, 31))\nprint(count_above(None, 0))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 2, 0 и 0, всяко на отделен ред. 31 не е по-голямо от 31, затова вторият отговор е 0. Редът node = node.next е извън if. Ако е вътре, цикълът засяда на първата стойност, която не минава условието.\nЗадача 2:"
+    },
+    {
+     "type": "code",
+     "text": "def last_value(head):\n    if head is None:\n        return None\n    node = head\n    while node.next is not None:\n        node = node.next\n    return node.value\n\nprint(last_value(head))\nprint(last_value(Node(7)))\nprint(last_value(None))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 25, 7 и None. Първата проверка е нужна, защото None няма поле next. Сложността е O(n).\nЗадача 3:"
+    },
+    {
+     "type": "code",
+     "text": "def is_sorted(head):\n    node = head\n    while node is not None and node.next is not None:\n        if node.value > node.next.value:\n            return False\n        node = node.next\n    return True\n\nprint(is_sorted(head))\nprint(is_sorted(Node(4)))\nprint(is_sorted(None))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза False, True и True. Двойката 31 и 25 е в грешен ред, затова функцията спира веднага.\nТипична грешка е условието да е само while node is not None. При подреден списък, например Node(4), тогава излиза:"
+    },
+    {
+     "type": "code",
+     "text": "AttributeError: 'NoneType' object has no attribute 'value'"
+    },
+    {
+     "type": "text",
+     "text": "При последния възел node.next е None. Оправя се с втората част на условието: and node.next is not None."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: строене и пренареждане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Напиши build(values). Тя получава Python списък, връща главата на свързан списък със същия ред и работи за O(n). build([4, 8, 15]) дава 4 -> 8 -> 15 -> None, а build([]) дава празен списък.\nПодсказка: вмъкването в началото е O(1). Откъде трябва да тръгнеш по values, за да се запази редът?\nЗадача 5. Напиши print_backwards(node), която извежда стойностите от последната към първата, всяка на отделен ред. Не ползвай Python списък и не променяй връзките.\nПодсказка: рекурсия от урок 58. Първо извикай функцията за следващия възел, после изведи текущия.\nЗадача 6. Напиши remove_all(head, target). Тя маха всички възли с тази стойност и връща новата глава. От 5 → 5 → 2 → 5 → 9 остава 2 → 9.\nПодсказка: първо изчисти главата с while. После гледай node.next.\nЗадача 7. Напиши reverse(head). Тя обръща посоката на връзките и връща новата глава. Не създавай нови възли. От 1 → 2 → 3 става 3 → 2 → 1.\nПодсказка: трябват ти три променливи: предишен, текущ и следващ. Нарисувай стрелките на лист, преди да пишеш.\nЗа задачи 5, 6 и 7 ползвай build от задача 4, за да правиш списъци бързо."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Обхождаш values отзад напред и вмъкваш всяка стойност отпред:"
+    },
+    {
+     "type": "code",
+     "text": "def build(values):\n    head = None\n    for i in range(len(values) - 1, -1, -1):\n        new = Node(values[i])\n        new.next = head\n        head = new\n    return head\n\nprint_list(build([4, 8, 15]))\nprint_list(build([]))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 4 -> 8 -> 15 -> None и после None. range брои индексите от последния до 0. Всяко вмъкване е O(1), общо O(n).\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "def print_backwards(node):\n    if node is None:\n        return\n    print_backwards(node.next)\n    print(node.value)\n\nprint_backwards(build([1, 2, 3]))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 3, 2 и 1. Базовият случай е None. Извикванията се трупат в стек и печатат на връщане. При много дълъг списък, около 1000 възела, Python спира с RecursionError.\nЗадача 6:"
+    },
+    {
+     "type": "code",
+     "text": "def remove_all(head, target):\n    while head is not None and head.value == target:\n        head = head.next\n    node = head\n    while node is not None and node.next is not None:\n        if node.next.value == target:\n            node.next = node.next.next\n        else:\n            node = node.next\n    return head\n\nprint_list(remove_all(build([5, 5, 2, 5, 9]), 5))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 2 -> 9 -> None. След махане node остава на място, защото новият следващ също може да е target.\nЗадача 7:"
+    },
+    {
+     "type": "code",
+     "text": "def reverse(head):\n    prev = None\n    node = head\n    while node is not None:\n        following = node.next\n        node.next = prev\n        prev = node\n        node = following\n    return prev\n\nnumbers = reverse(build([1, 2, 3]))\nprint_list(numbers)"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 3 -> 2 -> 1 -> None. following пази остатъка, преди да обърнеш стрелката. Без него, с node = node.next накрая, цикълът свършва след първия възел. Съобщение за грешка няма, но останалите възли се губят."
+    }
+   ]
+  },
+  {
+   "title": "Провери какво помниш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Седемте задачи ползват няколко похвата. Обхождане с брояч решава задача 1. Спиране върху последния възел решава задача 2. Гледане на съседа напред помага в задачи 3 и 6. Вмъкването отпред строи списъка в задача 4. Рекурсията обръща реда на извеждане в задача 5, а трите указателя обръщат самия списък в задача 7.\nОтговори на глас, преди да отвориш отговора. Ако някой въпрос те затрудни, нарисувай списъка на лист и проследи кода с пръст."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога пишеш while node.next is not None?",
+       "a": "Когато искаш да спреш върху последния възел. Преди това провери, че списъкът не е празен."
+      },
+      {
+       "q": "Защо build обхожда values отзад напред?",
+       "a": "Всяко вмъкване отпред слага стойността пред предишните. Последно вмъкнатата става първа."
+      },
+      {
+       "q": "Каква е разликата между print_backwards и reverse?",
+       "a": "Първата само извежда в обратен ред. Втората променя връзките и връща нова глава."
+      },
+      {
+       "q": "Защо в remove_all главата се чисти с while, а не с if?",
+       "a": "В началото може да има няколко поредни възела с търсената стойност."
+      },
+      {
+       "q": "Каква е сложността на reverse?",
+       "a": "O(n). Всеки възел се посещава веднъж, а за него се правят постоянен брой присвоявания."
+      },
+      {
+       "q": "Какво се случва, ако извикаш reverse(head) и не запишеш резултата?",
+       "a": "head още сочи към стария първи възел, който вече е последен. print_list показва само него."
+      },
+      {
+       "q": "Колко допълнителна памет расте с дължината в print_backwards?",
+       "a": "По едно чакащо извикване за всеки възел. Паметта за тях е O(n)."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши drop_every_second(head). Тя маха втория, четвъртия, шестия възел и така нататък. Връща главата.\n1. Не създавай нови възли и не ползвай Python списък.\n2. Прескачай съседа с node.next = node.next.next, после мести node напред.\n3. Провери с build: [1, 2, 3, 4, 5] дава 1 -> 3 -> 5 -> None. [1, 2, 3, 4] дава 1 -> 3 -> None. [7] дава 7 -> None. [] дава None.\n4. Напиши в коментар сложността на функцията и защо е такава."
+}

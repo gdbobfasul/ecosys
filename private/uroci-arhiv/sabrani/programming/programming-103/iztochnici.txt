@@ -1,0 +1,6 @@
++ Responsive web design - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design
++ Best Responsive Web Design Practices in 2024  https://www.liwebsitedesigners.com/best-responsive-web-design-practices-in-2024/
++ How To Create a Mobile Navigation Menu  https://www.w3schools.com/howto/howto_js_mobile_navbar.asp
++ Responsive web design  https://en.wikipedia.org/wiki/Responsive_web_design
+- Test your skills: Responsive web design and media queries - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Test_your_skills/Responsive_design
++ How To Create a Responsive Top Navigation Menu  https://www.w3schools.com/howto/howto_js_topnav_responsive.asp

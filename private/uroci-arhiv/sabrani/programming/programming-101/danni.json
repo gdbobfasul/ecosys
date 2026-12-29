@@ -1,0 +1,41 @@
+{
+ "id": "programming-101",
+ "title": "JavaScript: масиви",
+ "course": "programming",
+ "words": 1055,
+ "why": "",
+ "sources": [
+  {
+   "title": "TypedArray.prototype.filter() - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/filter",
+   "used": false
+  },
+  {
+   "title": "JavaScript: Difference between .forEach() and .map()",
+   "url": "https://stackoverflow.com/questions/34426458/javascript-difference-between-foreach-and-map",
+   "used": true
+  },
+  {
+   "title": "Array (data structure)",
+   "url": "https://en.wikipedia.org/wiki/Array_%28data_structure%29",
+   "used": false
+  },
+  {
+   "title": "JavaScript Array Methods Cheat Sheet (2026)",
+   "url": "https://mugilan93.com/javascript-array-methods-cheat-sheet/",
+   "used": true
+  },
+  {
+   "title": "map() filter() and reduce() in JavaScript - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/how-to-use-map-filter-and-reduce-in-javascript/",
+   "used": true
+  },
+  {
+   "title": "Functional programming",
+   "url": "https://en.wikipedia.org/wiki/Functional_programming",
+   "used": false
+  }
+ ],
+ "photos": [],
+ "sentences": []
+}

@@ -1,0 +1,168 @@
+{
+ "id": "programming-077-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: условия и търсене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решавай задачите една по една в отделни файлове. Първо прочети условието и си напиши на лист вход и очакван изход. После пиши кода и го пусни с примерите. Към решенията мини чак когато имаш свой опит. Отдели около 3 минути на задача."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Въртележка\nНапиши can_ride(age, height, with_adult). Качване е позволено, ако ръстът е поне 120 см и освен това е изпълнено поне едно: възрастта е поне 12 години или има придружител. Функцията връща True или False.\nПримери: (13, 150, False) дава True, (10, 130, False) дава False, (15, 110, True) дава False.\nПодсказка: стига един return с and, or и скоби. if не е нужен."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Огледална дума\nНапиши is_palindrome(text). Тя връща True, ако текстът се чете еднакво отляво надясно и отдясно наляво. Главните букви и интервалите не се броят.\nПримери: \"Капак\" дава True, \"Ра дар\" дава True, \"Клуб\" дава False.\nПодсказка: първо изчисти текста с lower и replace. После сглоби обърнат низ с цикъл."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Второ по големина\nНапиши second_largest(numbers). Тя връща второто по големина различно число. Ако различните числа са по-малко от две, връща None.\nПримери: [4, 9, 9, 7] дава 7, [5, 5] дава None, [] дава None.\nПодсказка: коя колекция маха повторенията? Коя функция подрежда?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Мястото в подредения списък\nНапиши first_not_less(items, target). Списъкът е подреден. Функцията връща индекса на първия елемент, който е поне target. Ако такъв няма, връща len(items). Реши я с двоично търсене.\nПримери за [10, 20, 20, 30, 50]: за 20 дава 1, за 25 дава 3, за 99 дава 5.\nПодсказка: когато средният елемент става за отговор, не спирай. Може отляво да има по-ранен. Запази mid в границите с high = mid."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "def can_ride(age, height, with_adult):\n    return height >= 120 and (age >= 12 or with_adult)\n\nprint(can_ride(13, 150, False))\nprint(can_ride(10, 130, False))\nprint(can_ride(15, 110, True))"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Изразът вече е True или False, затова го връщаме направо. Скобите са важни. Без тях and се изпълнява преди or и придружител би позволил качване при ръст 110 см. Изходът е True, False, False."
+    },
+    {
+     "type": "code",
+     "text": "def is_palindrome(text):\n    clean = text.lower().replace(\" \", \"\")\n    backwards = \"\"\n    for letter in clean:\n        backwards = letter + backwards\n    return clean == backwards\n\nprint(is_palindrome(\"Капак\"))\nprint(is_palindrome(\"Ра дар\"))\nprint(is_palindrome(\"Клуб\"))"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. lower прави буквите малки, replace маха интервалите. Всяка следваща буква се слага отпред, затова низът се обръща. Изходът е True, True, False.\nОпит: напиши backwards = backwards + letter. Тогава всяка дума излиза огледална, защото низът само се копира."
+    },
+    {
+     "type": "code",
+     "text": "def second_largest(numbers):\n    unique = sorted(set(numbers))\n    if len(unique) < 2:\n        return None\n    return unique[-2]\n\nprint(second_largest([4, 9, 9, 7]))\nprint(second_largest([5, 5]))\nprint(second_largest([]))"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. set маха повторенията, sorted връща подреден списък. Индекс -1 е последният елемент, а -2 е предпоследният. Проверката за дължина пази от IndexError. Изходът е 7, None, None."
+    },
+    {
+     "type": "code",
+     "text": "def first_not_less(items, target):\n    low = 0\n    high = len(items)\n    while low < high:\n        mid = (low + high) // 2\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid\n    return low\n\nnums = [10, 20, 20, 30, 50]\nprint(first_not_less(nums, 20))\nprint(first_not_less(nums, 25))\nprint(first_not_less(nums, 99))"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Изходът е 1, 3, 5. Тук high започва от len(items), защото и това е възможен отговор. Условието е low < high: когато двете граници се срещнат, отговорът е намерен. Сложността е O(log n).\nАко смениш условието с low <= high и оставиш high = mid, цикълът може да не свърши. Спираш го с Ctrl+C."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: класове, грешки и скоби",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Фигури\nНаправи клас Rectangle с атрибути width и height и методи area и name. Направи наследник Square, който получава само една страна. Сложи в списък правоъгълник 3 на 4 и квадрат със страна 5. С един цикъл отпечатай име и лице на всяка фигура, а накрая сбора от лицата.\nОчакван изход: Правоъгълник 12, Квадрат 25, Общо: 37.\nПодсказка: в Square извикай super().__init__ с две еднакви стойности. Методът area не се пише втори път."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Сметка с пари\nНаправи клас Account. Новата сметка има 0. Наличността стои в _balance и се чете с метод balance. Методите deposit(amount) и withdraw(amount) хвърлят ValueError, когато сумата не е положителна. withdraw хвърля ValueError и когато парите не стигат. Внеси 50, опитай да изтеглиш 80, после изтегли 20.\nОчакван изход: съобщение за грешка и после 30.\nПодсказка: първо проверките с raise, чак след тях промяната на _balance."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Скоби\nНапиши is_balanced(text). Тя проверява дали скобите ( ) и [ ] са затворени правилно и в правилен ред. Другите знаци се пропускат.\nПримери: \"([a+b]*2)\" дава True, \"(]\" дава False, \"((\" дава False, \")\" дава False.\nПодсказка: пази отворените скоби в списък. Последната отворена трябва да се затвори първа. append добавя в края, а pop взима и маха последния елемент."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\n    def name(self):\n        return \"Правоъгълник\"\n\nclass Square(Rectangle):\n    def __init__(self, side):\n        super().__init__(side, side)\n    def name(self):\n        return \"Квадрат\"\n\nshapes = [Rectangle(3, 4), Square(5)]\ntotal = 0\nfor shape in shapes:\n    print(shape.name(), shape.area())\n    total += shape.area()\nprint(\"Общо:\", total)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Square наследява area и подменя само name. Цикълът вика едни и същи методи за двата обекта. Това е полиморфизъм. Изходът е Правоъгълник 12, Квадрат 25, Общо: 37, всяко на отделен ред."
+    },
+    {
+     "type": "code",
+     "text": "class Account:\n    def __init__(self):\n        self._balance = 0\n    def balance(self):\n        return self._balance\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"Сумата трябва да е положителна\")\n        self._balance += amount\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"Сумата трябва да е положителна\")\n        if amount > self._balance:\n            raise ValueError(\"Няма достатъчно пари\")\n        self._balance -= amount"
+    },
+    {
+     "type": "code",
+     "text": "# под класа, в същия файл\naccount = Account()\naccount.deposit(50)\ntry:\n    account.withdraw(80)\nexcept ValueError as error:\n    print(\"Грешка:\", error)\naccount.withdraw(20)\nprint(account.balance())"
+    },
+    {
+     "type": "code",
+     "text": "Грешка: Няма достатъчно пари\n30"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. raise прекъсва метода, затова неуспешното теглене не променя парите. try обхваща само реда, за който очакваме грешка. Ако напишеш account.balance без скоби в print, ще видиш описание на метода вместо число."
+    },
+    {
+     "type": "code",
+     "text": "def is_balanced(text):\n    pairs = {\")\": \"(\", \"]\": \"[\"}\n    stack = []\n    for symbol in text:\n        if symbol in \"([\":\n            stack.append(symbol)\n        elif symbol in pairs:\n            if not stack:\n                return False\n            if stack.pop() != pairs[symbol]:\n                return False\n    return not stack\n\nfor example in [\"([a+b]*2)\", \"(]\", \"((\", \")\"]:\n    print(is_balanced(example))"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Изходът е True, False, False, False. Речникът pairs казва коя отваряща скоба отговаря на всяка затваряща. Ако идва затваряща при празен списък, няма какво да затвори. Накрая not stack е True само когато не са останали отворени скоби.\nОпит: махни проверката if not stack и пусни пак. За \")\" ще излезе IndexError: pop from empty list."
+    }
+   ]
+  },
+  {
+   "title": "Бърза проверка на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Дай кратко твърдение и причина. Където можеш, провери с няколко реда код. Отбележи въпросите, при които се колебаеш, и реши пак задачата, свързана с тях."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е стойността на True or False and False?",
+       "a": "True. Първо се смята False and False, което е False. После True or False дава True."
+      },
+      {
+       "q": "Каква е сложността на is_palindrome по отношение на броя проверени букви в самия цикъл и колко пъти се завърта той?",
+       "a": "Цикълът се завърта n пъти, по веднъж за всяка буква. Добавянето отпред копира низа всеки път, затова общата работа расте по-бързо от n."
+      },
+      {
+       "q": "Защо second_largest не може да ползва numbers.sort() и после set?",
+       "a": "sort променя подадения списък, а set не гарантира ред. Подреждането трябва да е след махането на повторенията: sorted(set(numbers))."
+      },
+      {
+       "q": "Колко пъти най-много се завърта цикълът на first_not_less при 1000 елемента?",
+       "a": "10 пъти. Всяка стъпка оставя най-много половината, а 2 на степен 10 е 1024."
+      },
+      {
+       "q": "Какво ще стане, ако Square няма ред super().__init__(side, side)?",
+       "a": "width и height не се създават. При area излиза AttributeError."
+      },
+      {
+       "q": "Кое е по-добро: except ValueError или само except, и защо?",
+       "a": "except ValueError. Той хваща очакваната грешка и не скрива други проблеми, например грешно изписано име."
+      },
+      {
+       "q": "Защо в is_balanced не стига да преброиш отварящите и затварящите скоби?",
+       "a": "Броят не показва реда. В \")(\" скобите са по една, но са грешно подредени."
+      },
+      {
+       "q": "Какъв тест ще добавиш за withdraw при недостиг на пари?",
+       "a": "Тест с with pytest.raises(ValueError), в който теглиш от нова сметка. Добре е да провериш и че balance() остава 0."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши most_common(words). Тя връща думата, която се среща най-често в списъка. При равен брой връща тази, която се е появила първа. За празен списък връща None. Използвай речник за броенето и после го обходи с цикъл. Проверка: [\"чай\", \"сок\", \"сок\", \"чай\", \"сок\"] дава сок, [\"а\", \"б\"] дава а, [] дава None. Накрая напиши три теста с pytest, по един за всеки пример."
+}

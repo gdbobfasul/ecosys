@@ -1,0 +1,273 @@
+{
+ "id": "programming-068-sun",
+ "slides": [
+  {
+   "title": "Правоъгълник, телевизор и отбор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук има шест задачи, подредени от лесна към трудна. Отдели около 25 минути. За всяка задача направи отделен файл, напиши класа и пусни тестовите редове. Гледай решението чак след като опиташ. Ако нещо не тръгне, прочети последния ред от грешката и провери self. пред атрибутите и скобите след методите."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Правоъгълник\nНапиши клас Rectangle с атрибути width и height. Добави метод area(), който връща лицето, perimeter(), който връща обиколката, и is_square(), който връща True, когато страните са равни.\nПодсказка: и трите метода имат само self и завършват с return. Сравнението width == height вече дава True или False."
+    },
+    {
+     "type": "code",
+     "text": "r = Rectangle(4, 6)\nprint(r.area())\nprint(r.perimeter())\nprint(r.is_square())"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Телевизор\nНапиши клас TV с атрибут volume, който започва от 5. Методът up() увеличава звука с 1, но не над 10. Методът down() го намалява с 1, но не под 0. __str__ връща „Звук: “ и числото.\nПодсказка: преди да промениш volume, провери дали границата вече е достигната."
+    },
+    {
+     "type": "code",
+     "text": "tv = TV()\nfor i in range(8):\n    tv.up()\nprint(tv)\nfor i in range(12):\n    tv.down()\nprint(tv)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Отбор\nНапиши клас Team с име и три брояча: победи, равни и загуби. Методът add_match(scored, conceded) получава отбелязаните и получените голове и увеличава правилния брояч. played() връща броя мачове. points() връща точките: 3 за победа, 1 за равен, 0 за загуба. __str__ показва име, мачове и точки.\nПодсказка: три клона с if, elif и else. В __str__ извикай другите два метода."
+    },
+    {
+     "type": "code",
+     "text": "t = Team(\"Орли\")\nt.add_match(2, 1)\nt.add_match(0, 0)\nt.add_match(1, 3)\nt.add_match(4, 0)\nprint(t)"
+    }
+   ]
+  },
+  {
+   "title": "Решения: от 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Под класа стоят тестовите редове от условието."
+    },
+    {
+     "type": "code",
+     "text": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n    def is_square(self):\n        return self.width == self.height\n\nr = Rectangle(4, 6)\nprint(r.area())\nprint(r.perimeter())\nprint(r.is_square())"
+    },
+    {
+     "type": "text",
+     "text": "Нито един метод не променя обекта. Всеки смята от атрибутите и връща отговор. Лицето е 4 по 6, а обиколката е 2 по 10. Страните са различни, затова последният отговор е False."
+    },
+    {
+     "type": "code",
+     "text": "На екрана:\n24\n20\nFalse"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2."
+    },
+    {
+     "type": "code",
+     "text": "class TV:\n    def __init__(self):\n        self.volume = 5\n    def up(self):\n        if self.volume < 10:\n            self.volume += 1\n    def down(self):\n        if self.volume > 0:\n            self.volume -= 1\n    def __str__(self):\n        return f\"Звук: {self.volume}\"\n\ntv = TV()\nfor i in range(8):\n    tv.up()\nprint(tv)\nfor i in range(12):\n    tv.down()\nprint(tv)"
+    },
+    {
+     "type": "text",
+     "text": "От 5 стигаш до 10 с пет натискания. Останалите три не правят нищо, защото условието 10 < 10 е невярно. Надолу е същото: след десет натискания звукът е 0 и спира там."
+    },
+    {
+     "type": "code",
+     "text": "На екрана:\nЗвук: 10\nЗвук: 0"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3."
+    },
+    {
+     "type": "code",
+     "text": "class Team:\n    def __init__(self, name):\n        self.name = name\n        self.wins = 0\n        self.draws = 0\n        self.losses = 0\n    def add_match(self, scored, conceded):\n        if scored > conceded:\n            self.wins += 1\n        elif scored == conceded:\n            self.draws += 1\n        else:\n            self.losses += 1\n    def played(self):\n        return self.wins + self.draws + self.losses\n    def points(self):\n        return 3 * self.wins + self.draws\n    def __str__(self):\n        return f\"{self.name}: {self.played()} мача, {self.points()} т.\""
+    },
+    {
+     "type": "text",
+     "text": "Добави тестовите редове под класа. Мачовете са две победи, един равен и една загуба. Точките са 6 плюс 1. Броят мачове и точките не се пазят отделно, а се смятат при нужда. Така не могат да се разминат с броячите."
+    },
+    {
+     "type": "code",
+     "text": "На екрана:\nОрли: 4 мача, 7 т."
+    }
+   ]
+  },
+  {
+   "title": "Контакти, браузър и турнир",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Телефонен указател\nНапиши клас PhoneBook с речник contacts. add(name, number) записва контакт, а при същото име сменя номера. find(name) връща номера или None. remove(name) изтрива контакта и връща True, а ако го няма, връща False. __str__ показва броя контакти.\nПодсказка: проверявай с in, преди да четеш или триеш от речника."
+    },
+    {
+     "type": "code",
+     "text": "pb = PhoneBook()\npb.add(\"Ани\", \"0888 111\")\npb.add(\"Боби\", \"0888 222\")\npb.add(\"Ани\", \"0888 333\")\nprint(pb)\nprint(pb.find(\"Ани\"))\nprint(pb.find(\"Вики\"))\nprint(pb.remove(\"Боби\"))\nprint(pb.remove(\"Боби\"))"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Бутонът „Назад“\nНапиши клас Browser. Конструкторът получава началната страница. visit(page) отваря нова страница и помни старата. back() се връща към предишната. Ако няма такава, печата „Няма назад“. __str__ връща текущата страница.\nПодсказка: ползвай стек. Списъкът с append и pop върши точно тази работа."
+    },
+    {
+     "type": "code",
+     "text": "b = Browser(\"начало\")\nb.visit(\"новини\")\nb.visit(\"спорт\")\nb.back()\nprint(b)\nb.back()\nb.back()\nprint(b)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Турнир\nНапиши два класа. Player има име и точки, метод add(points) и __str__. Tournament пази списък с играчи. add_player(name) създава играч. find(name) връща обекта или None. score(name, points) добавя точки, а за непознато име печата „Няма играч“ и името. ranking() връща нов списък с играчите, подредени от най-много към най-малко точки.\nПодсказка: score може да извика self.find(name). За подреждането направи копие на списъка с copy() и приложи сортиране чрез мехурче по points."
+    },
+    {
+     "type": "code",
+     "text": "t = Tournament()\nt.add_player(\"Ива\")\nt.add_player(\"Калоян\")\nt.add_player(\"Мира\")\nt.score(\"Ива\", 5)\nt.score(\"Калоян\", 8)\nt.score(\"Мира\", 6)\nt.score(\"Ива\", 4)\nt.score(\"Петя\", 3)\nfor player in t.ranking():\n    print(player)"
+    }
+   ]
+  },
+  {
+   "title": "Решения: указател и браузър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "class PhoneBook:\n    def __init__(self):\n        self.contacts = {}\n    def add(self, name, number):\n        self.contacts[name] = number\n    def find(self, name):\n        if name in self.contacts:\n            return self.contacts[name]\n        return None\n    def remove(self, name):\n        if name in self.contacts:\n            del self.contacts[name]\n            return True\n        return False\n    def __str__(self):\n        return f\"Контакти: {len(self.contacts)}\""
+    },
+    {
+     "type": "text",
+     "text": "Добави тестовите редове под класа. Вторият запис за „Ани“ не прави нов контакт, защото ключовете в речника са различни помежду си. Той сменя стойността. Затова контактите са 2, а номерът е новият. Първото изтриване на „Боби“ успява, второто вече няма какво да изтрие."
+    },
+    {
+     "type": "code",
+     "text": "На екрана:\nКонтакти: 2\n0888 333\nNone\nTrue\nFalse"
+    },
+    {
+     "type": "text",
+     "text": "Решение 5."
+    },
+    {
+     "type": "code",
+     "text": "class Browser:\n    def __init__(self, home):\n        self.current = home\n        self.history = []\n    def visit(self, page):\n        self.history.append(self.current)\n        self.current = page\n    def back(self):\n        if len(self.history) == 0:\n            print(\"Няма назад\")\n            return\n        self.current = self.history.pop()\n    def __str__(self):\n        return self.current\n\nb = Browser(\"начало\")\nb.visit(\"новини\")\nb.visit(\"спорт\")\nb.back()\nprint(b)\nb.back()\nb.back()\nprint(b)"
+    },
+    {
+     "type": "text",
+     "text": "visit първо слага старата страница в стека и чак после сменя current. При обратен ред старата страница ще се изгуби. pop взема последната добавена страница. Третото back() намира празен стек и само съобщава."
+    },
+    {
+     "type": "code",
+     "text": "На екрана:\nновини\nНяма назад\nначало"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Извикване",
+      "current",
+      "history"
+     ],
+     "rows": [
+      [
+       "Browser(\"начало\")",
+       "начало",
+       "празен"
+      ],
+      [
+       "visit(\"новини\")",
+       "новини",
+       "начало"
+      ],
+      [
+       "visit(\"спорт\")",
+       "спорт",
+       "начало, новини"
+      ],
+      [
+       "back()",
+       "новини",
+       "начало"
+      ],
+      [
+       "back()",
+       "начало",
+       "празен"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: турнирът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши трите блока един под друг в един файл. Първият е класът за играч."
+    },
+    {
+     "type": "code",
+     "text": "class Player:\n    def __init__(self, name):\n        self.name = name\n        self.points = 0\n    def add(self, points):\n        self.points += points\n    def __str__(self):\n        return f\"{self.name}: {self.points}\""
+    },
+    {
+     "type": "code",
+     "text": "class Tournament:\n    def __init__(self):\n        self.players = []\n    def add_player(self, name):\n        self.players.append(Player(name))\n    def find(self, name):\n        for player in self.players:\n            if player.name == name:\n                return player\n        return None\n    def score(self, name, points):\n        player = self.find(name)\n        if player is None:\n            print(f\"Няма играч {name}\")\n            return\n        player.add(points)\n    def ranking(self):\n        result = self.players.copy()\n        for i in range(len(result) - 1):\n            for j in range(len(result) - 1 - i):\n                if result[j].points < result[j + 1].points:\n                    result[j], result[j + 1] = result[j + 1], result[j]\n        return result"
+    },
+    {
+     "type": "code",
+     "text": "t = Tournament()\nt.add_player(\"Ива\")\nt.add_player(\"Калоян\")\nt.add_player(\"Мира\")\nt.score(\"Ива\", 5)\nt.score(\"Калоян\", 8)\nt.score(\"Мира\", 6)\nt.score(\"Ива\", 4)\nt.score(\"Петя\", 3)\nfor player in t.ranking():\n    print(player)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред за важното:\nPlayer(name) вътре в add_player създава обект и append го слага в списъка.\nfind връща целия обект, а не само името. return None е след цикъла, защото трябва първо да се проверят всички.\nscore вика self.find, а после метода add на намерения играч.\ncopy прави нов списък със същите обекти. Редът в self.players остава непроменен.\nУсловието с < избутва играчите с по-малко точки към края."
+    },
+    {
+     "type": "code",
+     "text": "На екрана:\nНяма играч Петя\nИва: 9\nКалоян: 8\nМира: 6"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави метод winner(), който връща първия играч от ranking(), а при турнир без играчи връща None. Провери го с празен и с пълен турнир."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на методите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако се колебаеш, напиши малък пример и го пусни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога един метод е добре да връща стойност, вместо да я печата?",
+       "a": "Когато резултатът ще се ползва по-нататък: в if, в сметка или в друг метод. area() и find() са такива."
+      },
+      {
+       "q": "Защо в find на турнира return None не е в else вътре в цикъла?",
+       "a": "Тогава методът ще спре още при първия играч с друго име и останалите няма да се проверят."
+      },
+      {
+       "q": "Защо TV проверява volume < 10, а не volume <= 10?",
+       "a": "При <= звук 10 ще мине проверката и ще стане 11."
+      },
+      {
+       "q": "Какво излиза при print(r.area) без скоби?",
+       "a": "Текст за самия метод, който започва с <bound method. Методът не се изпълнява."
+      },
+      {
+       "q": "Кой стои в self при извикването t.score(\"Ива\", 4)?",
+       "a": "Обектът t от клас Tournament. Вътре self.find(name) търси в неговия списък."
+      },
+      {
+       "q": "Два обекта Browser споделят ли една история?",
+       "a": "Не. Всеки получава свой празен списък в __init__."
+      },
+      {
+       "q": "Защо ranking() подрежда копие на списъка?",
+       "a": "За да не се променя редът, в който играчите са записани в турнира."
+      },
+      {
+       "q": "Какво връща b.back(), след като няма return със стойност?",
+       "a": "None. Методът само променя обекта или печата съобщение."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши клас Line за опашка пред фризьорски салон. Отдели около 10 минути.\n1. Конструкторът създава празен списък people.\n2. add(name) нарежда човек в края на опашката.\n3. serve() маха първия от опашката и връща името му. Ако опашката е празна, връща None.\n4. __str__ връща „Чакащи: “ и броя.\n5. Под класа напиши:\nq = Line()\nq.add(\"Иво\")\nq.add(\"Нели\")\nprint(q)\nprint(q.serve())\nprint(q.serve())\nprint(q.serve())\nprint(q)\nНа екрана трябва да излезе:\nЧакащи: 2\nИво\nНели\nNone\nЧакащи: 0\nПодсказка: pop(0) взема първия елемент на списъка."
+}

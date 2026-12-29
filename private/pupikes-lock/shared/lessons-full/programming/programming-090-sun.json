@@ -1,0 +1,164 @@
+{
+ "id": "programming-090-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: кръг, кутии и таблица",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи файл uprazhnenie.html с този скелет. За всяка задача замени съдържанието на style и на body. Ако искаш да пазиш решенията, прави по едно копие на файла за всяка задача."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Упражнение</title>\n  <style>\n  </style>\n</head>\n<body>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: кръг с инициали.\nНаправи тъмнозелен кръг с широчина и височина 96px. В средата му, по хоризонтала и по вертикала, стоят две бели букви.\nПодсказка: кръгът идва от border-radius. Центрирането става с flex.\nЗадача 2: две кутии, различна широчина.\nНаправи две кутии с width: 300px, padding: 32px и рамка 4px. Първата остава с подразбиращото се box-sizing. Втората трябва да заема точно 300px на екрана. Преди да презаредиш, запиши на лист колко широка ще е всяка.\nПодсказка: събери широчината, двата padding и двете рамки.\nЗадача 3: таблица с тренировки.\nНаправи таблица с две колони, „Ден“ и „Спорт“, и поне три реда. Линиите да са единични, заглавният ред да е тъмен с бял текст, а редът под мишката да се оцветява в светложълто.\nПодсказка: border-collapse и :hover."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Първият блок отива между таговете style, вторият ред отива в body."
+    },
+    {
+     "type": "code",
+     "text": ".avatar {\n  width: 96px;\n  height: 96px;\n  border-radius: 50%;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  font-size: 32px;\n  color: #ffffff;\n  background-color: #0f766e;\n}"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"avatar\">АБ</div>"
+    },
+    {
+     "type": "text",
+     "text": "width и height са равни, а border-radius: 50% превръща квадрата в кръг. justify-content центрира по реда, align-items центрира по височина. На екрана: зелен кръг с бели букви „АБ“ точно в средата.\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "div {\n  width: 300px;\n  padding: 32px;\n  border: 4px solid #1f2937;\n  margin-bottom: 16px;\n}\n.fixed { box-sizing: border-box; }"
+    },
+    {
+     "type": "code",
+     "text": "<div>Първа кутия</div>\n<div class=\"fixed\">Втора кутия</div>"
+    },
+    {
+     "type": "text",
+     "text": "Първата заема 300 + 32 + 32 + 4 + 4 = 372px. Втората заема 300px, а за текста остават 300 − 64 − 8 = 228px. На екрана горната кутия е видимо по-широка. Провери в DevTools, раздел Computed.\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "table { border-collapse: collapse; width: 100%; max-width: 480px; }\nth, td {\n  border: 1px solid #9ca3af;\n  padding: 8px 16px;\n  text-align: left;\n}\nth { color: #ffffff; background-color: #1f2937; }\ntbody tr:hover { background-color: #fef3c7; }"
+    },
+    {
+     "type": "code",
+     "text": "<table>\n  <thead>\n    <tr><th>Ден</th><th>Спорт</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Понеделник</td><td>Плуване</td></tr>\n    <tr><td>Сряда</td><td>Колело</td></tr>\n    <tr><td>Петък</td><td>Волейбол</td></tr>\n  </tbody>\n</table>"
+    },
+    {
+     "type": "text",
+     "text": "border-collapse: collapse слива съседните рамки в една линия. Селекторът tbody tr:hover важи само за редовете с данни, затова заглавието не жълтее. На екрана: подредена таблица, в която редът под мишката светва."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: форма и цели страници",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: форма за съобщение.\nНаправи форма с поле за име, поле за дълъг текст и бутон „Изпрати“. Всеки надпис стои над полето си. Формата е широка най-много 320px. Когато стигнеш до поле с клавиша Tab, около него да има дебела оранжево-кафява рамка.\nПодсказка: flex в колона, label с атрибут for и псевдоклас :focus-visible.\nЗадача 5: долен колонтитул, който стои долу.\nНаправи страница с малко текст и тъмен footer. Макар текстът да е кратък, footer трябва да е в долния край на прозореца. При дълъг текст да идва след него и да не го закрива.\nПодсказка: body може да е flex колона с минимална височина 100vh. Единицата 100vh е височината на прозореца. Една от частите трябва да поеме свободното място.\nЗадача 6: страница с две колони.\nНаправи header, странична колона aside, основна част article и footer. header и footer заемат цялата широчина. aside е широк 200px и стои вляво, а article взима останалото.\nПодсказка: Grid с две колони. Един елемент може да се простира от първата до последната линия на мрежата.\nОтдели по 3–5 минути на задача, преди да погледнеш решенията."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Стиловете отиват в style, формата в body."
+    },
+    {
+     "type": "code",
+     "text": "form { display: flex; flex-direction: column; gap: 8px; max-width: 320px; }\ninput, textarea, button { font: inherit; padding: 8px; }\ninput:focus-visible,\ntextarea:focus-visible,\nbutton:focus-visible {\n  outline: 3px solid #b45309;\n  outline-offset: 2px;\n}"
+    },
+    {
+     "type": "code",
+     "text": "<form>\n  <label for=\"name\">Име</label>\n  <input id=\"name\" name=\"name\" type=\"text\" required>\n  <label for=\"msg\">Съобщение</label>\n  <textarea id=\"msg\" name=\"msg\" rows=\"4\" required></textarea>\n  <button type=\"submit\">Изпрати</button>\n</form>"
+    },
+    {
+     "type": "text",
+     "text": "for и id са еднакви, затова щракване върху надписа слага курсора в полето. font: inherit дава на полетата шрифта на страницата. На екрана: надписи и полета в една тясна колона. При „Изпрати“ с празно поле браузърът показва подсещане да го попълниш. Тази форма не изпраща нищо до сървър.\nЗадача 5."
+    },
+    {
+     "type": "code",
+     "text": "body {\n  margin: 0;\n  min-height: 100vh;\n  display: flex;\n  flex-direction: column;\n}\nmain { flex: 1; padding: 24px; }\nfooter { padding: 16px 24px; color: #ffffff; background-color: #1f2937; }"
+    },
+    {
+     "type": "code",
+     "text": "<main>\n  <h1>Кратка страница</h1>\n  <p>Тук има само един абзац.</p>\n</main>\n<footer>Край на страницата</footer>"
+    },
+    {
+     "type": "text",
+     "text": "min-height позволява на body да расте при дълъг текст. flex: 1 кара main да поеме свободното място и така footer слиза долу. На екрана: текст горе, тъмна лента в самия долен край.\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "* { box-sizing: border-box; }\nbody { margin: 0; font-family: sans-serif; }\n.page {\n  display: grid;\n  grid-template-columns: 200px 1fr;\n  gap: 16px;\n  padding: 16px;\n}\nheader, footer { grid-column: 1 / -1; }\nheader, aside, article, footer { padding: 16px; border: 2px solid #1f2937; }"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"page\">\n  <header>Моят дневник</header>\n  <aside>Теми</aside>\n  <article>Днес подредих страница с Grid.</article>\n  <footer>Край</footer>\n</div>"
+    },
+    {
+     "type": "text",
+     "text": "1 / -1 значи от първата до последната вертикална линия. На екрана: широка горна кутия, под нея тясна и широка една до друга, най-долу пак широка.\nТипична грешка: grid-column: 1 - -1; вместо наклонена черта. В Styles редът е зачеркнат с Invalid property value, а header заема само една колона. Оправяне: grid-column: 1 / -1;"
+    }
+   ]
+  },
+  {
+   "title": "Преговор на похватите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шест задачи, няколко повтарящи се идеи. Flex центрира и подрежда в колона. Grid строи цялата рамка на страницата. box-sizing решава колко място заема една кутия. :hover и :focus-visible дават отговор на мишката и клавиатурата.\nОтговори наум или на лист, после отвори отговорите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кои две свойства центрират буквите в кръга по двете посоки?",
+       "a": "justify-content: center и align-items: center, заедно с display: flex."
+      },
+      {
+       "q": "Кутия с width: 200px, padding: 20px и рамка 5px без border-box: колко широка е на екрана?",
+       "a": "200 + 40 + 10 = 250px, защото padding и рамката се добавят към width."
+      },
+      {
+       "q": "Какво прави border-collapse: collapse?",
+       "a": "Слива рамките на съседните клетки, така че между тях има една линия."
+      },
+      {
+       "q": "Как се свързва надпис с поле във форма?",
+       "a": "Атрибутът for на label трябва да е равен на id на полето."
+      },
+      {
+       "q": "Защо в задача 5 body има min-height, а не height?",
+       "a": "С min-height body е поне колкото прозореца и расте, ако съдържанието е повече."
+      },
+      {
+       "q": "Какво означава grid-column: 1 / -1?",
+       "a": "Елементът започва от първата линия на мрежата и стига до последната, тоест заема всички зададени колони."
+      },
+      {
+       "q": "Кога важи :focus-visible при връзки и бутони?",
+       "a": "Обикновено когато стигнеш до елемента с клавиатурата. Така се вижда къде се намираш на страницата."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Обедини две от задачите в една страница.\n1. Започни от страницата с двете колони.\n2. В aside сложи кръга с инициали, центриран с margin: 0 auto.\n3. В article сложи формата за съобщение.\n4. Отвори режима за устройства на 375px и запиши коя част става най-тясна.\n5. Смени 200px на 120px и виж дали формата се побира по-добре."
+}

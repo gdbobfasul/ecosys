@@ -87,6 +87,7 @@ module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onR
     install(m) { jobs.set(m.id, m); down(m); if (!ws) { startedAt = 0; keep(); } },
     watch(until) { watching = until; down({ type: 'watch', until }); },
     open() { if (ws) down({ type: 'show' }); else { wantShow = true; startedAt = 0; keep(); } },
-    busy: () => busy || jobs.size > 0
+    busy: () => busy || jobs.size > 0,
+    missing: () => !ws && !fs.existsSync(EXE)                                 // още я няма на компютъра: тегля се сама
   };
 };

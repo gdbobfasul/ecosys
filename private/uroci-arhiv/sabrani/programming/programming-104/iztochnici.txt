@@ -1,0 +1,6 @@
++ Responsive web design - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design
++ Creating a GitHub Pages site - GitHub Docs  https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
++ Lighthouse Audit — Performance, Accessibility, SEO & Best Practices — PerfKit  https://perfkit.dev/lighthouse
++ How to Deploy a Static Website on GitHub Pages: A Step-by-Step Guide - DEV Community  https://dev.to/mrdprasad/how-to-host-a-static-html-css-and-javascript-website-on-github-pages-a-step-by-step-guide-3o64
+- Test your skills: Responsive web design and media queries - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Test_your_skills/Responsive_design
++ GitHub Pages documentation - GitHub Docs  https://docs.github.com/pages

@@ -1,0 +1,6 @@
+- SyntaxError: for-in loop head declarations may not have initializers - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Invalid_for-in_initializer
++ JavaScript Conditionals  https://www.w3schools.com/js/js_conditionals.asp
+- Difference between async await in python vs JavaScript  https://stackoverflow.com/questions/68139555/difference-between-async-await-in-python-vs-javascript
++ Conditional Statements in JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/conditional-statements-in-javascript/
++ if...else - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else
++ JavaScript Loops  https://www.w3schools.com/js/js_loops.asp

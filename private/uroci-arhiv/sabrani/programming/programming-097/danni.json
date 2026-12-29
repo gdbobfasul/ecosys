@@ -1,0 +1,41 @@
+{
+ "id": "programming-097",
+ "title": "JavaScript: въведение",
+ "course": "programming",
+ "words": 969,
+ "why": "",
+ "sources": [
+  {
+   "title": "JavaScript var let and const",
+   "url": "https://www.w3schools.com/js/js_varletconst.asp",
+   "used": true
+  },
+  {
+   "title": "What is the difference between 'let' and 'const' ECMAScript 2015 (ES6)?",
+   "url": "https://stackoverflow.com/questions/22308071/what-is-the-difference-between-let-and-const-ecmascript-2015-es6",
+   "used": true
+  },
+  {
+   "title": "JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+   "used": true
+  },
+  {
+   "title": "How to Open the Browser Console on Chrome, Safari, Firefox, and Edge",
+   "url": "https://appuals.com/open-browser-console/",
+   "used": true
+  },
+  {
+   "title": "Difference between var, let and const keywords in JavaScript - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/difference-between-var-let-and-const-keywords-in-javascript/",
+   "used": true
+  },
+  {
+   "title": "JavaScript Variables",
+   "url": "https://www.w3schools.com/js/js_variables.asp",
+   "used": true
+  }
+ ],
+ "photos": [],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
++ Styling with utility classes - Core concepts - Tailwind CSS  https://tailwindcss.com/docs/styling-with-utility-classes
++ CSS grid layout - CSS | MDN  https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout
++ Utility-First Fundamentals - Tailwind CSS  https://v3.tailwindcss.com/docs/utility-first
++ Buttons - Tailwind CSS  https://v1.tailwindcss.com/components/buttons
+- A complete guide to responsive grids (and how to use them)  https://www.uxdesigninstitute.com/blog/guide-to-responsive-grids/
++ CSS grid layout - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids

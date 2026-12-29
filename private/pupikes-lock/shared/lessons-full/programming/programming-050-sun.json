@@ -1,0 +1,288 @@
+{
+ "id": "programming-050-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: запис и четене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук има шест задачи, от лесна към трудна. Направи за тях нова папка exercises. Всяка задача отива в отделен файл: ex1.py, ex2.py и така нататък. Не кръщавай файл json.py или csv.py, защото ще скрие истинския модул.\nРаботи така: прочети условието, пиши код около 3–4 минути и чак тогава виж решението на следващия екран. Ако заседнеш, прочети подсказката. Ако получиш грешка, гледай последния ред от съобщението. Там пише какъв е проблемът."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Любима книга\nНаправи речник с ключове title, author и rating (цяло число). Запиши го в book.json. Прочети го обратно и изведи на един ред заглавието, автора и оценката. На втори ред изведи типа на оценката след зареждането.\nПодсказка: трябват ти json.dump(), json.load() и type()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Най-топлият ден\nЗапиши в temps.csv таблица с колони day и temp. Сложи поне три дни, като една от температурите е отрицателна. После прочети файла и изведи деня с най-висока температура.\nПодсказка: прочети всички редове в списък с list(). Приеми първия за най-топъл и сравнявай останалите с него. Не забравяй float()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Брояч на пусканията\nПрограмата трябва да казва за кой път се пуска: „Пускане номер 1“, после „Пускане номер 2“ и така нататък. Числото се пази в counter.json.\nПодсказка: в JSON можеш да запишеш и едно число, без речник и списък. При първото пускане файлът още го няма."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Чети условието",
+       "text": "какво влиза и какво трябва да излезе"
+      },
+      {
+       "title": "Избери формат",
+       "text": "JSON или CSV"
+      },
+      {
+       "title": "Пиши и пускай",
+       "text": "на малки части"
+      },
+      {
+       "title": "Сравни",
+       "text": "твоя изход с решението"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1: Любима книга"
+    },
+    {
+     "type": "code",
+     "text": "import json\n\nbook = {\"title\": \"Под игото\", \"author\": \"Иван Вазов\", \"rating\": 6}\nwith open(\"book.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(book, f, ensure_ascii=False, indent=2)\n\nwith open(\"book.json\", encoding=\"utf-8\") as f:\n    loaded = json.load(f)\n\nprint(f\"{loaded['title']}, {loaded['author']}, оценка {loaded['rating']}\")\nprint(type(loaded[\"rating\"]))"
+    },
+    {
+     "type": "code",
+     "text": "Под игото, Иван Вазов, оценка 6\n<class 'int'>"
+    },
+    {
+     "type": "text",
+     "text": "Речникът се записва с dump() и се връща с load(). Оценката остава цяло число, защото JSON пази числата като числа. Обърни внимание на единичните кавички вътре в f-низа."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2: Най-топлият ден"
+    },
+    {
+     "type": "code",
+     "text": "import csv\n\nrows = [[\"day\", \"temp\"], [\"понеделник\", -2], [\"вторник\", 3.5], [\"сряда\", 1]]\nwith open(\"temps.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerows(rows)\n\nwith open(\"temps.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    days = list(csv.DictReader(f))\n\nwarmest = days[0]\nfor day in days:\n    if float(day[\"temp\"]) > float(warmest[\"temp\"]):\n        warmest = day\n\nprint(f\"Най-топло: {warmest['day']}, {warmest['temp']} градуса\")"
+    },
+    {
+     "type": "code",
+     "text": "Най-топло: вторник, 3.5 градуса"
+    },
+    {
+     "type": "text",
+     "text": "warmest пази целия ред, затова накрая имаш и деня, и температурата. Без float() щеше да сравняваш низове. При низове \"9\" е „по-голямо“ от \"10\"."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3: Брояч"
+    },
+    {
+     "type": "code",
+     "text": "import json\nimport os\n\ncount = 0\nif os.path.exists(\"counter.json\"):\n    with open(\"counter.json\", encoding=\"utf-8\") as f:\n        count = json.load(f)\n\ncount += 1\nwith open(\"counter.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(count, f)\n\nprint(f\"Пускане номер {count}\")"
+    },
+    {
+     "type": "code",
+     "text": "Пускане номер 1"
+    },
+    {
+     "type": "text",
+     "text": "Започваме от 0. Ако файлът е там, вземаме старото число. После прибавяме 1 и записваме. Пусни още два пъти: ще излязат 2 и 3. Изтрий counter.json и броенето започва отначало."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: обработка на данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега данните се четат, променят и записват в нов файл. Помисли за трите части поотделно: вход, обработка и изход. Пусни програмата след първата част и виж дали входният файл изглежда добре."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Кой е взел теста\nЗапиши в results.csv имена и точки: Ния 72, Боян 45, Ели 50, Кирил 9. Колоните са name и points. Направи нов файл passed.csv само с хората с 50 или повече точки. Изведи колко са.\nПодсказка: чети с DictReader, събирай подходящите редове в списък и ги запиши с DictWriter. Преобразувай точките с int() само за сравнението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Спортове в клуба\nЗапиши в members.csv колони name и sport за шестима души: Алекс футбол, Вики плуване, Дани футбол, Жоро тенис, Зоя плуване, Иги футбол. Преброй по колко души има във всеки спорт. Запиши резултата в stats.json и го изведи по азбучен ред на спортовете.\nПодсказка: използвай речник и метода get(). counts.get(sport, 0) връща 0, ако спортът още го няма. За реда ползвай sorted(counts)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Отчет за поръчки\nИмаш поръчки в orders.json. Всяка има client и items. items е списък от продукти с product, qty (брой) и price (единична цена в евро).\nМая: сок, 2 броя по 1.20, и сандвич, 1 брой по 2.50.\nПетър: вода, 3 броя по 0.70.\nНаправи report.csv с колони client, products (колко различни продукта) и total (сума с два знака). Изведи и общия оборот.\nПодсказка: напиши функция order_total(items), която връща сумата на една поръчка."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Задача",
+      "Чете",
+      "Записва",
+      "Основен инструмент"
+     ],
+     "rows": [
+      [
+       "4",
+       "results.csv",
+       "passed.csv",
+       "if и DictWriter"
+      ],
+      [
+       "5",
+       "members.csv",
+       "stats.json",
+       "речник и get()"
+      ],
+      [
+       "6",
+       "orders.json",
+       "report.csv",
+       "функция и вложен цикъл"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4: Кой е взел теста"
+    },
+    {
+     "type": "code",
+     "text": "import csv\n\nrows = [[\"name\", \"points\"], [\"Ния\", 72], [\"Боян\", 45], [\"Ели\", 50], [\"Кирил\", 9]]\nwith open(\"results.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerows(rows)\n\npassed = []\nwith open(\"results.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        if int(row[\"points\"]) >= 50:\n            passed.append(row)\n\nwith open(\"passed.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"name\", \"points\"])\n    writer.writeheader()\n    writer.writerows(passed)\n\nprint(\"Взели теста:\", len(passed))"
+    },
+    {
+     "type": "code",
+     "text": "Взели теста: 2"
+    },
+    {
+     "type": "text",
+     "text": "В passed.csv остават Ния и Ели. Знакът >= включва и точно 50. Ако махнеш int(), излиза TypeError: '>=' not supported between instances of 'str' and 'int'."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5: Спортове в клуба"
+    },
+    {
+     "type": "code",
+     "text": "import csv\nimport json\n\nrows = [[\"name\", \"sport\"], [\"Алекс\", \"футбол\"], [\"Вики\", \"плуване\"],\n        [\"Дани\", \"футбол\"], [\"Жоро\", \"тенис\"],\n        [\"Зоя\", \"плуване\"], [\"Иги\", \"футбол\"]]\nwith open(\"members.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    csv.writer(f).writerows(rows)\n\ncounts = {}\nwith open(\"members.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        sport = row[\"sport\"]\n        counts[sport] = counts.get(sport, 0) + 1\n\nwith open(\"stats.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(counts, f, ensure_ascii=False, indent=2)\n\nfor sport in sorted(counts):\n    print(f\"{sport}: {counts[sport]}\")"
+    },
+    {
+     "type": "code",
+     "text": "плуване: 2\nтенис: 1\nфутбол: 3"
+    },
+    {
+     "type": "text",
+     "text": "get() взема досегашния брой или 0, после прибавяме 1. sorted(counts) връща подреден списък с ключовете."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6: Отчет за поръчки. Двата блока са един файл, в този ред."
+    },
+    {
+     "type": "code",
+     "text": "import csv\nimport json\n\norders = [\n    {\"client\": \"Мая\", \"items\": [\n        {\"product\": \"сок\", \"qty\": 2, \"price\": 1.20},\n        {\"product\": \"сандвич\", \"qty\": 1, \"price\": 2.50}]},\n    {\"client\": \"Петър\", \"items\": [\n        {\"product\": \"вода\", \"qty\": 3, \"price\": 0.70}]},\n]\nwith open(\"orders.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(orders, f, ensure_ascii=False, indent=2)"
+    },
+    {
+     "type": "code",
+     "text": "def order_total(items):\n    return sum([item[\"qty\"] * item[\"price\"] for item in items])\n\nwith open(\"orders.json\", encoding=\"utf-8\") as f:\n    loaded = json.load(f)\n\nturnover = 0\nwith open(\"report.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.writer(f)\n    writer.writerow([\"client\", \"products\", \"total\"])\n    for order in loaded:\n        total = order_total(order[\"items\"])\n        turnover += total\n        writer.writerow([order[\"client\"], len(order[\"items\"]), f\"{total:.2f}\"])\n\nprint(f\"Оборот: {turnover:.2f} евро\")"
+    },
+    {
+     "type": "code",
+     "text": "Оборот: 7.00 евро"
+    },
+    {
+     "type": "text",
+     "text": "Функцията умножава брой по цена за всеки продукт и събира. Цикълът пише по един ред за клиент. В report.csv редовете са Мая,2,4.90 и Петър,1,2.10. Форматирането с :.2f скрива дребните неточности при дробните числа."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: файлове с данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В задачите се повтаря една и съща схема: зареждаш, обработваш, записваш. Вложените данни стоят добре в JSON. Плоските таблици стоят добре в CSV. Преди въпросите погледни кратката карта."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Данни на диска",
+     "items": [
+      {
+       "title": "JSON",
+       "text": "речници, списъци, вложени данни"
+      },
+      {
+       "title": "CSV",
+       "text": "редове и колони, всичко е низ"
+      },
+      {
+       "title": "Проверка",
+       "text": "os.path.exists() преди първо четене"
+      },
+      {
+       "title": "Кодиране",
+       "text": "encoding=\"utf-8\" при запис и четене"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "FileNotFoundError: четеш файл, който го няма; провери името и папката",
+      "KeyError: няма такъв ключ; провери заглавния ред",
+      "TypeError при сметки: забравено int() или float()",
+      "JSONDecodeError: текстът във файла не е валиден JSON"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отговори на въпросите на ум и после провери. Ако някой отговор те изненада, напиши малък код и го изпробвай."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой формат ще избереш за рецепта със списък от продукти вътре?",
+       "a": "JSON, защото пази списък вътре в речник. CSV е за плоски таблици."
+      },
+      {
+       "q": "Какво връща json.loads(\"5\") + 1?",
+       "a": "6. Низът съдържа валиден JSON с число и се превръща в int."
+      },
+      {
+       "q": "Какво прави counts.get(\"шах\", 0), ако няма такъв ключ?",
+       "a": "Връща 0, без грешка и без да добавя ключа."
+      },
+      {
+       "q": "Защо в задача 6 total се записва като f\"{total:.2f}\"?",
+       "a": "За да са точно два знака във файла, например 2.10 вместо 2.0999999999999996."
+      },
+      {
+       "q": "Какво ще стане, ако пропуснеш writeheader() и после четеш с DictReader без fieldnames?",
+       "a": "Първият ред с данни ще се приеме за заглавен. Търсенето по име на колона ще даде KeyError."
+      },
+      {
+       "q": "Записваш {1: \"а\"} в JSON и зареждаш. Какъв е ключът?",
+       "a": "Низът \"1\", защото ключовете в JSON са низове."
+      },
+      {
+       "q": "Защо list(csv.DictReader(f)) се пише вътре в блока with?",
+       "a": "Извън блока файлът е затворен и редовете вече не могат да се прочетат."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи списък от 4 филма, всеки с title и rating от 2 до 6, и го запиши в movies.json. Зареди го и запиши в best.csv само филмите с оценка 5 или 6. Накрая изведи средната оценка на всички филми с два знака след точката."
+}

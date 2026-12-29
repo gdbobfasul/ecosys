@@ -1,0 +1,180 @@
+{
+ "id": "programming-013-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: клонове и сливане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задачите са за една малка библиотека. Решавай ги подред, защото всяка продължава от предишната. Първо опитай, после отвори следващия екран с решенията. След всяка команда чети какво отговаря Git.\nАко нещо не излиза, пусни git status и git branch. Те казват къде си и какво не е записано."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Първи рафт.\nНаправи хранилище ~/biblioteka с главен клон main. Запиши файл knigi.txt с един ред: Под игото. В нов клон fantastika добави ред Дюн и го запиши. Върни се в main и покажи файла.\nПодсказка: cat показва съдържанието на файл. Нов файл първо минава през git add."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. От кое място тръгва клонът.\nОт main създай клон klasika. В него направи нов файл klasika.txt с ред Тютюн и го запиши. Докажи, че commit-ът за Дюн не е в този клон.\nПодсказка: преди git switch -c провери на кой клон си. Историята на текущия клон се вижда с git log --oneline."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Две сливания.\nСлей fantastika в main, после и klasika. Преди всяко сливане познай дали ще има нов commit. Накрая изтрий двата клона.\nПодсказка: гледай дали main е мърдал, откакто клонът се е отделил."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "mkdir ~/biblioteka\ncd ~/biblioteka\ngit init -b main\necho \"Под игото\" > knigi.txt\ngit add knigi.txt\ngit commit -m \"Добави списък с книги\"\ngit switch -c fantastika\necho \"Дюн\" >> knigi.txt\ngit commit -am \"Добави Дюн\"\ngit switch main\ncat knigi.txt"
+    },
+    {
+     "type": "text",
+     "text": "Последната команда изписва само Под игото. Редът Дюн е записан в клона fantastika и main още не знае за него.\nРешение 2:"
+    },
+    {
+     "type": "code",
+     "text": "git switch -c klasika\necho \"Тютюн\" > klasika.txt\ngit add klasika.txt\ngit commit -m \"Добави класика\"\ngit log --oneline"
+    },
+    {
+     "type": "code",
+     "text": "c3c3c3c (HEAD -> klasika) Добави класика\na1a1a1a (main) Добави списък с книги"
+    },
+    {
+     "type": "text",
+     "text": "Има само два commit-а. „Добави Дюн“ липсва, защото klasika тръгва от main. Кодовете са примерни.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "git switch main\ngit merge fantastika\ngit merge klasika -m \"Слей клона klasika\"\ncat knigi.txt\nls\ngit branch -d fantastika\ngit branch -d klasika"
+    },
+    {
+     "type": "text",
+     "text": "Първото сливане е Fast-forward: main не е мърдал и само се премества напред. След това main вече има нов commit спрямо мястото, от което тръгва klasika. Затова второто сливане прави commit и изписва Merge made by the 'ort' strategy. Конфликт няма, защото клоновете са пипали различни файлове.\ncat показва Под игото и Дюн. ls показва klasika.txt и knigi.txt."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: спасяване и конфликти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Редът е написан на грешното място.\nВ main добави Хобит в knigi.txt, но без commit. После реши, че мястото му е в клон hobit. Премести промяната там, запиши я и провери, че в main я няма. Накрая слей и изтрий клона.\nПодсказка: незаписаната промяна може да дойде с теб при създаване на нов клон."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Два различни часа.\nВ main направи скрипт raboti.sh с два реда:\nchas=18\necho \"Отворено до $chas ч.\"\nЗапиши го. В клон lyato смени часа на 20 и запиши. В main смени часа на 19 и запиши. Слей lyato и реши конфликта така, че часът да е 20. Пусни скрипта.\nПодсказка: sed -i 's/старо/ново/' файл заменя текст. След редакцията идват git add и git commit."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Първо обнови своя клон.\nВ клон zaemane добави в края на raboti.sh ред, който изписва Заемане: 14 дни. После в main добави на същото място ред, който изписва Вход свободен. Запиши и двете. Реши конфликта в клона zaemane, така че да останат и двата реда. Пусни скрипта и чак тогава слей в main. Какъв вид ще е последното сливане?\nПодсказка: влей main в zaemane. Получаващ е клонът, в който се намираш."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "echo \"Хобит\" >> knigi.txt\ngit switch -c hobit\ngit commit -am \"Добави Хобит\"\ngit switch main\ncat knigi.txt\ngit merge hobit\ngit branch -d hobit"
+    },
+    {
+     "type": "text",
+     "text": "Промяната идва с теб в новия клон и се записва там. cat в main показва само Под игото и Дюн. След сливането (fast-forward) Хобит е и в main.\nРешение 5:"
+    },
+    {
+     "type": "code",
+     "text": "echo 'chas=18' > raboti.sh\necho 'echo \"Отворено до $chas ч.\"' >> raboti.sh\ngit add raboti.sh\ngit commit -m \"Добави работно време\"\ngit switch -c lyato\nsed -i 's/chas=18/chas=20/' raboti.sh\ngit commit -am \"Лятно време\"\ngit switch main\nsed -i 's/chas=18/chas=19/' raboti.sh\ngit commit -am \"Удължи до 19\"\ngit merge lyato\nnano raboti.sh"
+    },
+    {
+     "type": "text",
+     "text": "Git съобщава CONFLICT. В nano изтрий трите реда със знаци и реда chas=19. Остави chas=20 и реда с echo. Запиши с Ctrl+O и Enter, излез с Ctrl+X."
+    },
+    {
+     "type": "code",
+     "text": "bash raboti.sh\ngit add raboti.sh\ngit commit -m \"Реши конфликта за часа\"\ngit branch -d lyato"
+    },
+    {
+     "type": "text",
+     "text": "Скриптът изписва: Отворено до 20 ч.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "git switch -c zaemane\necho 'echo \"Заемане: 14 дни\"' >> raboti.sh\ngit commit -am \"Добави заемане\"\ngit switch main\necho 'echo \"Вход свободен\"' >> raboti.sh\ngit commit -am \"Добави вход\"\ngit switch zaemane\ngit merge main\nnano raboti.sh"
+    },
+    {
+     "type": "text",
+     "text": "Изтрий редовете <<<<<<< HEAD, ======= и >>>>>>> main. Остави двата реда с echo, като Вход свободен е отгоре. Запиши и излез."
+    },
+    {
+     "type": "code",
+     "text": "bash raboti.sh\ngit add raboti.sh\ngit commit -m \"Вземи main в zaemane\"\ngit switch main\ngit merge zaemane\ngit branch -d zaemane"
+    },
+    {
+     "type": "code",
+     "text": "Отворено до 20 ч.\nВход свободен\nЗаемане: 14 дни"
+    },
+    {
+     "type": "text",
+     "text": "Горните три реда са от bash raboti.sh. Последното сливане е Fast-forward: zaemane вече съдържа всичко от main. Така конфликтът се решава и проверява в страничния клон, а main получава изпробван код."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако въпрос те затрудни, повтори задачата към него в нова папка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ти си в klasika и пишеш git switch -c nov. Откъде тръгва nov?",
+       "a": "От последния commit на klasika, защото там се намираш."
+      },
+      {
+       "q": "Кога git merge само премества клона напред, без нов commit?",
+       "a": "Когато получаващият клон няма нови записи след разклоняването и не е дадена опцията --no-ff."
+      },
+      {
+       "q": "При конфликт къде е вариантът на клона, в който се намираш?",
+       "a": "Между <<<<<<< HEAD и =======."
+      },
+      {
+       "q": "Какви са стъпките след редактиране на файла с конфликт?",
+       "a": "Провери, че знаците ги няма, после git add на файла и git commit."
+      },
+      {
+       "q": "Как се отказваш от сливане, спряло с конфликт?",
+       "a": "С git merge --abort."
+      },
+      {
+       "q": "Как виждаш какво има в клон about и липсва в main?",
+       "a": "С git log --oneline main..about за commit-ите и git diff main...about за редовете."
+      },
+      {
+       "q": "Кои са base и compare в pull request за клон about към main?",
+       "a": "base е main, защото получава. compare е about, защото дава."
+      },
+      {
+       "q": "След Merge в GitHub защо локалният main не се е променил?",
+       "a": "Сливането е станало в GitHub. Трябва git switch main и git pull."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Създай в GitHub празно хранилище biblioteka, без README. Свържи папката си с него с git remote add origin и адреса на хранилището, после качи main с git push -u origin main. Направи клон chetene с файл chetene.txt, в който има две заглавия за четене, и го запиши. Прегледай с git log --oneline main..chetene, качи клона с git push -u origin chetene и отвори pull request с base main и compare chetene. Слей го, после на компютъра изпълни git switch main, git pull и git branch -d chetene."
+}

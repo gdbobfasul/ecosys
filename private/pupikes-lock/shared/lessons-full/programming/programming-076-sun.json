@@ -1,0 +1,209 @@
+{
+ "id": "programming-076-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: проверки и класове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка practice, за да не смесваш задачите с проекта. Всяка задача е в отделен файл. Първо опитай без помощ, после сравни с решението на следващия екран. Твоят код може да е различен и пак да е верен. Важното е да дава същия резултат.\n\nЗадача 1: Касичка (piggy.py).\nНаправи клас PiggyBank. Той пази обща сума, която в началото е 0. Метод add(amount) добавя пари. При сума 0 или по-малка вдига ValueError. Метод total() връща натрупаното. Добави 5, после 3, после опитай с -2 и хвани грешката. Накрая отпечатай сумата.\nПодсказка: проверката стои преди събирането.\n\nЗадача 2: Поръчка в бюфета (shop.py).\nИмаш речник с цени: вода 1, сок 2, вафла 1. Напиши функция order_total(prices, order), където order е речник от вид продукт: брой. Функцията връща общата цена. За непознат продукт вдига собствено изключение UnknownProductError, а не KeyError.\nПодсказка: обходи order.items() и проверявай с not in.\n\nЗадача 3: Билети (tickets.py).\nКлас Ticket има основна цена и методи price() и label(). StudentTicket струва половината, а FreeTicket е безплатен. Сложи по един билет от всеки вид с основна цена 10 в списък. Отпечатай вида и цената на всеки, после общата сума.\nПодсказка: наследниците само заменят методите. Цикълът не бива да има if за вида на билета."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Прочети",
+       "text": "Какво влиза и какво излиза"
+      },
+      {
+       "title": "Напиши",
+       "text": "Малко код и пускане"
+      },
+      {
+       "title": "Счупи",
+       "text": "Пробвай грешни данни"
+      },
+      {
+       "title": "Сравни",
+       "text": "Виж решението"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Пускаш с python piggy.py."
+    },
+    {
+     "type": "code",
+     "text": "class PiggyBank:\n    def __init__(self):\n        self._total = 0\n\n    def add(self, amount):\n        if amount <= 0:\n            raise ValueError(\"Сумата трябва да е положителна\")\n        self._total += amount\n\n    def total(self):\n        return self._total\n\n\nbank = PiggyBank()\nbank.add(5)\nbank.add(3)\ntry:\n    bank.add(-2)\nexcept ValueError as error:\n    print(\"Грешка:\", error)\nprint(\"В касичката:\", bank.total())"
+    },
+    {
+     "type": "text",
+     "text": "Долната черта в _total показва, че сумата се променя през add, където е проверката. Излиза „Грешка: Сумата трябва да е положителна“, после „В касичката: 8“.\nЗадача 2:"
+    },
+    {
+     "type": "code",
+     "text": "class UnknownProductError(Exception):\n    \"\"\"Няма такъв продукт.\"\"\"\n\n\ndef order_total(prices, order):\n    total = 0\n    for name, count in order.items():\n        if name not in prices:\n            raise UnknownProductError(f\"Няма продукт „{name}“\")\n        total += prices[name] * count\n    return total\n\n\nprices = {\"вода\": 1, \"сок\": 2, \"вафла\": 1}\nprint(order_total(prices, {\"сок\": 3, \"вафла\": 2}))\ntry:\n    order_total(prices, {\"чай\": 1})\nexcept UnknownProductError as error:\n    print(\"Грешка:\", error)"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 8, защото 3 · 2 + 2 · 1 = 8. После идва „Грешка: Няма продукт „чай““. При грешка функцията не връща половин сметка.\nЗадача 3:"
+    },
+    {
+     "type": "code",
+     "text": "class Ticket:\n    def __init__(self, base_price):\n        self.base_price = base_price\n    def price(self):\n        return self.base_price\n    def label(self):\n        return \"Редовен\"\n\nclass StudentTicket(Ticket):\n    def price(self):\n        return self.base_price // 2\n    def label(self):\n        return \"Ученически\"\n\nclass FreeTicket(Ticket):\n    def price(self):\n        return 0\n    def label(self):\n        return \"Безплатен\"\n\ntickets = [Ticket(10), StudentTicket(10), FreeTicket(10)]\nfor ticket in tickets:\n    print(ticket.label(), ticket.price())\nprint(\"Общо:\", sum(ticket.price() for ticket in tickets))"
+    },
+    {
+     "type": "text",
+     "text": "На екрана: „Редовен 10“, „Ученически 5“, „Безплатен 0“, „Общо: 15“. Това е полиморфизъм: едно и също извикване дава различен резултат според класа. // е целочислено деление, затова при цена 9 ученическият билет става 4."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: правила и тестове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Места в киносалон (cinema.py).\nКлас Hall(seats) има места с номера от 1 до seats. Метод reserve(numbers) запазва наведнъж всички места от списък с различни номера. Ако дори едно място не съществува или е заето, вдига SeatError и не запазва нито едно. Метод free_count() връща броя на свободните. В салон с 10 места запази 1 и 2, после опитай с 3 и 2. Отпечатай свободните.\nПодсказка: два отделни цикъла. Първият само проверява, вторият само записва. Заетите номера пази в множество.\n\nЗадача 5: Тестове за салона (test_cinema.py).\nНапиши fixture с нов салон от 10 места и три теста: успешно запазване намалява свободните; неуспешна заявка не променя нищо; място 11 вдига SeatError.\nПодсказка: за втория тест първо запази място 2, после поискай 1 и 2. Инсталирай pytest в средата, ако го няма.\n\nЗадача 6: Паркинг (parking.py).\nКлас Parking(capacity) пази колите и часа, в който са влезли. Часовете са цели числа в рамките на един ден. enter(plate, hour) отказва кола, която вече е вътре, и отказва при пълен паркинг. leave(plate, hour) връща таксата: по 2 евро на час, най-малко за един час. Отказва непозната кола и час преди влизането. Направи общо изключение ParkingError с два наследника.\nПодсказка: речник с ключ номера на колата. Методът pop маха ключа и връща стойността му."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Задача",
+      "Нов файл",
+      "Какво упражняваш"
+     ],
+     "rows": [
+      [
+       "4",
+       "cinema.py",
+       "Всичко или нищо"
+      ],
+      [
+       "5",
+       "test_cinema.py",
+       "fixture и pytest.raises"
+      ],
+      [
+       "6",
+       "parking.py",
+       "Речник и йерархия от грешки"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4 и 5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "class SeatError(Exception):\n    \"\"\"Грешка с място в салона.\"\"\"\n\nclass Hall:\n    def __init__(self, seats):\n        self.seats = seats\n        self._taken = set()\n\n    def reserve(self, numbers):\n        for number in numbers:\n            if number < 1 or number > self.seats:\n                raise SeatError(f\"Няма място {number}\")\n            if number in self._taken:\n                raise SeatError(f\"Място {number} е заето\")\n        for number in numbers:\n            self._taken.add(number)\n\n    def free_count(self):\n        return self.seats - len(self._taken)"
+    },
+    {
+     "type": "code",
+     "text": "if __name__ == \"__main__\":\n    hall = Hall(10)\n    hall.reserve([1, 2])\n    try:\n        hall.reserve([3, 2])\n    except SeatError as error:\n        print(\"Грешка:\", error)\n    print(\"Свободни:\", hall.free_count())"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Грешка: Място 2 е заето“ и „Свободни: 8“. Място 3 остава свободно, макар че беше проверено първо. Ако записваше още в първия цикъл, щеше да остане запазено наполовина.\nПроверката с __name__ пази примера да не се изпълнява, когато тестовете внасят файла.\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "import pytest\nfrom cinema import Hall, SeatError\n\n@pytest.fixture\ndef hall():\n    return Hall(10)\n\ndef test_reserve_lowers_free_count(hall):\n    hall.reserve([1, 2, 3])\n    assert hall.free_count() == 7\n\ndef test_failed_request_changes_nothing(hall):\n    hall.reserve([2])\n    with pytest.raises(SeatError):\n        hall.reserve([1, 2])\n    assert hall.free_count() == 9\n\ndef test_missing_seat_raises(hall):\n    with pytest.raises(SeatError):\n        hall.reserve([11])"
+    },
+    {
+     "type": "text",
+     "text": "Пусни python -m pytest -v test_cinema.py. Накрая трябва да пише 3 passed. Опит: премести self._taken.add(number) в края на първия цикъл и изтрий втория. Вторият тест ще падне, защото свободните ще са 8 вместо 9. После върни кода."
+    }
+   ]
+  },
+  {
+   "title": "Решение на задача 6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо изключенията, в началото на parking.py:"
+    },
+    {
+     "type": "code",
+     "text": "class ParkingError(Exception):\n    \"\"\"Обща грешка на паркинга.\"\"\"\n\n\nclass ParkingFullError(ParkingError):\n    \"\"\"Няма свободни места.\"\"\"\n\n\nclass CarError(ParkingError):\n    \"\"\"Проблем с колата.\"\"\""
+    },
+    {
+     "type": "text",
+     "text": "Под тях класът:"
+    },
+    {
+     "type": "code",
+     "text": "class Parking:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self._cars = {}\n\n    def enter(self, plate, hour):\n        if plate in self._cars:\n            raise CarError(f\"{plate} вече е в паркинга\")\n        if len(self._cars) >= self.capacity:\n            raise ParkingFullError(\"Паркингът е пълен\")\n        self._cars[plate] = hour\n\n    def leave(self, plate, hour):\n        if plate not in self._cars:\n            raise CarError(f\"{plate} не е в паркинга\")\n        if hour < self._cars[plate]:\n            raise ValueError(\"Часът на излизане е преди влизането\")\n        start = self._cars.pop(plate)\n        return max(1, hour - start) * 2"
+    },
+    {
+     "type": "text",
+     "text": "Накрая примерът:"
+    },
+    {
+     "type": "code",
+     "text": "if __name__ == \"__main__\":\n    parking = Parking(1)\n    parking.enter(\"CA1234\", 9)\n    try:\n        parking.enter(\"PB5678\", 10)\n    except ParkingError as error:\n        print(\"Грешка:\", error)\n    print(\"Такса:\", parking.leave(\"CA1234\", 12))\n    parking.enter(\"PB5678\", 12)\n    print(\"Такса:\", parking.leave(\"PB5678\", 12))"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза „Грешка: Паркингът е пълен“, после „Такса: 6“ и „Такса: 2“. Първата кола стои от 9 до 12 часа, тоест 3 часа по 2 евро. Втората излиза в същия час, но max(1, 0) дава 1, затова плаща за един час.\nВажен е редът в leave: двете проверки са преди pop. Ако махнеш колата и чак после провериш часа, при грешка тя ще изчезне от паркинга, без да е платила."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шестте задачи повтарят няколко навика. Провери входа, преди да промениш данните. Дай на всяка очаквана грешка ясно име и съобщение. Когато едно действие засяга много неща, първо провери всички. Пиши тест и за отказа, и за успеха.\nОтговори наум или на лист, преди да отвориш отговорите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое изключение подхожда за отрицателна сума в касичката?",
+       "a": "ValueError. Типът е правилен, защото е число, но стойността не е подходяща."
+      },
+      {
+       "q": "Защо order_total проверява name not in prices?",
+       "a": "За да вдигне ясна грешка UnknownProductError вместо KeyError."
+      },
+      {
+       "q": "Трябва да добавиш пенсионерски билет. Кое се променя в цикъла за печатане?",
+       "a": "Нищо. Добавяш нов наследник на Ticket със свои price() и label(), и обект в списъка."
+      },
+      {
+       "q": "Защо reserve има два цикъла?",
+       "a": "Първият проверява всички места, вторият записва. Така при грешка не остава наполовина изпълнена заявка."
+      },
+      {
+       "q": "Ще хване ли except ParkingError грешката CarError? А ValueError?",
+       "a": "CarError да, защото е наследник. ValueError не, защото не наследява ParkingError."
+      },
+      {
+       "q": "Какво проверява with pytest.raises(SeatError)?",
+       "a": "Че кодът вътре вдига SeatError. Ако не вдигне грешка, тестът пада."
+      },
+      {
+       "q": "Защо всеки тест получава нов салон?",
+       "a": "Fixture функцията се изпълнява наново за всеки тест, който я поиска, затова тестовете не си влияят."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути: напиши test_parking.py с fixture, която връща Parking(1), и три теста. Първи: кола влиза в 9 и излиза в 11, таксата е 4. Втори: втора кола при пълен паркинг вдига ParkingFullError. Трети: leave с час преди влизането вдига ValueError, а след това същата кола още може да излезе с правилен час. Пусни python -m pytest -v test_parking.py и постигни 3 passed."
+}

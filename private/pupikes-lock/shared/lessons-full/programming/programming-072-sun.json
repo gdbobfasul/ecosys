@@ -1,0 +1,240 @@
+{
+ "id": "programming-072-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: модули и стандартна библиотека",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш около 25 минути. Прави по една папка за всяка задача, например z1, z2 и така нататък. Пускай командите от папката на задачата. Първо опитай без да гледаш решението. Подсказката е под условието.\nЗадача 1. Температури. В модул temperature.py напиши функция to_fahrenheit(c). Формулата е c умножено по 9, разделено на 5, плюс 32. В main.py я импортирай и отпечатай с един знак след точката резултата за 0 и за 37."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: from temperature import to_fahrenheit и формат :.1f в f-низ."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Кръг. В модул circle.py напиши функция area(r), която връща лицето на кръг с радиус r. Добави пробен код, който печата лицето за радиус 1. В main.py импортирай модула с прякор c и отпечатай лицето за радиус 10. При python main.py пробният ред не трябва да излиза."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: math.pi, r ** 2, import circle as c и проверка на __name__."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Две грешки. Този файл coin.py трябва да хвърля монета, но не тръгва. Намери и двете грешки."
+    },
+    {
+     "type": "code",
+     "text": "# файл coin.py\nfrom random import choise\n\nprint(random.choice([\"ези\", \"тура\"]))"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: пусни файла, поправи първата грешка и пусни пак. Гледай кое име всъщност внася редът from ... import."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Липсващи файлове. В files_check.py напиши функция missing(names), която получава списък с имена на файлове и връща само тези, които ги няма в текущата папка. Изпробвай я със списък от files_check.py и net_takuv.txt."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: os.path.exists, празен списък и append. Очаква се списък с едно име."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Запиши си резултатите, които очакваш, преди да пуснеш кода. Ако изходът е различен, потърси причината, преди да отвориш следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1."
+    },
+    {
+     "type": "code",
+     "text": "# файл temperature.py\ndef to_fahrenheit(c):\n    return c * 9 / 5 + 32\n\n\n# файл main.py\nfrom temperature import to_fahrenheit\n\nprint(f\"{to_fahrenheit(0):.1f}\")\nprint(f\"{to_fahrenheit(37):.1f}\")"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 32.0 и след него 98.6. Функцията само смята и връща число. Закръглянето при показване се прави в main.py, затова модулът остава полезен и за други сметки.\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "# файл circle.py\nimport math\n\n\ndef area(r):\n    return math.pi * r ** 2\n\n\nif __name__ == \"__main__\":\n    print(f\"{area(1):.2f}\")\n\n\n# файл main.py\nimport circle as c\n\nprint(f\"{c.area(10):.2f}\")"
+    },
+    {
+     "type": "text",
+     "text": "python circle.py печата 3.14, а python main.py печата 314.16. Прякорът c сочи към целия модул, затова пишеш c.area. При импортиране __name__ е circle и пробният код се прескача.\nЗадача 3. Първата грешка е ImportError: името е choice, а не choise. След тази поправка идва NameError: name 'random' is not defined. Редът from random import choice внася само choice, а името random не се появява в твоя файл."
+    },
+    {
+     "type": "code",
+     "text": "# файл coin.py\nfrom random import choice\n\nprint(choice([\"ези\", \"тура\"]))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза ези или тура, на случаен принцип.\nЗадача 4."
+    },
+    {
+     "type": "code",
+     "text": "# файл files_check.py\nimport os\n\n\ndef missing(names):\n    result = []\n    for name in names:\n        if not os.path.exists(name):\n            result.append(name)\n    return result\n\n\nif __name__ == \"__main__\":\n    print(missing([\"files_check.py\", \"net_takuv.txt\"]))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза ['net_takuv.txt'], когато пускаш файла от неговата папка. os.path.exists търси спрямо текущата папка. Ако пуснеш скрипта от друго място, и двете имена може да се окажат в списъка."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: данни, класове и пакети",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Склад в JSON. В модул stock.py напиши функция total(text). Тя получава JSON текст с продукти и бройки, например {\"ябълки\": 3, \"круши\": 5}, и връща общия брой. Ако текстът не е валиден JSON, връща None. Пробвай с горния текст и с думата грешка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: json.loads, data.values() и sum. Изключението при невалиден текст е json.JSONDecodeError."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Портфейл. В модул wallet.py направи клас Wallet с начална сума. Методът spend(amount) намалява сумата и връща True. Ако парите не стигат, не променя нищо и връща False. Методът balance() връща остатъка. В main.py създай портфейл с 20 евро, опитай да похарчиш 15, после 10 и отпечатай резултатите и остатъка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: конструктор __init__, атрибут self._money и if преди изваждането."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Скоби. Направи пакет structures с модул stack.py, в който е класът Stack с методи push, pop и is_empty. Извън пакета, в brackets.py, напиши функция is_balanced(text). Тя връща True, ако всяка отваряща кръгла скоба има своя затваряща в правилен ред. Провери с (a+b)*(c), с ((a) и с )(."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Отваряща скоба",
+       "text": "сложи я в стека"
+      },
+      {
+       "title": "Затваряща скоба",
+       "text": "извади една; при празен стек отговорът е False"
+      },
+      {
+       "title": "Край на текста",
+       "text": "стекът трябва да е празен"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: в пакета трябва да има файл __init__.py, а импортът е from structures.stack import Stack."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "При задача 7 първо провери самия стек с две-три извиквания. След това пиши функцията за скобите. Така ще знаеш в кой файл да търсиш, ако нещо не тръгне."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5."
+    },
+    {
+     "type": "code",
+     "text": "# файл stock.py\nimport json\n\n\ndef total(text):\n    try:\n        data = json.loads(text)\n    except json.JSONDecodeError:\n        return None\n    return sum(data.values())\n\n\nif __name__ == \"__main__\":\n    print(total('{\"ябълки\": 3, \"круши\": 5}'))\n    print(total(\"грешка\"))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 8 и после None. Низът с JSON е ограден с единични кавички, за да стоят вътре двойните. В try е само редът, който може да се провали при невалиден текст. Функцията приема, че валидният текст е обект с числа за стойности.\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "# файл wallet.py\nclass Wallet:\n    def __init__(self, money):\n        self._money = money\n\n    def spend(self, amount):\n        if amount > self._money:\n            return False\n        self._money -= amount\n        return True\n\n    def balance(self):\n        return self._money\n\n\n# файл main.py\nfrom wallet import Wallet\n\nw = Wallet(20)\nprint(w.spend(15))\nprint(w.spend(10))\nprint(w.balance())"
+    },
+    {
+     "type": "text",
+     "text": "Излиза True, False и 5 на три реда. Долната черта в _money показва, че атрибутът е за вътрешна употреба. Отвън ползваш методите.\nЗадача 7. Файлът structures/__init__.py е празен."
+    },
+    {
+     "type": "code",
+     "text": "# файл structures/stack.py\nclass Stack:\n    def __init__(self):\n        self._items = []\n\n    def push(self, item):\n        self._items.append(item)\n\n    def pop(self):\n        return self._items.pop()\n\n    def is_empty(self):\n        return len(self._items) == 0"
+    },
+    {
+     "type": "code",
+     "text": "# файл brackets.py\nfrom structures.stack import Stack\n\n\ndef is_balanced(text):\n    stack = Stack()\n    for ch in text:\n        if ch == \"(\":\n            stack.push(ch)\n        elif ch == \")\":\n            if stack.is_empty():\n                return False\n            stack.pop()\n    return stack.is_empty()\n\n\nfor sample in [\"(a+b)*(c)\", \"((a)\", \")(\"]:\n    print(sample, is_balanced(sample))"
+    },
+    {
+     "type": "code",
+     "text": "(a+b)*(c) True\n((a) False\n)( False"
+    },
+    {
+     "type": "text",
+     "text": "Стекът пази отворените скоби. Всяка затваряща маха последната от тях. При )( първият знак заварва празен стек и функцията връща False. При ((a) накрая остава една скоба, затова отговорът пак е False."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист и чак тогава отвори отговора. При колебание направи малък опит в терминала. Един пуснат ред често обяснява повече от дълго четене.\nПрипомни си трите въпроса при проблем с импорт: как се казва файлът, къде се намира и от коя папка пускаш програмата. Четвъртият въпрос е за външните пакети: активна ли е средата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между import circle и from circle import area?",
+       "a": "При първото пишеш circle.area(2). При второто взимаш само името и пишеш area(2)."
+      },
+      {
+       "q": "Какво е __name__ в stock.py, когато друг файл го импортира?",
+       "a": "Низът stock. Стойността __main__ се получава, когато пускаш самия модул."
+      },
+      {
+       "q": "Защо не е добра идея да кръстиш свой файл random.py?",
+       "a": "Твоята папка се проверява преди стандартната библиотека, затова import random ще намери твоя файл вместо истинския модул."
+      },
+      {
+       "q": "Как пускаш модула stack.py от пакета structures, като стоиш в папката на проекта?",
+       "a": "python -m structures.stack. Пише се с точка и без .py."
+      },
+      {
+       "q": "Коя команда записва инсталираните пакети и коя ги инсталира на друг компютър?",
+       "a": "pip freeze > requirements.txt записва списъка. pip install -r requirements.txt инсталира по него, в нова и активна среда."
+      },
+      {
+       "q": "Инсталираш requests, но програмата казва No module named 'requests'. Кое проверяваш?",
+       "a": "Дали средата е активна и дали pip и python са от нея. Помага python -m pip install requests със същия python, с който пускаш файла."
+      },
+      {
+       "q": "Трябва ли папката venv да се праща на приятел заедно с кода?",
+       "a": "Не. Тя е свързана с твоя компютър. Пращаш кода и requirements.txt, а приятелят си прави своя среда."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Самостоятелна задача (около 10 минути). Направи пакет textkit с празен файл __init__.py и модул words.py. В него напиши функция longest(text), която връща най-дългата дума в текста, а при празен текст връща None. Ползвай text.split() и цикъл. Добави пробен код под if __name__ == \"__main__\": и го пусни с python -m textkit.words. После в main.py импортирай функцията, поискай изречение с input и отпечатай най-дългата дума или ясно съобщение при None."
+}

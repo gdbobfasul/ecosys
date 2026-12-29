@@ -1,0 +1,184 @@
+{
+ "id": "programming-012-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: нов проект с рецепти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш репозиторий с рецепти. Задачите се надграждат, затова ги решавай подред. Опитай всяка, преди да отвориш следващия екран. Навсякъде замени ivan с твоето потребителско име."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Първа версия.\nСъздай папка ~/recepti и я направи репозиторий. В нея запиши файл chai.txt с един ред: Вода, чай, мед. Направи commit с ясно съобщение. Линията трябва да се казва main. Покажи историята с по един ред на commit.\nПодсказка: нужни са mkdir, cd, git init, echo със знак >, git add, git commit, git branch -M и git log."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Два файла, които не се качват.\nДобави в папката chernova.txt и pazar.txt. Направи така, че Git да не ги предлага за commit. Провери с кратката форма на git status. После запиши в историята това, което трябва.\nПодсказка: в .gitignore се пише по едно име на ред. Знакът > създава файла, а >> добавя към него."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Сгрешен адрес.\nСъздай в GitHub празно репозитори recepti. После нарочно запиши грешен адрес, в който пише recpti вместо recepti. Опитай да качиш и прочети грешката. Поправи адреса без да триеш нищо и качи отново.\nПодсказка: git remote -v показва какво е записано. Повторно git remote add няма да помогне. Провери и дали токенът има достъп до recepti."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1."
+    },
+    {
+     "type": "code",
+     "text": "mkdir ~/recepti\ncd ~/recepti\ngit init\necho \"Вода, чай, мед\" > chai.txt\ngit add chai.txt\ngit commit -m \"Добавям рецепта за чай\"\ngit branch -M main\ngit log --oneline"
+    },
+    {
+     "type": "code",
+     "text": "3f1c2a9 (HEAD -> main) Добавям рецепта за чай"
+    },
+    {
+     "type": "text",
+     "text": "Първите три реда правят папката и започват историята. echo записва рецептата. add и commit пазят версия. branch -M задава името main. Редът горе е от последната команда; преди него Git отпечатва и съобщения от init и commit.\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "echo \"chernova.txt\" > .gitignore\necho \"pazar.txt\" >> .gitignore\necho \"опит\" > chernova.txt\necho \"мед, лимон\" > pazar.txt\ngit status --short\ngit add .gitignore\ngit commit -m \"Пренебрегвам личните файлове\""
+    },
+    {
+     "type": "code",
+     "text": "?? .gitignore"
+    },
+    {
+     "type": "text",
+     "text": "Двата първи реда записват две имена на два реда. Следват двата файла. status показва само .gitignore, значи другите два се пренебрегват. Самият .gitignore влиза в историята, за да важи и в другите копия.\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "git remote add origin https://github.com/ivan/recpti.git\ngit push -u origin main\ngit remote set-url origin https://github.com/ivan/recepti.git\ngit remote -v\ngit push -u origin main"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред записва грешния адрес без проверка. Грешката излиза при качването:"
+    },
+    {
+     "type": "code",
+     "text": "remote: Repository not found.\nfatal: repository 'https://github.com/ivan/recpti.git/' not found"
+    },
+    {
+     "type": "text",
+     "text": "set-url сменя адреса под името origin. remote -v показва новия на два реда, за fetch и за push. Последната команда качва двата commit-а и запомня връзката. Ако вместо това получиш грешка 403, добави recepti към репозиториите на токена."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: два източника на промени",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Познай какво ще каже Git.\nДобави рецепти limonada.txt и tost.txt, всяка с отделен commit. Преди да пуснеш git status, кажи на глас какво очакваш. Провери, качи и провери пак.\nПодсказка: гледай реда, който започва с Your branch."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Скрипт за качване.\nНапиши kachi.sh. Той пита „Какво промени?“, прави commit с отговора за съобщение, сваля новото от GitHub и качва. Пробвай го с нова рецепта supa.txt.\nПодсказка: read пази отговора. Сложи променливата в кавички след -m. Свалянето е след commit-а и преди качването."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Отхвърлено качване.\nВ сайта създай файл salata.txt и натисни Commit changes. На компютъра, без да сваляш, направи commit с файл banitsa.txt и пусни git push. Оправи отказа. Накрая и двата файла трябва да са на двете места.\nПодсказка: прочети думите в скобите след rejected."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Всичко от нулата.\nПредстави си, че компютърът е сменен. Клонирай репозиторито в ~/recepti-novo. Преди да погледнеш, напиши на лист кои файлове ще има и кои ще липсват. Провери с ls -a.\nПодсказка: в копието идва това, което е в commit-ите. Помисли за трите скрити имена: .git, .gitignore и имената в него."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4."
+    },
+    {
+     "type": "code",
+     "text": "echo \"Лимон, вода, захар\" > limonada.txt\ngit add limonada.txt\ngit commit -m \"Добавям лимонада\"\necho \"Хляб, сирене\" > tost.txt\ngit add tost.txt\ngit commit -m \"Добавям тост\"\ngit status\ngit push\ngit status"
+    },
+    {
+     "type": "text",
+     "text": "Два commit-а стоят локално, затова първият status пише: Your branch is ahead of 'origin/main' by 2 commits. След push вторият пише: Your branch is up to date with 'origin/main'.\nЗадача 5. Файлът kachi.sh:"
+    },
+    {
+     "type": "code",
+     "text": "#!/bin/bash\necho \"Какво промени?\"\nread suobshtenie\ngit add .\ngit commit -m \"$suobshtenie\"\ngit pull --no-rebase --no-edit\ngit push"
+    },
+    {
+     "type": "code",
+     "text": "chmod +x kachi.sh\necho \"Картофи, моркови\" > supa.txt\n./kachi.sh"
+    },
+    {
+     "type": "text",
+     "text": "Скриптът пита и чака отговор. git add . добавя всички промени, включително самия kachi.sh. Личните файлове остават навън заради .gitignore. Кавичките пазят изречението като едно съобщение. Без тях Git приема за съобщение първата дума, а останалите за имена на файлове.\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "echo \"Кори, яйца, сирене\" > banitsa.txt\ngit add banitsa.txt\ngit commit -m \"Добавям баница\"\ngit push\ngit pull --no-rebase --no-edit\ngit push\nls\ngit log --oneline"
+    },
+    {
+     "type": "text",
+     "text": "Първият push дава ! [rejected] с (fetch first). pull слива двете истории, а вторият push минава. ls показва и salata.txt, и banitsa.txt. Най-горе в историята е commit за сливане: Merge branch 'main' of https://github.com/ivan/recepti.\nЗадача 7."
+    },
+    {
+     "type": "code",
+     "text": "cd ~\ngit clone https://github.com/ivan/recepti.git recepti-novo\ncd recepti-novo\nls -a"
+    },
+    {
+     "type": "text",
+     "text": "Ще видиш .git, .gitignore, kachi.sh и седемте рецепти: chai, limonada, tost, supa, salata и banitsa са шест файла с .txt, а заедно с kachi.sh и .gitignore правят осем файла. chernova.txt и pazar.txt липсват. Те съществуват само в старата папка. Ако дискът се повреди, тях не можеш да ги върнеш от GitHub."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: копия, команди и грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и пусни командите още веднъж."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя команда записва версия на твоя компютър и коя я изпраща в GitHub?",
+       "a": "git commit записва версията локално. git push я изпраща."
+      },
+      {
+       "q": "Грешен адрес е записан като origin. Как го сменяш?",
+       "a": "С git remote set-url origin и верния адрес. Проверяваш с git remote -v."
+      },
+      {
+       "q": "Какво означава ahead of 'origin/main' by 2 commits?",
+       "a": "Има два локални commit-а, които още не са качени."
+      },
+      {
+       "q": "Защо в kachi.sh пише \"$suobshtenie\" в кавички?",
+       "a": "За да стигне цялото изречение до Git като едно съобщение, дори когато има интервали."
+      },
+      {
+       "q": "Виждаш rejected (fetch first). Какво правиш?",
+       "a": "git pull --no-rebase --no-edit, после git push."
+      },
+      {
+       "q": "Кои файлове не идват с git clone?",
+       "a": "Тези, които никога не са влизали в commit, например пренебрегнатите с .gitignore."
+      },
+      {
+       "q": "Защо преди git add . е добре да пуснеш git status?",
+       "a": "Виждаш какво ще влезе в commit-а. Така не качваш по погрешка личен файл или токен."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Самостоятелно (около 10 минути). В ~/recepti-novo добави своя рецепта в нов файл и я качи с ./kachi.sh. После влез в ~/recepti, изпълни git pull и покажи новия файл с cat. Накрая сравни git log --oneline в двете папки. Ако компютърът е общ, изпълни git credential-cache exit и излез от GitHub."
+}

@@ -1,0 +1,6 @@
++ JavaScript Destructuring  https://www.w3schools.com/js/js_destructuring.asp
+- Advanced JavaScript objects - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects
++ Destructuring assignment  https://javascript.info/destructuring-assignment
+- How to access data from same name Symbols used as object keys in JavaScript  https://stackoverflow.com/questions/42637453/how-to-access-data-from-same-name-symbols-used-as-object-keys-in-javascript
++ JSON vs JavaScript Object: Important Differences | JSON Atlas  https://jsonatlas.com/en/guides/json-vs-javascript-object/
++ Object.keys() - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys

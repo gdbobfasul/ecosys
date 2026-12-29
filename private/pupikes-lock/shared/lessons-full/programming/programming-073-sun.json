@@ -1,0 +1,196 @@
+{
+ "id": "programming-073-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: функции и гранични случаи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка practice, създай в нея виртуална среда, активирай я и инсталирай pytest. За всяка задача прави два файла: един с кода и един с тестовете. Пускаш само тестовете на текущата задача, например pytest -v test_minutes.py.\nПърво пробвай самостоятелно, после гледай решението на следващия екран. Очакваните стойности смятай на ръка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Часове и минути\nВъв файла minutes.py напиши to_minutes(hours, minutes). Функцията връща общия брой минути. Напиши три теста: часове и минути заедно, само минути, само часове.\nПодсказка: един час има 60 минути."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Билет за музей\nВъв файла tickets.py напиши ticket_price(age). Под 7 години входът е 0 евро. От 7 до 17 включително е 4 евро. От 18 нагоре е 8 евро. При отрицателна възраст функцията дава ValueError.\nПодсказка: провери 6, 7, 17 и 18. Грешната възраст се тества с pytest.raises."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Най-дълга дума\nВъв файла words.py напиши longest_word(words). Функцията връща най-дългата дума от списъка. При две еднакво дълги връща първата. При празен списък връща празен текст.\nПодсказка: пази най-добрата дума досега и започни с \"\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Средна стойност\nВъв файла stats.py напиши average(numbers). Функцията връща средното на числата. При празен списък дава ValueError. Напиши тестове с цели числа, с дробни числа и с празен списък.\nПодсказка: средното е сборът, разделен на броя. За дробните числа ти трябва pytest.approx."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Умножаваш часовете по 60 и добавяш минутите. Трите теста хващат различни пропуски. Ако забравиш + minutes, тестът само с часове ще мине, но другите два ще паднат."
+    },
+    {
+     "type": "code",
+     "text": "# minutes.py\ndef to_minutes(hours, minutes):\n    return hours * 60 + minutes\n\n# test_minutes.py\nfrom minutes import to_minutes\n\ndef test_hours_and_minutes():\n    assert to_minutes(2, 15) == 135\n\ndef test_only_minutes():\n    assert to_minutes(0, 45) == 45\n\ndef test_only_hours():\n    assert to_minutes(1, 0) == 60"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Първо отхвърляш грешната възраст. После проверяваш праговете отдолу нагоре. Щом return се изпълни, функцията приключва, затова във втората проверка не е нужно age >= 7. Типична грешка е age <= 7: тогава дете на 7 влиза безплатно и тестът за 7 пада с assert 0 == 4."
+    },
+    {
+     "type": "code",
+     "text": "# tickets.py\ndef ticket_price(age):\n    if age < 0:\n        raise ValueError(\"Невалидна възраст\")\n    if age < 7:\n        return 0\n    if age < 18:\n        return 4\n    return 8"
+    },
+    {
+     "type": "code",
+     "text": "# test_tickets.py\nimport pytest\nfrom tickets import ticket_price\n\ndef test_around_seven():\n    assert ticket_price(6) == 0\n    assert ticket_price(7) == 4\n\ndef test_around_eighteen():\n    assert ticket_price(17) == 4\n    assert ticket_price(18) == 8\n\ndef test_negative_age():\n    with pytest.raises(ValueError):\n        ticket_price(-1)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Знакът > сменя думата само при по-дълга. Затова при равенство остава първата. С >= би останала последната и тестът за равенство ще падне."
+    },
+    {
+     "type": "code",
+     "text": "# words.py\ndef longest_word(words):\n    best = \"\"\n    for word in words:\n        if len(word) > len(best):\n            best = word\n    return best\n\n# test_words.py\nfrom words import longest_word\n\ndef test_longest():\n    assert longest_word([\"ела\", \"програма\", \"код\"]) == \"програма\"\n\ndef test_tie_returns_first():\n    assert longest_word([\"куб\", \"топ\"]) == \"куб\"\n\ndef test_empty_list():\n    assert longest_word([]) == \"\""
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Проверката за празен списък стои преди делението. Без нея ще получиш ZeroDivisionError. Средното на 0.1 и 0.2 излиза 0.15000000000000002, затова обикновено == 0.15 пада."
+    },
+    {
+     "type": "code",
+     "text": "# stats.py\ndef average(numbers):\n    if len(numbers) == 0:\n        raise ValueError(\"Празен списък\")\n    return sum(numbers) / len(numbers)"
+    },
+    {
+     "type": "code",
+     "text": "# test_stats.py\nimport pytest\nfrom stats import average\n\ndef test_whole_numbers():\n    assert average([4, 6]) == 5\n\ndef test_decimals():\n    assert average([0.1, 0.2]) == pytest.approx(0.15)\n\ndef test_empty_list():\n    with pytest.raises(ValueError):\n        average([])"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: скрита грешка и класове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Хвани грешката\nТази функция трябва да връща най-голямото число от непразен списък. Сложи я във файла highest.py точно както е:"
+    },
+    {
+     "type": "code",
+     "text": "# highest.py\ndef highest(numbers):\n    best = 0\n    for number in numbers:\n        if number > best:\n            best = number\n    return best"
+    },
+    {
+     "type": "text",
+     "text": "Напиши тест, който минава, и тест, който показва грешката. После поправи функцията, без да ползваш max().\nПодсказка: помисли за списък, в който всички числа са под нулата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Опашка на гише\nВъв файла ticket_queue.py напиши клас TicketQueue. join(name) добавя човек в края. serve() маха първия и връща името. size() връща броя на чакащите. serve() при празна опашка дава IndexError. Напиши тестове за реда на обслужване, за броя и за празната опашка.\nПодсказка: ползвай списък, append() и pop(0)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Склад на клуба\nВъв файла inventory.py напиши клас Inventory, който пази бройки по име в речник. count(name) връща бройката, а за непознато име връща 0. add(name, amount) добавя. take(name, amount) взима. Ако няма достатъчно, take дава ValueError и бройката не се променя. Приеми, че amount винаги е положително цяло число.\nНапиши поне четири теста.\nПодсказка: методът get() на речника приема стойност по подразбиране. Другите два метода могат да ползват count()."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Грешката е в best = 0. При отрицателни числа нито едно не е по-голямо от 0 и функцията връща число, което го няма в списъка."
+    },
+    {
+     "type": "code",
+     "text": "# test_highest.py\nfrom highest import highest\n\ndef test_positive_numbers():\n    assert highest([3, 8, 5]) == 8\n\ndef test_negative_numbers():\n    assert highest([-5, -2, -9]) == -2"
+    },
+    {
+     "type": "text",
+     "text": "Първият тест минава, а вторият пада с assert 0 == -2. Поправката е да започнеш с първия елемент от списъка. След нея минават и двата теста."
+    },
+    {
+     "type": "code",
+     "text": "# highest.py\ndef highest(numbers):\n    best = numbers[0]\n    for number in numbers:\n        if number > best:\n            best = number\n    return best"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Опашката пази реда: първият влязъл излиза първи. pop(0) маха елемента с индекс 0 и го връща. Честа грешка е pop() без число. То маха последния и тестът за реда пада."
+    },
+    {
+     "type": "code",
+     "text": "# ticket_queue.py\nclass TicketQueue:\n    def __init__(self):\n        self.people = []\n\n    def join(self, name):\n        self.people.append(name)\n\n    def serve(self):\n        if len(self.people) == 0:\n            raise IndexError(\"Опашката е празна\")\n        return self.people.pop(0)\n\n    def size(self):\n        return len(self.people)"
+    },
+    {
+     "type": "code",
+     "text": "# test_ticket_queue.py\nimport pytest\nfrom ticket_queue import TicketQueue\n\ndef test_first_in_first_out():\n    queue = TicketQueue()\n    queue.join(\"Ани\")\n    queue.join(\"Боби\")\n    assert queue.serve() == \"Ани\"\n    assert queue.serve() == \"Боби\"\n\ndef test_size_after_serve():\n    queue = TicketQueue()\n    queue.join(\"Ани\")\n    queue.join(\"Боби\")\n    queue.serve()\n    assert queue.size() == 1\n\ndef test_serve_empty():\n    queue = TicketQueue()\n    with pytest.raises(IndexError):\n        queue.serve()"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. self.items.get(name, 0) връща стойността за това име, а ако го няма, връща 0. Така add работи и за нов предмет. take първо проверява и чак после променя речника."
+    },
+    {
+     "type": "code",
+     "text": "# inventory.py\nclass Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def count(self, name):\n        return self.items.get(name, 0)\n\n    def add(self, name, amount):\n        self.items[name] = self.count(name) + amount\n\n    def take(self, name, amount):\n        if amount > self.count(name):\n            raise ValueError(\"Няма достатъчно\")\n        self.items[name] = self.count(name) - amount"
+    },
+    {
+     "type": "code",
+     "text": "# test_inventory.py\nimport pytest\nfrom inventory import Inventory\n\ndef test_unknown_item_is_zero():\n    assert Inventory().count(\"мишка\") == 0\n\ndef test_add_twice():\n    store = Inventory()\n    store.add(\"мишка\", 3)\n    store.add(\"мишка\", 2)\n    assert store.count(\"мишка\") == 5\n\ndef test_take_all():\n    store = Inventory()\n    store.add(\"кабел\", 4)\n    store.take(\"кабел\", 4)\n    assert store.count(\"кабел\") == 0"
+    },
+    {
+     "type": "code",
+     "text": "# добави в test_inventory.py\ndef test_take_too_many():\n    store = Inventory()\n    store.add(\"кабел\", 1)\n    with pytest.raises(ValueError):\n        store.take(\"кабел\", 2)\n    assert store.count(\"кабел\") == 1"
+    },
+    {
+     "type": "text",
+     "text": "Накрая напиши само pytest в папката practice. Така се пускат всички тестови файлове наведнъж. Ако имаш точно тестовете от решенията, отчетът завършва с 23 passed."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Провери какво остава в главата. Отговори наум или на лист и чак после отвори отговора."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Функция приема хора от 12 години нагоре. Кои възрасти ще провериш около прага?",
+       "a": "11, 12 и 13. Точно на 12 се вижда дали условието е > или >=."
+      },
+      {
+       "q": "Защо тестът за най-голямо число с [3, 8, 5] не открива best = 0?",
+       "a": "Числата са положителни и всяко от тях може да замени 0. Грешката се вижда при списък само с отрицателни числа."
+      },
+      {
+       "q": "Кога ползваш pytest.approx?",
+       "a": "Когато сравняваш резултат от тип float. Дробните числа се пазят приблизително и == може да даде False."
+      },
+      {
+       "q": "Как проверяваш, че serve() при празна опашка дава IndexError?",
+       "a": "С блок with pytest.raises(IndexError): и извикването queue.serve() вътре в него, с отстъп."
+      },
+      {
+       "q": "Защо всеки тест за склада създава нов Inventory?",
+       "a": "За да е независим. Бройките от един тест не трябва да влияят на друг."
+      },
+      {
+       "q": "Отчетът показва 1 failed, 4 passed. Какво правиш първо?",
+       "a": "Четеш името на падналия тест и редовете с E. После проверяваш на ръка дали грешката е в кода или в очакваната стойност."
+      },
+      {
+       "q": "Пускаш pytest и виждаш collected 0 items. Какво проверяваш?",
+       "a": "Дали си в правилната папка, дали файлът е test_*.py или *_test.py и дали функциите започват с test."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Във файла stack.py напиши клас Stack със списък вътре. push(item) слага елемент отгоре. pop() маха горния и го връща. size() връща броя. pop() при празен стек дава IndexError.\nВъв файла test_stack.py напиши поне четири теста: нов стек има размер 0; последният сложен излиза пръв; размерът намалява след pop(); pop() на празен стек дава IndexError. Пусни pytest -v test_stack.py. После смени за малко pop() на списъка с pop(0), виж кой тест пада и върни кода."
+}

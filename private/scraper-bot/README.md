@@ -43,7 +43,26 @@
 не където пластмасов предмет е улика по разследване. Връща и самото изречение (конкретика).
 Тествано изолирано (`content.py`): рецепта се разпознава, мексиканската отпада; конструкция ✓, улика ✗.
 
+## Универсална задача (`task.py`): търсене по параметри
+Посредник: казваш какво да търси, къде, какво да извлича, какво да прескача и по какво да подбира. Работи без браузър.
+```
+python task.py --query "bootstrap grid" --sources web,mdn --extract text,code --skip-domains pinterest --min-words 200 --max 5
+python task.py --job zadacha.json --out rezultat.json
+```
+| Част | Параметри |
+|---|---|
+| какво да търси | `--query`, `--url` (готова страница); в JSON и `searches` |
+| къде | `--sources` web, wikipedia (`wikipedia:bg`), wikibooks, wiktionary, wikiversity, wikivoyage, mdn, stackoverflow, devto, tatoeba (`tatoeba:ita-bul`), commons |
+| какво да извлича | `--extract` text, snippets, code, lists, images, links, emails, phones, sentences |
+| какво да прескача | `--skip-domains`, `--skip-words`, `--skip-urls`, `--skip-types`, `--skip-topics` |
+| по какво да подбира | `--must-all`, `--any-of`, `--focus` + `--context`, `--types`, `--langs`, `--only-domains`, `--prefer-domains`, `--licenses`, `--min-words`, `--min-score`, `--max-per-domain` |
+
+Същото през сървъра: `POST /task` с JSON (пълният вид е в началото на `task.py`). Отговорът казва и какво е прескочено и защо.
+Спазва `robots.txt` и отказите на сайтовете. Ако общата търсачка спре да пуска, сложи в `.env` безплатен ключ: `scraper_brave_key` или `scraper_ollama_key`.
+Проверка: `python test_task.py`.
+
 ## Файлове
+- `task.py` — универсалната задача (горе).
 - `extract.py` — извличане на имейли/телефони (без зависимости; тестван).
 - `scraper.py` — обхождане на търсачките + събиране (Playwright, мързелив внос).
 - `mailer.py` — SMTP изпращане с прикачен файл, журнал за изпратени, лимит/забавяне.

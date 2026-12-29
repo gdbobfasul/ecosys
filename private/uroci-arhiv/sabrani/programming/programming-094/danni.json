@@ -1,0 +1,50 @@
+{
+ "id": "programming-094",
+ "title": "Bootstrap",
+ "course": "programming",
+ "words": 959,
+ "why": "",
+ "sources": [
+  {
+   "title": "Grid system · Bootstrap v5.2",
+   "url": "https://getbootstrap.com/docs/5.2/layout/grid/",
+   "used": true
+  },
+  {
+   "title": "Difference between col-lg-*, col-md-*, & col-sm-* in Bootstrap 5 ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/bootstrap/difference-between-col-lg-col-md-col-sm-in-bootstrap-5/",
+   "used": true
+  },
+  {
+   "title": "Bootstrap (front-end framework)",
+   "url": "https://en.wikipedia.org/wiki/Bootstrap_%28front-end_framework%29",
+   "used": true
+  },
+  {
+   "title": "Javascript/Jquery runs fast in desktop browsers, but slow in mobile/smartphone browsers...should I split my site up and use jQuery Mobile?",
+   "url": "https://stackoverflow.com/questions/24144077/javascript-jquery-runs-fast-in-desktop-browsers-but-slow-in-mobile-smartphone-b",
+   "used": false
+  },
+  {
+   "title": "Grid system · Bootstrap",
+   "url": "https://getbootstrap.com/docs/4.0/layout/grid/",
+   "used": true
+  },
+  {
+   "title": "BootStrap 5 Layout Grid System - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/bootstrap/bootstarp-5-layout-grid-system/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "grid-layout",
+   "caption": "Схема на мрежа от колони, илюстрираща структурата на Bootstrap",
+   "search": "Grid layout",
+   "by": "Isomorphism3000",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:American_Grid_Comparison.jpg"
+  }
+ ],
+ "sentences": []
+}

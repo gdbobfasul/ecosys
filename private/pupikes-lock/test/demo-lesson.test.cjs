@@ -14,6 +14,22 @@ let n = 0, bad = 0; const test = async (t, f) => { try { await f(); n++; console
     assert.strictEqual(JSON.stringify([s.store.enrollments, s.store.groups, s.store.ledger, s.store.payments]), was);
     assert(last('unlock')); const a = (s.store.answers || []).length; say({ type: 'train-answer', id: r.id, text: 'проба', course }); await z(300); assert.strictEqual((s.store.answers || []).length, a); assert(!last('courses').ids.includes(r.id));
   });
+  await test('смяна на езика: отвореният примерен урок идва пак на новия език, със същия номер', async () => {
+    s._demoMs = 60000; const r = s.cmd({ action: 'demo', code, payload: { course: 'programming' } }); await z(100); const titles = new Set();
+    for (const [lang, id] of [['de', r.id], ['ja', r.id], ['ar'], ['ru']]) { got.length = 0; say({ type: 'lang', lang, id }); await z(400); const m = last('course-data'); assert(m, lang); const x = SEAL.openCourse(PUB, code, m); assert.strictEqual(x.enrollment.id, r.id); assert.strictEqual(x.lang, lang); titles.add(x.course.lessons[0].title); }
+    assert.strictEqual(titles.size, 4); assert(!s.store.enrollments.length);
+    const r2 = s.cmd({ action: 'demo', code, payload: { course: 'ai' } }); await z(100); assert.deepStrictEqual(last('courses').ids, [r2.id]);
+  });
+  await test('избран урок: 219-ият ден от двегодишния курс, практикум и изпит; номерът е този от списъка', async () => {
+    const all = s.cmd({ action: 'demoList', payload: { course: 'programming', period: 'y2', lang: 'bg' } }); assert(all.ok && all.list.length > 312); const exam = all.list.find((x) => /^(ТЕСТ|ИЗПИТ|ЗАЩИТА)/.test(x.title)), week = all.list.find((x) => /практикум/i.test(x.title));
+    for (const x of [all.list[218], week, exam, all.list[all.list.length - 1]]) { assert(x); got.length = 0; const r = s.cmd({ action: 'demo', code, payload: { course: 'programming', period: 'y2', no: x.no } }); assert(r.ok, r.error); await z(400); const L = new Lessons(); L.set(SEAL.openCourse(PUB, code, last('course-data'))); const l = L.due(Date.now()); assert.strictEqual(l.no, x.no); say({ type: 'lang', lang: 'bg', id: r.id }); await z(300); L.set(SEAL.openCourse(PUB, code, last('course-data'))); assert.strictEqual(L.open(String(r.id), Date.now()).lesson.title, x.title); }
+    assert.strictEqual(all.list[218].no, 219); assert.strictEqual(all.list[0].full, true); assert.strictEqual(exam.full, false); assert.strictEqual(s.cmd({ action: 'demo', code, payload: { course: 'programming', no: 99999 } }).ok, false);
+  });
+  await test('примерен урок на самия администраторски компютър (№1): идва подписан, езикът му се сменя, нищо не се записва', async () => {
+    const own = []; s.onOwnLesson = (m, demo) => own.push([m, demo]); const was = JSON.stringify([s.store.enrollments, s.store.answers, s.store.ledger]), r = s.cmd({ action: 'demo', code: 'ADMIN', payload: { course: 'programming', period: 'y2', no: 1 } }); assert(r.ok, r.error);
+    const open = () => SEAL.openCourse(PUB, 'ADMIN', own.filter(([m]) => m.type === 'course-data').pop()[0]), L = new Lessons(); assert(own[0][0].type === 'courses' && own[0][1] && own[0][0].ids.includes(r.id)); L.set(open()); assert.strictEqual(L.due(Date.now()).no, 1);
+    s.ownLang({ type: 'lang', lang: 'ru', id: r.id }); assert.strictEqual(open().lang, 'ru'); assert.strictEqual(open().enrollment.id, r.id); assert.strictEqual(JSON.stringify([s.store.enrollments, s.store.answers, s.store.ledger]), was);
+  });
   await test('непознат курс и изключен компютър: ясен отказ', async () => { assert.strictEqual(s.cmd({ action: 'demo', code, payload: { course: 'няма' } }).ok, false); ws.close(); await z(150); assert.strictEqual(s.cmd({ action: 'demo', code, payload: { course: 'ai' } }).error, 'offline'); });
   s.stop(); console.log(`\n== Общо: ${n} успешни, ${bad} провалени ==`); process.exit(bad ? 1 : 0);
 })();

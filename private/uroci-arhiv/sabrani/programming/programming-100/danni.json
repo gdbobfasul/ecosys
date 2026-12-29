@@ -1,0 +1,41 @@
+{
+ "id": "programming-100",
+ "title": "JavaScript: функции",
+ "course": "programming",
+ "words": 1089,
+ "why": "",
+ "sources": [
+  {
+   "title": "JavaScript Callbacks",
+   "url": "https://www.w3schools.com/js/js_callback.asp",
+   "used": true
+  },
+  {
+   "title": "Arrow function expressions - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions",
+   "used": true
+  },
+  {
+   "title": "What is a Callback Function in JavaScript? JS Callbacks Example Tutorial",
+   "url": "https://www.freecodecamp.org/news/what-is-a-callback-function-in-javascript-js-callbacks-example-tutorial/",
+   "used": true
+  },
+  {
+   "title": "Window: setTimeout() method - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout",
+   "used": true
+  },
+  {
+   "title": "What is a Callback Function in JavaScript?",
+   "url": "https://www.freecodecamp.org/news/what-is-a-callback-function-in-javascript/",
+   "used": true
+  },
+  {
+   "title": "JavaScript Arrow Functions",
+   "url": "https://www.w3schools.com/js/js_arrow_function.asp",
+   "used": true
+  }
+ ],
+ "photos": [],
+ "sentences": []
+}

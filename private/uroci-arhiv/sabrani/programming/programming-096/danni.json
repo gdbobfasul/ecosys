@@ -1,0 +1,58 @@
+{
+ "id": "programming-096",
+ "title": "Достъпност (a11y)",
+ "course": "programming",
+ "words": 1060,
+ "why": "",
+ "sources": [
+  {
+   "title": "Web Accessibility: Understanding Colors and Luminance - Accessibility | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Colors_and_Luminance",
+   "used": true
+  },
+  {
+   "title": "Tips for Better Keyboard Navigation in Web Apps",
+   "url": "https://blog.openreplay.com/tips-better-keyboard-navigation-web-apps/",
+   "used": true
+  },
+  {
+   "title": "Understanding Success Criterion 1.4.3: Contrast (Minimum) | WAI | W3C",
+   "url": "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html",
+   "used": true
+  },
+  {
+   "title": "Keyboard Navigation Patterns for Complex Widgets: A Complete ARIA Guide (2026) | UXPin",
+   "url": "https://www.uxpin.com/studio/blog/keyboard-navigation-patterns-complex-widgets/",
+   "used": true
+  },
+  {
+   "title": "How to group form inputs accessibly without a fieldset?",
+   "url": "https://stackoverflow.com/questions/48265742/how-to-group-form-inputs-accessibly-without-a-fieldset",
+   "used": true
+  },
+  {
+   "title": "Color contrast - Accessibility | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "keyboard-focus",
+   "caption": "Клавиатура с видима фокусна рамка около бутон",
+   "search": "Computer keyboard",
+   "by": "Me (User:Ysangkok). Artwork made by NCR, because they made the keyboard.",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Keyboard_keys_with_light.jpg"
+  },
+  {
+   "id": "high-contrast-text",
+   "caption": "Табела с висок контраст между текст и фон",
+   "search": "Signage",
+   "by": "Martinvl",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:M27_DLS.JPG"
+  }
+ ],
+ "sentences": []
+}

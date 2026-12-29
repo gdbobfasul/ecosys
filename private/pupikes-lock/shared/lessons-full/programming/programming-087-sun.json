@@ -1,0 +1,249 @@
+{
+ "id": "programming-087-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: редове, центриране, списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи папка drills с index.html и style.css. За всяка задача замени съдържанието на body и правилата под общите два реда. Опитай първо без да гледаш решението. Дай си около 3 минути на задача."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Упражнения</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <!-- тук идва HTML на задачата -->\n</body>\n</html>"
+    },
+    {
+     "type": "code",
+     "text": "* { box-sizing: border-box; }\nbody { margin: 0; padding: 16px; font-family: Arial, sans-serif; }"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Лента с инструменти. Три бутона „Отвори“, „Запази“ и „Изтрий“ стоят в десния край на сива лента, на 8px един от друг.\nПодсказка: цялото свободно място трябва да остане преди първия бутон."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Кръгла значка. Кръг с диаметър 120px и голямо число 7 точно в средата му.\nПодсказка: самият кръг може да е flex контейнер. border-radius: 50% прави квадрата кръгъл."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Класация. Три отбора един под друг. Във всеки ред името е вляво, а точките са вдясно. Списъкът е широк най-много 300px и няма точки отпред.\nПодсказка: трябват ти два flex контейнера с различна посока."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Изход в края. Връзките „Табло“, „Задачи“ и „Оценки“ са вляво, а „Изход“ е сам в десния край на същия ред. Не слагай връзките в групи.\nПодсказка: margin със стойност auto поглъща свободното място. Приложи го от правилната страна."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"tools\">\n  <button type=\"button\">Отвори</button>\n  <button type=\"button\">Запази</button>\n  <button type=\"button\">Изтрий</button>\n</div>\n\n/* style.css */\n.tools {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  background: #e2e8f0;\n}"
+    },
+    {
+     "type": "text",
+     "text": "display: flex нарежда бутоните в ред. justify-content: flex-end ги събира в края. gap дава разстоянието, а padding ги отделя от ръба. На екрана: сива лента с три бутона вдясно."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"badge\">7</div>\n\n/* style.css */\n.badge {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  width: 120px;\n  height: 120px;\n  border-radius: 50%;\n  background: #f59e0b;\n  font-size: 48px;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Текстът вътре във flex контейнер също се държи като елемент, затова двете свойства го центрират. width и height са равни и дават квадрат, а border-radius го закръгля. На екрана: оранжев кръг със 7 в средата.\nТипична грешка: само text-align: center. Числото се центрира хоризонтално, но остава горе. Съобщение няма. Оправя се с трите реда за flex."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3:"
+    },
+    {
+     "type": "code",
+     "text": "<ul class=\"scores\">\n  <li><span>Комета</span><span>320 т.</span></li>\n  <li><span>Мълния</span><span>275 т.</span></li>\n  <li><span>Вихър</span><span>190 т.</span></li>\n</ul>\n\n/* style.css */\n.scores {\n  display: flex; flex-direction: column; gap: 8px;\n  max-width: 300px; margin: 0; padding: 0; list-style: none;\n}\n.scores li {\n  display: flex; justify-content: space-between;\n  padding: 8px 12px; background: #e0f2fe;\n}"
+    },
+    {
+     "type": "text",
+     "text": ".scores е колона от три реда. Всеки li е отделен ред с две деца, затова space-between ги праща в двата края. margin, padding и list-style махат обичайния вид на списък. На екрана: три светлосини ивици с имена вляво и точки вдясно."
+    },
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "<nav class=\"bar\">\n  <a href=\"#\">Табло</a>\n  <a href=\"#\">Задачи</a>\n  <a href=\"#\">Оценки</a>\n  <a class=\"exit\" href=\"#\">Изход</a>\n</nav>\n\n/* style.css */\n.bar {\n  display: flex;\n  gap: 16px;\n  padding: 12px;\n  background: #fef3c7;\n}\n.exit { margin-left: auto; }"
+    },
+    {
+     "type": "text",
+     "text": "margin-left: auto взема цялото свободно място пред „Изход“ и го избутва вдясно. Другите три връзки остават събрани вляво. На екрана: жълта лента с три връзки в началото и една в края.\nОпит: премести class=\"exit\" на „Оценки“. Тогава вдясно отиват „Оценки“ и „Изход“."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: размери и цяла страница",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи са по-трудни. Преди да пишеш код, отговори си: кой е контейнерът, в каква посока реди и кой елемент трябва да расте."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Задача",
+      "Контейнер",
+      "Какво се упражнява"
+     ],
+     "rows": [
+      [
+       "5. Профил",
+       "картата",
+       "кой расте и кой не се свива"
+      ],
+      [
+       "6. Галерия",
+       "списъкът с плочки",
+       "пренасяне и растеж"
+      ],
+      [
+       "7. Страница",
+       "body",
+       "колона с растяща средна част"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Профил. Вляво има кръг 60 на 60px с буквата Р. Вдясно има заглавие „Робо-клуб“ и дълъг абзац. Картата е широка най-много 360px. Кръгът трябва да остане кръг, колкото и дълъг да е текстът. Той стои горе, а не по средата на височината.\nПодсказка: едно свойство забранява свиването. Друго спира разтягането по височина."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Галерия. Шест плочки с числата от 1 до 6. Всяка е висока 80px и има начална ширина 150px. Плочките растат и се пренасят. Разстоянието между тях е 10px, а галерията е широка най-много 500px. Числото е в средата на плочката.\nПреди да презаредиш, сметни по колко плочки ще има на ред при 500px и при 350px.\nПодсказка: за n плочки трябват 150 · n пиксела плюс (n − 1) празнини по 10px."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Страница с долен колонтитул. Горе е header, после main, накрая footer. Текстът в main е само едно изречение, но footer трябва да е в дъното на прозореца.\nПодсказка: направи body колона, висока поне колкото прозореца. Само една от трите части трябва да расте."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"profile\">\n  <div class=\"avatar\">Р</div>\n  <div class=\"info\">\n    <h3>Робо-клуб</h3>\n    <p>Събираме се всяка събота, сглобяваме малки машини и пробваме как се движат по пода на залата.</p>\n  </div>\n</div>"
+    },
+    {
+     "type": "code",
+     "text": ".profile {\n  display: flex; align-items: flex-start; gap: 12px;\n  max-width: 360px; padding: 12px; border: 1px solid #999999;\n}\n.avatar {\n  display: flex; justify-content: center; align-items: center;\n  flex-shrink: 0;\n  width: 60px; height: 60px;\n  border-radius: 50%; background: #a7f3d0; font-size: 24px;\n}\n.info { flex: 1; }\n.info h3, .info p { margin: 0; }"
+    },
+    {
+     "type": "text",
+     "text": "align-items: flex-start държи кръга горе и не разтяга децата. flex-shrink: 0 забранява свиването на кръга. flex: 1 дава на текста останалото място. Кръгът сам е flex контейнер, за да центрира буквата. На екрана: карта с рамка, зелен кръг вляво и текст на няколко реда до него.\nОпит: изтрий flex-shrink: 0 и flex: 1. Кръгът се сплесква в елипса, защото дългият текст го притиска. Върни двата реда."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"gallery\">\n  <div class=\"tile\">1</div>\n  <div class=\"tile\">2</div>\n  <div class=\"tile\">3</div>\n  <div class=\"tile\">4</div>\n  <div class=\"tile\">5</div>\n  <div class=\"tile\">6</div>\n</div>\n\n/* style.css */\n.gallery { display: flex; flex-wrap: wrap; gap: 10px; max-width: 500px; }\n.tile {\n  flex: 1 1 150px; height: 80px;\n  display: flex; justify-content: center; align-items: center;\n  background: #ddd6fe;\n}"
+    },
+    {
+     "type": "text",
+     "text": "При 500px три плочки искат 470px, а четири искат 630px. Затова има два реда по три, всяка по 160px. При 350px две искат 310px, а три искат 470px. Получават се три реда по две, всяка по 170px.\nВътрешният flex центрира числото. На екрана: лилави плочки в равна решетка."
+    },
+    {
+     "type": "text",
+     "text": "Решение 7. Тук правилото за body идва след общите редове и ги допълва."
+    },
+    {
+     "type": "code",
+     "text": "<header>Моят дневник</header>\n<main><p>Днес упражнявам Flexbox.</p></main>\n<footer>Край на страницата</footer>\n\n/* style.css */\nbody {\n  display: flex;\n  flex-direction: column;\n  min-height: 100vh;\n  padding: 0;\n}\nheader, footer { padding: 12px; background: #1e293b; color: white; }\nmain { flex: 1; padding: 12px; }"
+    },
+    {
+     "type": "text",
+     "text": "body става колона, висока поне 100vh, тоест колкото прозореца. main с flex: 1 взема свободната височина и избутва footer надолу. На екрана: тъмна лента горе, текст под нея и тъмна лента в самото дъно.\nТипична грешка: min-height: 100 без мерна единица. Chrome показва Invalid property value и footer се качва под текста. Поправка: min-height: 100vh."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери какво остана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същото свойство и я напиши пак по памет."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Свободно място",
+     "items": [
+      {
+       "title": "justify-content",
+       "text": "раздава го по главната ос"
+      },
+      {
+       "title": "flex-grow",
+       "text": "дава го на елементите"
+      },
+      {
+       "title": "margin: auto",
+       "text": "събира го от избрана страна"
+      },
+      {
+       "title": "flex-wrap",
+       "text": "пренася, когато мястото не стига"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как пращаш всички бутони в края на един ред?",
+       "a": "На контейнера: display: flex и justify-content: flex-end."
+      },
+      {
+       "q": "Как пращаш само последната връзка вдясно?",
+       "a": "С margin-left: auto на нея. Свободното място застава пред връзката."
+      },
+      {
+       "q": "Защо text-align: center не стига за число в средата на кръг?",
+       "a": "Той подравнява само хоризонтално. С flex добавяш и align-items: center за височината."
+      },
+      {
+       "q": "Какво прави flex-shrink: 0?",
+       "a": "Забранява на елемента да се свива, когато мястото в контейнера не стига."
+      },
+      {
+       "q": "Колко плочки с начална ширина 150px и gap 10px се събират в 640px при wrap?",
+       "a": "Четири: 4 · 150 + 3 · 10 = 630px, а това е по-малко от 640px."
+      },
+      {
+       "q": "Защо в задача 7 расте main, а не footer?",
+       "a": "flex: 1 е на main, затова той взема свободната височина. footer остава колкото съдържанието си и отива в дъното."
+      },
+      {
+       "q": "При flex-direction: column накъде мести justify-content?",
+       "a": "Нагоре и надолу, защото главната ос вече е вертикална."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Самостоятелна задача (около 10 минути): направи лента на музикален плейър.\n1. Отляво сложи име на песен, в средата три бутона „Назад“, „Пусни“ и „Напред“, а отдясно времето 2:35.\n2. Лентата е flex контейнер с space-between и align-items: center. Дай ѝ тъмен фон, светъл текст и padding.\n3. Групирай бутоните в div, който също е flex контейнер с gap: 8px.\n4. Добави flex-wrap: wrap и gap на лентата.\n5. Провери при 360px: всичко да се вижда и да няма хоризонтално превъртане."
+}

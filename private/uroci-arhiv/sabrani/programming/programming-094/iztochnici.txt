@@ -1,0 +1,6 @@
++ Grid system · Bootstrap v5.2  https://getbootstrap.com/docs/5.2/layout/grid/
++ Difference between col-lg-*, col-md-*, & col-sm-* in Bootstrap 5 ? - GeeksforGeeks  https://www.geeksforgeeks.org/bootstrap/difference-between-col-lg-col-md-col-sm-in-bootstrap-5/
++ Bootstrap (front-end framework)  https://en.wikipedia.org/wiki/Bootstrap_%28front-end_framework%29
+- Javascript/Jquery runs fast in desktop browsers, but slow in mobile/smartphone browsers...should I split my site up and use jQuery Mobile?  https://stackoverflow.com/questions/24144077/javascript-jquery-runs-fast-in-desktop-browsers-but-slow-in-mobile-smartphone-b
++ Grid system · Bootstrap  https://getbootstrap.com/docs/4.0/layout/grid/
++ BootStrap 5 Layout Grid System - GeeksforGeeks  https://www.geeksforgeeks.org/bootstrap/bootstarp-5-layout-grid-system/

@@ -1,0 +1,75 @@
+{
+ "id": "programming-095",
+ "title": "Tailwind CSS накратко",
+ "course": "programming",
+ "words": 1017,
+ "why": "",
+ "sources": [
+  {
+   "title": "Styling with utility classes - Core concepts - Tailwind CSS",
+   "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+   "used": true
+  },
+  {
+   "title": "CSS grid layout - CSS | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout",
+   "used": true
+  },
+  {
+   "title": "Utility-First Fundamentals - Tailwind CSS",
+   "url": "https://v3.tailwindcss.com/docs/utility-first",
+   "used": true
+  },
+  {
+   "title": "Buttons - Tailwind CSS",
+   "url": "https://v1.tailwindcss.com/components/buttons",
+   "used": true
+  },
+  {
+   "title": "A complete guide to responsive grids (and how to use them)",
+   "url": "https://www.uxdesigninstitute.com/blog/guide-to-responsive-grids/",
+   "used": false
+  },
+  {
+   "title": "CSS grid layout - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "tailwind-utility-classes",
+   "caption": "Лего кубчета, които символизират класите в Tailwind CSS – малки, независими „кирпички“, от които се сглобява цялостен дизайн без нужда от сложни правила.",
+   "search": "Lego",
+   "by": "Christian Ursilva from København, Danmark",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lego_%26_Lego_Duplo_by_Christian_Ursilva.jpg"
+  },
+  {
+   "id": "responsive-grid",
+   "caption": "Кутия за яйца с редове и колони, която визуализира как работи CSS Grid и адаптивните колони (grid-cols) в Tailwind – елементите се подреждат системно в мрежа.",
+   "search": "Egg carton",
+   "by": "Ischa1",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+  },
+  {
+   "id": "hover-state",
+   "caption": "Светофар, който показва състояния (червено/зелено), аналог на hover ефектите в Tailwind – промяна на цвета или стила при взаимодействие с потребителя.",
+   "search": "Traffic light",
+   "by": "Unisouth",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Modern_British_LED_Traffic_Light.jpg"
+  },
+  {
+   "id": "bootstrap-vs-tailwind",
+   "caption": "Швейцарски нож с много инструменти, който илюстрира разликата: Bootstrap е като готов комплект инструменти (компоненти), докато Tailwind дава свободата да избереш само онези „ножици“, които ти трябват.",
+   "search": "Swiss Army knife",
+   "by": "Francis Flinch",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Soldatenmesser_08-2.JPG"
+  }
+ ],
+ "sentences": [],
+ "again": true
+}

@@ -247,7 +247,8 @@ class LockServer {
         this.saveStore();
       } else if (m.type === 'lang' && code) {                // езикът, избран в Install-n-Learn: за компютъра или за един курс
         const l = this.live.get(code), c = this.store.computers[code] || {}; if (!l || !LL.CODES.includes(m.lang)) return;
-        const e = m.id != null && this.store.enrollments.find(x => x.id === Number(m.id));
+        const e = m.id != null && this.store.enrollments.find(x => x.id === Number(m.id)), demo = l.demo;
+        if (demo && (m.id == null || Number(m.id) === demo.id)) { this._sendDemo(code, m.lang); if (m.id != null) return; }   // примерният урок идва пак, на новия език
         if (e) { if (!((e.code && e.code === code) || (ws.__user && e.user === ws.__user) || (c.kind === 'office' && e.slot != null && Number(e.slot) === c.slot))) return; e.lang = m.lang; this.saveStore(); } else l.lang = ws.__lang = m.lang;
         this._syncEnrolls(code);
       } else if (m.type === 'train-answer' && code) {
@@ -357,22 +358,39 @@ class LockServer {
     const cut = (s) => String(s == null ? '' : s).slice(0, 5000), g = ex.map((_x, i) => { const v = given[i]; return v == null ? null : typeof v === 'object' ? { text: cut(v.text), sec: Number(v.sec) || 0, skip: v.skip === true } : cut(v); }), r = GRADE.score(ex, g);
     return { exam: l.lesson.type === 'exam', no: l.no, score: { percent: r.percent, right: r.right, total: r.total, skipped: r.skipped, cpm: r.cpm, acc: r.acc, wrong: ex.map((x, i) => (r.ok[i] === false ? { q: x.q + (x.type === 'order' || x.type === 'dict' ? ': ' + x.a : ''), a: x.a, v: g[i] && g[i].text != null ? g[i].text : g[i] } : null)).filter(Boolean).slice(0, 40) }, text: ex.map((x, i) => (x.type === 'free' && g[i] ? x.q + '\n' + g[i] : '')).filter(Boolean).join('\n\n') };
   }
-  // Примерен урок: първият урок с упражнения се отваря веднага на компютър в залата, за да се покаже как работи.
-  // Няма записване, плащане и график; отговорите не се пазят. След минута се маха от списъка на компютъра, отвореният урок остава.
-  _demo(code, course) {
-    const c = this.store.computers[code], l = this.live.get(code), period = (CRS.PERIODS[course] || []).slice(-1)[0], sign = this._signKey();
-    if (!c || c.kind !== 'office' || !period) return { ok: false, error: 'not-office' };
-    if (!l || !l.online) return { ok: false, error: 'offline' };
-    const id = this._demoId = Math.max((this._demoId || 0) + 1, Math.floor(Date.now() / 1000)), start = CRS.nextStart(), today = CRS.dateKey(new Date()), lang = l.lang || 'bg';
-    const g = { id, course, period, start, from: '00:00', to: '23:59', go: true }, e = { id, name: '', course, period, place: 'club', slot: c.slot, group: id, groupStart: today, endTs: null };
-    const all = TR.courseData({ groups: [g], enrollments: [e], holidays: this.store.holidays }, e, LL.data(lang)), days = all ? all.group.entries.filter(x => x.kind === 'core').slice(0, 8) : []; if (!days.length) return { ok: false, error: 'bad-enrollment' };
-    const d = EXR.attach({ ...all, group: { ...all.group, start: today, entries: days } }, lang), x = d.group.entries.find(y => d.course.lessons[y.i].ex.length) || d.group.entries[0];   // първият урок с упражнения
-    d.course.lessons = [d.course.lessons[x.i]]; d.group.entries = [{ ...x, i: 0, date: today }];
-    (this._demos = this._demos || new Set()).add(id);
+  // Примерен урок: избран урок от избран курс се отваря веднага на компютър в залата. Без избран номер — първият с упражнения.
+  // Няма записване, плащане и график; отговорите не се пазят. След три часа се маха от списъка на компютъра.
+  _demo(code, { course, period, no }) {
+    const l = this.live.get(code), old = l && l.demo; if (old) { clearTimeout(old.timer); l.demo = null; }
+    const id = this._demoId = Math.max((this._demoId || 0) + 1, Math.floor(Date.now() / 1000)); (this._demos = this._demos || new Set()).add(id);
+    const r = this._sendDemo(code, (l && l.lang) || 'bg', { id, course: String(course || ''), period, no: Number(no) || 0 }); if (!r.ok) return r;
     if (l.status === 'waiting' || l.status === 'expired') this._send(code, { type: 'unlock' });
+    l.demo.timer = setTimeout(() => { const n = this.live.get(code); if (n) n.demo = null; if (n && n.online) this._sendCourses(code, n); }, this._demoMs || 3 * 3600000); l.demo.timer.unref();
+    return r;
+  }
+  _sendCourses(code, n) { this._send(code, { type: 'courses', ids: Object.keys(n.enrolls || {}).map(Number).concat(n.demo ? [n.demo.id] : []), marks: n.marks ? JSON.parse(n.marks) : {} }); }
+  // Всички дни на курса, както ги вижда курсистът (уроци, практикуми, преговори, изпити): номерът е „Урок #…“ на екрана му.
+  _demoCourse(course, period, lang, slot, id) {
+    const all = CRS.PERIODS[course] || [], p = all.includes(period) ? period : all.slice(-1)[0]; if (!p) return null;
+    const g = { id, course, period: p, start: CRS.nextStart(), from: '00:00', to: '23:59', go: true }, e = { id, name: '', course, period: p, place: 'club', slot, group: id, groupStart: CRS.dateKey(new Date()), endTs: null };
+    return TR.courseData({ groups: [g], enrollments: [e], holidays: this.store.holidays }, e, LL.data(lang));
+  }
+  demoList({ course, period, lang }) { const d = this._demoCourse(String(course || ''), period, LL.CODES.includes(lang) ? lang : 'bg', 1, 1); return d ? { ok: true, list: d.group.entries.map((x) => { const l = x.kind === 'core' ? d.course.lessons[x.i] : x.lesson; return { no: x.no, title: l.title, full: !!l.full }; }) } : { ok: false, error: 'bad-enrollment' }; }
+  _sendDemo(code, lang, fresh) {
+    const { id, course, period, no } = fresh || this.live.get(code).demo, c = this.store.computers[code], l = this.live.get(code), sign = this._signKey(), today = CRS.dateKey(new Date());
+    if (!c || c.kind !== 'office' || !CRS.PERIODS[course]) return { ok: false, error: 'not-office' };
+    if (!l || !l.online) return { ok: false, error: 'offline' };
+    const all = this._demoCourse(course, period, lang, c.slot, id), pick = all && (no ? all.group.entries.filter((x) => x.no === no) : all.group.entries.filter((x) => x.kind === 'core').slice(0, 8)); if (!pick || !pick.length) return { ok: false, error: 'bad-enrollment' };
+    const days = new Set(pick.map((x) => x.date)), d = EXR.attach(all, lang, (x) => days.has(x)), of = (x) => (x.kind === 'core' ? d.course.lessons[x.i] : x.lesson), ready = d.group.entries.filter((x) => days.has(x.date)), x = ready.find((y) => (of(y).ex || []).length) || ready[0];
+    d.course.lessons = [of(x)]; d.group.start = today; d.group.entries = [{ ...x, i: 0, date: today }];
+    if (fresh) { l.demo = { id, course, period, no }; this._sendCourses(code, l); }                      // предишният примерен урок си отива
     this._send(code, sign ? SEAL.sealCourse(sign, code, d) : d);
-    setTimeout(() => { const n = this.live.get(code); if (n && n.online) this._send(code, { type: 'courses', ids: Object.keys(n.enrolls || {}).map(Number), marks: n.marks ? JSON.parse(n.marks) : {} }); }, this._demoMs || 60000).unref();
     return { ok: true, id };
+  }
+  // Съобщение от Install-n-Learn на самия администраторски компютър: важи само смяната на езика на примерния урок.
+  ownLang(m) {
+    const l = this.live.get('ADMIN'); if (!l || !LL.CODES.includes(m.lang)) return; if (m.id == null) l.lang = m.lang;
+    if (l.demo && (m.id == null || Number(m.id) === l.demo.id)) this._sendDemo('ADMIN', m.lang);
   }
   _syncEnrolls(only) {
     if (!this._places) return;
@@ -385,7 +403,7 @@ class LockServer {
         now[e.id] = JSON.stringify([e, this.store.groups.find(g => g.id === e.group), this.store.holidays, e.lang || l.lang, this._window(e.id)]); if (was[e.id] !== now[e.id]) { this._send(code, { type: 'enroll', enrollment: this._withDates(e) }); this._queueLessons(code, e, now[e.id]); }
       }
       for (const id in was) if (!now[id]) this._send(code, { type: 'enroll-remove', id: Number(id) });
-      if (Object.keys(was).join() !== Object.keys(now).join() || !l.enrolls || !l.synced || l.marks !== JSON.stringify(marks)) this._send(code, { type: 'courses', ids: Object.keys(now).map(Number), marks });   // които ги няма тук, клиентът маха
+      if (Object.keys(was).join() !== Object.keys(now).join() || !l.enrolls || !l.synced || l.marks !== JSON.stringify(marks)) this._send(code, { type: 'courses', ids: Object.keys(now).map(Number).concat(l.demo ? [l.demo.id] : []), marks });   // които ги няма тук, клиентът маха
       l.enrolls = now; l.synced = true; l.marks = JSON.stringify(marks);
     }
   }
@@ -403,6 +421,7 @@ class LockServer {
       get status() { return sec() ? 'active' : Date.now() - (c().until || 0) < 30 * 60000 ? 'expired' : 'waiting'; },   // половин час след края още може да се удължи
       ws: { readyState: 1, close() {}, send(x) {
         const m = JSON.parse(x), now = Date.now(), from = Math.max(now, c().until || 0);
+        if (m.type === 'courses' || m.type === 'course-data') { if (self.onOwnLesson) self.onOwnLesson(m, !!self.live.get('ADMIN').demo); return; }      // примерният урок на този компютър
         if (m.type === 'grant') c().until = (m.add ? from : now) + (m.sec || m.hours * 3600) * 1000; else if (m.type === 'extend') c().until = from + m.sec * 1000; else if (m.type === 'lock') { c().until = 0; c().user = null; } else return;
         self.saveStore();
       } } };
@@ -807,7 +826,7 @@ class LockServer {
     // ── Обучения (само в Pupikes-Install-n-Learn) ──
     if (action === 'trainOptions') return { ok: true, options: TR.options(S, payload.course), time: CRS.courseTime(payload.course), known: !!LOGIN.find(S.students, payload.user), pass: LOGIN.suggest() };
     if ((action === 'setGroup' && !this._mine(payload.id)) || (['switchToHome', 'reassignEnroll', 'removeEnroll'].includes(action) && !this._mine(id))) return { ok: false, error: 'foreign' };
-    if (action === 'demo') return this._demo(code, String((payload || {}).course || ''));
+    if (action === 'demo') return this._demo(code, payload || {}); if (action === 'demoList') return this.demoList(payload || {});
     if (action === 'enroll') { const r = TR.enroll(S, { name, ...payload }, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'setGroup') { const r = TR.setGroup(S, payload, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }

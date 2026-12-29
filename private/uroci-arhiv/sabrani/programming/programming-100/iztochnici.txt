@@ -1,0 +1,6 @@
++ JavaScript Callbacks  https://www.w3schools.com/js/js_callback.asp
++ Arrow function expressions - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions
++ What is a Callback Function in JavaScript? JS Callbacks Example Tutorial  https://www.freecodecamp.org/news/what-is-a-callback-function-in-javascript-js-callbacks-example-tutorial/
++ Window: setTimeout() method - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
++ What is a Callback Function in JavaScript?  https://www.freecodecamp.org/news/what-is-a-callback-function-in-javascript/
++ JavaScript Arrow Functions  https://www.w3schools.com/js/js_arrow_function.asp
