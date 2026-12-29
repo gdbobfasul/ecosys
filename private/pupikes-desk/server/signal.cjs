@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Version: 1.0253
 // Signaling сървър за Pupikes Remote Desk.
 // Задача: само да сдвои двата компютъра по 9-цифрен ID и да размени offer/answer/ICE.
 // НЕ пренася екрана/файловете — те вървят директно между машините (WebRTC P2P).
@@ -49,11 +50,27 @@ const wss = new WebSocketServer({ server });
 
 function send(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch (_) {} }
 
+// Компютър, който е забил или е останал без ток, не затваря връзката си, а nginx я държи до 24 часа. Затова сървърът сам пита кой е жив.
+const BEAT = Number(process.env.BEAT_MS) || 30000, WAIT = Number(process.env.WAIT_MS) || 4000;
+const drop = (ws) => { const id = idOf.get(ws); if (id && peers.get(id) === ws) peers.delete(id); idOf.delete(ws); try { ws.terminate(); } catch (_) {} };
+setInterval(() => { for (const ws of wss.clients) { if (ws.missed >= 2) { drop(ws); continue; } ws.missed = (ws.missed || 0) + 1; try { ws.ping(); } catch (_) {} } }, BEAT).unref();
+// Жив ли е старият с този номер: отговори ли до WAIT, номерът остава негов
+const alive = (ws) => new Promise((ok) => {
+  if (ws.readyState !== 1) return ok(false);
+  const end = (v) => { clearTimeout(t); ws.off('pong', yes); ws.off('close', no); ok(v); }, yes = () => end(true), no = () => end(false), t = setTimeout(no, WAIT); ws.on('pong', yes); ws.on('close', no); try { ws.ping(); } catch (_) { end(false); }
+});
+
 wss.on('connection', (ws) => {
-  ws.on('message', (buf) => {
-    let m; try { m = JSON.parse(buf.toString()); } catch (_) { return; }
+  ws.missed = 0; ws.on('pong', () => { ws.missed = 0; });
+  ws.on('message', async (buf) => {
+    ws.missed = 0; let m; try { m = JSON.parse(buf.toString()); } catch (_) { return; }
     if (m.type === 'hello' && m.id) {                 // регистрирай този компютър под неговия ID
-      if (peers.has(m.id) && peers.get(m.id) !== ws) { send(ws, { type: 'error', error: 'id-taken' }); return; }
+      const old = peers.get(m.id);
+      if (old && old !== ws) {
+        if (await alive(old)) { send(ws, { type: 'error', error: 'id-taken' }); return; }
+        drop(old); if (ws.readyState !== 1) return;                                       // докато питахме, и новият си е тръгнал
+        if (peers.has(m.id) && peers.get(m.id) !== ws) { send(ws, { type: 'error', error: 'id-taken' }); return; }      // друг го е взел междувременно
+      }
       peers.set(m.id, ws); idOf.set(ws, m.id);
       send(ws, { type: 'hello-ok', id: m.id });
       return;

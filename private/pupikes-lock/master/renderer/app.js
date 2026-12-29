@@ -84,7 +84,9 @@ function buildRow(code) {
   const numBox = document.createElement('div'); numBox.className = 'seqcell'; numBox.append(R.numInput, nrn);
   const doSeq = () => cmd({ action: 'setSeq', code: R.code, value: Number(R.numInput.value) });
   nrn.onclick = doSeq; R.numInput.addEventListener('keydown', e => { if (e.key === 'Enter') { doSeq(); R.numInput.blur(); } });
-  tdNum.appendChild(numBox);
+  // Едър номер: в залата стои вместо полето (там номерът се сменя от „Тип“), а в края на реда се повтаря за всички
+  tdNum.className = 'numcell'; R.no = document.createElement('b'); R.no.className = 'no'; R.tdNo2 = document.createElement('td'); R.tdNo2.className = 'numcell no2'; R.no2 = document.createElement('b'); R.no2.className = 'no'; R.tdNo2.appendChild(R.no2);
+  tdNum.append(R.no, numBox);
 
   // Ползвател — човекът, който ползва машината (редактируем)
   const tdUser = document.createElement('td');
@@ -131,7 +133,7 @@ function buildRow(code) {
   tdHours.appendChild(hoursBox);
 
   R.tdActions = document.createElement('td');
-  tr.append(tdNum, tdUser, R.tdCode, tdMachine, tdType, R.tdSt, R.tdRem, tdHours, R.tdActions);
+  tr.append(tdNum, tdUser, R.tdCode, tdMachine, tdType, R.tdSt, R.tdRem, tdHours, R.tdActions, R.tdNo2);
   applyRowI18n(R);
   return R;
 }
@@ -157,18 +159,21 @@ function showVer(td, c) {
 function rowIcons(td, c) {
   if (!ADMIN() || c.admin || c.virtual || c.kind === 'unassigned' || !window.api || !window.api.getLatest) return;
   const box = document.createElement('div'), n = (c.progs || []).filter((p) => isOld(p)).length, w = shotWait.has(c.code); box.className = 'icons';
-  const icon = (text, tip, go, off) => { const b = document.createElement('button'); b.className = 'shot-tag upd'; b.textContent = text; b.title = tip; b.setAttribute('aria-label', tip + ': ' + c.code); b.disabled = !!off; b.onclick = go; box.appendChild(b); };
+  const icon = (text, tip, go, off) => { const b = document.createElement('button'); b.className = 'shot-tag upd'; if (text[0] === '⟳') b.append(turning(upGoing(c)), text.slice(1)); else b.textContent = text; b.title = tip; b.setAttribute('aria-label', tip + ': ' + c.code); b.disabled = !!off; b.onclick = go; box.appendChild(b); };
   icon('⟳' + (n ? ' ' + n : ''), T('pgOpen'), () => openProgs(c.code)); icon('🖥', T('poOpen'), () => openProgs(c.code, true));
-  icon((w ? '⏳' : '📷') + (c.shots ? ' ' + c.shots : ''), T(c.shots ? 'shOpen' : 'shTake'), () => (c.shots ? openShots(c) : takeShot(c.code)), w || (!c.shots && !c.online)); td.appendChild(box);
+  icon((w ? '⏳' : '📷') + (c.shots ? ' ' + c.shots : ''), T(c.shots ? 'shOpen' : 'shTake'), () => (c.shots ? openShots(c) : takeShot(c.code)), w || (!c.shots && !c.online)); icon(c.crash && CR_GO.includes(c.crash.s) ? '⏳' : '🩺', T('crBtn'), () => openCrash(c.code)); td.appendChild(box);
 }
 // Програмите на един компютър. Старата е бутон: натискането я обновява. Какво има и кое е ново се пита при всяко отваряне.
 let latest = {}, latestOk = true, progCode = null, progRun = false;      // progRun: същият екран, но натискането пуска програмата
 const isOld = (p) => !!latest[p.exe] && (!p.v || older(p.v, latest[p.exe]));
 async function askLatest() { if (!window.api || !window.api.getLatest || !ADMIN()) return; const r = await window.api.getLatest(); if (r) { const was = JSON.stringify(latest); latest = r.map; latestOk = r.ok; if (JSON.stringify(latest) !== was) for (const c of window.__lastList || []) if (rowCache[c.code]) updateRow(rowCache[c.code], c); } if (progCode) drawProgs(); }
-if (!LEARN) { setTimeout(askLatest, 3000); setInterval(askLatest, 600000); }
+if (!LEARN) { setTimeout(askLatest, 3000); setInterval(askLatest, 60000); }
 const GOING = { wait: ['⏳', 'rnsWait'], need: ['⏳', 'rnsWait'], sent: ['⟳', 'pgNow'], run: ['⟳', 'pgNow'], fail: ['✗', 'rnsFail'], refused: ['✗', 'rnsRefused'] };
-const progState = (c, p) => { const u = (c.upd || {})[p.exe]; if (!u || !isOld(p)) return null; if (u.s === 'done') return Date.now() - u.at < 180000 ? { icon: '⟳', text: T('pgNow'), busy: true } : null; const g = GOING[u.s]; return g && { icon: g[0], text: T(g[1]), busy: g[0] !== '✗', log: u.log }; };
-const runState = (c, p) => { const u = (c.opn || {})[p.exe]; if (!u || Date.now() - u.at > 200000) return null; if (u.s === 'done') return Date.now() - u.at < 15000 ? { icon: '✓', text: T('poDone') } : null; const g = GOING[u.s]; return g && { icon: g[0], text: g[0] === '✗' ? (/OLD VERSION/.test(u.log) ? T('rnOld') : T(g[1])) : T('poNow'), busy: g[0] !== '✗', log: u.log }; };
+// Каква е грешката: познатите — с думи, и винаги точният текст от компютъра.
+const errText = (log, exe) => { const l = String(log || '').split('\n').map((x) => x.trim()).filter((x) => x && !/^(exit \d+|OK: .*|DOWNLOAD .*|INSTALL)$/.test(x)), own = l.find((x) => x.startsWith('ERROR: ' + exe + ': ')), raw = (own ? own.slice(exe.length + 9) : l.join(' ')).slice(0, 300), k = /HTTP 40[13]/.test(raw) ? 'erAuth' : /EBUSY|EPERM|EACCES/.test(raw) ? 'erBusy' : /INTERRUPTED/.test(raw) ? 'erStop' : /fetch failed|HTTP \d|ENOTFOUND|ECONN|ETIMEDOUT|terminated/.test(raw) ? 'erNet' : /ENOSPC/.test(raw) ? 'erDisk' : ''; return k ? T(k) + ' (' + raw + ')' : raw; };
+const badText = (key, u, exe) => { const e = errText(u.log, exe); return T(key) + (e ? ': ' + e : ''); };
+const progState = (c, p) => { const u = (c.upd || {})[p.exe]; if (!u || !isOld(p)) return null; if (u.s === 'done') return Date.now() - u.at < 180000 ? { icon: '⟳', text: T('pgNow'), busy: true } : null; const g = GOING[u.s]; return g && { icon: g[0], text: getText(u.log) || (u.s === 'fail' ? badText(g[1], u, p.exe) : T(g[1])), busy: g[0] !== '✗', log: getText(u.log) || u.log }; };
+const runState = (c, p) => { const u = (c.opn || {})[p.exe]; if (!u || Date.now() - u.at > 200000) return null; if (u.s === 'done') return Date.now() - u.at < 15000 ? { icon: '✓', text: T('poDone') } : null; const g = GOING[u.s]; return g && { icon: g[0], text: g[0] === '✗' ? (/OLD VERSION/.test(u.log) ? T('rnOld') : u.s === 'fail' ? badText(g[1], u, p.exe) : T(g[1])) : T('poNow'), busy: g[0] !== '✗', log: u.log }; };
 function drawProgs() {
   const c = (window.__lastList || []).find((x) => x.code === progCode); if (!c) return closeProgs();
   $('#pgName').textContent = (progRun ? '🖥 ' : '⟳ ') + (c.kind === 'office' ? '№' + c.slot + ' ' : '') + ((c.name && c.name !== String(c.seq) ? c.name : c.host) || c.code); $('#pgWhen').textContent = c.code + (c.online ? '' : ' · ' + T('stOffline')); $('#pgClose').textContent = T('shClose');
@@ -182,9 +187,110 @@ function drawProgs() {
   }
 }
 async function updateProg(exe) { const r = await window.api.ask({ action: progRun ? 'open' : 'update', code: progCode, payload: { apps: [exe] } }); if (r && !r.ok) $('#pgMsg').textContent = T(r.error === 'offline' ? 'poOff' : RUN_BAD[r.error] || 'rmError'); else drawProgs(); }
+// „Update All Office / Home“: всяка стара програма на всеки компютър от групата, със същата команда като единичния бутон.
+// Изключеният я получава, щом се включи; -office чака клиентът да си тръгне.
+const uaBusy = { office: false, home: false };
+// Обновява ли се нещо на този компютър точно сега. Изключен компютър и -office, който чака клиента да си тръгне, не се броят: те само чакат.
+const upGoing = (c) => c.online && (c.progs || []).some((p) => { const s = isOld(p) && progState(c, p); return s && s.busy && (s.icon === '⟳' || c.status !== 'active'); });
+// Въртящото се кръгче. Редът се чертае наново всяка секунда, затова върви по часовника и не подскача.
+const turning = (on) => { const e = document.createElement('span'); e.textContent = '⟳'; if (on) { e.className = 'turn'; e.style.animationDelay = '-' + Date.now() % 1000 + 'ms'; } return e; };
+const uaPcs = (kind) => (window.__lastList || []).filter((c) => c.kind === kind && !c.admin && !c.virtual), uaName = (c) => (c.kind === 'office' && c.slot != null ? '№' + c.slot : c.name && c.name !== String(c.seq) ? c.name : c.host || c.code);
+const uaOld = (c) => (c.progs || []).filter((p) => isOld(p)), uaTodo = (c) => uaOld(c).filter((p) => { const s = progState(c, p); return !s || !s.busy; }).map((p) => p.exe);
+function drawUpdAll() {
+  const box = $('#updAll'); if (!box) return; if (LEARN || !window.api || !window.api.getLatest) { box.style.display = 'none'; return; } const g = { now: [], wait: [], fail: [], none: [] };
+  for (const [id, kind, key] of [['#uaOffice', 'office', 'uaOffice'], ['#uaHome', 'home', 'uaHome']]) {
+    const pcs = uaPcs(kind), n = pcs.filter((c) => uaTodo(c).length).length, b = $(id), t = ' ' + T(key) + (n ? ' (' + n + ')' : ''), on = uaBusy[kind] || pcs.some(upGoing), key2 = on + t; if (b.dataset.seen !== key2) { b.dataset.seen = key2; b.replaceChildren(turning(on), t); b.setAttribute('aria-busy', on); } b.disabled = uaBusy[kind] || !n;      // няма стара програма или всичко е пратено → изключен
+    for (const c of pcs) { if (!c.progs) { g.none.push(uaName(c)); continue; } const st = uaOld(c).map((p) => { const s = progState(c, p); if (s && s.icon === '✗') g.fail.push('✗ ' + uaName(c) + ' ' + p.exe + ' — ' + s.text); return s; }).filter(Boolean); if (st.some((s) => s.icon === '⟳')) g.now.push(uaName(c)); else if (st.some((s) => s.busy)) g.wait.push(uaName(c)); }
+  }
+  const line = (i, k, a) => a.length && i + ' ' + T(k) + ': ' + a.join(', '), all = [...uaPcs('office'), ...uaPcs('home')], m = [!latestOk && '⚠ ' + T('pgNet'), line('⟳', 'pgNow', g.now), line('⏳', 'rnsWait', g.wait), line('⚠', 'uaNone', g.none)].filter(Boolean).join(' · ') + g.fail.map((x) => '\n' + x).join('') || (all.length && Object.keys(latest).length && !all.some((c) => uaOld(c).length) ? '✓ ' + T('pgLast') : '');
+  if ($('#uaMsg').textContent !== m) $('#uaMsg').textContent = m;
+}
+// „Lock/Unlock All“: един бутон за всички включени компютри в залата (домашните не се заключват). Има ли отключен — заключва всички; иначе отключва.
+// Платеното време спира при заключване и продължава при отключване, както при единичните бутони.
+let laBusy = null;      // 'lock' | 'unlock', докато компютрите отговорят
+const laPcs = () => uaPcs('office').filter((c) => c.online), laOpen = (c) => c.status === 'unlocked' || c.status === 'active';
+function drawLockAll() {
+  const b = $('#laBtn'); if (!b) return; const pcs = laPcs(), open = pcs.filter(laOpen).length, act = laBusy || (open ? 'lock' : 'unlock'), t = (laBusy ? '' : act === 'lock' ? '🔒' : '🔓') + ' ' + T(act === 'lock' ? 'laLock' : 'laUnlock') + ' (' + (act === 'lock' ? open : pcs.length - open) + ')', key = laBusy + t;
+  if (b.dataset.seen !== key) { b.dataset.seen = key; b.replaceChildren(...(laBusy ? [turning(true)] : []), t); b.setAttribute('aria-busy', !!laBusy); } b.disabled = !!laBusy || !pcs.length;
+}
+async function lockAll() {
+  if (laBusy) return; let pcs = laPcs(); const act = pcs.some(laOpen) ? 'lock' : 'unlock', paid = pcs.filter((c) => c.status === 'active'); if (!pcs.length) return;
+  if (act === 'lock' && paid.length && !await uiConfirm(T('laAsk', { list: paid.map(uaName).join(', ') }))) return; if (laBusy) return;
+  laBusy = act; const left = () => laPcs().filter((c) => codes.has(c.code) && laOpen(c) === (act === 'lock')), codes = new Set(laPcs().filter((c) => laOpen(c) === (act === 'lock')).map((c) => c.code)); drawLockAll();
+  try { for (const code of codes) cmd({ action: act, code }); for (let i = 0; i < 50 && left().length; i++) await new Promise((r) => setTimeout(r, 200)); } finally { laBusy = null; drawLockAll(); }
+  const bad = left(); if (bad.length) await uiConfirm(T('laFail', { list: bad.map(uaName).join(', ') }));
+}
+if ($('#laBtn')) $('#laBtn').onclick = lockAll;
+async function updateAll(kind) {
+  if (uaBusy[kind]) return; uaBusy[kind] = true; drawUpdAll();
+  try {
+    for (const c of uaPcs(kind)) if (c.online) await window.api.ask({ action: 'programs', code: c.code }); await askLatest(); await new Promise((r) => setTimeout(r, 4000));      // първо пресен списък от всеки компютър
+    for (const c of uaPcs(kind)) { const apps = uaTodo(c); if (!apps.length) continue; const r = await window.api.ask({ action: 'update', code: c.code, payload: { apps } }); if (!r || !r.ok) { await uiConfirm(uaName(c) + ': ' + T(RUN_BAD[r && r.error] || 'rmError')); break; } }
+  } finally { uaBusy[kind] = false; drawUpdAll(); }
+}
+// Докато тестваме: кой от трите бутона е натиснат, кога и как (master/press-log.cjs → butoni.log)
+if ($('#updAll')) $('#updAll').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || LEARN || !window.api || !window.api.pressed) return;
+  Promise.resolve(window.api.pressed({ button: b.id === 'laBtn' ? (laPcs().some(laOpen) ? 'lock' : 'unlock') : b.id, how: !e.isTrusted ? 'code' : e.detail ? 'mouse' : 'key', x: e.clientX, y: e.clientY })).catch(() => {}); }, true);
+if ($('#uaOffice')) { $('#uaOffice').onclick = () => updateAll('office'); $('#uaHome').onclick = () => updateAll('home'); }
 const progKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeProgs(); } };
 function closeProgs() { progCode = null; $('#progs').style.display = 'none'; document.removeEventListener('keydown', progKey, true); }
 function openProgs(code, run) { progCode = code; progRun = !!run; delete $('#pgList').dataset.seen; $('#progs').style.display = 'flex'; $('#pgClose').onclick = closeProgs; document.addEventListener('keydown', progKey, true); $('#pgClose').focus(); drawProgs(); cmd({ action: 'programs', code }); askLatest(); }
+// Pupikes-Desk на друг компютър: номер, пароли и QR код идват сами оттам и се сменят тук, щом се сменят там.
+let dkCode = null, dkSeen = '', dkSay = '', dkBusy = false, dkAt = '';
+// „DOWNLOAD 66 78 84 45“ и „INSTALL“ от client/get-learn.cjs → текст на избрания език
+const getText = (log) => { const m = /^DOWNLOAD (\d+) (\d+) (\d+) (\d+)$/.exec(log || ''); return m ? T('dlNow', { done: m[1], all: m[2], pct: m[3], left: Math.floor(m[4] / 60) + ':' + String(m[4] % 60).padStart(2, '0') }) : log === 'INSTALL' ? T('dlInst') : ''; };
+const dkKey = (e) => { if (e.key === 'Escape' && $('#modal').style.display === 'none') { e.preventDefault(); closeDesk(); } };
+function closeDesk() { dkCode = null; $('#desk').style.display = 'none'; $('#dkBody').innerHTML = ''; document.removeEventListener('keydown', dkKey, true); }
+function openDesk(code) { dkCode = code; dkSeen = dkSay = ''; $('#desk').style.display = 'flex'; $('#dkClose').onclick = closeDesk; document.addEventListener('keydown', dkKey, true); $('#dkClose').focus(); drawDesk(); }
+async function drawDesk() {
+  const code = dkCode, c = code && (window.__lastList || []).find(x => x.code === code); if (!code) return; if (!c) return closeDesk();
+  const run = c.deskRun || null, going = !!run && ['wait', 'sent', 'run', 'need'].includes(run.s), key = JSON.stringify([code, c.desk, c.online, run, dkSay, dkBusy, dkAt, LANGCUR(), c.name, c.slot]); if (key === dkSeen) return; dkSeen = key;
+  const d = c.desk ? await window.api.desk({ do: 'get', code }) : null; if (dkCode !== code || key !== dkSeen) return;
+  $('#dkName').textContent = '🖥 Pupikes-Desk · ' + (c.kind === 'office' ? '№' + c.slot + ' ' : '') + ((c.name && c.name !== String(c.seq) ? c.name : c.host) || c.code); $('#dkClose').textContent = T('shClose');
+  $('#dkWhen').textContent = c.code + (c.online ? '' : ' · ' + T('stOffline')) + (d && d.until ? ' · ' + T('dkUntil', { time: clock(d.until, true) }) : '');
+  $('#dkMsg').innerHTML = dkBusy ? '<i class="spin"></i>' + esc(getText(dkAt) || T('dkOpening')) : going ? '<i class="spin"></i>' + esc(run.s === 'run' && getText(run.log) || T(run.s === 'run' ? 'dkWait' : run.s === 'need' ? 'rnsNeed' : 'rnsWait')) : dkSay ? esc(dkSay) : run && (run.s === 'fail' || run.s === 'refused') && !d ? '✗ ' + esc(run.s === 'refused' ? T('rnsRefused') : /OLD VERSION/.test(run.log) ? T('rnOld') : run.log) : d ? '' : esc(T('dkNone'));
+  const row = (k, v) => '<label class="dk-r"><span>' + esc(T(k)) + '</span><input readonly value="' + esc(v) + '"><button class="mini" data-copy>' + esc(T('dkCopy')) + '</button></label>';
+  $('#dkBody').innerHTML = (d ? '<div class="dk-qr">' + PSQR.svg(d.id + '\n' + d.full + '\n' + d.view, { ecl: 'M', scale: 7, border: 4, light: '#ffffff', dark: '#000000' }) + '</div>' : '') + '<div class="dk-i">' + (d ? row('dkNo', d.id.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')) + row('dkFull', d.full) + row('dkView', d.view) + '<button class="buy" id="dkGo"' + (dkBusy || !c.online ? ' disabled' : '') + '>▶ ' + esc(T('dkGo')) + '</button> <button class="buy ghost" id="dkLook"' + (dkBusy || !c.online ? ' disabled' : '') + '>👁 ' + esc(T('dkLook')) + '</button> ' : '') + '<button class="buy ghost" id="dkThere"' + (going ? ' disabled' : '') + '>' + esc(T('dkThere')) + '</button></div>';
+  $('#dkBody').onclick = (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; e.preventDefault(); const i = b.previousElementSibling; i.select(); document.execCommand('copy'); b.textContent = '✓'; setTimeout(() => { b.textContent = T('dkCopy'); }, 1200); };
+  const go = async (view) => { if (dkBusy) return; dkBusy = true; dkSay = dkAt = ''; drawDesk(); const tick = setInterval(async () => { dkAt = await window.api.desk({ do: 'at' }).catch(() => '') || ''; drawDesk(); }, 1000), r = await window.api.desk({ do: 'open', code, view }).catch(() => null); clearInterval(tick); dkBusy = false; dkAt = ''; dkSay = r && r.ok ? '' : '✗ ' + (r && r.error === 'old' ? T('dkOld') : T('dkBad') + (r && r.log ? ' (' + r.log + ')' : '')); drawDesk(); };
+  if (d) { $('#dkGo').onclick = () => go(false); $('#dkLook').onclick = () => go(true); }
+  $('#dkThere').onclick = async () => { if (await uiConfirm(sureText('Pupikes-Desk', [c]))) { dkSay = ''; await runAct('run', { preset: 'desk', codes: [code] }); drawDesk(); } };
+}
+
+// 🩺 Логовете при срив на един компютър (master/crash-log.cjs). В залата се взимат наново при всяко отваряне; вкъщи човекът дава съгласие всеки път, затова наново е само с бутона.
+const CR_GO = ['wait', 'sent', 'run', 'need'], CR_RANK = { bsod: 0, power: 0, gpu: 0, hw: 0, heat: 0, disk: 0, mem: 0, svc: 1, upd: 1, off: 2, hang: 3, app: 3 };
+// Кодът на синия екран → коя част най-често е виновна
+const CR_CODE = { gpu: [0x116, 0x117, 0x119, 0x141, 0x10e, 0x113, 0xea], ram: [0x1a, 0x4e, 0x50, 0x12b, 0x2e, 0x19, 0xc5], disk: [0x24, 0x7a, 0x77, 0x7b, 0xed, 0xf4, 0x154], hw: [0x124, 0x9c, 0x101], sys: [0xef, 0xc000021a, 0x74, 0xc0000221], drv: [0xa, 0xd1, 0x9f, 0x3b, 0x7e, 0x1e, 0x133, 0x139, 0xc4, 0xc9, 0xd5] };
+const crCause = (e) => (e.k === 'bsod' ? Object.keys(CR_CODE).find((k) => CR_CODE[k].includes(parseInt(e.d, 16))) || 'unk' : { gpu: 'gpu', hw: 'hw', heat: 'hw', disk: 'disk', mem: 'mem', power: 'pwr' }[e.k]);
+let crCode = null, crSeen = '', crLast = null, crSay = '';
+const crKey = (e) => { if (e.key === 'Escape' && $('#modal').style.display === 'none') { e.preventDefault(); closeCrash(); } };
+function closeCrash() { crCode = null; crLast = null; $('#crash').style.display = 'none'; $('#crBody').innerHTML = ''; document.removeEventListener('keydown', crKey, true); }
+async function askCrash() { const code = crCode; crSay = ''; const r = await window.api.ask({ action: 'crash', code }); if (crCode !== code) return; if (!r || !r.ok) crSay = T(RUN_BAD[r && r.error] || 'rmError'); drawCrash(); }
+function openCrash(code) {
+  crCode = code; crSeen = crSay = ''; crLast = null; const c = (window.__lastList || []).find((x) => x.code === code); $('#crash').style.display = 'flex'; $('#crClose').onclick = closeCrash; $('#crNew').onclick = askCrash; document.addEventListener('keydown', crKey, true); $('#crClose').focus(); drawCrash();
+  if (c && (c.kind === 'office' || !c.crash)) askCrash();
+  $('#crCopy').onclick = () => { if (!crLast) return; const a = document.createElement('textarea'); a.value = crLast.log; $('#crash').appendChild(a); a.select(); document.execCommand('copy'); a.remove(); $('#crCopy').textContent = '✓'; setTimeout(() => { $('#crCopy').textContent = T('dkCopy'); }, 1200); };
+}
+async function drawCrash() {
+  const code = crCode, c = code && (window.__lastList || []).find((x) => x.code === code); if (!code) return; if (!c) return closeCrash();
+  const st = c.crash || null, going = !!st && CR_GO.includes(st.s), key = JSON.stringify([code, st, c.online, crSay, LANGCUR(), c.name, c.slot]); if (key === crSeen) return; crSeen = key;
+  const r = st && !going ? await window.api.ask({ action: 'crash', code, payload: { read: true } }) : null; if (crCode !== code || key !== crSeen) return; if (r && r.last) crLast = r.last;
+  $('#crName').textContent = '🩺 ' + T('crBtn') + ' · ' + (c.kind === 'office' ? '№' + c.slot + ' ' : '') + ((c.name && c.name !== String(c.seq) ? c.name : c.host) || c.code); $('#crClose').textContent = T('shClose'); $('#crNew').textContent = '⟳ ' + T('crNew'); $('#crNew').disabled = going; $('#crCopy').textContent = T('dkCopy'); $('#crCopy').disabled = !crLast;
+  $('#crWhen').textContent = (crLast ? clock(crLast.at, true) : c.code) + (c.online ? '' : ' · ' + T('stOffline'));
+  $('#crMsg').innerHTML = crSay ? '✗ ' + esc(crSay) : going ? '<i class="spin"></i>' + esc(T(!c.online ? 'crOff' : st.s === 'run' ? 'crRead' : 'rnsWait')) : st && st.s === 'refused' ? '✗ ' + esc(T('rnsRefused')) : '';
+  if (!crLast || crLast.s === 'refused') { $('#crBody').innerHTML = ''; return; }
+  const L = crLast.log.split('\n'), of = (k) => L.filter((x) => x.startsWith(k + '|')).map((x) => x.slice(2)), ev = of('E').map((x) => { const [k, t, n, a, ...d] = x.split('|'); return { k, t, n: +n, a, d: d.join('|') }; }).filter((e) => e.k in CR_RANK), part = (t, h) => (h ? '<h3>' + esc(t) + '</h3>' + h : '');
+  const row = (e) => '<div class="cr-e r' + CR_RANK[e.k] + '"><span>' + esc(e.t) + '</span><b>' + esc(T('cr_' + e.k)) + (e.n > 1 ? ' ×' + e.n : '') + '</b>' + (e.a || e.d ? '<small>' + esc([e.a && T('crAlive', { time: e.a }), e.d].filter(Boolean).join(' · ')) + '</small>' : '') + '</div>';
+  if (!of('S').length) { $('#crBody').innerHTML = '<pre>' + esc(crLast.log) + '</pre>'; return; }
+  // Вероятната причина: първо сините екрани (най-новият отпред), после другите системни грешки; „угаснал“ е последно, защото там причина не е записана
+  const bad = ev.filter((e) => CR_RANK[e.k] < 2), off = ev.filter((e) => CR_RANK[e.k] === 2), prog = ev.filter((e) => CR_RANK[e.k] === 3), sys = ev.filter((e) => CR_RANK[e.k] === 0), ord = (e) => (e.k === 'bsod' ? 0 : e.k === 'power' ? 2 : 1), why = [...new Set(sys.slice().sort((a, b) => ord(a) - ord(b)).map(crCause))];
+  const S = of('S'), room = /; \w: (\d+) GB free \/ (\d+) GB/.exec(S.join('\n')); if (!why.includes('disk') && S.some((x) => /^Disk .*: (Warning|Unhealthy)$/.test(x))) why.unshift('disk'); if (room && +room[1] < 10) why.push('full');
+  // Часовникът на компютъра спрямо този на администратора; отчетът пристига до минути след като е направен
+  const now = /now (\d+)\.(\d+) (\d+):(\d+):(\d+)/.exec(S[0] || ''), at = new Date(crLast.at); if (now && Math.abs(new Date(at.getFullYear(), now[2] - 1, +now[1], +now[3], +now[4], +now[5]) - at) > 1800000) why.push('clock');
+  const diag = (why.length ? why : ['none']).map((k) => '<div class="cr-d' + (k === 'none' ? ' ok' : '') + '">' + esc(T('dg_' + k)) + '</div>').join('');
+  $('#crBody').innerHTML = part(T('crDiag'), diag) + part(T('crEvents'), bad.map(row).join('') || '<div class="cr-e"><span>✓</span><b>' + esc(T('crNone')) + '</b></div>') + part(T('cr_off'), off.map(row).join('')) + part(T('crState'), '<pre>' + esc(of('S').join('\n')) + '</pre>') + part(T('crLog'), of('L').length ? '<pre>' + esc(of('L').join('\n')) + '</pre>' : '') + (prog.length ? '<details><summary>' + esc(T('crProgs')) + ' (' + prog.length + ')</summary>' + prog.map(row).join('') + '</details>' : '');
+}
+
 // Unlock: ако до 10 секунди компютърът нито веднъж не се отключи, казва защо. Натиснато след това „Заключи“ (или ново „Отключи“) спира чакането.
 const unlockTry = new Map();
 async function unlockPc(code) {
@@ -213,6 +319,7 @@ function updateRow(R, c) {
   R.c = c;
   applyRowI18n(R);
   setIfNotFocused(R.numInput, c.seq ?? '');
+  { const hall = c.kind === 'office', n = c.kind === 'unassigned' ? '' : String((hall && c.slot != null ? c.slot : c.seq) ?? ''); if (R.no.textContent !== n) R.no.textContent = R.no2.textContent = n; R.no.hidden = !hall; R.numInput.parentNode.hidden = hall; R.no2.hidden = !n; }
   setIfNotFocused(R.userInput, c.student || c.user || ''); if (!LEARN) R.userInput.disabled = c.kind === 'home';      // вкъщи името идва от входа на курсиста
   // име на машината: ако не е зададено — показва hostname (напр. ai-agent13), но е редактируемо
   setIfNotFocused(R.nameInput, (c.name && c.name !== String(c.seq)) ? c.name : (c.host || ''));
@@ -322,8 +429,9 @@ function fillActions(td, c) {
   }
   if (c.virtual) { if (!c.fixed) { wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code }))); td.appendChild(wrap); } studentsOf(td, c); return; }
   if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
-  if (!LEARN) wrap.appendChild(mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })));
-  if (!LEARN) wrap.appendChild(mk(T('aUnlock'), 'unlock', () => unlockPc(c.code)));
+  if (!LEARN) {      // един бутон: отключеният се заключва, заключеният се отключва (модераторът само заключва)
+    const open = laOpen(c), b = open ? mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })) : mk(T('aUnlock'), 'unlock', () => unlockPc(c.code)); b.prepend(open ? '🔒 ' : '🔓 '); wrap.appendChild(b);
+  }
   if (LEARN) wrap.appendChild(mk(T('aTrain'), '', trainCmd(c)));
   const office = c.kind === 'office' && !LEARN;
   if (office && c.online) wrap.appendChild(mk('🎓 ' + T('aDemo'), '', () => demoFlow(c)));
@@ -371,7 +479,7 @@ function fillActions(td, c) {
     }));
   }
   if (!LEARN && ADMIN() && c.kind === 'home' && c.bound && c.bound.length) { const b = mk(T('hbFree'), '', () => cmd({ action: 'freeHome', code: c.code })); b.title = T('hbFreeWhy'); wrap.appendChild(b); }      // развален или сменен компютър, който не може да се деинсталира
-  if (!LEARN && ADMIN() && c.kind !== 'unassigned') { const b = mk('🖥 Pupikes-Desk', '', async () => { if (await uiConfirm(T('rnSure', { what: 'Pupikes-Desk', n: 1, off: c.online ? 0 : 1 }))) { if (await runAct('run', { preset: 'desk', codes: [c.code] })) { runPick = { group: 'pick', codes: new Set([c.code]) }; runForm = null; openView('run'); } } }); wrap.appendChild(b); }
+  if (!LEARN && ADMIN() && c.kind !== 'unassigned' && !c.admin && !c.virtual) wrap.appendChild(mk('🖥 Pupikes-Desk' + (c.desk ? ' ✓' : ''), '', () => openDesk(c.code)));
   if (!LEARN && ADMIN() && c.kind !== 'unassigned') wrap.appendChild(mk(T('rnOne'), '', () => { runPick = { group: 'pick', codes: new Set([c.code]) }; runForm = null; openView('run'); }));
   wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code })));
   td.appendChild(wrap);
@@ -401,7 +509,7 @@ function fillActions(td, c) {
 }
 
 function renderClients(list) {
-  window.__lastList = list; if (progCode) setTimeout(drawProgs, 0);
+  window.__lastList = list; setTimeout(drawUpdAll, 0); setTimeout(drawLockAll, 0); if (progCode) setTimeout(drawProgs, 0); if (dkCode) setTimeout(drawDesk, 0); if (crCode) setTimeout(drawCrash, 0);
   const rows = $('#rows');
   $('#cnt').textContent = list.filter(c => c.online && !c.admin).length;
   $('#empty').style.display = list.length ? 'none' : 'block';
@@ -779,7 +887,7 @@ async function backupFlow() {
   const x = await window.api.backup({ do: 'restore', i: w.i === 'file' ? 'file' : Number(w.i) }); if (x && !x.ok && x.error !== 'cancel') await uiConfirm(T('bkBad'));
 }
 /* ── Команди до компютрите: всички офис, всички домашни или избрани. Формата не се преправя, докато се пише; обновяват се само списъците. ── */
-let runPick = { group: 'office', codes: new Set() }, runForm = null, runSeen = '', runOpen = new Set();
+let runPick = { group: 'office', codes: new Set() }, runForm = null, runSeen = '', runOpen = new Set(), runAuto = false;
 // Заготовки: текстът в тях се сменя преди пращане
 const RUN_EX = [
   ['Windows: optional feature', 'ps', "# Get-WindowsOptionalFeature -Online | Select-Object FeatureName, State\n$r = Enable-WindowsOptionalFeature -Online -FeatureName 'NetFx3' -All -NoRestart\nif ($r.RestartNeeded) { exit 3010 }"],
@@ -791,45 +899,60 @@ const RUN_EX = [
   ['Info', 'ps', "Get-ComputerInfo -Property OsName, OsVersion, WindowsEditionId, CsTotalPhysicalMemory\nGet-CimInstance Win32_VideoController | Select-Object Name, DriverVersion"],
 ];
 const RUN_BAD = { nobody: 'rnNobody', 'no-key': 'rnNoKey', 'bad-app': 'rnBadApp', empty: 'rnEmpty' };
+// Няма ли изключени, изречението за тях се маха: „Изключени: 0“ се четеше като „компютърът е изключен“
+// Въпросът преди пращане казва кои са компютрите, а не само колко са: в залата номерът, вкъщи и името
+const pcTag = (p) => { const name = p.name || ''; return p.kind === 'home' ? '🏠 ' + (/^№/.test(name) ? name : '№' + p.seq + ' ' + name).trim() : /^№/.test(name) ? name.split(' ')[0] : '№' + (p.slot != null ? p.slot : p.seq); };
+const pcList = (l) => l.slice(0, 40).map(pcTag).join(', ') + (l.length > 40 ? ' … +' + (l.length - 40) : '');
+const sureText = (what, to) => { const off = to.filter((p) => !p.online); return T('rnTo', { to: pcList(to), what }) + (off.length ? '\n' + T('rnToOff', { list: pcList(off) }) : ''); };
 async function runAct(action, payload) { const r = await window.api.ask({ action, payload }); if (r && !r.ok) await uiConfirm(T(RUN_BAD[r.error] || 'rmError')); refreshRun(); return r && r.ok; }
 async function refreshRun() {
   const box = $('#run'), D = await window.api.getRuns(); if (!box || !D) return;
   if (!runForm || runForm !== LANGCUR() || !box.firstChild) {
     runForm = LANGCUR(); runSeen = '';
     box.innerHTML = '<div class="rtitle"><b>' + esc(T('rnBtn')) + '</b></div><div class="run-f"><div class="run-g" id="rnTo"></div><div id="rnPcs"></div>' +
-      '<select id="rnWhat"><option value="own">' + esc(T('rnOwn')) + '</option><option value="app">' + esc(T('rnApp')) + '</option><option value="desk">🖥 Pupikes-Desk</option><option value="manager">Pupikes-Manager</option><option value="mfp">Media Feature Pack</option><option value="restart">' + esc(T('rnRestart')) + '</option></select>' +
+      '<select id="rnWhat"><option value="own">' + esc(T('rnOwn')) + '</option><option value="app">' + esc(T('rnApp')) + '</option><option value="desk">🖥 Pupikes-Desk</option><option value="manager">Pupikes-Manager</option><option value="mfp">Media Feature Pack</option><option value="restart">' + esc(T('rnRestart')) + '</option><option value="shutdown">' + esc(T('rnOff')) + '</option></select>' +
       '<div id="rnAppBox"><input id="rnApp" placeholder="VideoLAN.VLC" spellcheck="false"><div class="muted">' + esc(T('rnAppHint')) + '</div></div>' +
       '<div id="rnOwnBox"><input id="rnTitle" maxlength="80" placeholder="' + esc(T('rnTitle')) + '"><div class="run-2"><select id="rnLang"><option value="ps">PowerShell</option><option value="cmd">CMD (.bat)</option><option value="reg">Registry (.reg)</option><option value="bash">Bash (Git Bash)</option></select><select id="rnEx"><option value="">📋 …</option>' + RUN_EX.map((x, i) => '<option value="' + i + '">' + esc(x[0]) + '</option>').join('') + '</select></div><textarea id="rnScript" rows="9" spellcheck="false"></textarea><label><input type="checkbox" id="rnUser"> ' + esc(T('rnUser')) + '</label></div>' +
       '<label id="rnFreeL"><input type="checkbox" id="rnFree"> ' + esc(T('rnFree')) + '</label><div class="muted">' + esc(T('rnHome')) + '</div><button class="buy p" id="rnGo">' + esc(T('rnSend')) + '</button></div><div id="rnList"></div>';
-    const show = () => { const w = $('#rnWhat').value; $('#rnAppBox').hidden = w !== 'app'; $('#rnOwnBox').hidden = w !== 'own'; $('#rnFree').checked = w === 'restart'; }; $('#rnWhat').onchange = show; show(); $('#rnEx').onchange = (e) => { const x = RUN_EX[e.target.value]; e.target.value = ''; if (x) { $('#rnLang').value = x[1]; $('#rnScript').value = x[2]; $('#rnScript').focus(); } };
+    const show = () => { const w = $('#rnWhat').value; $('#rnAppBox').hidden = w !== 'app'; $('#rnOwnBox').hidden = w !== 'own'; $('#rnFree').checked = w === 'restart' || w === 'shutdown'; }; $('#rnWhat').onchange = show; show(); $('#rnEx').onchange = (e) => { const x = RUN_EX[e.target.value]; e.target.value = ''; if (x) { $('#rnLang').value = x[1]; $('#rnScript').value = x[2]; $('#rnScript').focus(); } };
     $('#rnTo').onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) { runPick.group = b.dataset.g; runSeen = ''; refreshRun(); } };
     $('#rnPcs').onchange = (e) => { const c = e.target.value; if (e.target.checked) runPick.codes.add(c); else runPick.codes.delete(c); runSeen = ''; refreshRun(); };
     $('#rnGo').onclick = async () => {
-      const S = (await window.api.getRuns()).pcs, to = runPick.group === 'pick' ? S.filter(p => runPick.codes.has(p.code)) : S.filter(p => p.kind === runPick.group), w = $('#rnWhat').value, off = to.filter(p => !p.online).length;
-      if (!to.length) return uiConfirm(T('rnNobody')); const what = w === 'app' ? $('#rnApp').value.trim() : w === 'own' ? $('#rnTitle').value.trim() || $('#rnScript').value.trim().split('\n')[0].slice(0, 60) : $('#rnWhat').selectedOptions[0].textContent;
-      if (!(await uiConfirm(T('rnSure', { what, n: to.length, off })))) return;
+      const S = (await window.api.getRuns()).pcs, to = runPick.group === 'pick' ? S.filter(p => runPick.codes.has(p.code)) : S.filter(p => p.kind === runPick.group), w = $('#rnWhat').value, off = to.filter(p => !p.online).length, on = to.length - off;
+      if (!to.length || (w === 'shutdown' && !on)) return uiConfirm(T(to.length ? 'rnOffNone' : 'rnNobody')); const what = w === 'app' ? $('#rnApp').value.trim() : w === 'own' ? $('#rnTitle').value.trim() || $('#rnScript').value.trim().split('\n')[0].slice(0, 60) : $('#rnWhat').selectedOptions[0].textContent;
+      if (!(await uiConfirm(w === 'shutdown' ? T('rnOffTo', { to: pcList(to.filter((p) => p.online)) }) : sureText(what, to)))) return;
       if (await runAct('run', { preset: w === 'own' ? null : w, app: $('#rnApp').value, title: $('#rnTitle').value, script: $('#rnScript').value, lang: $('#rnLang').value, as: $('#rnUser').checked ? 'user' : 'admin', free: $('#rnFree').checked, group: runPick.group, codes: [...runPick.codes] })) { $('#rnApp').value = $('#rnTitle').value = $('#rnScript').value = ''; }
     };
     $('#rnList').onclick = async (e) => {
       const b = e.target.closest('[data-do]'); if (!b) return; const id = Number(b.dataset.id), code = b.dataset.code;
       if (b.dataset.do === 'edit') { const r = (await window.api.getRuns()).runs.find(x => x.id === id); if (r) { $('#rnWhat').value = 'own'; show(); $('#rnTitle').value = r.title; $('#rnLang').value = r.lang; $('#rnScript').value = r.plain; $('#rnUser').checked = r.as === 'user'; $('#rnFree').checked = !!r.free; scrollTo(0, 0); } return; }
+      if (b.dataset.do === 'clear') { const auto = !!b.dataset.auto; if (auto || await uiConfirm(T('rnClearSure'))) runAct('runClear', { auto }); return; }
+      if (b.dataset.do === 'auto') { runAuto = !runAuto; runSeen = ''; return refreshRun(); }
       if (b.dataset.do === 'open') { if (!runOpen.delete(id)) runOpen.add(id); runSeen = ''; return refreshRun(); }
       runAct({ again: 'runAgain', one: 'runAgain', stop: 'runStop', drop: 'runDrop' }[b.dataset.do], { id, ...(code && { codes: [code] }) });
     };
   }
-  const key = JSON.stringify([D, runPick.group, [...runPick.codes], [...runOpen]]); if (key === runSeen) return; runSeen = key;
+  const key = JSON.stringify([D, runPick.group, [...runPick.codes], [...runOpen], runAuto]); if (key === runSeen) return; runSeen = key;
   const n = (k) => D.pcs.filter(p => p.kind === k), by = Object.fromEntries(D.pcs.map(p => [p.code, p])), top = $('#rnList').scrollTop;
   $('#rnTo').innerHTML = [['office', T('rnAllOffice') + ' (' + n('office').length + ')'], ['home', T('rnAllHome') + ' (' + n('home').length + ')'], ['pick', T('rnPick')]].map(([g, l]) => '<button class="buy' + (runPick.group === g ? ' on' : ' ghost') + '" data-g="' + g + '">' + esc(l) + '</button>').join('');
+  // Върти се, докато командата работи на включен компютър; щом свърши, изчезва и остава ✓ или ✗
+  const SPIN = '<i class="spin"></i>', goes = (t) => ['sent', 'run'].includes(t.s) && !!(by[t.code] && by[t.code].online);
   const state = (p) => (!p.online ? T('stOffline') : p.run === 'need' ? '⚠ ' + T('rnsNeed') : p.run === 'old' ? '⚠ ' + T('rnOld') : '●');
-  $('#rnPcs').innerHTML = D.pcs.filter(p => runPick.group === 'pick' || p.kind === runPick.group).map(p => '<label class="rrow">' + (runPick.group === 'pick' ? '<input type="checkbox" value="' + esc(p.code) + '"' + (runPick.codes.has(p.code) ? ' checked' : '') + '> ' : '') + '<b>' + esc(p.name) + '</b> <span class="muted">' + esc(p.code) + ' · ' + esc(T(p.kind === 'office' ? 'kOffice' : 'kHome')) + ' · ' + esc(state(p)) + (p.fresh && p.fresh > Date.now() - 30 * 86400000 ? ' · ' + esc(T('rnFresh', { day: new Date(p.fresh).toLocaleDateString('bg-BG') })) : '') + '</span></label>').join('') || '<div class="muted">' + esc(T('rnNobody')) + '</div>';
+  $('#rnPcs').innerHTML = D.pcs.filter(p => runPick.group === 'pick' || p.kind === runPick.group).map(p => '<label class="rrow">' + (runPick.group === 'pick' ? '<input type="checkbox" value="' + esc(p.code) + '"' + (runPick.codes.has(p.code) ? ' checked' : '') + '> ' : '') + '<b>' + esc(p.name) + '</b> <span class="muted">' + esc(p.code) + ' · ' + esc(T(p.kind === 'office' ? 'kOffice' : 'kHome')) + ' · ' + esc(state(p)) + (D.runs.some(r => r.to.some(t => t.code === p.code && goes(t))) ? ' <span class="going">' + SPIN + esc(T('rnsRun')) + '</span>' : '') + (p.fresh && p.fresh > Date.now() - 30 * 86400000 ? ' · ' + esc(T('rnFresh', { day: new Date(p.fresh).toLocaleDateString('bg-BG') })) : '') + '</span></label>').join('') || '<div class="muted">' + esc(T('rnNobody')) + '</div>';
   const ST = { wait: ['⏳', 'rnsWait'], sent: ['⏳', 'rnsRun'], run: ['▶', 'rnsRun'], done: ['✓', 'rnsDone'], reboot: ['✓', 'rnsReboot'], fail: ['✗', 'rnsFail'], refused: ['✗', 'rnsRefused'], need: ['⚠', 'rnsNeed'], stop: ['■', 'rnsStop'] };
   const btn = (d, id, label, code) => '<button class="mini" data-do="' + d + '" data-id="' + id + '"' + (code ? ' data-code="' + esc(code) + '"' : '') + '>' + esc(label) + '</button>';
-  $('#rnList').innerHTML = D.runs.map(r => {
-    const good = r.to.filter(t => t.s === 'done' || t.s === 'reboot').length, open = runOpen.has(r.id), wait = r.to.some(t => t.s === 'wait' || t.s === 'need'), going = r.to.some(t => t.s === 'sent' || t.s === 'run'), title = r.title === 'Restart' ? T('rnRestart') : r.title;
+  const row = r => {
+    const good = r.to.filter(t => t.s === 'done' || t.s === 'reboot').length, open = runOpen.has(r.id), wait = r.to.some(t => t.s === 'wait' || t.s === 'need'), going = r.to.some(t => t.s === 'sent' || t.s === 'run'), bad = r.to.some(t => t.s === 'fail' || t.s === 'refused'), live = r.to.some(goes), title = r.title === 'Restart' ? T('rnRestart') : r.title === 'Shutdown' ? T('rnOff') : r.title;
     const rest = r.missing.filter(c => !r.to.some(t => t.code === c));
-    return '<div class="run-r"><div><button class="mini" data-do="open" data-id="' + r.id + '">' + (open ? '▾' : '▸') + '</button> <b>' + esc(title) + '</b> <span class="muted">' + clock(r.at, true) + ' · ' + esc(r.group ? T(r.group === 'office' ? 'rnAllOffice' : 'rnAllHome') : T('rnPick')) + '</span> · ' + good + '/' + (r.to.length + rest.length) + ' ✓ ' + (r.missing.length ? btn('again', r.id, T('rnRest', { n: r.missing.length })) : '') + ' ' + (wait ? btn('stop', r.id, T('rnStop')) : '') + ' ' + (r.own ? btn('edit', r.id, '✎') : '') + ' ' + (going ? '' : btn('drop', r.id, T('aRemove'))) + '</div>' +
-      (open ? '<pre>' + esc(r.script) + '</pre>' + r.to.map(t => { const [i, k] = ST[t.s] || ['', 'rnsWait']; return '<div class="rrow">' + i + ' <b>' + esc(by[t.code] ? by[t.code].name : t.code) + '</b> — ' + esc(T(k)) + ' <span class="muted">' + clock(t.at, true) + '</span> ' + (by[t.code] && !['wait', 'need', 'sent', 'run'].includes(t.s) ? btn('one', r.id, T('rnHere'), t.code) : '') + (t.log ? '<pre>' + esc(t.log) + '</pre>' : '') + '</div>'; }).join('') + rest.map(c => '<div class="rrow">○ <b>' + esc(by[c] ? by[c].name : c) + '</b> — ' + esc(T('rnsNew')) + ' ' + btn('one', r.id, T('rnHere'), c) + '</div>').join('') : '') + '</div>';
-  }).join(''); $('#rnList').scrollTop = top;
+    // Какво е изписала командата на другия компютър: вижда се веднага, без да се отваря редът
+    const tidy = (l) => l.trim().split('\n').filter((x, i, a) => !(/^\s*\[?[=\s]*[\d.]+%[=\s]*\]?\s*$/.test(x) && a.slice(i + 1).some(y => /[\d.]+%/.test(y)))).join('\n').replace(/^\]\s*/, '').replace(/\n\s*\n+/g, '\n');      // от лентата на dism остава само последният ред
+    const out = (t) => (getText(t.log) ? '' : t.log && t.log.trim() && r.title !== '📷' ? '<pre class="out">' + esc(tidy(t.log)) + '</pre>' : r.own && ['done', 'reboot', 'fail'].includes(t.s) ? '<div class="muted">' + esc(T('rnNoOut')) + '</div>' : ''), seen = r.to.filter(t => !['wait', 'sent', 'run', 'need', 'stop'].includes(t.s) && out(t));
+    return '<div class="run-r"><div><button class="mini" data-do="open" data-id="' + r.id + '">' + (open ? '▾' : '▸') + '</button> <b>' + esc(title) + '</b> <span class="muted">' + clock(r.at, true) + ' · ' + esc(r.group ? T(r.group === 'office' ? 'rnAllOffice' : 'rnAllHome') : r.to.map(t => by[t.code] ? by[t.code].name : t.code).join(', ')) + '</span> · ' + good + '/' + (r.to.length + rest.length) + ' ✓ ' + (live ? '<span class="going">' + SPIN + esc(r.to.map(t => goes(t) && getText(t.log)).find(Boolean) || T('rnsRun')) + '</span>' : bad ? '<span class="bad">✗ ' + esc(T('rnsFail')) + '</span>' : '') + ' ' + (r.missing.length ? btn('again', r.id, T('rnRest', { n: r.missing.length })) : '') + ' ' + (wait ? btn('stop', r.id, T('rnStop')) : '') + ' ' + (r.own ? btn('edit', r.id, '✎') : '') + ' ' + (going ? '' : btn('drop', r.id, T('aRemove'))) + '</div>' +
+      (!open && !r.auto ? '<button class="run-c" data-do="open" data-id="' + r.id + '">' + esc((r.plain && r.own ? r.plain : r.script).split('\n').map(x => x.trim()).find(Boolean) || '') + '</button>' : '') +
+      (open ? '<pre>' + esc(r.own ? r.plain : r.script) + '</pre>' + r.to.map(t => { const [i, k] = ST[t.s] || ['', 'rnsWait']; return '<div class="rrow">' + (goes(t) ? SPIN : i) + ' <b>' + esc(by[t.code] ? by[t.code].name : t.code) + '</b> — ' + esc(getText(t.log) || T(k)) + ' <span class="muted">' + clock(t.at, true) + '</span> ' + (by[t.code] && !['wait', 'need', 'sent', 'run'].includes(t.s) ? btn('one', r.id, T('rnHere'), t.code) : '') + out(t) + '</div>'; }).join('') + rest.map(c => '<div class="rrow">○ <b>' + esc(by[c] ? by[c].name : c) + '</b> — ' + esc(T('rnsNew')) + ' ' + btn('one', r.id, T('rnHere'), c) + '</div>').join('') : seen.map(t => '<div class="rrow">' + (ST[t.s] || [''])[0] + ' <b>' + esc(by[t.code] ? by[t.code].name : t.code) + '</b> <span class="muted">' + clock(t.at, true) + '</span>' + out(t) + '</div>').join('')) + '</div>';
+  }, shut = (r) => !r.to.some(t => ['wait', 'need', 'sent', 'run'].includes(t.s)), wipe = (l, a) => (l.some(shut) ? ' <button class="mini" data-do="clear"' + (a ? ' data-auto="1"' : '') + '>🧹 ' + esc(T('rnClear')) + '</button>' : ''), mine = D.runs.filter(r => !r.auto), auto = D.runs.filter(r => r.auto);
+  // Командите на човека са отгоре, с първия си ред; обновяванията и другите автоматични — под една стрелка
+  $('#rnList').innerHTML = (mine.length ? '<div class="run-r"><b>' + esc(T('rnMine')) + '</b> <span class="muted">(' + mine.length + ')</span>' + wipe(mine) + '</div>' : '') + mine.map(row).join('') + (auto.length ? '<div class="run-r"><button class="mini" data-do="auto">' + (runAuto ? '▾' : '▸') + '</button> <b>' + esc(T('rnAuto')) + '</b> <span class="muted">(' + auto.length + ')</span>' + wipe(auto, 1) + '</div>' + (runAuto ? auto.map(row).join('') : '') : ''); $('#rnList').scrollTop = top; for (const p of document.querySelectorAll('#rnList pre.out')) p.scrollTop = p.scrollHeight;      // краят е важният
 }
 async function showNew() { const v = await window.api.getNew(), b = $('#newver'); if (!b) return; b.style.display = v ? '' : 'none'; if (v) b.textContent = '⬆ ' + T('upNew', { v }); }
 /* ── Менюто: всички услуги са наравно и винаги се виждат (курсовете са подменю на „Обучения“).
@@ -850,6 +973,21 @@ async function refreshPrinter() {
     k.map(x => '<tr><th>' + esc(plLabel(x)) + '</th><td>' + P[x].t20 + som + '</td><td>' + P[x].t100 + som + '</td><td>' + P[x].more + som + '</td></tr>').join('') + '</table>' +
     D.list.map(x => '<div class="rrow">' + clock(x.ts, true) + ' · <b>' + esc(x.name || '—') + '</b> · ' + x.amount + som + ' ✓</div>').join('');
   if (h !== prHtml || !box.firstChild) { prHtml = h; box.innerHTML = h; } box.onclick = async (e) => { if (e.target.closest('button')) { await payFor('printer'); refreshPrinter(); } };
+}
+// 📱 -admin на телефона: два QR кода (програмата и връзката) и списък на свързаните телефони
+let phT = null, phSeen = '';
+const phKey = (e) => { if (e.key === 'Escape' && $('#modal').style.display === 'none') { e.preventDefault(); closePhones(); } };
+function closePhones() { clearInterval(phT); $('#phones').style.display = 'none'; $('#phBody').innerHTML = ''; document.removeEventListener('keydown', phKey, true); window.api.phones({ do: 'done' }); }
+async function openPhones() {
+  $('#phones').style.display = 'flex'; $('#phName').textContent = T('phBtn'); $('#phClose').textContent = T('shClose'); $('#phClose').onclick = closePhones; document.addEventListener('keydown', phKey, true); $('#phClose').focus();
+  const qr = (t, scale) => '<div class="dk-qr">' + PSQR.svg(t, { ecl: 'M', scale, border: 4, light: '#ffffff', dark: '#000000' }) + '</div>', step = (h, p, body) => '<section class="ph-s"><h3>' + esc(T(h)) + '</h3><p>' + esc(T(p)) + '</p>' + body + '</section>';
+  const fresh = async () => { const r = await window.api.phones({ do: 'pair' }); if (!r) return; $('#phMsg').textContent = r.net === 'on' ? '' : '⚠ ' + T('phNet'); $('#phBody').innerHTML = step('ph1', 'ph1h', r.app ? qr(r.app, 5) + '<small>' + esc(r.app) + '</small>' : '<p class="warn">⚠ ' + esc(T('phNoApp')) + '</p>') + step('ph2', 'ph2h', qr(r.code, 5)); };
+  const draw = async () => {
+    const r = await window.api.phones({ do: 'list' }); if (!r) return; const h = '<h3>' + esc(T('phAll')) + '</h3>' + (r.list.length ? r.list.map((p) => '<div class="rrow">📱 <b>' + esc(p.name) + '</b> · ' + (p.online ? '<span class="st free">● ' + esc(T('phOn')) + '</span>' : esc(new Date(p.seen).toLocaleString(LANGCUR()))) + ' <button class="mini danger" data-ph="' + esc(p.id) + '">' + esc(T('phDel')) + '</button></div>').join('') : '<div class="rrow muted">—</div>');
+    if (h !== phSeen || !$('#phList').firstChild) { phSeen = h; $('#phList').innerHTML = h; } if (!r.waiting && $('#phones').style.display !== 'none') await fresh();      // кодът е използван → нов за следващия телефон
+  };
+  $('#phList').onclick = async (e) => { const b = e.target.closest('[data-ph]'); if (b && await uiConfirm(T('phDel') + '?')) { await window.api.phones({ do: 'remove', id: b.dataset.ph }); draw(); } };
+  await fresh(); await draw(); clearInterval(phT); phT = setInterval(draw, 2000);
 }
 async function addPcFlow() {
   const r = await uiForm(T('bAddPc'), [{ key: 'kind', label: T('thType'), type: 'select', options: [{ value: 'office', label: T('kOffice') }, { value: 'home', label: T('kHome') }] }, { key: 'name', label: T('phName') }, { key: 'code', label: T('kHome') + ' 🌐 ' + T('thCode') + ' (PK-…)' }]);
@@ -1054,7 +1192,7 @@ async function init() {
   window.api.onClients(renderClients);   // недеструктивен — не трие активно поле
   window.api.onServerError(msg => { $('#srv').textContent = T('errPrefix') + ' ' + msg; });
   const pb = $('#pay'); if (pb) pb.onclick = payFlow;
-  const ab = $('#addPc'); if (ab) ab.onclick = addPcFlow;
+  const ab = $('#addPc'); if (ab) ab.onclick = addPcFlow; const pn = $('#phoneBtn'); if (pn) pn.onclick = openPhones;
   const bt = $('#buyTrain'); if (bt) bt.onclick = buyTrainFlow;
   const sr = $('#showRoster'); if (sr) sr.onclick = () => { const box = $('#roster'); box.style.display = box.style.display === 'none' ? 'block' : 'none'; refreshRoster(); };
   const ss = $('#showSched'); if (ss) ss.onclick = () => { const box = $('#sched'); const show = box.style.display === 'none'; box.style.display = show ? 'block' : 'none'; if (show) refreshSched(); };

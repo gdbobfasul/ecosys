@@ -13,7 +13,7 @@ class Remote extends EventEmitter {
   end() { if (this.readyState !== 1) return; this.readyState = 3; this.emit('close'); }
 }
 
-function cloud(server, { password, url = RELAY, onState = () => {}, retry = 5000, fp = null, onEvent = () => {} } = {}) {
+function cloud(server, { password, url = RELAY, onState = () => {}, retry = 5000, fp = null, onEvent = () => {}, onPhone = null } = {}) {
   const mails = new Map(); let mailN = 0, state = '', stopped = false, ws = null, timer = null, beat = null; const set = (s) => { if (s !== state) { state = s; onState(s); } };
   function connect() {
     const pass = password(); if (!pass) { set('no-password'); timer = setTimeout(connect, 30000); return; }
@@ -28,7 +28,7 @@ function cloud(server, { password, url = RELAY, onState = () => {}, retry = 5000
       else if (m.t === 'mailed') { const f = mails.get(m.n); if (f) f(m.ok); }
       else if (m.t === 'denied') { set('denied'); wait = 5 * 60000; }        // грешна парола: рядко, за да не се блокира адресът
       else if (m.t === 'replaced') wait = 60000;                            // програмата е пусната и на друго място
-      else if (m.t === 'open') { const r = new Remote((t, x) => send({ t, id: m.id, m: x })); homes.set(m.id, r); server._onConn(r, { socket: { remoteAddress: 'net:' + m.peer }, headers: {} }); r.emit('message', JSON.stringify(m.hello)); }
+      else if (m.t === 'open') { const r = new Remote((t, x) => send({ t, id: m.id, m: x })); homes.set(m.id, r); if (m.hello && m.hello.phone) { if (onPhone) onPhone(r, m.hello); else r.close(); return; } server._onConn(r, { socket: { remoteAddress: 'net:' + m.peer }, headers: {} }); r.emit('message', JSON.stringify(m.hello)); }
       else if (m.t === 'msg' && homes.has(m.id)) homes.get(m.id).emit('message', JSON.stringify(m.m));
       else if (m.t === 'close' && homes.has(m.id)) { homes.get(m.id).end(); homes.delete(m.id); }
     });

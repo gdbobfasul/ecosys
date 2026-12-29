@@ -102,7 +102,7 @@ fi
 # ─── Хелпър за Electron+Capacitor апп (SendTo / Desk) → <dir>/release/ ───
 # PD_ONLY: "exe" само .exe · "apk" само APK · празно = и двете. Нефатално.
 build_ecap_app() {
-    local dir="$1" label="$2" pub="$3"   # pub = начало на имената в apk/ (каталогът на pupikes.app)
+    local dir="$1" label="$2" pub="$3" pc="${4:-$3}"   # pub = име на APK-то в apk/, pc = на .exe (ако е друго)
     local key="app:$1:${PRIV_ONLY}"
     echo ""
     echo -e "${CYAN}▶ ${label} (${dir})${NC}"
@@ -120,7 +120,7 @@ build_ecap_app() {
       [ -f build-tools/stamp-version.cjs ] && node build-tools/stamp-version.cjs || true
       echo -e "  ${GRAY}  npm install…${NC}"
       npm install --no-audit --no-fund 2>&1 | tail -3 || echo -e "  ${YELLOW}  ! npm install даде грешка${NC}"
-      node "$SCRIPT_DIR/desktop-prebuild.cjs" "$dir" electron/pupikes-updater   # ъпдейтър + версия (вдига я само при променен код)
+      node "$SCRIPT_DIR/desktop-prebuild.cjs" "$dir" electron/pupikes-updater || exit 1   # ъпдейтър + версия (вдига я само при променен код)
       if [ "${PRIV_ONLY}" != "apk" ]; then
           echo -e "  ${GRAY}  Windows .exe (electron-builder) → release/…${NC}"
           npm run dist 2>&1 | tail -4 || { _bad=1; echo -e "  ${YELLOW}  ! .exe билдът се провали — пропуснато${NC}"; }
@@ -138,14 +138,14 @@ build_ecap_app() {
       # Най-новият portable .exe → apk/<pub> (оттам точка 8 / sync-apps го качва на pupikes.app,
       # където се сваля от картата на приложението; описан е в apk/catalog.json → files.windows).
       if [ -n "$pub" ]; then
-          [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pub" || _bad=1
+          [ "${PRIV_ONLY}" = "apk" ] || node "$SCRIPT_DIR/publish-desktop.cjs" "$dir" release "${dir##*/}" "$pc" || _bad=1
       fi
       exit "$_bad"
     ) && { rs_mark "$key"; built "$key"; } || rs_fail "$key"
     return 0
 }
 
-[ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo" "PupikesSendTo"
+[ "$DO_SENDTO" = 1 ] && build_ecap_app "private/pupikes-sendto" "Pupikes SendTo" "PupikesSendTo" "Pupikes-SendTo"      # APK-то остава със старото име на файла
 [ "$DO_DESK"   = 1 ] && build_ecap_app "private/pupikes-desk"   "Pupikes Desk"   "Pupikes-Desk"
 
 # ─── Pupikes-Manager за телефон: носи SendTo, Desk, Authenticator и Chat → билдва се след тях ───
@@ -169,15 +169,17 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
         wanted club && echo -e "${CYAN}▶ Pupikes-Club-Manager-admin + Client-office + Client-home (private/pupikes-lock)${NC}"
         if ! wanted club; then eta_skip "app:club"
         elif rs_done "app:club" private/pupikes-lock app-shared/auto-update; then eta_skip "app:club"; echo -e "  ${GREEN}✓ вече е билднат при предишното пускане${NC}"
-        elif same "app:club"; then eta_skip "app:club"; rs_mark "app:club"; echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"
+        elif same "app:club" && same "app:club-clients"; then eta_skip "app:club"; rs_mark "app:club"; echo -e "  ${GREEN}✓ няма промяна — остава готовият файл${NC}"
         else
         rs_at "билд на Pupikes-Club-Manager"; eta_step "app:club" "Pupikes-Club-Manager"
         ( cd "$PROJECT_ROOT/private/pupikes-lock" || exit 1
           [ -d node_modules ] || npm install --no-audit --no-fund 2>&1 | tail -3
           node "$SCRIPT_DIR/desktop-prebuild.cjs" private/pupikes-lock shared/pupikes-updater || exit 1
-          npm run dist >release-build.log 2>&1 || { tail -5 release-build.log; exit 1; }
+          # Променено ли е само в -admin, -office и -home остават готовите: не се сменя версията им и не се качват пак
+          _only=""; if same "app:club-clients"; then _only=admin; echo -e "  ${GREEN}✓ -office и -home: няма промяна — остават готовите${NC}"; fi
+          npm run dist -- $_only >release-build.log 2>&1 || { tail -5 release-build.log; exit 1; }
           rm -f release-build.log   # build-variants.cjs сам слага клиентските в apk/; админската остава в release/
-        ) && { rs_mark "app:club"; built "app:club"; } || { rs_fail "app:club"; echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"; }
+        ) && { rs_mark "app:club"; built "app:club"; built "app:club-clients"; } || { rs_fail "app:club"; echo -e "  ${YELLOW}  ! Club-Manager не се билдна — пропуснато${NC}"; }
         fi
         # Portable на -office и -home: само в точка 7 (всички приложения). Остават в private/pupikes-lock/release, не се качват на сайта.
         if [ "$SCOPE" != apps ]; then

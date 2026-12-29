@@ -75,6 +75,18 @@ namespace PupikesDesk
         [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr h);
         [DllImport("gdi32.dll")] public static extern bool DeleteDC(IntPtr hdc);
 
+        // ── кой прозорец е с администраторски права (виж Agent.ElevatedNow) ──
+        [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x, y; }
+        [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+        [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+        [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+        [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+        [DllImport("kernel32.dll", SetLastError = true)] public static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("advapi32.dll", SetLastError = true)] public static extern bool GetTokenInformation(IntPtr token, int cls, IntPtr info, int len, out int need);
+        [DllImport("advapi32.dll")] public static extern IntPtr GetSidSubAuthorityCount(IntPtr sid);
+        [DllImport("advapi32.dll")] public static extern IntPtr GetSidSubAuthority(IntPtr sid, uint n);
+
         // ── въвеждане (мишка/клавиатура) на закачения десктоп ──
         [DllImport("user32.dll", SetLastError = true)] public static extern uint SendInput(uint n, INPUT[] inputs, int cb);
         [DllImport("user32.dll")] public static extern short VkKeyScan(char ch);
@@ -90,8 +102,8 @@ namespace PupikesDesk
 
         public const int INPUT_MOUSE = 0, INPUT_KEYBOARD = 1;
         public const uint MOUSEEVENTF_MOVE = 0x0001, MOUSEEVENTF_ABSOLUTE = 0x8000, MOUSEEVENTF_VIRTUALDESK = 0x4000,
-            MOUSEEVENTF_LEFTDOWN = 0x0002, MOUSEEVENTF_LEFTUP = 0x0004, MOUSEEVENTF_RIGHTDOWN = 0x0008, MOUSEEVENTF_RIGHTUP = 0x0010;
-        public const uint KEYEVENTF_KEYUP = 0x0002, KEYEVENTF_UNICODE = 0x0004;
+            MOUSEEVENTF_LEFTDOWN = 0x0002, MOUSEEVENTF_LEFTUP = 0x0004, MOUSEEVENTF_RIGHTDOWN = 0x0008, MOUSEEVENTF_RIGHTUP = 0x0010, MOUSEEVENTF_WHEEL = 0x0800;
+        public const uint KEYEVENTF_KEYUP = 0x0002, KEYEVENTF_EXTENDEDKEY = 0x0001, KEYEVENTF_UNICODE = 0x0004;
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         public struct STARTUPINFO { public int cb; public string r1; public string lpDesktop; public string r2;
@@ -187,7 +199,7 @@ namespace PupikesDesk
         {
             try
             {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PupikesDesk");
+                string dir = Path.Combine(Environment.GetEnvironmentVariable("ProgramData") ?? "C:\\ProgramData", "PupikesDesk");
                 Directory.CreateDirectory(dir);
                 File.AppendAllText(Path.Combine(dir, "service.log"), DateTime.Now.ToString("HH:mm:ss") + "  " + m + Environment.NewLine);
             }
@@ -196,14 +208,14 @@ namespace PupikesDesk
     }
 
     // Общ конфиг (приложението го записва в C:\ProgramData\PupikesDesk\config.json).
-    public class Cfg { public string id = "", viewPassword = "", fullPassword = "", signal = ""; }
+    public class Cfg { public string id = "", viewPassword = "", fullPassword = "", signal = "", guard = ""; }
 
     // ── АГЕНТЪТ (върви в активната сесия като SYSTEM; закача се за ВХОДНИЯ десктоп, вкл. secure) ──
     // ЕТАП 2: свързва се към сигналния сървър под номера на машината, стрийм на JPEG кадри към контролера
     // и приема мишка/клавиатура → SendInput на закачения десктоп (вкл. login/заключен екран).
     public static class Agent
     {
-        static Cfg cfg;
+        static Cfg cfg; static DateTime cfgAt = DateTime.MinValue;
         static ClientWebSocket ws;
         static readonly object sendLock = new object();
         static volatile string controllerId = null;            // кой Pupikes-Desk гледа сега (идва при secure-attach)
@@ -219,12 +231,15 @@ namespace PupikesDesk
         static volatile bool workerStop = false;
         static Thread worker = null;
         static string workerDesk = "";
-        static int nonSecureStreak = 0;
+        static DateTime plainSince = DateTime.MinValue;         // откога входният десктоп е обикновеният
+        static volatile bool elevated = false;                  // отпред (или под мишката) има прозорец с администраторски права
+        static DateTime elevatedAt = DateTime.MinValue;
 
         public static void Run()
         {
             DeskService.Log("Агент старт (сесия " + Process.GetCurrentProcess().SessionId + ")");
             JS.MaxJsonLength = 64 * 1024 * 1024;
+            try { Native.SetProcessDPIAware(); } catch { }      // истински пиксели; иначе при мащаб 125%/150% кликът пада встрани
             // .NET Framework по подразбиране НЕ ползва TLS 1.2 → wss връзката към сигнала гърми
             // („Could not create SSL/TLS secure channel"). Налагаме TLS 1.2 (+1.3, ако го има).
             try { System.Net.ServicePointManager.SecurityProtocol = (System.Net.SecurityProtocolType)3072; } catch { }
@@ -249,7 +264,7 @@ namespace PupikesDesk
 
                     if (secure)
                     {
-                        nonSecureStreak = 0;
+                        plainSince = DateTime.MinValue; elevated = false;
                         // (пре)пусни работната нишка, ако десктопът се е сменил или нишката е умряла.
                         if (worker == null || !worker.IsAlive || !string.Equals(workerDesk, name, StringComparison.Ordinal))
                         {
@@ -264,14 +279,51 @@ namespace PupikesDesk
                     {
                         // „Default" (влязъл потребител) → спираме САМО стрийма (без да късаме сигнала).
                         // WorkerRun и без това не праща кадри на „Default" (поверителност). Остава достъпен.
-                        if (++nonSecureStreak >= 3) StopWorker();
+                        if (plainSince == DateTime.MinValue) plainSince = DateTime.UtcNow;
+                        if (worker != null && (DateTime.UtcNow - plainSince).TotalSeconds > 1.5) StopWorker();
+                        PlainDesktop();
                     }
                     // name == "?" / празно → неизвестно, не пипаме текущото състояние.
                     if (inp != IntPtr.Zero) { try { Native.CloseDesktop(inp); } catch { } }
                 }
                 catch (Exception ex) { DeskService.Log("Агент грешка: " + ex.Message); }
-                Thread.Sleep(500);
+                Thread.Sleep(controllerId == null ? 500 : elevated ? 15 : 100);
             }
+        }
+
+        // Обикновеният екран: НИКАКВИ кадри (образа го праща приложението). Но програма без администраторски права
+        // не може да кликне в прозорец с такива (напр. инсталатор след „Да“) — затова, докато има такъв отпред,
+        // казваме на управляващия да праща мишката и клавишите през нас. Във всички други случаи входът се изхвърля.
+        static void PlainDesktop()
+        {
+            string to = controllerId;
+            if (to == null) { elevated = false; Dictionary<string, object> x; while (inQ.TryDequeue(out x)) { } return; }
+            if ((DateTime.UtcNow - elevatedAt).TotalMilliseconds > 150)
+            {
+                elevatedAt = DateTime.UtcNow; bool now = ElevatedNow();
+                if (now != elevated) { elevated = now; Send(Sig(to, new Dictionary<string, object> { { "kind", "elevated" }, { "on", now } })); }
+            }
+            DrainInput(true);
+        }
+        static bool ElevatedNow()
+        {
+            if (IsElevated(Native.GetForegroundWindow())) return true;
+            Native.POINT p; return Native.GetCursorPos(out p) && IsElevated(Native.WindowFromPoint(p));
+        }
+        static bool IsElevated(IntPtr hWnd)
+        {
+            uint pid; if (hWnd == IntPtr.Zero || Native.GetWindowThreadProcessId(hWnd, out pid) == 0) return false;
+            IntPtr pr = Native.OpenProcess(0x1000 /*QUERY_LIMITED_INFORMATION*/, false, pid), tok = IntPtr.Zero, buf = IntPtr.Zero;
+            if (pr == IntPtr.Zero) return false;
+            try
+            {
+                if (!Native.OpenProcessToken(pr, Native.TOKEN_QUERY, out tok)) return false;
+                int need; buf = Marshal.AllocHGlobal(256);
+                if (!Native.GetTokenInformation(tok, 25 /*TokenIntegrityLevel*/, buf, 256, out need)) return false;
+                IntPtr sid = Marshal.ReadIntPtr(buf); int n = Marshal.ReadByte(Native.GetSidSubAuthorityCount(sid));
+                return Marshal.ReadInt32(Native.GetSidSubAuthority(sid, (uint)(n - 1))) >= 0x3000;      // High и нагоре
+            }
+            finally { if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf); if (tok != IntPtr.Zero) Native.CloseHandle(tok); Native.CloseHandle(pr); }
         }
 
         // Спира работната нишка и изчаква да приключи (освобождава D3D/десктоп handle в своя finally).
@@ -279,6 +331,7 @@ namespace PupikesDesk
         {
             workerStop = true;
             var t = worker;
+            if (t != null && controllerId != null) Send(Sig(controllerId, new Dictionary<string, object> { { "kind", "secure-ended" } }));
             if (t != null) { try { t.Join(1500); } catch { } }
             worker = null; workerDesk = "";
         }
@@ -310,7 +363,7 @@ namespace PupikesDesk
                         }
                         if (controllerId != null)
                         {
-                            CaptureAndSend(); DrainInput();
+                            CaptureAndSend(); DrainInput(false);
                             if ((++frames % 40) == 0) DeskService.Log("кадри изпратени: " + frames);
                             if (frames % 10 == 1) { try { Send(Sig(controllerId, new Dictionary<string, object> { { "kind", "secure-diag" }, { "text", "десктоп=" + name + " · " + capMode } })); } catch { } }
                         }
@@ -326,20 +379,23 @@ namespace PupikesDesk
 
         static void EnsureConfig()
         {
-            if (cfg != null) return;
             try
             {
                 string f = Path.Combine(ProgramData(), "config.json");
                 if (!File.Exists(f)) return;
+                DateTime at = File.GetLastWriteTimeUtc(f); if (at == cfgAt) return; cfgAt = at;      // сменени пароли важат веднага, не след рестарт
+                string was = cfg == null ? "" : cfg.id + " " + cfg.signal;
                 var d = JS.Deserialize<Dictionary<string, object>>(File.ReadAllText(f));
                 cfg = new Cfg {
                     id = Str(d, "id"), viewPassword = Str(d, "viewPassword"),
-                    fullPassword = Str(d, "fullPassword"), signal = Str(d, "signal")
+                    fullPassword = Str(d, "fullPassword"), signal = Str(d, "signal"), guard = Str(d, "guard")
                 };
-                if (cfg.id == "" || cfg.signal == "") { cfg = null; return; }
+                if (cfg.guard != "") cfg.fullPassword = Str(d, "guardedFull");      // компютър на клуба
+                if (cfg.id == "" || cfg.signal == "") { cfg = null; Disconnect(); return; }
+                if (was != "" && was != cfg.id + " " + cfg.signal) Disconnect();
                 DeskService.Log("Конфиг зареден: номер " + cfg.id + ", сигнал " + cfg.signal);
             }
-            catch (Exception ex) { DeskService.Log("Конфиг грешка: " + ex.Message); cfg = null; }
+            catch (Exception ex) { DeskService.Log("Конфиг грешка: " + ex.Message); cfgAt = DateTime.MinValue; }
         }
 
         static void EnsureConnected()
@@ -407,6 +463,7 @@ namespace PupikesDesk
             string type = Str(m, "type");
             if (type == "error") {
                 string err = Str(m, "error");
+                if (err == "peer-offline") { controllerId = null; return; }      // управляващият си е отишъл → не пращаме повече нищо
                 DeskService.Log("Сигнал грешка: " + err);
                 // Номерът е зает (Electron приложението още го държи, преди да освободи при заключване) →
                 // пускаме връзката и опитваме пак (EnsureConnected с 5с пауза), докато приложението освободи.
@@ -421,14 +478,28 @@ namespace PupikesDesk
             if (data == null) return;
             string kind = Str(data, "kind");
             // Диагностика: всяко входящо от контролер — за да личи в лога дали „secure-attach" изобщо стига.
-            if (kind != "input") DeskService.Log("← от " + from + " kind=" + kind);
+            if (kind != "input" && !(kind == "secure-attach" && from == controllerId)) DeskService.Log("← от " + from + " kind=" + kind);
             if (kind == "secure-attach")
             {
-                if (Str(data, "pass") == cfg.fullPassword) { controllerId = from; DeskService.Log("Контролер закачен: " + from); Send(Sig(from, new Dictionary<string, object> { { "kind", "secure-ok" } })); }
+                string extra = "ok";
+                if (Str(data, "pass") == cfg.fullPassword && cfg.guard != "") extra = CheckExtra(Str(data, "extra"));
+                if (extra != "ok") { Send(Sig(from, new Dictionary<string, object> { { "kind", "secure-deny" }, { "extra", extra } })); DeskService.Log("Допълнителна парола: " + extra); }
+                else if (cfg.fullPassword != "" && Str(data, "pass") == cfg.fullPassword) { if (controllerId != from) { controllerId = from; elevated = false; DeskService.Log("Контролер закачен: " + from); } else if (elevated) Send(Sig(from, new Dictionary<string, object> { { "kind", "elevated" }, { "on", true } })); Send(Sig(from, new Dictionary<string, object> { { "kind", "secure-ok" } })); }
                 else { Send(Sig(from, new Dictionary<string, object> { { "kind", "secure-deny" } })); DeskService.Log("Грешна парола от " + from); }
             }
             else if (kind == "secure-bye") { if (from == controllerId) controllerId = null; }
             else if (kind == "input") { if (from == controllerId) inQ.Enqueue(data); }
+        }
+
+        // Допълнителната парола на клуба, както в club-guard.cjs: ok | ask | bad | wait (5 грешни → 5 минути)
+        static int extraBad = 0; static DateTime extraUntil = DateTime.MinValue;
+        static string CheckExtra(string key)
+        {
+            if (key == "") return "ask"; if (DateTime.UtcNow < extraUntil) return "wait";
+            string h; using (var s = System.Security.Cryptography.SHA256.Create()) h = BitConverter.ToString(s.ComputeHash(Encoding.UTF8.GetBytes(key))).Replace("-", "").ToLowerInvariant();
+            if (h == cfg.guard) { extraBad = 0; return "ok"; }
+            if (++extraBad >= 5) { extraBad = 0; extraUntil = DateTime.UtcNow.AddMinutes(5); return "wait"; }
+            return "bad";
         }
 
         static Dictionary<string, object> Sig(string to, Dictionary<string, object> data)
@@ -512,7 +583,7 @@ namespace PupikesDesk
         { foreach (var c in ImageCodecInfo.GetImageEncoders()) if (c.FormatID == fmt.Guid) return c; return null; }
 
         // ── ИНЖЕКТИРАНЕ НА ВХОД (мишка/клавиатура) на закачения десктоп ──
-        static void DrainInput()
+        static void DrainInput(bool plain)
         {
             Dictionary<string, object> ev;
             while (inQ.TryDequeue(out ev))
@@ -520,22 +591,25 @@ namespace PupikesDesk
                 try
                 {
                     string t = Str(ev, "t");
+                    if (plain && !elevated && t != "mu") continue;
                     if (t == "m" || t == "md" || t == "mu" || t == "click")
                     {
-                        if (ev.ContainsKey("x")) MoveAbs(Dbl(ev, "x"), Dbl(ev, "y"));
+                        if (ev.ContainsKey("x")) MoveAbs(Dbl(ev, "x"), Dbl(ev, "y"), plain);
                         int b = (int)Dbl(ev, "b");
                         if (t == "md") MouseBtn(b, true);
                         else if (t == "mu") MouseBtn(b, false);
                         else if (t == "click") { MouseBtn(b, true); MouseBtn(b, false); }
                     }
                     else if (t == "type") { TypeText(Str(ev, "text")); }
+                    else if (t == "wheel") { Wheel((int)Dbl(ev, "n")); }
+                    else if (t == "combo") { Combo((ushort)Dbl(ev, "vk"), Str(ev, "ctrl") == "True", Str(ev, "alt") == "True", Str(ev, "shift") == "True", Str(ev, "meta") == "True"); }
                     else if (t == "key") { KeyVk((ushort)Dbl(ev, "vk"), true); KeyVk((ushort)Dbl(ev, "vk"), false); }
                 }
                 catch (Exception ex) { DeskService.Log("Вход грешка: " + ex.Message); }
             }
         }
 
-        static void MoveAbs(double nx, double ny)
+        static void MoveAbs(double nx, double ny, bool plain)
         {
             // Нормализираните 0..1 са спрямо ПОКАЗАНИЯ изход (този, който заснемаме). Превръщаме ги в
             // пиксел върху неговия правоъгълник, после в 0..65535 по ЦЕЛИЯ виртуален плот (VIRTUALDESK) —
@@ -545,7 +619,8 @@ namespace PupikesDesk
             if (vsW <= 0) { vsW = Native.GetSystemMetrics(0); vsX = 0; }
             if (vsH <= 0) { vsH = Native.GetSystemMetrics(1); vsY = 0; }
             double px, py;
-            if (Dxgi.OutWidth > 0 && Dxgi.OutHeight > 0) { px = Dxgi.OutLeft + Clamp01(nx) * Dxgi.OutWidth; py = Dxgi.OutTop + Clamp01(ny) * Dxgi.OutHeight; }
+            if (plain) { px = Clamp01(nx) * Native.GetSystemMetrics(0); py = Clamp01(ny) * Native.GetSystemMetrics(1); }      // приложението показва основния екран
+            else if (Dxgi.OutWidth > 0 && Dxgi.OutHeight > 0) { px = Dxgi.OutLeft + Clamp01(nx) * Dxgi.OutWidth; py = Dxgi.OutTop + Clamp01(ny) * Dxgi.OutHeight; }
             else { px = vsX + Clamp01(nx) * vsW; py = vsY + Clamp01(ny) * vsH; }   // няма данни за изхода → по целия плот
             int ax = (int)Math.Round((px - vsX) * 65535.0 / Math.Max(1, vsW));
             int ay = (int)Math.Round((py - vsY) * 65535.0 / Math.Max(1, vsH));
@@ -563,6 +638,20 @@ namespace PupikesDesk
             inp[0].u.mi = new Native.MOUSEINPUT { dwFlags = f };
             Native.SendInput(1, inp, Marshal.SizeOf(typeof(Native.INPUT)));
         }
+        static void Wheel(int notches)
+        {
+            var inp = new Native.INPUT[1];
+            inp[0].type = Native.INPUT_MOUSE;
+            inp[0].u.mi = new Native.MOUSEINPUT { dwFlags = Native.MOUSEEVENTF_WHEEL, mouseData = unchecked((uint)(notches * 120)) };
+            Native.SendInput(1, inp, Marshal.SizeOf(typeof(Native.INPUT)));
+        }
+        static void Combo(ushort vk, bool ctrl, bool alt, bool shift, bool meta)
+        {
+            if (vk == 0) return;
+            if (ctrl) KeyVk(17, true); if (alt) KeyVk(18, true); if (shift) KeyVk(16, true); if (meta) KeyVk(91, true);
+            try { KeyVk(vk, true); KeyVk(vk, false); }
+            finally { if (meta) KeyVk(91, false); if (shift) KeyVk(16, false); if (alt) KeyVk(18, false); if (ctrl) KeyVk(17, false); }
+        }
         static void TypeText(string s)
         {
             if (string.IsNullOrEmpty(s)) return;
@@ -579,14 +668,15 @@ namespace PupikesDesk
         {
             var inp = new Native.INPUT[1];
             inp[0].type = Native.INPUT_KEYBOARD;
-            inp[0].u.ki = new Native.KEYBDINPUT { wVk = vk, dwFlags = down ? 0 : Native.KEYEVENTF_KEYUP };
+            inp[0].u.ki = new Native.KEYBDINPUT { wVk = vk, dwFlags = (down ? 0 : Native.KEYEVENTF_KEYUP) | ((vk >= 33 && vk <= 46) || vk == 91 ? Native.KEYEVENTF_EXTENDEDKEY : 0) };
             Native.SendInput(1, inp, Marshal.SizeOf(typeof(Native.INPUT)));
         }
 
         // ── помощни ──
         static double Clamp01(double v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
         static string Str(Dictionary<string, object> d, string k) { object v; return (d != null && d.TryGetValue(k, out v) && v != null) ? v.ToString() : ""; }
-        static double Dbl(Dictionary<string, object> d, string k) { object v; if (d != null && d.TryGetValue(k, out v) && v != null) { double r; if (double.TryParse(v.ToString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out r)) return r; } return 0; }
+        // Винаги с точка: SYSTEM е с езика на Windows и на български/руски 0.25 става „0,25“ → 25, кликът отива в ъгъла.
+        static double Dbl(Dictionary<string, object> d, string k) { object v; if (d != null && d.TryGetValue(k, out v) && v != null) { try { return Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture); } catch { } } return 0; }
         static string ProgramData() { string b = Environment.GetEnvironmentVariable("ProgramData") ?? "C:\\ProgramData"; string d = Path.Combine(b, "PupikesDesk"); Directory.CreateDirectory(d); return d; }
 
         static DateTime lastBmp = DateTime.MinValue;
@@ -782,10 +872,11 @@ namespace PupikesDesk
         [STAThread]
         public static int Main(string[] args)
         {
+            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
             string a = args.Length > 0 ? args[0].ToLowerInvariant() : "";
             switch (a)
             {
-                case "--install":   return Sc("create PupikesDeskSecure binPath= \"" + Exe() + "\" start= auto obj= LocalSystem DisplayName= \"Pupikes-Desk Secure Access\"");
+                case "--install": case "--setup": return Setup();
                 case "--uninstall": Sc("stop PupikesDeskSecure"); return Sc("delete PupikesDeskSecure");
                 case "--agent":     Agent.Run(); return 0;
                 case "--console":   new DeskServiceConsole().RunConsole(); return 0;
@@ -795,14 +886,40 @@ namespace PupikesDesk
             }
         }
 
-        private static string Exe() { return Process.GetCurrentProcess().MainModule.FileName; }
-
-        // Пуска `sc.exe` с подадените аргументи (изисква администратор). Връща exit кода.
-        private static int Sc(string arguments)
+        // Слага услугата (иска администратор): копира този файл там, където само администратор пише, и я пуска.
+        // Вика се от инсталатора на Pupikes-Desk и от отметката в програмата.
+        private static int Setup()
         {
             try
             {
-                var psi = new ProcessStartInfo("sc.exe", arguments) { UseShellExecute = false, CreateNoWindow = true };
+                string pf = Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+                string dir = Path.Combine(pf, "Pupikes-Desk-Service"), exe = Path.Combine(dir, "PupikesDeskService.exe");
+                string data = Path.Combine(Environment.GetEnvironmentVariable("ProgramData") ?? "C:\\ProgramData", "PupikesDesk");
+                Directory.CreateDirectory(dir); Directory.CreateDirectory(data);
+                Sc("failure PupikesDeskSecure reset= 0 actions= \"\""); Sc("stop PupikesDeskSecure");
+                int me = Process.GetCurrentProcess().Id;
+                foreach (var p in Process.GetProcessesByName("PupikesDeskService")) if (p.Id != me) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+                Tool("icacls.exe", "\"" + data + "\" /grant *S-1-5-32-545:(OI)(CI)M");      // приложението пише тук номера и паролите
+                for (int i = 0; ; i++) { try { File.Copy(Exe(), exe, true); break; } catch (Exception) { if (i >= 20) throw; Thread.Sleep(500); } }
+                string bin = "binPath= \"\\\"" + exe + "\\\"\" start= auto obj= LocalSystem";
+                int r = Sc("config PupikesDeskSecure " + bin);
+                if (r == 1060) r = Sc("create PupikesDeskSecure " + bin + " DisplayName= \"Pupikes-Desk Secure Access\"");
+                if (r != 0) return r;
+                Sc("failure PupikesDeskSecure reset= 60 actions= restart/5000/restart/5000/restart/10000");
+                r = Sc("start PupikesDeskSecure"); return r == 1056 ? 0 : r;      // 1056: вече работи
+            }
+            catch (Exception ex) { DeskService.Log("Слагане на услугата: " + ex.Message); return 1; }
+        }
+
+        private static string Exe() { return Process.GetCurrentProcess().MainModule.FileName; }
+
+        // Пуска `sc.exe` с подадените аргументи (изисква администратор). Връща exit кода.
+        private static int Sc(string arguments) { return Tool("sc.exe", arguments); }
+        private static int Tool(string name, string arguments)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, name), arguments) { UseShellExecute = false, CreateNoWindow = true };
                 var p = Process.Start(psi); p.WaitForExit(); return p.ExitCode;
             }
             catch (Exception ex) { Console.WriteLine("sc грешка: " + ex.Message); return 1; }

@@ -256,4 +256,7 @@ private/configs/svidetelstvo-*.pdf
 
 # Уроците влизат в git като текст; снимките им само намалени: private/uroci-arhiv/snimki.zip (deploy-scripts/lessons-to-git.mjs)
 /private/uroci-arhiv/.obrabotka/
+/private/uroci-arhiv/.rabota/
 /private/pupikes-lock/lesson-pics/src/
+# отпечатък на допълнителната парола на клуба: прави се при билд от .env
+club-guard.json

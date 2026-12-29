@@ -21,6 +21,7 @@ const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'service-winlogon', 'PupikesDeskService.cs');
 const EXE = path.join(ROOT, 'service-winlogon', 'PupikesDeskService.exe');
 const B64 = path.join(ROOT, 'electron', 'service-b64.txt');
+const FROM = path.join(ROOT, 'service-winlogon', 'built-from.txt');      // отпечатък на изходника, от който е .exe-то
 const UNPACK_DIR = path.join(ROOT, 'electron', 'service');
 const UNPACK_EXE = path.join(UNPACK_DIR, 'PupikesDeskService.exe');
 
@@ -46,6 +47,11 @@ function embedFromExe() {
 
 function main() {
   if (process.platform !== 'win32') { warn('не сме на Windows — пропускам компилирането, оставям наличния service-b64.txt'); return; }
+  // Същият изходник → същият файл: иначе всеки билд сменя услугата на всички компютри без нужда.
+  const src = require('crypto').createHash('sha256').update(fs.readFileSync(SRC, 'utf8').replace(/\r\n/g, '\n')).digest('hex');
+  // -admin носи услугата за залата: с този отпечатък в папката ѝ нова услуга вдига и версията на -admin.
+  const club = path.join(ROOT, '../pupikes-lock/master'); if (fs.existsSync(club)) fs.writeFileSync(path.join(club, 'desk-service.ver'), src + '\n');
+  if (fs.existsSync(EXE) && fs.existsSync(FROM) && fs.readFileSync(FROM, 'utf8').trim() === src) { info('изходникът не е сменен'); embedFromExe(); return; }
   const csc = findCsc();
   if (!csc) { warn('csc.exe липсва (.NET Framework) — пропускам, оставям наличния service-b64.txt'); return; }
   info('компилирам нативната услуга с ' + csc);
@@ -61,6 +67,7 @@ function main() {
     process.exit(1);
   }
   if (!fs.existsSync(EXE)) { console.error('  [embed-service] ГРЕШКА: csc не произведе .exe'); process.exit(1); }
+  fs.writeFileSync(FROM, src + '\n');
   embedFromExe();
 }
 

@@ -1,0 +1,38 @@
+// Version: 1.0253
+/* Номерът и паролите на Pupikes-Desk от другия компютър при -admin. node test/desk.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), WebSocket = require('ws');
+const { LockServer } = require('../master/server.cjs'), DESK = require('../client/desk.cjs'), RUN = require('../client/run.cjs'), TOOLS = require('../client/tools.cjs');
+let n = 0, bad = 0; const test = async (t, f) => { try { await f(); n++; console.log('  ✓ ' + t); } catch (e) { bad++; console.log('  ✗ ' + t + ' — ' + e.stack); } };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f) => { for (let i = 0; i < 400; i++) { const v = f(); if (v) return v; await wait(20); } throw new Error('не дойде: ' + f); };
+const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }), KEY = pair.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'), PUB = pair.publicKey.export({ format: 'jwk' }), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plc-desk-'));
+(async () => {
+  let raw = []; const srv = new LockServer({ store: {}, saveStore() {}, lessons: false, places: true, runKey: () => KEY, siteAuth: () => 'TAINA', installBridge: {}, aiLauncher: {} }); srv.start(0, '127.0.0.1'); await new Promise((r) => srv.wss.once('listening', r));
+  // Компютър с истинските клиентски части; Desk е подменен с „програма“, която си прави номера при пускане, както истинската
+  const pc = async (code, kind, now) => {
+    const ws = new WebSocket('ws://127.0.0.1:' + srv.wss.address().port), home = kind === 'home', f = path.join(tmp, code, 'pupikes-desk.json'), did = []; await new Promise((r) => ws.on('open', r)); let desk, inst = false;
+    const send = (m) => { const s = JSON.stringify(m); raw.push(s); ws.send(s); return true; }, write = (o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ ...(fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : {}), ...o })); };
+    desk = DESK({ home, code, pub: PUB, send, file: path.join(tmp, code + '.json'), list: [f], ...(now && { now }) });
+    const tools = TOOLS({ dir: tmp, link: desk, home, find: (x) => (x === 'desk' && inst ? 'D.exe' : null), get: async (o) => { did.push(o.id); inst = true; }, open: async (_e, a) => { did.push(['open', ...a].join(' ')); setTimeout(() => write({ id: '123456789', fullPassword: 'Pylna-Ж-18', viewPassword: 'gled6' }), 150); } });
+    const runs = RUN({ home, code, pub: PUB, send, file: path.join(tmp, code + '-run.json'), base: tmp, confirm: async () => true, tools }); ws.on('message', (b) => { const m = JSON.parse(b); if (!runs.onMsg(m) && m.type === 'welcome') desk.online(); });
+    send({ type: 'hello', code, want: kind, host: 'z', status: 'waiting', run: { v: 1, admin: false } }); await until(() => srv.list().find((c) => c.code === code)); return { ws, desk, did, write, f, row: () => srv.list().find((c) => c.code === code) };
+  };
+  const A = 'PK-AAAA-0001', H = 'PK-CCCC-0003', a = await pc(A, 'office');
+  await test('първо инсталиране от -admin: слага се, пуска се скрит, номерът и паролите идват сами', async () => { assert.strictEqual(a.row().desk, null); assert(srv.cmd({ action: 'run', payload: { preset: 'desk', codes: [A] } }).ok); await until(() => a.row().desk && a.row().deskRun.s === 'done');
+    assert.deepStrictEqual(a.did, ['pupikes-manager', 'open --quiet']); const d = srv.deskOf(A); assert.deepStrictEqual([d.id, d.full, d.view], ['123456789', 'Pylna-Ж-18', 'gled6']); const j = JSON.parse(fs.readFileSync(a.f)); assert(j.activated && j.club); });
+  await test('сменена парола или номер се обновява сама; без промяна не се праща пак', async () => { const k = raw.length; a.desk.look(); a.desk.look(); assert.strictEqual(raw.length, k); a.write({ fullPassword: 'нова' }); a.desk.look(); await until(() => srv.deskOf(A).full === 'нова'); a.write({ id: '987654321' }); a.desk.look(); await until(() => srv.deskOf(A).id === '987654321'); });
+  await test('паролите не пътуват и не се пазят в чист вид; само -admin ги отваря', async () => { const all = JSON.stringify([raw, srv.store, srv.list(), srv.runs.view()]); for (const x of ['нова', 'Pylna', 'gled6', '987654321']) assert(!all.includes(x), x);
+    const other = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'), box = srv.store.computers[A].desk.box; assert.strictEqual(DESK.unlock(other, A, box), null); assert.strictEqual(DESK.unlock(KEY, H, box), null); });
+  await test('в залата Desk, тръгнала сама, става безплатна и пази номера си; вкъщи и без Desk нищо не се пише', async () => {
+    const mk = (code, home, o) => { const f = path.join(tmp, code + '-own.json'); if (o) fs.writeFileSync(f, JSON.stringify(o)); DESK({ home, code, pub: PUB, send: () => true, file: path.join(tmp, code + '-x.json'), list: [f] }).look(); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : null; }, own = { id: '111222333', fullPassword: 'p', uses: 3 };
+    const z = mk('o', false, own); assert(z.activated && z.club && z.id === own.id && z.fullPassword === 'p'); assert.deepStrictEqual(mk('h', true, own), own); assert.strictEqual(mk('n', false, null), null); });
+  await test('деинсталиран Desk: данните изчезват', async () => { fs.rmSync(a.f); a.desk.look(); await until(() => a.row().desk === null); assert.strictEqual(srv.deskOf(A), null); });
+  let t = Date.now(); const h = await pc(H, 'home', () => t); srv.store.computers[H].kind = 'home';
+  await test('вкъщи: без „Да“ нищо не се праща; след него — за 24 часа, прозорецът се вижда', async () => { h.write({ id: '555666777', fullPassword: 'x1', viewPassword: 'y1' }); h.desk.look(); await wait(100); assert.strictEqual(h.row().desk, null);
+    const r = srv.cmd({ action: 'run', payload: { preset: 'desk', codes: [H] } }); assert(r.ok); await until(() => h.row().desk && h.row().deskRun.s === 'done'); assert(h.did.includes('open') && !JSON.parse(fs.readFileSync(h.f)).club); assert(srv.deskOf(H).until > Date.now() + 23 * 3600000); assert(/24/.test(srv.store.runs.find((x) => x.id === r.id).script));
+    t += DESK.DAY + 1000; h.desk.look(); await until(() => h.row().desk === null); });
+  await test('вижда се докъде е изтеглянето: MB, процент, оставащо време; после „инсталира се“', async () => { let t0 = 0; const got = [], m = require('../client/get-learn.cjs').meter(78 * 1048576, (x) => got.push(x), () => t0); t0 = 2000; m(0); t0 = 3000; m(1); t0 = 10000; m(39 * 1048576); assert.deepStrictEqual(got, ['DOWNLOAD 0 78 0 0', 'DOWNLOAD 39 78 50 10']);
+    const w = {}; new Function('window', 'document', 'navigator', 'localStorage', fs.readFileSync(path.join(__dirname, '../master/renderer/i18n.js'), 'utf8'))(w, {}, {}, {}); assert(w.PLI18N); a.desk.look(true); srv.store.runs.push({ id: 900, preset: 'desk', title: 'x', to: { [A]: { s: 'sent', at: 1, log: '', job: 'jj-1' } } }); a.ws.send(JSON.stringify({ type: 'run-result', job: 'jj-1', state: 'run', log: got[1] })); await until(() => a.row().deskRun.log === got[1]); assert.strictEqual(a.row().deskRun.s, 'run'); });
+  await test('изтеклото разрешение не се показва и ако домашният компютър е изключен', async () => { srv.store.computers[H].desk = { box: DESK.lock(PUB, { code: H, id: '123456', full: 'a', view: 'b' }), at: 1, until: Date.now() - 1 }; assert.strictEqual(srv.deskOf(H), null); });
+  for (const x of [a, h]) x.ws.close(); srv.stop(); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {} console.log(`\n== Общо: ${n} успешни, ${bad} провалени ==`); process.exit(bad ? 1 : 0);
+})();

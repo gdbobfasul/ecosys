@@ -15,7 +15,7 @@ for a in "$@"; do case "$a" in
                      # снимките към уроците: по един пакет за курс, курсистът ги тегли веднъж
                      node deploy-scripts/lesson-pics.mjs || exit 1; for p in apk/lesson-pics-*.pack apk/lesson-pics.json; do [ -s "$p" ] && F+=("$p"); done ;;
     manager)         setup Pupikes-Manager; phone Pupikes-Manager ;;
-    sendto)          pc PupikesSendTo; phone PupikesSendTo ;;
+    sendto)          pc Pupikes-SendTo; phone PupikesSendTo ;;
     desk)            pc Pupikes-Desk; phone Pupikes-Desk ;;
     install-n-learn) setup Pupikes-Install-n-Learn ;;
     organizer)       pc Pupikes-Organizer ;;
@@ -33,14 +33,14 @@ export KCY_ONLY_CHANGED=1; unset KCY_REBUILD
 same() { node deploy-scripts/built.mjs same "$1" >/dev/null 2>&1; }
 OLD=()
 for a in "$@"; do case "$a" in
-    club)        for k in app:club exe:install-n-learn exe:manager; do same "$k" || OLD+=("${k#*:}"); done ;;
+    club)        for k in app:club-clients exe:install-n-learn exe:manager; do same "$k" || OLD+=("${k#*:}"); done ;;
     manager)     same exe:manager || OLD+=("manager"); same app:manager-phone || OLD+=("manager за телефон") ;;
     sendto|desk) same "app:private/pupikes-$a:" || { same "app:private/pupikes-$a:exe" && same "app:private/pupikes-$a:apk"; } || OLD+=("$a") ;;
     *)           same "exe:$a" || OLD+=("$a") ;;
 esac; done
 if [ "${#OLD[@]}" -gt 0 ]; then
     echo -e "  ${YELLOW}! Кодът е променен, след като са създадени инсталаторите: ${OLD[*]}.${NC}"
-    echo "    Първо ги създай наново (клуба с точка 111, другите с точка 88)."
+    case " $* " in *" club "*) echo "    Първо ги създай наново: точка 111 за клуба, точка 88 за другите." ;; *) echo "    Първо ги създай наново: пак точка 88, избор 1. Точка 111 не е нужна." ;; esac
     read -r -p "  Да кача ли въпреки това готовите? [y/N]: " Q; case "${Q,,}" in y|yes|д|да) ;; *) echo "  Нищо не е качено."; exit 1 ;; esac
 fi
 [ "${KCY_DRY:-0}" = 1 ] && exit 0

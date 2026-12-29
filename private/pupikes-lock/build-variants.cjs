@@ -14,7 +14,19 @@ const VARIANTS = {
   office: { name: 'Pupikes-Club-Client-office', part: 'client', about: 'компютър в клуба: платено време и заключване' },
   home: { name: 'Pupikes-Club-Client-home', part: 'client', about: 'домашен компютър, свързан с клуба: не се заключва' }
 };
-let suffix = ''; const dirOf = (v) => path.join(HERE, 'release', v + suffix);
+// -admin за телефон (phone/): пътува вътре в -admin и се дава само по QR код в клуба; не отива в apk/ и на сайта. Прави се наново само при промяна.
+function phoneApk() {
+  const D = path.join(HERE, 'phone'), H = path.join(D, '.build-hash'), pj = path.join(D, 'package.json'), out = path.join(D, 'release'), h = require('crypto').createHash('sha256');
+  for (const f of ['www/index.html', 'www/shell.js', 'www/texts.js', 'android-extra.cjs', 'android-permissions.txt', 'capacitor.config.json', '../../../app-shared/android-apk/build.cjs']) h.update(fs.readFileSync(path.join(D, f), 'utf8').replace(/\r\n/g, '\n'));
+  const now = h.digest('hex'), was = fs.existsSync(H) ? fs.readFileSync(H, 'utf8').trim() : '', have = () => (fs.existsSync(out) ? fs.readdirSync(out).find((f) => f.endsWith('-android-release.apk')) : null);
+  if (was !== now || !have()) {
+    const s = fs.readFileSync(pj, 'utf8'); if (was !== now) fs.writeFileSync(pj, s.replace(/("version":\s*"\d+\.\d+\.)(\d+)"/, (_m, a, b) => a + (Number(b) + 1) + '"'));
+    try { execFileSync(process.execPath, ['app-shared/android-apk/build.cjs', 'private/pupikes-lock/phone', VARIANTS.admin.name, '--no-publish'], { cwd: ROOT, stdio: 'inherit' }); fs.writeFileSync(H, now + '\n'); }
+    catch (e) { fs.writeFileSync(pj, s); console.log('  ! -admin за телефон не се направи (няма Android SDK?): ' + (have() ? 'остава предишното' : '-admin ще е без него')); }
+  }
+  return have() && path.join(out, have());
+}
+let apk = null, suffix = ''; const dirOf = (v) => path.join(HERE, 'release', v + suffix);
 
 function stage(v) {
   const V = VARIANTS[v], to = dirOf(v), src = JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8')), id = V.name.toLowerCase();
@@ -22,11 +34,13 @@ function stage(v) {
   for (const d of [V.part, 'shared', 'build', 'node_modules/ws']) fs.cpSync(path.join(HERE, d), path.join(to, d), { recursive: true });
   fs.copyFileSync(path.join(HERE, 'launch.cjs'), path.join(to, 'launch.cjs'));
   fs.copyFileSync(path.join(ROOT, 'private/migrate-bot/app-install.mjs'), path.join(to, 'shared/app-install.mjs'));
-  if (v === 'admin') { fs.mkdirSync(path.join(to, 'client')); for (const f of ['learn.cjs', 'get-learn.cjs']) fs.copyFileSync(path.join(HERE, 'client', f), path.join(to, 'client', f)); }   // примерният урок на №1
+  if (v === 'admin') fs.copyFileSync(path.join(ROOT, 'private/pupikes-desk/electron/service-b64.txt'), path.join(to, 'master/desk-service.b64'));      // за системните прозорци в залата
+  if (v === 'admin' && apk) fs.copyFileSync(apk, path.join(to, 'master/phone.apk'));
+  if (v === 'admin') { fs.mkdirSync(path.join(to, 'client')); for (const f of ['learn.cjs', 'get-learn.cjs', 'desk.cjs', 'tools.cjs']) fs.copyFileSync(path.join(HERE, 'client', f), path.join(to, 'client', f)); }   // примерният урок на №1
   if (v !== 'admin') for (const f of ['access.cjs', 'club-files.cjs', 'env-file.cjs', 'exercises.cjs', 'typing-texts.cjs', 'grade.cjs', 'lesson-langs.cjs', 'lesson-templates.cjs', 'lesson-texts', 'lessons-full', 'courses.json']) fs.rmSync(path.join(to, 'shared', f), { recursive: true });   // без courses.json: уроците ги дава само администраторът   // входът и счетоводните файлове са само при администратора
   const electron = JSON.parse(fs.readFileSync(path.join(HERE, 'node_modules/electron/package.json'), 'utf8')).version, files = ['launch.cjs', V.part + '/**/*', ...(v === 'admin' ? ['client/**/*'] : []), 'shared/**/*', 'node_modules/ws/**/*', 'package.json'];
-  fs.writeFileSync(path.join(to, 'package.json'), JSON.stringify({ name: id, productName: V.name, version: src.version, private: true, description: V.name + ' — ' + V.about, main: 'launch.cjs', author: src.author, clubApp: v, ...(v === 'admin' && { clubRelease: path.join(HERE, 'release'), clubSecrets: path.join(ROOT, 'private/configs/.env') }), dependencies: src.dependencies,
-    build: { ...src.build, appId: 'com.daigroup.' + id.replace(/-/g, ''), productName: V.name, electronVersion: electron, npmRebuild: false, files, nsis: { artifactName: '${productName}-Setup-${version}.${ext}', include: 'shared/pupikes-updater/setup.nsh' } } }, null, 2) + '\n');
+  fs.writeFileSync(path.join(to, 'package.json'), JSON.stringify({ name: id, productName: V.name, version: src.version, private: true, description: V.name, main: 'launch.cjs', author: src.author, clubApp: v, ...(v === 'admin' && { clubRelease: path.join(HERE, 'release'), clubSecrets: path.join(ROOT, 'private/configs/.env') }), dependencies: src.dependencies,
+    build: { ...src.build, afterPack: path.join(ROOT, 'app-shared/win-name/after-pack.cjs'), appId: 'com.daigroup.' + id.replace(/-/g, ''), productName: V.name, electronVersion: electron, npmRebuild: false, files, nsis: { artifactName: '${productName}-Setup-${version}.${ext}', include: 'shared/pupikes-updater/setup.nsh' } } }, null, 2) + '\n');
   return to;
 }
 function eb(v, dirOnly) {
@@ -43,6 +57,7 @@ async function main() {
     suffix = '-portable'; for (const v of todo) { if (v === 'admin') continue; await eb(v); const V = VARIANTS[v], d = path.join(dirOf(v), 'release'), f = fs.readdirSync(d).find((x) => /portable.*\.exe$/i.test(x) || /\.exe$/i.test(x)); const to = path.join(HERE, 'release', V.name + '-portable.exe'); fs.copyFileSync(path.join(d, f), to); fs.rmSync(dirOf(v), { recursive: true, force: true }); console.log('  ✓ ' + V.name + ' portable → ' + to + ' (не се качва)'); }
     return;
   }
+  if (todo.includes('admin') && !dirOnly) apk = phoneApk();
   for (const v of todo) {                                  // една по една: паралелно си пречат за общия кеш на electron-builder
     await eb(v, dirOnly); const V = VARIANTS[v], ver = JSON.parse(fs.readFileSync(path.join(dirOf(v), 'package.json'), 'utf8')).version;
     if (dirOnly) continue;

@@ -36,7 +36,7 @@ Save-Club $r ${q(res)}; Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction
   try { return c === DECLINED ? { declined: true } : read(res) || LOST; } finally { gone(d); }
 }
 
-module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, trusted = () => false, base = BASE, start = () => run(path.join(SYS, 'schtasks.exe'), ['/run', '/tn', TASK]), lift = asAdminHome, tools = null, poll = 2000 }) => {
+module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, trusted = () => false, base = BASE, start = () => run(path.join(SYS, 'schtasks.exe'), ['/run', '/tn', TASK]), lift = asAdminHome, tools = null, poll = 2000, pick = 180000 }) => {
   // st.todo: { job → съобщението, както е дошло }, st.out: неприети резултати, st.done: приключени номера
   const st = Object.assign({ todo: {}, going: null, out: {}, done: [] }, read(file) || {}); let busy = false;
   const save = () => { try { fs.writeFileSync(file + '.tmp', JSON.stringify(st)); fs.renameSync(file + '.tmp', file); } catch (e) { log('команди, запис: ' + e.message); } };
@@ -46,23 +46,29 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, truste
   const verdict = (r) => (r.declined ? { state: 'refused', log: '' } : { state: r.late ? 'fail' : r.code === 0 ? 'done' : r.code === 3010 || r.code === 1641 ? 'reboot' : 'fail', code: r.code, log: (r.late ? 'TIMEOUT ' + LIMIT + ' min\n' : r.code && ![3010, 1641].includes(r.code) ? 'exit ' + r.code + '\n' : '') + (r.log || '') });
   function finish(job, r) { delete st.todo[job]; if (st.going === job) st.going = null; st.done = [...st.done.filter((x) => x !== job), job].slice(-300); say(job, r); log('команда ' + job + ': ' + r.state); }
 
-  async function runner(job, m) {
+  async function runner(job, m, again) {
     const res = path.join(base, 'out', job + '.json'); let was = read(res); if (was) return was;
     if (!setupOk()) return { code: 1, log: 'NO PERMISSION' };
     try { fs.writeFileSync(path.join(base, 'in', job + '.json'), JSON.stringify({ p: m.p, sig: m.sig })); } catch (e) { return { code: 1, log: 'in: ' + e.message }; }
     const c = await start(); if (c !== 0) { try { fs.unlinkSync(path.join(base, 'in', job + '.json')); } catch {} return { code: 1, log: 'task: ' + c }; }
-    for (const end = Date.now() + (LIMIT + 10) * 60000; Date.now() < end;) { if ((was = read(res))) return was; await new Promise((r) => setTimeout(r, poll)); } return { code: 1, late: true, log: '' };
+    // Задачата на Windows взима файла веднага. Остане ли си там, не е тръгнала: казва се грешка, а не „изпълнява се“ с часове.
+    // Времето се мери с брояч, а не с часовника: командата може да го свери и той да скочи с часове.
+    const tick = () => performance.now(), file = path.join(base, 'in', job + '.json'), t0 = tick(); let taken = !!again;
+    for (const end = t0 + (LIMIT + 10) * 60000; tick() < end;) { if ((was = read(res))) return was;
+      if (!taken) { if (!fs.existsSync(file)) taken = true; else if (tick() - t0 > pick) { try { fs.unlinkSync(file); return { code: 1, log: 'NOT STARTED' }; } catch { taken = true; } } }
+      await new Promise((r) => setTimeout(r, poll)); } return { code: 1, late: true, log: '' };
   }
   async function work() {
     if (busy) return; busy = true;
     try {
       for (let job; (job = Object.keys(st.todo)[0]);) {
         const m = st.todo[job], again = st.going === job, r = RS.open(pub, code, m), office = !home;
-        if (again && !(office && r.job && r.job.as === 'admin')) { finish(job, verdict(LOST)); continue; }        // програмата е спряла по средата: не се пуска втори път сама
+        if (again && r.job && r.job.tool === 'update' && !((st.more = st.more || {})[job] >= 2)) st.more = { [job]: (st.more[job] || 0) + 1 };      // обновяването е безопасно да продължи: вече сменените програми се прескачат
+        else if (again && !(office && r.job && r.job.as === 'admin')) { finish(job, verdict(LOST)); continue; }        // програмата е спряла по средата: не се пуска втори път сама
         if (r.error && !again) { finish(job, { state: 'fail', code: 1, log: { sign: 'BAD SIGNATURE', other: 'OTHER COMPUTER', clock: 'CLOCK' }[r.error] }); continue; }
         if (home) { const yes = await confirm(r.job); if (yes === null) return void setTimeout(work, 60000).unref(); if (!yes) { finish(job, { state: 'refused', log: '' }); continue; } }      // null: в момента е отворен друг въпрос
         st.going = job; save(); say(job, { state: 'run' }); let x;
-        try { x = r.job && r.job.tool ? (tools && tools[r.job.tool] ? await tools[r.job.tool](String(r.job.auth || ''), r.job) : { code: 1, log: 'OLD VERSION' }) : r.job && r.job.as === 'user' ? await asUser(r.job.script) : home && !(trusted() && setupOk()) ? await lift(r.job.script) : await runner(job, m); } catch (e) { x = { code: 1, log: e.message }; }
+        try { x = r.job && r.job.tool ? (tools && tools[r.job.tool] ? await tools[r.job.tool](String(r.job.auth || ''), r.job, (log) => send({ type: 'run-result', job, state: 'run', log })) : { code: 1, log: 'OLD VERSION' }) : r.job && r.job.as === 'user' ? await asUser(r.job.script) : home && !(trusted() && setupOk()) ? await lift(r.job.script) : await runner(job, m, again); } catch (e) { x = { code: 1, log: e.message }; }
         finish(job, verdict(x));
       }
     } finally { busy = false; }

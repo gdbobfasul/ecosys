@@ -18,7 +18,7 @@ const DEFAULT_ALLOW = [
   'pupikes-install-n-learn.exe', 'pupikes-install-n-learn-portable.exe',                                  // уроците на платилия курсист
 ];
 
-let timer = null, opt = null;
+let timer = null, opt = null; const told = new Set();      // в режим „само записва“ всяка програма се пише веднъж; иначе дневникът се пълни с десетки еднакви редове на 3 секунди
 
 function startBlocker(options) {
   opt = Object.assign({ enabled: true, mode: 'log', intervalMs: 3000, allow: [], log: () => {} }, options || {});
@@ -45,8 +45,8 @@ function tick() {
       if (opt.mode === 'kill') {
         try { process.kill(p.ProcessId); } catch { exec('taskkill /PID ' + p.ProcessId + ' /F', { windowsHide: true }); }
         opt.log('[blocker] спрян: ' + name + ' — ' + px);
-      } else {
-        opt.log('[blocker] БИ спрял: ' + name + ' — ' + px);
+      } else if (!told.has(low)) {
+        told.add(low); opt.log('[blocker] БИ спрял: ' + name + ' — ' + px);
       }
     }
   });

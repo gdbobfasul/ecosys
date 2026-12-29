@@ -1761,21 +1761,25 @@ run_choice() {
             P88=(manager sendto desk organizer ai authenticator chat tools)
             N88=("Pupikes-Manager" "Pupikes-SendTo" "Pupikes-Desk" "Pupikes-Organizer" "Pupikes-AI" "Pupikes-Authenticator" "Pupikes-Chat" "Pupikes-Tools")
             for i in "${!P88[@]}"; do echo "    $((i+1))) ${N88[$i]}"; done
-            read -p "  Избери [1-${#P88[@]}]: " W88
-            if [[ "$W88" =~ ^[1-8]$ ]]; then
-                A88="${P88[$((W88-1))]}"
+            echo "    9) ВСИЧКИТЕ 8 (създава наново само променените)"
+            read -p "  Избери [1-9]: " W88
+            if [[ "$W88" =~ ^[1-9]$ ]]; then
+                if [ "$W88" = 9 ]; then A88=all; U88=("${P88[@]}"); else A88="${P88[$((W88-1))]}"; U88=("$A88"); fi
                 echo ""; echo "    1) Създай инсталаторите и ги качи на pupikes.app  [по подразбиране]"
                 echo "    2) Само създай инсталаторите"; echo "    3) Само качи готовите"
                 read -p "  Избери [1-3, Enter=1]: " D88
                 OK88=1
                 if [ "${D88:-1}" != 3 ]; then
                     case "$A88" in
+                        # Manager е последен: носи останалите в себе си
+                        all)         ( export KCY_ONLY_CHANGED=1; B="$SCRIPT_DIR/build-all-clients.sh"
+                                       BAC_SCOPE=sendto bash "$B" && BAC_SCOPE=desk bash "$B" && BAC_SCOPE=apps BAC_APPS="organizer ai authenticator chat tools" bash "$B" && BAC_SCOPE=apps BAC_APPS="manager manager-phone" bash "$B" ) ;;
                         sendto|desk) BAC_SCOPE="$A88" bash "$SCRIPT_DIR/build-all-clients.sh" ;;
                         manager)     BAC_SCOPE=apps BAC_APPS="manager manager-phone" bash "$SCRIPT_DIR/build-all-clients.sh" ;;
                         *)           BAC_SCOPE=apps BAC_APPS="$A88" bash "$SCRIPT_DIR/build-all-clients.sh" ;;
                     esac || OK88=0
                 fi
-                [ "$OK88" = 1 ] && [ "${D88:-1}" != 2 ] && bash "$SCRIPT_DIR/upload-group.sh" "$A88"
+                [ "$OK88" = 1 ] && [ "${D88:-1}" != 2 ] && bash "$SCRIPT_DIR/upload-group.sh" "${U88[@]}"
             else echo "  Отказано"; fi
             press_enter
             ;;

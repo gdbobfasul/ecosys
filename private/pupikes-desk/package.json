@@ -1,7 +1,7 @@
 {
   "name": "pupikes-desk",
   "productName": "Pupikes-Desk",
-  "version": "1.0.12",
+  "version": "1.0.21",
   "private": true,
   "description": "Pupikes-Desk — отдалечена връзка между два компютъра (копие на AnyDesk): споделяне на екран, отдалечено управление на мишка/клавиатура и трансфер на файлове. Electron + WebRTC; собствен signaling сървър. От DAI GROUP.",
   "type": "module",
@@ -33,6 +33,8 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
+    "afterPack": "../../app-shared/win-name/after-pack.cjs",
+    "extraMetadata": { "description": "Pupikes-Desk" },
     "appId": "com.daigroup.pupikesdesk.desktop",
     "productName": "Pupikes-Desk",
     "directories": { "output": "release" },

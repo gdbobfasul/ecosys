@@ -26,6 +26,7 @@
   <button data-view="ai" data-adm class="buy ghost" data-i18n="bAI">🧠 ИИ</button>
   <button data-view="run" data-adm class="buy ghost" data-i18n="rnBtn">⚙ Команди</button>
   <button id="copies" data-adm class="buy ghost" data-i18n="bkBtn">💾 Копия</button>
+  <button id="phoneBtn" data-adm class="buy ghost" data-i18n="phBtn">📱 Телефон</button>
   <button id="newver" data-adm class="buy p" style="display:none"></button>
   <span class="hint" data-i18n="hintName">Име се сменя, уникалният код — не.</span>
   <div class="spacer"></div>
@@ -42,11 +43,12 @@
 <div id="run" class="roster" style="display:none"></div>
 
 <main>
+  <div id="updAll" data-adm><button id="uaOffice" class="buy ghost"></button><button id="uaHome" class="buy ghost"></button><button id="laBtn" class="buy ghost"></button><span id="uaMsg" role="status"></span></div>
   <table id="tbl">
     <thead>
       <tr>
-        <th data-i18n="thNo">№</th><th data-i18n="thUser">Ползвател</th><th data-i18n="thCode">Уникален код</th><th data-i18n="thMachine">Машина</th><th data-i18n="thType">Тип</th><th data-i18n="thState">Състояние</th><th data-i18n="thRemain">Остава</th>
-        <th data-i18n="thHours">Време (часове)</th><th data-i18n="thActions">Действия</th>
+        <th class="numcell">#</th><th data-i18n="thUser">Ползвател</th><th data-i18n="thCode">Уникален код</th><th data-i18n="thMachine">Машина</th><th data-i18n="thType">Тип</th><th data-i18n="thState">Състояние</th><th data-i18n="thRemain">Остава</th>
+        <th data-i18n="thHours">Време (часове)</th><th data-i18n="thActions">Действия</th><th class="numcell">#</th>
       </tr>
     </thead>
     <tbody id="rows"></tbody>
@@ -77,6 +79,23 @@
   <div id="pgMsg" role="status"></div>
   <div id="pgList"></div>
 </div>
+<div id="phones" class="shots" style="display:none" role="dialog" aria-modal="true" aria-labelledby="phName">
+  <div class="shots-top"><b id="phName"></b><span class="spacer"></span><button id="phClose" class="buy ghost"></button></div>
+  <div id="phMsg" role="status"></div>
+  <div id="phBody"></div>
+  <div id="phList"></div>
+</div>
+<div id="crash" class="shots" style="display:none" role="dialog" aria-modal="true" aria-labelledby="crName">
+  <div class="shots-top"><b id="crName"></b><span id="crWhen"></span><span class="spacer"></span><button id="crNew" class="buy"></button> <button id="crCopy" class="buy ghost"></button> <button id="crClose" class="buy ghost"></button></div>
+  <div id="crMsg" role="status"></div>
+  <div id="crBody"></div>
+</div>
+<div id="desk" class="shots" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dkName">
+  <div class="shots-top"><b id="dkName"></b><span id="dkWhen"></span><span class="spacer"></span><button id="dkClose" class="buy ghost"></button></div>
+  <div id="dkMsg" role="status"></div>
+  <div id="dkBody"></div>
+</div>
+<script src="qr.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

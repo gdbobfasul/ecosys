@@ -19,9 +19,9 @@ function eb(dir, args) {
   const r = spawnSync(process.execPath, [EB, '--projectDir', dir, '--win', ...args], { cwd: HERE, encoding: 'utf8' });
   if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 6).join('\n') || 'electron-builder ' + r.status);
 }
-// Двигателят: всичко в папката без resources и самия .exe на програмата (той е същият electron.exe с друго име)
+// Двигателят: всичко в папката без resources и без самия .exe на програмата (той е същият electron.exe, но със своето име вътре)
 const engine = (u, exe) => fs.readdirSync(u, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(u, path.join(e.parentPath, e.name)).replace(/\\/g, '/'))
-  .filter((f) => !f.startsWith('resources/')).map((f) => (f === exe ? 'exe' : f) + ':' + sha(path.join(u, f))).sort().join('\n');
+  .filter((f) => !f.startsWith('resources/') && f !== exe).map((f) => f + ':' + sha(path.join(u, f))).sort().join('\n');
 
 const RUNTIME = `  SetOverwrite on
   ClearErrors
@@ -36,11 +36,30 @@ const RUNTIME = `  SetOverwrite on
   IfErrors 0 +3
   SetErrorLevel 3
   Quit
+  ; Взетият .exe носи името на Manager → получава своето. Не стане ли, програмата пак работи.
+  Push $0
+  System::Call 'kernel32::SetEnvironmentVariable(t "ELECTRON_RUN_AS_NODE", t "1")i'
+  nsExec::Exec '"$EXEDIR\\..\\..\\Pupikes-Manager.exe" "$EXEDIR\\win-name\\after-pack.cjs" "$INSTDIR\\\${APP_EXECUTABLE_FILENAME}" "\${PRODUCT_NAME}" "\${VERSION}"'
+  Pop $0
+  System::Call 'kernel32::SetEnvironmentVariable(t "ELECTRON_RUN_AS_NODE", i 0)i'
+  Pop $0
 `;
 
 // built = папките, вече билднати в това пускане (техният win-unpacked е пресен)
+// Услугата на Pupikes-Desk за системните прозорци иска администраторски права: при ръчна инсталация Windows пита веднъж, при тиха не пита.
+const DESK_SVC = `  IfSilent desk_svc_end 0
+  ReadRegStr $1 HKLM "SYSTEM\\CurrentControlSet\\Services\\PupikesDeskSecure" "ImagePath"
+  StrCmp $1 "" 0 desk_svc_end
+  StrCpy $1 "$LOCALAPPDATA\\Programs\\pupikes-desk\\resources\\app.asar.unpacked\\electron\\service\\PupikesDeskService.exe"
+  IfFileExists "$1" 0 desk_svc_end
+  ExecShellWait "runas" "$1" "--setup" SW_HIDE
+  desk_svc_end:
+  ClearErrors
+`;
 module.exports = function bundle(built) {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
+  const W = path.join(ROOT, 'app-shared/win-name'), wn = path.join(OUT, 'win-name'); fs.cpSync(path.join(W, 'after-pack.cjs'), path.join(wn, 'after-pack.cjs'));
+  for (const m of ['resedit', 'pe-library']) for (const f of ['package.json', 'dist', 'LICENSE']) if (fs.existsSync(path.join(W, 'node_modules', m, f))) fs.cpSync(path.join(W, 'node_modules', m, f), path.join(wn, 'node_modules', m, f), { recursive: true, filter: (x) => !/\.(d\.ts|map)$/.test(x) });
   const tmp = path.join(__dirname, 'release/slim'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   let same = '', nsh = '!define PL_OWN\n!include "' + path.join(ROOT, 'app-shared/installer/setup.nsh') + '"\n!macro customInstall\n  Push $0\n  Push $1\n  Push $2\n  FileOpen $2 "$INSTDIR\\resources\\bundle\\install.log" w\n';
   for (const [rel, upd] of APPS) {
@@ -57,7 +76,7 @@ module.exports = function bundle(built) {
         if (fs.existsSync(path.join(dir, 'build-tools/stamp-version.cjs'))) execFileSync(process.execPath, ['build-tools/stamp-version.cjs'], { cwd: dir, stdio: 'inherit' });
       }
       execFileSync(process.execPath, ['deploy-scripts/desktop-prebuild.cjs', rel, upd || 'pupikes-updater'], { cwd: ROOT, stdio: 'inherit' });
-      eb(dir, ['--dir']);
+      eb(dir, ['--dir', '-c.afterPack=' + path.join(ROOT, 'app-shared/win-name/after-pack.cjs')]);
     }
     const p = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')), name = p.build.productName, exe = name + '.exe';
     const unpacked = path.join(dir, 'release/win-unpacked'), e = engine(unpacked, exe);
@@ -90,7 +109,7 @@ module.exports = function bundle(built) {
   done_${l}:
 `;
   }
-  fs.writeFileSync(path.join(__dirname, 'bundle.nsh'), '\ufeff' + nsh + '  FileClose $2\n  Pop $2\n  Pop $1\n  Pop $0\n  !insertmacro plInstalled\n!macroend\n!macro customUnInstall\n  !insertmacro plRemoved\n!macroend\n');
+  fs.writeFileSync(path.join(__dirname, 'bundle.nsh'), '\ufeff' + nsh + DESK_SVC + '  FileClose $2\n  Pop $2\n  Pop $1\n  Pop $0\n  !insertmacro plInstalled\n!macroend\n!macro customUnInstall\n  !insertmacro plRemoved\n!macroend\n');
   fs.rmSync(tmp, { recursive: true, force: true });
   return { engine: same };
 };

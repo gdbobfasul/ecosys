@@ -48,7 +48,7 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     const none = () => Object.fromEntries(M.APPS.map((a) => [a.id, { installed: false, exe: null, version: '' }])), bag = T + '/bagv', f = none();
     pe(bag + '/' + send.exe + '.exe', 1, 0, 11); f[club.id] = { installed: true, exe: 'x', version: '1.0.45' }; f['pupikes-desk'] = { installed: false, exe: pe(T + '/d.exe', 1, 0, 9), version: '' };
     const v = M.versions(f, bag); assert.equal(v[send.id], '1.0.11'); assert.equal(v[club.id], '1.0.45'); assert.equal(v['pupikes-desk'], '1.0.9'); assert.equal(v['pupikes-ai'], '');
-    const exe = put(T + '/pv/' + send.exe + '.exe', 'x'), r = M.parseUninstall('HKEY_CURRENT_USER\\X\r\n    DisplayName    REG_SZ    PupikesSendTo 1.0.7\r\n    DisplayVersion    REG_SZ    1.0.7\r\n    InstallLocation    REG_SZ    ' + path.dirname(exe));
+    const exe = put(T + '/pv/' + send.was + '.exe', 'x'), r = M.parseUninstall('HKEY_CURRENT_USER\\X\r\n    DisplayName    REG_SZ    PupikesSendTo 1.0.7\r\n    DisplayVersion    REG_SZ    1.0.7\r\n    InstallLocation    REG_SZ    ' + path.dirname(exe));
     assert.equal(M.installedApp(r, send).version, '1.0.7');
   });
   await ok('manager: цялата страница е на 15-те езика', async () => {
@@ -175,6 +175,18 @@ let n = 0, bad = 0; const ok = async (name, fn) => { try { await fn(); n++; cons
     assert.equal(c.ask(t(3, 10)), null); assert.equal(c.due(t(3, 19)), null); assert.equal(c.open(cid, t(3, 19)), null); assert.equal(c.list(t(3, 10))[0].state, 'hour');
     assert.equal(c.due(t(3, 20)).course, 'ai'); assert.equal(c.due(t(3, 20)), null); assert.equal(c.open(cid, t(3, 20)).no, 1);
   });
+  await ok('назад се отварят само последните 4 учебни дни, и пропуснатите; изпитите не; в клуба само в часа', () => {
+    const days = ['2027-03-01', '2027-03-03', '2027-03-04', '2027-03-06', '2027-03-07', '2027-03-08', '2027-03-10'], at = (d, h) => new Date(d + 'T' + String(h).padStart(2, '0') + ':30:00').getTime();
+    const mk = (place, exam) => { const l = new Lessons(); l.set({ type: 'course-data', active: true, lang: 'bg', enrollment: { id: 5, place, endTs: null }, course: { key: 'programming', title: 'П', lessons: days.map((d, i) => ({ title: 'урок ' + (i + 1), type: i === exam ? 'exam' : undefined, slides: [] })) }, group: { start: days[0], from: '19:00', to: '20:00', entries: days.map((d, i) => ({ date: d, kind: 'core', i, no: i + 1 })) } }); return l; };
+    const l = mk('home'), nos = (x, d, h = 12) => { const r = x.open('5', at(d, h)); return r && r.back.map((y) => y.no).join(); };
+    assert.equal(nos(l, days[0]), ''); assert.equal(nos(l, days[2]), '2,1'); assert.equal(nos(l, days[4]), '4,3,2,1'); assert.equal(nos(l, days[6]), '6,5,4,3');
+    const o = l.open('5', at(days[6], 12), days[2]); assert.equal(o.no, 3); assert.equal(o.past, true); assert.equal(o.today.no, 7); assert.equal(l.open('5', at(days[6], 12), days[1]), null);       // пети назад: не
+    assert.equal(l.open('5', at('2027-03-09', 12), days[4]), null); assert.equal(l.open('5', at(days[2], 12), days[3]), null);                                                                   // почивен ден и бъдещ урок: не
+    const fresh = mk('home'); fresh.open('5', at(days[4], 12), days[3]); assert.equal(fresh.list(at(days[4], 13))[0].state, 'today');                                                             // старият урок не отбелязва днешния като започнат
+    const c = mk('club'); assert.equal(c.open('5', at(days[4], 12), days[3]), null); assert.equal(c.list(at(days[4], 12))[0].back.length, 0); assert.equal(c.open('5', at(days[4], 19), days[3]).no, 4);
+    const x = mk('home', 3); assert.equal(nos(x, days[4]), '3,2,1'); assert.equal(nos(x, days[3]), ''); assert.equal(x.open('5', at(days[4], 12), days[3]), null);
+  });
+  await ok('„Прочети повече“ и „Предишни уроци“ ги има на 15 езика', () => { const B = require('../install-n-learn/student/back-texts.js'), C = require('../install-n-learn/student/langs.js').CODES; for (const c of C) assert(B.W[c] && B.W[c].length === 4 && B.W[c].every(Boolean), c); });
   const I = require('../install-n-learn/install.cjs'), disk = [{ drive: 'C:', totalGB: 100, freeGB: 50 }], vlc = { app: 'VLC', method: 'winget', id: 'VideoLAN.VLC', command: 'winget install x & calc', isFree: true };
   await ok('инсталиране: само winget/choco от проверени части, свободният текст не се изпълнява', async () => {
     const c = I.command({ ...vlc, dir: 'D:\\Apps' }, disk); assert.equal(c.file, 'winget'); assert(!c.args.join(' ').includes('calc') && !c.args.includes('--location'));

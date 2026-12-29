@@ -36,7 +36,7 @@ const PREPARE = {
   'install-n-learn'() {                                            // общите правила за групи, графици и цени живеят при клуба
     const club = path.join(ROOT, 'private/pupikes-lock'), to = path.join(HERE, 'install-n-learn/engine');
     fs.rmSync(to, { recursive: true, force: true });
-    for (const f of ['shared/model.cjs', 'shared/courses.cjs', 'shared/trainings.cjs', 'shared/login.cjs', 'shared/guard.cjs', 'shared/run-sign.cjs', 'shared/seal.cjs', 'shared/grade.cjs', 'shared/exercises.cjs', 'shared/typing-texts.cjs', 'shared/lesson-langs.cjs', 'shared/lesson-templates.cjs', 'shared/club-key.json', 'shared/courses.json', 'shared/ai-install-bridge.cjs', 'shared/ai-launcher.cjs', 'master/server.cjs', 'master/commands.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
+    for (const f of ['shared/model.cjs', 'shared/courses.cjs', 'shared/trainings.cjs', 'shared/login.cjs', 'shared/guard.cjs', 'shared/run-sign.cjs', 'shared/seal.cjs', 'shared/grade.cjs', 'shared/exercises.cjs', 'shared/typing-texts.cjs', 'shared/lesson-langs.cjs', 'shared/lesson-templates.cjs', 'shared/club-key.json', 'shared/courses.json', 'shared/ai-install-bridge.cjs', 'shared/ai-launcher.cjs', 'master/server.cjs', 'master/commands.cjs', 'master/desk-service.cjs', 'master/crash-log.cjs', 'client/desk.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
       fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
       fs.copyFileSync(path.join(club, f), path.join(to, f));
     }
@@ -47,6 +47,7 @@ const PREPARE = {
 
 if (!fs.existsSync(path.join(HERE, 'node_modules/electron-builder'))) npm(HERE, 'install --no-audit --no-fund');
 let bad = 0;
+const NAMED = (name) => ['-c.afterPack=' + path.join(ROOT, 'app-shared/win-name/after-pack.cjs'), '-c.extraMetadata.description=' + name];      // името, което Windows показва
 for (const n of names) {
   if (process.env.KCY_ETA && fs.existsSync(process.env.KCY_ETA)) fs.appendFileSync(process.env.KCY_ETA, 'S\t' + Math.floor(Date.now() / 1000) + '\texe:' + n + '\n');   // колко остава: deploy-scripts/lib/eta.sh
   const dir = 'desktop/pupikes-apps/' + n, pub = JSON.parse(fs.readFileSync(path.join(HERE, n, 'package.json'), 'utf8')).build.productName;
@@ -56,7 +57,7 @@ for (const n of names) {
     if (args.includes('--prepare')) continue;
     if (PORT) {                                              // кодът и чантата на Manager са от току-що готовия Setup
       if (n === 'manager' && !(fs.existsSync(path.join(HERE, 'manager/bundle')) && fs.readdirSync(path.join(HERE, 'manager/bundle')).filter((f) => f.endsWith('.exe')).length === 9)) require('./manager/bundle.cjs')(built);
-      const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', 'portable'], { cwd: HERE, encoding: 'utf8' });
+      const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', 'portable', ...NAMED(pub)], { cwd: HERE, encoding: 'utf8' });
       if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
       const v = JSON.parse(fs.readFileSync(path.join(HERE, n, 'package.json'), 'utf8')).version;
       fs.mkdirSync(PORT_DIR, { recursive: true }); fs.copyFileSync(path.join(HERE, n, 'release', pub + '-' + v + '-portable.exe'), path.join(PORT_DIR, pub + '-portable.exe'));
@@ -65,7 +66,7 @@ for (const n of names) {
     if (args.includes('--dir')) replaceDir(path.join(ROOT, 'app-shared/auto-update/desktop'), path.join(HERE, n, 'pupikes-updater')), ['update-ui.js', 'app-get-ui.js'].forEach((f) => fs.copyFileSync(path.join(ROOT, 'app-shared/auto-update', f), path.join(HERE, n, 'pupikes-updater', f))), fs.copyFileSync(path.join(ROOT, 'app-shared/installer/setup.nsh'), path.join(HERE, n, 'pupikes-updater/setup.nsh'));
     else node('deploy-scripts/desktop-prebuild.cjs', dir, 'pupikes-updater');
     if (n === 'manager') require('./manager/bundle.cjs')(built);
-    const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : SETUP_ONLY.includes(n) ? ['nsis'] : ['nsis', 'portable'])], { cwd: HERE, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', ...(args.includes('--dir') ? ['--dir'] : SETUP_ONLY.includes(n) ? ['nsis'] : ['nsis', 'portable']), ...NAMED(pub)], { cwd: HERE, encoding: 'utf8' });
     if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
     built.push(dir);
     if (!args.includes('--dir')) node('deploy-scripts/publish-desktop.cjs', dir, 'release', 'pupikes-' + n, pub);

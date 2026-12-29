@@ -12,7 +12,7 @@ const APPS = [
   { id: 'pupikes-club-client-home', name: 'Pupikes-Club-Client-home', exe: 'Pupikes-Club-Client-home', icon: '🏠', pick: true },   // pick: слага се само с натискане на бутона, и то едната от двете
   { id: 'pupikes-install-n-learn', name: 'Pupikes-Install-n-Learn', exe: 'Pupikes-Install-n-Learn', icon: '🎓' },
   { id: 'pupikes-desk', name: 'Pupikes-Desk', exe: 'Pupikes-Desk', icon: '🖱️' },
-  { id: 'pupikes-sendto', name: 'Pupikes-SendTo', exe: 'PupikesSendTo', icon: '📤' },
+  { id: 'pupikes-sendto', name: 'Pupikes-SendTo', exe: 'Pupikes-SendTo', was: 'PupikesSendTo', icon: '📤' },
   { id: 'pupikes-authenticator', name: 'Pupikes-Authenticator', exe: 'Pupikes-Authenticator', icon: '🔐' },
   { id: 'pupikes-organizer', name: 'Pupikes-Organizer', exe: 'Pupikes-Organizer', icon: '🗂️' },
   { id: 'pupikes-chat', name: 'Pupikes-Chat', exe: 'Pupikes-Chat', icon: '💬' },
@@ -32,8 +32,10 @@ function parseUninstall(text) {
   }
   return out.filter((x) => x.DisplayName);
 }
+const byAny = (app, f) => f(app) || (app.was ? f({ ...app, exe: app.was }) : null);      // was: предишното име на програмата
 const installedExe = (list, app) => (installedApp(list, app) || {}).exe || null;
-function installedApp(list, app) {
+const installedApp = (list, app) => byAny(app, (a) => installedOne(list, a));
+function installedOne(list, app) {
   const re = new RegExp('^' + app.exe + '(\\s+[\\d.]+)?$', 'i');
   for (const e of list) {
     if (!re.test(e.DisplayName)) continue;
@@ -54,7 +56,8 @@ function readRegistry() {
   const keys = ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', 'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', 'HKLM\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall'];
   return Promise.all(keys.map((k) => new Promise((ok) => execFile('reg.exe', ['query', k, '/s'], { windowsHide: true, maxBuffer: 32 << 20 }, (_e, out) => ok(parseUninstall(out)))))).then((a) => a.flat());
 }
-function portableExe(dirs, app) {
+const portableExe = (dirs, app) => byAny(app, (a) => portableOne(dirs, a));
+function portableOne(dirs, app) {
   const re = new RegExp('^' + app.exe + '(?:-(\\d+(?:\\.\\d+)*))?-portable(?: ?\\(\\d+\\))?\\.exe$', 'i');
   const found = [];
   dirs.forEach((d, order) => {

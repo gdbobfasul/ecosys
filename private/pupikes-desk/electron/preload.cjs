@@ -2,6 +2,8 @@
 // Безопасен мост между интерфейса (renderer) и главния процес.
 const { contextBridge, ipcRenderer } = require('electron');
 
+// компютър на клуба: need() = иска ли се допълнителна парола, check(ключ) = ok | ask | bad | wait. sendSync: ICE кандидатите идват веднага след поканата
+contextBridge.exposeInMainWorld('clubGuard', { need: () => ipcRenderer.sendSync('guard-need'), check: (k) => ipcRenderer.sendSync('guard-check', String(k || '')) });
 contextBridge.exposeInMainWorld('rd', {
   sources: () => ipcRenderer.invoke('sources'),
   screenSize: () => ipcRenderer.invoke('screen-size'),
@@ -16,10 +18,11 @@ contextBridge.exposeInMainWorld('rd', {
   secureStatus: () => ipcRenderer.invoke('secure-status'),
   secureInstall: () => ipcRenderer.invoke('secure-install'),
   secureUninstall: () => ipcRenderer.invoke('secure-uninstall'),
-  secureElevate: () => ipcRenderer.invoke('secure-elevate'),
+  secureElevate: (off) => ipcRenderer.invoke('secure-elevate', !!off),
   winMinimize: () => ipcRenderer.send('win-minimize'),   // хост: скрий прозореца при свързване (като AnyDesk)
   winRestore: () => ipcRenderer.send('win-restore'),     // върни го при прекъсване
   onPower: (cb) => ipcRenderer.on('power', (_e, s) => { try { cb(s); } catch (_) {} }),  // заключване/отключване на екрана
+  onConnect: (cb) => { ipcRenderer.on('connect-to', (_e, c) => cb(c)); ipcRenderer.send('connect-ready'); },      // -admin подава номер и парола за свързване
   // лиценз/активация (само Windows)
   licenseStatus: () => ipcRenderer.invoke('license-status'),
   licenseRedeem: (code) => ipcRenderer.invoke('license-redeem', code),

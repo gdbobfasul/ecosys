@@ -70,11 +70,21 @@
   /* Уголемен изглед („кино"): екранът заема целия прозорец; горе — тънка лента с бутон за връщане */
   #cinemaBtn { position:absolute; top:8px; right:8px; width:auto; margin:0; padding:7px 12px; background:rgba(20,24,32,.85); border:1px solid var(--line); border-radius:8px; font-size:12px; z-index:13; display:none; }
   .stage.playing #cinemaBtn { display:block; }
+  /* Малките бутони (ъпдейт, уголеми, клавиатура) стоят в горната лента, а при уголемен изглед — в неговата лента: никога върху картината. */
+  #pupikes-bar { display:inline-flex; gap:8px; align-items:center; margin-inline-start:14px; min-width:0; }
+  #pupikes-bar button, #cinemaBar #pupikes-bar button { width:auto; margin:0; padding:4px 10px; font-size:12px; line-height:1.3; border-radius:7px; background:#2a2f3a; border:1px solid var(--line); white-space:nowrap; }
+  #pupikes-bar #cinemaBtn { position:static; display:none; }
+  body:has(.stage.playing) #pupikes-bar #cinemaBtn { display:inline-block; } body.cinema #pupikes-bar #cinemaBtn { display:none !important; }
+  #pupikes-bar #kbbadge { position:static; padding:4px 9px; }
+  /* Нова версия, докато се гледа чужд екран: вместо лентата върху картината свети само бутонът */
+  body:has(.stage.playing) > [data-pupikes-lift] { display:none !important; }
+  body:has(.stage.playing):has(> [data-pupikes-lift]) #pupikes-bar #pupikes-update-btn { background:var(--ok); color:#0d1117; }
   #cinemaBar { display:none; position:fixed; top:0; left:0; right:0; height:38px; background:#0b0f14; border-bottom:1px solid var(--line); align-items:center; justify-content:space-between; padding:0 12px; z-index:45; }
   #cinemaBar .t { font-size:12px; color:var(--mut); }
   #cinemaBar button { width:auto; margin:0; padding:7px 14px; font-size:13px; }
   body.cinema header, body.cinema .topbar, body.cinema .side { display:none !important; }
   body.cinema #cinemaBar { display:flex; }
+  body.cinema #verbadge { display:none; }
   body.cinema main { grid-template-columns:1fr; height:calc(100vh - 38px); margin-top:38px; }
   #cinemaBar #mobileType { display:none; }
   /* Долна лента с клавиши (телефон): системна клавиатура (кирилица+латиница) + стрелки/Ctrl/Shift/Alt/Enter + диктовка.
@@ -120,6 +130,7 @@
   <span class="dot" id="sig"></span>
   <h1>Pupikes-Desk</h1>
   <span id="role" style="color:var(--mut);font-size:12px;"></span>
+  <span id="pupikes-bar"></span>
   <span id="langBar" style="margin-left:auto;"></span>
   <span id="lic" style="font-size:12px;color:var(--mut);margin-inline-end:120px;"></span>
 </header>
@@ -228,7 +239,7 @@
     <div class="hint" id="hint" data-i18n="hintStage">Екранът ти се споделя, когато някой се свърже с твоя номер и въведе една от двете пароли. За да влезеш в друг компютър — въведи неговия номер и парола и натисни „Свържи се".</div>
     <video id="screen" autoplay playsinline style="display:none;"></video>
     <!-- „Login-екран" режим (нативна услуга): кадрите идват като JPEG през сигнала; клик/писане = вход -->
-    <img id="secureImg" tabindex="0" style="display:none;max-width:100%;max-height:100%;outline:none;cursor:crosshair;" />
+    <img id="secureImg" tabindex="0" style="display:none;max-width:100%;max-height:100%;outline:none;cursor:default;" />
     <button id="cinemaBtn" class="sec" data-i18n="cinemaBtn">⛶ Уголеми екрана</button>
   </section>
 </main>
@@ -315,6 +326,7 @@
 <script src="jsqr.js"></script>
 <script src="i18n.js"></script>
 <script>try { RDI18N.mountPicker(document.getElementById('langBar')); RDI18N.apply(RDI18N.pick()); } catch (e) {}</script>
+<script src="club-guard-ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

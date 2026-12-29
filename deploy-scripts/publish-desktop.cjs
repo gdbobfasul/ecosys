@@ -20,6 +20,8 @@ let n = 0;
 // На сайта само като Setup (portable се прави в точка 7 и не се качва): старият portable се маха от apk/ и от бележките.
 const SETUP_ONLY = /^Pupikes-(Manager|Install-n-Learn|Club-Client-.*)$/.test(name);
 if (SETUP_ONLY) { fs.rmSync(path.join(ROOT, 'apk', name + '-portable.exe'), { force: true }); delete j[name + '-portable.exe']; }
+// Pupikes-SendTo се казваше PupikesSendTo: старите файлове и бележки пречат на новите
+if (name === 'Pupikes-SendTo') for (const x of ['PupikesSendTo-portable.exe', 'PupikesSendTo-Setup.exe']) { fs.rmSync(path.join(ROOT, 'apk', x), { force: true }); delete j[x]; }
 for (const kind of SETUP_ONLY ? ['setup'] : ['portable', 'setup']) {
   const f = list.find((x) => (kind === 'portable') === /portable/i.test(x));
   if (!f) continue;

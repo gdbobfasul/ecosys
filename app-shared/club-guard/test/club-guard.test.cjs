@@ -1,0 +1,19 @@
+// Version: 1.0253
+/* Допълнителната парола на клуба: правила, копия, езици, тайна.   node app-shared/club-guard/test/club-guard.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const ROOT = path.join(__dirname, '../../..'), G = require('../club-guard.cjs'), P = 'proba-123', hash = G.hashOf(P), key = G.keyOf(P);
+let n = 0, bad = 0; const test = (t, f) => { try { f(); n++; console.log('  ✓ ' + t); } catch (e) { bad++; console.log('  ✗ ' + t + ' — ' + e.stack); } }, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-')), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const put = (d, e) => { const r = path.join(tmp, d + Math.random()); fs.mkdirSync(path.join(r, d), { recursive: true }); fs.writeFileSync(path.join(r, d, e), ''); return [r]; };
+test('клубен е само компютър с -office или -admin; -home и празен не са', () => { assert(G.found(put('pupikes-club-client-office', 'Pupikes-Club-Client-office.exe'))); assert(G.found(put('pupikes-club-manager-admin', 'Pupikes-Club-Manager-admin.exe'))); assert(!G.found(put('pupikes-club-client-home', 'Pupikes-Club-Client-home.exe'))); assert(!G.found([tmp])); });
+test('обновяване на -office не отваря компютъра; белегът club от клиента важи', () => { let on = true; const g = G({ hash, look: () => on }); assert(g.need()); on = false; assert(g.need()); assert(!G({ hash, look: () => false }).need()); assert(G({ hash, look: () => false, club: () => true }).need()); });
+test('без парола, с грешна, с вярна; самата парола вместо ключа не минава', () => { const g = G({ hash }); assert.deepStrictEqual([g.check(''), g.check(undefined), g.check(P), g.check('x'), g.check(key), g.check(hash)], ['ask', 'ask', 'bad', 'bad', 'ok', 'bad']); });
+test('5 грешни подред → 5 минути не пуска и с вярната, после пак пуска', () => { let t = 1e6; const g = G({ hash, now: () => t }); assert.deepStrictEqual([1, 2, 3, 4, 5].map(() => g.check('x')), ['bad', 'bad', 'bad', 'bad', 'wait']); assert.strictEqual(g.check(key), 'wait'); t += 5 * 60000 + 1; assert.strictEqual(g.check(key), 'ok'); });
+test('програма без отпечатък не пуска никого', () => { for (const h of ['', null, 'x']) assert.notStrictEqual(G({ hash: h }).check(key), 'ok'); });
+test('копията в Desk и SendTo са същите', () => { for (const [a, l] of [['club-guard.cjs', ['private/pupikes-desk/electron', 'private/pupikes-sendto/electron']], ['club-guard-ui.js', ['private/pupikes-desk/renderer', 'private/pupikes-sendto/web']]]) for (const d of l) assert.strictEqual(rd(d + '/' + a), rd('app-shared/club-guard/' + a), d); });
+test('прозорчето е на 15 езика, без празни', () => { const w = {}; new Function('window', rd('app-shared/club-guard/club-guard-ui.js'))(w); const T = w.ClubGuard.T; assert.strictEqual(Object.keys(T).length, 15); for (const l in T) assert(T[l].length === 7 && T[l].every((x) => x.trim()), l); });
+test('паролата не е записана в никой файл на програмите', () => { const m = /^CLUB_GUARD_PASS=(.+)$/m.exec(rd('private/configs/.env')); assert(m); const pass = m[1].trim(), k = G.keyOf(pass); let c = 0;
+  // всичко, което може да влезе в git, + готовият отпечатък
+  const l = require('child_process').execFileSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-zco', '--exclude-standard', '--', 'app-shared/club-guard', 'private/pupikes-desk', 'private/pupikes-sendto', 'deploy-scripts', 'docs'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean).concat(['private/pupikes-desk/electron/club-guard.json', 'private/pupikes-sendto/electron/club-guard.json']);
+  for (const f of l) { const x = path.join(ROOT, f); if (!fs.existsSync(x) || fs.statSync(x).isDirectory()) continue; c++; const b = fs.readFileSync(x); assert(!b.includes(pass) && !b.includes(k), f); } assert(c > 100); });
+fs.rmSync(tmp, { recursive: true, force: true }); console.log(`\n== Общо: ${n} успешни, ${bad} провалени ==`); process.exit(bad ? 1 : 0);

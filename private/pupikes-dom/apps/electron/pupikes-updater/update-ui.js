@@ -47,12 +47,13 @@
     return own || fps || norm(document.documentElement.lang) || norm(navigator.language) || 'en';
   }
   function t(k) { return T[k][lang()] || T[k].en; }
-  function info() { try { return JSON.parse(U.info()) || {}; } catch (e) { return {}; } }
+  function info(src) { try { return JSON.parse((src || U).info()) || {}; } catch (e) { return {}; } }
   function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
 
   var FONT = 'font-family:system-ui,"Segoe UI",Roboto,sans-serif;';
   var BTN = 'flex:1;min-height:44px;padding:10px 14px;border:0;border-radius:10px;font:600 15px system-ui,"Segoe UI",Roboto,sans-serif;cursor:pointer;';
-  var panel = null, msg = null, act = null, banner = null, dismissed = '';
+  var P = U;      // за кого е отвореният прозорец: самата програма или (в Pupikes-Manager) някоя от другите
+  var panel = null, msg = null, act = null, ver = null, banner = null, dismissed = '';
 
   function statusText(s) {
     if (s.status === 'downloading') return t('downloading') + ' · ' + (s.progress || 0) + '%';
@@ -60,13 +61,13 @@
     return T[s.status] ? t(s.status) : '';
   }
   function refresh() {
-    var s = info();
+    var s = info(panel ? P : U);
     if (panel) {
-      msg.textContent = statusText(s);
+      msg.textContent = statusText(s); if (s.version) ver.textContent = 'v' + s.version;
       var can = s.status === 'ready' || s.status === 'store', busy = /^(checking|downloading|installing)$/.test(s.status) || (s.managed && s.mode === 'off');
       act.textContent = can ? t(s.status === 'store' ? 'store' : 'install') : t('check');
       act.disabled = busy; act.style.opacity = busy ? '.5' : '1';
-      act.onclick = function () { if (can) U.install(); else U.check(); setTimeout(refresh, 150); };
+      act.onclick = function () { if (can) P.install(); else P.check(); setTimeout(refresh, 150); };
     }
     if ((s.status === 'ready' || s.status === 'store') && s.mode !== 'off' && dismissed !== s.latest && !panel) showBanner(s);
     else if (banner) { banner.remove(); banner = null; }
@@ -77,6 +78,7 @@
     banner = el('div', FONT + 'position:fixed;left:12px;right:12px;bottom:calc(40px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;z-index:2147483100;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.45)');
     banner.setAttribute('role', 'status'); banner.dir = lang() === 'ar' ? 'rtl' : 'ltr';
     banner.dataset.pupikesLift = '1';                     // лентата да не го мести допълнително
+    if (s.name) banner.append(el('div', 'font-size:17px;font-weight:700;margin-bottom:4px;color:#8bd450', s.name));      // коя програма
     banner.append(el('div', 'font-size:15px;font-weight:600;margin-bottom:10px', statusText(s)));
     var row = el('div', 'display:flex;gap:8px'), no = el('button', BTN + 'background:#30363d;color:#e6edf3', t('later')), yes = el('button', BTN + 'background:#8bd450;color:#0d1117', t(s.status === 'store' ? 'store' : 'install'));
     no.onclick = function () { dismissed = s.latest; refresh(); };
@@ -84,10 +86,11 @@
     row.append(no, yes); banner.append(row); document.body.append(banner);
   }
   function close() { if (panel) { panel.remove(); panel = null; } }
-  function openPanel() {
+  function openPanel(name, src) {
     if (panel) return;
+    P = src || U;
     if (banner) { banner.remove(); banner = null; }
-    var s = info();
+    var s = info(P);
     panel = el('div', FONT + 'position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px');
     panel.onclick = function (e) { if (e.target === panel) close(); };
     // Игрите слушат докосвания/клавиши за целия екран → не им подаваме нашите.
@@ -95,11 +98,11 @@
     panel.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); });
     var box = el('div', 'width:100%;max-width:400px;max-height:90vh;overflow:auto;box-sizing:border-box;background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:16px;padding:20px;text-align:start;user-select:none');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', t('title')); box.dir = lang() === 'ar' ? 'rtl' : 'ltr';
-    box.append(el('div', 'font-size:19px;font-weight:700;margin-bottom:12px', t('title')));
+    box.append(el('div', 'font-size:19px;font-weight:700;margin-bottom:12px', typeof name === 'string' ? name : t('title')));
     ['half', 'daily', 'weekly', 'monthly', 'off'].forEach(function (m) {
       var l = el('label', 'display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer'), r = el('input', 'width:20px;height:20px;margin:0;flex:none;accent-color:#8bd450');
       r.type = 'radio'; r.name = 'pupikes-upd'; r.checked = s.mode === m; r.disabled = !!s.managed; if (s.managed) l.style.cssText += s.mode === m ? ';font-weight:700;color:#8bd450' : ';opacity:.45';
-      r.onchange = function () { U.setMode(m); refresh(); };
+      r.onchange = function () { P.setMode(m); refresh(); };
       l.append(r, el('span', '', t(m))); box.append(l);
     });
     box.append(el('div', 'font-size:13px;line-height:1.45;color:#9aa4b2;margin:6px 0 14px', t('when')));
@@ -108,7 +111,7 @@
     var row = el('div', 'display:flex;gap:8px'), x = el('button', BTN + 'background:#30363d;color:#e6edf3', t('close'));
     act = el('button', BTN + 'background:#8bd450;color:#0d1117'); x.onclick = close; row.append(x, act);
     box.append(msg, row, el('div', 'font-size:12px;color:#7f8c9b;margin-top:12px', 'v' + (s.version || '')));
-    panel.append(box); document.body.append(panel); refresh(); x.focus();
+    ver = box.lastChild; panel.append(box); document.body.append(panel); refresh(); x.focus();
   }
 
   // Бутонът: в лентата „Pupikes", ако приложението я има; иначе малък бутон долу вляво.
@@ -122,9 +125,10 @@
       b = el('button', FONT + 'position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483000;min-height:32px;padding:5px 11px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(13,17,23,.8);color:#e6edf3;font-size:12px;cursor:pointer');
       document.body.append(b);
     }
-    if (b) { b.id = 'pupikes-update-btn'; b.textContent = '⟳ ' + t('btn'); b.onclick = openPanel; }
+    if (b) { b.id = 'pupikes-update-btn'; b.textContent = '⟳ ' + t('btn'); b.onclick = function () { openPanel(); }; }
     return !!bar;
   }
+  window.PupikesUpdatePanel = openPanel;      // (име, източник) — ползва го Pupikes-Manager
   var n = 0, seek = setInterval(function () { if (mount(++n >= 8) || n > 120) clearInterval(seek); }, 500);
   mount(false);
 

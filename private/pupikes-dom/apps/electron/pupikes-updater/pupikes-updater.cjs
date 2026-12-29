@@ -82,11 +82,13 @@ function setMode(m) { if (policy()) return false; S.mode = clean(m); save(); if 
 const frozen = () => policy() === 'off';                  // изключено от Manager → и ръчно не се обновява
 const version = () => E.app.getVersion();
 const kind = () => (process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'setup');
-const info = () => ({ mode: mode(), managed: !!policy(), global: !!opt.manages, edition: 'site', version: version(), latest: st.latest, status: st.status, progress: st.progress, next: nextDue(S.mode, Date.now()) });
+const appName = () => { try { return E.app.getName(); } catch { return ''; } };      // коя програма се обновява: пише се в прозорчето
+const info = () => ({ name: appName(), mode: mode(), managed: !!policy(), global: !!opt.manages, edition: 'site', version: version(), latest: st.latest, status: st.status, progress: st.progress, next: nextDue(S.mode, Date.now()) });
 
 function auth() { try { return 'Basic ' + fs.readFileSync(path.join(__dirname, 'update-auth.txt'), 'utf8').trim(); } catch { return ''; } }
 
 /* ---------- проверка и теглене ---------- */
+// check() само казва има ли нова версия; тегли и слага install() — с бутона „Обнови сега“ или сам, когато на компютъра няма човек.
 async function check(fetchImpl = fetch) {
   if (frozen()) return false;
   if (/^(checking|downloading|installing)$/.test(st.status)) return true;
@@ -97,12 +99,12 @@ async function check(fetchImpl = fetch) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const e = ((await r.json()).windows || {})[opt.id];
     const f = e && e[kind()];
-    if (!f || !isNewer(e.version, version())) st.status = 'latest';
+    if (!f || !isNewer(e.version, version())) { S.found = null; st.status = 'latest'; }
     else {
       st.latest = e.version;
-      if (!(S.ready && S.ready.sha256 === f.sha256 && fs.existsSync(S.ready.path))) await download(e.version, f, fetchImpl);
+      S.found = S.ready && S.ready.sha256 === f.sha256 && fs.existsSync(S.ready.path) ? null : { version: e.version, f };
+      if (S.found) S.tries = 0;
       st.status = 'ready';
-      log('готова версия ' + e.version);
     }
     S.lastCheck = Date.now(); save();
     return true;
@@ -135,7 +137,13 @@ async function download(ver, f, fetchImpl) {
   } finally { fs.closeSync(fd); }
   if (h.digest('hex') !== f.sha256) { fs.rmSync(part, { force: true }); throw new Error('sha256'); }
   fs.renameSync(part, out);
-  S.ready = { version: ver, path: out, sha256: f.sha256 }; S.tries = 0; save();
+  S.ready = { version: ver, path: out, sha256: f.sha256 }; S.found = null; S.tries = 0; save();
+  log('изтеглена версия ' + ver);
+}
+async function fetchFound(fetchImpl = fetch) {
+  if (!S.found) return !!S.ready;
+  try { st.progress = 0; await download(S.found.version, S.found.f, fetchImpl); st.status = 'ready'; return true; }
+  catch (x) { S.found = null; S.lastCheck = 0; save(); st.status = 'error'; log('грешка: ' + (x && x.message || x)); return false; }
 }
 function drop() { S.ready = null; save(); for (const n of ['update.exe', 'update.exe.part']) try { fs.rmSync(path.join(dir, n), { force: true }); } catch {} }
 
@@ -202,11 +210,20 @@ function swap(restart) {
   if (!ok) swapping = false;
   return ok;
 }
-function install() {
-  if (frozen() || !swap(true)) return;
+/** → undefined, ако не е позволено или вече се работи; иначе обещание: false = не стана. still — пита пак след тегленето. */
+function install(still, fetchImpl) {
+  if (frozen() || /^(checking|downloading|installing)$/.test(st.status)) return;
+  return (async () => {
+    if (!await fetchFound(fetchImpl)) return false;
+    if (typeof still === 'function' && !await still()) return true;        // човекът се върна → изтеглената чака
+    return finish();
+  })();
+}
+function finish() {
+  if (frozen() || !swap(true)) return false;
   st.status = 'installing';
   E.app.isQuitting = true; E.app.__allowQuit = true;      // приложенията с „крий вместо затвори" да излязат наистина
-  E.app.quit();
+  E.app.quit(); return true;
 }
 
 /** До 27.12.2026 „всеки ден" се записваше само, без човекът да го е избирал → веднъж минава на половин час. */
@@ -223,7 +240,8 @@ function start(options) {
     try { S = JSON.parse(fs.readFileSync(file(), 'utf8')); } catch { S = {}; }
     S = migrate(Object.assign({ mode: 'half', lastCheck: 0, ready: null, tries: 0 }, S));
     if (S.ready && !isNewer(S.ready.version, version())) { drop(); S.tries = 0; }
-    if (S.ready) { st.status = 'ready'; st.latest = S.ready.version; }
+    if (S.found && !isNewer(S.found.version, version())) S.found = null;
+    if (S.found || S.ready) { st.status = 'ready'; st.latest = (S.found || S.ready).version; }
     save();
     if (opt.manages && app.isPackaged) writePolicy();
 
@@ -247,8 +265,8 @@ function start(options) {
     }
     const beat = async () => {
       const m = mode();
-      if (S.ready && S.tries < 5) return maybeInstall();
-      if (isDue(m, S.lastCheck, Date.now()) && await check()) maybeInstall();
+      if (isDue(m, S.lastCheck, Date.now())) await check();
+      if (st.status === 'ready') maybeInstall();
     };
     setTimeout(beat, 8000);
     setInterval(beat, 60000);
@@ -260,10 +278,10 @@ function start(options) {
   return module.exports;
 }
 // Сами рестартираме само ако никой не ползва компютъра (10 мин без мишка/клавиатура) и приложението не е заето.
+const alone = async () => { let busy = true; try { busy = !!(await opt.busy()); } catch {} return !busy && E.powerMonitor.getSystemIdleTime() > 600; };
 async function maybeInstall() {
   if (mode() === 'off' || S.tries >= 5) return;
-  let busy = true; try { busy = !!(await opt.busy()); } catch {}
-  if (!busy && E.powerMonitor.getSystemIdleTime() > 600) install();
+  if (await alone()) install(alone);
 }
 
 /** Подменю за трея: избор на интервал + „Обнови сега". onChange = направи менюто наново. */
@@ -277,11 +295,11 @@ function trayItem(onChange) {
     { type: 'separator' },
     { label: 'Провери и обнови сега', enabled: !(by && now === 'off'), click: async () => {
       const ok = await check();
-      const text = !ok ? 'Няма връзка. Ще опитам пак по-късно.' : S.ready ? 'Новата версия ' + S.ready.version + ' е изтеглена. Да я сложа ли сега?' : 'Това е последната версия (' + version() + ').';
-      const r = await E.dialog.showMessageBox({ message: text, buttons: ok && S.ready ? ['Обнови сега', 'По-късно'] : ['Добре'], cancelId: 1 });
-      if (ok && S.ready && r.response === 0) install();
+      const text = !ok ? 'Няма връзка. Ще опитам пак по-късно.' : st.status === 'ready' ? 'Новата версия ' + st.latest + ' е готова за теглене. Да я изтегля и сложа ли сега?' : 'Това е последната версия (' + version() + ').';
+      const r = await E.dialog.showMessageBox({ title: appName(), message: appName() + '\n' + text, buttons: ok && st.status === 'ready' ? ['Обнови сега', 'По-късно'] : ['Добре'], cancelId: 1 });
+      if (ok && st.status === 'ready' && r.response === 0) install();
     } },
   ] };
 }
 
-module.exports = { start, trayItem, lastDue, nextDue, isDue, isNewer, _test: { migrate, spawnSwap, download, check, info, setMode, mode, writePolicy, install, init(e, o, d, s) { E = e; opt = o; dir = d; S = s; }, st } };
+module.exports = { start, trayItem, lastDue, nextDue, isDue, isNewer, _test: { migrate, fetchFound, spawnSwap, download, check, info, setMode, mode, writePolicy, install, init(e, o, d, s) { E = e; opt = o; dir = d; S = s; }, st } };

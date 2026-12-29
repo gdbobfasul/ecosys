@@ -11,5 +11,6 @@ let passed = 0, failed = 0; const test = async (n, f) => { try { await f(); pass
   await test('сменен файл → не се пуска', async () => assert.deepStrictEqual(await go({ sha256: 'a'.repeat(64) }), { ran: [], err: 'sha256', left: 0 }));
   await test('по-голям от обявеното → спира', async () => assert.deepStrictEqual(await go({ size: 10 }), { ran: [], err: 'размер', left: 0 }));
   await test('чуждо име на файл → отказ', async () => assert.strictEqual((await go({ file: '../x.exe' })).err, 'няма я на сайта'));
+  await test('зает файл → опитва пак; друга грешка → веднага; безкрайно зает → казва го', async () => { const e = (c) => Object.assign(new Error('spawn ' + c), { code: c }); let k = 0; assert.strictEqual(await get.patient(async () => { if (++k < 4) throw e('EBUSY'); return 'ok'; }, 1), 'ok'); assert.strictEqual(k, 4); k = 0; await assert.rejects(get.patient(async () => { k++; throw e('ENOENT'); }, 1)); assert.strictEqual(k, 1); k = 0; await assert.rejects(get.patient(async () => { k++; throw e('EBUSY'); }, 1), /EBUSY/); assert.strictEqual(k, 10); });
   fs.rmSync(dir, { recursive: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
 })();

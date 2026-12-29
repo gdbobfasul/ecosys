@@ -110,9 +110,9 @@ for i in "${!CAND_BIN[@]}"; do
 done
 # Телефонните версии на частните приложения (Desk/SendTo/Дом) — от точки 87/88/95/97.
 if [ -z "$KCY_APPS_ONLY" ]; then for f in apk/other/site/*-release.apk; do [ -f "$f" ] && CAND_BIN+=("$f"); done; fi
-# Само избрани файлове: каталогът и другите приложения не се пипат, на сайта се сменят само тези версии.
+# Само избрани файлове: другите приложения не се пипат; самата страница (index.html) върви винаги, на сайта се сменят само тези версии.
 if [ -n "$KCY_SYNC_FILES" ]; then
-    CAND_CAT=(); CAND_BIN=(); [ "${KCY_SYNC_CATALOG:-0}" = 1 ] && CAND_CAT+=("apk/catalog.json")
+    CAND_CAT=("apk/index.html"); CAND_BIN=(); [ "${KCY_SYNC_CATALOG:-0}" = 1 ] && CAND_CAT+=("apk/catalog.json")
     for f in $KCY_SYNC_FILES; do [ -s "$f" ] || { echo -e "${RED}✗ няма ${f} — първо създай инсталаторите${NC}"; exit 1; }; CAND_BIN+=("$f"); done
 fi
 # Списъкът с версии, по който приложенията разбират, че има ъпдейт (apk/updates.json).

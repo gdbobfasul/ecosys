@@ -1,14 +1,14 @@
 /* Pupikes-Club-Manager — МАСТЕР (Electron обвивка около server.cjs). */
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
-const fs = require('fs'); const path = require('path'); const os = require('os');
+const fs = require('fs'); const path = require('path'); const os = require('os'), crypto = require('crypto');
 const { LockServer } = require('./server.cjs');
 const { link } = require('./learn-link.cjs');
 const { announce } = require('../shared/lan.cjs'), G = require('../shared/guard.cjs');
 const { ClubFiles } = require('../shared/club-files.cjs');
 const { Access, allowed } = require('../shared/access.cjs');
 const { cloud } = require('./cloud.cjs'), ENV = require('../shared/env-file.cjs');
-const { Shots } = require('./shots.cjs'), { Backup } = require('./backup.cjs'), NEW = require('./new-version.cjs');
+const { Shots } = require('./shots.cjs'), { Backup } = require('./backup.cjs'), PH = require('./phones.cjs'), NEW = require('./new-version.cjs');
 
 const PORT = 7711;
 let win = null, server = null, access = null, net = null;
@@ -27,11 +27,13 @@ const shots = new Shots(path.join(app.getPath('userData'), 'skriinshoti'));
 let backup = null, fresh = null, own = null; const RELEASE = require('../package.json').clubRelease || null; if (RELEASE) process.env.PL_LESSONS = path.join(RELEASE, '../shared/lessons-full');
 
 const pushList = calm(sendList, 700);
-function sendList() { if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
+function sendList() { if (phones) phones.push('clients', () => server.list()); if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
 function localIps() { const n = os.networkInterfaces(); const out = []; for (const k in n) for (const a of n[k] || []) if (a.family === 'IPv4' && !a.internal) out.push(a.address); return out; }
 
 // Всичко минава през входа: без парола не се чете и не се пише нищо; модераторът няма достъп до счетоводството, цените и ИИ.
-const get = (ch, fn, adminOnly) => ipcMain.handle(ch, (_ev, q) => (access.role && (!adminOnly || access.role === 'admin') ? fn(q || {}) : null));
+// who = { role, phone }: същите канали ползва и телефонът (phones.cjs), със своя роля. Каквото отваря прозорец на този компютър, от телефона е отказано.
+const API = {}, answer = (ch, q, who) => { const a = API[ch]; return a && who.role && (!a.adminOnly || who.role === 'admin') ? a.fn(q || {}, who) : null; };
+const get = (ch, fn, adminOnly) => { API[ch] = { fn, adminOnly }; ipcMain.handle(ch, (_ev, q) => answer(ch, q, { role: access.role })); };
 get('get-clients', () => server.list());
 get('get-enrollments', () => server.enrollments());
 get('get-schedule', ({ year, month }) => server.monthSchedule(year, month));
@@ -41,7 +43,7 @@ get('get-answers', () => server.answers());
 get('get-train-time', () => server.trainTime());
 get('get-ai', () => server.aiConfig(), true);
 get('get-app-install', () => server.appInstall());
-get('get-info', () => ({ version: app.getVersion(), port: PORT, ips: localIps(), role: access.role, net: net ? net.state() : '' }));
+get('get-info', (_q, who) => ({ version: app.getVersion(), port: PORT, ips: localIps(), role: who.role, net: net ? net.state() : '' }));
 get('get-groups', () => server.groups());
 get('get-rooms', (q) => server.rooms(q));
 get('get-printed', () => server.printed());
@@ -51,13 +53,15 @@ let latest = {}, latestAt = 0;
 get('get-latest', async () => {
   if (Date.now() - latestAt > 60000) try {
     const r = await fetch('https://pupikes.app/updates.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(15000) }), w = r.ok && (await r.json()).windows;
-    if (w) { latest = Object.fromEntries(Object.values(w).filter((x) => x.setup && /-Setup\.exe$/.test(x.setup.file)).map((x) => [x.setup.file.replace(/-Setup\.exe$/, ''), x.version])); latestAt = Date.now(); }
+    if (w) { latest = Object.fromEntries(Object.values(w).filter((x) => x.setup && /-Setup\.exe$/.test(x.setup.file)).map((x) => [x.setup.file.replace(/-Setup\.exe$/, ''), x.version])); if (latest['Pupikes-SendTo']) latest.PupikesSendTo = latest['Pupikes-SendTo']; latestAt = Date.now(); }      // старото име още е по компютрите
   } catch {}
   return { ok: Date.now() - latestAt < 120000, map: latest };
 }, true);
+get('pressed', (q, who) => require('./press-log.cjs')(app.getPath('userData'))(q, who), true);
 get('get-runs', () => server.runs.view(), true);
 // Скрийншотите: do = list | size | folder | get | save | del. Изтритият отива в кошчето на Windows.
-get('shots', async ({ do: what, code, name }) => {
+get('shots', async ({ do: what, code, name }, who) => {
+  if (who.phone && (what === 'folder' || what === 'save')) return { ok: false };
   try {
     if (what === 'list') return shots.list(code);
     if (what === 'size') return shots.size();
@@ -74,12 +78,26 @@ get('shots', async ({ do: what, code, name }) => {
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
   return { ok: false };
 }, true);
+// Pupikes-Desk на компютъра `code`: do = get (номер, пароли) | open (пуска Desk тук и го свързва; няма ли го, първо го слага)
+let deskBusy = false, deskAt = '';      // deskAt: докъде е изтеглянето тук
+get('desk', async ({ do: what, code, view }, who) => {
+  if (who.phone && what !== 'get') return { ok: false };
+  if (what === 'at') return deskAt; const d = server.deskOf(String(code || '')); if (what !== 'open') return d; if (!d) return { ok: false, error: 'none' }; if (deskBusy) return { ok: false, error: 'busy' };
+  deskBusy = true; const T = require('../client/tools.cjs'), f = path.join(os.tmpdir(), 'pupikes-desk-' + crypto.randomBytes(12).toString('hex') + '.json');
+  try {
+    if (!T.findExe('desk')) await require('../client/get-learn.cjs')({ dir: app.getPath('userData'), id: 'pupikes-desk', note: (x) => { deskAt = x; } }); deskAt = ''; const exe = T.findExe('desk'); if (!exe) return { ok: false, error: 'install' };
+    require('../client/desk.cjs').prepare(undefined, false); fs.writeFileSync(f, JSON.stringify({ id: d.id, pass: view ? d.view : d.full }), { mode: 0o600 });
+    await T.openExe(exe, ['--connect=' + f]); for (const end = Date.now() + 25000; Date.now() < end; await new Promise((r) => setTimeout(r, 300))) if (!fs.existsSync(f)) return { ok: true };
+    return { ok: false, error: 'old' };                      // файлът не е взет: Desk тук е от преди тази възможност
+  } catch (e) { return { ok: false, error: 'install', log: e.message }; } finally { deskBusy = false; deskAt = ''; try { fs.rmSync(f, { force: true }); } catch {} }
+}, true);
 // Поглежда се при всяко питане и при самото натискане: след нова компилация старият инсталатор вече го няма.
 const lookNew = () => (fresh = RELEASE ? NEW.look(RELEASE, app.getVersion()) : null);
 get('get-new', () => (lookNew() || {}).version || null, true);
-get('install-new', () => { if (!lookNew() || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
+get('install-new', (_q, who) => { if (who.phone || !lookNew() || !NEW.good(fresh)) return { ok: false }; shell.openPath(fresh.exe); setTimeout(() => app.quit(), 500); return { ok: true }; }, true);
 // Копията: do = state | now | copies | restore | file
-let seen = []; get('backup', async (q) => {
+let seen = []; get('backup', async (q, who) => {
+  if (who.phone && q.i === 'file') return { ok: false, error: 'cancel' };
   if (q.do === 'now') { backup.set(q); return backup.run(); }
   if (q.do === 'copies') return (seen = await backup.copies()).map((c, i) => ({ i, name: c.name, where: c.where }));
   if (q.do === 'restore') {
@@ -88,7 +106,16 @@ let seen = []; get('backup', async (q) => {
   }
   return backup.state();
 }, true);
-const run = (p) => { if (!p || !allowed(access.role, p.action)) return { ok: false, error: 'denied' }; const r = server.cmd(p, access.role); return p.action === 'demo' && p.code === 'ADMIN' && r && r.ok && own ? { ...r, getting: own.missing() } : r; };
+const run = (p, role = access.role) => { if (!p || !allowed(role, p.action)) return { ok: false, error: 'denied' }; const r = server.cmd(p, role); return p.action === 'demo' && p.code === 'ADMIN' && r && r.ok && own ? { ...r, getting: own.missing() } : r; };
+// Телефонът: do = list | pair (QR кодове) | done | remove. Самият телефон няма достъп до тази точка.
+let phones = null, shared = null; const APK = 'Pupikes-Club-Manager-admin.apk', apkFile = path.join(__dirname, 'phone.apk');
+get('phones', async ({ do: what, id }, who) => {
+  if (who.phone) return null; const stop = () => { if (shared) shared.stop(); shared = null; };
+  if (what === 'pair') { stop(); if (fs.existsSync(apkFile)) shared = await PH.share(apkFile, APK).catch(() => null); return { app: shared && shared.url, code: phones.pair(), net: net ? net.state() : '' }; }
+  if (what === 'done') { stop(); phones.unpair(); return { ok: true }; }
+  if (what === 'remove') { phones.remove(String(id)); return { ok: true }; }
+  return { list: phones.list(), waiting: !!phones.pend };
+}, true);
 ipcMain.handle('ask', (_ev, p) => run(p));                 // като cmd, но с отговор
 ipcMain.on('cmd', (_ev, p) => run(p));
 const page = () => { if (win && !win.isDestroyed()) win.loadFile(path.join(__dirname, 'renderer', access.role ? 'index.html' : 'login.html')); };
@@ -144,7 +171,8 @@ app.whenReady().then(async () => {
   };
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
-  net = cloud(server, { fp: G.machine(), onEvent: (ev) => server.hubEvent(ev), password: () => ENV.read(SECRETS, ENV.BRIDGE), url: (!app.isPackaged && process.env.PL_RELAY) || undefined, onState: (s) => { if (access.role && win && !win.isDestroyed()) win.webContents.send('net', s); } });   // домашните компютри през интернет
+  phones = new PH.Phones({ file: path.join(app.getPath('userData'), 'phones.json'), url: HUB, access, log: (t) => console.error(t), call: (c, q, who) => (c === 'ask' || c === 'cmd' ? run(q, who.role) : answer(c, q, who)) });
+  net = cloud(server, { fp: G.machine(), onPhone: (ws, hello) => phones.take(ws, hello), onEvent: (ev) => server.hubEvent(ev), password: () => ENV.read(SECRETS, ENV.BRIDGE), url: (!app.isPackaged && process.env.PL_RELAY) || undefined, onState: (s) => { if (access.role && win && !win.isDestroyed()) win.webContents.send('net', s); } });   // домашните компютри през интернет
   createWin();
   backup = new Backup({ dir: app.getPath('userData'), flush: () => files.save(server.store), sign: () => ENV.read(SECRETS, ENV.SIGN), prefer: path.parse(path.resolve(SECRETS)).root.slice(0, 2), root: (!app.isPackaged && process.env.PL_BACKUP) || null,
     online: () => server.officeOnline(), send: (code, m) => { if (!server.officeOnline().some((x) => x.code === code)) return false; server._send(code, m); return true; } });

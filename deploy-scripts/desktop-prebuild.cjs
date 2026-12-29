@@ -21,6 +21,16 @@ if (['package.json', 'build/installer.nsh'].some((f) => { try { return fs.readFi
 // уеб страницата на SendTo ползва същите бутони и извън програмата
 if (fs.existsSync(path.join(APP, 'web/app-get.js'))) fs.copyFileSync(path.join(SRC, 'app-get-ui.js'), path.join(APP, 'web/app-get.js'));
 
+// допълнителната парола за компютрите на клуба (Desk, SendTo): общите файлове + само отпечатъкът ѝ от .env
+if (fs.existsSync(path.join(APP, 'electron/club-guard.cjs'))) {
+  const G = path.join(ROOT, 'app-shared/club-guard'); fs.copyFileSync(path.join(G, 'club-guard.cjs'), path.join(APP, 'electron/club-guard.cjs'));
+  for (const d of ['renderer', 'web']) if (fs.existsSync(path.join(APP, d, 'index.html'))) fs.copyFileSync(path.join(G, 'club-guard-ui.js'), path.join(APP, d, 'club-guard-ui.js'));
+  let env = ''; try { env = fs.readFileSync(path.join(ROOT, 'private/configs/.env'), 'utf8'); } catch {}
+  const pass = ((env.match(/^CLUB_GUARD_PASS=(.*)$/m) || [])[1] || '').trim();
+  if (!pass) { console.error('  ✗ няма CLUB_GUARD_PASS в .env — програмата не се прави без допълнителната парола на клуба'); process.exit(1); }
+  fs.writeFileSync(path.join(APP, 'electron/club-guard.json'), JSON.stringify({ hash: require(path.join(G, 'club-guard.cjs')).hashOf(pass) }) + '\n');
+}
+
 const authFile = path.join(to, 'update-auth.txt');
 fs.rmSync(authFile, { force: true });
 if (process.argv.includes('--gated')) {          // файлът на сайта е зад парола
@@ -32,7 +42,7 @@ if (process.argv.includes('--gated')) {          // файлът на сайта
 
 const SKIP = new Set(['node_modules', 'release', 'bundle', 'bundle.nsh', 'dist', 'dist-exe', 'android', 'server', 'relay', 'lesson-pics', 'lessons-full', 'test', 'docs', 'server-ai', 'package-lock.json', '.build-hash', 'build-info.js', 'update-auth.txt', 'capacitor.config.json', 'url.json',
   'service-b64.txt', 'PupikesDeskService.exe']);   // услугата на Desk се прекомпилира при всеки билд; брои се изходният ѝ код
-const h = crypto.createHash('sha256');
+const h = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'app-shared/win-name/after-pack.cjs')));      // името в .exe
 (function walk(d) {
   for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     if (SKIP.has(e.name) || /\.(md|log)$/i.test(e.name)) continue;

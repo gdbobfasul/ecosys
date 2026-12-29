@@ -18,6 +18,8 @@ table{width:100%;border-collapse:collapse}
 th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
 td.code{font-family:Consolas,monospace;color:var(--accent);white-space:nowrap}
+.numcell{width:62px;box-sizing:border-box;text-align:center;padding-left:4px!important;padding-right:4px!important} .no{display:inline-block;min-width:54px;padding:3px 4px;box-sizing:border-box;border-radius:8px;background:#d4af37;color:#12161f;font-size:19px;font-weight:800;line-height:1.3;text-align:center} .no[hidden],.seqcell[hidden]{display:none}
+.numcell .seqcell{flex-direction:column;gap:3px} .numcell .seqcell input{width:54px;padding:4px 2px;font-size:17px;font-weight:800;text-align:center;appearance:textfield} .numcell input::-webkit-inner-spin-button{display:none} .numcell .seqcell:not(:focus-within) .rn{display:none}
 .seqcell{display:flex;align-items:center;gap:6px}
 .seqcell input{width:58px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:4px 6px;font:inherit}
 .seqcell input[type=text]{width:170px;min-width:150px}   /* имена/ползвател — широки да се четат */
@@ -77,7 +79,7 @@ button.mini.danger { background:#5c2630; }
 /* Модален диалог */
 .modal { position:fixed; inset:0; background:rgba(8,12,20,.66); display:flex; align-items:center; justify-content:center; z-index:50; }
 .modal-box { background:#141b29; border:1px solid #2a3a5c; border-radius:12px; padding:18px 20px; min-width:340px; max-width:90vw; box-shadow:0 20px 60px rgba(0,0,0,.5); }
-.modal-title { font-size:15px; font-weight:600; margin-bottom:12px; color:#e8eef7; }
+.modal-title { white-space:pre-line; overflow-wrap:anywhere; font-size:15px; font-weight:600; margin-bottom:12px; color:#e8eef7; }
 .modal-field { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; font-size:13px; color:#9fb6d6; }
 .modal-field input, .modal-field select { width:100%; box-sizing:border-box; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:7px; padding:7px 9px; font:inherit; }
 .modal-box { min-width:380px; }
@@ -115,10 +117,10 @@ body > * { flex:none; }
 /* По-тесен прозорец: данните на компютъра са на един ред, бутоните му — на втори под тях (без огромни редове). */
 @media (max-width:1500px) {
   body:not([data-app]) #tbl, body:not([data-app]) #tbl thead, body:not([data-app]) #tbl tbody { display:block; min-width:940px; }
-  body:not([data-app]) #tbl tr { display:grid; grid-template-columns:100px minmax(130px,1.4fr) 118px minmax(130px,1.4fr) 100px minmax(120px,1fr) 84px 136px; align-items:center; border-bottom:1px solid var(--line); }
+  body:not([data-app]) #tbl tr { display:grid; grid-template-columns:62px minmax(130px,1.4fr) 118px minmax(130px,1.4fr) 128px minmax(120px,1fr) 84px 130px 62px; align-items:center; border-bottom:1px solid var(--line); }
   body:not([data-app]) #tbl th, body:not([data-app]) #tbl td { border:0; padding:5px 6px; min-width:0; }
-  body:not([data-app]) #tbl td:last-child { grid-column:1 / -1; padding-top:0; padding-bottom:7px; }
-  body:not([data-app]) #tbl th:last-child { display:none; }
+  body:not([data-app]) #tbl td:nth-child(9) { grid-row:2; grid-column:1 / -1; padding-top:0; padding-bottom:7px; }
+  body:not([data-app]) #tbl th:nth-child(9) { display:none; }
   body:not([data-app]) #tbl .seqcell input[type=text] { width:100%; min-width:0; }
 }
 /* Какво става сега в стая или пералня */
@@ -148,6 +150,7 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .run-f input:not([type=checkbox]), .run-f select, .run-f textarea { width:100%; box-sizing:border-box; background:#0f1623; color:#e8eef7; border:1px solid #22314d; border-radius:7px; padding:8px 10px; font:inherit; margin-bottom:6px; } .run-f textarea { font:13px/1.45 Consolas,monospace; resize:vertical; } #rnGo { align-self:flex-start; }
 #rnList { margin-top:16px; } .run-r { border-top:1px solid #22314d; padding:8px 0; } #run pre { background:#0f1623; border-radius:7px; padding:8px 10px; margin:6px 0; max-height:180px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.4 Consolas,monospace; } #run [hidden] { display:none; }
 .run-2 { display:flex; gap:8px; }
+.run-c { display:block; width:100%; margin:5px 0 2px; padding:6px 10px; background:#0f1623; border:0; border-radius:7px; color:#b8c4d6; font:12px/1.5 Consolas,monospace; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
 
 /* скрийншотите от компютрите */
 .shot-tag { display:inline-block; margin-top:3px; padding:0 6px; font-size:11px; line-height:18px; color:#ffd27a; background:#1b2436; border:1px solid #3a5db0; border-radius:9px; cursor:pointer; } .shot-tag:hover, .shot-tag:focus-visible { border-color:#d4af37; outline:0; }
@@ -162,3 +165,14 @@ body.login { display:flex; align-items:center; justify-content:center; min-heigh
 .pg-n { font-weight:700; overflow-wrap:anywhere; } .pg-v { direction:ltr; justify-self:start; font-variant-numeric:tabular-nums; } .pg-s { font-size:13px; color:#58d68d; } .pg.old .pg-s { color:#ffd27a; } .pg .pg-s.bad { color:#ff8f9e; }
 .pg.run:not(:disabled) { cursor:pointer; border-color:#3a5db0; } .pg.run:not(:disabled):hover { outline:2px solid #ffd27a; }
 .icons { display:flex; gap:5px; margin-top:3px; font-family:system-ui,'Segoe UI',sans-serif; } .icons .shot-tag { margin:0; font-size:13px; line-height:22px; padding:0 7px; } .icons .shot-tag:disabled { opacity:.35; cursor:default; } .st.watch { color:#ff8f9e; }
+.spin { display:inline-block; width:12px; height:12px; margin-right:6px; vertical-align:-2px; border:2px solid #35507c; border-top-color:#ffd166; border-radius:50%; animation:spin .8s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
+.going { color:#ffd166; font-weight:600; } #rnList .bad { color:#ff8a8a; font-weight:600; }
+#crMsg { min-height:22px; color:#ffd27a; white-space:pre-wrap; } #crBody { overflow:auto; max-width:1100px; width:100%; margin:0 auto; } #crBody h3 { margin:18px 0 8px; font-size:16px; } .cr-e { display:grid; grid-template-columns:130px 1fr; gap:4px 14px; padding:9px 12px; margin-bottom:6px; border-radius:8px; background:rgba(255,255,255,.07); border-left:4px solid #6b7a86; overflow-wrap:anywhere; } .cr-e.r0 { border-left-color:#ff6b6b; } .cr-e.r1 { border-left-color:#ffd166; } .cr-e small { grid-column:2; opacity:.75; } .cr-d { padding:12px 14px; margin-bottom:6px; border-radius:8px; background:rgba(255,107,107,.18); font-size:16px; line-height:1.45; } .cr-d.ok { background:rgba(92,190,120,.2); } #crBody summary { cursor:pointer; margin:18px 0 8px; font-weight:700; } #crBody pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.5; margin:0; padding:10px 12px; border-radius:8px; background:rgba(0,0,0,.3); }
+#dkMsg { min-height:22px; color:#ffd27a; white-space:pre-wrap; } #dkBody { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; overflow:auto; } .dk-qr { background:#fff; border-radius:10px; line-height:0; } .dk-qr svg { width:300px; height:300px; } .dk-i { flex:1; min-width:300px; max-width:560px; } .dk-r { display:grid; grid-template-columns:1fr auto; gap:4px 8px; margin:0 0 14px; } .dk-r span { grid-column:1/-1; color:#9fb0cc; } .dk-r input { direction:ltr; font:600 18px Consolas,monospace; } #dkBody .buy { margin:4px 6px 4px 0; }
+
+/* 📱 телефонът */
+#phones { overflow:auto; } #phMsg { color:#ffd27a; } #phBody { display:flex; gap:18px; flex-wrap:wrap; align-items:stretch; } .ph-s { flex:1 1 320px; max-width:460px; padding:14px 18px; background:#121a29; border:1px solid #22314d; border-radius:12px; } .ph-s h3, #phList h3 { margin:0 0 6px; font-size:17px; } .ph-s p { margin:0 0 12px; color:#b8c4d6; } .ph-s .dk-qr { display:inline-block; } .ph-s small { display:block; margin-top:8px; color:#9aa4b4; word-break:break-all; }
+
+/* Обнови всички: точно над списъка с компютри */
+#updAll { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px; } #uaMsg { color:#b8c4d6; font-size:14px; white-space:pre-line; overflow-wrap:anywhere; user-select:text; } .pg-s { overflow-wrap:anywhere; }
+.turn { display:inline-block; animation:turn 1s linear infinite; } @keyframes turn { to { transform:rotate(360deg); } } #updAll button:disabled { opacity:.55; cursor:default; } #updAll button[aria-busy=true] { opacity:1; border-color:#d4af37; }

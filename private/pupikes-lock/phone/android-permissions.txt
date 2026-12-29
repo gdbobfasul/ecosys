@@ -1,0 +1,2 @@
+# QR кодът за връзка с компютъра
+android.permission.CAMERA

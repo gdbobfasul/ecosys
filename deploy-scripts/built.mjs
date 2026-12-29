@@ -8,7 +8,7 @@
 // Отпечатък = sha256 от всички файлове, от които се прави приложението. Смени ли се и една буква, е друг.
 // Прескача се само при KCY_ONLY_CHANGED=1 (слага го build-all-clients.sh). Подаването в магазините прави APK винаги
 // наново: там номерът на версията трябва да расте. KCY_REBUILD=1 = прави всичко наново.
-// Ключове: store:<ап>:<магазин> · app:<папка>:<само exe|apk|празно> · app:club · app:club-portable · app:manager-phone · app:dom:<…> · exe:<програма>
+// Ключове: store:<ап>:<магазин> · app:<папка>:<само exe|apk|празно> · app:club (-admin) · app:club-clients · app:club-portable · app:manager-phone · app:dom:<…> · exe:<програма>
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -20,13 +20,16 @@ const DIR = process.env.KCY_BUILT_DIR || path.join(ROOT, 'private/bug-bot/built'
 const UPD = 'app-shared/auto-update/', DS = 'deploy-scripts/', DP = 'desktop/pupikes-apps/';
 const UI = [UPD + 'update-ui.js', UPD + 'app-get-ui.js'];
 const PHONE = [UPD + 'android', ...UI, DS + 'inject-updater.mjs', DS + 'inject-signing.mjs'];
-const PC = [UPD + 'desktop', 'app-shared/installer', ...UI, DS + 'desktop-prebuild.cjs', DS + 'publish-desktop.cjs'];
+const PC = [UPD + 'desktop', 'app-shared/installer', 'app-shared/win-name/after-pack.cjs', ...UI, DS + 'desktop-prebuild.cjs', DS + 'publish-desktop.cjs'];
 const APK = ['app-shared/android-apk', ...PHONE];
 const exe = (n) => ['apk/' + n + '-Setup.exe', 'apk/' + n + '-portable.exe'];
 const name = (d) => JSON.parse(fs.readFileSync(path.join(ROOT, d, 'package.json'), 'utf8')).build.productName;
 const envFile = () => { try { return fs.readFileSync(path.join(ROOT, 'private/configs/.env'), 'utf8'); } catch { return ''; } };
 const envs = (re) => envFile().split(/\r?\n/).filter((l) => re.test(l)).join('\n');
-const GATE = /^APK_GATE_(USER|PASS)=/;
+const GATE = /^APK_GATE_(USER|PASS)=/, GUARD = /^CLUB_GUARD_PASS=/;
+
+// Файловете на клуба, които Install-n-Learn взима: списъкът се чете оттам, където се копират (desktop/pupikes-apps/build.cjs)
+const LEARN = (/'install-n-learn'\(\)[\s\S]*?for \(const f of \[([^\]]+)\]/.exec(fs.readFileSync(path.join(ROOT, DP + 'build.cjs'), 'utf8')) || ['', ''])[1].match(/'[^']+'/g).map((x) => 'private/pupikes-lock/' + x.slice(1, -1));
 
 // ключ → { in: от какво се прави, out: готовите файлове, text: настройки извън файловете }
 function spec(key) {
@@ -45,20 +48,22 @@ function spec(key) {
     return s;
   }
   const pick = (apk, pc) => (x === 'exe' ? pc : x === 'apk' ? apk : [...apk, ...pc]);
-  if (key === 'app:club') return { in: ['private/pupikes-lock', ...PC], out: ['apk/Pupikes-Club-Client-office-Setup.exe', 'apk/Pupikes-Club-Client-home-Setup.exe', 'private/pupikes-lock/release/Pupikes-Club-Manager-admin-Setup.exe'] };
+  // -admin носи всичко; в -office и -home няма нищо от master/ и phone/ → промяна само в -admin не ги прави стари (и точка 113 не пита излишно)
+  if (key === 'app:club') return { in: ['private/pupikes-lock', ...PC], out: ['private/pupikes-lock/release/Pupikes-Club-Manager-admin-Setup.exe'] };
+  if (key === 'app:club-clients') return { in: ['private/pupikes-lock', ...PC], skip: /^private\/pupikes-lock\/(master|phone)\//, out: ['office', 'home'].map((v) => `apk/Pupikes-Club-Client-${v}-Setup.exe`) };
   if (key === 'app:club-portable') return { in: ['private/pupikes-lock', ...PC], out: ['office', 'home'].map((v) => `private/pupikes-lock/release/Pupikes-Club-Client-${v}-portable.exe`) };   // само в точка 7, не се качват
   if (key === 'app:manager-phone') return { in: [DP + 'manager-phone', DP + 'manager', 'private/pupikes-sendto', 'private/pupikes-desk', 'rustore/authenticator', 'rustore/chat', ...APK, ...PC], out: ['apk/other/site/Pupikes-Manager-android-release.apk'] };
   if (kind === 'app' && id === 'dom') return { in: ['private/pupikes-dom/apps', 'private/pupikes-dom/apps/google-services.json', ...pick(PHONE, PC)], text: 'domain ' + (process.env.PUPIKES_DOM_DOMAIN || 'take.offbitch.com') + envs(GATE),
     out: pick(['admin', 'center', 'moderator', 'owner', 'tech'].map((r) => `apk/other/site/Pupikes-Dom-${r}-release.apk`), exe('Pupikes-Dom-Center')) };
-  if (kind === 'app') { const n = { 'private/pupikes-sendto': 'PupikesSendTo', 'private/pupikes-desk': 'Pupikes-Desk' }[id]; if (n) return { in: [id, ...pick(APK, PC)], out: pick([`apk/other/site/${n}-android-release.apk`], exe(n)) }; }
+  if (kind === 'app') { const n = { 'private/pupikes-sendto': 'PupikesSendTo', 'private/pupikes-desk': 'Pupikes-Desk' }[id]; if (n) return { in: [id, 'app-shared/club-guard', ...pick(APK, PC)], text: envs(GUARD), out: pick([`apk/other/site/${n}-android-release.apk`], exe(n === 'PupikesSendTo' ? 'Pupikes-SendTo' : n)) }; }
   if (kind === 'exe') {
     const all = ['ai', 'authenticator', 'chat', 'install-n-learn', 'organizer'], more = {
-      authenticator: ['rustore/authenticator'], tools: ['rustore/services-toolkit'], 'install-n-learn': ['private/pupikes-lock', 'private/migrate-bot/app-install.mjs'],
-      manager: [...all.map((n) => DP + n), 'private/pupikes-lock', 'private/pupikes-desk', 'private/pupikes-sendto', 'rustore/authenticator', 'private/migrate-bot/app-install.mjs']
+      authenticator: ['rustore/authenticator'], tools: ['rustore/services-toolkit'], 'install-n-learn': [...LEARN, 'private/migrate-bot/app-install.mjs'],
+      manager: [...all.map((n) => DP + n), 'private/pupikes-lock', 'private/pupikes-desk', 'private/pupikes-sendto', 'app-shared/club-guard', 'rustore/authenticator', 'private/migrate-bot/app-install.mjs']
     };
     if (fs.existsSync(path.join(ROOT, DP + id, 'package.json'))) {
       const n = name(DP + id), only = ['install-n-learn', 'manager'].includes(id);   // на сайта само Setup; portable е отделен ключ exe:<програма>:portable
-      return { in: [DP + id, DP + 'build.cjs', DP + 'package.json', ...PC, ...(more[id] || [])], out: x === 'portable' ? [`private/pupikes-lock/release/${n}-portable.exe`] : only ? [`apk/${n}-Setup.exe`] : exe(n) };
+      return { skip: id === 'manager' ? /^private\/pupikes-lock\/(phone\/|master\/(?!(server|commands)\.cjs$|renderer\/(app|i18n)\.js$|renderer\/style\.css$))/ : null, text: id === 'manager' ? envs(GUARD) : undefined, in: [DP + id, DP + 'build.cjs', DP + 'package.json', ...PC, ...(more[id] || [])], out: x === 'portable' ? [`private/pupikes-lock/release/${n}-portable.exe`] : only ? [`apk/${n}-Setup.exe`] : exe(n) };
     }
   }
   throw new Error('непознат ключ: ' + key);
@@ -68,16 +73,16 @@ function spec(key) {
 const SKIP = [/\.(md|log)$/i, /(^|\/)(app\.version|\.build-hash|build-info\.js|package-lock\.json|update-auth\.txt|service-b64\.txt|PupikesDeskService\.exe|\.gitignore)$/, /(^|\/)pupikes-updater\//,
   /^(rustore|huawei)\/[^/]+\/(publish\/(?!monetization\.json$)|store\/(?!icon\.svg$)|src\/(version|monetize)\.js$|src\/core\/server-presets\.js$)/,
   /^private\/pupikes-lock\/(relay|server-ai|docs|test|demo|lesson-pics|shared\/lessons-full)\//, /^private\/pupikes-(sendto|desk)\/(server|release)\//, /^private\/pupikes-sendto\/web\/app-get\.js$/,
-  /^private\/pupikes-dom\/apps\/(capacitor\.config\.json|electron\/url\.json)$/, /\/auto-update\/.*\/?test\//];
+  /^private\/pupikes-dom\/apps\/(capacitor\.config\.json|electron\/url\.json)$/, /\/auto-update\/.*\/?test\//, /^app-shared\/club-guard\/test\//];
 const git = (...a) => execFileSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', ...a], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
-function files(list) {
+function files({ in: list, skip }) {
   const own = list.filter((p) => fs.existsSync(path.join(ROOT, p)));
   const l = new Set(git('-co', '--exclude-standard', '--', ...own));
   for (const p of own) {   // тежките видеа и ключът за известия не са в git, а влизат в приложението
     if (/^(rustore|huawei)\/[^/]+$/.test(p) && fs.existsSync(path.join(ROOT, p, 'public/assets/animations'))) for (const f of git('-oi', '--exclude-standard', '--', p + '/public/assets/animations')) l.add(f);
     if (fs.statSync(path.join(ROOT, p)).isFile()) l.add(p);
   }
-  return [...l].filter((f) => !SKIP.some((r) => r.test(f)) && fs.existsSync(path.join(ROOT, f))).sort();
+  return [...l].filter((f) => !SKIP.some((r) => r.test(f)) && !(skip && skip.test(f)) && fs.existsSync(path.join(ROOT, f))).sort();
 }
 const memo = new Map();
 function sha(f) {
@@ -92,7 +97,7 @@ function sha(f) {
 }
 function print(s) {
   const h = crypto.createHash('sha256').update(s.text || '');
-  for (const f of files(s.in)) h.update('\n' + f + ' ' + sha(f));
+  for (const f of files(s)) h.update('\n' + f + ' ' + sha(f));
   return h.digest('hex');
 }
 const rec = (key) => path.join(DIR, key.replace(/[^\w.-]+/g, '_') + '.json');
@@ -107,7 +112,7 @@ let ok = true;
 for (const key of keys) {
   try {
     const s = spec(key), j = load(key);
-    if (cmd === 'why') { console.log(files(s.in).join('\n')); console.log('→ ' + s.out.join('\n→ ')); continue; }
+    if (cmd === 'why') { console.log(files(s).join('\n')); console.log('→ ' + s.out.join('\n→ ')); continue; }
     const now = cmd === 'done' ? '' : print(s), o = outs(s), whole = s.out.every((f) => o[f] && o[f].size > 0) && (s.need || []).every((f) => stat(f));   // need: общ за двата магазина → само да го има
     if (cmd === 'same') {
       const same = j.code === now && whole && s.out.every((f) => j.out?.[f]?.size === o[f].size && j.out[f].time === o[f].time);
@@ -118,7 +123,7 @@ for (const key of keys) {
       if (j.next && whole && s.out.every((f) => o[f].time >= j.start - 3000)) save(key, { code: j.next, out: o, at: new Date().toISOString() });
       else ok = false;
     } else {
-      const oldest = whole ? Math.min(...s.out.map((f) => o[f].time)) : 0, late = files(s.in).filter((f) => fs.statSync(path.join(ROOT, f)).mtimeMs > oldest && !(process.env.SEED_OK || '').split(',').includes(f));
+      const oldest = whole ? Math.min(...s.out.map((f) => o[f].time)) : 0, late = files(s).filter((f) => fs.statSync(path.join(ROOT, f)).mtimeMs > oldest && !(process.env.SEED_OK || '').split(',').includes(f));
       if (whole && !late.length) save(key, { code: now, out: o, at: new Date(oldest).toISOString() });
       else { ok = false; console.log('  не: ' + key + (whole ? ' — по-нови: ' + late.slice(0, 4).join(', ') + (late.length > 4 ? ' +' + (late.length - 4) : '') : ' — липсва готов файл: ' + s.out.filter((f) => !o[f]).join(', '))); }
     }

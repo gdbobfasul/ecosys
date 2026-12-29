@@ -31,6 +31,8 @@
     "vite": "^5.4.8"
   },
   "build": {
+    "afterPack": "../../app-shared/win-name/after-pack.cjs",
+    "extraMetadata": { "description": "Pupikes Learning Buddy" },
     "appId": "com.daigroup.selflearningfriend.desktop",
     "productName": "Pupikes Learning Buddy",
     "directories": {

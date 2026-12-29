@@ -1,0 +1,8 @@
+{
+  "appId": "com.daigroup.pupikesclubadmin",
+  "appName": "Pupikes-Club-Manager-admin",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

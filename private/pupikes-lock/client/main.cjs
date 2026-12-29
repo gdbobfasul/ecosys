@@ -19,6 +19,7 @@ const DEV = !!process.env.PL_DEV;                      // мек режим: з�
 const SAVE_EVERY_MS = 120000;                          // устойчив запис на всеки 2 минути
 const cfgFile = () => path.join(app.getPath('userData'), 'client.json');
 const logFile = () => path.join(app.getPath('userData'), 'client.log');
+function trimLog() { try { if (fs.statSync(logFile()).size > 2e6) fs.renameSync(logFile(), logFile().replace(/\.log$/, '-old.log')); } catch {} }      // веднъж при пускане; пази се само предишният
 // Администраторът се намира сам в мрежата на клуба (shared/lan.cjs). Ръчен адрес: masterUrl в client.json.
 // Докато още не е намерен нито веднъж — връзка със сървъра в интернет, но търсенето продължава.
 const RELAY = (!app.isPackaged && process.env.PL_RELAY) || G.RELAY;
@@ -44,7 +45,7 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
-let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null, programs = null, watch = null, watchWin = null;
+let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null, programs = null, desk = null, watch = null, watchWin = null;
 
 /* ---------- връзка с мастера ---------- */
 let curUrl = null;
@@ -114,7 +115,7 @@ function onMsg(m) {
       if (m.reason === 'reinstall') { asking = false; foreign('reinstall', (text) => { contactText = null; safeSend({ type: 'contact', text }); }); } break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
-      runs.online(); shots.online(true); programs.report(); safeSend({ type: 'run-ready', run: canRun() });      // мостът пази старото hello: режимът вкъщи се казва наново
+      runs.online(); shots.online(true); programs.report(); desk.online(); safeSend({ type: 'run-ready', run: canRun() });      // мостът пази старото hello: режимът вкъщи се казва наново
       if (curUrl !== RELAY && !cfg.masterUrl) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(T(HOME ? 'linkHome' : 'linkOffice')); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
@@ -389,7 +390,8 @@ else {
     watch = require('./watch.cjs')({ get: () => cfg.watchUntil, set: (v) => { cfg.watchUntil = v; saveCfg(); }, changed: watchChanged });
     const K = require('../shared/club-key.json').run;
     programs = require('./programs.cjs')({ dir: app.getPath('userData'), send: safeSend, log, self: { exe: 'Pupikes-Club-Client-' + (HOME ? 'home' : 'office'), version: app.getVersion(), update: updateSelf } }); setInterval(() => programs.report(), 30 * 60000);
-    runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: { ...require('./tools.cjs')({ dir: app.getPath('userData'), log }), update: programs.update, open: programs.open, shot: async () => { await new Promise((r) => setTimeout(r, 700)); const x = await shots.asked(); return { code: x === 'ok' ? 0 : 1, log: x }; } },      // 700 мс: въпросът вкъщи да се скрие преди снимката
+    desk = require('./desk.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, file: path.join(app.getPath('userData'), 'desk.json'), log }); setInterval(() => desk.look(), 10000);
+    runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: { ...require('./tools.cjs')({ dir: app.getPath('userData'), log, link: desk, home: HOME }), update: programs.update, open: programs.open, shot: async () => { await new Promise((r) => setTimeout(r, 700)); const x = await shots.asked(); return { code: x === 'ok' ? 0 : 1, log: x }; } },      // 700 мс: въпросът вкъщи да се скрие преди снимката
       trusted: () => watch.until() > 0,
       confirm: async (j) => { const free = require('./watch.cjs').free(j, watch.until()); if (free) { if (j.tool !== 'shot') tell(j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : '⚙ ' + j.title); return true; } let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : j.tool === 'shot' ? T('shotAsk') : j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
     createTray();
@@ -414,7 +416,7 @@ else {
 
     refreshDisks(); setInterval(refreshDisks, 5 * 60 * 1000);   // дискове: при старт + на 5 мин
     connect(); setInterval(lookForClub, 15000);
-    startBlocker(Object.assign({ log }, cfg.blocker));
+    trimLog(); startBlocker(Object.assign({ log }, cfg.blocker));
     log('агент стартиран · код ' + cfg.code + ' · възстановено състояние: ' + session.status + ' / ' + session.remainingSec + 'с');
   });
   app.on('before-quit', () => { try { if (session) session.save(); } catch {} });

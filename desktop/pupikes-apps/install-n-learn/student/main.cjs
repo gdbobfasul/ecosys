@@ -58,7 +58,7 @@ function onMsg(m) {
   }
   else if (m.type === 'login-ok') { user = m.user; cfg.name = m.name; loginError = null; if (trying) session = { user: m.user, salt: trying.salt, key: trying.key }; cfg.login = trying && trying.keep ? session : null; trying = null; flush(); }
   else if (m.type === 'login-fail') { if (['bad', 'bound', 'other', 'freed'].includes(m.error)) signOut(m.error); else { trying = null; loginError = m.error; show(); } flush(); return; }
-  else if (m.type === 'course-data') { const old = (lessons.courses[m.enrollment.id] || {}).lang; lessons.set(SEAL.openCourse(PUB, cfg.code, m)); if (old && old !== m.lang && current && current.id === m.enrollment.id && lessonWin && !lessonWin.isDestroyed()) showLesson(lessons.open(String(current.id), now())); clearTimeout(ticking); ticking = setTimeout(tick, 300); pictures(m.course.key); }
+  else if (m.type === 'course-data') { const old = (lessons.courses[m.enrollment.id] || {}).lang; lessons.set(SEAL.openCourse(PUB, cfg.code, m)); if (old && old !== m.lang && current && current.id === m.enrollment.id && lessonWin && !lessonWin.isDestroyed()) showLesson(lessons.open(String(current.id), now(), current.view) || lessons.open(String(current.id), now())); clearTimeout(ticking); ticking = setTimeout(tick, 300); pictures(m.course.key); }
   else if (m.type === 'enroll-remove') lessons.remove(m.id);
   else if (m.type === 'train-screen') trainWin = open(trainWin, 'train.html', 'train-items', m);
   else if (m.type === 'task-approved') return void install(m);
@@ -101,7 +101,8 @@ function open(w, page, channel, data) {
   return w;
 }
 let current = null;                                    // отвореният урок: клиентът на клуба брои времето му
-const showLesson = (l) => { if (!l) return; current = { id: l.id, date: l.date, no: l.no }; lessonWin = open(lessonWin, 'lesson.html', 'lesson-data', l); save(); show(); };
+const showLesson = (l) => { if (!l) return; current = { id: l.id, ...(l.today || { date: l.date, no: l.no }), view: l.date };      // времето при стар урок е за днешния ден
+  lessonWin = open(lessonWin, 'lesson.html', 'lesson-data', l); save(); show(); };
 // В клуба урокът тръгва в часа си; вкъщи питаме веднъж на ден, а после чака бутонът в прозореца.
 async function tick() {
   showLesson(lessons.due(now()));
@@ -128,7 +129,7 @@ function showMain() {
 ipcMain.handle('state', state);
 ipcMain.on('login', (_e, u, pass, remember) => { trying = { user: String(u || ''), pass: String(pass || ''), keep: !!remember }; loginError = null; send({ type: 'login', user: trying.user }); });
 ipcMain.on('logout', () => signOut());
-ipcMain.on('open-lesson', (_e, id) => showLesson(lessons.open(String(id), now())));
+ipcMain.on('open-lesson', (_e, id, date) => showLesson(lessons.open(String(id), now(), date ? String(date) : undefined)));
 ipcMain.on('lang', (e) => { e.returnValue = cfg.lang; });
 ipcMain.on('set-lang', (_e, code, id) => {
   if (!LANGS.CODES.includes(code)) return; if (id == null || clubHome) { cfg.lang = code; save(); send({ type: 'lang', lang: code }); if (trayMenu) trayMenu(); }

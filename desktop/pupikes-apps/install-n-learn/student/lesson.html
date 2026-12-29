@@ -11,6 +11,7 @@
   header b { font-size: 15px; } header .meta { color: #8aa0c0; font-size: 13px; }
   .spacer { flex: 1; }
   .phase { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: #23324e; }
+  .pupikes-bar-btn { background: #23324e; font-size: 13px; padding: 5px 11px; }
   .phase.task { background: #3a5db0; }
   .timer { font-variant-numeric: tabular-nums; font-size: 15px; color: #9fb6d6; }
   .langpick { background: #1e2430; color: #e9edf3; border: 1px solid #2a3140; border-radius: 8px; padding: 4px 6px; font: inherit; max-width: 150px; }
@@ -47,8 +48,12 @@
   .keys { background: #0f1623; border: 1px solid #2c3f63; border-radius: 12px; padding: 14px; overflow-x: auto; } .kr { display: flex; gap: 5px; margin-bottom: 5px; } kbd { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 7px; font: 600 17px Segoe UI, sans-serif; color: #0b1220; } .f0, .f7 { background: #f2a7b5; } .f1, .f6 { background: #f4cf86; } .f2, .f5 { background: #9fdcae; } .f3 { background: #92c5f7; } .f4 { background: #c3b1f5; } kbd.off { background: #23324e; color: #6f84a3; }
   .layers .node { margin-bottom: 4px; } .bar { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 70px; gap: 10px; align-items: center; margin-bottom: 8px; } .track { background: #0f1623; border-radius: 6px; overflow: hidden; } .fill { height: 22px; background: #3a5db0; border-radius: 6px; }
   .tbl { width: 100%; border-collapse: collapse; } .tbl th, .tbl td { text-align: start; padding: 8px 10px; border-bottom: 1px solid #22314d; } .tbl th { color: #9fb6d6; font-weight: 600; background: #0f1623; }
+  .check textarea { height: auto; min-height: 58px; margin: 6px 0; } .check button { padding: 6px 12px; font-size: 14px; } .check [hidden] { display: none; }
   .check { background: #14261f; border: 1px solid #24553f; border-radius: 10px; padding: 12px 14px; margin: 14px 0; } .check h4 { margin: 0 0 8px; color: #7fdcab; } .check details { margin: 6px 0; } .check summary { cursor: pointer; line-height: 1.5; } .check p { margin: 6px 0 10px; padding-inline-start: 16px; color: #bfe9d2; }
   .homework { margin-top: 10px; padding: 8px 10px; background: #1b2335; border-radius: 8px; font-size: 13px; color: #cbd6e6; }
+  .more { margin: 14px 0; border: 1px solid #2c3f63; border-radius: 10px; padding: 0 14px; } .more > summary { cursor: pointer; padding: 11px 0; color: #9fc0ff; font-weight: 600; } .more[open] { padding-bottom: 8px; }
+  [hidden] { display: none !important; }
+  .pastnote { background: #3a2f14; color: #ffdf9a; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; } main.past { grid-template-columns: 1fr; } main.past #taskPane { display: none; }
 </style>
 </head>
 <body>
@@ -56,12 +61,15 @@
   <b id="title">Обучение</b>
   <span class="meta" id="meta"></span>
   <span class="spacer"></span>
+  <span id="pupikes-bar"></span>
   <span class="phase" id="phase"></span>
   <span class="timer" id="timer">--:--</span>
+  <select class="langpick" id="backSel" hidden></select>
   <span id="langbox"></span>
 </header>
 <main>
   <section class="pane" id="slidePane">
+    <div class="pastnote" id="pastNote" hidden></div>
     <div class="tabs" id="tabs"><button id="tabMat"></button><button id="tabEx"></button></div>
     <div id="exView" hidden></div>
     <div id="matView">
@@ -101,6 +109,7 @@
 <script src="../engine/shared/grade.cjs"></script>
 <script src="langs.js"></script>
 <script src="exercises.js"></script>
+<script src="back-texts.js"></script>
 <script src="blocks.js"></script>
 <script>
   const TL = (k, p) => (window.CLI18N ? window.CLI18N.t(k, p) : k);
@@ -109,10 +118,17 @@
   const VLANG = { english: 'en-US', italian: 'it-IT', bulgarian: 'bg-BG' };
 
   let L = null;            // текущият урок (lesson-data)
-  let slides = [], si = 0, startedAt = 0;
+  let slides = [], si = 0, startedAt = 0, turned = false, todayKey = '', todayAt = 0;      // todayAt: страницата, на която е останал днешният урок
   const MATERIAL_MIN = 70, TASK_MIN = 20, EXAM_MIN = 60;
 
+  // Предишните 4 учебни дни: избор горе вдясно; първият ред връща към днешния урок
+  function backs() {
+    const s = $('backSel'), l = CLI18N.cur(), o = (v, x) => { const e = document.createElement('option'); e.value = v; e.textContent = x; return e; }, list = (L && L.back) || []; s.hidden = !list.length; if (!list.length) return;
+    s.replaceChildren(o(L.today.date, '#' + L.today.no + ' ' + BACK.t(l, 'today'))); const g = document.createElement('optgroup'); g.label = BACK.t(l, 'back'); for (const x of list) g.append(o(x.date, '#' + x.no + ' ' + x.title)); s.append(g); s.value = L.date; s.title = BACK.t(l, 'back');
+    s.onchange = () => { const v = s.value; s.value = L.date; window.lesson.open(L.id, v); };
+  }
   function labels() {
+    backs(); $('pastNote').textContent = '📖 ' + BACK.t(CLI18N.cur(), 'note');
     $('prev').textContent = TL('lPrev'); $('next').textContent = TL('lNext'); $('toTask').textContent = TL('lToTask');
     $('taskH').textContent = TL('lTask'); $('answerH').textContent = TL('paneAnswer');
     $('answer').placeholder = TL('answerPh'); $('clear').textContent = TL('clearSketch'); $('send').textContent = TL('sendAnswer');
@@ -120,7 +136,7 @@
   }
 
   function renderSlide() {
-    const s = slides[si] || { title: '', blocks: [] };
+    const s = slides[si] || { title: '', blocks: [] }; if (L && !L.past) todayAt = si;
     $('slideTitle').textContent = s.title || '';
     BLOCKS.draw($('slideBody'), s.blocks, L && L.course); $('slidePane').scrollTop = 0;
     $('counter').textContent = TL('lSlide') + ' ' + (si + 1) + '/' + slides.length;
@@ -129,17 +145,19 @@
   }
 
   function render(d) {
-    L = d || {}; if (L.lang && L.lang !== CLI18N.cur()) { const x = L; L = null; CLI18N.apply(x.lang); L = x; } $('langSel').value = CLI18N.cur(); $('langSel').disabled = false; slides = (L.lesson && L.lesson.slides) || []; si = 0; startedAt = Date.now();
+    L = d || {}; if (L.lang && L.lang !== CLI18N.cur()) { const x = L; L = null; CLI18N.apply(x.lang); L = x; } $('langSel').value = CLI18N.cur(); $('langSel').disabled = false; slides = (L.lesson && L.lesson.slides) || []; si = 0;
+    // Връщане към стар урок не нулира часовника и написаното в днешния
+    const past = !!L.past, key = L.id + '|' + L.date, same = !past && key === todayKey; if (!past && !same) { todayKey = key; startedAt = Date.now(); turned = false; $('answer').value = ''; EX.clear(); } if (same) si = Math.min(todayAt, Math.max(0, slides.length - 1));
+    document.querySelector('main').classList.toggle('past', past); $('pastNote').hidden = !past; $('toTask').hidden = past;
     $('title').textContent = L.courseTitle || TL('trainTitle');
     $('meta').textContent = (L.no != null ? (TL('lLessonNo') + ' #' + L.no) : '') + (L.date ? ' · ' + L.date : '');
     $('taskText').textContent = (L.lesson && L.lesson.task) || '';
     if (L.homework) { $('homeworkBox').hidden = false; $('homeworkBox').textContent = '🏠 ' + TL('lHomework') + ': ' + L.homework; }
     else $('homeworkBox').hidden = true;
-    $('answer').value = ''; EX.clear(); EX.recorder($('recBox')); $('recBox').hidden = !voiceLangFor(); labels(); renderSlide();
-    const has = !!((L.lesson && L.lesson.ex) || []).length; $('tabs').hidden = !has; EX.load(L, $('exView'), (s) => { $('tabEx').textContent = s; }); view(false); turned = false;
+    if (!same && !past) EX.recorder($('recBox')); $('recBox').hidden = !voiceLangFor(); labels(); renderSlide();
+    const has = !past && !!((L.lesson && L.lesson.ex) || []).length; $('tabs').hidden = !has; if (!past) EX.load(L, $('exView'), (s) => { $('tabEx').textContent = s; }); view(false);
   }
   // Материалът и упражненията са на едно място; след 70 минути материал упражненията се отварят сами.
-  let turned = false;
   function view(ex) { $('exView').hidden = !ex; $('matView').hidden = ex; $('tabEx').classList.toggle('on', ex); $('tabMat').classList.toggle('on', !ex); }
   $('tabEx').onclick = () => { turned = true; view(true); }; $('tabMat').onclick = () => view(false);
 
@@ -153,12 +171,12 @@
     return { label: '', left: 0, task: true };
   }
   setInterval(() => {
-    if (!L) return;
+    if (!L || !startedAt) return;
     const p = phase();
     $('phase').textContent = p.label; $('phase').className = 'phase ' + (p.cls || '');
     const sec = Math.max(0, Math.round((p.left || 0) * 60));
     $('timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-    if (L.kind === 'exam' && !p.left) EX.timeUp();
+    if (L.past) return; if (L.kind === 'exam' && !p.left) EX.timeUp();
     if (p.task && !turned && !$('tabs').hidden) { turned = true; view(true); }
   }, 1000);
 

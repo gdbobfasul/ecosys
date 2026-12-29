@@ -13,6 +13,7 @@ function toUrl(text) {
   return m ? 'ws://' + m[1] + ':' + (m[2] || 7713) + '/' : null;
 }
 
+const BACK = 4;      // толкова учебни дни назад се отварят старите уроци, за четене; по-старите не: материалът се учи, не се прелиства
 class Lessons {
   constructor(saved, started) { this.courses = saved || {}; this.started = started || {}; this.asked = {}; }   // started: {id: ден} — запазва се
   reset() { this.courses = {}; }
@@ -29,11 +30,17 @@ class Lessons {
   _payload(cd, l) {
     return { lang: cd.lang, course: cd.course.key, courseTitle: cd.course.title, groupStart: cd.group.start, date: l.date, no: l.no, kind: l.lesson.type === 'exam' ? 'exam' : l.kind, lesson: l.lesson, homework: l.homework };
   }
-  // Отваря днешния урок (или null, ако днес няма или в клуба още не е часът).
-  open(id, now) {
+  // Последните 4 учебни дни, най-новият пръв; и пропуснатите. Отварят се само докато е отворен и днешният урок. В деня на изпит няма, а самите изпити не се отварят пак.
+  _back(cd, l) {
+    if (!l || !l.open || l.lesson.type === 'exam') return [];
+    return cd.group.entries.filter((e) => e.date < l.date).slice(-BACK).reverse().map((e) => CRS.lessonOn({ entries: [e], lessons: cd.course.lessons }, e.date)).filter((x) => x.lesson && x.lesson.type !== 'exam');
+  }
+  // Отваря днешния урок (или null, ако днес няма или в клуба още не е часът). date: един от предишните 4 дни, само за четене.
+  open(id, now, date) {
     const cd = this.courses[id], l = cd && this._today(cd, now); if (!l || !l.open) return null;
-    this.started[id] = l.date;
-    return { id: Number(id), ...this._payload(cd, l) };
+    const back = this._back(cd, l), old = date && date !== l.date ? back.find((x) => x.date === date) : null; if (date && date !== l.date && !old) return null;
+    if (!old) this.started[id] = l.date;
+    return { id: Number(id), ...this._payload(cd, old || l), past: !!old, today: { date: l.date, no: l.no }, back: back.map((x) => ({ date: x.date, no: x.no, title: x.lesson.title })) };
   }
   // Клуб: урокът, чийто час е сега (веднъж).
   due(now) {
@@ -54,7 +61,7 @@ class Lessons {
     return Object.entries(this.courses).map(([id, cd]) => {
       const l = this._today(cd, now), e = cd.group.entries, next = (e.find((x) => x.date > dk) || {}).date || null, last = e.length ? e[e.length - 1].date : null;
       const state = cd.unpaid ? 'unpaid' : !cd.active ? 'waiting' : l ? (l.open ? (this.started[id] === dk ? 'again' : 'today') : 'hour') : cd.group.start > dk ? 'soon' : last && last < dk ? 'done' : 'rest';
-      return { id, key: cd.course.key, title: cd.course.title, club: cd.enrollment.place === 'club', seat: cd.enrollment.slot, from: cd.group.from, to: cd.group.to, start: cd.group.start, state, next, waiting: cd.waiting, no: l ? l.no : null, total: e.length, lesson: l ? l.lesson.title : null };
+      return { id, key: cd.course.key, title: cd.course.title, club: cd.enrollment.place === 'club', seat: cd.enrollment.slot, from: cd.group.from, to: cd.group.to, start: cd.group.start, state, next, waiting: cd.waiting, no: l ? l.no : null, total: e.length, lesson: l ? l.lesson.title : null, back: this._back(cd, l).map((x) => ({ date: x.date, no: x.no, title: x.lesson.title })) };
     });
   }
 }

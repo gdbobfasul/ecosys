@@ -1252,7 +1252,7 @@
      "download": true,
      "legal": false,
      "files": {
-      "windows": "PupikesSendTo-portable.exe"
+      "windows": "Pupikes-SendTo-portable.exe"
      },
      "updateFiles": [
       "PupikesSendTo-android-release.apk"

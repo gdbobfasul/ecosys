@@ -81,6 +81,7 @@ const setRole = (t) => { $('role').textContent = t; };
 const log = (t) => { const d = document.createElement('div'); d.textContent = t; $('filelog').prepend(d); };
 
 let ws = null, pc = null, ctrl = null, file = null, peer = null, role = null;
+let extra = '', extraNext = '';   // ключ от допълнителната парола на клуба: само в паметта, само за тази връзка
 let lastConnPass = '';   // паролата, с която контролерът се свързва (за да я запишем в историята при успех)
 let localStream = null;  // прихванатият екран на госта — спираме го при прекъсване, иначе блокира ново прихващане
 let pendingIce = [];     // ICE кандидати, пристигнали преди remoteDescription — буферираме и ги добавяме после
@@ -134,6 +135,7 @@ function connectSignal() {
       if (idTakenTries > 2) { idBlocked = true; showIdBlock(); }   // (2 опита за случай на презареждане) → блокирай
       return;
     }
+    if (m.type === 'error' && m.error === 'peer-offline' && assist && !secureMode) return;      // отсреща услугата я няма или още не е тръгнала
     if (m.type === 'error') {
       if (m.error === 'peer-offline' && secureMode) { setStatus('Изчаквам login екрана да е готов… (ако не е, заключи машината с Win+L)'); return; }   // услугата още не се е вдигнала → продължаваме да опитваме
       setStatus('Грешка: ' + (m.error === 'peer-offline' ? 'отсрещният не е онлайн' : m.error)); return;
@@ -149,7 +151,7 @@ $('connect').onclick = async () => {
   const id = $('peerid').value.replace(/\D/g, '');
   if (id.length < 6) { setStatus('Въведи валиден номер (9 цифри).'); return; }
   cleanupPc();   // затвори евентуална предишна връзка, за да може ново свързване
-  peer = id; role = 'controller'; grant = null; lastConnPass = $('peerpass').value.trim();
+  peer = id; role = 'controller'; grant = null; lastConnPass = $('peerpass').value.trim(); extra = extraNext; extraNext = '';
   pc = new RTCPeerConnection(ICE);
   let gotRelay = false;
   pc.onicecandidate = (ev) => { if (ev.candidate) { if (/ typ relay/.test(ev.candidate.candidate || '')) gotRelay = true; sig(peer, { kind: 'ice', candidate: ev.candidate }); } };
@@ -170,7 +172,7 @@ $('connect').onclick = async () => {
   file = pc.createDataChannel('file'); setupFile(file);
   pc.addTransceiver('video', { direction: 'recvonly' });
   const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
-  sig(peer, { kind: 'offer', sdp: offer, pass: $('peerpass').value.trim() });
+  sig(peer, { kind: 'offer', sdp: offer, pass: $('peerpass').value.trim(), ...(extra && { extra }) });
   setStatus('Свързвам се с ' + id + '…'); showConnected();
 };
 
@@ -178,6 +180,48 @@ $('connect').onclick = async () => {
 // Кадрите идват като JPEG през сигнала, а мишка/клавиатура се пращат обратно → услугата ги инжектира на
 // защитения екран. Иска парола за ПЪЛЕН достъп.
 let secureMode = false, securePeer = null, securePass = '';
+// ── СИСТЕМЕН ПРОЗОРЕЦ при обикновена връзка („Искате ли да разрешите…“, Ctrl+Alt+Del, заключване) ──
+// Приложението отсреща не вижда този екран. Затова при пълен достъп стоим закачени и за услугата („<номер>!s“):
+// появи ли се такъв екран, тя праща образа му и приема мишката и клавишите; щом изчезне, пак сме на обикновения.
+let assist = null;       // { id, pass, extra, on: показва се, elev: отпред е програма с администраторски права, down, seen, timer }
+const secureView = () => secureMode || !!(assist && assist.on);
+function assistStart() {
+  assistStop(); if (role !== 'controller' || grant !== 'control' || secureMode || !peer) return;
+  const a = assist = { id: peer + '!s', pass: lastConnPass, extra, on: false, elev: false, down: false, seen: 0 };
+  const hi = () => sig(a.id, { kind: 'secure-attach', pass: a.pass, ...(a.extra && { extra: a.extra }) });
+  let n = 0; hi(); a.timer = setInterval(() => { if (a.on && Date.now() - a.seen > 6000) assistShow(false); if (++n % 10 === 0) hi(); }, 1000);      // пак се обажда: услугата може да се е рестартирала
+}
+function assistStop() { const a = assist; if (!a) return; clearInterval(a.timer); if (a.on) assistShow(false); assist = null; sig(a.id, { kind: 'secure-bye' }); }
+function assistShow(on) {
+  if (!assist || assist.on === on) return; assist.on = on; const si = $('secureImg'), v = $('screen');
+  if (on) { securePeer = assist.id; try { if (window.rdSecureZoomReset) window.rdSecureZoomReset(); } catch (_) {} v.style.display = 'none'; si.style.display = 'block'; try { si.focus(); } catch (_) {} kbBadge(true); setStatus(RDI18N.tr(RDI18N.cur(), 'sysWin')); }
+  else { securePeer = null; si.style.display = 'none'; si.removeAttribute('src'); v.style.display = 'block'; v.play().catch(() => {}); setRemoteActive(true); setStatus(''); }
+}
+function assistMsg(d) {
+  assist.seen = Date.now();
+  if (d.kind === 'frame') { assist.elev = false; assistShow(true); showSecureFrame(d); }
+  else if (d.kind === 'secure-ended') assistShow(false);
+  else if (d.kind === 'elevated') { assist.elev = !!d.on; if (assist.on) assistShow(false); }
+  else if (d.kind === 'secure-deny') assistStop();
+}
+// Входът към отсрещния. Пред прозорец с администраторски права обикновената програма е безсилна → минава през услугата.
+const KEYVK = { Escape: 27, Tab: 9, Enter: 13, Return: 13, Backspace: 8, Delete: 46, Insert: 45, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35, PageUp: 33, PageDown: 34, ' ': 32 };
+for (let i = 1; i <= 12; i++) KEYVK['F' + i] = 111 + i;
+const vkOf = (k) => KEYVK[k] || (/^[a-z0-9]$/i.test(k || '') ? k.toUpperCase().charCodeAt(0) : 0);
+function sendInput(o) {
+  const a = assist, svc = a && !a.on && hostSize && ((a.elev && o.t !== 'up') || (o.t === 'up' && a.down));
+  if (svc) {
+    // координатите пътуват като текст: старата услуга чете грешно числото на български Windows
+    const p = o.x === undefined ? null : { x: (o.x / hostSize.w).toFixed(5), y: (o.y / hostSize.h).toFixed(5) }, put = (d) => sig(a.id, { kind: 'input', ...d });
+    if (o.t === 'move') { const now = Date.now(); if (now - (a.moved || 0) < 40) return; a.moved = now; return put({ t: 'm', ...p }); }
+    if (o.t === 'down') { a.down = true; return put({ t: 'md', ...p, b: o.b }); }
+    if (o.t === 'up') { a.down = false; return put({ t: 'mu', ...p, b: o.b }); }
+    if (o.t === 'wheel') return put({ t: 'wheel', n: Math.round(-(Number(o.dy) || 0) / 3) });
+    if (o.t === 'type') return put({ t: 'type', text: o.text });
+    if (o.t === 'combo') { const vk = vkOf(o.key); if (vk) put({ t: 'combo', vk, ctrl: !!o.ctrl, alt: !!o.alt, shift: !!o.shift, meta: !!o.meta }); return; }
+  }
+  if (ctrl && ctrl.readyState === 'open') ctrl.send(JSON.stringify(o));
+}
 // Нативната услуга слуша на ОТДЕЛЕН под-номер „<номер>!s", за да НЕ се блъска с приложението за същия номер
 // на сигналния сървър (сървърът пази ПЪРВИЯ държащ номера → иначе secure-attach отиваше в приложението и се
 // губеше, а услугата не получаваше контролер → черен екран). Услугата се вдига чак като машината е заключена,
@@ -187,13 +231,13 @@ function stopSecureRetry() { if (secureAttachTimer) { clearInterval(secureAttach
 function sendSecureAttach() {
   if (!secureMode || !securePeer) { stopSecureRetry(); return; }
   if (++secureAttachTries > 20) { stopSecureRetry(); setStatus('Login екранът не отговаря. Провери: машината ЗАКЛЮЧЕНА ли е (Win+L) и включена ли е услугата „достъп преди вход"?'); return; }
-  sig(securePeer, { kind: 'secure-attach', pass: securePass });
+  sig(securePeer, { kind: 'secure-attach', pass: securePass, ...(extra && { extra }) });
 }
 $('connectSecure').onclick = () => {
   const id = $('peerid').value.replace(/\D/g, '');
   if (id.length < 6) { setStatus('Въведи валиден номер (9 цифри).'); return; }
   cleanupPc();
-  secureMode = true; securePeer = id + '!s'; peer = id + '!s'; role = 'controller'; securePass = $('peerpass').value.trim();
+  secureMode = true; securePeer = id + '!s'; peer = id + '!s'; role = 'controller'; securePass = $('peerpass').value.trim(); extra = extraNext; extraNext = '';
   try { if (window.rdSecureZoomReset) window.rdSecureZoomReset(); } catch (_) {}   // нов login изглед → нулирай зуума
   setStatus('Свързвам се към login екрана на ' + id + '…'); showConnected();
   secureAttachTries = 0; stopSecureRetry(); sendSecureAttach(); secureAttachTimer = setInterval(sendSecureAttach, 1600);
@@ -209,17 +253,17 @@ function secureSendMouse(t, e, b) {
   const img = $('secureImg'); const r = img.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
   if (x < 0 || x > 1 || y < 0 || y > 1) return;
-  sig(securePeer, { kind: 'input', t: t, x: x, y: y, b: (b === undefined ? 0 : b) });
+  sig(securePeer, { kind: 'input', t: t, x: x.toFixed(5), y: y.toFixed(5), b: (b === undefined ? 0 : b) });
 }
 (function secureInputWire() {
   const img = $('secureImg'); if (!img) return;
   let moveTs = 0;
-  img.addEventListener('mousemove', (e) => { if (!secureMode) return; const now = Date.now(); if (now - moveTs < 60) return; moveTs = now; secureSendMouse('m', e); });
-  img.addEventListener('mousedown', (e) => { if (!secureMode) return; e.preventDefault(); img.focus(); secureSendMouse('md', e, e.button === 2 ? 2 : 0); });
-  img.addEventListener('mouseup', (e) => { if (!secureMode) return; e.preventDefault(); secureSendMouse('mu', e, e.button === 2 ? 2 : 0); });
-  img.addEventListener('contextmenu', (e) => { if (secureMode) e.preventDefault(); });
+  img.addEventListener('mousemove', (e) => { if (!secureView()) return; const now = Date.now(); if (now - moveTs < 60) return; moveTs = now; secureSendMouse('m', e); });
+  img.addEventListener('mousedown', (e) => { if (!secureView()) return; e.preventDefault(); img.focus(); secureSendMouse('md', e, e.button === 2 ? 2 : 0); });
+  img.addEventListener('mouseup', (e) => { if (!secureView()) return; e.preventDefault(); secureSendMouse('mu', e, e.button === 2 ? 2 : 0); });
+  img.addEventListener('contextmenu', (e) => { if (secureView()) e.preventDefault(); });
   img.addEventListener('keydown', (e) => {
-    if (!secureMode) return;
+    if (!secureView()) return;
     e.preventDefault();
     const SPECIAL = { Enter: 13, Backspace: 8, Tab: 9, Escape: 27, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35 };
     if (SPECIAL[e.key] !== undefined) { sig(securePeer, { kind: 'input', t: 'key', vk: SPECIAL[e.key] }); return; }
@@ -238,12 +282,12 @@ function secureSendMouse(t, e, b) {
   window.rdSecureZoomReset = reset;
   let startDist = 0, startScale = 1, startTx = 0, startTy = 0, panX = 0, panY = 0, downX = 0, downY = 0, moved = false, lastTap = 0;
   img.addEventListener('touchstart', (e) => {
-    if (!secureMode) return;
+    if (!secureView()) return;
     if (e.touches.length === 2) { e.preventDefault(); const a = e.touches[0], b = e.touches[1]; startDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY); startScale = scale; }
     else if (e.touches.length === 1) { e.preventDefault(); const t = e.touches[0]; downX = panX = t.clientX; downY = panY = t.clientY; startTx = tx; startTy = ty; moved = false; }
   }, { passive: false });
   img.addEventListener('touchmove', (e) => {
-    if (!secureMode) return;
+    if (!secureView()) return;
     if (e.touches.length === 2) {
       e.preventDefault(); const a = e.touches[0], b = e.touches[1]; const d = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
       if (startDist > 0) { scale = Math.min(6, Math.max(1, startScale * (d / startDist))); if (scale <= 1.001) { scale = 1; tx = 0; ty = 0; } apply(); }
@@ -255,7 +299,7 @@ function secureSendMouse(t, e, b) {
     }
   }, { passive: false });
   img.addEventListener('touchend', (e) => {
-    if (!secureMode) return;
+    if (!secureView()) return;
     if (e.touches.length === 0 && !moved) {
       const now = Date.now();
       if (now - lastTap < 300) { reset(); lastTap = 0; return; }   // двоен тап → нулирай зуума
@@ -266,14 +310,24 @@ function secureSendMouse(t, e, b) {
   }, { passive: false });
 })();
 
+// Отсрещният е компютър на клуба → пита за допълнителната парола и опитва пак със същия номер и парола
+async function askExtra(state, button) {
+  const id = String(peer).replace('!s', ''), pass = $('peerpass').value; teardown('');
+  const k = await window.ClubGuard.ask(state); if (!k) return;
+  extraNext = k; $('peerid').value = id; $('peerpass').value = pass; $(button).click();
+}
+
 // ── ГОСТ: някой се свързва с моя номер ──
 async function onSignal(from, data) {
+  if (assist && from === assist.id) return assistMsg(data);
   if (data.kind === 'offer') {
     const p = (data.pass || '');
     let level = null;
     if (p && p === fullPass) level = 'control';
     else if (p && p === viewPass) level = 'view';
     if (!level) { sig(from, { kind: 'denied' }); setStatus('Отказан достъп (грешна парола) от ' + from); return; }
+    // Компютър на клуба: и с вярна парола иска допълнителната. „denied“ го разбират и старите версии.
+    if (window.clubGuard && window.clubGuard.need()) { const r = window.clubGuard.check(data.extra); if (r !== 'ok') { sig(from, { kind: 'denied', extra: r }); return; } }
     cleanupPc();   // затвори евентуална предишна връзка, за да приемем нова
     peer = from; role = 'host'; grant = level; setRole(level === 'control' ? 'споделяш (пълен достъп)' : 'споделяш (само наблюдение)');
     pc = new RTCPeerConnection(ICE);
@@ -297,7 +351,10 @@ async function onSignal(from, data) {
     await flushIce();
     setRole(grant === 'control' ? 'управляваш (пълен достъп)' : 'наблюдаваш (само четене)');
     setStatus(grant === 'control' ? 'Пълен достъп — можеш да управляваш и да пращаш файлове.' : 'Само наблюдение — гледаш екрана (без управление).');
+    assistStart();
     addHistory(peer, lastConnPass);   // успешна връзка → запиши в историята (с паролата)
+  } else if (data.kind === 'denied' && data.extra) {
+    if (role === 'controller' && from === peer) askExtra(data.extra, 'connect');
   } else if (data.kind === 'denied') {
     teardown('Отсрещният отказа: грешна парола.');
   } else if (data.kind === 'bye') {
@@ -309,6 +366,8 @@ async function onSignal(from, data) {
     stopSecureRetry();   // агентът прие → спри повторните опити
     setStatus('Свързан към login екрана — щракни в полето за парола, напиши паролата и натисни Enter.');
     try { $('secureImg').focus(); } catch (_) {}
+  } else if (data.kind === 'secure-deny' && data.extra) {
+    if (secureMode && from === securePeer) { stopSecureRetry(); askExtra(data.extra, 'connectSecure'); }
   } else if (data.kind === 'secure-deny') {
     stopSecureRetry(); secureMode = false; securePeer = null; teardown('Отсрещният отказа: нужна е паролата за ПЪЛЕН достъп.');
   } else if (data.kind === 'secure-ended') {
@@ -368,6 +427,7 @@ async function rdSaveFile(name, blobParts, mime) {
 
 // ── канал за УПРАВЛЕНИЕ (контролер → гост) ──
 function setupCtrl(ch) {
+  ch.onclose = () => { if (ch === ctrl) assistStop(); };      // отсреща затвориха Pupikes-Desk → пускаме и услугата
   ch.onopen = async () => {
     if (role === 'host') {
       const sz = (window.rd && window.rd.screenSize) ? await window.rd.screenSize() : { w: window.screen.width, h: window.screen.height };
@@ -411,7 +471,7 @@ function bindControl(video) {
     if (hostSize) { x = x * (hostSize.w / vw); y = y * (hostSize.h / vh); }
     return { x, y };
   };
-  const send = (o) => ctrl && ctrl.readyState === 'open' && ctrl.send(JSON.stringify(o));
+  const send = sendInput;
   video.onmousemove = (e) => { const p = toHost(e.clientX, e.clientY); send({ t: 'move', x: p.x, y: p.y }); };
   video.onmousedown = (e) => { e.preventDefault(); const p = toHost(e.clientX, e.clientY); send({ t: 'down', x: p.x, y: p.y, b: e.button }); };
   video.onmouseup = (e) => { e.preventDefault(); const p = toHost(e.clientX, e.clientY); send({ t: 'up', x: p.x, y: p.y, b: e.button }); };
@@ -466,7 +526,7 @@ function bindControl(video) {
 function kbBadge(on) {
   const stage = $('stage'); if (!stage) return;
   let b = $('kbbadge');
-  if (!b) { b = document.createElement('div'); b.id = 'kbbadge'; stage.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'kbbadge'; (WIDE ? $('pupikes-bar') : stage).appendChild(b); }
   b.style.display = 'block';
   b.className = on ? 'on' : '';
   const L = (window.RDI18N && window.RDI18N.cur) ? window.RDI18N.cur() : 'bg';
@@ -509,6 +569,7 @@ const fmt = (n) => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : (n / 1e3).toFixed(0)
 function showConnected() { $('connect').style.display = 'none'; $('hang').style.display = 'block'; }
 $('hang').onclick = () => { if (secureMode && securePeer) sig(securePeer, { kind: 'secure-bye' }); else if (peer) sig(peer, { kind: 'bye' }); teardown('Прекъсна връзката.'); };
 function teardown(msg) {
+  assistStop();
   try { pc && pc.close(); } catch (_) {}
   try { if (localStream) { localStream.getTracks().forEach((t) => t.stop()); } } catch (_) {}  // спри прихващането → ново свързване после работи
   localStream = null;
@@ -518,7 +579,7 @@ function teardown(msg) {
   try { document.body.classList.remove('kb-open'); } catch (_) {}   // скрий лентата с клавиши
   const si = $('secureImg'); if (si) { si.style.display = 'none'; si.src = ''; }   // изход от „login-екран" режима
   try { stopSecureRetry(); } catch (_) {}
-  secureMode = false; securePeer = null; securePass = '';
+  secureMode = false; securePeer = null; securePass = extra = '';
   $('stage').classList.remove('playing'); exitCinema();   // изход от уголемения изглед
   if (window.rd && window.rd.winRestore) { try { window.rd.winRestore(); } catch (_) {} }   // хост: върни прозореца
   remoteActive = false;
@@ -530,6 +591,7 @@ function teardown(msg) {
 }
 // Тихо почистване на предишна връзка (без да пипа интерфейса) — преди ново свързване.
 function cleanupPc() {
+  assistStop();
   try { pc && pc.close(); } catch (_) {}
   try { if (localStream) localStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
   pc = ctrl = file = null; localStream = null; pendingIce = [];
@@ -611,6 +673,8 @@ function toggleFav(id, pass) {
   else f.unshift({ id, pass: pass || '', date: new Date().toISOString() });
   setArr(LS.fav, f); renderConns();
 }
+// Свързване от Pupikes-Club-Manager-admin: изчаква сигналния сървър (до 15 сек.) и натиска „Свържи се“
+if (window.rd && window.rd.onConnect) window.rd.onConnect(async (c) => { for (let i = 0; i < 75 && !(ws && ws.readyState === 1); i++) await new Promise((r) => setTimeout(r, 200)); useConn(c.id, c.pass); });
 function useConn(id, pass) { $('peerid').value = id; $('peerpass').value = pass || ''; $('connect').click(); }
 const fmtId = (id) => String(id || '').replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
 function connRow(x, where) {
@@ -724,7 +788,7 @@ window.addEventListener('keydown', (e) => {
   const v = $('screen'); if (!v || v.style.display === 'none') return;
   if (MOD_KEYS[e.key]) { e.preventDefault(); return; }   // сам модификатор — не пращаме нищо
   e.preventDefault();
-  const send = (o) => ctrl && ctrl.readyState === 'open' && ctrl.send(JSON.stringify(o));
+  const send = sendInput;
   // AltGr (Ctrl+Alt на някои подредби) дава печатаем символ → третираме го като ТЕКСТ, не като шорткът.
   const altGr = e.getModifierState && e.getModifierState('AltGraph');
   const hasMod = !altGr && (e.ctrlKey || e.metaKey || e.altKey);
@@ -774,12 +838,12 @@ if (window.rd && window.rd.autostartGet) {
     try {
       if (cb.checked) {
         const r = await window.rd.secureInstall();
-        if (r && r.needAdmin) { st.textContent = 'нужни са администраторски права — пускам с повишение…'; cb.checked = false; await window.rd.secureElevate(); return; }
+        if (r && r.needAdmin) { const e = await window.rd.secureElevate(); st.textContent = e && e.ok ? '✓' : '✗ ' + ((e && e.error) || ''); return; }
         st.textContent = (r && r.ok) ? (r.running ? 'готово — услугата работи ✓' : 'инсталирана, но не тръгна (виж service.log)') : ('✗ ' + ((r && r.error) || 'грешка'));
         if (!(r && r.ok)) cb.checked = false;
       } else {
         const r = await window.rd.secureUninstall();
-        if (r && r.needAdmin) { st.textContent = 'нужни са администраторски права — пускам с повишение…'; cb.checked = true; await window.rd.secureElevate(); return; }
+        if (r && r.needAdmin) { const e = await window.rd.secureElevate(true); st.textContent = e && e.ok ? '✓' : '✗ ' + ((e && e.error) || ''); return; }
         st.textContent = (r && r.ok) ? 'услугата е махната' : 'грешка при махане';
       }
     } catch (e) { st.textContent = '✗ ' + (e && e.message ? e.message : e); } finally { cb.disabled = false; refresh(true); }
@@ -787,13 +851,16 @@ if (window.rd && window.rd.autostartGet) {
 })();
 
 // ── Уголемен изглед (кино): целият прозорец = отдалеченият екран; горе само тънка лента с бутон за връщане ──
-function enterCinema() { document.body.classList.add('cinema'); const r = $('role'), cr = $('cinemaRole'); if (cr && r) cr.textContent = r.textContent; }
-function exitCinema() { document.body.classList.remove('cinema'); }
+// На компютър малките бутони са в горната лента, а не върху картината; при уголемен изглед лентата минава в неговата. На телефон остават както бяха.
+const WIDE = window.matchMedia('(min-width: 761px)').matches;
+if (WIDE && $('cinemaBtn')) $('pupikes-bar').appendChild($('cinemaBtn'));
+function enterCinema() { if (WIDE) $('cinemaBar').insertBefore($('pupikes-bar'), $('cinemaBar').lastElementChild); document.body.classList.add('cinema'); const r = $('role'), cr = $('cinemaRole'); if (cr && r) cr.textContent = r.textContent; }
+function exitCinema() { document.body.classList.remove('cinema'); if (WIDE) $('role').after($('pupikes-bar')); }
 if ($('cinemaBtn')) $('cinemaBtn').onclick = enterCinema;
 if ($('cinemaExit')) $('cinemaExit').onclick = exitCinema;
 
 // изпращане по канала за управление (ползва се и от писането на телефон)
-function sendCtrl(o) { try { return ctrl && ctrl.readyState === 'open' && ctrl.send(JSON.stringify(o)); } catch (_) { return false; } }
+function sendCtrl(o) { try { return sendInput(o); } catch (_) { return false; } }
 // ── ТЕЛЕФОН: лента с клавиши (AnyDesk-стил) + системна клавиатура (кирилица/латиница) + диктовка ──
 // Системната клавиатура дава БУКВИТЕ (и двете азбуки, през Unicode 'type'); лентата дава специалните
 // клавиши (стрелки/Ctrl/Shift/Alt/Esc/Tab/Enter), ЦИФРИ и F-клавиши, които системната няма. Лентата се
@@ -803,7 +870,7 @@ function sendCtrl(o) { try { return ctrl && ctrl.readyState === 'open' && ctrl.s
   const VK = { Escape:27, Tab:9, Enter:13, Backspace:8, Delete:46, ArrowLeft:37, ArrowUp:38, ArrowRight:39, ArrowDown:40, Home:36, End:35, PageUp:33, PageDown:34, F1:112,F2:113,F3:114,F4:115,F5:116,F6:117,F7:118,F8:119,F9:120,F10:121,F11:122,F12:123 };
   const mods = { ctrl:false, shift:false, alt:false };
   function clearMods() { mods.ctrl = mods.shift = mods.alt = false; document.querySelectorAll('#keybar .mod').forEach((b) => b.classList.remove('on')); }
-  const inSecure = () => (typeof secureMode !== 'undefined' && secureMode && typeof securePeer !== 'undefined' && securePeer);
+  const inSecure = () => (typeof secureMode !== 'undefined' && secureView() && typeof securePeer !== 'undefined' && securePeer);
   // СПЕЦИАЛЕН клавиш (по име като DOM e.key)
   // Забележка: модификаторите НЕ се чистят тук — чистят се при пускане на клавиша (за задържан
   // Shift+стрелка маркиране) и след писане от системната клавиатура/диктовка.

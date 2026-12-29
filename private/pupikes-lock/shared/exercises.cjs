@@ -8,7 +8,7 @@ const LL = require('./lesson-langs.cjs'), { norm } = require('./grade.cjs'), TYP
 function random(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const mix = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const uniq = (a, key = norm) => { const s = new Set(); return a.filter((x) => { const k = key(x); return k && !s.has(k) && s.add(k); }); };
-const blocks = (l) => (l.slides || []).flatMap((s) => (s.blocks || []).map((b) => ({ ...b, title: s.title })));
+const blocks = (l) => (l.slides || []).flatMap((s) => (s.blocks || []).filter((b) => !b.more).map((b) => ({ ...b, title: s.title })));      // more: допълнителният текст (deploy-scripts/expand-lessons.mjs) не сменя упражненията
 const lat = (s) => (s.match(/[A-Za-zÀ-ÿ]/g) || []).length, cyr = (s) => (s.match(/[А-Яа-яЁё]/g) || []).length;
 const once = (o, k, f) => { if (!o.has(k)) o.set(k, f()); return o.get(k); };
 
@@ -103,10 +103,11 @@ function make(course, l, all, at, sources, seed, X) {
 const DONE = new WeakMap();
 // Уроците на курсиста (courseData) с упражнения към всеки. Оригиналите не се променят.
 // keep(ден): кои дни пътуват с материал; останалите остават само с датата си (в пакета влизат няколко седмици, не целият курс).
+// Курсовете до 3 месеца са с по-кратките страници: без допълнителния текст (more).
 function attach(d, lang, keep = () => true) {
   if (!d || !d.course.lessons.length) return d;
   lang = LL.base(lang); const X = { T: LL.templates(lang), tr: (s) => LL.tr(lang, s), code: (s) => LL.trCode(lang, s) };
-  const ls = d.course.lessons, os = ls.map(LL.orig), key = d.course.key, put = (l, at, src, seed) => ({ ...l, ex: once(once(DONE, l, () => new Map()), lang, () => make(key, LL.orig(l), os, at, src, seed, X)) });
+  const ls = d.course.lessons, os = ls.map(LL.orig), key = d.course.key, thin = /^m[13]$/.test((d.enrollment || {}).period), put = (l, at, src, seed) => ({ ...l, ...(thin && l.slides && { slides: l.slides.map((s) => ({ ...s, blocks: (s.blocks || []).filter((b) => !b.more) })) }), ex: once(once(DONE, l, () => new Map()), lang, () => make(key, LL.orig(l), os, at, src, seed, X)) });
   const lessons = []; let i = 0;
   const entries = d.group.entries.map((e) => {
     const bare = { date: e.date, kind: e.kind, no: e.no };

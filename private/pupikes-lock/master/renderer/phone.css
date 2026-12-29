@@ -1,0 +1,35 @@
+/* Version: 1.0253 — само на телефона: табове долу, под-табове горе, компютрите са карти */
+html, body { overflow-x:hidden; -webkit-text-size-adjust:100%; }
+body.phone { padding-bottom:calc(66px + env(safe-area-inset-bottom,0px)); font-size:15px; }
+body.phone ::-webkit-scrollbar { width:5px; height:5px; } body.phone ::-webkit-scrollbar-thumb { border:0; min-height:30px; }
+body.phone button { min-height:40px; } body.phone input, body.phone select, body.phone textarea { font-size:16px !important; min-height:40px; }
+body.phone input[type=checkbox], body.phone input[type=radio] { min-height:0; width:22px; height:22px; }
+.phone #menu, .phone .tools, .phone footer, .phone header { display:none; }
+#ptabs { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; background:var(--panel); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom,0px); }
+#ptabs button { flex:1 1 0; min-width:0; min-height:60px; border:0; border-radius:0; background:none; color:var(--muted); font-size:11.5px; line-height:1.25; padding:6px 2px; overflow:hidden; text-overflow:ellipsis; } #ptabs button b { display:block; font-size:21px; font-weight:400; }
+#ptabs button.on { color:var(--accent); box-shadow:inset 0 3px 0 var(--accent); }
+#psub { position:sticky; top:0; z-index:30; display:flex; gap:6px; overflow-x:auto; padding:8px 10px; background:var(--panel); border-bottom:1px solid var(--line); } #psub:empty { display:none; }
+#psub button { flex:none; border-radius:20px; padding:7px 14px; } #psub button.on { background:var(--accent); color:#1a1200; border-color:var(--accent); font-weight:700; }
+#pmore { display:none; padding:10px; gap:8px; grid-template-columns:1fr 1fr; } #pmore.on { display:grid; } #pmore button { min-height:62px; text-align:start; padding:10px 12px; font-size:15px; } #pmore .wide { grid-column:1/-1; } #pmore .langbox select { width:100%; } #pmore .danger { border-color:#7a3340; }
+.phone .roster { margin:8px; padding:10px; overflow-x:auto; } .phone main { padding:8px; overflow:visible; }
+.phone[data-tab=pcs] #rooms, .phone[data-tab=places] main, .phone[data-tab=more0] main, .phone[data-tab=more0] .roster { display:none !important; }
+/* карти */
+.phone #tbl, .phone #tbl tbody { display:block !important; min-width:0 !important; } .phone #tbl thead { display:none !important; }
+.phone #tbl tr { display:grid !important; grid-template-columns:auto minmax(0,1fr) auto !important; gap:4px 8px; align-items:center; margin-bottom:8px; padding:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+.phone #tbl td { border:0 !important; padding:0 !important; min-width:0; } .phone #tbl .rn { display:none; }
+.phone #tbl td:nth-child(1) { grid-area:1/1; } .phone #tbl td:nth-child(1) input { width:54px; text-align:center; font-weight:700; }
+.phone #tbl td:nth-child(4) { grid-area:1/2; } .phone #tbl td:nth-child(8) { grid-area:1/3; }
+.phone #tbl td:nth-child(6) { grid-area:2/1/2/3; } .phone #tbl td:nth-child(7) { grid-area:2/3; text-align:end; font-size:17px; }
+.phone #tbl td:nth-child(2) { grid-area:3/1/3/4; } .phone #tbl td:nth-child(5) { grid-area:4/1/4/4; } .phone #tbl td:nth-child(3) { grid-area:5/1/5/4; } .phone #tbl td:nth-child(9) { grid-area:6/1/6/4 !important; }
+.phone #tbl tr:not(.open):not(.fresh) td:nth-child(2):has(input:placeholder-shown), .phone #tbl tr:not(.open):not(.fresh) td:nth-child(5), .phone #tbl tr:not(.open):not(.fresh) td:nth-child(3), .phone #tbl tr:not(.open):not(.fresh) td:nth-child(9) { display:none; }
+.phone #tbl tr::after { content:'▾'; grid-area:7/1/7/4; text-align:center; color:var(--muted); line-height:14px; } .phone #tbl tr.open::after { content:'▴'; }
+.phone #tbl tr:not(.open) input { pointer-events:none; border-color:transparent; background:none; opacity:1; color:var(--txt); }
+.phone #tbl .seqcell input[type=text], .phone #tbl td select { width:100%; min-width:0; } .phone .acts { gap:6px; } .phone .acts button { font-size:14px; padding:8px 12px; } .phone .icons { gap:8px; flex-wrap:wrap; } .phone .icons .shot-tag { font-size:17px; min-height:40px; padding:0 13px; }
+/* прозорчета */
+.phone .modal { align-items:flex-end; } .phone .modal-box { width:100%; min-width:0; max-width:none; max-height:92vh; overflow:auto; border-radius:16px 16px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px)); } .phone .modal-acts button { flex:1; min-height:48px; }
+.phone.login .modal-box { border-radius:14px; width:auto; margin:12px; } .phone.login { padding:0; }
+.phone .shots { padding:10px; overflow:auto; } .phone .shots-mid { position:relative; min-height:50vh; } .phone .shots-nav { position:absolute; z-index:2; width:44px; opacity:.75; } .phone #shNext { right:0; } .phone #shFolder, .phone #dkGo, .phone #dkLook { display:none; }
+.phone .dk-i { width:100%; } .phone .rooms-t th:first-child { position:sticky; left:0; z-index:2; background:#141b29; } .phone .rooms-t { min-width:640px; } .phone .print-t { min-width:0; } .phone .rooms-t th, .phone .rooms-t td { height:38px; } .phone .rooms-t td.free button { min-height:36px; }
+.phone .run-2 { flex-direction:column; } .phone .job, .phone .roster .sub { padding-left:6px; } .phone .plrow { flex-wrap:wrap; }
+.phone #tbl td.no2 { display:none; }
+.phone .cr-e { grid-template-columns:1fr; } .phone .cr-e small { grid-column:1; }

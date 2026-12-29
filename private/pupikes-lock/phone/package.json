@@ -1,0 +1,13 @@
+{
+  "name": "pupikes-club-admin-phone",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Обвивката на -admin за телефон (Android). Екраните идват от компютъра.",
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2"
+  }
+}

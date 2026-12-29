@@ -1,0 +1,6 @@
+{
+  "name": "win-name",
+  "private": true,
+  "description": "Името на програмата вътре в .exe файла",
+  "dependencies": { "resedit": "3.1.1" }
+}

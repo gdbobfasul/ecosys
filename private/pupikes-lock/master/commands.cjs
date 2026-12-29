@@ -1,4 +1,4 @@
-// Version: 1.0252
+// Version: 1.0253
 /* Команди и настройки до компютрите: всички офис, всички домашни или избрани. Компютърът се познава по уникалния си код (PK-…).
    Всеки компютър си има свое състояние. Изключеният чака и получава командата, щом се свърже; грешка на един не спира останалите.
    Пускането наново е само за тези, при които не е станало (преинсталиран, нов, грешка), или за един избран.
@@ -32,14 +32,14 @@ if ($cap.State -eq 'Installed') { 'OK: already installed'; exit 0 }
 Add-WindowsCapability -Online -Name $cap.Name | Out-Null
 'OK: installed'
 exit 3010` },
-  // Тези две ги върши самата клиентска програма (client/tools.cjs), script е само обяснението за човека. Номера и паролата на Desk ги казва той.
+  // Тези две ги върши самата клиентска програма (client/tools.cjs), script е само обяснението за човека. Номерът и паролите на Desk идват сами при -admin (client/desk.cjs); вкъщи — за 24 часа след „Да“.
   desk: { title: 'Pupikes-Desk', as: 'user', tool: 'desk', script: `Отваря Pupikes-Desk, за да може клубът да ти помогне на екрана.
 Ако я няма, първо сваля и инсталира Pupikes-Manager от pupikes.app (с него идва и Pupikes-Desk).
-Клубът вижда екрана ти едва след като му кажеш номера и паролата от Pupikes-Desk.
+С „Да“ клубът получава номера и паролите на Pupikes-Desk и за 24 часа може да вижда и управлява екрана ти. Искаш да спреш по-рано: затвори Pupikes-Desk от иконата до часовника.
 
 Открывает Pupikes-Desk, чтобы клуб мог помочь вам на экране.
 Если её нет, сначала скачивает и устанавливает Pupikes-Manager с pupikes.app (Pupikes-Desk внутри).
-Клуб увидит ваш экран только после того, как вы назовёте номер и пароль из Pupikes-Desk.` },
+Нажимая «Да», вы передаёте клубу номер и пароли Pupikes-Desk: в течение 24 часов клуб может видеть ваш экран и управлять им. Хотите остановить раньше — закройте Pupikes-Desk через значок возле часов.` },
   manager: { title: 'Pupikes-Manager', as: 'user', tool: 'manager', script: `Сваля и инсталира Pupikes-Manager от pupikes.app, заедно с програмите в него (Pupikes-Desk, SendTo, Chat, Organizer и други).
 
 Скачивает и устанавливает Pupikes-Manager с pupikes.app вместе с программами в нём (Pupikes-Desk, SendTo, Chat, Organizer и другие).` },
@@ -47,6 +47,7 @@ exit 3010` },
   open: { title: 'Pupikes', as: 'user', tool: 'open', script: 'Pupikes' },
   update: { title: 'Pupikes', as: 'user', tool: 'update', script: 'Pupikes' },      // apps: имената на програмите; какво пише на човека вкъщи — client/main.cjs
   restart: { title: 'Restart', as: 'admin', free: true, script: `shutdown.exe /r /t 60 /c "Pupikes-Club: restart"` },
+  shutdown: { title: 'Shutdown', as: 'admin', free: true, now: true, script: `shutdown.exe /s /t 60 /c "Pupikes-Club: shutdown"` },      // now: само за включените в момента; иначе компютърът би угаснал при следващото пускане
 };
 
 // Команда на друг език остава четима вътре в PowerShell: човекът вкъщи трябва да вижда какво приема.
@@ -57,9 +58,24 @@ const WRAP = {
   reg: (s) => `$f = Join-Path $PSScriptRoot 'club.reg'\n$t = ${asText(s)}\n[IO.File]::WriteAllText($f, ($t -replace "\`r?\`n", "\`r\`n") + "\`r\`n", [Text.Encoding]::Unicode)\n& "$env:SystemRoot\\System32\\cmd.exe" /d /c "reg.exe import ""$f"" 2>&1"\nexit $LASTEXITCODE`,
 };
 
+// dism накрая пита „Да рестартирам ли?“ в скрит прозорец и чака вечно; с /norestart само казва, че трябва рестарт (3010)
+const noAsk = (s) => s.replace(/^(?=.*\bdism(?:\.exe)?\b)(?=.*\/online\b)(?!.*\/norestart\b)(.*?\bdism(?:\.exe)?\b["']?)/gim, '$1 /norestart');
+
+// Собствена команда в залата върви с празен вход: програма, която пита нещо в скрития прозорец, получава „няма отговор“, вместо да чака с часове.
+// Прави се тук, а не в runner.ps1, за да важи и за компютрите, на които разрешението вече е дадено (wrap.ps1 го слага client/run/core.ps1).
+const noInput = (s) => `$f = Join-Path $PSScriptRoot 'club-own.ps1'
+[IO.File]::WriteAllText($f, [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(s, 'utf8').toString('base64')}')), (New-Object Text.UTF8Encoding $true))
+$null | & "$env:SystemRoot\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'wrap.ps1') $f
+exit $LASTEXITCODE`;
+
+READY.crash = require('./crash-log.cjs');
+const DW = require('./desk-service.cjs');
+const AUTO = new Set(['update', 'shot', 'open', 'deskwin', 'crash']);
+// Какво точно тръгва на компютъра: за готовите команди се показва истинското, а не само името им
+const shown = (r) => (r.preset === 'update' ? 'Pupikes update:\n' + r.apps.join('\n') : r.preset === 'open' ? 'start ' + r.apps.join(', ') : r.preset === 'deskwin' ? r.script + '\n\n' + DW.script().replace(/'[A-Za-z0-9+\/=]{500,}'/, "'…'") : r.script);
 class Commands {
   constructor(server, key, gate) { this.S = server; this.key = key || (() => null); this.gate = gate || (() => '');      // gate: паролата за теглене на Pupikes-Manager; пътува само с командата, няма я в клиентската програма
-    this.sent = new Map(); }       // sent: код → { job, ws } от тази връзка
+    this.sent = new Map(); this.link = new Map(); }       // sent: код → { job, ws } от тази връзка
   get list() { return (this.S.store.runs = this.S.store.runs || []); }
   _pcs(kind) { return Object.values(this.S.store.computers).filter((c) => !c.virtual && !c.admin && (kind ? c.kind === kind : c.kind === 'office' || c.kind === 'home')); }
   _save() { this.S.saveStore(); this.S.onChange('list'); }
@@ -70,26 +86,42 @@ class Commands {
     let r; if (preset === 'app') { app = String(app || '').trim(); if (!APP.test(app)) return { ok: false, error: 'bad-app' }; r = { title: app, app, as: 'admin', script: WINGET(app) }; }
     else if (preset === 'update' || preset === 'open') { apps = [...new Set((Array.isArray(apps) ? apps : []).filter((x) => PROG.test(x)))].slice(0, 60); if (!apps.length) return { ok: false, error: 'empty' }; r = { preset, ...READY[preset], title: (preset === 'open' ? '🖥 ' : '⟳ ') + apps.join(', '), apps }; }
     else if (READY[preset]) r = { preset, ...READY[preset] };
-    else { script = String(script || '').replace(/\r\n?/g, '\n').trim(); if (!script || script.length > 100000) return { ok: false, error: 'empty' };
+    else if (preset === 'deskwin') { const s = DW.load(); if (!s) return { ok: false, error: 'empty' }; r = { preset, title: 'Pupikes-Desk · Windows', as: 'admin', ver: s.ver, script: DW.ABOUT }; }
+    else { script = String(script || '').replace(/\r\n?/g, '\n').trim(); if (lang !== 'reg') script = noAsk(script); if (!script || script.length > 100000) return { ok: false, error: 'empty' };
       if (lang === 'reg' && !/^(Windows Registry Editor Version 5\.00|REGEDIT4)/.test(script)) script = 'Windows Registry Editor Version 5.00\n\n' + script; const plain = script; if (WRAP[lang]) { if (/^'@/m.test(script)) return { ok: false, error: 'empty' }; script = WRAP[lang](script); }
       r = { ...(WRAP[lang] && { lang, plain }), title: String(title || '').trim().slice(0, 80) || plain.split('\n').find((x) => x.trim() && !/^Windows Registry/.test(x)).slice(0, 60), as: as === 'user' ? 'user' : 'admin', script }; }
     group = ['office', 'home'].includes(group) ? group : null;
-    const all = this._pcs(group), to = group ? all : all.filter((c) => (codes || []).includes(c.code)); if (!to.length) return { ok: false, error: 'nobody' };
+    const all = this._pcs(group).filter((c) => !r.now || this._on(c.code)), to = group ? all : all.filter((c) => (codes || []).includes(c.code)); if (!to.length) return { ok: false, error: 'nobody' };
     const run = { id: (this.S.store.runSeq = (this.S.store.runSeq || 0) + 1), ...r, free: free != null ? !!free : !!r.free, group, at: Date.now(), to: {} };
-    for (const c of to) run.to[c.code] = this._new(); this.list.push(run); this._trim(); this._save(); for (const c of to) this.deliver(c.code); return { ok: true, id: run.id, n: to.length };
+    for (const c of to) { run.to[c.code] = this._new(); this._bind(run, c.code); } this.list.push(run); this._trim(); this._save(); for (const c of to) this.deliver(c.code); return { ok: true, id: run.id, n: to.length };
   }
-  _trim() { const old = this.list.filter((r) => !Object.values(r.to).some((t) => OPEN.has(t.s))); while (this.list.length > 100 && old.length) this.list.splice(this.list.indexOf(old.shift()), 1); }
+  _on(code) { const l = this.S.live.get(code); return !!(l && l.online && l.ws); }
+  // Команда „само сега“ важи за връзката, при която е дадена: прекъсне ли се, не се праща втори път.
+  _bind(run, code) { if (run.now) this.link.set(run.id + ' ' + code, this.S.live.get(code).ws); }
+  // Пазят се до 200 записа. Първо падат обновяванията и другите автоматични, командите на човека — последни.
+  _trim() { const done = this.list.filter((r) => !Object.values(r.to).some((t) => OPEN.has(t.s))), old = [...done.filter((r) => AUTO.has(r.preset)), ...done.filter((r) => !AUTO.has(r.preset))]; while (this.list.length > 200 && old.length) this._cut(old.shift()); }
+  // Маха запис; кой компютър вече има услугата на Desk се помни, за да не му се праща пак.
+  _cut(r) { if (r.preset === 'deskwin') for (const [c, t] of Object.entries(r.to)) if (GOOD.has(t.s) && this.S.store.computers[c]) this.S.store.computers[c].deskWin = r.ver; this.list.splice(this.list.indexOf(r), 1); }
+  // Изчистване: auto = обновяванията и другите автоматични, иначе командите на човека. Чакащите и вървящите остават.
+  clear({ auto } = {}) { const l = this.list.filter((r) => AUTO.has(r.preset) === !!auto && !Object.values(r.to).some((t) => OPEN.has(t.s))); for (const r of l) this._cut(r); this._save(); return { ok: true, n: l.length }; }
   // Кои още го нямат: от групата (и новите в нея) или от избраните тогава.
-  missing(run) { return this._pcs(run.group).filter((c) => (run.group || run.to[c.code] || (c.was || []).some((w) => run.to[w])) && !(run.to[c.code] && (GOOD.has(run.to[c.code].s) || OPEN.has(run.to[c.code].s)))).map((c) => c.code); }
+  missing(run) { return this._pcs(run.group).filter((c) => (!run.now || this._on(c.code)) && (run.group || run.to[c.code] || (c.was || []).some((w) => run.to[w])) && !(run.to[c.code] && (GOOD.has(run.to[c.code].s) || OPEN.has(run.to[c.code].s)))).map((c) => c.code); }
   again({ id, codes } = {}) {
     const run = this.list.find((r) => r.id === Number(id)); if (!run) return { ok: false, error: 'no-such-run' }; if (!this.key()) return { ok: false, error: 'no-key' };
-    const have = new Set(this._pcs().map((c) => c.code)), to = (Array.isArray(codes) ? codes : this.missing(run)).filter((c) => have.has(c) && !(run.to[c] && OPEN.has(run.to[c].s))); if (!to.length) return { ok: false, error: 'nobody' };
-    for (const c of to) run.to[c] = this._new(); this._save(); for (const c of to) this.deliver(c); return { ok: true, n: to.length };
+    const have = new Set(this._pcs().map((c) => c.code)), to = (Array.isArray(codes) ? codes : this.missing(run)).filter((c) => have.has(c) && (!run.now || this._on(c)) && !(run.to[c] && OPEN.has(run.to[c].s))); if (!to.length) return { ok: false, error: 'nobody' };
+    for (const c of to) { run.to[c] = this._new(); this._bind(run, c); } this._save(); for (const c of to) this.deliver(c); return { ok: true, n: to.length };
   }
   // Обновяване на програми на един компютър. -office се сменя отделно и чака клиентът да си тръгне; останалите не чакат.
   update({ code, apps } = {}) {
     const st = this.updates(code), own = 'Pupikes-Club-Client-office', all = (Array.isArray(apps) ? apps : []).filter((x) => !st[x] || !OPEN.has(st[x].s)), rest = all.filter((x) => x !== own); let r = { ok: true };
     if (rest.length) r = this.send({ preset: 'update', apps: rest, codes: [code] }); if (r.ok && all.includes(own)) r = this.send({ preset: 'update', apps: [own], codes: [code], free: true }); return r;
+  }
+  // Компютър в залата с Pupikes-Desk получава сам и частта ѝ за системните прозорци; за всяка версия веднъж, при грешка пак след ден.
+  deskWin(code) {
+    const c = this.S.store.computers[code], s = DW.load(); if (!s || !this.key() || !c || c.kind !== 'office' || c.virtual || c.admin || !(c.progs || []).some((x) => x.exe === 'Pupikes-Desk') || c.deskWin === s.ver) return null;
+    const run = this.list.filter((r) => r.preset === 'deskwin').pop(), t = run && run.ver === s.ver && run.to[code];
+    if (t && (OPEN.has(t.s) || GOOD.has(t.s) || t.s === 'stop' || Date.now() - t.at < 86400000)) return null;
+    return run && run.ver === s.ver ? this.again({ id: run.id, codes: [code] }) : this.send({ preset: 'deskwin', codes: [code] });
   }
   // Скрийншот по искане: само на свързан компютър и само един наведнъж. Невзетата команда се маха, за да не снима по-късно.
   shot({ code } = {}) {
@@ -99,7 +131,11 @@ class Commands {
   open({ code, apps } = {}) {
     const l = this.S.live.get(code), st = this.updates(code, 'open'), x = (Array.isArray(apps) ? apps : [])[0]; if (!l || !l.online) return { ok: false, error: 'offline' }; if (st[x] && OPEN.has(st[x].s)) return { ok: true }; return this.send({ preset: 'open', apps: [x], codes: [code] });
   }
+  // Логовете: изключен компютър ги праща, щом тръгне. Докато се чакат, втора команда не се дава.
+  crash({ code } = {}) { const was = this.lastOf(code, 'crash'); return was && OPEN.has(was.s) ? { ok: true, id: was.id } : this.send({ preset: 'crash', codes: [code] }); }
+  crashText(code) { const t = this.lastOf(code, 'crash'); return t && !OPEN.has(t.s) ? { s: t.s, at: t.at, log: t.log } : null; }
   shotState(code) { const r = this.list.filter((x) => x.preset === 'shot' && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, s: t.s, log: t.log } : null; }
+  lastOf(code, preset) { const r = this.list.filter((x) => x.preset === preset && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, s: t.s, log: t.log, at: t.at } : null; }
   // Програма → докъде е стигнало последното ѝ обновяване на този компютър.
   updates(code, preset = 'update') { const out = {}; for (const r of this.list) if (r.preset === preset && r.apps && r.to[code]) for (const x of r.apps) { const t = r.to[code], bad = t.s === 'fail' && new RegExp('^OK: ' + x + ' ', 'm').test(t.log); out[x] = { s: bad ? 'done' : t.s, at: t.at, log: t.log }; } return out; }
   // Спира само каквото още не е тръгнало: започнатото на компютъра се довършва.
@@ -107,12 +143,13 @@ class Commands {
     const run = this.list.find((r) => r.id === Number(id)); if (!run) return { ok: false, error: 'no-such-run' }; let n = 0;
     for (const [c, t] of Object.entries(run.to)) if ((!codes || codes.includes(c)) && ['wait', 'need'].includes(t.s)) { t.s = 'stop'; t.at = Date.now(); n++; } this._save(); return { ok: true, n };
   }
-  drop({ id } = {}) { const i = this.list.findIndex((r) => r.id === Number(id)); if (i < 0 || Object.values(this.list[i].to).some((t) => ['sent', 'run'].includes(t.s))) return { ok: false, error: 'running' }; this.list.splice(i, 1); this._save(); return { ok: true }; }
+  drop({ id } = {}) { const i = this.list.findIndex((r) => r.id === Number(id)); if (i < 0 || Object.values(this.list[i].to).some((t) => ['sent', 'run'].includes(t.s))) return { ok: false, error: 'running' }; this._cut(this.list[i]); this._save(); return { ok: true }; }
 
   // Праща следващата чакаща команда; компютърът ги върши една по една.
   deliver(code) {
     for (const r of this.list) if (['shot', 'open'].includes(r.preset) && r.to[code] && ['wait', 'sent'].includes(r.to[code].s) && Date.now() - r.at > (r.to[code].s === 'sent' ? 180000 : 60000)) r.to[code].s = 'stop';
     const c = this.S.store.computers[code], l = this.S.live.get(code); if (!c || c.virtual || c.admin || !l || !l.online || !l.ws || !l.run || !this.key()) return;
+    for (const r of this.list) { const t = r.now && r.to[code]; if (t && OPEN.has(t.s) && this.link.get(r.id + ' ' + code) !== l.ws) { t.s = t.s === 'run' ? 'done' : 'stop'; t.at = Date.now(); this._save(); } }
     const flying = this.sent.get(code), mine = this.list.filter((r) => r.to[code]);
     if (flying && flying.ws === l.ws && mine.some((r) => r.to[code].job === flying.job && ['sent', 'run'].includes(r.to[code].s))) return;
     const next = mine.find((r) => ['sent', 'run'].includes(r.to[code].s)) || mine.find((r) => { const t = r.to[code]; if (!['wait', 'need'].includes(t.s)) return false;
@@ -120,7 +157,7 @@ class Commands {
       if (this._as(r, t, c) === 'admin' && !l.run.admin) { if (t.s !== 'need') { t.s = 'need'; this._save(); } return false; } return true; });
     if (!next) return; const t = next.to[code], now = Date.now();
     if (!t.job) t.job = next.id + '-' + crypto.randomBytes(8).toString('hex'); if (t.s !== 'run') t.s = 'sent'; t.at = now; this.sent.set(code, { job: t.job, ws: l.ws });
-    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: next.script, ...(next.tool && { tool: next.tool, auth: this.gate() }), ...(next.apps && { apps: next.apps }), as: this._as(next, t, c), exp: now + RS.DAY }) }); this._save();
+    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: c.kind === 'office' && !next.preset && !next.app && this._as(next, t, c) === 'admin' ? noInput(next.script) : next.preset === 'deskwin' ? DW.script() : next.script, ...(next.tool && { tool: next.tool, auth: this.gate() }), ...(next.apps && { apps: next.apps }), as: this._as(next, t, c), exp: now + (next.now ? 3600000 : RS.DAY) }) }); this._save();
   }
   _as(run, t, c) { return t.as || (run.app && c.kind === 'home' ? 'user' : run.as); }
   result(code, m) {
@@ -135,7 +172,7 @@ class Commands {
   moved(was, code) { for (const r of this.list) if (r.to[was]) { if (OPEN.has(r.to[was].s)) r.to[code] = this._new(r.to[was].at); delete r.to[was]; r.lost = [...new Set([...(r.lost || []), code])]; } }
   view() {
     const pcs = this._pcs().map((c) => { const l = this.S.live.get(c.code) || {}; return { code: c.code, kind: c.kind, name: this._name(c), online: !!l.online, run: l.online ? (l.run ? (l.run.admin ? 'ok' : 'need') : 'old') : null, fresh: c.since || null }; }).sort((a, b) => a.kind.localeCompare(b.kind) * -1 || a.name.localeCompare(b.name, 'bg', { numeric: true }));
-    return { key: !!this.key(), pcs, runs: this.list.slice().reverse().map((r) => ({ id: r.id, title: r.title, script: r.script, lang: r.lang || 'ps', plain: r.plain || r.script, own: !r.app && !r.preset, group: r.group, at: r.at, as: r.as, free: r.free, missing: this.missing(r), to: Object.entries(r.to).map(([code, t]) => ({ code, s: t.s, at: t.at, log: t.log })) })) };
+    return { key: !!this.key(), pcs, runs: this.list.slice().reverse().map((r) => ({ id: r.id, title: r.title, script: shown(r), auto: AUTO.has(r.preset), lang: r.lang || 'ps', plain: r.plain || r.script, own: !r.app && !r.preset, group: r.group, at: r.at, as: r.as, free: r.free, missing: this.missing(r), to: Object.entries(r.to).map(([code, t]) => ({ code, s: t.s, at: t.at, log: t.log })) })) };
   }
   _name(c) { const l = this.S.live.get(c.code) || {}, his = this.S._bound(c.code).map(([u, s]) => s.name || u).join(', '); return '№' + (c.slot != null ? c.slot : c.seq) + ' ' + (c.name || his || l.host || c.host || ''); }
 }

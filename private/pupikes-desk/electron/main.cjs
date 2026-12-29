@@ -26,6 +26,18 @@ process.on('unhandledRejection', (e) => { appLog('REJECTION: ' + (e && (e.stack 
 
 let win = null;
 let tray = null;
+// --quiet (от Pupikes-Club) или компютър на клуба: тръгва скрит до часовника, за да не стоят паролите на екрана пред клиента.
+const QUIET = process.argv.includes('--quiet') || !!(() => { try { return require('./store.cjs').readAll().club; } catch (_) { return false; } })();
+// --connect=<файл>: Pupikes-Club-Manager-admin подава номер и парола през временен файл (не в командния ред, където се виждат). Чете се веднъж и се трие.
+let toConnect = null;
+function takeConnect(argv) {
+  const a = (argv || []).find((x) => String(x).startsWith('--connect=')); if (!a) return false; const f = path.resolve(a.slice(10));
+  if (path.dirname(f).toLowerCase() !== path.resolve(require('os').tmpdir()).toLowerCase() || !/^pupikes-desk-[0-9a-f]{24}\.json$/.test(path.basename(f))) return false;
+  try { const o = JSON.parse(fs.readFileSync(f, 'utf8')); fs.unlinkSync(f); if (/^\d{6,12}$/.test(o.id)) toConnect = { id: o.id, pass: String(o.pass || '') }; } catch (_) {}
+  return !!toConnect;
+}
+const giveConnect = () => { if (toConnect && win && !win.isDestroyed()) { win.webContents.send('connect-to', toConnect); toConnect = null; } };
+ipcMain.on('connect-ready', () => giveConnect());
 app.isQuitting = false;   // true само при истински изход (от трея) — иначе затварянето крие прозореца
 
 // Икона в системния трей: приложението остава във ФОН дори след затваряне на прозореца, за да стои
@@ -47,6 +59,7 @@ function createTray() {
 }
 
 // ── отдалечено управление: опит да заредим nut.js (по желание) ──
+const remoteShow = process.argv.some((x) => String(x).startsWith('--connect='));      // пуснат, за да се свърже: прозорецът трябва да се вижда
 let nut = null, nutReady = false;
 (async () => {
   try {
@@ -77,12 +90,12 @@ function createWindow() {
   win.setMenuBarVisibility(false);
   // Показваме прозореца щом интерфейсът е готов; ако ready-to-show се забави — пак го показваме след кратко
   // време, БЕЗ презареждане/рестарт (предишният авто-рестарт вкарваше приложението в цикъл → „не тръгва").
-  win.once('ready-to-show', () => { appLog('ready-to-show → показвам прозореца'); try { win.show(); } catch (_) {} });
-  setTimeout(() => { try { if (win && !win.isDestroyed() && !win.isVisible()) { appLog('fallback 2.5s → показвам прозореца'); win.show(); } } catch (_) {} }, 2500);
+  win.once('ready-to-show', () => { appLog('ready-to-show → показвам прозореца'); try { if (!QUIET || remoteShow) win.show(); } catch (_) {} });
+  setTimeout(() => { try { if (win && !win.isDestroyed() && !win.isVisible() && (!QUIET || remoteShow)) { appLog('fallback 2.5s → показвам прозореца'); win.show(); } } catch (_) {} }, 2500);
   win.webContents.on('did-finish-load', () => appLog('did-finish-load (интерфейсът е зареден)'));
   win.webContents.on('did-fail-load', (e, code, desc, url) => appLog('did-fail-load code=' + code + ' ' + desc + ' url=' + url));
   // САМО при истински СРИВ на рендера (не при „бавно"/unresponsive) — едно меко презареждане, без рестарт.
-  win.webContents.on('render-process-gone', () => { try { if (win && !win.isDestroyed()) { win.webContents.reload(); if (!win.isVisible()) win.show(); } } catch (_) {} });
+  win.webContents.on('render-process-gone', () => { try { if (win && !win.isDestroyed()) { win.webContents.reload(); if (!win.isVisible() && !QUIET) win.show(); } } catch (_) {} });
   // Затварянето НЕ спира приложението — само скрива прозореца (остава във фон/трея, връзката живее).
   // Истински изход става само от менюто на трея („Изход") или при изключване на Windows.
   win.on('close', (e) => { if (!app.isQuitting) { e.preventDefault(); win.hide(); } });
@@ -100,7 +113,9 @@ if (!app.requestSingleInstanceLock()) {
   // Повторно пускане: показваме вече отворения прозорец. Ако основният екземпляр е ЗАГУБИЛ прозореца си
   // (скрит в трея, а иконата е изчезнала, или прозорецът е разрушен) → СЪЗДАВАМЕ го наново, за да не
   // изглежда „нищо не се появява" (ключът е зает от скрития процес, затова новото пускане е излязло).
-  app.on('second-instance', () => {
+  takeConnect(process.argv);
+  app.on('second-instance', (_e, argv) => {
+    const link = takeConnect(argv); if (link) setTimeout(giveConnect, 300); else if ((argv || []).includes('--quiet') && win && !win.isDestroyed()) return;      // вече върви: не изскача пред клиента
     appLog('second-instance → показвам/възстановявам прозореца');
     try {
       if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
@@ -112,6 +127,7 @@ if (!app.requestSingleInstanceLock()) {
 require('./pupikes-updater/pupikes-updater.cjs').start({ id: 'pupikes-desk', busy: () => remoteBusy });
 app.whenReady().then(() => {
   appLog('whenReady → създавам прозореца');
+  try { store.keep(); } catch (_) {}
   license.recordUse();                 // брои тази употреба (освен ако вече е активирано)
   // МОДЕРНО прихващане на екрана: когато renderer-ът викне getDisplayMedia, главният процес сам избира
   // целия екран (без системен диалог). Този път е стабилен — не замръзва след няколко секунди.
@@ -148,9 +164,9 @@ app.whenReady().then(() => {
 // ── Авто-старт при вход в Windows (чрез планирана задача — виж wintask.cjs) ──
 // Като AnyDesk: при свързване към този компютър скриваме прозореца на Pupikes-Desk (за да не пречи на
 // отдалечения екран), а при прекъсване го връщаме. backgroundThrottling:false пази споделянето живо.
-let remoteBusy = false;
-ipcMain.on('win-minimize', () => { remoteBusy = true; try { if (win) win.minimize(); } catch (_) {} });
-ipcMain.on('win-restore', () => { remoteBusy = false; try { if (win) { if (win.isMinimized()) win.restore(); win.show(); } } catch (_) {} });
+let remoteBusy = false, wasSeen = true;
+ipcMain.on('win-minimize', () => { remoteBusy = true; try { wasSeen = !!(win && win.isVisible()); if (wasSeen) win.minimize(); } catch (_) {} });
+ipcMain.on('win-restore', () => { remoteBusy = false; try { if (win && wasSeen) { if (win.isMinimized()) win.restore(); win.show(); } } catch (_) {} });
 // Истината за състоянието е самата планирана задача (а не само запомненият флаг).
 ipcMain.handle('autostart-get', async () => { try { return await wintask.isEnabled(); } catch (_) { return false; } });
 ipcMain.handle('autostart-set', async (_e, on) => {
@@ -257,6 +273,7 @@ const store = require('./store.cjs');
 // Услугата върви като SYSTEM и НЕ вижда файла до .exe-то/userData. Затова огледваме номера+паролите+адреса
 // в C:\ProgramData\PupikesDesk\config.json — общо място, което SYSTEM чете, а услугата ползва СЪЩИЯ номер.
 // (install.cmd дава на Users права за запис върху папката, за да може приложението да пише тук.)
+const guard = require('./club-guard.cjs')({ club: () => !!store.readAll().club }).ipc(ipcMain);      // допълнителна парола за компютрите на клуба
 const DEFAULT_SIGNAL = 'wss://take.offbitch.com/desk/';
 function writeSharedConfig() {
   try {
@@ -267,6 +284,8 @@ function writeSharedConfig() {
     const dir = path.join(base, 'PupikesDesk');
     fs.mkdirSync(dir, { recursive: true });
     const cfg = { id: String(st.id), viewPassword: String(st.viewPassword || ''), fullPassword: String(st.fullPassword || ''), signal: DEFAULT_SIGNAL };
+    // Компютър на клуба: новата услуга чете guardedFull + guard; старата не знае за тях и с това fullPassword не пуска никого.
+    if (guard.need()) Object.assign(cfg, { guardedFull: cfg.fullPassword, guard: guard.hash() || 'none', fullPassword: require('crypto').randomBytes(24).toString('hex') });
     fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify(cfg, null, 2));
   } catch (_) {}   // ако папката е само за SYSTEM (услугата още не е давала права) — тихо пропускаме
 }
@@ -324,7 +343,8 @@ function readServiceBytes() {
   for (const p of serviceCandidatePaths()) { try { const b = fs.readFileSync(p); if (b && b.length) return { buf: b, from: p }; } catch (_) {} }
   return null;
 }
-function serviceExeDest() { return path.join(process.env.ProgramData || 'C:\\ProgramData', 'PupikesDesk', 'PupikesDeskService.exe'); }
+// Услугата върви като SYSTEM → файлът ѝ стои там, където само администратор може да пише.
+function serviceExeDest() { return path.join(process.env.ProgramW6432 || process.env.ProgramFiles || 'C:\\Program Files', 'Pupikes-Desk-Service', 'PupikesDeskService.exe'); }
 
 ipcMain.handle('secure-status', async () => {
   try {
@@ -351,7 +371,8 @@ async function doSecureInstall() {
   const dir = path.join(process.env.ProgramData || 'C:\\ProgramData', 'PupikesDesk');
   fs.mkdirSync(dir, { recursive: true });
   await runCmd('icacls', [dir, '/grant', '*S-1-5-32-545:(OI)(CI)M', '/T']);
-  const dest = serviceExeDest();
+  const dest = serviceExeDest(), bin = '"' + dest + '"';
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
   const svc = readServiceBytes();
   if (!svc) { installLog('вградената услуга НЕ се намери в пакета: ' + serviceCandidatePaths().join(' | ')); return { ok: false, error: 'вградената услуга липсва в пакета (трябва пребилд)' }; }
   installLog('вградена услуга от: ' + svc.from + ' (' + svc.buf.length + ' б)');
@@ -378,8 +399,8 @@ async function doSecureInstall() {
   } else { installLog('.exe-то е същата версия — не пиша (услугата може да върви)'); }
   try { writeSharedConfig(); } catch (_) {}
   const mk = exists
-    ? await runCmd('sc', ['config', SVC_NAME, 'binPath=', dest, 'start=', 'auto', 'obj=', 'LocalSystem'])
-    : await runCmd('sc', ['create', SVC_NAME, 'binPath=', dest, 'start=', 'auto', 'obj=', 'LocalSystem', 'DisplayName=', 'Pupikes-Desk Secure Access']);
+    ? await runCmd('sc', ['config', SVC_NAME, 'binPath=', bin, 'start=', 'auto', 'obj=', 'LocalSystem'])
+    : await runCmd('sc', ['create', SVC_NAME, 'binPath=', bin, 'start=', 'auto', 'obj=', 'LocalSystem', 'DisplayName=', 'Pupikes-Desk Secure Access']);
   installLog((exists ? 'config' : 'create') + ': ok=' + mk.ok + ' | ' + mk.out.trim());
   // авто-рестарт при забиване (винаги-жива услуга преди login)
   await runCmd('sc', ['failure', SVC_NAME, 'reset=', '60', 'actions=', 'restart/5000/restart/5000/restart/10000']);
@@ -440,30 +461,21 @@ async function autoUpdateService() {
     try { const b = fs.readFileSync(dst); same = (b.length === svc.buf.length && b.equals(svc.buf)); } catch (_) { same = false; }
     if (same) return;                                   // вече е последната версия
     if (!(await isAdmin())) { console.log('Услугата има нова версия — ще се обнови при пускане като администратор.'); return; }
-    await runCmd('sc', ['failure', SVC_NAME, 'reset=', '0', 'actions=', '']);   // спри авто-рестарта по време на подмяна
-    await runCmd('sc', ['stop', SVC_NAME]);
-    await runCmd('taskkill', ['/F', '/T', '/IM', 'PupikesDeskService.exe']);
-    await new Promise((r) => setTimeout(r, 1200));
-    let copied = false;
-    for (let i = 0; i < 15 && !copied; i++) {           // .exe-то може да е заключено секунда след спиране
-      try { fs.writeFileSync(dst, svc.buf); copied = true; } catch (_) { if (i === 3 || i === 8) await runCmd('taskkill', ['/F', '/T', '/IM', 'PupikesDeskService.exe']); await new Promise((r) => setTimeout(r, 500)); }
-    }
-    try { writeSharedConfig(); } catch (_) {}
-    await runCmd('sc', ['failure', SVC_NAME, 'reset=', '60', 'actions=', 'restart/5000/restart/5000/restart/10000']);
-    await runCmd('sc', ['start', SVC_NAME]);
-    console.log('Услугата е обновена до вградената версия: ' + (copied ? 'ОК' : 'копирането не успя'));
+    await doSecureInstall();      // сменя файла и пътя (старите версии стояха в ProgramData)
   } catch (_) {}
 }
 
-ipcMain.handle('secure-elevate', async () => {
-  // пре-пуска приложението с администраторски права (UAC диалог)
+// Без администраторски права: Windows пита веднъж и само услугата се слага с тях; програмата продължава да работи.
+ipcMain.handle('secure-elevate', async (_e, off) => {
   try {
-    const exe = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
-    const { spawn } = require('child_process');
-    spawn('powershell', ['-NoProfile', '-Command', "Start-Process -FilePath '" + exe.replace(/'/g, "''") + "' -Verb RunAs"],
-      { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
-    app.isQuitting = true; setTimeout(() => { try { app.quit(); } catch (_) {} }, 500);
-    return { ok: true };
+    const svc = readServiceBytes(); if (!svc) return { ok: false, error: 'service' };
+    const dir = fs.mkdtempSync(path.join(app.getPath('temp'), 'pupikes-desk-')), exe = path.join(dir, 'PupikesDeskService.exe'); fs.writeFileSync(exe, svc.buf);
+    writeSharedConfig();
+    const ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe'), q = (x) => "'" + String(x).replace(/'/g, "''") + "'";
+    const code = await new Promise((ok) => require('child_process').execFile(ps, ['-NoProfile', '-Command', `try{$p=Start-Process ${q(exe)} -ArgumentList '${off ? '--uninstall' : '--setup'}' -Verb RunAs -WindowStyle Hidden -PassThru -Wait;exit $p.ExitCode}catch{exit 1223}`], { windowsHide: true, timeout: 180000 }, (e) => ok(e ? (Number(e.code) || 1) : 0)));
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
+    if (code === 0) store.writeMerge({ securePref: !off });
+    return { ok: code === 0, error: code === 0 ? '' : String(code) };
   } catch (e) { return { ok: false, error: String(e && e.message) }; }
 });
 

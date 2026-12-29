@@ -28,9 +28,14 @@ function dir() {
   return _dir;
 }
 const file = () => path.join(dir(), 'pupikes-desk.json');
+// Ъпдейтът на ИНСТАЛИРАНАТА версия изтрива цялата ѝ папка, заедно с файла → номерът и паролите се сменяха при всяка нова версия.
+// Затова има копие в userData; файлът до програмата остава авторитетен. Portable няма копие: изтриеш ли файла, дава се нов номер.
+const copy = () => { try { return app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR ? path.join(app.getPath('userData'), 'pupikes-desk.json') : null; } catch (_) { return null; } };
+const parse = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\ufeff/, '')); } catch (_) { return null; } };
 
 function readAll() {
   if (fs.existsSync(file())) { try { return JSON.parse(fs.readFileSync(file(), 'utf8')); } catch (_) { return {}; } }
+  const c = copy(), saved = c && c !== file() && parse(c); if (saved) { try { fs.writeFileSync(file(), JSON.stringify(saved, null, 2)); } catch (_) {} return saved; }
   // миграция от стари отделни файлове (ако има)
   try { const legacy = path.join(app.getPath('userData'), 'license.json'); if (fs.existsSync(legacy)) return JSON.parse(fs.readFileSync(legacy, 'utf8')); } catch (_) {}
   return {};
@@ -38,7 +43,8 @@ function readAll() {
 function writeMerge(patch) {
   const next = Object.assign({}, readAll(), patch || {});
   try { fs.mkdirSync(dir(), { recursive: true }); fs.writeFileSync(file(), JSON.stringify(next, null, 2)); } catch (_) {}
+  try { const c = copy(); if (c && c !== file()) { fs.mkdirSync(path.dirname(c), { recursive: true }); fs.writeFileSync(c, JSON.stringify(next, null, 2)); } } catch (_) {}
   return next;
 }
 
-module.exports = { dir, file, readAll, writeMerge };
+module.exports = { keep: () => { const c = copy(); if (c && !fs.existsSync(c) && fs.existsSync(file())) writeMerge({}); }, dir, file, readAll, writeMerge };

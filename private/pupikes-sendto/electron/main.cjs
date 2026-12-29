@@ -9,6 +9,8 @@ const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, shell, session } =
 const path = require('path');
 const wintask = require('./wintask.cjs');
 
+app.setPath('userData', path.join(app.getPath('appData'), 'PupikesSendTo'));      // същата папка като преди смяната на името
+require('./club-guard.cjs')().ipc(ipcMain);      // допълнителна парола за компютрите на клуба
 let win = null, tray = null;
 app.isQuitting = false;   // true само при истински изход (от трея/изключване на Windows)
 
@@ -17,10 +19,10 @@ function createTray() {
   try {
     const img = nativeImage.createFromPath(path.join(__dirname, 'tray.png'));
     tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img);
-    tray.setToolTip('PupikesSendTo — готов за трансфер на файлове');
+    tray.setToolTip('Pupikes-SendTo — готов за трансфер на файлове');
     const show = () => { if (win) { win.show(); if (win.isMinimized()) win.restore(); win.focus(); } };
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: 'Отвори PupikesSendTo', click: show },
+      { label: 'Отвори Pupikes-SendTo', click: show },
       { type: 'separator' },
       { label: 'Изход', click: () => { app.isQuitting = true; app.quit(); } },
     ]));
@@ -33,7 +35,7 @@ function createWindow() {
   try { Menu.setApplicationMenu(null); } catch (_) {}
   win = new BrowserWindow({
     width: 560, height: 840, backgroundColor: '#0f1115',
-    title: 'PupikesSendTo',
+    title: 'Pupikes-SendTo',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true, nodeIntegration: false,

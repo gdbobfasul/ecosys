@@ -49,6 +49,8 @@
   a.btn.dl{background:var(--acc);color:#1a1d24;border-color:var(--acc)}
   .lock{display:none;flex-basis:100%;gap:8px;flex-wrap:wrap} .lock.on{display:flex} .lock input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
   .lock button{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border-radius:10px;border:0;background:var(--acc);color:#1a1d24;cursor:pointer} .lock div{flex-basis:100%;font-size:13px}
+  a.ico{flex:0 0 auto;position:relative;display:inline-flex;align-items:center;justify-content:center;width:84px;height:68px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+  a.ico:hover,a.ico:focus-visible{border-color:var(--acc);outline:none} a.ico svg{width:52px;height:52px;display:block} a.ico i{position:absolute;top:3px;inset-inline-end:5px;font-style:normal;font-size:12px}
   a.btn.store{color:var(--acc2);border-color:var(--acc2)}
   .empty{text-align:center;color:var(--dim);padding:60px 20px}
   .preview-note{text-align:center;background:#ffb70322;border:1px solid var(--acc);border-radius:10px;padding:10px;margin:18px 0;font-size:14px}
@@ -168,6 +170,10 @@
   function applyDir(){ document.documentElement.lang=lang; document.documentElement.dir=(lang==='ar'?'rtl':'ltr'); }
   applyDir();
 
+  // Стар червен телефон със слушалка и жица; компютър.
+  var PHONE='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M11 23c-6 3-7 7-3 9s4 5 0 7-3 6 1 8 5 4 7 4" fill="none" stroke="#a3121b" stroke-width="2.6" stroke-linecap="round"/><path d="M22 27h20l3 7c6 3 9 9 10 17 0 3-1 5-4 5H13c-3 0-4-2-4-5 1-8 4-14 10-17z" fill="#e02430"/><path d="M23 21h4v7h-4zM37 21h4v7h-4z" fill="#a3121b"/><circle cx="32" cy="43" r="9.5" fill="#fff"/><circle cx="32" cy="43" r="3.4" fill="#e02430"/><g fill="#a3121b"><circle cx="32" cy="36.4" r="1.4"/><circle cx="37" cy="38.6" r="1.4"/><circle cx="38.6" cy="43.5" r="1.4"/><circle cx="36.4" cy="48" r="1.4"/><circle cx="27" cy="38.6" r="1.4"/><circle cx="25.4" cy="43.5" r="1.4"/><circle cx="27.6" cy="48" r="1.4"/></g><path d="M5 19C8 10 19 7 32 7s24 3 27 12c1 4-1 6-4 6h-7c-3 0-4-2-4-5v-2c-7-2-17-2-24 0v2c0 3-1 5-4 5H9c-3 0-5-2-4-6z" fill="#ff3b45"/></svg>';
+  var PC='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 45h12l2 8H24z" fill="#7d8a9c"/><rect x="17" y="52" width="30" height="5" rx="2.5" fill="#9aa7b8"/><rect x="4" y="8" width="56" height="38" rx="5" fill="#9aa7b8"/><rect x="8" y="12" width="48" height="29" rx="2" fill="#1c6fd1"/><path d="M8 34L30 12h14L15 41H10a2 2 0 0 1-2-2z" fill="#fff" opacity=".22"/></svg>';
+
   function render(){
     var host=document.getElementById('catalog');
     document.getElementById('preview').textContent = t('preview_note');
@@ -193,9 +199,12 @@
         }
         if(win) badges += '<span class="b">Windows</span>';
         var acts='';
-        var gate=g.gate||a.gate, k=gate?' data-gate':'', lk=gate?'🔒 ':'';   // Toolkit и Manager: с парола (същата като на бутоните)
-        if(a.download && a.apk && a.apk.rustore) acts+='<a class="btn dl"'+k+' href="/'+a.apk.rustore+'">'+lk+t('dl')+'</a>';
-        if(a.download && win) acts+='<a class="btn dl"'+k+' href="/'+win+'">'+lk+t('dl_win')+'</a>';
+        var gate=g.gate||a.gate, k=gate?' data-gate':'';   // Toolkit и Manager: с парола (същата като на бутоните)
+        // Червеният телефон = версията за телефон, компютърът = версията за Windows. Каквото няма, не се показва.
+        var phone=(a.apk&&a.apk.rustore)||(a.updateFiles||[]).filter(function(f){ return /-android-release\.apk$/.test(f); })[0];
+        var ico=function(f,pic,txt){ var s=a.name+' — '+t(txt); return '<a class="ico" data-dl'+k+' href="/'+f+'" title="'+s+'" aria-label="'+s+'">'+pic+(gate?'<i aria-hidden="true">🔒</i>':'')+'</a>'; };
+        if(a.download && phone) acts+=ico(phone,PHONE,'dl');
+        if(a.download && win) acts+=ico(win,PC,'dl_win');
         if(pub.huawei && a.storeUrl && a.storeUrl.huawei) acts+='<a class="btn store" href="'+a.storeUrl.huawei+'">AppGallery</a>';
         if(pub.rustore && a.storeUrl && a.storeUrl.rustore) acts+='<a class="btn store" href="'+a.storeUrl.rustore+'">RuStore</a>';
         if(!acts) acts='<span class="b soon">'+t('soon')+'</span>';
@@ -227,7 +236,13 @@
   // Заключено сваляне: паролата се пита всеки път. Сървърът я проверява (HEAD), после бисквитка САМО за този файл пуска
   // самото теглене — така то върви като обикновено сваляне на браузъра.
   document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('a[data-gate]'); if(!b) return; e.preventDefault();
+    var b=e.target.closest&&e.target.closest('a[data-dl]'); if(!b) return; e.preventDefault();
+    if(b.hasAttribute('data-gate')) return ask(b);
+    // Без катинар: пита сървъра. Иска ли парола за този файл → показва полето, вместо прозореца на браузъра.
+    var go=function(){ location.href=b.getAttribute('href'); };
+    fetch(b.getAttribute('href'),{method:'HEAD',cache:'no-store',credentials:'omit'}).then(function(r){ if(r.status===401) ask(b); else go(); }).catch(go);
+  });
+  function ask(b){
     var box=b.parentNode.querySelector('form.lock');
     if(!box){
       box=document.createElement('form'); box.className='lock';
@@ -236,7 +251,7 @@
     }
     box.querySelector('input').placeholder=t('pw'); box.querySelector('input').setAttribute('aria-label',t('pw')); box.querySelector('button').textContent=t('pw_get'); box.lastChild.textContent='';
     box.url=b.getAttribute('href'); box.classList.add('on'); box.querySelector('input').focus();
-  });
+  }
   function hex(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){ return ('0'+x.toString(16)).slice(-2); }).join(''); }
   function unlock(e){
     e.preventDefault(); var box=this, inp=box.querySelector('input'), msg=box.lastChild, pass=inp.value, url=box.url, enc=new TextEncoder();
@@ -247,7 +262,11 @@
       if(!r.ok){ msg.textContent=t(r.status===404?'pw_none':'pw_net'); return; }
       return crypto.subtle.digest('SHA-256',enc.encode('pupikes:'+pass)).then(function(h){
         document.cookie='pupikes_get='+hex(h)+'; path='+url+'; max-age=3600; samesite=strict'+(location.protocol==='https:'?'; secure':'');
-        inp.value=''; msg.textContent=t('pw_go'); location.href=url;
+        // SendTo е заключен с отделно правило, което не гледа бисквитката: тогава страницата го тегли сама с въведената парола.
+        return fetch(url,{method:'HEAD',cache:'no-store',credentials:'same-origin'}).then(function(q){
+          inp.value=''; msg.textContent=t('pw_go'); if(q.status!==401){ location.href=url; return; }
+          return fetch(url,{cache:'no-store',credentials:'omit',headers:{Authorization:basic}}).then(function(d){ if(!d.ok) throw 0; return d.blob(); }).then(function(b){ var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=url.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },60000); });
+        });
       });
     }).catch(function(){ msg.textContent=t('pw_net'); }).then(function(){ box.busy=false; });
   }

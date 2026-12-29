@@ -1,7 +1,7 @@
 {
   "name": "pupikes-sendto",
-  "productName": "PupikesSendTo",
-  "version": "1.0.14",
+  "productName": "Pupikes-SendTo",
+  "version": "1.0.17",
   "private": true,
   "description": "PupikesSendTo — трансфер на файлове между устройства (копие на Send Anywhere): 6-цифрен код, директно P2P през WebRTC. Мобилно приложение (безплатно) + уеб-страница на сървъра (плащане след 2-рото отваряне от същото IP). От DAI GROUP.",
   "type": "commonjs",
@@ -26,8 +26,10 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
+    "afterPack": "../../app-shared/win-name/after-pack.cjs",
+    "extraMetadata": { "description": "Pupikes-SendTo" },
     "appId": "com.daigroup.pupikessendto.desktop",
-    "productName": "PupikesSendTo",
+    "productName": "Pupikes-SendTo",
     "directories": { "output": "release" },
     "files": ["electron/**/*", "web/**/*", "package.json"],
     "npmRebuild": false,

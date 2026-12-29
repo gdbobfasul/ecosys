@@ -96,7 +96,14 @@ async function onMsg(m) {
   }
   if (m.type !== 'signal') return;
   const from = m.from, d = m.data;
-  if (d.kind === 'ready') {                       // ПОДАТЕЛ: получателят е готов → прави offer
+  // Компютър на клуба: без допълнителната парола не дава и не приема файл
+  const club = guarded();
+  if (d.kind === 'ready' && club) { const r = mode === 'send' ? window.clubGuard.check(d.extra) : 'ask'; if (r !== 'ok') { sig(from, { kind: 'denied', extra: r }); return; } }
+  if (club && ((d.kind === 'offer' && !(mode === 'recv' && from === recvCode)) || (d.kind === 'answer' && from !== peer))) return;
+  if (d.kind === 'denied') {                      // отсрещният е компютър на клуба → пита и опитва пак
+    if (mode !== 'recv' || from !== recvCode) return;
+    okWatch(); const k = await window.ClubGuard.ask(d.extra); if (!k) { setStatus('', 'r'); return; } armWatch('r'); sig(from, { kind: 'ready', extra: k });
+  } else if (d.kind === 'ready') {                // ПОДАТЕЛ: получателят е готов → прави offer
     peer = from; await makeOfferAndSend();
   } else if (d.kind === 'offer') {                // ПОЛУЧАТЕЛ: приеми, отговори
     peer = from; await acceptOffer(d.sdp);
@@ -156,8 +163,11 @@ async function sendFile() {
 }
 
 // ── ПОЛУЧАТЕЛ ──
-function startRecv(code) {
-  mode = 'recv'; pendingIce = []; pc = null; diag = { host: 0, srflx: 0, relay: 0 };
+let recvCode = null;
+const guarded = () => !!(window.clubGuard && window.clubGuard.need());
+async function startRecv(code) {
+  if (guarded()) for (let r = 'ask'; r !== 'ok';) { const k = await window.ClubGuard.ask(r); if (!k) return; r = window.clubGuard.check(k); }      // файл влиза в компютър на клуба
+  recvCode = code; mode = 'recv'; pendingIce = []; pc = null; diag = { host: 0, srflx: 0, relay: 0 };
   connect(() => { hello(rndId()); setTimeout(() => sig(code, { kind: 'ready' }), 300); });
   setStatus('свързвам се с ' + code + '…', 'r');
   armWatch('r');
