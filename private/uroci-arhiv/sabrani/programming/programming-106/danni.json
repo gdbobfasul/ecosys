@@ -1,0 +1,58 @@
+{
+ "id": "programming-106",
+ "title": "Промяна на съдържание и стилове",
+ "course": "programming",
+ "words": 1203,
+ "why": "",
+ "sources": [
+  {
+   "title": "innerHTML vs innerText vs textContent – What's the Difference?",
+   "url": "https://www.freecodecamp.org/news/innerhtml-vs-innertext-vs-textcontent/",
+   "used": true
+  },
+  {
+   "title": "<style> HTML style information element - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/style",
+   "used": false
+  },
+  {
+   "title": "Document Object Model",
+   "url": "https://en.wikipedia.org/wiki/Document_Object_Model",
+   "used": true
+  },
+  {
+   "title": "Mastering DOM Manipulation: 10 Essential Tips for Efficient and High-Performance Web Development - DEV Community",
+   "url": "https://dev.to/wizdomtek/mastering-dom-manipulation-10-essential-tips-for-efficient-and-high-performance-web-development-3mke",
+   "used": true
+  },
+  {
+   "title": "JS DOM Manipulation Best Practices – with Examples",
+   "url": "https://www.freecodecamp.org/news/dom-manipulation-best-practices/",
+   "used": true
+  },
+  {
+   "title": "HTMLElement: style property - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "label-sticker",
+   "caption": "Етикет за опаковка – аналогия за промяна на съдържанието (textContent) или добавяне на класове (classList.add).",
+   "search": "Label",
+   "by": "Prettwd",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:USDA_Organic_milk_cap_label.jpg"
+  },
+  {
+   "id": "photo-frame",
+   "caption": "Рамка за снимка – аналогия за промяна на атрибутите (src) на елемент като <img>.",
+   "search": "Picture frame",
+   "by": "Europeana staff photographer",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Louis_Sav%C3%A8s_en_uniforme_avec_la_croix_de_guerre.jpg"
+  }
+ ],
+ "sentences": []
+}

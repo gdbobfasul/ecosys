@@ -36,6 +36,32 @@
    "used": true
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "traffic-light",
+   "caption": "Светофарът символизира условните оператори (if/else) в JavaScript, където кодът избира различен път на изпълнение в зависимост от условието.",
+   "search": "Traffic light",
+   "by": "わいはま",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+  },
+  {
+   "id": "calculator",
+   "caption": "Калкулаторът илюстрира аритметичните оператори (+, -, *, /, %, **), които се използват за изчисления с числа от тип number.",
+   "search": "Calculator",
+   "by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CalculatorFractions-5550x.jpg"
+  },
+  {
+   "id": "egg-carton",
+   "caption": "Кутията за яйца служи като аналогия за структурите за данни и типизацията – всяко яйце е елемент с определена идентичност, подобно на стойностите в променливите.",
+   "search": "Egg carton",
+   "by": "Ischa1",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }

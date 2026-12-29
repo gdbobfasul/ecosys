@@ -36,23 +36,6 @@
    "used": true
   }
  ],
- "photos": [
-  {
-   "id": "lighthouse-report",
-   "caption": "Скриншот от отчет на Lighthouse с оценки за производителност",
-   "search": "Lighthouse (software)",
-   "by": "Google",
-   "lic": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Google_Lighthouse_extension.png"
-  },
-  {
-   "id": "github-pages",
-   "caption": "Интерфейс на GitHub за настройка на публикация на сайт",
-   "search": "GitHub Pages",
-   "by": "Contributors of github/docs",
-   "lic": "CC BY 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Github_Docs_repository_screenshot.png"
-  }
- ],
+ "photos": [],
  "sentences": []
 }

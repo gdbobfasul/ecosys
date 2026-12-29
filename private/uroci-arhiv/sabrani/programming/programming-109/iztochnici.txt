@@ -1,0 +1,6 @@
++ DOM Manipulation in JavaScript – A Comprehensive Guide for Beginners  https://www.freecodecamp.org/news/dom-manipulation-in-javascript/
++ Element: remove() method - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Element/remove
++ Document Object Model  https://en.wikipedia.org/wiki/Document_Object_Model
++ Difference between textContent and innerHTML - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/difference-between-textcontent-and-innerhtml/
++ innerHTML vs innerText vs textContent – What's the Difference?  https://www.freecodecamp.org/news/innerhtml-vs-innertext-vs-textcontent/
++ Node: appendChild() method - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild

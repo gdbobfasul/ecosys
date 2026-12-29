@@ -36,6 +36,32 @@
    "used": false
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "egg-carton",
+   "caption": "Кутия за яйца, която служи като визуална аналогия за масив – подредени елементи в определени позиции (индекси), които могат да се добавят или променят.",
+   "search": "Egg carton",
+   "by": "Ischa1",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+  },
+  {
+   "id": "conveyor-belt",
+   "caption": "Транспонтьорна лента, която илюстрира метода map – всеки елемент преминава през процес (като добавяне на ДДС) и излиза като нов, променен елемент.",
+   "search": "Conveyor belt",
+   "by": "HH58",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Heimat-_und_Braunkohlemuseum_Steinberg_am_See_-_F%C3%B6rderbandger%C3%BCst_BBI.jpg"
+  },
+  {
+   "id": "sieve",
+   "caption": "Сито, което демонстрира метода filter – преминават само тези елементи, които отговарят на определено условие (напр. цена под 100).",
+   "search": "Sieve",
+   "by": "User:BMK",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Laboratory_sieves_BMK.jpg"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }

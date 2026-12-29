@@ -1,0 +1,6 @@
++ What's the difference between 'mouseup' and 'click' events?  https://stackoverflow.com/questions/14805225/whats-the-difference-between-mouseup-and-click-events
++ Principles of Interaction Design and their Application| AND Academy  https://www.andacademy.com/resources/blog/ui-ux-design/interaction-design-principles/
++ Interaction design principles, conventions and standards | Toptal®  https://www.toptal.com/designers/interactive/interaction-design-principles
++ Event Loop in JavaScript, Visualized | VisualizeJS  https://visualizejs.com/javascript/event-loop
+- Best Practices for UI Design + How to Use Them | Figma  https://www.figma.com/resource-library/ui-design-principles/
++ Difference between mousedown and click in jquery  https://stackoverflow.com/questions/19109754/difference-between-mousedown-and-click-in-jquery

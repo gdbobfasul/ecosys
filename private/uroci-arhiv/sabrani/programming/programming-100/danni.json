@@ -36,6 +36,32 @@
    "used": true
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "coffee-machine",
+   "caption": "Кафемашина като аналогия на функцията: подаваш входни данни (вода, кафе) и получаеш предвидим изход (кафе), без да трябва да знаеш вътрешните механизми.",
+   "search": "Coffee machine",
+   "by": "photograph by Hans Chr. R. , derivative work by Saibo",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Moka_Express_sideview.png"
+  },
+  {
+   "id": "traffic-light",
+   "caption": "Светофар като пример за логика с условия и по подразбиране: ако няма сигнал, действа по стандартен сценарий, подобно на параметри по подразбиране в JavaScript.",
+   "search": "Traffic light",
+   "by": "Stomatapoll",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HK_Causeway_Bay_tram_traffic_lights_Aug-2017.jpg"
+  },
+  {
+   "id": "timer",
+   "caption": "Кухненски таймер, илюстриращ асинхронното изчакване (setTimeout), където действието се случва след определен интервал от време, без да блокира останалата работа.",
+   "search": "Kitchen timer",
+   "by": "Carnby",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Egg_timer_digital.jpg"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }

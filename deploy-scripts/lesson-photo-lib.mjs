@@ -31,9 +31,9 @@ function search(q) {
 }
 export async function get(u, bin) { for (let i = 0; i < 5; i++) { while (Date.now() < slowUntil) await wait(1000); try { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(20000) }); if (r.status === 429) { if (Number(r.headers.get('retry-after')) > 600) throw Object.assign(new Error('таван за деня: ' + new URL(u).host), { final: true }); slowUntil = Date.now() + 1000 * Math.min(120, Number(r.headers.get('retry-after')) || 30); continue; } if (r.status === 404) return null; if (r.ok) return bin ? Buffer.from(await r.arrayBuffer()) : await r.json(); } catch (e) { if (e.final) throw e; } await wait(1500 * (i + 1)); } throw new Error('не отговаря: ' + new URL(u).host); }
 // Гледа кандидатите на един лист и връща номера на подходящия (0 = няма)
-async function look(sheet, n, caption, { model = 'sonnet', local = '' } = {}) {
+async function look(sheet, n, caption, { model = 'sonnet', local = '', strict = false } = {}) {
   if (local) {
-    const r = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', body: JSON.stringify({ model: local, stream: false, think: false, messages: [{ role: 'user', images: [fs.readFileSync(sheet).toString('base64')], content: `На картинката има ${n} номерирани снимки. Трябва ми една за учебен урок с надпис: „${caption}“. Избери тази, която ясно показва точно това, без реклама и без разпознаваеми лица. Ако никоя не подхожда, отговори 0. Отговори само с едно число.` }] }) }), j = await r.json(); if (j.error) throw new Error(j.error);
+    const r = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', body: JSON.stringify({ model: local, stream: false, think: false, messages: [{ role: 'user', images: [fs.readFileSync(sheet).toString('base64')], content: `На картинката има ${n} номерирани снимки. Трябва ми една за учебен урок с надпис: „${caption}“. Избери тази, която ясно показва точно това, без реклама и без разпознаваеми лица. ${strict ? 'Трябва да е истинска снимка на самия предмет, ясна и на преден план: лого, надпис, рисунка, графика, схема, карта, картина и екранна снимка не стават. ' : ''}Ако никоя не подхожда, отговори 0. Отговори само с едно число.` }] }) }), j = await r.json(); if (j.error) throw new Error(j.error);
     return Number((/(\d+)\D*$/.exec(j.message.content) || [])[1] || 0);
   }
   return new Promise((ok, no) => {
@@ -46,12 +46,14 @@ async function look(sheet, n, caption, { model = 'sonnet', local = '' } = {}) {
 export async function find(q, caption, o) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-'));
   try {
-    const cand = (await search(q)).filter((x) => x.width >= 700), got = [];
-    await Promise.all(cand.slice(0, 12).map(async (x) => { const b = await get(x.url, true).catch(() => null); if (b) got.push([x, b]); })); let pick = null;
+    // за избора стигат малките копия; голямата се тегли само за избраната. o.skip = страници на вече ползвани снимки
+    const cand = (await search(q)).filter((x) => x.width >= 700 && !(o && o.skip && o.skip.has(x.page))).slice(0, 9), got = []; let pick = null;
+    await Promise.all([0, 1, 2].map(async () => { while (cand.length) { const x = cand.shift(), b = await get(x.url.replace(/\/\d+px-/, '/330px-'), true).catch(() => null); if (b) got.push([x, b]); } }));
     if (got.length) {
       const W = 340, H = 270, comp = []; for (const [i, [, b]] of got.entries()) { const left = (i % 3) * W, top = Math.floor(i / 3) * H; comp.push({ input: await sharp(b).resize(W - 8, H - 34, { fit: 'inside' }).toBuffer(), left, top }, { input: Buffer.from(`<svg width="60" height="30"><text x="4" y="24" font-size="24" font-weight="bold" fill="#c00">${i + 1}</text></svg>`), left, top: top + H - 32 }); }
       const sheet = path.join(tmp, 'sheet.jpg'); await sharp({ create: { width: W * 3, height: H * Math.ceil(got.length / 3), channels: 3, background: '#fff' } }).composite(comp).jpeg().toFile(sheet); pick = got[await look(sheet, got.length, caption, o) - 1];
     }
+    if (pick) pick = [pick[0], (await get(pick[0].url, true)) || pick[1]];
     return pick || null;
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }

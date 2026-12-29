@@ -36,6 +36,16 @@
    "used": true
   }
  ],
- "photos": [],
- "sentences": []
+ "photos": [
+  {
+   "id": "variables-box",
+   "caption": "Кутия за яйца като аналогия за променливите (let и const) – контейнер, който съхранява конкретни стойности, които могат да бъдат четени или променяни.",
+   "search": "Egg carton",
+   "by": "Ischa1",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+  }
+ ],
+ "sentences": [],
+ "again": true
 }

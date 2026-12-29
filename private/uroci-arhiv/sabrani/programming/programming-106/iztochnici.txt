@@ -1,0 +1,6 @@
++ innerHTML vs innerText vs textContent – What's the Difference?  https://www.freecodecamp.org/news/innerhtml-vs-innertext-vs-textcontent/
+- <style> HTML style information element - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/style
++ Document Object Model  https://en.wikipedia.org/wiki/Document_Object_Model
++ Mastering DOM Manipulation: 10 Essential Tips for Efficient and High-Performance Web Development - DEV Community  https://dev.to/wizdomtek/mastering-dom-manipulation-10-essential-tips-for-efficient-and-high-performance-web-development-3mke
++ JS DOM Manipulation Best Practices – with Examples  https://www.freecodecamp.org/news/dom-manipulation-best-practices/
++ HTMLElement: style property - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style

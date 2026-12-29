@@ -1,0 +1,66 @@
+{
+ "id": "programming-107",
+ "title": "Събития",
+ "course": "programming",
+ "words": 1157,
+ "why": "",
+ "sources": [
+  {
+   "title": "What's the difference between 'mouseup' and 'click' events?",
+   "url": "https://stackoverflow.com/questions/14805225/whats-the-difference-between-mouseup-and-click-events",
+   "used": true
+  },
+  {
+   "title": "Principles of Interaction Design and their Application| AND Academy",
+   "url": "https://www.andacademy.com/resources/blog/ui-ux-design/interaction-design-principles/",
+   "used": true
+  },
+  {
+   "title": "Interaction design principles, conventions and standards | Toptal®",
+   "url": "https://www.toptal.com/designers/interactive/interaction-design-principles",
+   "used": true
+  },
+  {
+   "title": "Event Loop in JavaScript, Visualized | VisualizeJS",
+   "url": "https://visualizejs.com/javascript/event-loop",
+   "used": true
+  },
+  {
+   "title": "Best Practices for UI Design + How to Use Them | Figma",
+   "url": "https://www.figma.com/resource-library/ui-design-principles/",
+   "used": false
+  },
+  {
+   "title": "Difference between mousedown and click in jquery",
+   "url": "https://stackoverflow.com/questions/19109754/difference-between-mousedown-and-click-in-jquery",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "doorbell",
+   "caption": "Докато натискането на звънецът е събитието, което задейства реакцията (звънченето), в JavaScript click е събитието, което задейства функцията.",
+   "search": "Doorbell",
+   "by": "Vincent de Groot - http://www.videgro.net",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Doorbell_shop_netherlands.jpg"
+  },
+  {
+   "id": "traffic-light",
+   "caption": "Светофарът реагира на промяна в състоянието (зелено/червено), подобно на как input събитието реагира на промяна в стойността на полето.",
+   "search": "Traffic light",
+   "by": "Unisouth",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Modern_British_LED_Traffic_Light.jpg"
+  },
+  {
+   "id": "keyboard",
+   "caption": "Натискането на клавиш е физическо събитие (keydown), което браузърът превръща в цифров сигнал за програмата.",
+   "search": "Computer keyboard",
+   "by": "Raysonho @ Open Grid Scheduler / Grid Engine",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:CtrlWindowsAlt.jpg"
+  }
+ ],
+ "sentences": []
+}

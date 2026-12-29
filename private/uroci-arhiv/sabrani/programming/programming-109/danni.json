@@ -1,0 +1,58 @@
+{
+ "id": "programming-109",
+ "title": "Динамично създаване на елементи",
+ "course": "programming",
+ "words": 880,
+ "why": "",
+ "sources": [
+  {
+   "title": "DOM Manipulation in JavaScript – A Comprehensive Guide for Beginners",
+   "url": "https://www.freecodecamp.org/news/dom-manipulation-in-javascript/",
+   "used": true
+  },
+  {
+   "title": "Element: remove() method - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/remove",
+   "used": true
+  },
+  {
+   "title": "Document Object Model",
+   "url": "https://en.wikipedia.org/wiki/Document_Object_Model",
+   "used": true
+  },
+  {
+   "title": "Difference between textContent and innerHTML - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/difference-between-textcontent-and-innerhtml/",
+   "used": true
+  },
+  {
+   "title": "innerHTML vs innerText vs textContent – What's the Difference?",
+   "url": "https://www.freecodecamp.org/news/innerhtml-vs-innertext-vs-textcontent/",
+   "used": true
+  },
+  {
+   "title": "Node: appendChild() method - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "assembling-line",
+   "caption": "Линия за сглобяване, която илюстрира последователното добавяне на елементи (appendChild) в DOM дървото.",
+   "search": "Assembly line",
+   "by": "Brian Snelson",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Final_assembly_3.jpg"
+  },
+  {
+   "id": "cardboard-box",
+   "caption": "Кутия, в която се поставят предмети, аналогично на контейнер в HTML, който приема динамично създадени елементи.",
+   "search": "Cardboard box",
+   "by": "ArnoldReinhold",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Box.agr.jpg"
+  }
+ ],
+ "sentences": []
+}

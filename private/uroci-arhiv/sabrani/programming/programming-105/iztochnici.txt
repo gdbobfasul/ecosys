@@ -1,0 +1,6 @@
++ DOM (Document Object Model) - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/DOM
++ Document Object Model  https://en.wikipedia.org/wiki/Document_Object_Model
+- Spring Framework  https://bg.wikipedia.org/wiki/Spring_Framework
+- DOM Structure Visualizer - Chrome Web Store  https://chromewebstore.google.com/detail/dom-structure-visualizer/nedmnenpaoaekhmlmdlphckigkmbmbie
+- node  https://en.wiktionary.org/wiki/node
++ Anatomy of the DOM - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Anatomy_of_the_DOM

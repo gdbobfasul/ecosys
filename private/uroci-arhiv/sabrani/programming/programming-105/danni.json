@@ -1,0 +1,66 @@
+{
+ "id": "programming-105",
+ "title": "DOM: страницата като дърво",
+ "course": "programming",
+ "words": 709,
+ "why": "",
+ "sources": [
+  {
+   "title": "DOM (Document Object Model) - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/DOM",
+   "used": true
+  },
+  {
+   "title": "Document Object Model",
+   "url": "https://en.wikipedia.org/wiki/Document_Object_Model",
+   "used": true
+  },
+  {
+   "title": "Spring Framework",
+   "url": "https://bg.wikipedia.org/wiki/Spring_Framework",
+   "used": false
+  },
+  {
+   "title": "DOM Structure Visualizer - Chrome Web Store",
+   "url": "https://chromewebstore.google.com/detail/dom-structure-visualizer/nedmnenpaoaekhmlmdlphckigkmbmbie",
+   "used": false
+  },
+  {
+   "title": "node",
+   "url": "https://en.wiktionary.org/wiki/node",
+   "used": false
+  },
+  {
+   "title": "Anatomy of the DOM - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Anatomy_of_the_DOM",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "file-folder",
+   "caption": "Папка с документи, която илюстрира иерархичната структура на DOM дървото – като папки в папки.",
+   "search": "File folder",
+   "by": "blinry",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Manila_Folders.jpg"
+  },
+  {
+   "id": "library-shelf",
+   "caption": "Ред с книги на рафта, символизиращ редовите и колоните в структурата на страницата.",
+   "search": "Library shelf",
+   "by": "Skwanem",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HK_Wan_Chai_Library_Inside_Bookcase_a.jpg"
+  },
+  {
+   "id": "branch",
+   "caption": "Ветва на дърво, която визуализира разклоняването на елементите от корена на документа.",
+   "search": "Tree branch",
+   "by": "Bubblenymph (developed by Trougnouf )",
+   "lic": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Leafless_branches_and_cloudy_sky_North_of_%C3%89tangs_Chabots_in_Auderghem,_Belgium_(DSCF2576).jpg"
+  }
+ ],
+ "sentences": []
+}

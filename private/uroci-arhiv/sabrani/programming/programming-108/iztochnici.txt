@@ -1,0 +1,6 @@
++ Using HTML form validation and the Constraint Validation API - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation
++ Form Validation in JavaScript: Client and Server Side  https://www.sencha.com/blog/complete-guide-form-validation-javascript-client-server-side/
++ Client-Side vs Server-Side Form Input Validation Explained  https://ivyforms.com/blog/client-side-vs-server-side-form-input-validation/
++ Input Validation - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
++ Client Side vs Server Side Validation: What to Know - Secure Coding Practices  https://www.securecodingpractices.com/client-side-vs-server-side-validation/
+- A first splash into JavaScript - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/A_first_splash

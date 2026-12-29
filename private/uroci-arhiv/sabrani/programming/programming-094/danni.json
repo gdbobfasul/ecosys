@@ -36,15 +36,6 @@
    "used": true
   }
  ],
- "photos": [
-  {
-   "id": "grid-layout",
-   "caption": "Схема на мрежа от колони, илюстрираща структурата на Bootstrap",
-   "search": "Grid layout",
-   "by": "Isomorphism3000",
-   "lic": "CC BY-SA 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:American_Grid_Comparison.jpg"
-  }
- ],
+ "photos": [],
  "sentences": []
 }

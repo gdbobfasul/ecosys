@@ -1,0 +1,66 @@
+{
+ "id": "programming-108",
+ "title": "Форми и валидация",
+ "course": "programming",
+ "words": 1133,
+ "why": "",
+ "sources": [
+  {
+   "title": "Using HTML form validation and the Constraint Validation API - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation",
+   "used": true
+  },
+  {
+   "title": "Form Validation in JavaScript: Client and Server Side",
+   "url": "https://www.sencha.com/blog/complete-guide-form-validation-javascript-client-server-side/",
+   "used": true
+  },
+  {
+   "title": "Client-Side vs Server-Side Form Input Validation Explained",
+   "url": "https://ivyforms.com/blog/client-side-vs-server-side-form-input-validation/",
+   "used": true
+  },
+  {
+   "title": "Input Validation - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+   "used": true
+  },
+  {
+   "title": "Client Side vs Server Side Validation: What to Know - Secure Coding Practices",
+   "url": "https://www.securecodingpractices.com/client-side-vs-server-side-validation/",
+   "used": true
+  },
+  {
+   "title": "A first splash into JavaScript - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/A_first_splash",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "security-checkpoint",
+   "caption": "Контролна точка за валидация – като паспортен контрол, който проверява дали данните са валидни преди да преминат",
+   "search": "Security checkpoint",
+   "by": "Дар Ветер",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nehoteevka.JPG"
+  },
+  {
+   "id": "traffic-light",
+   "caption": "Светофар – символизира логиката на условието: зелено за валидни данни, червено за грешки",
+   "search": "Traffic light",
+   "by": "Unisouth",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Modern_British_LED_Traffic_Light.jpg"
+  },
+  {
+   "id": "filter",
+   "caption": "Фильтър – премахва нежеланите части (грешки) и пропуска само чистите (валидни) данни",
+   "search": "Filter",
+   "by": "Min Y, Jiang T, Jin C, Li Q, Jin X. 2019 Endogenetic structure of filter bubble ",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Social_Network_Visualization_Experiment.jpg"
+  }
+ ],
+ "sentences": []
+}
