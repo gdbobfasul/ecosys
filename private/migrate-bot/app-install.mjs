@@ -165,7 +165,7 @@ async function proposeInstall(app, { source = null, askAI = null, model, ollamaU
 async function defaultRun(cmd) {
   const { spawn } = await import('node:child_process');
   return await new Promise((resolve) => {
-    const p = spawn(cmd, { shell: true });
+    const p = spawn(cmd, { shell: true, windowsHide: true });
     let out = '';
     p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
     p.on('close', code => resolve({ code, out }));

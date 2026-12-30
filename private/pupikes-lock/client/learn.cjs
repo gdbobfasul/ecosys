@@ -14,6 +14,8 @@ const DOWN = new Set(['login-challenge', 'login-ok', 'login-fail', 'course-data'
 
 const getLearn = require('./get-learn.cjs'), auth = () => { try { return fs.readFileSync(path.join(__dirname, '../shared/pupikes-updater/update-auth.txt'), 'utf8').trim(); } catch { return ''; } };
 
+// Зает файл (EBUSY: точно се обновява или антивирусната го проверява) хвърля веднага, а не като събитие error.
+const launch = (exe, args, env, bad) => { try { const p = spawn(exe, args, { detached: true, stdio: 'ignore', cwd: path.dirname(exe), env }); p.on('error', bad); p.unref(); } catch (e) { bad(e); } };
 module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onResult, start }) {
   let watching = 0;      // докога е режимът „Инсталация и наблюдение“: Install-n-Learn не пита преди инсталиране
   const token = crypto.randomBytes(18).toString('hex'); let ws = null, online = false, wantShow = false, busy = false, told = false, startedAt = 0, lesson = null, last = Date.now();
@@ -58,7 +60,7 @@ module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onR
   const run = start || ((args) => {
     if (!fs.existsSync(EXE)) return false;
     const env = { ...process.env }; for (const k of Object.keys(env)) if (/^(PORTABLE_EXECUTABLE_|ELECTRON_|NODE_OPTIONS$|PL_)/i.test(k)) delete env[k];
-    const p = spawn(EXE, args, { detached: true, stdio: 'ignore', cwd: path.dirname(EXE), env }); p.on('error', (e) => log('Install-n-Learn: ' + e.message)); p.unref(); return true;
+    launch(EXE, args, env, (e) => log('Install-n-Learn: ' + e.message)); return true;      // зает файл: keep() опитва пак след 25 секунди
   });
   let goneAt = 0, saidAt = 0, getting = false, tryAt = 0;                            // липсва от кога; тегли ли се; кога е следващият опит
   function fetchIt() {
@@ -91,3 +93,4 @@ module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onR
     missing: () => !ws && !fs.existsSync(EXE)                                 // още я няма на компютъра: тегля се сама
   };
 };
+module.exports.launch = launch;

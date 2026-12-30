@@ -157,7 +157,7 @@ function showVer(td, c) {
 }
 // Иконите на реда: ⟳ обнови програма, 🖥 пусни програма, 📷 скрийншоти. Последната отваря направените; няма ли — прави нов.
 function rowIcons(td, c) {
-  if (!ADMIN() || c.admin || c.virtual || c.kind === 'unassigned' || !window.api || !window.api.getLatest) return;
+  if (!ADMIN() || c.virtual || c.kind === 'unassigned' || !window.api || !window.api.getLatest) return;
   const box = document.createElement('div'), n = (c.progs || []).filter((p) => isOld(p)).length, w = shotWait.has(c.code); box.className = 'icons';
   const icon = (text, tip, go, off) => { const b = document.createElement('button'); b.className = 'shot-tag upd'; if (text[0] === '⟳') b.append(turning(upGoing(c)), text.slice(1)); else b.textContent = text; b.title = tip; b.setAttribute('aria-label', tip + ': ' + c.code); b.disabled = !!off; b.onclick = go; box.appendChild(b); };
   icon('⟳' + (n ? ' ' + n : ''), T('pgOpen'), () => openProgs(c.code)); icon('🖥', T('poOpen'), () => openProgs(c.code, true));
@@ -194,7 +194,8 @@ const uaBusy = { office: false, home: false };
 const upGoing = (c) => c.online && (c.progs || []).some((p) => { const s = isOld(p) && progState(c, p); return s && s.busy && (s.icon === '⟳' || c.status !== 'active'); });
 // Въртящото се кръгче. Редът се чертае наново всяка секунда, затова върви по часовника и не подскача.
 const turning = (on) => { const e = document.createElement('span'); e.textContent = '⟳'; if (on) { e.className = 'turn'; e.style.animationDelay = '-' + Date.now() % 1000 + 'ms'; } return e; };
-const uaPcs = (kind) => (window.__lastList || []).filter((c) => c.kind === kind && !c.admin && !c.virtual), uaName = (c) => (c.kind === 'office' && c.slot != null ? '№' + c.slot : c.name && c.name !== String(c.seq) ? c.name : c.host || c.code);
+// №1 участва само в обновяването; заключването и рестартът на „всички“ не го засягат
+const uaPcs = (kind) => (window.__lastList || []).filter((c) => c.kind === kind && !c.virtual && (!c.admin || c.progs)), uaName = (c) => (c.kind === 'office' && c.slot != null ? '№' + c.slot : c.name && c.name !== String(c.seq) ? c.name : c.host || c.code);
 const uaOld = (c) => (c.progs || []).filter((p) => isOld(p)), uaTodo = (c) => uaOld(c).filter((p) => { const s = progState(c, p); return !s || !s.busy; }).map((p) => p.exe);
 function drawUpdAll() {
   const box = $('#updAll'); if (!box) return; if (LEARN || !window.api || !window.api.getLatest) { box.style.display = 'none'; return; } const g = { now: [], wait: [], fail: [], none: [] };
@@ -208,7 +209,7 @@ function drawUpdAll() {
 // „Lock/Unlock All“: един бутон за всички включени компютри в залата (домашните не се заключват). Има ли отключен — заключва всички; иначе отключва.
 // Платеното време спира при заключване и продължава при отключване, както при единичните бутони.
 let laBusy = null;      // 'lock' | 'unlock', докато компютрите отговорят
-const laPcs = () => uaPcs('office').filter((c) => c.online), laOpen = (c) => c.status === 'unlocked' || c.status === 'active';
+const laPcs = () => uaPcs('office').filter((c) => c.online && !c.admin), laOpen = (c) => c.status === 'unlocked' || c.status === 'active';
 function drawLockAll() {
   const b = $('#laBtn'); if (!b) return; const pcs = laPcs(), open = pcs.filter(laOpen).length, act = laBusy || (open ? 'lock' : 'unlock'), t = (laBusy ? '' : act === 'lock' ? '🔒' : '🔓') + ' ' + T(act === 'lock' ? 'laLock' : 'laUnlock') + ' (' + (act === 'lock' ? open : pcs.length - open) + ')', key = laBusy + t;
   if (b.dataset.seen !== key) { b.dataset.seen = key; b.replaceChildren(...(laBusy ? [turning(true)] : []), t); b.setAttribute('aria-busy', !!laBusy); } b.disabled = !!laBusy || !pcs.length;
@@ -253,7 +254,7 @@ async function drawDesk() {
   $('#dkBody').innerHTML = (d ? '<div class="dk-qr">' + PSQR.svg(d.id + '\n' + d.full + '\n' + d.view, { ecl: 'M', scale: 7, border: 4, light: '#ffffff', dark: '#000000' }) + '</div>' : '') + '<div class="dk-i">' + (d ? row('dkNo', d.id.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')) + row('dkFull', d.full) + row('dkView', d.view) + '<button class="buy" id="dkGo"' + (dkBusy || !c.online ? ' disabled' : '') + '>▶ ' + esc(T('dkGo')) + '</button> <button class="buy ghost" id="dkLook"' + (dkBusy || !c.online ? ' disabled' : '') + '>👁 ' + esc(T('dkLook')) + '</button> ' : '') + '<button class="buy ghost" id="dkThere"' + (going ? ' disabled' : '') + '>' + esc(T('dkThere')) + '</button></div>';
   $('#dkBody').onclick = (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; e.preventDefault(); const i = b.previousElementSibling; i.select(); document.execCommand('copy'); b.textContent = '✓'; setTimeout(() => { b.textContent = T('dkCopy'); }, 1200); };
   const go = async (view) => { if (dkBusy) return; dkBusy = true; dkSay = dkAt = ''; drawDesk(); const tick = setInterval(async () => { dkAt = await window.api.desk({ do: 'at' }).catch(() => '') || ''; drawDesk(); }, 1000), r = await window.api.desk({ do: 'open', code, view }).catch(() => null); clearInterval(tick); dkBusy = false; dkAt = ''; dkSay = r && r.ok ? '' : '✗ ' + (r && r.error === 'old' ? T('dkOld') : T('dkBad') + (r && r.log ? ' (' + r.log + ')' : '')); drawDesk(); };
-  if (d) { $('#dkGo').onclick = () => go(false); $('#dkLook').onclick = () => go(true); }
+  if (d) { $('#dkGo').onclick = () => go(false); $('#dkLook').onclick = () => go(true); if (c.admin) $('#dkGo').hidden = $('#dkLook').hidden = true; }      // №1 не се свързва сам със себе си: номерът е за телефона
   $('#dkThere').onclick = async () => { if (await uiConfirm(sureText('Pupikes-Desk', [c]))) { dkSay = ''; await runAct('run', { preset: 'desk', codes: [code] }); drawDesk(); } };
 }
 
@@ -285,11 +286,149 @@ async function drawCrash() {
   // Вероятната причина: първо сините екрани (най-новият отпред), после другите системни грешки; „угаснал“ е последно, защото там причина не е записана
   const bad = ev.filter((e) => CR_RANK[e.k] < 2), off = ev.filter((e) => CR_RANK[e.k] === 2), prog = ev.filter((e) => CR_RANK[e.k] === 3), sys = ev.filter((e) => CR_RANK[e.k] === 0), ord = (e) => (e.k === 'bsod' ? 0 : e.k === 'power' ? 2 : 1), why = [...new Set(sys.slice().sort((a, b) => ord(a) - ord(b)).map(crCause))];
   const S = of('S'), room = /; \w: (\d+) GB free \/ (\d+) GB/.exec(S.join('\n')); if (!why.includes('disk') && S.some((x) => /^Disk .*: (Warning|Unhealthy)$/.test(x))) why.unshift('disk'); if (room && +room[1] < 10) why.push('full');
+  if (/^sfc .*could not repair [1-9]/m.test(S.join('\n')) && !why.includes('sys')) why.push('sys'); if (/^Now: .* busy (8[5-9]|9\d|100) %/m.test(S.join('\n'))) why.push('busy');
   // Часовникът на компютъра спрямо този на администратора; отчетът пристига до минути след като е направен
   const now = /now (\d+)\.(\d+) (\d+):(\d+):(\d+)/.exec(S[0] || ''), at = new Date(crLast.at); if (now && Math.abs(new Date(at.getFullYear(), now[2] - 1, +now[1], +now[3], +now[4], +now[5]) - at) > 1800000) why.push('clock');
   const diag = (why.length ? why : ['none']).map((k) => '<div class="cr-d' + (k === 'none' ? ' ok' : '') + '">' + esc(T('dg_' + k)) + '</div>').join('');
   $('#crBody').innerHTML = part(T('crDiag'), diag) + part(T('crEvents'), bad.map(row).join('') || '<div class="cr-e"><span>✓</span><b>' + esc(T('crNone')) + '</b></div>') + part(T('cr_off'), off.map(row).join('')) + part(T('crState'), '<pre>' + esc(of('S').join('\n')) + '</pre>') + part(T('crLog'), of('L').length ? '<pre>' + esc(of('L').join('\n')) + '</pre>' : '') + (prog.length ? '<details><summary>' + esc(T('crProgs')) + ' (' + prog.length + ')</summary>' + prog.map(row).join('') + '</details>' : '');
 }
+
+// „Инсталирай“ на един компютър: какво има → търсене → версия → лиценз и команда → пускане. Търси -admin (master/install.cjs), нищо не тръгва без бутона долу.
+let inCode = null, inOld = null, inList = null, inPick = null, inSay = '', inBusy = '', inState = null, inSeen = '', inTimer = null, inTurn = 0;
+const inKey = (e) => { if (e.key === 'Escape' && $('#modal').style.display === 'none') { e.preventDefault(); closeInst(); } };
+const inPc = () => (window.__lastList || []).find((x) => x.code === inCode), inGo = () => !!(inState && CR_GO.includes(inState.s));
+const inCard = () => (inHas && inHas.card) || null;
+let inHas = null, inHwAt = 0, inRead = null, inFinds = [], inFresh = 0;      // inHas: { lines, card, win11, list } от master/quick.cjs
+function closeInst() { inCode = null; inTurn++; clearInterval(inTimer); $('#inst').style.display = 'none'; $('#inBody').innerHTML = ''; document.removeEventListener('keydown', inKey, true); }
+function openInst(code, old) {
+  inCode = code; inOld = old; inList = inPick = inState = inHas = inRead = null; inFinds = []; inHwAt = 0; inFresh = Date.now(); inSay = inBusy = inSeen = ''; $('#inst').style.display = 'flex'; $('#inClose').onclick = closeInst; document.addEventListener('keydown', inKey, true); $('#inClose').focus();
+  $('#inBody').innerHTML = '<div id="inTop"></div><div id="inTabs" role="tablist"></div><div id="inNote" class="muted"></div><div id="inPane"></div><div class="in-find"><input id="inQ" maxlength="80"><button class="buy" id="inFind"></button></div><div id="inList"></div><div id="inOne"></div><button class="mini" id="inOld"></button>';
+  $('#inQ').onkeydown = (e) => { if (e.key === 'Enter') $('#inFind').click(); }; $('#inFind').onclick = () => { const q = $('#inQ').value.trim(), g = inCard(); if (q) inDo(/nvidia|geforce/i.test(q) && g ? { kind: 'nvidia', k: 'qkGpu', x: g.name } : { kind: 'find', q }); };
+  $('#inTabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { inTab = b.dataset.t; drawTabs(); } };
+  $('#inPane').onclick = (e) => { const b = e.target.closest('[data-i], [data-w], [data-h]'); if (!b) return; if (b.dataset.i) return inDo(inRows[+b.dataset.i]); const r = inRows[+(b.dataset.w || b.dataset.h)]; if (b.dataset.w) return inDo({ kind: 'web', k: r.k, x: r.code || r.x || '', q: r.q }); const p = r.pk[+b.dataset.n]; inDo(p[1] ? { kind: 'winget', id: p[1], title: p[0] } : { kind: 'mfp' }); };
+  $('#inOld').onclick = () => { closeInst(); old(); }; clearInterval(inTimer); inTimer = setInterval(inTick, 2000); inTick();
+}
+async function inTick() { const code = inCode, r = code && await window.api.ask({ action: 'instState', code }); if (!r || inCode !== code) return; const c = inPc(); if (!c) return closeInst(); inState = r.last || null; inRead = r.read || null; inFinds = r.finds || [];
+  // В залата и на №1 описанието се взима само, ако го няма или е от повече от ден; вкъщи човекът дава съгласие, затова е само с бутона
+  if (inFresh && c.online) { const old = (!r.rev || Date.now() - (r.hw || 0) > 86400000) && !inReading(); inFresh = 0; if (old && c.kind === 'office') { await window.api.ask({ action: 'pcinfo', code }); return inTick(); } }
+  const at = r.hw && r.hw + '/' + (r.cr || 0); if (at && at !== inHwAt) { const q = await window.api.inst({ do: 'quick', code }).catch(() => null); if (inCode !== code) return; if (q && q.ok) { inHwAt = at; inHas = q.quick; } } drawInst(); }
+const inReading = () => !!(inRead && CR_GO.includes(inRead.s));
+// Едно търсене: от бързите, от последните или написано. В „Последни търсения“ влиза само това, което го няма в другите табове; връзките (web) се отварят сами
+async function inDo(x) {
+  if (!x) return; if (x.kind === 'mfp') { if (await uiConfirm(sureText('Media Feature Pack', [inPc()]))) runAct('run', { preset: 'mfp', codes: [inCode] }); return; }
+  if (!inKnown(x)) window.api.ask({ action: 'instFind', code: inCode, payload: x }).then(inTick, () => {}); if (x.kind === 'web') return;
+  if (x.kind === 'nvidia') { if (inCard()) { await inSearch({ do: 'nvidia' }); $('#inList').scrollIntoView({ block: 'nearest' }); } return; } if (x.kind === 'winget') { inList = null; await inChoose({ kind: 'winget', id: x.id, title: x.title, ver: '' }); return $('#inOne').scrollIntoView({ block: 'nearest' }); }
+  $('#inQ').value = x.q; return inSearch({ do: 'find', q: x.q });
+}
+const inChip = (x, i) => { const name = x.k ? T(x.k) : x.title || x.q, sub = x.have ? '✓ ' + T('qkHave', { v: x.have.replace('✓', '') }).replace(/[:：]\s*$/, '') : x.kind === 'winget' && !x.x ? x.id : x.x || '', t = '<b>' + esc(name) + '</b><span>' + esc(sub) + '</span>'; return x.kind === 'web' ? '<a data-i="' + i + '" target="_blank" rel="noreferrer" href="' + esc('https://www.google.com/search?q=' + encodeURIComponent(x.q)) + '">' + t.replace('</b>', ' ↗</b>') + '</a>' : '<button data-i="' + i + '"' + (x.have ? ' class="have"' : '') + '>' + t + '</button>'; };
+// Помощ в „Инсталирай“, обща за всички компютри. [заглавие (ключ или готов текст), път в менютата, команда, пакети за инсталиране]. Менютата са на английски, защото командата отваря същото място на всеки език.
+const HP_VC = [['Visual C++ v14 x64', 'Microsoft.VCRedist.2015+.x64'], ['Visual C++ v14 x86', 'Microsoft.VCRedist.2015+.x86']], hpVc = (y) => ['x64', 'x86'].map((b) => ['Visual C++ ' + y + ' ' + b, 'Microsoft.VCRedist.' + y + '.' + b]), HP_DX = [['DirectX 9–11 (June 2010)', 'Microsoft.DirectX']], HP_MFP = [['Media Feature Pack', '']];
+// BIOS: [заглавие, как се търси, пътят в менютата по производител]. Имената се менят по модел и версия, затова до всяко има търсене за точната платка.
+const BIOS = [
+  ['bs1', 'enter BIOS key', { ASUS: 'Del / F2', MSI: 'Del', Gigabyte: 'Del', ASRock: 'F2 / Del', HP: 'Esc › F10', Dell: 'F2', Lenovo: 'F1 / F2 / Enter', Acer: 'F2 / Del' }, 'shutdown /r /fw /t 0'],
+  ['bs2', 'boot menu key', { ASUS: 'F8 / Esc', MSI: 'F11', Gigabyte: 'F12', ASRock: 'F11', HP: 'Esc › F9', Dell: 'F12', Lenovo: 'F12', Acer: 'F12' }],
+  ['bs3', 'enable XMP EXPO', { ASUS: 'Ai Tweaker › Ai Overclock Tuner › XMP / D.O.C.P. / EXPO', MSI: 'OC › A-XMP / XMP / EXPO', Gigabyte: 'Tweaker › Extreme Memory Profile (X.M.P.) / EXPO', ASRock: 'OC Tweaker › Load XMP Setting' }],
+  ['bs4', 'enable virtualization SVM VT-x', { ASUS: 'Advanced › CPU Configuration › SVM Mode / Intel (VMX) Virtualization Technology', MSI: 'OC › CPU Features › SVM Mode / Intel Virtualization Tech', Gigabyte: 'Tweaker › Advanced CPU Settings › SVM Mode / Intel Virtualization Technology', ASRock: 'Advanced › CPU Configuration › SVM Mode / Intel Virtualization Technology' }],
+  ['bs5', 'enable Secure Boot', { ASUS: 'Boot › Secure Boot › OS Type: Windows UEFI mode', MSI: 'Settings › Security / Windows OS Configuration › Secure Boot', Gigabyte: 'Boot › CSM Support: Disabled › Secure Boot', ASRock: 'Security › Secure Boot' }],
+  ['bs6', 'enable TPM 2.0 fTPM PTT', { ASUS: 'AMD: Advanced › AMD fTPM configuration\nIntel: Advanced › PCH-FW Configuration › PTT', MSI: 'Settings › Security › Trusted Computing › Security Device Support', Gigabyte: 'Settings › AMD CPU fTPM / Intel Platform Trust Technology (PTT)', ASRock: 'AMD: Advanced › CPU Configuration › AMD fTPM switch\nIntel: Security › Intel Platform Trust Technology' }],
+  ['bs7', 'disable CSM UEFI mode', { ASUS: 'Boot › CSM › Launch CSM: Disabled', MSI: 'Settings › Advanced › BIOS UEFI/CSM Mode: UEFI', Gigabyte: 'Boot › CSM Support: Disabled', ASRock: 'Boot › CSM: Disabled' }],
+  ['bs8', 'enable Resizable BAR Above 4G Decoding', { ASUS: 'Advanced › PCI Subsystem Settings › Above 4G Decoding + Re-Size BAR Support', MSI: 'Settings › Advanced › PCI Subsystem Settings › Above 4G + Re-Size BAR Support', Gigabyte: 'Settings › IO Ports › Above 4G Decoding + Re-Size BAR Support', ASRock: 'Advanced › Chipset Configuration › Above 4G Decoding + Re-Size BAR' }],
+  ['bs9', 'boot order', { ASUS: 'Boot › Boot Option Priorities', MSI: 'Settings › Boot › Boot Option', Gigabyte: 'Boot › Boot Option Priorities', ASRock: 'Boot › Boot Option Priorities' }],
+  ['bs10', 'fan curve', { ASUS: 'Monitor › Q-Fan', MSI: 'Hardware Monitor', Gigabyte: 'Smart Fan (F6)', ASRock: 'H/W Monitor › Fan Tuning' }],
+  ['bs11', 'restore after AC power loss', { ASUS: 'Advanced › APM Configuration › Restore AC Power Loss', MSI: 'Settings › Advanced › Power Management Setup › Restore after AC Power Loss', Gigabyte: 'Settings › Platform Power › AC BACK', ASRock: 'Advanced › Chipset Configuration / Onboard Devices Configuration › Restore on AC/Power Loss' }],
+  ['bs12', 'Wake on LAN', { ASUS: 'Advanced › APM Configuration › Power On By PCI-E', MSI: 'Settings › Advanced › Wake Up Event Setup › Resume By PCI-E Device', Gigabyte: 'Settings › Platform Power › Wake on LAN', ASRock: 'Advanced › ACPI Configuration › PCIE Devices Power On' }],
+  ['bs13', 'SATA mode AHCI', { ASUS: 'Advanced › SATA Configuration', MSI: 'Settings › Advanced › Integrated Peripherals › SATA Mode', Gigabyte: 'Settings › IO Ports › SATA Configuration', ASRock: 'Advanced › Storage Configuration › SATA Mode' }],
+  ['bs14', 'BIOS update', { ASUS: 'Tool › ASUS EZ Flash', MSI: 'M-FLASH', Gigabyte: 'Q-Flash (End / F8)', ASRock: 'Tool › Instant Flash' }],
+  ['bs15', 'load BIOS defaults', { ASUS: 'Exit › Load Optimized Defaults (F5)', MSI: 'Settings › Save & Exit › Restore Defaults (F6)', Gigabyte: 'Save & Exit › Load Optimized Defaults (F7)', ASRock: 'Exit › Load UEFI Defaults (F9)' }],
+  ['bs16', 'clear CMOS jumper', { '': 'CLR_CMOS / JBAT1 / CLRTC · CR2032' }],
+];
+const HELP = {
+  tbWin: [
+    ['hw1', '10: Settings › Apps › Apps & features › Optional features › Add a feature\n11: Settings › System › Optional features › View features (older 11: Settings › Apps)', 'ms-settings:optionalfeatures'],
+    ['hw2', '10: Settings › Apps › Apps & features › Optional features › Add a feature › Media Feature Pack\n11: Settings › System › Optional features › View features › Media Feature Pack (older 11: Settings › Apps)', 'ms-settings:optionalfeatures'],
+    ['hw3', 'Control Panel › Programs › Turn Windows features on or off › Legacy Components › DirectPlay', 'optionalfeatures'],
+    ['hw4', '10: Settings › Update & Security › Windows Update › View optional updates\n11: Settings › Windows Update › Advanced options › Optional updates', 'ms-settings:windowsupdate'],
+    ['Device Manager', 'Device Manager › Update driver', 'devmgmt.msc'], ['hw6', 'Settings › System › Display › Advanced display › Refresh rate', 'ms-settings:display'], ['hw7', 'Settings › System › Display › Graphics', 'ms-settings:display-advancedgraphics'],
+    ['hw8', 'Control Panel › Power Options › High performance', 'powercfg.cpl'], ['hw9', 'Settings › Apps › Startup', 'ms-settings:startupapps'], ['hw10', 'Settings › Apps › Default apps', 'ms-settings:defaultapps'], ['hw11', 'Settings › Time & language › Language', 'ms-settings:regionlanguage'],
+    ['hw12', 'Region › Administrative › Change system locale', 'intl.cpl'], ['hw13', 'Sound › Playback › Set Default', 'mmsys.cpl'], ['hw14', 'Settings › Privacy › Microphone › Let apps access your microphone', 'ms-settings:privacy-microphone'], ['hw15', 'Windows Defender Firewall › Allow an app or feature', 'firewall.cpl'],
+    ['hw16', 'Network Connections › Properties › Internet Protocol Version 4 (TCP/IPv4)', 'ncpa.cpl'], ['hw17', 'Disk Management › Initialize Disk › New Simple Volume', 'diskmgmt.msc'], ['hw18', 'Settings › System › Storage › Temporary files', 'ms-settings:storagesense'], ['hw19', 'Control Panel › Programs and Features', 'appwiz.cpl'],
+    ['hw20', 'Settings › Time & language › Date & time › Sync now', 'ms-settings:dateandtime'], ['hw21', 'Power Options › Choose what the power buttons do › Turn on fast startup', 'powercfg.cpl'], ['hw22', 'Mouse › Pointer Options › Enhance pointer precision', 'main.cpl'], ['hw23', 'File Explorer Options › View › Hide extensions for known file types', 'control folders'],
+    ['hw24', 'System Properties › System Protection › Create', 'SystemPropertiesProtection'], ['hw25', '10: Settings › Update & Security › Activation\n11: Settings › System › Activation', 'ms-settings:activation'],
+  ],
+  tbDll: [
+    ['VCRUNTIME140.dll · VCRUNTIME140_1.dll · MSVCP140.dll · VCOMP140.dll', '', '', HP_VC], ['MSVCR120.dll · MSVCP120.dll', '', '', hpVc('2013')], ['MSVCR110.dll · MSVCP110.dll', '', '', hpVc('2012')], ['MSVCR100.dll · MSVCP100.dll', '', '', hpVc('2010')], ['MSVCR90.dll · “side-by-side configuration is incorrect”', '', '', hpVc('2008')],
+    ['d3dx9_43.dll · d3dx11_43.dll · D3DCompiler_43.dll · XINPUT1_3.dll · XAudio2_7.dll', '', '', HP_DX], ['mfplat.dll · MF.dll · MFReadWrite.dll (Windows N)', '', '', HP_MFP], ['PhysXLoader.dll', '', '', [['NVIDIA PhysX', 'Nvidia.PhysX']]], ['OpenAL32.dll', '', '', [['OpenAL', 'CreativeTechnology.OpenAL']]],
+    ['hostfxr.dll · “You must install .NET Desktop Runtime”', '', '', [['.NET Desktop Runtime 8', 'Microsoft.DotNet.DesktopRuntime.8'], ['.NET Desktop Runtime 10', 'Microsoft.DotNet.DesktopRuntime.10']]],
+    ['he1', 'Turn Windows features on or off › .NET Framework 3.5', 'optionalfeatures', 0, 'mscoree.dll'], ['he2', '', '', 0, 'steam_api64.dll'],
+  ],
+  hpLin: [
+    ['hl1', '', 'sudo apt update && sudo apt full-upgrade'], ['hl2', 'Ubuntu: Additional Drivers · Mint: Driver Manager', 'sudo ubuntu-drivers list\nsudo ubuntu-drivers install'], ['hl3', '', 'Ubuntu: sudo apt install ubuntu-restricted-extras\nMint: sudo apt install mint-meta-codecs'], ['hl4', '', 'sudo dpkg --configure -a\nsudo apt --fix-broken install'],
+    ['hl5', '', 'sudo lsof /var/lib/dpkg/lock-frontend', 0, 'Could not get lock'], ['hl6', '', 'rfkill list\nrfkill unblock wifi\nlspci -nnk | grep -iA3 net'], ['hl7', '', 'timedatectl set-local-rtc 1'], ['hl8', '', 'mokutil --sb-state'], ['hl9', 'Disks › ⚙ › Edit Mount Options', 'lsblk -f'], ['hl10', '', 'powercfg /h off'],
+    ['hl11', '', 'df -h\nsudo apt autoremove\nsudo journalctl --vacuum-size=200M'], ['hl12', 'Settings › Sound', 'systemctl --user restart pipewire pipewire-pulse wireplumber'], ['hl13', 'Settings › Keyboard', 'sudo dpkg-reconfigure keyboard-configuration'],
+    ['hl14', '', 'ldd ./program | grep "not found"\nsudo apt install apt-file && sudo apt-file update\napt-file search libNAME.so', 0, 'error while loading shared libraries'], ['hl15', '', 'chmod +x FILE', 0, 'Permission denied'], ['hl16', '', 'sudo dpkg --add-architecture i386 && sudo apt update\nsudo apt install steam-installer'],
+    ['hl17', '', 'Ubuntu 24.04+: sudo apt install libfuse2t64\nUbuntu 22.04: sudo apt install libfuse2'], ['hl18', '/etc/default/grub › GRUB_DISABLE_OS_PROBER=false', 'sudo update-grub'], ['hl19', '', 'journalctl -b -1 -p err'],
+  ],
+};
+// Разделите в „Инсталирай“. inRows: редовете на отворения раздел, за да се знае кое е натиснато.
+const IN_TABS = ['tbBios', 'tbWin', 'tbHw', 'tbSw', 'tbDll', 'tbErr', 'qkLast', 'hpLin'], inUrl = (q) => esc('https://www.google.com/search?q=' + encodeURIComponent(q));
+let inTab = 'tbHw', inTabSeen = '', inTabWas = '', inRows = [];
+const inRow = (r, i) => '<div class="hp' + (r.seen || r.miss ? ' hot' : '') + '"><b>' + esc(r.k ? T(r.k) : r.code) + '</b>' + (r.k && r.code ? '<em dir="ltr">' + esc(r.code) + '</em>' : '') + (r.seen ? '<i>⚠ ' + esc(r.seen === '✓' ? T('mkSeen', { v: '' }).replace(/\s*[:：]\s*$/, '') : T('mkSeen', { v: r.seen })) + '</i>' : '') + (r.miss ? '<i>⚠ ' + esc(T('mkMiss')) + '</i>' : '') + (r.path ? '<span dir="ltr">' + esc(r.path) + '</span>' : '') + (r.run ? '<code dir="ltr">Win+R: ' + esc(r.run) + '</code>' : '') + (r.cmd ? '<code dir="ltr">' + (/^(chkdsk|DISM|shutdown|sfc)/.test(r.cmd) ? 'cmd (Run as administrator):\n' : '') + esc(r.cmd) + '</code>' : '') + (r.more ? '<details><summary>' + esc(r.more[0]) + '</summary><span dir="ltr">' + esc(r.more[1]) + '</span></details>' : '') +
+  (r.pk || []).map((p, n) => '<button class="mini" data-h="' + i + '" data-n="' + n + '">' + (inHas && (p[1] ? inHas.have.includes(p[1]) : inHas.n === 'ok') ? '✓ ' : '⬇ ') + esc(p[0]) + '</button> ').join('') + (r.q ? '<a data-w="' + i + '" target="_blank" rel="noreferrer" href="' + inUrl(r.q) + '">🔍 ' + esc(T('inFind')) + ' ↗</a>' : '') + '</div>';
+// Има ли го вече в някой таб: по номер в каталога, по име на програма, .dll или код (стига една дума, която не е обща) или по надпис на избрания език (поне половината му думи)
+const IN_ANY = new Set('driver drivers драйвер драйвери windows microsoft intel amd nvidia game games игра игри app player free pro x64 x86 desktop runtime launcher download install update error грешка the for of на за и'.split(' ')), inWords = (t) => String(t || '').toLowerCase().split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
+function inKnown(x) {
+  if (x.kind !== 'find') return true; const q = inWords(x.q), names = [], texts = []; if (!q.length) return true;
+  for (const r of [...((inHas && inHas.list) || []), ...((inHas && inHas.errs) || []), ...BIOS.map((b) => ({ k: b[0] })), ...Object.values(HELP).flat().map(([t, , , pk, code]) => (/^h[wel]\d+$/.test(t) ? { k: t, code, pk } : { code: t, pk }))]) { if (r.k) texts.push(T(r.k)); names.push(r.title, r.id, r.code); for (const p of r.pk || []) names.push(...p); }
+  const own = q.some((w) => !IN_ANY.has(w)), all = (t) => { const w = inWords(t); return w.length && q.every((y) => w.includes(y)) ? q.length / w.length : 0; };
+  return names.some((n) => { const c = all(n); return c && (own || c >= 0.5); }) || texts.some((t) => all(t) >= 0.5);
+}
+function biosRows() {
+  const mk = inHas && inHas.maker, bd = inHas && inHas.board; return BIOS.map(([k, en, m, run]) => { const all = Object.entries(m), txt = (l) => l.map(([a, b]) => (a ? a + ': ' : '') + b).join('\n'), own = m[mk], rest = all.filter(([a]) => a !== mk); return { k, ...(k === 'bs14' && inHas && inHas.bios && { code: inHas.bios }), path: own ? mk + ': ' + own : txt(all), cmd: run, ...(own && rest.length && { more: [rest.map(([a]) => a).join(', '), txt(rest)] }), ...(bd && { q: bd + ' BIOS ' + en, x: bd }) }; });
+}
+function drawTabs() {
+  const key = JSON.stringify([inTab, inHwAt, inHas && [inHas.list, inHas.errs], inTab === 'qkLast' && inFinds, LANGCUR(), inReading()]); if (key === inTabSeen && $('#inTabs').childElementCount) return; inTabSeen = key;
+  $('#inTabs').innerHTML = IN_TABS.map((k) => '<button class="buy" role="tab" aria-selected="' + (k === inTab) + '" data-t="' + k + '">' + esc(T(k)) + '</button>').join('');
+  const chips = ['tbHw', 'tbSw', 'qkLast'].includes(inTab), own = ['tbHw', 'tbSw', 'tbErr'].includes(inTab), box = $('#inPane'), y = inTabWas === inTab ? box.scrollTop : 0, open = inTabWas === inTab ? [...box.children].map((d) => !!d.querySelector('details[open]')) : []; inTabWas = inTab; box.className = chips ? 'in-q' : 'in-h';
+  inRows = inTab === 'tbBios' ? biosRows() : inTab === 'qkLast' ? inFinds.filter((x) => !inKnown(x)) : inTab === 'tbErr' ? (inHas ? inHas.errs : []) : own ? (inHas ? inHas.list.filter((x) => x.g === (inTab === 'tbHw' ? 'hw' : 'sw')) : []) : HELP[inTab].map(([t, path, cmd, pk, code]) => ({ ...(/^h[wel]\d+$/.test(t) ? { k: t, code } : { code: t }), path, [inTab === 'hpLin' ? 'cmd' : 'run']: cmd, pk }));
+  if (inTab === 'tbDll' && inHas) { const need = ['Microsoft.VCRedist.2015+.x64', 'Microsoft.VCRedist.2015+.x86', 'Microsoft.DirectX']; inRows = inRows.filter((r) => inHas.n || !(r.pk || []).some((p) => !p[1])).map((r) => ({ ...r, miss: (r.pk || []).some((p) => (p[1] ? need.includes(p[1]) && !inHas.have.includes(p[1]) : inHas.n === 'miss')) })); inRows = [...inRows.filter((r) => r.miss), ...inRows.filter((r) => !r.miss)]; }
+  $('#inNote').textContent = own && !inHas ? '' : inTab === 'tbErr' ? T('tbErrN') + (inHas.crash ? '' : ' ' + T('tbErrCr')) : inTab === 'tbBios' ? (inHas && inHas.board ? inHas.board + '. ' : '') + T('tbBiosN') : { tbWin: T('hpWinN'), tbDll: T('hpErrN'), hpLin: T('hpLinN') }[inTab] || '';
+  box.innerHTML = own && !inHas ? '<div class="muted">' + esc(T(inReading() ? 'qkRead' : 'qkHint')) + '</div>' : inTab === 'qkLast' && !inRows.length ? '<div class="muted">' + esc(T('qkNone')) + '</div>' : inRows.map(chips ? inChip : inRow).join(''); open.forEach((o, i) => { const d = o && box.children[i] && box.children[i].querySelector('details'); if (d) d.open = true; }); box.scrollTop = y;
+}
+async function inSearch(q) {
+  const me = ++inTurn, g = inCard(); inList = inPick = null; inSay = ''; inBusy = T('inSearch'); drawInst();
+  const r = await window.api.inst(q.do === 'nvidia' ? { do: 'nvidia', card: g.name, win11: inHas.win11 } : q).catch(() => null); if (me !== inTurn) return;
+  inBusy = ''; if (r && r.ok) { inList = r.list; if (!r.list.length) inSay = T('inNone'); } else inSay = '✗ ' + T('inErr'); drawInst();
+}
+async function inChoose(x) {
+  const me = ++inTurn; inPick = { x: { ...x, clean: true }, d: null, sure: false, free: false }; inSay = ''; inBusy = T('inSearch'); drawInst();
+  const d = x.kind === 'nvidia' ? { ok: true, maker: 'NVIDIA', lic: 'NVIDIA GeForce Software License', licUrl: 'https://www.nvidia.com/en-us/drivers/geforce-license/', url: x.url, page: x.page } : await window.api.inst({ do: 'details', id: x.id, ver: x.old ? x.ver : '' }).catch(() => null); if (me !== inTurn) return;
+  if (!d || !d.ok) { inBusy = ''; inPick = null; inSay = '✗ ' + T('inErr'); return drawInst(); } if (x.kind === 'winget') Object.assign(inPick.x, { ver: x.old ? x.ver : d.ver || x.ver, lic: d.lic, licUrl: d.licUrl }); d.vers = d.vers || x.vers; inPick.d = d; await inShow(me);
+}
+async function inShow(me = inTurn) { const p = inPick, r = await window.api.inst({ do: 'preview', item: p.x }).catch(() => null); if (me !== inTurn || p !== inPick) return; inBusy = ''; p.script = r && r.ok ? r.script : ''; if (!p.script) { inPick = null; inSay = '✗ ' + T('rmError'); } drawInst(); }
+function drawInst() {
+  const c = inPc(); if (!c) return; drawTabs(); const g = inCard(), key = JSON.stringify([c.online, c.name, c.slot, inRead, inHwAt, inState, inSay, inBusy, inList && inList.length, inTurn, inPick && [inPick.x, inPick.sure, inPick.free, !!inPick.script, !!inPick.d], LANGCUR()]); if (key === inSeen) return; inSeen = key;
+  const who = c.kind === 'office' ? '№' + c.slot : (c.name && c.name !== String(c.seq) ? c.name : c.host) || c.code, reading = inReading(), st = inState, link = (u, t) => (u ? '<a href="' + esc(u) + '" target="_blank" rel="noreferrer">' + esc(t || u) + '</a>' : '');
+  $('#inName').textContent = '⬇ ' + T('aInstall') + ' · ' + (c.kind === 'office' && c.name && c.name !== String(c.seq) ? who + ' ' + c.name : who); $('#inWhen').textContent = c.code + (c.online ? '' : ' · ' + T('stOffline')); $('#inClose').textContent = T('shClose');
+  $('#inMsg').innerHTML = inBusy ? '<i class="spin"></i>' + esc(inBusy) : esc(inSay);
+  const S = (inHas && inHas.lines) || [];
+  $('#inTop').innerHTML = (st ? '<div class="cr-d' + (['done', 'reboot'].includes(st.s) || inGo() ? ' ok' : '') + '">' + (inGo() ? '<i class="spin"></i>' : '') + '<b>' + esc(st.title) + '</b> · ' + clock(st.at, true) + ' · ' + esc(inGo() ? (c.online ? getText(st.log) || T(st.s === 'run' ? 'inRun' : st.s === 'need' ? 'rnsNeed' : 'rnsWait') : T('crOff')) : T({ done: 'rnsDone', reboot: 'inBoot', refused: 'rnsRefused', stop: 'rnsStop' }[st.s] || 'rnsFail')) + (st.s === 'reboot' ? ' <button class="buy" id="inBoot">⟳ ' + esc(T('rnRestart')) + '</button>' : '') + (!inGo() && /^WARNING: (the file is not signed|signed by another)/m.test(st.log || '') ? '<div class="in-w">⚠ ' + esc(T('inSign')) + '</div>' : '') + (!inGo() && st.log ? '<pre>' + esc(st.log.trim()) + '</pre>' : '') + '</div>' : '') +
+    '<h3>' + esc(T('inHas')) + '</h3>' + (S.length ? '<pre>' + esc(S.join('\n')) + '</pre>' : '') + '<button class="buy ghost" id="inRead"' + (reading ? ' disabled' : '') + '>' + (reading ? '<i class="spin"></i>' : '⟳ ') + esc(T('inRead')) + '</button> ';
+  $('#inRead').onclick = async () => { const r = await window.api.ask({ action: 'pcinfo', code: inCode }); if (!r || !r.ok) { inSay = '✗ ' + T(RUN_BAD[r && r.error] || 'rmError'); drawInst(); } else inTick(); };
+  if ($('#inBoot')) $('#inBoot').onclick = async () => { if (await uiConfirm(sureText(T('rnRestart'), [c]))) runAct('run', { preset: 'restart', codes: [inCode] }); };
+  $('#inQ').placeholder = T('inHint'); $('#inFind').textContent = '🔍 ' + T('inFind'); $('#inOld').textContent = T('inOther'); $('#inOld').hidden = !inOld;
+  const p = inPick; $('#inList').innerHTML = p || !inList ? '' : inList.map((x, i) => '<button class="in-r" data-i="' + i + '"><b>' + esc(x.title) + '</b><span>' + esc(x.kind === 'nvidia' ? x.date + ' · ' + x.size : x.ver + ' · ' + x.id) + (g && x.kind === 'nvidia' && x.ver === g.drv ? ' · ✓ ' + esc(T('inNow', { ver: g.drv })) : '') + '</span>' + (x.url ? '<small>' + esc(x.url) + '</small>' : '') + '</button>').join('');
+  for (const b of document.querySelectorAll('.in-r')) b.onclick = () => inChoose(inList[+b.dataset.i]);
+  if (!p || !p.d || !p.script) { $('#inOne').innerHTML = ''; return; } const d = p.d, x = p.x, row = (k, h) => (h ? '<div class="in-l"><span>' + esc(T(k)) + '</span><div>' + h + '</div></div>' : '');
+  const open = $('#inOne details[open]'), check = (id, on, t) => '<label class="in-c"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '> ' + esc(t) + '</label>';
+  $('#inOne').innerHTML = '<h3>' + esc(x.title) + '</h3>' + (inList ? '<button class="mini" id="inBack">◂ ' + esc(T('inPick')) + '</button>' : '') + (d.vers && d.vers.length > 1 ? '<label class="in-l"><span>' + esc(T('inPick')) + '</span><select id="inVer">' + d.vers.map((v) => '<option' + (v === x.ver ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select></label>' : '') +
+    row('inMaker', esc(d.maker) + (d.page ? ' · ' + link(d.page) : '')) + row('inFrom', d.url ? esc(d.url) : esc(T('inCat', { id: x.id }))) + row('inLic', esc(d.lic || '—') + (d.licUrl ? ' · ' + link(d.licUrl) : '')) + (d.text ? '<details><summary>' + esc(T('inAll')) + '</summary><pre>' + esc(d.text) + '</pre></details>' : '') +
+    '<details' + (open ? ' open' : '') + '><summary>' + esc(T('inWhat')) + '</summary><pre>' + esc(p.script) + '</pre></details>' + (x.kind === 'nvidia' ? check('inClean', x.clean, T('inClean')) + '<div class="muted">' + esc(T('inBlink')) + '</div>' : '') + (c.admin ? '<div class="muted">' + esc(T('inUac')) + '</div>' : c.kind === 'office' ? check('inFree', p.free, T('rnFree')) : '<div class="muted">' + esc(T('inHome')) + '</div>') +
+    check('inSure', p.sure, T('inAgree')) + '<button class="buy p" id="inRun"' + (p.sure && !inGo() ? '' : ' disabled') + '>⬇ ' + esc(T('inGo', { to: who })) + '</button>';
+  if ($('#inBack')) $('#inBack').onclick = () => { inTurn++; inPick = null; drawInst(); }; if ($('#inVer')) $('#inVer').onchange = (e) => inChoose({ ...x, old: true, vers: d.vers, ver: e.target.value });
+  if ($('#inClean')) $('#inClean').onchange = (e) => { x.clean = e.target.checked; inShow(); }; if ($('#inFree')) $('#inFree').onchange = (e) => { p.free = e.target.checked; }; $('#inSure').onchange = (e) => { p.sure = e.target.checked; drawInst(); };
+  $('#inRun').onclick = async () => { if (!p.sure || inGo()) return; $('#inRun').disabled = true; const r = await window.api.ask({ action: 'run', payload: { preset: 'inst', item: x, codes: [inCode], free: p.free } }); if (r && r.ok) { inPick = null; inList = null; inSay = ''; $('#inBody').scrollTop = 0; } else inSay = '✗ ' + T(RUN_BAD[r && r.error] || 'rmError'); inTick(); drawInst(); };
+}
+document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('#inst a[href]'); if (a && !document.documentElement.classList.contains('phone') && !document.body.classList.contains('phone')) { e.preventDefault(); window.api.inst({ do: 'link', url: a.getAttribute('href') }); } });
 
 // Unlock: ако до 10 секунди компютърът нито веднъж не се отключи, казва защо. Натиснато след това „Заключи“ (или ново „Отключи“) спира чакането.
 const unlockTry = new Map();
@@ -425,7 +564,8 @@ function fillActions(td, c) {
     if (c.status !== 'admin') { const b = mk(T('rmEnd'), 'danger', async () => { if (await uiConfirm(T('rmEndAsk'))) cmd({ action: 'lock', code: c.code }); }); delete b.dataset.adm; wrap.appendChild(b); }
     if (c.status !== 'active') { const b = mk(T(c.busy ? 'pcSetFree' : 'pcSetWork'), '', () => cmd({ action: 'ownBusy', value: !c.busy })); delete b.dataset.adm; wrap.appendChild(b); }
     if (!LEARN) wrap.appendChild(mk('🎓 ' + T('aDemo'), '', () => demoFlow(c)));
-    td.appendChild(wrap); return;
+    if (!LEARN && ADMIN() && window.api.inst) wrap.append(mk(T('aInstall'), '', () => openInst(c.code)), mk(T('aScan'), '', scanAsk(c)), mk('🖥 Pupikes-Desk' + (c.desk ? ' ✓' : ''), '', () => openDesk(c.code)), mk(T('rnOne'), '', () => { runPick = { group: 'pick', codes: new Set([c.code]) }; runForm = null; openView('run'); }));
+    td.appendChild(wrap); taskRows(td, c); return;
   }
   if (c.virtual) { if (!c.fixed) { wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code }))); td.appendChild(wrap); } studentsOf(td, c); return; }
   if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
@@ -443,7 +583,7 @@ function fillActions(td, c) {
     }));
   }
   if (office || LEARN || c.kind === 'home') {    // инсталиране и настройване: в клуба, на домашните компютри и в Install-n-Learn
-    wrap.appendChild(mk(T('aInstall'), '', async () => {
+    const oldInst = async () => {
       let defDir = 'D:\\Apps';
       if (window.api && window.api.getAppInstall) { try { const ci = await window.api.getAppInstall(); if (ci && ci.dir) defDir = ci.dir; } catch {} }
       const disksHint = (c.disks || []).map(d => d.drive + ' ' + d.freeGB + '/' + d.totalGB + 'GB').join('  ') || '—';
@@ -465,18 +605,14 @@ function fillActions(td, c) {
         magnet: r.magnet && /^magnet:/i.test(r.magnet.trim()) ? r.magnet.trim() : null,
         avScan: r.av !== '0',
       } });
-    }));
+    }; wrap.appendChild(mk(T('aInstall'), '', () => (!LEARN && window.api.inst ? openInst(c.code, oldInst) : oldInst())));
     wrap.appendChild(mk(T('aConfigure'), '', async () => {
       const app = await uiPrompt(T('promptConfigure')); if (!app) return;
       cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'maintenance', payload: { app } });
     }));
   }
   if (office) {
-    wrap.appendChild(mk(T('aScan'), '', async () => {
-      const r = await uiForm(T('scanTitle'), [{ key: 'path', label: T('scanPath'), value: '' }]);
-      if (!r) return;
-      cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'scan', payload: { path: r.path.trim() || null } });
-    }));
+    wrap.appendChild(mk(T('aScan'), '', scanAsk(c)));
   }
   if (!LEARN && ADMIN() && c.kind === 'home' && c.bound && c.bound.length) { const b = mk(T('hbFree'), '', () => cmd({ action: 'freeHome', code: c.code })); b.title = T('hbFreeWhy'); wrap.appendChild(b); }      // развален или сменен компютър, който не може да се деинсталира
   if (!LEARN && ADMIN() && c.kind !== 'unassigned' && !c.admin && !c.virtual) wrap.appendChild(mk('🖥 Pupikes-Desk' + (c.desk ? ' ✓' : ''), '', () => openDesk(c.code)));
@@ -485,7 +621,13 @@ function fillActions(td, c) {
   td.appendChild(wrap);
   studentsOf(td, c);
   if (c.warn) { const w = document.createElement('div'); w.className = 'warn'; w.textContent = '⏳ ' + c.warn.name + ': ~' + c.warn.minutesLeft + ' ' + T('unitMin'); td.appendChild(w); }
+  taskRows(td, c);
+}
+const scanAsk = (c) => async () => { const r = await uiForm(T('scanTitle'), [{ key: 'path', label: T('scanPath'), value: '' }]); if (r) cmd({ action: 'task', code: c.code, slot: c.slot, taskKind: 'scan', payload: { path: r.path.trim() || null } }); };
+// Задачите под бутоните: чакащи, вървящи и току-що свършили
+function taskRows(td, c) {
   for (const t of (c.tasks || [])) {
+    if (t.kind === 'scan') { const s = document.createElement('div'); s.className = 'tstat'; s.append(turning(true), ' ' + T('aScan') + ': ' + T('scRun')); td.appendChild(s); }
     if (t.kind === 'install' && t.status === 'pending' && t.proposal) {
       const box = document.createElement('div'); box.className = 'approve';
       box.innerHTML = '<b>' + T('insWord') + ': ' + esc(t.app) + '</b><br><small>' + esc(t.proposal.command) + '</small>';
@@ -503,6 +645,7 @@ function fillActions(td, c) {
   }
   for (const t of (c.ended || [])) {
     const s = document.createElement('div'); s.className = 'tstat';
+    if (t.kind === 'scan') { s.textContent = T('aScan') + ': ' + (t.status === 'done' ? '✓ ' + T('scOk') : /^(THREAT|ЗАПЛАХА)/.test(t.log) ? '⚠ ' + T('scBad') + ' ' + t.log.replace(/^THREAT /, '') : '✗ ' + T('scNo') + ' ' + t.log.slice(0, 300)); td.appendChild(s); continue; }
     s.textContent = (t.status === 'done' ? '✓ ' : '✗ ') + T(t.kind === 'install' ? 'insWord' : 'plConfigure') + ': ' + (t.app || '') + (t.status !== 'done' && t.log ? ' — ' + t.log : '');
     td.appendChild(s);
   }
@@ -933,12 +1076,12 @@ async function refreshRun() {
     };
   }
   const key = JSON.stringify([D, runPick.group, [...runPick.codes], [...runOpen], runAuto]); if (key === runSeen) return; runSeen = key;
-  const n = (k) => D.pcs.filter(p => p.kind === k), by = Object.fromEntries(D.pcs.map(p => [p.code, p])), top = $('#rnList').scrollTop;
+  const n = (k) => D.pcs.filter(p => p.kind === k && !p.admin), by = Object.fromEntries(D.pcs.map(p => [p.code, p])), top = $('#rnList').scrollTop;
   $('#rnTo').innerHTML = [['office', T('rnAllOffice') + ' (' + n('office').length + ')'], ['home', T('rnAllHome') + ' (' + n('home').length + ')'], ['pick', T('rnPick')]].map(([g, l]) => '<button class="buy' + (runPick.group === g ? ' on' : ' ghost') + '" data-g="' + g + '">' + esc(l) + '</button>').join('');
   // Върти се, докато командата работи на включен компютър; щом свърши, изчезва и остава ✓ или ✗
   const SPIN = '<i class="spin"></i>', goes = (t) => ['sent', 'run'].includes(t.s) && !!(by[t.code] && by[t.code].online);
   const state = (p) => (!p.online ? T('stOffline') : p.run === 'need' ? '⚠ ' + T('rnsNeed') : p.run === 'old' ? '⚠ ' + T('rnOld') : '●');
-  $('#rnPcs').innerHTML = D.pcs.filter(p => runPick.group === 'pick' || p.kind === runPick.group).map(p => '<label class="rrow">' + (runPick.group === 'pick' ? '<input type="checkbox" value="' + esc(p.code) + '"' + (runPick.codes.has(p.code) ? ' checked' : '') + '> ' : '') + '<b>' + esc(p.name) + '</b> <span class="muted">' + esc(p.code) + ' · ' + esc(T(p.kind === 'office' ? 'kOffice' : 'kHome')) + ' · ' + esc(state(p)) + (D.runs.some(r => r.to.some(t => t.code === p.code && goes(t))) ? ' <span class="going">' + SPIN + esc(T('rnsRun')) + '</span>' : '') + (p.fresh && p.fresh > Date.now() - 30 * 86400000 ? ' · ' + esc(T('rnFresh', { day: new Date(p.fresh).toLocaleDateString('bg-BG') })) : '') + '</span></label>').join('') || '<div class="muted">' + esc(T('rnNobody')) + '</div>';
+  $('#rnPcs').innerHTML = D.pcs.filter(p => runPick.group === 'pick' || (p.kind === runPick.group && !p.admin)).map(p => '<label class="rrow">' + (runPick.group === 'pick' ? '<input type="checkbox" value="' + esc(p.code) + '"' + (runPick.codes.has(p.code) ? ' checked' : '') + '> ' : '') + '<b>' + esc(p.name) + '</b> <span class="muted">' + esc(p.code) + ' · ' + esc(T(p.kind === 'office' ? 'kOffice' : 'kHome')) + ' · ' + esc(state(p)) + (D.runs.some(r => r.to.some(t => t.code === p.code && goes(t))) ? ' <span class="going">' + SPIN + esc(T('rnsRun')) + '</span>' : '') + (p.fresh && p.fresh > Date.now() - 30 * 86400000 ? ' · ' + esc(T('rnFresh', { day: new Date(p.fresh).toLocaleDateString('bg-BG') })) : '') + '</span></label>').join('') || '<div class="muted">' + esc(T('rnNobody')) + '</div>';
   const ST = { wait: ['⏳', 'rnsWait'], sent: ['⏳', 'rnsRun'], run: ['▶', 'rnsRun'], done: ['✓', 'rnsDone'], reboot: ['✓', 'rnsReboot'], fail: ['✗', 'rnsFail'], refused: ['✗', 'rnsRefused'], need: ['⚠', 'rnsNeed'], stop: ['■', 'rnsStop'] };
   const btn = (d, id, label, code) => '<button class="mini" data-do="' + d + '" data-id="' + id + '"' + (code ? ' data-code="' + esc(code) + '"' : '') + '>' + esc(label) + '</button>';
   const row = r => {

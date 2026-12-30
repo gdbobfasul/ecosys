@@ -12,7 +12,7 @@
     getAI: get('get-ai'), getAppInstall: get('get-app-install'), getInfo: get('get-info'), getRooms: get('get-rooms'), getPrinted: get('get-printed'), getService: get('get-service'), getLatest: get('get-latest'), getRuns: get('get-runs'),
     pressed: function (q) { return P.ask('pressed', q); },
     shots: function (q) { return q.do === 'save' ? P.get('shots', { do: 'get', code: q.code, name: q.name }).then(function (d) { if (typeof d !== 'string') return { ok: false }; P.save(d, 'pc-' + q.name.slice(0, 13) + '.jpg'); return { ok: true }; }) : P[q.do === 'del' ? 'ask' : 'get']('shots', q); },
-    desk: get('desk'), getNew: async function () { return null; }, installNew: async function () { return { ok: false }; }, phones: async function () { return null; },
+    desk: get('desk'), inst: get('inst'), getNew: async function () { return null; }, installNew: async function () { return { ok: false }; }, phones: async function () { return null; },
     backup: function (q) { return q.do === 'now' || q.do === 'restore' ? P.ask('backup', q) : P.get('backup', q); },
     access: get('access'), login: function (p) { return P.login(p); }, setAccess: function (q) { return P.ask('set-access', q); }, logout: function () { P.logout(); },
     ask: function (p) { return P.ask('ask', p); }, cmd: function (p) { P.ask('cmd', p); },

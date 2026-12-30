@@ -24,4 +24,6 @@ async function apply(proposal, opts = {}) { const m = await _load(); return m.ap
 // Отделен антивирус скан по заявка (върху папка/файл/диск). Връща { threat, code, out }.
 async function scan(target, opts = {}) { const m = await _load(); return m.scanPath(target, opts); }
 
-module.exports = { propose, apply, scan, _modulePath: AI_INSTALL };
+// „Чисто“ е само при код 0. MpCmdRun връща 2 и при заплаха, и при грешка: различават се по текста.
+const verdict = (s) => { const out = String((s && s.out) || '').trim().slice(-600), n = s && s.code; return n === 0 ? { status: 'done', ok: true, log: '' } : { status: 'failed', ok: false, log: (n === 2 && /threat|заплах|угроз|found/i.test(out) && !/failed with/i.test(out) ? 'THREAT ' : 'ERROR ' + n + ' ') + out }; };
+module.exports = { verdict, propose, apply, scan, _modulePath: AI_INSTALL };

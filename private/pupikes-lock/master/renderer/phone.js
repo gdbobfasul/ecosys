@@ -26,7 +26,7 @@ document.body.addEventListener('click', (e) => {
 /** true = нещо се затвори; false = няма какво, програмата отива назад */
 window.phoneBack = function () {
   if ($('#modal').style.display !== 'none') { $('#modal-cancel').click(); return true; }
-  for (const [id, x] of [['desk', 'dkClose'], ['progs', 'pgClose'], ['shots', 'shClose']]) if ($('#' + id).style.display !== 'none') { $('#' + x).click(); return true; }
+  for (const [id, x] of [['inst', 'inClose'], ['crash', 'crClose'], ['desk', 'dkClose'], ['progs', 'pgClose'], ['shots', 'shClose']]) if ($('#' + id).style.display !== 'none') { $('#' + x).click(); return true; }
   if (ptab === 'more' && !pMore.classList.contains('on')) { pTabs.querySelector('[data-pt=more]').click(); return true; }
   if (ptab !== 'pcs') { ptab = 'pcs'; openView('hall'); return true; } return false;
 };

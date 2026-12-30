@@ -109,6 +109,19 @@ let seen = []; get('backup', async (q, who) => {
 const run = (p, role = access.role) => { if (!p || !allowed(role, p.action)) return { ok: false, error: 'denied' }; const r = server.cmd(p, role); return p.action === 'demo' && p.code === 'ADMIN' && r && r.ok && own ? { ...r, getting: own.missing() } : r; };
 // Телефонът: do = list | pair (QR кодове) | done | remove. Самият телефон няма достъп до тази точка.
 let phones = null, shared = null; const APK = 'Pupikes-Club-Manager-admin.apk', apkFile = path.join(__dirname, 'phone.apk');
+// „Инсталирай“: do = nvidia | find | details | link. Само търси; пускането е през 'ask' с action run.
+get('inst', async (q, who) => {
+  const I = require('./install.cjs');
+  try {
+    if (q.do === 'nvidia') return { ok: true, list: await I.nvidia(q.card, q.win11), lic: I.NVLIC };
+    if (q.do === 'quick') return { ok: true, quick: server.quickOf(String(q.code || '')) };
+    if (q.do === 'find') return { ok: true, list: await I.find(q.q) };
+    if (q.do === 'details') return { ok: true, ...await I.details(q.id, q.ver) };
+    if (q.do === 'preview') { const r = require('./commands.cjs').preview(q.item); return r ? { ok: true, ...r } : { ok: false, error: 'bad-app' }; }
+    if (q.do === 'link' && !who.phone && /^https?:\/\/[^\s"']+$/.test(q.url || '')) { await shell.openExternal(q.url); return { ok: true }; }
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+  return { ok: false };
+}, true);
 get('phones', async ({ do: what, id }, who) => {
   if (who.phone) return null; const stop = () => { if (shared) shared.stop(); shared = null; };
   if (what === 'pair') { stop(); if (fs.existsSync(apkFile)) shared = await PH.share(apkFile, APK).catch(() => null); return { app: shared && shared.url, code: phones.pair(), net: net ? net.state() : '' }; }
@@ -169,6 +182,7 @@ app.whenReady().then(async () => {
     if (!own) { if (!demo) return; own = require('../client/learn.cjs')({ home: false, code: 'ADMIN', send: (x) => { if (x.type === 'lang') server.ownLang(x); return true; }, log: (t) => console.log(t), tell: () => {}, onResult: () => {} }); own.online(true); }
     own.onMsg(m);
   };
+  if (server.runs.key()) try { require('./own-run.cjs')({ server, dir: app.getPath('userData'), version: app.getVersion() }); } catch (e) { console.error('№1, команди:', e.message); }      // бутоните на №1
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
   phones = new PH.Phones({ file: path.join(app.getPath('userData'), 'phones.json'), url: HUB, access, log: (t) => console.error(t), call: (c, q, who) => (c === 'ask' || c === 'cmd' ? run(q, who.role) : answer(c, q, who)) });

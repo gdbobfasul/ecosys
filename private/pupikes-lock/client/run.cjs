@@ -54,7 +54,9 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, truste
     // Задачата на Windows взима файла веднага. Остане ли си там, не е тръгнала: казва се грешка, а не „изпълнява се“ с часове.
     // Времето се мери с брояч, а не с часовника: командата може да го свери и той да скочи с часове.
     const tick = () => performance.now(), file = path.join(base, 'in', job + '.json'), t0 = tick(); let taken = !!again;
+    let step = '';
     for (const end = t0 + (LIMIT + 10) * 60000; tick() < end;) { if ((was = read(res))) return was;
+      try { const s = fs.readFileSync(path.join(base, 'out', job + '.txt'), 'utf8').trim(); if (s !== step && /^(DOWNLOAD \d+ \d+ \d+ \d+|INSTALL)$/.test(s)) { step = s; send({ type: 'run-result', job, state: 'run', log: s }); } } catch {}      // докъде е свалянето; има го само при „Инсталирай“
       if (!taken) { if (!fs.existsSync(file)) taken = true; else if (tick() - t0 > pick) { try { fs.unlinkSync(file); return { code: 1, log: 'NOT STARTED' }; } catch { taken = true; } } }
       await new Promise((r) => setTimeout(r, poll)); } return { code: 1, late: true, log: '' };
   }

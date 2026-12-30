@@ -192,9 +192,8 @@ async function runScan(task) {
   log('антивирус скан: ' + target);
   try {
     const s = await bridge.scan(target);
-    const threat = !!(s && s.threat);
-    agent.setTaskStatus(task.id, threat ? 'failed' : 'done'); evalLock();
-    safeSend({ type: 'task-result', taskId: task.id, ok: !threat, status: threat ? 'failed' : 'done', log: threat ? ('ЗАПЛАХА намерена: ' + (s.out || '')) : 'чисто' });
+    const r = bridge.verdict(s); agent.setTaskStatus(task.id, r.status); evalLock();
+    safeSend({ type: 'task-result', taskId: task.id, ...r });
   } catch (e) { safeSend({ type: 'task-result', taskId: task.id, status: 'failed', log: String(e.message || e) }); }
 }
 const PUB = (!app.isPackaged && process.env.PL_PUB) || require('../shared/club-key.json').pub;
@@ -393,7 +392,7 @@ else {
     desk = require('./desk.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, file: path.join(app.getPath('userData'), 'desk.json'), log }); setInterval(() => desk.look(), 10000);
     runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: { ...require('./tools.cjs')({ dir: app.getPath('userData'), log, link: desk, home: HOME }), update: programs.update, open: programs.open, shot: async () => { await new Promise((r) => setTimeout(r, 700)); const x = await shots.asked(); return { code: x === 'ok' ? 0 : 1, log: x }; } },      // 700 мс: въпросът вкъщи да се скрие преди снимката
       trusted: () => watch.until() > 0,
-      confirm: async (j) => { const free = require('./watch.cjs').free(j, watch.until()); if (free) { if (j.tool !== 'shot') tell(j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : '⚙ ' + j.title); return true; } let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : j.tool === 'shot' ? T('shotAsk') : j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
+      confirm: async (j) => { const free = require('./watch.cjs').free(j, watch.until()); if (free) { if (j.tool !== 'shot') tell(j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : '⚙ ' + j.title); return true; } let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : j.tool === 'shot' ? T('shotAsk') : j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.inst ? T('instAsk', { name: String(j.inst.name), from: String(j.inst.from), lic: String(j.inst.lic || '—') }) + '\n\n' + j.script : j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
     createTray();
     // Скрийншот: само по натискане на клавишите; докато екранът е заключен, не снима.
     shots = require('./shot.cjs')({ code: cfg.code, send: safeSend, tell, log, t: T, locked: () => lockWins.length > 0 });

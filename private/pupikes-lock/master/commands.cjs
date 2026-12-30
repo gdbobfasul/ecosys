@@ -10,8 +10,8 @@ const OPEN = new Set(['wait', 'sent', 'run', 'need']), GOOD = new Set(['done', '
 const PROG = /^Pupikes[\w-]{0,60}$/;
 const APP = /^[A-Za-z0-9][\w+-]*(\.[\w+-]+)+$/;
 
-const WINGET = (id) => `$id = '${id}'
-$flags = @('install', '-e', '--id', $id, '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements')
+const WINGET = (id, ver) => `$id = '${id}'
+$flags = @('install', '-e', '--id', $id, '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements'${ver ? `, '--version', '${ver}'` : ''})
 $me = [Security.Principal.WindowsIdentity]::GetCurrent()
 if ($me.IsSystem) {
   $w = Get-ChildItem "$env:ProgramFiles\\WindowsApps\\Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe\\winget.exe" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
@@ -62,28 +62,33 @@ const WRAP = {
 const noAsk = (s) => s.replace(/^(?=.*\bdism(?:\.exe)?\b)(?=.*\/online\b)(?!.*\/norestart\b)(.*?\bdism(?:\.exe)?\b["']?)/gim, '$1 /norestart');
 
 // Собствена команда в залата върви с празен вход: програма, която пита нещо в скрития прозорец, получава „няма отговор“, вместо да чака с часове.
+// Преди изхода на всяка команда стои самата тя („> sfc /scannow“), а лентите с проценти се махат: връщат се само последните 4000 знака и те изместваха резултата.
 // Прави се тук, а не в runner.ps1, за да важи и за компютрите, на които разрешението вече е дадено (wrap.ps1 го слага client/run/core.ps1).
 const noInput = (s) => `$f = Join-Path $PSScriptRoot 'club-own.ps1'
-[IO.File]::WriteAllText($f, [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(s, 'utf8').toString('base64')}')), (New-Object Text.UTF8Encoding $true))
-$null | & "$env:SystemRoot\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'wrap.ps1') $f
+$t = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${Buffer.from(s, 'utf8').toString('base64')}'))
+$er = $null; $a = [Management.Automation.Language.Parser]::ParseInput($t, [ref]$null, [ref]$er); $st = @(); if (-not $er -and -not $a.ParamBlock -and -not $a.BeginBlock -and -not $a.ProcessBlock -and -not $a.UsingStatements) { $st = @($a.EndBlock.Statements) }
+if ($st.Count -gt 1) { for ($i = $st.Count - 1; $i -ge 0; $i--) { if ($st[$i] -isnot [Management.Automation.Language.PipelineAst]) { continue }; $n = ($st[$i].Extent.Text -split "[\r\n]")[0]; if ($n.Length -gt 90) { $n = $n.Substring(0, 90) + '...' }; $t = $t.Insert($st[$i].Extent.StartOffset, "'> " + ($n -replace "['\u2018\u2019\u201A\u201B]", "''") + "'; ") } }
+[IO.File]::WriteAllText($f, $t, (New-Object Text.UTF8Encoding $true))
+$null | & "$env:SystemRoot\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'wrap.ps1') $f | ForEach-Object { ("$_" -replace "\0", '') -split "\r" } | ForEach-Object -Begin { $pk = ''; $pl = '' } -Process { if ($_.Trim()) { $k = if ($_ -match '%') { '%' + ($_ -replace '[\\d\\s.,:=]', '') } else { '' }; if ($pk -and $k -ne $pk) { $pl }; $pk = $k; $pl = $_; if (-not $k) { $_ } } } -End { if ($pk) { $pl } }
 exit $LASTEXITCODE`;
 
-READY.crash = require('./crash-log.cjs');
-const DW = require('./desk-service.cjs');
-const AUTO = new Set(['update', 'shot', 'open', 'deskwin', 'crash']);
+READY.crash = require('./crash-log.cjs'); READY.pcinfo = require('./quick.cjs');
+const DW = require('./desk-service.cjs'), INST = require('./install.cjs');
+const AUTO = new Set(['update', 'shot', 'open', 'deskwin', 'crash', 'pcinfo']);
 // Какво точно тръгва на компютъра: за готовите команди се показва истинското, а не само името им
 const shown = (r) => (r.preset === 'update' ? 'Pupikes update:\n' + r.apps.join('\n') : r.preset === 'open' ? 'start ' + r.apps.join(', ') : r.preset === 'deskwin' ? r.script + '\n\n' + DW.script().replace(/'[A-Za-z0-9+\/=]{500,}'/, "'…'") : r.script);
 class Commands {
   constructor(server, key, gate) { this.S = server; this.key = key || (() => null); this.gate = gate || (() => '');      // gate: паролата за теглене на Pupikes-Manager; пътува само с командата, няма я в клиентската програма
     this.sent = new Map(); this.link = new Map(); }       // sent: код → { job, ws } от тази връзка
   get list() { return (this.S.store.runs = this.S.store.runs || []); }
-  _pcs(kind) { return Object.values(this.S.store.computers).filter((c) => !c.virtual && !c.admin && (kind ? c.kind === kind : c.kind === 'office' || c.kind === 'home')); }
+  _pcs(kind) { return Object.values(this.S.store.computers).filter((c) => !c.virtual && (kind ? !c.admin && c.kind === kind : (c.kind === 'office' || c.kind === 'home') && (!c.admin || (this.S.live.get(c.code) || {}).run))); }      // №1 е само при „избрани“: „всички офис“ никога не засяга компютъра на администратора
   _save() { this.S.saveStore(); this.S.onChange('list'); }
   _new(at = Date.now()) { return { s: 'wait', at, log: '', job: null }; }
 
-  send({ preset, app, apps, title, script, as, lang, group, codes, free } = {}) {
+  send({ preset, app, apps, title, script, as, lang, group, codes, free, item } = {}) {
     if (!this.key()) return { ok: false, error: 'no-key' };
-    let r; if (preset === 'app') { app = String(app || '').trim(); if (!APP.test(app)) return { ok: false, error: 'bad-app' }; r = { title: app, app, as: 'admin', script: WINGET(app) }; }
+    let r; if (preset === 'inst') { r = INST.build(item); if (!r) return { ok: false, error: 'bad-app' }; if (r.app) r.script = WINGET(r.app, r.appVer); }
+    else if (preset === 'app') { app = String(app || '').trim(); if (!APP.test(app)) return { ok: false, error: 'bad-app' }; r = { title: app, app, as: 'admin', script: WINGET(app) }; }
     else if (preset === 'update' || preset === 'open') { apps = [...new Set((Array.isArray(apps) ? apps : []).filter((x) => PROG.test(x)))].slice(0, 60); if (!apps.length) return { ok: false, error: 'empty' }; r = { preset, ...READY[preset], title: (preset === 'open' ? '🖥 ' : '⟳ ') + apps.join(', '), apps }; }
     else if (READY[preset]) r = { preset, ...READY[preset] };
     else if (preset === 'deskwin') { const s = DW.load(); if (!s) return { ok: false, error: 'empty' }; r = { preset, title: 'Pupikes-Desk · Windows', as: 'admin', ver: s.ver, script: DW.ABOUT }; }
@@ -133,6 +138,10 @@ class Commands {
   }
   // Логовете: изключен компютър ги праща, щом тръгне. Докато се чакат, втора команда не се дава.
   crash({ code } = {}) { const was = this.lastOf(code, 'crash'); return was && OPEN.has(was.s) ? { ok: true, id: was.id } : this.send({ preset: 'crash', codes: [code] }); }
+  // Какво има на компютъра: за прозореца „Инсталирай“. Последният отчет остава при компютъра и след изчистване на списъка с команди.
+  pcinfo({ code } = {}) { const was = this.lastOf(code, 'pcinfo'); return was && OPEN.has(was.s) ? { ok: true, id: was.id } : this.send({ preset: 'pcinfo', codes: [code] }); }
+  // Последното инсталиране от екрана „Инсталирай“ на този компютър
+  instOf(code) { const r = this.list.filter((x) => x.inst && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, title: r.title, s: t.s, log: t.log, at: t.at } : null; }
   crashText(code) { const t = this.lastOf(code, 'crash'); return t && !OPEN.has(t.s) ? { s: t.s, at: t.at, log: t.log } : null; }
   shotState(code) { const r = this.list.filter((x) => x.preset === 'shot' && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, s: t.s, log: t.log } : null; }
   lastOf(code, preset) { const r = this.list.filter((x) => x.preset === preset && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, s: t.s, log: t.log, at: t.at } : null; }
@@ -148,7 +157,7 @@ class Commands {
   // Праща следващата чакаща команда; компютърът ги върши една по една.
   deliver(code) {
     for (const r of this.list) if (['shot', 'open'].includes(r.preset) && r.to[code] && ['wait', 'sent'].includes(r.to[code].s) && Date.now() - r.at > (r.to[code].s === 'sent' ? 180000 : 60000)) r.to[code].s = 'stop';
-    const c = this.S.store.computers[code], l = this.S.live.get(code); if (!c || c.virtual || c.admin || !l || !l.online || !l.ws || !l.run || !this.key()) return;
+    const c = this.S.store.computers[code], l = this.S.live.get(code); if (!c || c.virtual || !l || !l.online || !l.ws || !l.run || !this.key()) return;
     for (const r of this.list) { const t = r.now && r.to[code]; if (t && OPEN.has(t.s) && this.link.get(r.id + ' ' + code) !== l.ws) { t.s = t.s === 'run' ? 'done' : 'stop'; t.at = Date.now(); this._save(); } }
     const flying = this.sent.get(code), mine = this.list.filter((r) => r.to[code]);
     if (flying && flying.ws === l.ws && mine.some((r) => r.to[code].job === flying.job && ['sent', 'run'].includes(r.to[code].s))) return;
@@ -157,7 +166,7 @@ class Commands {
       if (this._as(r, t, c) === 'admin' && !l.run.admin) { if (t.s !== 'need') { t.s = 'need'; this._save(); } return false; } return true; });
     if (!next) return; const t = next.to[code], now = Date.now();
     if (!t.job) t.job = next.id + '-' + crypto.randomBytes(8).toString('hex'); if (t.s !== 'run') t.s = 'sent'; t.at = now; this.sent.set(code, { job: t.job, ws: l.ws });
-    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: c.kind === 'office' && !next.preset && !next.app && this._as(next, t, c) === 'admin' ? noInput(next.script) : next.preset === 'deskwin' ? DW.script() : next.script, ...(next.tool && { tool: next.tool, auth: this.gate() }), ...(next.apps && { apps: next.apps }), as: this._as(next, t, c), exp: now + (next.now ? 3600000 : RS.DAY) }) }); this._save();
+    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: c.kind === 'office' && !next.preset && !next.app && this._as(next, t, c) === 'admin' ? noInput(next.script) : next.preset === 'deskwin' ? DW.script() : next.script, ...(next.tool && { tool: next.tool, auth: this.gate() }), ...(next.apps && { apps: next.apps }), ...(next.inst && { inst: next.inst }), as: this._as(next, t, c), exp: now + (next.now ? 3600000 : RS.DAY) }) }); this._save();
   }
   _as(run, t, c) { return t.as || (run.app && c.kind === 'home' ? 'user' : run.as); }
   result(code, m) {
@@ -166,14 +175,16 @@ class Commands {
     t.at = Date.now(); t.log = String(m.log || '').slice(-4000);
     if (m.state === 'fail' && Number(m.code) === NO_WIDE && run.app && !t.as) { t.as = 'user'; t.job = null; t.s = 'wait'; }      // само за един потребител: слага се при влезлия
     else t.s = m.state;
+    if (run.preset === 'pcinfo' && t.s === 'done' && this.S.store.computers[code]) this.S.store.computers[code].hw = { at: t.at, log: t.log };
     this._save(); if (t.s !== 'run') this.deliver(code);
   }
   // Същият компютър след преинсталация: чакащото минава на новия му код, а станалото вече го няма на него.
   moved(was, code) { for (const r of this.list) if (r.to[was]) { if (OPEN.has(r.to[was].s)) r.to[code] = this._new(r.to[was].at); delete r.to[was]; r.lost = [...new Set([...(r.lost || []), code])]; } }
   view() {
-    const pcs = this._pcs().map((c) => { const l = this.S.live.get(c.code) || {}; return { code: c.code, kind: c.kind, name: this._name(c), online: !!l.online, run: l.online ? (l.run ? (l.run.admin ? 'ok' : 'need') : 'old') : null, fresh: c.since || null }; }).sort((a, b) => a.kind.localeCompare(b.kind) * -1 || a.name.localeCompare(b.name, 'bg', { numeric: true }));
+    const pcs = this._pcs().map((c) => { const l = this.S.live.get(c.code) || {}; return { code: c.code, kind: c.kind, admin: !!c.admin, name: this._name(c), online: !!l.online, run: l.online ? (l.run ? (l.run.admin ? 'ok' : 'need') : 'old') : null, fresh: c.since || null }; }).sort((a, b) => a.kind.localeCompare(b.kind) * -1 || a.name.localeCompare(b.name, 'bg', { numeric: true }));
     return { key: !!this.key(), pcs, runs: this.list.slice().reverse().map((r) => ({ id: r.id, title: r.title, script: shown(r), auto: AUTO.has(r.preset), lang: r.lang || 'ps', plain: r.plain || r.script, own: !r.app && !r.preset, group: r.group, at: r.at, as: r.as, free: r.free, missing: this.missing(r), to: Object.entries(r.to).map(([code, t]) => ({ code, s: t.s, at: t.at, log: t.log })) })) };
   }
   _name(c) { const l = this.S.live.get(c.code) || {}, his = this.S._bound(c.code).map(([u, s]) => s.name || u).join(', '); return '№' + (c.slot != null ? c.slot : c.seq) + ' ' + (c.name || his || l.host || c.host || ''); }
 }
-module.exports = { Commands, READY, NO_WIDE, PROG };
+const preview = (item) => { const r = INST.build(item); return r && { title: r.title, script: r.app ? WINGET(r.app, r.appVer) : r.script }; };      // какво точно ще тръгне, преди да е пратено
+module.exports = { preview, Commands, READY, NO_WIDE, PROG };

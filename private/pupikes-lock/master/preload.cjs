@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('api', {
   pressed: (q) => ipcRenderer.invoke('pressed', q),
   shots: (q) => ipcRenderer.invoke('shots', q),
   desk: (q) => ipcRenderer.invoke('desk', q),
+  inst: (q) => ipcRenderer.invoke('inst', q),
   phones: (q) => ipcRenderer.invoke('phones', q),
   getNew: () => ipcRenderer.invoke('get-new'),
   installNew: () => ipcRenderer.invoke('install-new'),
