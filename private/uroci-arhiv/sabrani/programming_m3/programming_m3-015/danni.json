@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-015",
+ "title": "Паскал: променливи и типове",
+ "course": "programming_m3",
+ "words": 761,
+ "why": "",
+ "sources": [
+  {
+   "title": "Pascal Programming/Variables and Constants - Wikibooks, open books for an open world",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming/Variables_and_Constants",
+   "used": true
+  },
+  {
+   "title": "Data Types in Programming - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dsa/data-types-in-programming/",
+   "used": false
+  },
+  {
+   "title": "Variables - Pascal65 Documentation",
+   "url": "https://docs.pascal65.org/en/latest/langref/variables/",
+   "used": true
+  },
+  {
+   "title": "Programming Fundamentals/Variables/Data Types - Wikiversity",
+   "url": "https://en.wikiversity.org/wiki/Programming_Fundamentals/Variables/Data_Types",
+   "used": true
+  },
+  {
+   "title": "Pascal - Variable Types",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_variable_types.htm",
+   "used": true
+  },
+  {
+   "title": "What exactly does GCC's -Wpsabi option do? What are the implications of supressing it?",
+   "url": "https://stackoverflow.com/questions/52020305/what-exactly-does-gccs-wpsabi-option-do-what-are-the-implications-of-supressi",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "labeled-boxes",
+   "caption": "Кутийки с етикети, които илюстрират как променливите са контейнери с имена, съдържащи различни видове данни.",
+   "search": "Storage box",
+   "by": "Infrogmation of New Orleans",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bywater_Bakery_New_Orleans_Jan_2019_King_Cake_Boxes.jpg"
+  },
+  {
+   "id": "digital-scale",
+   "caption": "Електронна везна, показваща точни дробни числа, което визуализира типа real за дробни стойности.",
+   "search": "Digital scale",
+   "by": "Leandro Maranghetti Lourenço / IQ-UNESP de Araraquara (São Paulo-Brasil)",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Balance-NaCl-1mol.jpg"
+  },
+  {
+   "id": "toggle-switch",
+   "caption": "Превключвател в две позиции, който нагледно обяснява логическия тип boolean (true/false).",
+   "search": "Toggle switch",
+   "by": "Gazebo",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:General-Electric-silent-T-rated-light-switch.jpg"
+  }
+ ],
+ "sentences": []
+}

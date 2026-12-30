@@ -1,0 +1,6 @@
+- Installing Lazarus - FPC/Lazarus wiki  https://wiki.freepascal.org/Installing_Lazarus
+- Getting Lazarus - FPC/Lazarus wiki  https://wiki.lazarus.freepascal.org/Getting_Lazarus
++ Niklaus Wirth - Wikipedia  https://en.wikipedia.org/wiki/Niklaus_Wirth
++ Pascal Programming/Beginning  https://en.wikibooks.org/wiki/Pascal_Programming/Beginning
+- Difference between armeabi and armeabi-v7a  https://stackoverflow.com/questions/12219202/difference-between-armeabi-and-armeabi-v7a
++ A-level Computing/AQA/Pascal  https://en.wikibooks.org/wiki/A-level_Computing/AQA/Pascal

@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-014",
+ "title": "Паскал: първа програма",
+ "course": "programming_m3",
+ "words": 799,
+ "why": "",
+ "sources": [
+  {
+   "title": "Installing Lazarus - FPC/Lazarus wiki",
+   "url": "https://wiki.freepascal.org/Installing_Lazarus",
+   "used": false
+  },
+  {
+   "title": "Getting Lazarus - FPC/Lazarus wiki",
+   "url": "https://wiki.lazarus.freepascal.org/Getting_Lazarus",
+   "used": false
+  },
+  {
+   "title": "Niklaus Wirth - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Niklaus_Wirth",
+   "used": true
+  },
+  {
+   "title": "Pascal Programming/Beginning",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming/Beginning",
+   "used": true
+  },
+  {
+   "title": "Difference between armeabi and armeabi-v7a",
+   "url": "https://stackoverflow.com/questions/12219202/difference-between-armeabi-and-armeabi-v7a",
+   "used": false
+  },
+  {
+   "title": "A-level Computing/AQA/Pascal",
+   "url": "https://en.wikibooks.org/wiki/A-level_Computing/AQA/Pascal",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "typewriter",
+   "caption": "Стара печатна машинка, която символизира строгата структура и последователност на кода в Паскал.",
+   "search": "Typewriter",
+   "by": "Anonimski",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:1920s_Underwood_SE_layout.JPG"
+  },
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план, който илюстрира как Паскал изисква ясна и предварително дефинирана структура преди изпълнение.",
+   "search": "Blueprint",
+   "by": "Joy Oil Co Ltd",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+  },
+  {
+   "id": "abacus",
+   "caption": "Абак, който показва основните аритметични операции, които се изпълняват стъпка по стъпка, подобно на begin...end блока.",
+   "search": "Abacus",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Kugleramme.jpg"
+  }
+ ],
+ "sentences": []
+}
