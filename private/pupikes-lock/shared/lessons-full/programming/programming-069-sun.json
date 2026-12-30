@@ -25,6 +25,21 @@
      "text": "Подсказка: квадратът е правоъгълник с равни страни. Помисли какви две стойности да подадеш на базовия конструктор. area() не се пише втори път.\nПреди да продължиш, пусни и двата файла. Сравни изхода буква по буква с очаквания, включително запетаите и интервалите."
     },
     {
+     "type": "text",
+     "text": "Често се сблъскваш с грешка, когато наследникът има свой конструктор, но забравяш да викаш базовия. В задача 1, ако в Student напишеш само self.name = name и self.group = group, без super().__init__(name), всичко изглежда добре, докато не добавиш нов метод в Person. Тогава Python не знае как да инициализира базовата част.\n\nЕто как изглежда грешният код:\n\nclass Person:\n    def __init__(self, name):\n        self.name = name\n        self.age = 0\n\nclass Student(Person):\n    def __init__(self, name, group):\n        self.name = name\n        self.group = group\n\ns = Student(\"Мира\", \"П2\")\nprint(s.age)\n\nНа екрана излиза грешка: AttributeError: 'Student' object has no attribute 'age'. Това е, защото Student не е викнал конструктора на Person, където се задава age. Оправянето е да добавиш super().__init__(name) в началото на __init__ на Student. Така self.name се задава веднъж, а self.age също. Винаги проверявай дали всички атрибути от базовия клас са налични в наследника.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "class Person:\n    def __init__(self, name):\n        self.name = name\n        self.age = 0\n\nclass Student(Person):\n    def __init__(self, name, group):\n        super().__init__(name)\n        self.group = group\n\ns = Student(\"Мира\", \"П2\")\nprint(s.age)\nprint(s.name)",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "0\nМира",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -32,6 +47,16 @@
        "a": "Rectangle е базов, Square е наследник. Квадратът е вид правоъгълник."
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо е нужно super().__init__(name) в Student?",
+       "a": "За да се изпълни конструкторът на Person и да се зададат неговите атрибути, като name и age. Без него наследникът няма достъп до базовите данни."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -61,6 +86,21 @@
     {
      "type": "code",
      "text": "TypeError: Rectangle.__init__() missing 1 required positional argument: 'height'"
+    },
+    {
+     "type": "text",
+     "text": "Разгледай внимателно разликата между наследяване и композиция в контекста на задача 2. Класът Square наследява Rectangle, защото квадратът е вид правоъгълник. Това е връзката „е вид на“. Наследникът получава всички атрибути и методи на базовия клас автоматично. В случая Square използва width и height от Rectangle, като ги задава с една и съща стойност. Методът area() се изпълнява от базовия клас и връща произведението на двете страни. Това е ефективно, защото не повтаряш кода за изчисление.\n\nВ задача 6, която ще видиш по-късно, Playlist не наследява Track. Плейлистът не е вид запис. Той съдържа записи. Това е връзката „има“. Ако опиташ да направиш Playlist(Track), ще очакваш плейлистът да има title и seconds, което е логически грешка. Вместо това Playlist има атрибут tracks, който е списък от обекти от тип Track или неговите наследници. Това се нарича композиция. Тя е по-подходяща, когато един обект управлява или събира други обекти, но не е част от тяхната иерархия.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо Square използва super().__init__(side, side), а не self.width = side и self.height = side директно?",
+       "a": "Защото Rectangle.__init__ вече дефинира как се задават width и height. Извикването на super() гарантира, че логиката за инициализация се изпълнява веднъж и правилно. Ако зададеш атрибутите директно в Square, ще дублираш кода и ако Rectangle промени начина си на работа, Square ще се счупи."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -88,6 +128,21 @@
      "text": "Подсказка: при кредитната сметка наличните пари са balance + limit. Презапиши withdraw и внимавай всеки път на изпълнение да има return."
     },
     {
+     "type": "text",
+     "text": "При задача 3 често се прави грешка с делението. Ако напишеш return self.price / 2, Python връща число с плаваща запетава. За цена 200 излиза 100.0. Когато отпечаташ цената, ще видиш „100.0 сом“ вместо „100 сом“. Това не е грешка в смисъл на изключение, но изходът не съвпада с очаквания. За да получиш цяло число, ползвай оператор // за цялочислено деление. Така 200 // 2 е точно 100.\n\nВ задача 4 внимавай с логиката в withdraw. Ако прескочиш return True в края на метода, методът връща None. Когато отпечаташ резултата, ще видиш None вместо True. Това е често срещана грешка при начинаещи. Методът трябва винаги да връща стойност, ако се очаква булево. Провери дали имаш return True след промяната на баланса.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "class Ticket:\n    def __init__(self, price):\n        self.price = price\n    def final_price(self):\n        return self.price\n\nclass ChildTicket(Ticket):\n    def final_price(self):\n        return self.price // 2\n\nt = ChildTicket(200)\nprint(t.final_price())",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "100",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -95,6 +150,16 @@
        "a": "Те нямат нови атрибути. Изпълнява се конструкторът на Ticket."
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 4 CreditAccount трябва да има свой withdraw, а не да използва този на Account?",
+       "a": "Защото логиката за проверка на достатъчност на средствата е различна. При обикновена сметка се проверява само balance. При кредитна сметка се проверява balance + limit. Ако използваше метода на Account, той би отказвал теглене, когато amount > balance, дори и да има лимит."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -124,6 +189,21 @@
     {
      "type": "text",
      "text": "Първата сметка има 500 и отказва 700. Втората разполага с 500 + 300 = 800, затова тегли и остава на -200. Тогава наличните са -200 + 300 = 100, така че 200 не стигат.\nОпит: изтрий последния return True в CreditAccount. Вторият ред става „Тимур None -200“. Метод без return връща None. Върни реда."
+    },
+    {
+     "type": "text",
+     "text": "При работа с CreditAccount често се прави грешка в логиката на проверката. Ако напишеш if amount > self.balance, вместо да включиш лимита, Python ще използва само наличните пари. Тогава при Тимур с баланс 500 и лимит 300, опитът да изтегли 700 ще върне False, защото 700 е по-голямо от 500. Но ние искаме да може да тегли до 800. Затова условието трябва да е if amount > self.balance + self.limit. Това е критично за правилната работа на кредитната сметка.\n\nДруга често срещана грешка е забравянето на return True в края на метода withdraw. Ако изтеглянето е успешно, но методът завърши без return, той връща None. Тогава при отпечатване на резултата ще видиш None вместо True. Това е лесно да се пропусне, особено когато имаш няколко return изречения в различни клони на if/else. Винаги проверявай дали всеки път на изпълнение има return.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n\nclass CreditAccount(Account):\n    def __init__(self, owner, balance, limit):\n        super().__init__(owner, balance)\n        self.limit = limit\n    def withdraw(self, amount):\n        if amount > self.balance + self.limit:\n            return False\n        self.balance -= amount\n        return True\n\nacc = Account(\"Нур\", 500)\ncredit = CreditAccount(\"Тимур\", 500, 300)\nprint(acc.withdraw(700))\nprint(credit.withdraw(700))\nprint(credit.withdraw(200))",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "False\nTrue\nFalse",
+     "more": 2
     }
    ]
   },
@@ -149,6 +229,26 @@
     {
      "type": "text",
      "text": "Подсказка: Playlist не наследява Track, защото плейлистът има записи и не е запис. Минутите са seconds // 60, а остатъкът е seconds % 60. За броя на песните ползвай isinstance."
+    },
+    {
+     "type": "code",
+     "text": "class Character:\n    def __init__(self, name, health):\n        self.name, self.health = name, health\n    def take_damage(self, points):\n        self.health -= points\n        if self.health < 0:\n            self.health = 0\n\nclass Knight(Character):\n    def __init__(self, name, health, armor):\n        super().__init__(name, health)\n        self.armor = armor\n    def take_damage(self, points):\n        damage = points - self.armor\n        if damage < 0:\n            damage = 0\n        super().take_damage(damage)\n\nknight = Knight(\"Тест\", 50, 10)\nknight.take_damage(5)\nprint(knight.health)",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "50",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в Knight.take_damage не пишем if self.health < 0: self.health = 0?",
+       "a": "Защото тази проверка вече е в Character.take_damage. Когато викнем super().take_damage(damage), тя се изпълнява автоматично. Дублирането е излишно и може да доведе до грешки при поддръжка."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -184,6 +284,21 @@
      "text": "Общото време е 185 + 1500 + 240 = 1925 секунди, тоест 32 минути и 5 секунди. show() не проверява вида на записа, защото всеки има info()."
     },
     {
+     "type": "text",
+     "text": "В задача 5 има един детайл, който лесно се пропуска: как Paladin използва метода heal(). Той проверява дали self.potions е по-голямо от 0. Ако е така, добавя 20 към здравето и намалява броя на отварите с 1. Ако отварите са 0, методът свършва без да промени нищо. Това е важно, защото не искаме здравето да расте безкрайно, ако няма отвари.\n\nВ задача 6 методът count_songs() използва isinstance(t, Song). Това е начинът да проверим дали обектът е от конкретен клас или от негов наследник. Тук всички песни са от класа Song, така че проверката е директна. Ако имаше наследник на Song, той също щеше да бъде открит, защото isinstance проверява и наследяването. Това е полезно, когато имаш различни видове записи и искаш да броиш само определени от тях.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "hero = Paladin(\"Арман\", 100, 10, 1)\nhero.take_damage(40)\nprint(hero.health) # 70\nhero.heal()\nprint(hero.health) # 90\nhero.heal()\nprint(hero.health) # 90 (няма отвари)\nhero.take_damage(5)\nhero.take_damage(200)\nprint(hero.health) # 0",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Погледни последния ред от изхода: 0. Защо? Първо, ударът 40 става 30 след бронята (10). Здравето е 100 - 30 = 70. После лекуване: 70 + 20 = 90. Второто лекуване не работи, защото отварите са 0. Ударът 5 става 0 след бронята (5 - 10 = -5, но минимално е 0). Здравето остава 90. Ударът 200 става 190 след бронята. 90 - 190 = -100, но минималното е 0. Затова излиза 0.\n\nАко забравяш да провериш за отрицателни числа в take_damage, здравето може да стане отрицателно. Това е грешка, защото здравето не може да е под 0. Винаги проверявай границите.",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -215,6 +330,16 @@
        "a": "None."
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо Paladin не има свой take_damage?",
+       "a": "Защото наследява от Knight, който вече обработва бронята. Paladin само добавя heal()."
+      }
+     ],
+     "more": 2
     }
    ]
   }
