@@ -1,0 +1,66 @@
+{
+ "id": "programming-113",
+ "title": "async / await и грешки",
+ "course": "programming",
+ "words": 885,
+ "why": "",
+ "sources": [
+  {
+   "title": "try...catch - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch",
+   "used": true
+  },
+  {
+   "title": "Best Practices for Error Handling with async/await in JavaScript - DEV Community",
+   "url": "https://dev.to/uzairsaleemkhan/best-practices-for-error-handling-with-asyncawait-in-javascript-1cip",
+   "used": true
+  },
+  {
+   "title": "What is the difference between JavaScript promises and async await?",
+   "url": "https://stackoverflow.com/questions/34401389/what-is-the-difference-between-javascript-promises-and-async-await",
+   "used": false
+  },
+  {
+   "title": "await using - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/await_using",
+   "used": false
+  },
+  {
+   "title": "7 Reasons Why JavaScript Async/Await Is Better Than Plain Promises (Tutorial) - DEV Community",
+   "url": "https://dev.to/gafi/7-reasons-to-always-use-async-await-over-plain-promises-tutorial-4ej9",
+   "used": true
+  },
+  {
+   "title": "async function implicitly returns promise?",
+   "url": "https://stackoverflow.com/questions/35302431/async-function-implicitly-returns-promise",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "conveyor-belt",
+   "caption": "Конвейерна лента, която показва последователния поток на данни, който се обработва стъпка по стъпка.",
+   "search": "Conveyor belt",
+   "by": "Paolo Monti",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Paolo_Monti_-_Servizio_fotografico_(Taranto,_1964)_-_BEIC_6328731.jpg"
+  },
+  {
+   "id": "traffic-cone",
+   "caption": "Дражко, което маркира зона за внимание, символизирайки хващане на грешка (catch) в потока.",
+   "search": "Traffic cone",
+   "by": "Norman Rogers",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Cones.jpg"
+  },
+  {
+   "id": "waiting-room-bench",
+   "caption": "Очаквателна зала, която визуализира състоянието на пауза, докато асинхронният отговор пристигне.",
+   "search": "Waiting room",
+   "by": "User:Mattes",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:UDT-Waiting_room.JPG"
+  }
+ ],
+ "sentences": []
+}

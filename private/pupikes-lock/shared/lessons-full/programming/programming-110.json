@@ -231,6 +231,26 @@
     {
      "type": "code",
      "text": "// Имитация на състояние преди clear()\nlocalStorage.setItem(\"theme\", \"light\");\nlocalStorage.setItem(\"lang\", \"bg\");\nlocalStorage.setItem(\"cart\", \"[]\");\n\nconsole.log(\"Преди clear():\");\nconsole.log(\"Брой:\", localStorage.length); // 3\n\n// Изтриваме всичко\nlocalStorage.clear();\n\nconsole.log(\"След clear():\");\nconsole.log(\"Брой:\", localStorage.length); // 0\n\n// Опит за четене\nconsole.log(\"Theme:\", localStorage.getItem(\"theme\")); // null\nconsole.log(\"Lang:\", localStorage.getItem(\"lang\")); // null\nconsole.log(\"Cart:\", localStorage.getItem(\"cart\")); // null\n\n// Опит за достъп до ключ по индекс\nconsole.log(\"Key(0):\", localStorage.key(0)); // null"
+    },
+    {
+     "type": "text",
+     "text": "Една от най-честите грешки при изтриване е опитът да се използва removeItem с грешен ключ. Ако си записал данни под ключа \"userSettings\", но опиташ да изтриеш \"user\", нищо няма да се случи. Методът не хвърля грешка, просто мълчаливо пропуска, защото не намира съвпадение. Това е опасно, защото мислиш, че си изчистил настройките, но те остават в паметта. Винаги проверявай дали стойността е станала null след изтриването.\n\nДруг проблем възниква, когато смесваш removeItem и clear. Ако имаш три ключа: \"theme\", \"lang\" и \"cart\", и искаш да нулираш само езика, използвай removeItem(\"lang\"). Ако по грешка използваш clear(), губиш и темата, и количката. Това е особено досадно, ако потребителят е настроил тъмна тема и я е запазил. След clear() той се връща към светлата, защото данните са изчезнали.\n\nЗа да избегнеш това, създай функция, която изтрива само конкретни ключове. Тя приема масив от имена на ключовете и ги преминава един по един. Така имаш пълна контрол над това какво изчезва. Ако искаш да изчистиш всичко, използвай clear() само когато си сигурен, че потребителят иска да започне от нулата.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "function removeSpecificKeys(keys) {\n  keys.forEach(function(key) {\n    localStorage.removeItem(key);\n  });\n}\n\n// Пример: имаме запазени данни\nlocalStorage.setItem(\"theme\", \"dark\");\nlocalStorage.setItem(\"lang\", \"bg\");\nlocalStorage.setItem(\"cart\", \"[{\\\"id\\\":1}] \");\n\nconsole.log(\"Преди:\", localStorage.length); // 3\n\n// Изтриваме само езика и количката\nremoveSpecificKeys([\"lang\", \"cart\"]);\n\nconsole.log(\"След:\", localStorage.length); // 1\nconsole.log(\"Theme:\", localStorage.getItem(\"theme\")); // \"dark\"\nconsole.log(\"Lang:\", localStorage.getItem(\"lang\")); // null",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво се случва, ако извикаш localStorage.removeItem(\"nonexistent\")?",
+       "a": "Нищо. Методът не хвърля грешка и не променя състоянието на хранилището. Просто не намира ключа и завършва."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -276,6 +296,26 @@
     {
      "type": "code",
      "text": "// Правилен подход: сериализация преди запис\nconst cart = [\n  { name: \"Ябълка\", price: 2 },\n  { name: \"Хляб\", price: 3 }\n];\n\n// 1. Превръщаме масива в JSON текст\nconst cartString = JSON.stringify(cart);\nconsole.log(cartString); // '[{\"name\":\"Ябълка\",\"price\":2},{\"name\":\"Хляб\",\"price\":3}]'\n\n// 2. Запазваме текста\nlocalStorage.setItem(\"cart\", cartString);\n\n// 3. Четенето: първо взимаме текста\nconst savedString = localStorage.getItem(\"cart\");\nconsole.log(savedString); // '[{\"name\":\"Ябълка\",\"price\":2},{\"name\":\"Хляб\",\"price\":3}]'\n\n// 4. Превръщаме текста обратно в масив\nconst restoredCart = JSON.parse(savedString);\nconsole.log(restoredCart); // [{ name: \"Ябълка\", price: 2 }, { name: \"Хляб\", price: 3 }]\nconsole.log(restoredCart[0].name); // \"Ябълка\""
+    },
+    {
+     "type": "text",
+     "text": "Да разгледаме конкретен сценарий, който показва как точно се губи информацията, когато пропуснем JSON.stringify. Представяме си, че имаш обект за потребител: const user = { name: \"Ivan\", age: 30 }. Ако напишеш localStorage.setItem(\"user\", user), браузърът автоматично прилага String() върху обекта. Резултатът е текстът \"[object Object]\". Когато по-късно четеш стойността с getItem(\"user\"), получаваш точно този текст. Това означава, че не можеш да достъпваш user.name, защото имаш низ, а не обект. Опитът да извикаш .name върху текста ще върне undefined, а не \"Ivan\".\n\nСега да видим как се оправя това. Първо, трябва да премахнем грешния запис. Използваме localStorage.removeItem(\"user\"). След това записваме правилно: localStorage.setItem(\"user\", JSON.stringify(user)). Сега в хранилището стои валиден JSON текст: '{\"name\":\"Ivan\",\"age\":30}'. При четене, localStorage.getItem(\"user\") връща този текст. За да го използваме като обект, трябва да го превърнем обратно. Използваме JSON.parse(localStorage.getItem(\"user\")). Това връща оригиналния обект. Сега можеш да достъпваш user.name и да получиш \"Ivan\".\n\nВажно е да разбереш, че JSON.stringify и JSON.parse са обратни операции. stringify превръща обекта в текст, parse превръща текста обратно в обект. Ако пропуснеш stringify при запис, губиш структурата. Ако пропуснеш parse при четене, работиш с текст вместо обект. Винаги проверявай дали данните са в правилния формат, преди да ги използваш в логиката.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const user = { name: \"Ivan\", age: 30 };\n\n// Грешен подход: директно записване\nlocalStorage.setItem(\"user\", user);\nconsole.log(localStorage.getItem(\"user\")); // [object Object]\n\n// Оправяне: премахване и правилно записване\nlocalStorage.removeItem(\"user\");\nlocalStorage.setItem(\"user\", JSON.stringify(user));\nconsole.log(localStorage.getItem(\"user\")); // {\"name\":\"Ivan\",\"age\":30}\n\n// Четене и възстановяване\nconst storedUser = JSON.parse(localStorage.getItem(\"user\"));\nconsole.log(storedUser.name); // Ivan",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо localStorage.getItem(\"user\") връща \"[object Object]\" вместо обекта, ако си записал обект директно?",
+       "a": "Защото localStorage запазва само текст. Когато предадеш обект на setItem, JavaScript го конвертира в текст чрез String(), което дава \"[object Object]\". За да запазиш обекта, трябва да използваш JSON.stringify."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -312,6 +352,16 @@
      ]
     },
     {
+     "type": "text",
+     "text": "Често срещана грешка при работа с JSON е опитът да се парсира текст, който не е валиден JSON. Това се случва, когато си записал данни директно, без да използваш JSON.stringify, или когато данните са повредени. Например, ако си записал обект { name: \"Ivan\" } директно в localStorage, в хранилището стои текстът \"[object Object]\". Когато по-късно опиташ да го прочетеш и да го парсираш с JSON.parse(\"[object Object]\"), браузърът хвърля грешка SyntaxError: Unexpected token o in JSON at position 1. Това е защото текстът започва с буквата \"o\" от \"object\", а JSON очаква да започне с { или [.\n\nЗа да избегнеш тази грешка, винаги обвивай JSON.parse в try-catch блок. Това е стандартната практика за безопасна десериализация. Ако парсирането се провали, catch блокът улавя грешката и ти можеш да върнеш стойност по подразбиране, например празен обект {} или null. Така кодът ти продължава да работи, вместо да спре с изключение.\n\nЕто как изглежда правилният подход. Първо четем стойността от localStorage. Ако е null, връщаме null. Ако не е null, опитваме да я парсираме. Ако успеем, връщаме обекта. Ако не успеем, връщаме null. Това е сигурен начин да работиш с данни, които може да липсват или да са невалидни.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "function safeParse(key, defaultValue) {\n  const value = localStorage.getItem(key);\n  if (value === null) {\n    return defaultValue;\n  }\n  try {\n    return JSON.parse(value);\n  } catch (e) {\n    console.error(\"Грешка при парсиране на\", key, e);\n    return defaultValue;\n  }\n}\n\n// Пример: Записваме невалиден JSON директно\nlocalStorage.setItem(\"user\", \"[object Object]\");\n\n// Четенето с безопасна функция\nconst user = safeParse(\"user\", {});\nconsole.log(user); // {}\n\n// Пример: Записваме валиден JSON\nlocalStorage.setItem(\"settings\", JSON.stringify({ theme: \"dark\" }));\nconst settings = safeParse(\"settings\", {});\nconsole.log(settings.theme); // \"dark\"",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -323,6 +373,16 @@
        "a": "localStorage.setItem('game', JSON.stringify({ score: 100 })); const data = JSON.parse(localStorage.getItem('game')); console.log(data.score); // 100"
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво се случва, ако извикаш JSON.parse(\"hello\")?",
+       "a": "Хвърля се грешка SyntaxError, защото \"hello\" не е валиден JSON. Валидният JSON трябва да започва с { за обект или [ за масив."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -355,6 +415,16 @@
      "text": "Това е по-сигурен подход. Функцията saveCart записва масива. Функцията loadCart първо проверява дали данните съществуват. Ако не, връща празен масив. Ако съществуват, опитва да ги парсира. Ако парсирането се провали (например ако данните са повредени), връща празен масив. Така кодът ти не се срива. Винаги запазвай сложни данни като текст чрез JSON, и винаги ги връщай в обекти чрез JSON.parse, преди да ги използваш в логиката."
     },
     {
+     "type": "code",
+     "text": "function loadCart() {\n  const data = localStorage.getItem(\"cart\");\n  if (data === null) return [];\n  try {\n    return JSON.parse(data);\n  } catch (e) {\n    console.log(\"Грешка: данните не са валиден JSON.\");\n    return [];\n  }\n}\n\n// Тест 1: Валидни данни\nlocalStorage.setItem(\"cart\", JSON.stringify([{id: 1, name: \"Мляко\"}]));\nconsole.log(loadCart().length); // 1\n\n// Тест 2: Повредени данни\nlocalStorage.setItem(\"cart\", \"грешен текст\");\nconsole.log(loadCart().length); // 0",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const cart = [\n  { name: \"Хобит\", price: 15 },\n  { name: \"Властелинът на пръстените\", price: 25 }\n];\n\n// Грешен подход: директно запазване\nlocalStorage.setItem(\"cart\", cart);\nconsole.log(localStorage.getItem(\"cart\"));\n// Излиза: [object Object],[object Object]\n\n// Правилен подход: сериализация\nlocalStorage.setItem(\"cart\", JSON.stringify(cart));\nconst stored = localStorage.getItem(\"cart\");\nconst loaded = JSON.parse(stored);\nconsole.log(loaded[0].name); // Излиза: Хобит",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -370,6 +440,26 @@
        "a": "localStorage.setItem(\"nums\", JSON.stringify([1, 2, 3])); const nums = JSON.parse(localStorage.getItem(\"nums\")); console.log(nums); // [1, 2, 3]"
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо използваме try-catch около JSON.parse във функцията loadCart?",
+       "a": "За да хванем грешки, ако запазеният текст не е валиден JSON. Без try-catch, грешката би спряла изпълнението на скрипта. С try-catch, връщаме празен масив и кодът продължава да работи нормално."
+      }
+     ],
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо console.log(localStorage.getItem(\"cart\")) показва \"[object Object],[object Object]\" вместо имената на книгите?",
+       "a": "Защото при директно записване на масив от обекти, JavaScript прилага String() на всеки елемент. String() на обект връща \"[object Object]\". За да се запазят данните, трябва да се използва JSON.stringify."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -399,6 +489,41 @@
     {
      "type": "text",
      "text": "Тук първо проверяваме дали storedUser не е null. Само ако има данни, опитваме да ги превърнем в обект. Добавяме и try-catch блок, защото JSON.parse може да хвърли грешка, ако текстът не е валиден JSON (например ако някой е записал обикновен текст вместо обект). Ако всичко е наред, user става обект. Ако не, user остава null. Накрая проверяваме дали user има стойност, преди да използваме неговите свойства.\n\nТази логика е по-дълга, но е много по-стабилна. Тя работи и при първо посещение, и при следващи, и при повредени данни. Винаги мисли за случая, когато данните липсват. Това е нормално състояние, а не изключение."
+    },
+    {
+     "type": "text",
+     "text": "Разгледахме как да проверим дали стойността е null. Но има и друг често срещан проблем: стойността съществува, но не е в очаквания формат. Това се случва, ако предишният код е записал обект директно, без JSON.stringify, или ако данните са повредени. В такъв случай getItem връща текст, но JSON.parse може да хвърли грешка.\n\nДа разгледаме конкретен сценарий. Представяме си, че имаме ключ \"user\" в localStorage. Първо, нека имитираме ситуацията, в която данните са записани правилно. Използваме JSON.stringify, за да превърнем обекта в текст. След това го записваме. При четене, JSON.parse успешно възстановява обекта. Това е нормалният случай.\n\nСега нека имитираме грешката. Представяме си, че предишната версия на сайта е записала обекта директно: localStorage.setItem(\"user\", { name: \"Ivan\" }). В такъв случай в хранилището стои текстът \"[object Object]\". Когато сега опитаме да прочетем и да парсираме, JSON.parse(\"[object Object]\") хвърля SyntaxError, защото текстът не е валиден JSON. Ако не обхванем тази грешка, целият скрипт спира да работи.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "// Симулираме грешен запис (като стар код)\nlocalStorage.setItem(\"user\", { name: \"Ivan\" });\n\n// Опит за четене с проверка\nconst storedUser = localStorage.getItem(\"user\");\nlet user = null;\n\nif (storedUser !== null) {\n  try {\n    user = JSON.parse(storedUser);\n  } catch (e) {\n    console.log(\"Грешка при парсиране:\", e.message);\n    user = null;\n  }\n}\n\nif (user) {\n  console.log(\"Здравей, \" + user.name);\n} else {\n  console.log(\"Гост\");\n}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Грешка при парсиране: Unexpected token o in JSON at position 1\nГост",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ако getItem върне текст, който не е валиден JSON, JSON.parse хвърля грешка.",
+      "try-catch блокът предотвратява спирането на скрипта.",
+      "При грешка задаваме променливата на null или празен обект.",
+      "Така кодът продължава да работи, дори ако данните са повредени."
+     ],
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво се случва, ако JSON.parse получи текста \"[object Object]\"?",
+       "a": "Хвърля SyntaxError, защото текстът не е валиден JSON. Затова трябва да го обхванем в try-catch блок."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -432,6 +557,31 @@
       "Методите са същите: setItem, getItem, removeItem, clear.",
       "Не се споделя между табове на същия сайт."
      ]
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме конкретен сценарий, който показва как точно се губи информацията, когато пропуснем тази разлика. Представяме си, че имаш приложение за търсене, където потребителят въвежда текст в поле за филтриране. Този текст се запазва в sessionStorage под ключа \"searchFilter\", за да не се губи при презареждане на страницата в същия таб. Ако потребителят отвори нов таб, за да провери нещо, и се върне в първия, филтърът е запазен. Но ако отвори нов таб, за да продължи търсенето там, и очаква филтърът да е наличен, той няма да го намери. В новия таб sessionStorage е празен.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "// Таб 1: Записваме стойност\nsessionStorage.setItem(\"searchFilter\", \"книги за програмиране\");\nconsole.log(\"Таб 1 - стойност:\", sessionStorage.getItem(\"searchFilter\")); // \"книги за програмиране\"\n\n// Таб 2: Отваряме нов таб със същия сайт\n// Тук sessionStorage е празен, защото е нова сесия\nconsole.log(\"Таб 2 - стойност:\", sessionStorage.getItem(\"searchFilter\")); // null",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Ако искаш да споделиш данни между табове, трябва да използваш localStorage. Но ако искаш данните да бъдат изолирани за всеки таб, sessionStorage е правилният избор. Това е особено полезно за временни филтри, текущата стъпка в многоетапен процес или данни, които са специфични за конкретния контекст на таба.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ако запишеш стойност в sessionStorage в един таб и отвориш нов таб със същия сайт, ще видиш ли тази стойност в новия таб?",
+       "a": "Не. sessionStorage е изолиран за всеки таб. Данните от един таб не се виждат в друг, дори ако сайтът е същият."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -502,6 +652,54 @@
        "Не"
       ]
      ]
+    },
+    {
+     "type": "code",
+     "text": "// Тестване на изолирането по origin\n// Изпълни това в конзолата на http://localhost:3000\nlocalStorage.setItem(\"originTest\", \"3000-port\");\nconsole.log(\"На 3000:\", localStorage.getItem(\"originTest\")); // \"3000-port\"\n\n// Сега отвори нов таб на http://localhost:5173 и изпълни:\n// console.log(\"На 5173:\", localStorage.getItem(\"originTest\")); // null",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "// Тестване на изолирането по протокол\n// Изпълни това в конзолата на http://localhost:3000\nlocalStorage.setItem(\"sessionData\", \"http-value\");\nconsole.log(\"На http:\", localStorage.getItem(\"sessionData\")); // \"http-value\"\n\n// Сега отвори нов таб на https://localhost:3000 и изпълни:\n// console.log(\"На https:\", localStorage.getItem(\"sessionData\")); // null",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо localStorage.getItem(\"key\") връща null, когато смениш порта на локалния сървър?",
+       "a": "Защото origin включва протокол, хост и порт. Смяната на порта създава нов origin, а localStorage е изолиран за всеки origin."
+      }
+     ],
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо localStorage.getItem(\"sessionData\") връща null, когато смениш протокола от http на https, дори ако хостът и портът са еднакви?",
+       "a": "Защото origin се дефинира от три компонента: протокол, хост и порт. Смяната на протокола създава нов origin, а localStorage е строго изолиран за всеки отделен origin."
+      }
+     ],
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш локален сървър на http://localhost:3000. Запазиш ключ \"theme\" със стойност \"dark\". После сменяш адреса на http://localhost:3001. Какво ще върне localStorage.getItem(\"theme\") на новия адрес?",
+       "a": "null. Тъй като портът е различен (3000 срещу 3001), origin е различен. Данните от стария origin не се виждат в новия."
+      },
+      {
+       "q": "Опитваш да запазиш обект в localStorage, но получаваш грешка QuotaExceededError. Какво означава това и как да го предотвратиш?",
+       "a": "Означава, че хранилището е пълно (над 5 MB). За да го предотвратиш, изтрий ненужни ключове с removeItem или clear, или запазвай по-малки данни. Винаги обвивай setItem в try-catch, за да уловиш грешката."
+      },
+      {
+       "q": "Работиш на https://mysite.com. Отваряш нов таб на http://mysite.com. Дали данните от https://mysite.com са видими в http://mysite.com?",
+       "a": "Не. Протоколът е различен (https срещу http), което създава различен origin. localStorage е изолиран за всеки origin."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -533,6 +731,26 @@
       "Обвивай JSON.parse в try-catch блок за защита от невалидни данни.",
       "Съзнателно избирай между localStorage (перманентно) и sessionStorage (за сесията)."
      ]
+    },
+    {
+     "type": "code",
+     "text": "// Симулация на XSS атака\n// Представяме си, че имаме запазени данни:\nlocalStorage.setItem(\"username\", \"Ivan\");\nlocalStorage.setItem(\"password\", \"secret123\");\n\n// Злонамерен код, който краде данните:\nconst stolenUser = localStorage.getItem(\"username\");\nconst stolenPass = localStorage.getItem(\"password\");\n\n// Атаката изпраща данните към свой сървър (тук само печатаме)\nconsole.log(\"Крадени данни:\", stolenUser, stolenPass);\n\n// Ако беше запазил само темата:\nlocalStorage.setItem(\"theme\", \"dark\");\nconst stolenTheme = localStorage.getItem(\"theme\");\nconsole.log(\"Крадена тема:\", stolenTheme); // Това е по-малък проблем",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "localStorage е достъпен за всеки JS код на същия origin.",
+      "При XSS атака, злонамерен код може да прочете и изпрати данните.",
+      "Пази само нечувствителни настройки: тема, език, размер на шрифта.",
+      "Не пази пароли, токнове за сесия или лични данни като имейл."
+     ],
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "В горния код имитирахме XSS атака, за да видим какво може да бъде извадено от хранилището. Но има и по-тиха, по-честа грешка: неправилно кодиране на специални символи. Ако запазиш име като \"Иван <script>alert(1)</script>\", и по-късно го вмъкнеш директно в HTML чрез innerHTML, браузърът ще изпълни скрипта. Това е класически пример за инекция.\n\nЗа да защитиш страницата, трябва да знаеш кога да използваш textContent и кога innerHTML. textContent винаги третира стойността като чист текст. Ако имаш запазено име \"Иван <b>bold</b>\", и го поставиш в span чрез textContent, ще видиш точно \"Иван <b>bold</b>\" като текст. Ако използваш innerHTML, <b> ще стане таг и думата bold ще бъде удебелена. За данни, които идват от потребителя или от localStorage, textContent е по-безопасният избор, освен ако не си сигурен, че данните са чисти.\n\nЕто как изглежда разликата в кода. Първо запазваме име с HTML тагове. После го четем и го показваме по два начина. Виж как textContent запазва таговете като текст, а innerHTML ги интерпретира.",
+     "more": 2
     },
     {
      "type": "check",
@@ -579,6 +797,31 @@
     {
      "type": "text",
      "text": "Четвъртата грешка е объркването между localStorage и sessionStorage. localStorage запазва данни перманентно, докато не бъдат изтрити. sessionStorage запазва данни само за текущата сесия на таба. Ако затвориш таба, данните в sessionStorage изчезват, а тези в localStorage остават. Ако използваш sessionStorage за настройки, които трябва да останат след затваряне на браузъра, те ще бъдат загубени. Ако използваш localStorage за временни данни, които трябва да се изчистят при затваряне на таба, те ще останат и след отваряне на нов таб."
+    },
+    {
+     "type": "text",
+     "text": "Друга често срещана грешка е забравянето на проверката за null преди JSON.parse. Ако ключът не съществува, getItem връща null. JSON.parse(null) всъщност връща null, което е безопасно. Но ако си записал празен текст \"\" (например чрез localStorage.setItem(\"data\", \"\")), JSON.parse(\"\") хвърля грешка. Затова е по-сигурно първо да провериш дали стойността е null или празен текст, преди да опиташ да я парсираш. Това гарантира, че работиш само с данни, които наистина съществуват и имат смисъл.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "function safeGetJSON(key, defaultValue) {\n  const value = localStorage.getItem(key);\n  \n  // Проверка за null или празен текст\n  if (value === null || value === \"\") {\n    return defaultValue;\n  }\n  \n  try {\n    return JSON.parse(value);\n  } catch (e) {\n    // Ако текстът не е валиден JSON, връщаме стойност по подразбиране\n    console.warn(\"Грешка при парсиране на ключа:\", key, e);\n    return defaultValue;\n  }\n}\n\n// Пример за употреба:\n// localStorage.setItem(\"cart\", \"[object Object]\"); // Грешен запис от преди\n// const cart = safeGetJSON(\"cart\", []);\n// console.log(cart); // []",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "// Грешка: Записваме число, но четем като текст и го добавяме директно\nlocalStorage.setItem(\"visits\", 5);\n\nlet current = localStorage.getItem(\"visits\"); // \"5\" (текст)\nlet newCount = current + 1; // \"5\" + 1 = \"51\" (конкатенация)\nconsole.log(\"Грешен резултат:\", newCount); // 51\n\n// Оправяне: Конвертираме в число преди операциите\nlet correctCurrent = Number(localStorage.getItem(\"visits\")); // 5 (число)\nlet correctNewCount = correctCurrent + 1; // 5 + 1 = 6 (събиране)\nconsole.log(\"Правилен резултат:\", correctNewCount); // 6\n\n// Записваме новата стойност\nlocalStorage.setItem(\"visits\", correctNewCount);",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо localStorage.getItem(\"count\") + 1 може да върне \"101\" вместо 11, ако предишната стойност е била 10?",
+       "a": "Защото getItem връща текста \"10\". Операторът + между текст и число извършва конкатенация (свързване на текстове), а не събиране. За да се съберат числата, трябва първо да конвертираш текста в число с Number() или parseInt()."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -600,6 +843,26 @@
     {
      "type": "code",
      "text": "function промениЕзик(lang) {\n  localStorage.setItem(\"siteLang\", lang);\n  const display = document.getElementById(\"lang-display\");\n  if (lang === \"bg\") {\n    display.textContent = \"Език: Български\";\n  } else {\n    display.textContent = \"Language: English\";\n  }\n}\n\nconst btnBg = document.getElementById(\"btn-bg\");\nconst btnEn = document.getElementById(\"btn-en\");\n\nbtnBg.addEventListener(\"click\", () => промениЕзик(\"bg\"));\nbtnEn.addEventListener(\"click\", () => промениЕзик(\"en\"));\n\nconst savedLang = localStorage.getItem(\"siteLang\");\nif (savedLang) {\n  промениЕзик(savedLang);\n} else {\n  промениЕзик(\"bg\");\n}"
+    },
+    {
+     "type": "text",
+     "text": "В горния код използваме функцията промениЕзик, за да запазим избора. Но има един детайл, който често се пропуска: какво става, ако потребителят е записал стойност, която вече не съществува в нашия списък с езици? Например, ако преди имаше три езика, а сега си премахнал единия, но в localStorage все още стои старият код.\n\nАко просто провериш if (savedLang), това е вярно за всяка непразна низа. Но ако savedLang е \"fr\" (френски), а ние поддържаме само \"bg\" и \"en\", логиката ни трябва да го обработи. В текущия код, ако savedLang е \"fr\", функцията промениЕзик(\"fr\") ще се изпълни. Тя ще запише \"fr\" в localStorage и ще промени текста на span-а. Но в нашия if-else блок вътре във функцията, else клонът поема всички случаи, различни от \"bg\". Това означава, че за \"fr\" ще излезе \"Language: English\", което е объркващо.\n\nПо-добрият подход е да проверяваме дали запазената стойност е валидна преди да я приложим. Можем да направим това с проста проверка. Ако стойността не е \"bg\" и не е \"en\", я третираме като липсваща и използваме подразбирането.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "function промениЕзик(lang) {\n  localStorage.setItem(\"siteLang\", lang);\n  const display = document.getElementById(\"lang-display\");\n  if (lang === \"bg\") {\n    display.textContent = \"Език: Български\";\n  } else if (lang === \"en\") {\n    display.textContent = \"Language: English\";\n  } else {\n    // Ако е друг код, връщаме към подразбирано\n    display.textContent = \"Език: Български\";\n  }\n}\n\nconst savedLang = localStorage.getItem(\"siteLang\");\nconst validLangs = [\"bg\", \"en\"];\n\nif (savedLang && validLangs.includes(savedLang)) {\n  промениЕзик(savedLang);\n} else {\n  промениЕзик(\"bg\");\n}",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо е по-безопасно да проверяваме дали запазената стойност е в списък с валидни езици, отколкото просто да проверяваме дали не е null?",
+       "a": "Защото потребителят или предишна версия на сайта може да е записала стойност, която вече не съществува (напр. \"fr\"). Ако не я проверим, кодът може да се държи непредвидено или да показва грешен текст. Проверката за валидност гарантира, че използваме само познати стойности."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -669,6 +932,21 @@
     {
      "type": "text",
      "text": "Безопасността е важна. localStorage е достъпен за всеки JavaScript код на същия origin. Ако страницата има XSS уязвимост, атаката може да прочете и промени данните. Затова не запазвайте пароли, токнове за автентикация или чувствителни лични данни. Запазвайте само нечувствителни настройки. Данните са изолирани по origin. http://site.com и https://site.com имат отделни хранилища. Данните от http не се виждат в https."
+    },
+    {
+     "type": "text",
+     "text": "За да го оправим, трябва да използваме JSON.stringify при записване. Писаме localStorage.setItem(\"user\", JSON.stringify(user)). Сега в хранилището стои валиден JSON текст: {\"name\":\"Ivan\",\"age\":25}. При четене, първо взимаме текста с getItem, после го превръщаме обратно в обект с JSON.parse. Така получаваш оригиналния обект и можеш да работиш с неговите свойства.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const user = { name: \"Ivan\", age: 25 };\n\n// Грешен подход\nlocalStorage.setItem(\"user\", user);\nconst badData = localStorage.getItem(\"user\");\nconsole.log(badData); // [object Object]\n\n// Правилен подход\nlocalStorage.setItem(\"user\", JSON.stringify(user));\nconst goodData = localStorage.getItem(\"user\");\nconst parsedUser = JSON.parse(goodData);\nconsole.log(parsedUser.name); // Ivan",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const profile = { name: \"Ivan\", age: 25 };\n\n// Грешен подход\nlocalStorage.setItem(\"profile\", profile);\nconst badData = localStorage.getItem(\"profile\");\nconsole.log(badData); // [object Object]\n\n// Правилен подход\nlocalStorage.setItem(\"profile\", JSON.stringify(profile));\nconst goodData = localStorage.getItem(\"profile\");\nconst parsedProfile = JSON.parse(goodData);\nconsole.log(parsedProfile.name); // Ivan\nconsole.log(parsedProfile.age); // 25",
+     "more": 2
     },
     {
      "type": "check",

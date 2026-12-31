@@ -1,0 +1,6 @@
++ A Visual Explanation of JavaScript Event Loop  https://www.javascripttutorial.net/javascript-event-loop/
++ Promise vs Callback in JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/promise-vs-callback-in-javascript/
++ Event loop  https://en.wikipedia.org/wiki/Event_loop
++ Callbacks vs Promises in JavaScript - DEV Community  https://dev.to/jsmanifest/callbacks-vs-promises-in-javascript-2d5k
+- Why does 'stay on page' dialog pauses asynchronous function?  https://stackoverflow.com/questions/32316172/why-does-stay-on-page-dialog-pauses-asynchronous-function
++ JavaScript Event Loop Explained — A Visual, Step-by-Step Guide - DEV Community  https://dev.to/supratikdas01/javascript-event-loop-explained-a-visual-step-by-step-guide-27ie

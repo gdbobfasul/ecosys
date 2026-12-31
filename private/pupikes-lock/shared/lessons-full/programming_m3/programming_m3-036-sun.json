@@ -146,11 +146,11 @@
     },
     {
      "type": "code",
-     "text": "Warning: file_get_contents(nothing.txt): Failed to open stream: No such file or directory"
+     "text": "Warning: file_get_contents(): Failed to open stream: No such file or directory"
     },
     {
      "type": "text",
-     "text": "Оправя се с проверка преди четенето: if (is_file(\"nothing.txt\")). Друг начин е да създадеш файла в началото на програмата, както в задача 3."
+     "text": "В по-стара версия на PHP в скобите пише и името на файла. Оправя се с проверка преди четенето: if (is_file(\"nothing.txt\")). Друг начин е да създадеш файла в началото на програмата, както в задача 3."
     },
     {
      "type": "check",

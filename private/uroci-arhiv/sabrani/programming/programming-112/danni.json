@@ -1,0 +1,58 @@
+{
+ "id": "programming-112",
+ "title": "fetch и JSON",
+ "course": "programming",
+ "words": 1000,
+ "why": "",
+ "sources": [
+  {
+   "title": "JSON.rawJSON() - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/rawJSON",
+   "used": false
+  },
+  {
+   "title": "JavaScript Fetch API",
+   "url": "https://www.w3schools.com/js/js_api_fetch.asp",
+   "used": true
+  },
+  {
+   "title": "JSON",
+   "url": "https://en.wikipedia.org/wiki/JSON",
+   "used": true
+  },
+  {
+   "title": "JSON",
+   "url": "https://bg.wikipedia.org/wiki/JSON",
+   "used": true
+  },
+  {
+   "title": "Go: panic: runtime error: invalid memory address or nil pointer dereference",
+   "url": "https://stackoverflow.com/questions/16280176/go-panic-runtime-error-invalid-memory-address-or-nil-pointer-dereference",
+   "used": false
+  },
+  {
+   "title": "Using the Fetch API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "post-office",
+   "caption": "Сграда на пощата, която символизира сървъра, от който изпращаме запитване и получаваме отговор.",
+   "search": "Post office",
+   "by": "My another account",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Corsham_Post_Office.JPG"
+  },
+  {
+   "id": "envelope",
+   "caption": "Куверт, който обгръща съдържанието, подобно на HTTP заглавията, които обгръщат тялото на отговора.",
+   "search": "Envelope",
+   "by": "Kjartanisk",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Backside_of_envelope_stamped_1841.jpg"
+  }
+ ],
+ "sentences": []
+}

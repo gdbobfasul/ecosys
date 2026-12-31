@@ -43,12 +43,6 @@
    "title": "Бележката: списък с покупки",
    "blocks": [
     {
-     "type": "image",
-     "id": "programming-101-shopping-cart",
-     "search": "Shopping cart",
-     "caption": "Пазарска количка: всяка стока в нея има име и цена, точно като елементите в нашия масив."
-    },
-    {
      "type": "text",
      "text": "Стъпка 1. Създай нов файл kasa.php. Напиши кода точно така и го пусни с php kasa.php."
     },
