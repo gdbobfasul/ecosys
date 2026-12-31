@@ -1,0 +1,299 @@
+{
+ "id": "programming-112-sat",
+ "slides": [
+  {
+   "title": "Пътят на данните: от адрес до обект",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко приложение: страница, която при натискане на бутон изтегля списък със задачи и го показва. Преди това си припомни пътя на данните. Той е един и същ при почти всяка GET заявка."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "fetch(адрес)",
+       "text": "Праща заявка и веднага връща Promise"
+      },
+      {
+       "title": "response",
+       "text": "Идва отговорът: статус, ok, тяло"
+      },
+      {
+       "title": "Проверка",
+       "text": "Ако ok е false, хвърляш грешка"
+      },
+      {
+       "title": "response.json()",
+       "text": "Чете тялото и връща нов Promise"
+      },
+      {
+       "title": "данни",
+       "text": "Обект или масив, с който работиш"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "fetch не дава данните веднага. Работата с тях става вътре в then.",
+      "Статус 404 или 500 не стига до catch от само себе си. Затова проверяваш response.ok.",
+      "JSON е текст. JSON.parse прави от него обект, а JSON.stringify прави обратното."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи кратък опит. Отвори в браузъра https://jsonplaceholder.typicode.com, натисни F12 и избери Console. Напиши долните редове и натисни Enter. Ако браузърът не позволява поставяне, следвай указанието, което излиза в конзолата."
+    },
+    {
+     "type": "code",
+     "text": "fetch(\"https://jsonplaceholder.typicode.com/todos/1\")\n  .then(response => response.json())\n  .then(todo => console.log(todo.title, todo.completed));"
+    },
+    {
+     "type": "text",
+     "text": "Ред 1 праща заявка за задача номер 1. Ред 2 чете тялото като JSON. Ред 3 получава обекта и печата две негови свойства. Този къс пример е без проверка на ok и без catch, защото е само за проба. В приложението ще ги добавиш."
+    },
+    {
+     "type": "code",
+     "text": "delectus aut autem false"
+    },
+    {
+     "type": "text",
+     "text": "Заглавието е случаен латински текст, защото това е сървър за упражнения. Стойността false значи, че задачата не е свършена. Смени 1 с 4 в адреса и пусни пак. Този път второто нещо на реда е true."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв е типът на todo.completed и защо е важно?",
+       "a": "Булев тип (true или false), а не низ. Затова можеш да го сложиш направо в условие: if (todo.completed)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Страницата: бутон, съобщение и празен списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка zadachi. В нея създай два файла: index.html и app.js. Първо подготвяш страницата и проверяваш, че бутонът работи. Заявката идва след това. Така, ако нещо се счупи, знаеш къде да търсиш.\nФайлът index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Задачи</title>\n</head>\n<body>\n  <h1>Задачи</h1>\n  <button id=\"load\">Зареди</button>\n  <p id=\"status\">Натисни бутона.</p>\n  <ul id=\"list\"></ul>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Файлът app.js за първата проба:"
+    },
+    {
+     "type": "code",
+     "text": "const loadButton = document.getElementById(\"load\");\nconst statusText = document.getElementById(\"status\");\nconst list = document.getElementById(\"list\");\n\nloadButton.addEventListener(\"click\", () => {\n  statusText.textContent = \"Зареждане...\";\n});"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите три реда намират елементите по техните id и ги пазят в променливи. Така не ги търсиш отново при всяко натискане.\naddEventListener закача функция за събитието click. Функцията не се изпълнява сега, а при всяко натискане.\ntextContent сменя текста в абзаца.\nЕлементът script стои в края на body. Когато кодът тръгне, бутонът вече съществува."
+    },
+    {
+     "type": "text",
+     "text": "Запиши двата файла и отвори index.html с двоен клик. На екрана има заглавие „Задачи“, бутон „Зареди“ и текст „Натисни бутона.“. След натискане текстът става:"
+    },
+    {
+     "type": "code",
+     "text": "Зареждане..."
+    },
+    {
+     "type": "text",
+     "text": "Засега той остава така завинаги, защото още нищо не се зарежда. Ако при натискане не става нищо, отвори конзолата с F12. Най-често причината е сгрешено id или име на файл, например App.js или app.js.txt."
+    }
+   ]
+  },
+  {
+   "title": "Заявката и списъкът на екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Адресът https://jsonplaceholder.typicode.com/todos?userId=1 връща задачите само на потребител 1. Частта след въпросителния знак е филтър, който сървърът прилага. Отвори адреса в браузъра и разгледай масива: всеки обект има userId, id, title и completed.\nИзтрий всичко от ред 5 надолу в app.js. Под трите константи добави функция, която рисува списъка:"
+    },
+    {
+     "type": "code",
+     "text": "function showTodos(todos) {\n  list.innerHTML = \"\";\n  todos.forEach(todo => {\n    const item = document.createElement(\"li\");\n    const mark = todo.completed ? \"[готово] \" : \"[чака] \";\n    item.textContent = mark + todo.title;\n    list.appendChild(item);\n  });\n  const done = todos.filter(todo => todo.completed);\n  statusText.textContent = \"Готови: \" + done.length + \" от \" + todos.length;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Под нея добави заявката и бутона:"
+    },
+    {
+     "type": "code",
+     "text": "function loadTodos() {\n  statusText.textContent = \"Зареждане...\";\n  list.innerHTML = \"\";\n  fetch(\"https://jsonplaceholder.typicode.com/todos?userId=1\")\n    .then(response => {\n      if (!response.ok) {\n        throw new Error(\"HTTP \" + response.status);\n      }\n      return response.json();\n    })\n    .then(todos => showTodos(todos))\n    .catch(err => {\n      statusText.textContent = \"Грешка: \" + err.message;\n    });\n}\n\nloadButton.addEventListener(\"click\", loadTodos);"
+    },
+    {
+     "type": "text",
+     "text": "showTodos: първо изчиства списъка. За всяка задача създава li. Изразът с ? и : избира един от двата надписа според completed. textContent слага заглавието като обикновен текст, дори да съдържа знаци като < и >. appendChild добавя реда в списъка. filter събира свършените задачи, а length ги брои.\nloadTodos: показва „Зареждане...“, праща заявката, проверява статуса и подава масива на showTodos. catch показва грешката на самата страница.\nПоследният ред подава името loadTodos без скоби. Браузърът ще извика функцията при натискане."
+    },
+    {
+     "type": "text",
+     "text": "Презареди с F5 и натисни бутона. Ето началото на резултата:"
+    },
+    {
+     "type": "code",
+     "text": "Готови: 11 от 20\n• [чака] delectus aut autem\n• [чака] quis ut nam facilis et officia qui\n• [чака] fugiat veniam minus\n• [готово] et porro tempora\n... (общо 20 реда)"
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени todos с todoz в адреса, запиши, презареди и натисни. Под бутона излиза „Грешка: HTTP 404“. После върни адреса."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пред response.json() стои return?",
+       "a": "За да получи следващият then резултата. Без return следващата функция получава undefined."
+      },
+      {
+       "q": "Защо list.innerHTML = \"\" е нужно?",
+       "a": "appendChild само добавя. Без изчистване второто зареждане би сложило още 20 реда под старите."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: задачите на избран потребител",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега приложението показва винаги потребител 1. Промени го така, че номерът да се избира от поле. Сървърът има 10 потребители, с номера от 1 до 10.\nЕто какво трябва да умее страницата:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Има поле за число с начална стойност 1, преди бутона.",
+      "При натискане се зареждат задачите на потребителя с този номер.",
+      "Ако полето е празно, излиза „Въведи номер.“ и заявка не се праща.",
+      "Ако за номера няма задачи, излиза „Няма задачи за този номер.“."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказки:\nПолето се прави с input с type=\"number\". Стойността му се чете с .value и е низ.\nАдресът може да се сглоби с шаблонен низ: обратни кавички и ${...} вътре.\nС return без стойност излизаш от функция по-рано.\nПровери какво връща сървърът за номер 99. Отвори в браузъра адреса с userId=99."
+    },
+    {
+     "type": "code",
+     "text": "[]"
+    },
+    {
+     "type": "text",
+     "text": "Това е празен масив, а статусът е 200. Значи response.ok е true и catch няма да се задейства. Празният резултат се проверява отделно, с length.\nОтдели около 7 минути. Пробвай с номера 2, 10, 99 и с празно поле. После сравни с решението на следващия екран."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверката за празен списък не може да е в catch?",
+       "a": "Празният масив е успешен отговор. Няма хвърлена грешка, затова catch не се изпълнява. Проверката е todos.length === 0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: полето за номер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В index.html добави този ред точно над бутона:"
+    },
+    {
+     "type": "code",
+     "text": "<input id=\"userId\" type=\"number\" min=\"1\" max=\"10\" value=\"1\">"
+    },
+    {
+     "type": "text",
+     "text": "В app.js добави под трите константи още една:"
+    },
+    {
+     "type": "code",
+     "text": "const userInput = document.getElementById(\"userId\");"
+    },
+    {
+     "type": "text",
+     "text": "После замени цялата функция loadTodos:"
+    },
+    {
+     "type": "code",
+     "text": "function loadTodos() {\n  const id = userInput.value;\n  list.innerHTML = \"\";\n  if (id === \"\") {\n    statusText.textContent = \"Въведи номер.\";\n    return;\n  }\n  statusText.textContent = \"Зареждане...\";\n  fetch(`https://jsonplaceholder.typicode.com/todos?userId=${id}`)\n    .then(response => {\n      if (!response.ok) {\n        throw new Error(\"HTTP \" + response.status);\n      }\n      return response.json();\n    })\n    .then(todos => {\n      if (todos.length === 0) {\n        statusText.textContent = \"Няма задачи за този номер.\";\n        return;\n      }\n      showTodos(todos);\n    })\n    .catch(err => {\n      statusText.textContent = \"Грешка: \" + err.message;\n    });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред, само новото:\nconst id взема текста от полето в момента на натискане. Ако го четеш извън функцията, ще получиш само началната стойност.\nlist.innerHTML = \"\" е най-горе, за да не остане стар списък под съобщение за грешка.\nif (id === \"\") спира функцията преди заявката.\nШаблонният низ вмъква номера в края на адреса.\nВъв втория then празният масив получава свое съобщение. Иначе щеше да излезе „Готови: 0 от 0“, което не обяснява нищо."
+    },
+    {
+     "type": "text",
+     "text": "Какво излиза при номер 99 и при празно поле:"
+    },
+    {
+     "type": "code",
+     "text": "Няма задачи за този номер.\nВъведи номер."
+    },
+    {
+     "type": "text",
+     "text": "Атрибутите min и max ограничават стрелките на полето, но на ръка пак може да се напише 99. Затова проверката в кода е полезна."
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се чупи и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи всяка от тези грешки нарочно, прочети съобщението и върни кода. Така ще я разпознаваш бързо.\nГрешка 1: липсва return пред response.json(), а функцията е с къдрави скоби."
+    },
+    {
+     "type": "code",
+     "text": ".then(response => {\n  response.json();\n})\n.then(todos => showTodos(todos))"
+    },
+    {
+     "type": "code",
+     "text": "Грешка: Cannot read properties of undefined (reading 'forEach')"
+    },
+    {
+     "type": "text",
+     "text": "todos е undefined. Оправяне: напиши return response.json();\nГрешка 2: скобите след името на функцията при закачане на събитието."
+    },
+    {
+     "type": "code",
+     "text": "loadButton.addEventListener(\"click\", loadTodos());"
+    },
+    {
+     "type": "text",
+     "text": "Тук няма съобщение. Задачите се зареждат още при отваряне на страницата, а бутонът не прави нищо. loadTodos() изпълнява функцията веднага и подава резултата, тоест undefined. Оправяне: махни скобите.\nГрешка 3: script е преместен в head."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null\n(reading 'addEventListener')"
+    },
+    {
+     "type": "text",
+     "text": "Кодът тръгва, преди бутонът да съществува, и getElementById връща null. Оправяне: върни script в края на body.\nГрешка 4: няма интернет. В Chrome и Edge на страницата пише „Грешка: Failed to fetch“. Други браузъри дават различен текст. За проба отвори F12, раздел Network, отметни Disable cache и избери Offline. След пробата върни настройките."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Конзолата казва Cannot read properties of null. Какво проверяваш първо?",
+       "a": "Дали id в getElementById съвпада с id в HTML и дали script е след елементите."
+      },
+      {
+       "q": "Бутонът не прави нищо, но списъкът се появява още при отваряне. Защо?",
+       "a": "В addEventListener функцията е извикана със скоби. Трябва да се подаде само името ѝ без скоби: loadTodos."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон „Само чакащите“. Пази последно изтегления масив в променлива извън функциите, например let currentTodos = []; и го попълвай във втория then. Новият бутон да показва само задачите с completed равно на false, без нова заявка. За потребител 1 те са 9. Подсказка: използвай filter и създай редовете с createElement и textContent. Помисли какво трябва да стане с currentTodos, когато новото зареждане даде празен списък или грешка."
+}

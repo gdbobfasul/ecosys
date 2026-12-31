@@ -1,0 +1,283 @@
+{
+ "id": "programming-114-sat",
+ "slides": [
+  {
+   "title": "Кратко припомняне и какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес ще направиш малко приложение „Моите разходи“. Пишеш за какво са отишли парите и колко евро са. Страницата подрежда записите в списък и смята общата сума.\nВ първата версия има скрита грешка. Няма да я търсиш с гадане. Ще спреш кода по средата и ще видиш стойностите с очите си."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Console: тук излизат грешките и тук проверяваш стойности, например с typeof.",
+      "Sources: тук слагаш breakpoint, тоест точка, на която кодът спира.",
+      "Scope: показва променливите, докато кодът е спрян.",
+      "F10 (Step Over в Chrome): изпълнява текущия ред и спира на следващия.",
+      "F8 (Resume): кодът продължава."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Полета",
+       "text": "Пишеш име и сума."
+      },
+      {
+       "title": "Събитие submit",
+       "text": "Натискаш бутона „Добави“."
+      },
+      {
+       "title": "Обект",
+       "text": "Данните стават обект с name и amount."
+      },
+      {
+       "title": "Масив",
+       "text": "Обектът влиза в масива expenses."
+      },
+      {
+       "title": "Екран",
+       "text": "Функцията render чертае списъка и смята сумата."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка с име razhodi. В нея ще има два файла: index.html и app.js. Отвори папката в редактора си за код.\nКлавишите и съобщенията по-долу са от Chrome. В друг браузър текстът на грешките може да е различен."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при търсене на грешка е полезно да спреш кода, а не само да гледаш крайния резултат?",
+       "a": "Крайният резултат показва, че нещо не е наред. Спреният код показва стойностите в конкретен момент и така виждаш на кой ред нещата се объркват."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: страницата и кодът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо напиши index.html точно така и го запази."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Разходи</title>\n</head>\n<body>\n  <h1>Моите разходи</h1>\n  <form id=\"expense-form\">\n    <input id=\"name\" placeholder=\"За какво?\" required>\n    <input id=\"amount\" type=\"number\" min=\"1\" placeholder=\"Евро\" required>\n    <button type=\"submit\">Добави</button>\n  </form>\n  <ul id=\"list\"></ul>\n  <p>Общо: <span id=\"total\">0</span> €</p>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Сега напиши app.js. Той е показан на две части. Втората идва веднага под първата, в същия файл. Остави празните редове, за да съвпадат номерата на редовете."
+    },
+    {
+     "type": "code",
+     "text": "const form = document.getElementById('expense-form');\nconst nameInput = document.getElementById('name');\nconst amountInput = document.getElementById('amount');\nconst list = document.getElementById('list');\nconst totalEl = document.getElementById('total');\n\nconst expenses = [];\n\nform.addEventListener('submit', function (event) {\n  event.preventDefault();\n\n  const expense = {\n    name: nameInput.value,\n    amount: amountInput.value\n  };\n  expenses.push(expense);\n  render();\n  form.reset();\n});\n"
+    },
+    {
+     "type": "code",
+     "text": "function render() {\n  let total = 0;\n  list.innerHTML = '';\n  for (let i = 0; i < expenses.length; i++) {\n    const item = document.createElement('li');\n    item.textContent = `${expenses[i].name}: ${expenses[i].amount} €`;\n    list.appendChild(item);\n    total += expenses[i].amount;\n  }\n  totalEl.textContent = total;\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Редове 1–5: взимаш елементите от страницата по техния id.",
+      "Ред 7: празен масив за разходите.",
+      "Редове 9–10: слушаш за submit. preventDefault спира презареждането на страницата.",
+      "Редове 12–16: правиш обект от двете полета и го добавяш в масива.",
+      "Редове 17–18: чертаеш списъка наново и изчистваш полетата.",
+      "Функцията render: нулира сумата и списъка, после за всеки разход създава li и добавя сумата към total."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори index.html с двоен клик. Добави „Обяд“ със сума 5. После добави „Билет“ със сума 3."
+    },
+    {
+     "type": "code",
+     "text": "• Обяд: 5 €\n• Билет: 3 €\nОбщо: 053 €"
+    },
+    {
+     "type": "text",
+     "text": "Очакваш 8, а виждаш 053. В Console няма червено съобщение. Кодът тръгва, но смята грешно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Грешка в Console няма. Значи ли това, че кодът е верен?",
+       "a": "Не. Конзолата показва грешките, които спират изпълнението. Логическа грешка дава грешен резултат без никакво съобщение."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: спираш кода и гледаш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Натисни F12 и отвори Sources. Избери app.js от списъка с файлове. Кликни върху номера на ред 28. Това е редът total += expenses[i].amount;. Появява се маркер за breakpoint.\nПрезареди с F5. Списъкът се изпразва, защото масивът живее само в паметта. Breakpoint-ът остава.\nДобави пак „Обяд“ със сума 5. Кодът спира на ред 28, преди редът да се е изпълнил."
+    },
+    {
+     "type": "code",
+     "text": "Scope (това те интересува):\n  i: 0\n  total: 0"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: докато кодът е спрян, отиди в Console и напиши следните редове един по един."
+    },
+    {
+     "type": "code",
+     "text": "typeof total\n// 'number'\n\ntypeof expenses[i].amount\n// 'string'\n\ntotal + expenses[i].amount\n// '05'"
+    },
+    {
+     "type": "text",
+     "text": "Ето причината. total е число, а amount е текст. Когато едната страна на + е текст, JavaScript слепва двете стойности.\nНатисни F10. Виж в Scope: total вече е \"05\". После натисни F8, за да продължи кодът.\nОткъде идва текстът? Свойството value на поле винаги връща низ. Това важи и за поле с type=\"number\". Затова поправката е там, където данните влизат. Промени ред 14."
+    },
+    {
+     "type": "code",
+     "text": "    amount: Number(amountInput.value)"
+    },
+    {
+     "type": "text",
+     "text": "Запази файла. Махни breakpoint-а с клик върху маркера. Презареди и добави същите два разхода."
+    },
+    {
+     "type": "code",
+     "text": "• Обяд: 5 €\n• Билет: 3 €\nОбщо: 8 €"
+    },
+    {
+     "type": "text",
+     "text": "Защо не поправяш ред 28? Може и там да напишеш Number(...). Но тогава в масива пак ще стои текст. Всяко следващо смятане ще има същия проблем. По-добре обектът да пази число още от самото начало."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв тип връща amountInput.value, когато в полето пише 12?",
+       "a": "Низ: \"12\". Типът на полето ограничава какво се въвежда, но value остава текст. Затова го превръщаш с Number()."
+      },
+      {
+       "q": "Спираш на ред 28. Изпълнен ли е вече този ред?",
+       "a": "Не. Кодът спира преди реда. Промяната в total се вижда след F10."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: разходите да не изчезват",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега при F5 всичко се губи. Направи така, че разходите да остават. Опитай, преди да погледнеш решението.\nИзисквания:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "След всяко добавяне масивът да се записва в localStorage под ключ expenses.",
+      "При отваряне на страницата записаните разходи да се прочетат.",
+      "Списъкът и сумата да се покажат веднага, без да натискаш бутона."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: localStorage пази само текст. Трябват ти JSON.stringify и JSON.parse.\n\nРешение. Първо замени ред 7 (const expenses = [];) с тези редове:"
+    },
+    {
+     "type": "code",
+     "text": "let expenses = [];\nconst saved = localStorage.getItem('expenses');\nif (saved !== null) {\n  expenses = JSON.parse(saved);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Втора промяна: в обработчика на submit, веднага след expenses.push(expense);, добави:"
+    },
+    {
+     "type": "code",
+     "text": "  localStorage.setItem('expenses', JSON.stringify(expenses));"
+    },
+    {
+     "type": "text",
+     "text": "Трета промяна: на самия край на файла, извън функцията render, добави едно извикване:"
+    },
+    {
+     "type": "code",
+     "text": "render();"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "getItem връща null, ако още няма такъв ключ. Тогава масивът остава празен.",
+      "JSON.parse превръща записания текст обратно в масив от обекти.",
+      "JSON.stringify превръща масива в текст, за да може да се запише.",
+      "Последният render() чертае прочетените данни още при отваряне."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Провери. Добави „Обяд“ със сума 5 и натисни F5. Записът стои и сумата е 5. После напиши в Console:"
+    },
+    {
+     "type": "code",
+     "text": "localStorage.getItem('expenses')\n// '[{\"name\":\"Обяд\",\"amount\":5}]'"
+    },
+    {
+     "type": "text",
+     "text": "Виж, че около 5 няма кавички. Сумата е записана като число и след JSON.parse пак е число."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи всяка от тези грешки нарочно. Виж съобщението и после я поправи. Така ще я познаеш бързо следващия път.\n\nПърва грешка: сгрешен id. На ред 1 напиши 'expense-forms' вместо 'expense-form' и презареди."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null\n(reading 'addEventListener')"
+    },
+    {
+     "type": "text",
+     "text": "getElementById не намира елемент и връща null. Съобщението сочи ред, на който ползваш form, а причината е по-нагоре, на ред 1. Поправка: сравни id в app.js с id в index.html буква по буква.\n\nВтора грешка: запис без JSON.stringify."
+    },
+    {
+     "type": "code",
+     "text": "localStorage.setItem('expenses', expenses);"
+    },
+    {
+     "type": "text",
+     "text": "Добави разход и презареди. При записа масивът с обекти се превръща в текст като [object Object]. При четене JSON.parse спира със SyntaxError, а в края на съобщението пише is not valid JSON.\nПоправка: върни JSON.stringify. После изчисти развалените данни от Console и презареди:"
+    },
+    {
+     "type": "code",
+     "text": "localStorage.removeItem('expenses')"
+    },
+    {
+     "type": "text",
+     "text": "Трета грешка: липсва event.preventDefault(). Формата презарежда страницата при всяко добавяне. Масивът се създава наново и съобщенията в Console изчезват. Ако страницата „примигва“, провери този ред. В Chrome настройката Preserve log на Console пази съобщенията и след презареждане.\n\nЧетвърто: breakpoint-ът не спира. Ред 28 е вътре в цикъла. Ако масивът е празен, цикълът не се завърта и кодът не стига до него. Добави разход и ще спре."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след поправка на JSON.stringify грешката може да остане?",
+       "a": "Защото развалената стойност още стои в localStorage. Поправеният код я чете пак. Изтрий я с localStorage.removeItem('expenses')."
+      },
+      {
+       "q": "Виждаш „Cannot read properties of null“. Какво проверяваш първо?",
+       "a": "Откъде идва стойността null. Най-често getElementById не е намерил елемента: сгрешен id или скрипт, който се изпълнява преди елемента да съществува."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон „Изчисти всичко“ под списъка. При клик масивът expenses да стане празен, ключът expenses да се изтрие с localStorage.removeItem и списъкът да се начертае наново. Сложи breakpoint в обработчика на клика и мини ред по ред с F10. След това натисни F5 и провери, че списъкът е празен, а сумата е 0."
+}

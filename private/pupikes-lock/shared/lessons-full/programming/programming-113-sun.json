@@ -1,0 +1,160 @@
+{
+ "id": "programming-113-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: условия",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка. В нея сложи index.html и празен app.js. За всяка задача замени цялото съдържание на app.js, запази и презареди страницата. Конзолата се отваря с F12."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head><meta charset=\"UTF-8\"><title>Задачи</title></head>\n<body>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Отброяване. Напиши функция wait(ms), която връща Promise и го изпълнява след ms милисекунди. После напиши async функция countdown(from). Тя изписва в конзолата 3, 2, 1 през една секунда и накрая „Старт!“.\nПодсказка: вътре в new Promise извикай setTimeout(resolve, ms). В цикъл for пиши await wait(1000).\n\nЗадача 2: Повредени настройки. Функцията loadSettings(text) чака половин секунда и чете JSON текст. При валиден текст изписва „Тема: …“. При невалиден изписва „Повредени настройки“ и името на грешката. Пробвай с двата текста: {\"theme\":\"тъмна\"} и {theme: тъмна}.\nПодсказка: JSON.parse хвърля грешка при невалиден текст.\n\nЗадача 3: Склад. Функцията checkStock(item) връща Promise. След една секунда той дава 5 за „мишка“, а за всичко друго се отхвърля с грешка. Напиши report(item), която показва бройката или грешката и винаги накрая пише „Проверката приключи.“\nПодсказка: reject(new Error(...)) стига до catch при await.\n\nЗадача 4: Свършени дела. Вземи делата на потребител 1 от https://jsonplaceholder.typicode.com/todos?userId=1 и покажи на страницата „Готови: X от Y“. Докато чакаш, да пише „Зареждане…“.\nПодсказка: всяко дело има поле completed със стойност true или false."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–4: решения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Отброяване."
+    },
+    {
+     "type": "code",
+     "text": "function wait(ms) {\n  return new Promise(function (resolve) {\n    setTimeout(resolve, ms);\n  });\n}\n\nasync function countdown(from) {\n  for (let i = from; i > 0; i--) {\n    console.log(i);\n    await wait(1000);\n  }\n  console.log('Старт!');\n}\n\ncountdown(3);"
+    },
+    {
+     "type": "text",
+     "text": "wait превръща setTimeout в нещо, което може да се чака. В цикъла await спира функцията за секунда на всяка обиколка. В конзолата излизат 3, 2, 1, Старт!, всяко на отделен ред.\n\nРешение 2. Повредени настройки."
+    },
+    {
+     "type": "code",
+     "text": "function wait(ms) {\n  return new Promise(function (resolve) { setTimeout(resolve, ms); });\n}\n\nasync function loadSettings(text) {\n  try {\n    await wait(500);\n    const settings = JSON.parse(text);\n    console.log('Тема: ' + settings.theme);\n  } catch (err) {\n    console.log('Повредени настройки: ' + err.name);\n  }\n}\n\nasync function start() {\n  await loadSettings('{\"theme\":\"тъмна\"}');\n  await loadSettings('{theme: тъмна}');\n}\nstart();"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Тема: тъмна“, после „Повредени настройки: SyntaxError“. Вторият текст е невалиден, защото в JSON ключовете и текстовите стойности са в двойни кавички. start е async, за да изчака първото извикване преди второто.\n\nРешение 3. Склад."
+    },
+    {
+     "type": "code",
+     "text": "function checkStock(item) {\n  return new Promise(function (resolve, reject) {\n    setTimeout(function () {\n      if (item === 'мишка') resolve(5);\n      else reject(new Error('Няма такъв артикул: ' + item));\n    }, 1000);\n  });\n}\nasync function report(item) {\n  try {\n    const count = await checkStock(item);\n    console.log(item + ': ' + count + ' бр.');\n  } catch (err) {\n    console.log(err.message);\n  } finally {\n    console.log('Проверката приключи.');\n  }\n}\nasync function start() {\n  await report('мишка');\n  await report('монитор');\n}\nstart();"
+    },
+    {
+     "type": "code",
+     "text": "мишка: 5 бр.\nПроверката приключи.\nНяма такъв артикул: монитор\nПроверката приключи."
+    },
+    {
+     "type": "text",
+     "text": "resolve дава стойността на await. reject прави от await грешка, която catch хваща. finally се изпълнява и в двата случая.\n\nРешение 4. Свършени дела."
+    },
+    {
+     "type": "code",
+     "text": "async function showProgress() {\n  const out = document.createElement('p');\n  out.textContent = 'Зареждане…';\n  document.body.appendChild(out);\n  try {\n    const res = await fetch('https://jsonplaceholder.typicode.com/todos?userId=1');\n    if (!res.ok) throw new Error('HTTP ' + res.status);\n    const todos = await res.json();\n    let done = 0;\n    todos.forEach(function (todo) {\n      if (todo.completed) done++;\n    });\n    out.textContent = 'Готови: ' + done + ' от ' + todos.length;\n  } catch (err) {\n    out.textContent = 'Грешка: ' + err.message;\n  }\n}\nshowProgress();"
+    },
+    {
+     "type": "text",
+     "text": "На страницата излиза „Готови: 11 от 20“. Един и същ абзац показва първо „Зареждане…“, а после резултата или грешката. Така не остава излишен надпис."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: условия",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Кой е авторът. Напиши showAuthor(postId). Тя взема публикация от /posts/11, после автора ѝ и показва: „Публикация 11 е от …, град …“.\nПодсказка: в публикацията има поле userId. Втората заявка е към /users/ плюс това число. Затова тя няма как да тръгне преди първата.\n\nЗадача 6: Имена в паметта. Напиши getName(id). Ако името е записано в localStorage, го връща оттам. Ако не е, го взема от /users/ и го записва. Извикай я два пъти за номер 3. В конзолата трябва да се вижда откъде идва името всеки път.\nПодсказка: localStorage.getItem връща null, когато ключът липсва.\n\nЗадача 7: Отбор с липсващ играч. Дадени са номерата [1, 999, 3]. Покажи ги в списък, един след друг. За липсващия номер да пише грешка, а останалите да се заредят нормално.\nПодсказка: сложи try...catch вътре в цикъла. Ползвай обикновен for. forEach не изчаква await в подадената му функция.\n\nАдресите и в трите задачи започват с https://jsonplaceholder.typicode.com."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: решения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Кой е авторът."
+    },
+    {
+     "type": "code",
+     "text": "async function showAuthor(postId) {\n  const base = 'https://jsonplaceholder.typicode.com';\n  const out = document.createElement('p');\n  out.textContent = 'Зареждане…';\n  document.body.appendChild(out);\n  try {\n    const postRes = await fetch(base + '/posts/' + postId);\n    if (!postRes.ok) throw new Error('HTTP ' + postRes.status);\n    const post = await postRes.json();\n    const userRes = await fetch(base + '/users/' + post.userId);\n    if (!userRes.ok) throw new Error('HTTP ' + userRes.status);\n    const user = await userRes.json();\n    out.textContent = 'Публикация ' + post.id + ' е от ' +\n      user.name + ', град ' + user.address.city;\n  } catch (err) {\n    out.textContent = 'Грешка: ' + err.message;\n  }\n}\nshowAuthor(11);"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Публикация 11 е от Ervin Howell, град Wisokyburgh“. post.userId свързва двете заявки. Един catch покрива и двете.\n\nРешение 6. Имена в паметта."
+    },
+    {
+     "type": "code",
+     "text": "async function getName(id) {\n  const key = 'user-' + id;\n  const saved = localStorage.getItem(key);\n  if (saved !== null) {\n    console.log('От паметта: ' + saved);\n    return saved;\n  }\n  const res = await fetch('https://jsonplaceholder.typicode.com/users/' + id);\n  if (!res.ok) throw new Error('HTTP ' + res.status);\n  const user = await res.json();\n  localStorage.setItem(key, user.name);\n  console.log('От сървъра: ' + user.name);\n  return user.name;\n}\nasync function start() {\n  try {\n    localStorage.removeItem('user-3'); // чисто начало за пробата\n    await getName(3);\n    await getName(3);\n  } catch (err) {\n    console.log('Грешка: ' + err.message);\n  }\n}\nstart();"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „От сървъра: Clementine Bauch“, после „От паметта: Clementine Bauch“. getName няма свой try. Грешката ѝ отива при този, който я чака с await, тоест в catch на start.\n\nРешение 7. Отбор с липсващ играч."
+    },
+    {
+     "type": "code",
+     "text": "async function loadTeam(ids) {\n  const list = document.createElement('ul');\n  document.body.appendChild(list);\n  for (let i = 0; i < ids.length; i++) {\n    const li = document.createElement('li');\n    li.textContent = 'Зареждане…';\n    list.appendChild(li);\n    try {\n      const res = await fetch('https://jsonplaceholder.typicode.com/users/' + ids[i]);\n      if (!res.ok) throw new Error('HTTP ' + res.status);\n      const user = await res.json();\n      li.textContent = user.name;\n    } catch (err) {\n      li.textContent = 'Номер ' + ids[i] + ': ' + err.message;\n    }\n  }\n}\nloadTeam([1, 999, 3]);"
+    },
+    {
+     "type": "code",
+     "text": "Leanne Graham\nНомер 999: HTTP 404\nClementine Bauch"
+    },
+    {
+     "type": "text",
+     "text": "try е вътре в цикъла, затова грешката спира само текущата обиколка. Опит: премести try така, че да обхваща целия for. Тогава след 999 цикълът спира и потребител 3 не се зарежда."
+    }
+   ]
+  },
+  {
+   "title": "Преговор с въпроси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата идея и я напиши отново без да гледаш решението."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде можеш да ползваш await в обикновен скрипт като app.js?",
+       "a": "Вътре във функция с async. Затова в задачите има функция start, която чака останалите."
+      },
+      {
+       "q": "Как правиш пауза от 2 секунди в async функция?",
+       "a": "С await wait(2000), където wait връща new Promise и вика resolve чрез setTimeout. Самият setTimeout не връща Promise и await пред него не чака."
+      },
+      {
+       "q": "Какво става, когато Promise, който чакаш с await, бъде отхвърлен?",
+       "a": "await хвърля грешка. Ако е в try, изпълнението отива в catch."
+      },
+      {
+       "q": "Коя грешка дава JSON.parse при невалиден текст?",
+       "a": "SyntaxError. Същият вид грешка дава и res.json(), когато тялото на отговора не е валиден JSON."
+      },
+      {
+       "q": "Функция без try хвърля грешка след await. Къде отива тя?",
+       "a": "Promise на функцията се отхвърля. Който я чака с await в try, получава грешката в своя catch. Ако никой не я хване, в конзолата излиза Uncaught (in promise)."
+      },
+      {
+       "q": "Защо в задача 7 ползваш for, а не forEach?",
+       "a": "for е част от самата async функция и await спира обиколката. forEach вика подадената функция за всеки елемент и не чака нейния Promise."
+      },
+      {
+       "q": "Две заявки, като втората ползва данни от първата. В какъв ред ги пишеш?",
+       "a": "Първата с await, после проверка на ok и await res.json(). Чак тогава имаш данните за втората."
+      },
+      {
+       "q": "Какво трябва да има в catch на страница, която показва „Зареждане…“?",
+       "a": "Код, който заменя надписа със съобщение за грешка. Иначе посетителят остава с впечатление, че още се зарежда."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши showAlbums(userId). Тя показва на страницата „Зареждане…“, после взема потребителя от /users/ и албумите му от /albums?userId=. Накрая изписва името и броя на албумите. При грешка показва съобщение със статуса. Извикай я с 1 (очакван резултат: Leanne Graham, 10 албума) и с 999 (очакван резултат: HTTP 404)."
+}

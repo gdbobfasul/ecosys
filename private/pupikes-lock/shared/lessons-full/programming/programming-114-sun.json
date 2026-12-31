@@ -1,0 +1,224 @@
+{
+ "id": "programming-114-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: намери причината",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка debug с два файла. Файлът task.html остава един и същ за всички задачи. За всяка задача изтрий старото в task.js, напиши новия код, запази и презареди с F5. Дръж Console отворена.\nПърво опитай с подсказката. Решенията са на следващия екран."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Упражнения</title>\n</head>\n<body>\n  <button id=\"btn\">+1</button>\n  <p id=\"out\">0</p>\n  <script src=\"task.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: лице на правоъгълник. Трябва да излезе 20."
+    },
+    {
+     "type": "code",
+     "text": "function rectangleArea(width, height) {\n  const area = width * height;\n  return aera;\n}\n\nconsole.log(rectangleArea(4, 5));"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: прочети името в червеното съобщение и го сравни с имената в кода.\n\nЗадача 2: списък с имена. Трите имена излизат, но после идва грешка."
+    },
+    {
+     "type": "code",
+     "text": "const students = [\n  { name: 'Ани' },\n  { name: 'Боби' },\n  { name: 'Вики' }\n];\n\nfor (let i = 0; i <= students.length; i++) {\n  console.log(students[i].name);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: колко е i, когато кодът спира? Има ли елемент на този номер?\n\nЗадача 3: средна оценка. Трябва да излезе 5."
+    },
+    {
+     "type": "code",
+     "text": "function average(grades) {\n  let sum = 0;\n  for (let i = 0; i < grades.length; i++) {\n    sum = grades[i];\n  }\n  return sum / grades.length;\n}\n\nconsole.log(average([6, 5, 4]));"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: сложи logpoint на ред 4 с текст 'i:', i, 'sum:', sum и следи как се мени sum.\n\nЗадача 4: брояч. Числото трябва да расте с 1 при всеки клик."
+    },
+    {
+     "type": "code",
+     "text": "let count = 0;\nconst button = document.getElementById('btn');\nconst output = document.getElementById('out');\n\nfunction increase() {\n  count++;\n  output.textContent = count;\n}\n\nbutton.addEventListener('click', increase());"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: сложи breakpoint на ред 6. Кога спира кодът: при зареждане или при клик?"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Излиза Uncaught ReferenceError: aera is not defined. Променливата се казва area, а на ред 3 буквите са разменени."
+    },
+    {
+     "type": "code",
+     "text": "function rectangleArea(width, height) {\n  const area = width * height;\n  return area;\n}\n\nconsole.log(rectangleArea(4, 5)); // 20"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. Масивът има 3 елемента с номера 0, 1 и 2. Условието i <= students.length пуска и i = 3. students[3] е undefined, затова излиза TypeError: Cannot read properties of undefined (reading 'name'). Трябва знакът <."
+    },
+    {
+     "type": "code",
+     "text": "const students = [\n  { name: 'Ани' },\n  { name: 'Боби' },\n  { name: 'Вики' }\n];\n\nfor (let i = 0; i < students.length; i++) {\n  console.log(students[i].name);\n}\n// Ани\n// Боби\n// Вики"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Излиза 1.3333333333333333. Logpoint-ът показва стойността на sum преди реда: 0, после 6, после 5. Сумата не се трупа. Всяка оценка заменя предишната и накрая остава 4. Знакът = трябва да стане +=."
+    },
+    {
+     "type": "code",
+     "text": "function average(grades) {\n  let sum = 0;\n  for (let i = 0; i < grades.length; i++) {\n    sum += grades[i];\n  }\n  return sum / grades.length;\n}\n\nconsole.log(average([6, 5, 4])); // 5"
+    },
+    {
+     "type": "text",
+     "text": "Решение 4. При зареждане числото вече е 1, а кликовете не правят нищо. Скобите в increase() извикват функцията веднага. На addEventListener отива нейният резултат, а той е undefined. Подай самата функция, без скоби."
+    },
+    {
+     "type": "code",
+     "text": "let count = 0;\nconst button = document.getElementById('btn');\nconst output = document.getElementById('out');\n\nfunction increase() {\n  count++;\n  output.textContent = count;\n}\n\nbutton.addEventListener('click', increase);"
+    },
+    {
+     "type": "text",
+     "text": "Сега страницата показва 0. След три клика показва 3. Breakpoint на ред 6 спира при всеки клик."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: чакане, памет и данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези задачи са по-трудни. Пак ползваш task.html и пишеш кода в task.js.\n\nЗадача 5: цена на 3 билета. След около 1 секунда трябва да излезе Общо: 60."
+    },
+    {
+     "type": "code",
+     "text": "function getPrice() {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      resolve(20);\n    }, 1000);\n  });\n}\n\nasync function showTotal() {\n  const price = getPrice();\n  console.log('Общо:', price * 3);\n}\n\nshowTotal();"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: сложи breakpoint на ред 11 и провери в Console какво е price.\n\nЗадача 6: точки на играч. След добавяне на 5 точки резултатът трябва да е 15."
+    },
+    {
+     "type": "code",
+     "text": "localStorage.setItem('player',\n  JSON.stringify({ name: 'Алекс', score: 10 }));\n\nfunction addPoints(points) {\n  const player = localStorage.getItem('player');\n  player.score += points;\n  localStorage.setItem('player', JSON.stringify(player));\n}\n\naddPoints(5);\nconsole.log(localStorage.getItem('player'));"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: спри на ред 6 и провери typeof player.\n\nЗадача 7: сметка за покупки. На страницата трябва да излезе 32. Тук грешките са две и втората се вижда чак след поправка на първата. Кодът е на две части в един файл. Функцията loadData играе ролята на сървър."
+    },
+    {
+     "type": "code",
+     "text": "function loadData() {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      resolve('[{\"title\":\"Тетрадка\",\"price\":\"2\"},' +\n        '{\"title\":\"Раница\",\"price\":\"30\"},]');\n    }, 500);\n  });\n}"
+    },
+    {
+     "type": "code",
+     "text": "async function showBill() {\n  try {\n    const text = await loadData();\n    const products = JSON.parse(text);\n    let total = 0;\n    for (let i = 0; i < products.length; i++) {\n      total += products[i].price;\n    }\n    document.getElementById('out').textContent = total;\n  } catch (error) {\n    console.error('Грешка:', error.message);\n  }\n}\n\nshowBill();"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: първо прочети съобщението от catch и огледай края на текста. После провери типа на price."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Излиза веднага Общо: NaN. Без await в price стои Promise, а не числото 20. Promise, умножен по 3, дава NaN. Добави await на ред 10."
+    },
+    {
+     "type": "code",
+     "text": "async function showTotal() {\n  const price = await getPrice();\n  console.log('Общо:', price * 3);\n}\n// след около 1 секунда: Общо: 60"
+    },
+    {
+     "type": "text",
+     "text": "Функцията getPrice и извикването showTotal(); остават без промяна.\n\nРешение 6. Грешка в Console няма, но излиза странен текст:"
+    },
+    {
+     "type": "code",
+     "text": "\"{\\\"name\\\":\\\"Алекс\\\",\\\"score\\\":10}\""
+    },
+    {
+     "type": "text",
+     "text": "getItem връща низ. Низът няма свойство score и опитът за добавяне не променя нищо. После JSON.stringify опакова низа още веднъж. Затова виждаш допълнителни кавички и наклонени черти. Преди да ползваш данните, ги превърни в обект."
+    },
+    {
+     "type": "code",
+     "text": "function addPoints(points) {\n  const player = JSON.parse(localStorage.getItem('player'));\n  player.score += points;\n  localStorage.setItem('player', JSON.stringify(player));\n}\n// Изход: {\"name\":\"Алекс\",\"score\":15}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 7. Първо излиза Грешка: Unexpected token ']' и текст, който завършва с is not valid JSON. В JSON не може да има запетая след последния елемент. Махни запетаята преди ] в loadData."
+    },
+    {
+     "type": "code",
+     "text": "      resolve('[{\"title\":\"Тетрадка\",\"price\":\"2\"},' +\n        '{\"title\":\"Раница\",\"price\":\"30\"}]');"
+    },
+    {
+     "type": "text",
+     "text": "Сега грешка няма, но на страницата пише 0230. Цените са в кавички, тоест са низове, и + ги слепва. Превърни всяка цена в число в цикъла."
+    },
+    {
+     "type": "code",
+     "text": "      total += Number(products[i].price);"
+    },
+    {
+     "type": "text",
+     "text": "Резултатът е 32. Забележи реда на работа: първо поправяш това, което спира кода. После проверяваш дали резултатът е верен. Липсата на червено съобщение не стига."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: как мислиш при грешка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини през седемте задачи още веднъж наум. Всеки път пътят е един и същ: виждаш какво се случва, намираш реда, проверяваш стойностите, поправяш и пускаш отново.\nОпитай да отговориш на глас, преди да отвориш отговора."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между ReferenceError за aera и TypeError за name в задачи 1 и 2?",
+       "a": "При ReferenceError се търси име, което не съществува. При TypeError кодът иска свойство name от стойност undefined."
+      },
+      {
+       "q": "Кога logpoint е по-удобен от breakpoint?",
+       "a": "Когато искаш да видиш как се мени стойност през много завъртания на цикъл, без кодът да спира. Така беше в задача 3."
+      },
+      {
+       "q": "Защо в addEventListener пишеш increase, а не increase()?",
+       "a": "increase е самата функция и браузърът я вика при клик. increase() я изпълнява веднага и подава нейния резултат."
+      },
+      {
+       "q": "Кодът дава NaN след извикване на async функция или на функция с Promise. Какво проверяваш?",
+       "a": "Дали има await пред извикването. Без него работиш с Promise, а не със стойността."
+      },
+      {
+       "q": "localStorage.getItem връща обект или низ?",
+       "a": "Низ, или null, ако ключът липсва. За да получиш обект или масив, ползваш JSON.parse."
+      },
+      {
+       "q": "Вярно ли е, че щом има try/catch, грешките са поправени?",
+       "a": "Не. catch само улавя грешката и ти позволява да покажеш съобщение. Причината остава, докато не поправиш кода или данните."
+      },
+      {
+       "q": "Кодът няма червени съобщения, но сумата е 0230. Какво правиш?",
+       "a": "Спираш на реда със събирането и проверяваш с typeof. Тук едната стойност е низ, затова я превръщаш с Number()."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши в task.js масив от 4 обекта със свойства name и points, като points са низове, например '8' и '15'. Напиши функция, която намира обекта с най-много точки: първо превърни points с Number(), после сравнявай в цикъл. Изпиши името на страницата в елемента с id out. Сложи logpoint в цикъла, който показва текущите и най-добрите точки. Провери с '9' и '10': печелят 10 точки."
+}

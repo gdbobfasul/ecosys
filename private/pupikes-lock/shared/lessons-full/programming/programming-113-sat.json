@@ -1,0 +1,224 @@
+{
+ "id": "programming-113-sat",
+ "slides": [
+  {
+   "title": "Какво ти трябва под ръка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка страница. Пишеш номер, натискаш бутон и излиза картичка на потребител: име, имейл и град. Данните идват от jsonplaceholder.typicode.com. Това е безплатен сайт с измислени данни за упражнения. Потребителите в него са 10, с номера от 1 до 10.\nПреди да започнеш, припомни си няколко правила. Те ще ти трябват на всяка стъпка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "async пред функция: вътре може да ползваш await. Такава функция винаги връща Promise.",
+      "await: функцията чака резултата. Останалата страница продължава да работи.",
+      "fetch хвърля грешка, когато заявката не стигне до отговор, например без интернет.",
+      "При статус 404 или 500 fetch не хвърля грешка. Проверяваш res.ok.",
+      "try: опитваш. catch: хващаш грешката. finally: изпълнява се и в двата случая."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит за загряване. Отвори който и да е сайт, натисни F12 и избери раздела Console. Напиши двата реда по-долу. Функцията връща числото 5, но виж какво получаваш."
+    },
+    {
+     "type": "code",
+     "text": "async function five() { return 5; }\nfive()"
+    },
+    {
+     "type": "text",
+     "text": "В конзолата излиза Promise, а вътре в него е числото 5. За да вземеш самото число, ти трябва await или .then(). Запомни това: извикването на async функция ти дава обещание, а не готовата стойност."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща async функция, в която пише return 'здравей'?",
+       "a": "Promise, който се изпълнява със стойността 'здравей'. Самият текст получаваш с await или с .then()."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Страницата и елементите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка kartichka. В нея създай два файла: index.html и app.js. Първо напиши HTML файла."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Картичка</title>\n</head>\n<body>\n  <form id=\"form\">\n    <input id=\"num\" type=\"number\" placeholder=\"Номер\">\n    <button id=\"btn\">Покажи</button>\n  </form>\n  <p id=\"info\"></p>\n  <div id=\"card\"></div>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmeta charset=\"UTF-8\" пази кирилицата да се вижда правилно.\nform държи полето и бутона. Така работи и клавишът Enter.\ninput с type=\"number\" приема число.\np с id info е за съобщенията: „Зареждане…“ и грешките.\ndiv с id card е мястото за картичката.\nscript е най-отдолу. Когато кодът тръгне, елементите над него вече съществуват.\nСега започни app.js. Вземи петте елемента и напиши една помощна функция."
+    },
+    {
+     "type": "code",
+     "text": "const form = document.getElementById('form');\nconst numInput = document.getElementById('num');\nconst btn = document.getElementById('btn');\nconst info = document.getElementById('info');\nconst card = document.getElementById('card');\n\nfunction addLine(text) {\n  const p = document.createElement('p');\n  p.textContent = text;\n  card.appendChild(p);\n}"
+    },
+    {
+     "type": "text",
+     "text": "addLine прави нов абзац, слага в него текста и го добавя в картичката. Ще я извикаш по веднъж за всеки ред. Така не повтаряш едни и същи три реда код.\nОпит: добави временно най-долу addLine('Проба'); и отвори index.html в браузъра. Под бутона трябва да се появи „Проба“. После изтрий този ред."
+    }
+   ]
+  },
+  {
+   "title": "Функцията, която зарежда",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави тази функция в app.js, под addLine. Пиши я на ръка. Така по-лесно запомняш реда на стъпките."
+    },
+    {
+     "type": "code",
+     "text": "async function showUser(id) {\n  card.textContent = '';\n  info.textContent = 'Зареждане…';\n  btn.disabled = true;\n\n  try {\n    const res = await fetch('https://jsonplaceholder.typicode.com/users/' + id);\n    if (!res.ok) {\n      throw new Error('HTTP ' + res.status);\n    }\n    const user = await res.json();\n    addLine(user.name);\n    addLine('Имейл: ' + user.email);\n    addLine('Град: ' + user.address.city);\n    info.textContent = '';\n  } catch (err) {\n    info.textContent = 'Неуспешно зареждане: ' + err.message;\n  } finally {\n    btn.disabled = false;\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ncard.textContent = '' маха старата картичка. Без този ред новите редове се трупат под старите.\ninfo показва „Зареждане…“, преди заявката да тръгне.\nbtn.disabled = true спира бутона. Така не пускаш втора заявка, докато първата още върви.\nawait fetch(...) чака отговора на сървъра.\nif (!res.ok) проверява статуса. При 404 хвърля грешка и изпълнението отива в catch.\nawait res.json() чака тялото на отговора и го превръща в обект.\nuser.address.city е обект в обект. Градът е вътре в адреса.\ninfo.textContent = '' маха „Зареждане…“ при успех.\ncatch показва какво се е объркало.\nfinally пуска бутона отново, и при успех, и при грешка."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Подготовка",
+       "text": "Чиста картичка, „Зареждане…“, спрян бутон."
+      },
+      {
+       "title": "Заявка",
+       "text": "await fetch чака отговор."
+      },
+      {
+       "title": "Проверка",
+       "text": "Ако res.ok е false, отиваш в catch."
+      },
+      {
+       "title": "Данни",
+       "text": "await res.json() дава обекта user."
+      },
+      {
+       "title": "Показване",
+       "text": "Три реда в картичката."
+      },
+      {
+       "title": "finally",
+       "text": "Бутонът пак работи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Свързване с бутона и проби",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Функцията е написана, но още никой не я извиква. Добави това най-долу в app.js."
+    },
+    {
+     "type": "code",
+     "text": "form.addEventListener('submit', function (event) {\n  event.preventDefault();\n  const id = numInput.value.trim();\n  if (id === '') {\n    info.textContent = 'Напиши номер.';\n    return;\n  }\n  showUser(id);\n});"
+    },
+    {
+     "type": "text",
+     "text": "submit се случва при клик на бутона или при Enter.\nevent.preventDefault() спира презареждането на страницата.\nnumInput.value е текстът от полето. trim() маха интервалите в краищата.\nПри празно поле показваш подсказка и спираш с return. Заявка не тръгва.\nshowUser(id) пуска зареждането.\nЗапази файла, презареди страницата, напиши 1 и натисни бутона. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Leanne Graham\nИмейл: Sincere@april.biz\nГрад: Gwenborough"
+    },
+    {
+     "type": "text",
+     "text": "Сега напиши 999. Такъв потребител няма и излиза: „Неуспешно зареждане: HTTP 404“. В конзолата ще има и червен ред за 404 от самия браузър. Това е очаквано.\nОпит без интернет: натисни F12, отвори Network, сложи отметка на Disable cache и от менюто за скорост избери Offline. Поискай потребител 2. В Chrome излиза „Неуспешно зареждане: Failed to fetch“. После избери бавна връзка, например 3G или Slow 4G. Сега „Зареждане…“ се вижда ясно, а бутонът е сив. Накрая върни No throttling."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при номер 999 стигаш до catch, след като сървърът е отговорил?",
+       "a": "Отговорът има статус 404, затова res.ok е false. Кодът хвърля грешка с throw и тя отива в catch. Самият fetch не хвърля грешка при 404."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твоя промяна: брой публикации",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави четвърти ред в картичката: колко публикации има потребителят. Адресът за тях е:\nhttps://jsonplaceholder.typicode.com/posts?userId=1\nТой връща масив с публикациите на потребител 1. Броят им е в length.\nУсловия:\n1. Втората заявка е в същия try.\n2. Проверяваш ok и за нея.\n3. Картичката се пълни чак когато всички данни са пристигнали. Така при грешка не остава наполовина.\nПърво опитай. После сравни с решението."
+    },
+    {
+     "type": "code",
+     "text": "async function showUser(id) {\n  card.textContent = '';\n  info.textContent = 'Зареждане…';\n  btn.disabled = true;\n  try {\n    const base = 'https://jsonplaceholder.typicode.com';\n    const res = await fetch(base + '/users/' + id);\n    if (!res.ok) throw new Error('HTTP ' + res.status);\n    const user = await res.json();\n    const postsRes = await fetch(base + '/posts?userId=' + id);\n    if (!postsRes.ok) throw new Error('HTTP ' + postsRes.status);\n    const posts = await postsRes.json();\n    addLine(user.name);\n    addLine('Имейл: ' + user.email);\n    addLine('Град: ' + user.address.city);\n    addLine('Публикации: ' + posts.length);\n    info.textContent = '';\n  } catch (err) {\n    info.textContent = 'Неуспешно зареждане: ' + err.message;\n  } finally {\n    btn.disabled = false;\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Замени старата showUser с тази. Останалият код не се пипа. За потребител 1 под града излиза „Публикации: 10“.\nЗащо base? Началото на двата адреса е еднакво. Пишеш го веднъж.\nЗащо postsRes? В една функция не можеш да обявиш два пъти const res. Различните имена показват и кой отговор за какво е.\nЗаявките вървят една след друга. Втората тръгва, след като първата е готова."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Първата заявка успява, а втората връща грешка. Какво има в картичката?",
+       "a": "Нищо. addLine се извиква след двете заявки. Грешката праща изпълнението в catch, преди да стигне до тях."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка от тези грешки можеш да предизвикаш нарочно. Направи промяната, виж резултата и върни кода.\n\n1. Липсва await пред fetch. Тогава res е Promise. Той няма свойство ok, затова !res.ok е true. Съобщението е подвеждащо:"
+    },
+    {
+     "type": "code",
+     "text": "const res = fetch(base + '/users/' + id);   // грешно\n\nНеуспешно зареждане: HTTP undefined"
+    },
+    {
+     "type": "text",
+     "text": "Видиш ли undefined на мястото на статуса, търси липсващ await. Поправка: const res = await fetch(...).\n\n2. Липсва await пред res.json(). Тогава user е Promise и user.address е undefined. В Chrome излиза:"
+    },
+    {
+     "type": "code",
+     "text": "const user = res.json();   // грешно\n\nНеуспешно зареждане: Cannot read properties of undefined (reading 'city')"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: const user = await res.json().\n\n3. await във функция без async. Например пишеш await showUser(id) в обработчика на submit. Целият файл не тръгва и в конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught SyntaxError: await is only valid in async functions\nand the top level bodies of modules"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: async function (event) { ... }.\n\n4. Липсва event.preventDefault(). Страницата се презарежда и картичката изчезва веднага. Съобщение за грешка почти не успяваш да прочетеш.\n\n5. btn.disabled = false е само в try. След първата грешка бутонът остава сив. Мястото му е във finally."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при липсващ await пред fetch грешката не е „res.json is not a function“?",
+       "a": "Проверката res.ok е преди res.json(). Promise няма ok, стойността е undefined и кодът хвърля своята грешка още там. Без проверката щеше да излезе „res.json is not a function“."
+      },
+      {
+       "q": "Кое в showUser гарантира, че бутонът пак ще работи след грешка?",
+       "a": "Блокът finally. Той се изпълнява след try при успех и след catch при грешка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Накарай страницата да помни последния успешно зареден номер. След успех го запиши с localStorage.setItem('lastId', id). При отваряне на страницата прочети стойността с localStorage.getItem('lastId'). Ако не е null, сложи я в полето и извикай showUser. Провери: зареди потребител 3 и презареди страницата. Картичката трябва да се появи без клик. После опитай с 999 и презареди: трябва да се върне потребител 3."
+}

@@ -1,0 +1,319 @@
+{
+ "id": "programming-115-sat",
+ "slides": [
+  {
+   "title": "Редакция на задача: какво ще направим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "To-do приложението вече добавя задачи и ги показва. Днес ще добавиш ново умение: да поправяш текста на запис, който вече е в списъка. Ако напишеш „Хлбя“ вместо „Хляб“, няма нужда да триеш реда и да пишеш отначало.\nЩе работиш с малък пазарен списък. Така кодът е кратък и всяка част се вижда ясно."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Данните са в масив от обекти: { id, text, done }.",
+      "Екранът се рисува само от render().",
+      "Всяко действие върви в този ред: променяш данните, записваш ги, викаш render().",
+      "Записът се търси по id, а не по позиция в масива.",
+      "Текстът от потребителя се слага с textContent."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Новото е, че ще пазим още една стойност: кой ред се редактира в момента. Ще я наречем editingId. Когато е null, всички редове са обикновен текст. Когато съдържа число, редът с това id се превръща в текстово поле.\nЗначи render() ще чете две неща: масива items и променливата editingId. И двете описват какво трябва да има на екрана."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Бутон „Редактирай“",
+       "text": "editingId = id на реда"
+      },
+      {
+       "title": "render()",
+       "text": "Редът става текстово поле"
+      },
+      {
+       "title": "Поправяш текста",
+       "text": "Натискаш Enter или „Запази“"
+      },
+      {
+       "title": "Нови данни",
+       "text": "item.text се сменя, editingId = null"
+      },
+      {
+       "title": "Запис и render()",
+       "text": "Редът пак е обикновен текст"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Приготви работно място. Направи нова папка shopping. В нея създай два празни файла: index.html и app.js. Отвори папката в редактора си. Дръж браузъра до него, за да проверяваш след всяка стъпка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква стойност има editingId, когато никой ред не се редактира?",
+       "a": "null. Никой запис няма id равно на null, затова render() показва всички редове като обикновен текст."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Страницата и данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо напиши index.html. Тук има поле за нов запис, бутон и празен списък. Скриптът е най-долу в body, за да съществуват елементите, когато кодът ги потърси."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Пазарен списък</title>\n  <style>\n    li button { margin-left: 8px; }\n  </style>\n</head>\n<body>\n  <h1>Пазарен списък</h1>\n  <input type=\"text\" id=\"new-text\" placeholder=\"Какво да купя?\">\n  <button id=\"add-btn\">Добави</button>\n  <ul id=\"list\"></ul>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Сега започни app.js. Първата част зарежда и записва данните."
+    },
+    {
+     "type": "code",
+     "text": "function loadItems() {\n  const stored = localStorage.getItem('shopping');\n  if (stored) {\n    return JSON.parse(stored);\n  }\n  return [\n    { id: 1, text: 'Хляб', done: false },\n    { id: 2, text: 'Сирене', done: false }\n  ];\n}\n\nfunction saveItems() {\n  localStorage.setItem('shopping', JSON.stringify(items));\n}\n\nlet items = loadItems();\nlet editingId = null;"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ngetItem('shopping') връща записания текст. Ако такъв ключ няма, връща null.\nАко има текст, JSON.parse го превръща обратно в масив.\nАко няма, функцията връща два примерни записа, за да не е празна страницата.\nsaveItems() прави обратното: превръща масива в текст и го записва.\nitems и editingId са обявени с let, защото стойностите им могат да се сменят.\nТук приемаме, че под ключа shopping пише само нашият код. В истинско приложение четенето се пази с try и catch."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: запази двата файла, отвори index.html и натисни F12. В конзолата напиши items и натисни Enter. Ще видиш масив с два обекта. На самата страница списъкът още е празен, защото нищо не го рисува."
+    }
+   ]
+  },
+  {
+   "title": "Списъкът се появява на екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави тази част в края на app.js. Тя намира елементите и рисува списъка."
+    },
+    {
+     "type": "code",
+     "text": "const list = document.getElementById('list');\nconst newText = document.getElementById('new-text');\nconst addBtn = document.getElementById('add-btn');\n\nfunction render() {\n  list.innerHTML = '';\n  items.forEach(item => {\n    const li = document.createElement('li');\n    const span = document.createElement('span');\n    span.textContent = item.text;\n    li.appendChild(span);\n    list.appendChild(li);\n  });\n}"
+    },
+    {
+     "type": "text",
+     "text": "След нея добави функцията за нов запис и двата последни реда."
+    },
+    {
+     "type": "code",
+     "text": "function addItem() {\n  const text = newText.value.trim();\n  if (text === '') return;\n  items.push({ id: Date.now(), text: text, done: false });\n  newText.value = '';\n  saveItems();\n  render();\n}\n\naddBtn.addEventListener('click', addItem);\nrender();"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение:\nrender() първо изпразва списъка, после създава по един li за всеки запис.\nТекстът е в отделен span. Така по-късно лесно ще закачим събитие точно за него.\naddItem() маха празните места с trim() и спира, ако не е останало нищо.\nDate.now() дава число за id.\naddEventListener получава името addItem без скоби. Функцията ще се изпълни чак при натискане.\nПоследният ред render() рисува списъка при отварянето на страницата."
+    },
+    {
+     "type": "text",
+     "text": "Презареди страницата. Ще видиш:"
+    },
+    {
+     "type": "code",
+     "text": "Пазарен списък\n[ Какво да купя?      ] [Добави]\n• Хляб\n• Сирене"
+    },
+    {
+     "type": "text",
+     "text": "Два бързи опита:\n1. Добави „Домати“ и презареди. Редът остава, защото е записан в localStorage.\n2. Напиши само интервали и натисни „Добави“. Нищо не се случва."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо newText.value = '' стои след items.push, а не преди четенето на стойността?",
+       "a": "Ако изчистиш полето преди да прочетеш стойността, text ще е празен низ и нищо няма да се добави."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Бутон „Редактирай“ стъпка по стъпка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 1. Един ред вече има два вида: за гледане и за редакция. Замени старата функция render() с тази. Тя само избира кой вид да нарисува."
+    },
+    {
+     "type": "code",
+     "text": "function render() {\n  list.innerHTML = '';\n  items.forEach(item => {\n    const li = document.createElement('li');\n    if (item.id === editingId) {\n      addEditor(li, item);\n    } else {\n      addView(li, item);\n    }\n    list.appendChild(li);\n  });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. Добави двете функции, които пълнят реда. Може да ги сложиш под render()."
+    },
+    {
+     "type": "code",
+     "text": "function addView(li, item) {\n  const span = document.createElement('span');\n  span.textContent = item.text;\n  const editBtn = document.createElement('button');\n  editBtn.textContent = 'Редактирай';\n  editBtn.addEventListener('click', () => startEdit(item.id));\n  li.appendChild(span);\n  li.appendChild(editBtn);\n}\n\nfunction addEditor(li, item) {\n  const field = document.createElement('input');\n  field.id = 'edit-field';\n  field.value = item.text;\n  const saveBtn = document.createElement('button');\n  saveBtn.textContent = 'Запази';\n  saveBtn.addEventListener('click', () => saveEdit(item.id, field.value));\n  field.addEventListener('keydown', event => {\n    if (event.key === 'Enter') saveEdit(item.id, field.value);\n  });\n  li.append(field, saveBtn);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. Добави действията: начало на редакцията и запазване."
+    },
+    {
+     "type": "code",
+     "text": "function startEdit(id) {\n  editingId = id;\n  render();\n  document.getElementById('edit-field').focus();\n}\n\nfunction saveEdit(id, value) {\n  const text = value.trim();\n  if (text === '') return;\n  const item = items.find(i => i.id === id);\n  item.text = text;\n  editingId = null;\n  saveItems();\n  render();\n}"
+    },
+    {
+     "type": "text",
+     "text": "Защо така: startEdit() не пипа HTML. Тя сменя editingId и вика render(). Чак след render() полето съществува и focus() слага курсора в него.\nsaveEdit() намира записа по id, сменя text и връща editingId на null. Празен текст не се приема и полето остава отворено.\nli.append добавя няколко елемента наведнъж."
+    },
+    {
+     "type": "text",
+     "text": "Опитай: натисни „Редактирай“ до „Хляб“, напиши „Хляб ръжен“ и натисни Enter. Докато редактираш, екранът изглежда така:"
+    },
+    {
+     "type": "code",
+     "text": "• [Хляб ръжен      ] [Запази]\n• Сирене [Редактирай]"
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отказ и двоен клик",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени кода без чужда помощ. Искаме две неща:\n1. Клавишът Escape затваря полето и старият текст остава.\n2. Двоен клик върху текста също започва редакция.\nПодсказки: за отказ не са нужни нови данни, стига да смениш editingId. Събитието за двоен клик се казва dblclick, а клавишът е 'Escape'.\nОпитай поне пет минути, преди да погледнеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение, част 1. Нова функция за отказ:"
+    },
+    {
+     "type": "code",
+     "text": "function cancelEdit() {\n  editingId = null;\n  render();\n}"
+    },
+    {
+     "type": "text",
+     "text": "Част 2. В addEditor() замени слушателя за keydown:"
+    },
+    {
+     "type": "code",
+     "text": "field.addEventListener('keydown', event => {\n  if (event.key === 'Enter') saveEdit(item.id, field.value);\n  if (event.key === 'Escape') cancelEdit();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Част 3. В addView() добави един ред след span.textContent:"
+    },
+    {
+     "type": "code",
+     "text": "span.addEventListener('dblclick', () => startEdit(item.id));"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: при отказ не четем field.value и не променяме items. render() рисува реда от стария item.text. Затова няма нужда да пазиш копие на текста.\nДвойният клик вика същата startEdit(), която вика и бутонът. Една функция обслужва две събития, а логиката е на едно място."
+    },
+    {
+     "type": "text",
+     "text": "Провери: отвори редакция, напиши „ааа“ и натисни Escape. Редът трябва да покаже предишния текст. После презареди страницата. Текстът пак е старият."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при Escape не се вика saveItems()?",
+       "a": "Масивът items не е променен, значи няма нищо ново за записване. editingId не се пази в localStorage."
+      },
+      {
+       "q": "Натискаш „Редактирай“ на първия ред, а после на втория, без да запазиш. Колко полета има на екрана?",
+       "a": "Едно, на втория ред. editingId пази само едно число. Неза­пазеният текст от първия ред се губи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: функцията се извиква веднага, вместо при клик."
+    },
+    {
+     "type": "code",
+     "text": "// грешно\neditBtn.addEventListener('click', startEdit(item.id));\n\n// вярно\neditBtn.addEventListener('click', () => startEdit(item.id));"
+    },
+    {
+     "type": "text",
+     "text": "При грешния ред startEdit() се изпълнява още докато render() рисува. Тя вика render(), а той пак вика startEdit(). При два или повече реда това не спира и в конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught RangeError: Maximum call stack size exceeded"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: сложи () => пред извикването.\nГрешка 2: в startEdit() липсва render(). Тогава полето не е създадено и getElementById връща null:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null (reading 'focus')"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: първо render(), после focus().\nГрешка 3: const editingId = null; вместо let. При първото натискане на „Редактирай“ излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Assignment to constant variable."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Вероятна причина",
+      "Какво да провериш"
+     ],
+     "rows": [
+      [
+       "Новият текст изчезва след презареждане",
+       "Липсва saveItems()",
+       "saveEdit()"
+      ],
+      [
+       "Данните са нови, екранът е стар",
+       "Липсва render()",
+       "Края на функцията"
+      ],
+      [
+       "Полето не се затваря",
+       "editingId не е null",
+       "saveEdit()"
+      ],
+      [
+       "Стари пробни записи",
+       "Останали в localStorage",
+       "Ключа shopping"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "За да започнеш начисто, напиши в конзолата localStorage.removeItem('shopping') и презареди. Двата примерни записа ще се върнат."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кликваш „Редактирай“ и нищо не се случва, без грешка в конзолата. Кое би проверило това най-бързо?",
+       "a": "Напиши editingId в конзолата. Ако е число, събитието работи и проблемът е в render() или в условието item.id === editingId. Ако е null, кликът не стига до startEdit()."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон „Отказ“ до „Запази“, който вика cancelEdit(). После направи така, че при реална промяна на текста записът да получава edited: true и да се показва с „(променено)“ след него. Ако текстът е същият, отбелязване не трябва да има. Провери, че надписът остава след презареждане."
+}

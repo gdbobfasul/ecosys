@@ -1,0 +1,209 @@
+{
+ "id": "programming-112-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: четене на данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задачите в конзолата пусни така: отвори https://jsonplaceholder.typicode.com, натисни F12 и избери Console. Първо опитай всяка задача и чак после прочети решението на следващия екран. За тези три отдели около 6 минути."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Име на албум\nИзтегли албума с номер 1 от адрес /albums/1 и отпечатай заглавието му. Добави проверка на response.ok и catch.\nПодсказка: отговорът е един обект, а не масив. Свойството се казва title."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Бързи рецепти\nДаден е долният текст. Превърни го в масив. Отпечатай имената на рецептите под 45 минути и общото време на всички рецепти."
+    },
+    {
+     "type": "code",
+     "text": "const text = '[{\"name\":\"Пица\",\"minutes\":40},' +\n  '{\"name\":\"Салата\",\"minutes\":15},' +\n  '{\"name\":\"Супа\",\"minutes\":55}]';"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: тук няма заявка. Трябват ти JSON.parse, forEach и променлива за сбора, която започва от 0."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Къде работи потребител 2\nИзтегли /users/2 и отпечатай един ред във вида: име, град, фирма.\nПодсказка: градът е в обекта address, а името на фирмата е в обекта company. Стига се до тях с две точки, една след друга."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "fetch(\"https://jsonplaceholder.typicode.com/albums/1\")\n  .then(response => {\n    if (!response.ok) {\n      throw new Error(\"HTTP \" + response.status);\n    }\n    return response.json();\n  })\n  .then(album => console.log(album.title))\n  .catch(err => console.error(err.message));"
+    },
+    {
+     "type": "code",
+     "text": "quidem molestiae enim"
+    },
+    {
+     "type": "text",
+     "text": "Първият then проверява статуса и чете тялото. Вторият получава обекта и печата title. catch поема и мрежова грешка, и хвърлената от теб.\nРешение 2"
+    },
+    {
+     "type": "code",
+     "text": "const text = '[{\"name\":\"Пица\",\"minutes\":40},' +\n  '{\"name\":\"Салата\",\"minutes\":15},' +\n  '{\"name\":\"Супа\",\"minutes\":55}]';\nconst recipes = JSON.parse(text);\nlet total = 0;\nrecipes.forEach(recipe => {\n  if (recipe.minutes < 45) {\n    console.log(recipe.name);\n  }\n  total = total + recipe.minutes;\n});\nconsole.log(\"Общо минути:\", total);"
+    },
+    {
+     "type": "code",
+     "text": "Пица\nСалата\nОбщо минути: 110"
+    },
+    {
+     "type": "text",
+     "text": "JSON.parse прави масив от три обекта. Условието печата само кратките рецепти. Сборът е извън if, за да брои всички. total е с let, защото стойността се променя.\nРешение 3"
+    },
+    {
+     "type": "code",
+     "text": "fetch(\"https://jsonplaceholder.typicode.com/users/2\")\n  .then(response => {\n    if (!response.ok) {\n      throw new Error(\"HTTP \" + response.status);\n    }\n    return response.json();\n  })\n  .then(u => console.log(`${u.name}, ${u.address.city}, ${u.company.name}`))\n  .catch(err => console.error(err.message));"
+    },
+    {
+     "type": "code",
+     "text": "Ervin Howell, Wisokyburgh, Deckow-Crist"
+    },
+    {
+     "type": "text",
+     "text": "u.address е обект, а city е негово свойство. Шаблонният низ събира трите стойности в един ред. Ако напишеш само u.address, ще вмъкнеш цял обект и в реда ще пише [object Object]."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: памет, функции и страница",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези задачи са по-дълги. Отдели около 14 минути. Задачи 4 и 5 са за конзолата. За задачи 6 и 7 направи по един HTML файл и пиши кода в script в края на body."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Запомнени настройки\nЗапиши в localStorage обект с theme равно на \"dark\" и fontSize равно на 18. После го прочети и отпечатай размера. Ако под ключа няма нищо, да се ползват настройки по подразбиране: \"light\" и 16.\nПодсказка: localStorage пази само низове. getItem връща null за липсващ ключ."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Една функция за всички заявки\nНапиши функция loadJson(url), която връща Promise с данните и хвърля грешка при неуспешен статус. Използвай я за /posts/1 (отпечатай id) и за /posts/500.\nПодсказка: пред fetch трябва да има return."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Кой коментира\nСтраница изтегля /comments?postId=1 и показва имейлите на авторите в списък.\nПодсказка: createElement, textContent, appendChild."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Форма за коментар\nФорма с едно поле и бутон. При изпращане текстът отива с POST на /comments. Покажи номера, който сървърът връща.\nПодсказка: спри презареждането с event.preventDefault(). Трябват ти method, headers и body."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4"
+    },
+    {
+     "type": "code",
+     "text": "const settings = { theme: \"dark\", fontSize: 18 };\nlocalStorage.setItem(\"settings\", JSON.stringify(settings));\n\nfunction readSettings() {\n  const saved = localStorage.getItem(\"settings\");\n  if (saved === null) {\n    return { theme: \"light\", fontSize: 16 };\n  }\n  return JSON.parse(saved);\n}\n\nconsole.log(readSettings().fontSize);\nlocalStorage.removeItem(\"settings\");\nconsole.log(readSettings().fontSize);"
+    },
+    {
+     "type": "code",
+     "text": "18\n16"
+    },
+    {
+     "type": "text",
+     "text": "stringify прави низ преди записа. readSettings първо проверява за null. Ако има запис, parse връща обекта. removeItem изтрива ключа и второто четене дава стойността по подразбиране.\nТипична грешка е записът без stringify. Тогава в паметта влиза низът [object Object] и JSON.parse хвърля SyntaxError. Оправя се с JSON.stringify преди setItem.\nРешение 5"
+    },
+    {
+     "type": "code",
+     "text": "function loadJson(url) {\n  return fetch(url).then(response => {\n    if (!response.ok) {\n      throw new Error(\"HTTP \" + response.status);\n    }\n    return response.json();\n  });\n}\n\nconst base = \"https://jsonplaceholder.typicode.com\";\n\nloadJson(base + \"/posts/1\")\n  .then(post => console.log(\"Пост\", post.id))\n  .catch(err => console.error(err.message));\n\nloadJson(base + \"/posts/500\")\n  .then(post => console.log(\"Пост\", post.id))\n  .catch(err => console.error(err.message));"
+    },
+    {
+     "type": "code",
+     "text": "Пост 1\nHTTP 404"
+    },
+    {
+     "type": "text",
+     "text": "Функцията връща цялата верига, затова след извикването можеш да продължиш с then. Проверката на статуса вече е на едно място. Двете заявки тръгват заедно, така че редовете може да излязат и в обратен ред. Браузърът показва и свой червен ред за статус 404."
+    }
+   ]
+  },
+  {
+   "title": "Решения 6–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 6: файл comments.html"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<ul id=\"emails\"></ul>\n<script>\n  const list = document.getElementById(\"emails\");\n  fetch(\"https://jsonplaceholder.typicode.com/comments?postId=1\")\n    .then(response => {\n      if (!response.ok) throw new Error(\"HTTP \" + response.status);\n      return response.json();\n    })\n    .then(comments => {\n      comments.forEach(comment => {\n        const item = document.createElement(\"li\");\n        item.textContent = comment.email;\n        list.appendChild(item);\n      });\n    })\n    .catch(err => list.textContent = err.message);\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "На екрана има 5 реда, а първият е Eliseo@gardner.biz. Всеки коментар става един li. При грешка съобщението излиза на мястото на списъка.\nРешение 7: файл form.html"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<form id=\"form\"><input id=\"text\" required><button>Прати</button></form>\n<p id=\"result\"></p>\n<script>\n  const result = document.getElementById(\"result\");\n  document.getElementById(\"form\").addEventListener(\"submit\", event => {\n    event.preventDefault();\n    const comment = { postId: 1, body: document.getElementById(\"text\").value };\n    fetch(\"https://jsonplaceholder.typicode.com/comments\", {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(comment)\n    })\n      .then(response => {\n        if (!response.ok) throw new Error(\"HTTP \" + response.status);\n        return response.json();\n      })\n      .then(saved => result.textContent = \"Номер: \" + saved.id)\n      .catch(err => result.textContent = err.message);\n  });\n</script>"
+    },
+    {
+     "type": "code",
+     "text": "Номер: 501"
+    },
+    {
+     "type": "text",
+     "text": "preventDefault спира обичайното изпращане на формата, което презарежда страницата. required не позволява празно поле. Този сървър само имитира запис: връща нов номер, но не пази коментара."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: заявки, JSON и чести капани",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на глас, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата тема и я напиши отново без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща fetch веднага след извикването?",
+       "a": "Promise. Отговорът идва по-късно и се обработва с then."
+      },
+      {
+       "q": "Сървърът върна 404. Кога ще се изпълни catch?",
+       "a": "Когато в then провериш response.ok и хвърлиш грешка. Без проверка статусът сам не води до catch."
+      },
+      {
+       "q": "Как се проверява, че филтър по userId не е намерил нищо?",
+       "a": "С data.length === 0. Празният масив идва с успешен статус."
+      },
+      {
+       "q": "Защо преди localStorage.setItem се ползва JSON.stringify за обект?",
+       "a": "localStorage пази низове. Без stringify обектът става [object Object] и данните се губят."
+      },
+      {
+       "q": "Кои три неща задаваш при POST с JSON?",
+       "a": "method: \"POST\", заглавка Content-Type: application/json и body, направен с JSON.stringify."
+      },
+      {
+       "q": "Защо при данни от сървър textContent е по-безопасен от innerHTML?",
+       "a": "textContent показва всичко като обикновен текст. innerHTML би разчел знаците < и > като HTML."
+      },
+      {
+       "q": "Какво прави event.preventDefault() при submit?",
+       "a": "Спира презареждането на страницата, за да може кодът да изпрати данните и да покаже резултата."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Покажи на страница визитка на потребител 3 с броя на албумите му. Изтегли едновременно с Promise.all адресите /users/3 и /albums?userId=3 от jsonplaceholder. Провери response.ok за двете заявки, например с функция като loadJson. Създай с createElement абзац с текст във вида „Clementine Bauch: 10 албума“. При грешка абзацът да показва съобщението от catch."
+}

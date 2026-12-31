@@ -1,0 +1,235 @@
+{
+ "id": "programming-115-sun",
+ "slides": [
+  {
+   "title": "Три задачи за загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Темата е списък с книги за четене. Всяка книга е обект с id, title и done. Свойството done значи, че книгата е прочетена.\nЗа задачи 1–3 направи папка books с два файла. Файлът tasks.html е долу. Кода на всяка задача пиши в task.js, като изтриваш предишния. Резултатът се вижда в конзолата (F12) след презареждане."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Задачи</title>\n</head>\n<body>\n  <script src=\"task.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "За задачи 2 и 3 започни task.js с тези данни:"
+    },
+    {
+     "type": "code",
+     "text": "const books = [\n  { id: 1, title: 'Под игото', done: false },\n  { id: 2, title: 'Тютюн', done: true }\n];"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: правилният надпис\nНапиши функция bookLabel(count). За 1 тя връща „1 книга“, а за всяко друго цяло число от 0 нагоре връща числото и „книги“. Изпечатай резултата за 0, 1 и 5.\nПодсказка: нужен е само един if. След return функцията спира.\nЗадача 2: има ли я вече\nНапиши hasTitle(title), която връща true, ако книга с това заглавие е в масива. Главни и малки букви и интервали в краищата не трябва да пречат. Провери с '  тютюн ' и с 'Железният светилник'.\nПодсказка: trim(), toLowerCase() и find.\nЗадача 3: всичко прочетено\nНапиши markAll(), която прави done равно на true за всяка книга. После изпечатай всяко заглавие и неговото done.\nПодсказка: forEach ти дава самите обекти, така че можеш да променяш свойствата им."
+    },
+    {
+     "type": "text",
+     "text": "Реши и трите, преди да продължиш. Преди всяко презареждане познай какво ще излезе и после сравни."
+    }
+   ]
+  },
+  {
+   "title": "Решения: надпис, повторение, отбелязване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "function bookLabel(count) {\n  if (count === 1) {\n    return '1 книга';\n  }\n  return count + ' книги';\n}\n\nconsole.log(bookLabel(0)); // 0 книги\nconsole.log(bookLabel(1)); // 1 книга\nconsole.log(bookLabel(5)); // 5 книги"
+    },
+    {
+     "type": "text",
+     "text": "Проверяваме само особения случай. Всичко друго стига до втория return. Събирането на число с низ дава низ."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "const books = [\n  { id: 1, title: 'Под игото', done: false },\n  { id: 2, title: 'Тютюн', done: true }\n];\n\nfunction hasTitle(title) {\n  const wanted = title.trim().toLowerCase();\n  const found = books.find(book => book.title.toLowerCase() === wanted);\n  return found !== undefined;\n}\n\nconsole.log(hasTitle('  тютюн ')); // true\nconsole.log(hasTitle('Железният светилник')); // false"
+    },
+    {
+     "type": "text",
+     "text": "Двете страни на сравнението са с малки букви. find връща първия подходящ обект или undefined. Затова проверяваме дали резултатът е различен от undefined."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3:"
+    },
+    {
+     "type": "code",
+     "text": "const books = [\n  { id: 1, title: 'Под игото', done: false },\n  { id: 2, title: 'Тютюн', done: true }\n];\n\nfunction markAll() {\n  books.forEach(book => {\n    book.done = true;\n  });\n}\n\nmarkAll();\nbooks.forEach(book => console.log(book.title + ': ' + book.done));\n// Под игото: true\n// Тютюн: true"
+    },
+    {
+     "type": "text",
+     "text": "Тук задаваме true, а не !book.done. С ! вече прочетената книга щеше да стане непрочетена."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще върне hasTitle('Под  игото') с два интервала между думите?",
+       "a": "false. trim() маха интервалите само в началото и края, а вътрешните остават."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Три задачи с повече логика",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: изчистване на прочетените\nНаправи страница със списък и бутон „Изчисти прочетените“. Бутонът маха всички книги с done: true. Прочетените се показват със знак ✓. Когато няма прочетени, бутонът не може да се натиска.\nПодсказка: filter връща нов масив. Бутонът има свойство disabled, което приема true или false.\nЗадача 5: една позиция нагоре\nНапиши moveUp(id), която разменя книгата с тази над нея. Първата книга не се мести. При несъществуващо id не се случва нищо. Провери в конзолата с три книги.\nПодсказка: намери обекта с find, а мястото му с books.indexOf(book). За несъществуващ елемент indexOf връща -1.\nЗадача 6: върни изтритото\nВсяка книга има бутон „Изтрий“. След изтриване за 5 секунди се показва бутон „Върни“. Той слага книгата на старото ѝ място. След 5 секунди бутонът се скрива.\nПодсказка: запомни обекта и индекса му. splice(i, 1) маха един елемент, а splice(i, 0, book) вмъква. Трябват ти setTimeout и clearTimeout. Свойството hidden скрива елемент."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Изтрий",
+       "text": "Запомняш книгата и индекса"
+      },
+      {
+       "title": "Покажи „Върни“",
+       "text": "Пускаш таймер за 5 секунди"
+      },
+      {
+       "title": "Клик на „Върни“",
+       "text": "Вмъкваш книгата обратно и спираш таймера"
+      },
+      {
+       "title": "Или времето изтича",
+       "text": "Скриваш бутона и забравяш книгата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "За задачи 4 и 6 в tasks.html сложи списък и бутон над реда със script. Започни с малко данни: три книги стигат, за да се види дали редът се пази. Решавай по една задача и я пробвай веднага."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 6 не стига да запомниш само обекта на книгата?",
+       "a": "Обектът не казва на кое място е бил в масива. Без индекса можеш да го добавиш само на избрано наново място, например в края."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: изчистване, местене, връщане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Преди script в tasks.html добави:"
+    },
+    {
+     "type": "code",
+     "text": "<ul id=\"list\"></ul>\n<button id=\"clear-btn\">Изчисти прочетените</button>"
+    },
+    {
+     "type": "code",
+     "text": "let books = [\n  { id: 1, title: 'Под игото', done: true },\n  { id: 2, title: 'Тютюн', done: false }\n];\nconst list = document.getElementById('list');\nconst clearBtn = document.getElementById('clear-btn');\n\nfunction render() {\n  list.innerHTML = '';\n  books.forEach(book => {\n    const li = document.createElement('li');\n    li.textContent = book.title + (book.done ? ' ✓' : '');\n    list.appendChild(li);\n  });\n  clearBtn.disabled = books.filter(book => book.done).length === 0;\n}\n\nclearBtn.addEventListener('click', () => {\n  books = books.filter(book => !book.done);\n  render();\n});\nrender();"
+    },
+    {
+     "type": "text",
+     "text": "Остават само непрочетените. disabled се изчислява във всеки render(), затова бутонът следва данните. След клика той става неактивен."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5:"
+    },
+    {
+     "type": "code",
+     "text": "const books = [\n  { id: 1, title: 'Под игото' },\n  { id: 2, title: 'Тютюн' },\n  { id: 3, title: 'Железният светилник' }\n];\n\nfunction moveUp(id) {\n  const book = books.find(b => b.id === id);\n  const index = books.indexOf(book);\n  if (index <= 0) return;\n  books[index] = books[index - 1];\n  books[index - 1] = book;\n}\n\nmoveUp(3);\nconsole.log(books.map(b => b.title).join(', '));\n// Под игото, Железният светилник, Тютюн"
+    },
+    {
+     "type": "text",
+     "text": "Условието index <= 0 хваща и двата случая: първа книга (0) и липсваща (-1). Обектът вече е в book, затова горният може спокойно да се запише на неговото място."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6. В tasks.html преди script сложи:"
+    },
+    {
+     "type": "code",
+     "text": "<ul id=\"list\"></ul>\n<button id=\"undo-btn\" hidden>Върни</button>"
+    },
+    {
+     "type": "code",
+     "text": "const books = [{ id: 1, title: 'Под игото' }, { id: 2, title: 'Тютюн' }];\nconst list = document.getElementById('list');\nconst undoBtn = document.getElementById('undo-btn');\nlet removed = null;\nlet removedIndex = 0;\nlet timerId;\n\nfunction render() {\n  list.innerHTML = '';\n  books.forEach(book => {\n    const li = document.createElement('li');\n    li.textContent = book.title + ' ';\n    const btn = document.createElement('button');\n    btn.textContent = 'Изтрий';\n    btn.addEventListener('click', () => removeBook(book));\n    li.appendChild(btn);\n    list.appendChild(li);\n  });\n}"
+    },
+    {
+     "type": "code",
+     "text": "function removeBook(book) {\n  removedIndex = books.indexOf(book);\n  removed = book;\n  books.splice(removedIndex, 1);\n  undoBtn.hidden = false;\n  clearTimeout(timerId);\n  timerId = setTimeout(hideUndo, 5000);\n  render();\n}\n\nfunction hideUndo() {\n  removed = null;\n  undoBtn.hidden = true;\n}\n\nundoBtn.addEventListener('click', () => {\n  books.splice(removedIndex, 0, removed);\n  clearTimeout(timerId);\n  hideUndo();\n  render();\n});\nrender();"
+    },
+    {
+     "type": "text",
+     "text": "clearTimeout спира стария таймер. Без него той може да скрие бутона твърде рано след второ изтриване. Пази се само последната изтрита книга."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на идеите от задачите",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "find връща обект или undefined.",
+      "indexOf връща позиция или -1.",
+      "filter връща нов масив и не променя стария.",
+      "splice променя самия масив.",
+      "setTimeout връща номер, с който clearTimeout отменя таймера.",
+      "Състоянието на бутоните (disabled, hidden) следва данните."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отговори наум, после отвори отговора. Ако някой въпрос те затрудни, пусни съответното решение и промени по едно нещо в него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще върне bookLabel(21) от задача 1?",
+       "a": "„21 книги“. Само точно числото 1 дава „1 книга“."
+      },
+      {
+       "q": "Защо в задача 4 books е обявен с let, а в задача 5 с const?",
+       "a": "В задача 4 присвояваме нов масив на books. В задача 5 само разместваме елементи в същия масив, а const позволява това."
+      },
+      {
+       "q": "Какво прави books.splice(1, 1) с масив от три книги?",
+       "a": "Маха книгата на индекс 1, тоест втората. Остават две и третата минава на индекс 1."
+      },
+      {
+       "q": "Какво става, ако в задача 5 извикаш moveUp(99)?",
+       "a": "Нищо. find връща undefined, indexOf дава -1 и функцията спира на return."
+      },
+      {
+       "q": "Защо в hasTitle и двете заглавия минават през toLowerCase()?",
+       "a": "Сравнението с === различава главни и малки букви. Ако смениш само едната страна, „тютюн“ и „Тютюн“ няма да съвпаднат."
+      },
+      {
+       "q": "Изтриваш две книги една след друга за 2 секунди. Коя връща бутонът „Върни“?",
+       "a": "Само втората. removed и removedIndex се презаписват при всяко изтриване."
+      },
+      {
+       "q": "Какъв е редът на действията след всяка промяна в списък, който се пази в браузъра?",
+       "a": "Променяш данните, записваш ги в localStorage, после викаш render(). В днешните задачи записът е пропуснат, за да е по-кратък кодът."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница „Филми за гледане“ с поле, бутон „Добави“ и списък, който се рисува с render(). Не позволявай празно или повторено заглавие, без значение от главните букви. Под списъка показвай „1 филм“, а за всяко друго число „0 филма“, „2 филма“ и така нататък."
+}
