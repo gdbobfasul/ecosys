@@ -849,11 +849,6 @@
      "more": 2
     },
     {
-     "type": "code",
-     "text": "const input = document.getElementById(\"price\");\nconst status = document.getElementById(\"status\");\n\ninput.addEventListener(\"change\", (e) => {\n  const value = parseFloat(e.target.value);\n  if (isNaN(value) || value <= 0) {\n    status.textContent = \"Грешка: въведи положително число\";\n    status.style.color = \"red\";\n  } else {\n    status.textContent = \"Валидна цена: \" + value;\n    status.style.color = \"green\";\n  }\n});",
-     "more": 2
-    },
-    {
      "type": "check",
      "items": [
       {

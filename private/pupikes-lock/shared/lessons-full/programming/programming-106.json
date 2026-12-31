@@ -290,7 +290,7 @@
     },
     {
      "type": "code",
-     "text": "const box = document.querySelector('.box');\n\n// Първоначално състояние от CSS: бял фон\n// Промяна чрез JS\nbox.style.backgroundColor = 'yellow';\n\n// Връщане към CSS стила\nbox.style.backgroundColor = '';\n\n// Четенe на текущата стойност\nconsole.log(box.style.backgroundColor); // Излиза 'yellow' или ''"
+     "text": "const box = document.querySelector('.box');\n\n// Първоначално състояние от CSS: бял фон\n// Промяна чрез JS\nbox.style.backgroundColor = 'yellow';\n\n// Връщане към CSS стила\nbox.style.backgroundColor = '';\n\n// Четене на текущата стойност\nconsole.log(box.style.backgroundColor); // Излиза 'yellow' или ''"
     },
     {
      "type": "text",
@@ -317,7 +317,7 @@
     },
     {
      "type": "code",
-     "text": "const box = document.querySelector('.box');\n\n// 1. Четенe преди промяна (CSS има blue)\nconsole.log(box.style.backgroundColor); // \"\"\n\n// 2. Задаване на inline стил\nbox.style.backgroundColor = 'red';\nconsole.log(box.style.backgroundColor); // \"red\"\n\n// 3. Премахване на inline стила\nbox.style.backgroundColor = '';\nconsole.log(box.style.backgroundColor); // \"\"\n\n// 4. Проверка дали стилът е активен\nif (box.style.backgroundColor === 'red') {\n  console.log('Стилът е активен');\n} else {\n  console.log('Стилът не е активен или е празен');\n}",
+     "text": "const box = document.querySelector('.box');\n\n// 1. Четене преди промяна (CSS има blue)\nconsole.log(box.style.backgroundColor); // \"\"\n\n// 2. Задаване на inline стил\nbox.style.backgroundColor = 'red';\nconsole.log(box.style.backgroundColor); // \"red\"\n\n// 3. Премахване на inline стила\nbox.style.backgroundColor = '';\nconsole.log(box.style.backgroundColor); // \"\"\n\n// 4. Проверка дали стилът е активен\nif (box.style.backgroundColor === 'red') {\n  console.log('Стилът е активен');\n} else {\n  console.log('Стилът не е активен или е празен');\n}",
      "more": 2
     },
     {

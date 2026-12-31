@@ -561,7 +561,7 @@
     },
     {
      "type": "code",
-     "text": "<!-- Грешна структура: обвивка около nav -->\n<header>\n  <a class=\"logo\" href=\"#top\">Моето портфолио</a>\n  <div class=\"menu-wrapper\">\n    <nav>\n      <a href=\"#about\">За мен</a>\n      <a href=\"#projects\">Проекти</a>\n    </nav>\n  </div>\n</header>\n\n<!-- Правилна структура: nav е директно дете на header -->\n<header>\n  <a class=\"logo\" href=\"#top\">Моето портфолио</a>\n  <nav>\n    <a href=\"#about\">За мен</a>\n    <a href=\"#projects\">Проекти</a>\n  </nav>\n</header>",
+     "text": "<!-- Излишна обвивка около nav -->\n<header>\n  <a class=\"logo\" href=\"#top\">Моето портфолио</a>\n  <div class=\"menu-wrapper\">\n    <nav>\n      <a href=\"#about\">За мен</a>\n      <a href=\"#projects\">Проекти</a>\n    </nav>\n  </div>\n</header>\n\n<!-- По-добре: nav е пряко дете на header -->\n<header>\n  <a class=\"logo\" href=\"#top\">Моето портфолио</a>\n  <nav>\n    <a href=\"#about\">За мен</a>\n    <a href=\"#projects\">Проекти</a>\n  </nav>\n</header>",
      "more": 2
     },
     {

@@ -557,11 +557,6 @@
      "more": 2
     },
     {
-     "type": "code",
-     "text": "/* Грешен подход: em за глобални стилове */\n.button {\n  padding: 1em; /* Зависи от font-size на .button */\n}\n\n.button-small {\n  font-size: 12px;\n  padding: 1em; /* 12px padding */\n}\n\n.button-large {\n  font-size: 24px;\n  padding: 1em; /* 24px padding */\n}\n\n/* Правилен подход: rem за глобални стилове */\n.button {\n  padding: 1rem; /* Винаги 16px (ако html е 16px) */\n}",
-     "more": 2
-    },
-    {
      "type": "check",
      "items": [
       {

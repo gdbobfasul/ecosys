@@ -1045,11 +1045,6 @@
     },
     {
      "type": "code",
-     "text": "const userInput = \"<b>Скидка</b> 50%\";\n\n// Опасен подход\nconst div1 = document.createElement(\"div\");\ndiv1.innerHTML = userInput;\n\n// Безопасен подход\nconst div2 = document.createElement(\"div\");\ndiv2.textContent = userInput;\n\ndocument.body.appendChild(div1);\ndocument.body.appendChild(div2);",
-     "more": 2
-    },
-    {
-     "type": "code",
      "text": "div1: Скидка 50% (Скидка е удебелена)\ndiv2: <b>Скидка</b> 50% (всичко е обикновен текст)",
      "more": 2
     }

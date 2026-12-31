@@ -146,7 +146,7 @@
     },
     {
      "type": "code",
-     "text": "const user = {\n  name: \"Мира\",\n  age: 25,\n  hobbies: [\"четенe\", \"музика\"],\n  address: {\n    city: \"София\",\n    street: \"Цар Освободител 1\"\n  }\n};\n\nconst jsonText = JSON.stringify(user);\nconsole.log(jsonText);\n\n// Резултат:\n// {\"name\":\"Мира\",\"age\":25,\"hobbies\":[\"четенe\",\"музика\"],\"address\":{\"city\":\"София\",\"street\":\"Цар Освободител 1\"}}"
+     "text": "const user = {\n  name: \"Мира\",\n  age: 25,\n  hobbies: [\"четене\", \"музика\"],\n  address: {\n    city: \"София\",\n    street: \"Цар Освободител 1\"\n  }\n};\n\nconst jsonText = JSON.stringify(user);\nconsole.log(jsonText);\n\n// Резултат:\n// {\"name\":\"Мира\",\"age\":25,\"hobbies\":[\"четене\",\"музика\"],\"address\":{\"city\":\"София\",\"street\":\"Цар Освободител 1\"}}"
     },
     {
      "type": "text",
