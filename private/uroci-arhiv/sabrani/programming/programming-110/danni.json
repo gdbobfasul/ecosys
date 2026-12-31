@@ -1,0 +1,66 @@
+{
+ "id": "programming-110",
+ "title": "localStorage: данни в браузъра",
+ "course": "programming",
+ "words": 781,
+ "why": "",
+ "sources": [
+  {
+   "title": "JSON.stringify() - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify",
+   "used": true
+  },
+  {
+   "title": "Web Storage Explained – How to Use localStorage and sessionStorage in JavaScript Projects",
+   "url": "https://www.freecodecamp.org/news/web-storage-localstorage-vs-sessionstorage-in-javascript/",
+   "used": true
+  },
+  {
+   "title": "Difference Between Local Storage, Session Storage And Cookies - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/difference-between-local-storage-session-storage-and-cookies/",
+   "used": true
+  },
+  {
+   "title": "How to store and retrieve objects in HTML5 localStorage/sessionStorage",
+   "url": "https://stackoverflow.com/questions/2010892/how-to-store-and-retrieve-objects-in-html5-localstorage-sessionstorage",
+   "used": true
+  },
+  {
+   "title": "Web storage",
+   "url": "https://en.wikipedia.org/wiki/Web_storage",
+   "used": true
+  },
+  {
+   "title": "storage.local - Mozilla | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/storage/local",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "sticky-note",
+   "caption": "Липсваща бележка, която служи като визуална аналогия за временното съхранение на данни в браузъра.",
+   "search": "Sticky note",
+   "by": "DangApricot (Erik Breedon)",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PostItNotePad.JPG"
+  },
+  {
+   "id": "diary",
+   "caption": "Дневник, който символизира постоянното записване на информация за по-късно използване.",
+   "search": "Diary",
+   "by": "Rodrigo Galindez",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Diary_of_a_Young_Girl_at_the_Anne_Frank_Zentrum.jpg"
+  },
+  {
+   "id": "envelope",
+   "caption": "Плик, който илюстрира опаковането на данни (JSON) преди изпращане или съхранение.",
+   "search": "Envelope",
+   "by": "No machine-readable author provided. JuMiNi~commonswiki assumed (based on copyri",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:DIN_lang_-_Letter_Window.JPG"
+  }
+ ],
+ "sentences": []
+}

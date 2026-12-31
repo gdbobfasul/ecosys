@@ -1,0 +1,304 @@
+{
+ "id": "programming_m3-026-sat",
+ "slides": [
+  {
+   "title": "Търсене по име: какво ще направим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В проекта „Дневник с оценки“ можеш да добавяш курсисти и да ги показваш. Едно нещо липсва. Rosi получава нова оценка. Как я записваш при точния човек?\nДнес ще направиш точно това. Пишеш име, програмата намира курсиста, пита за оценка и я добавя."
+    },
+    {
+     "type": "text",
+     "text": "Припомни си три неща, защото ще ти трябват:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Запис (record): пази заедно името, оценките и техния брой.",
+      "Масив от записи: заетите места са от 1 до StudentCount.",
+      "GradeCount: колко от петте места за оценки са попълнени.",
+      "Функция: връща стойност. Процедура: върши работа и не връща стойност.",
+      "var пред параметър: подпрограмата променя оригинала, а не копие."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Име",
+       "text": "Пишеш кого търсиш"
+      },
+      {
+       "title": "Търсене",
+       "text": "FindStudent връща номер или 0"
+      },
+      {
+       "title": "Проверка",
+       "text": "При 0 няма такъв курсист"
+      },
+      {
+       "title": "Оценка",
+       "text": "AddGrade я добавя в записа"
+      },
+      {
+       "title": "Показване",
+       "text": "ShowOne изписва резултата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ще работиш в нов файл, например find.pas. Така проектът ти остава непокътнат. Двама курсисти ще бъдат записани направо в кода. Така няма да ги въвеждаш при всяко пускане.\nИмената пиши на латиница. Ако съобщенията на кирилица излизат като странни знаци, запази файла като UTF-8. После изпълни chcp 65001 в черния прозорец и пусни програмата от него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш StudentCount = 2. Кои места в Students са заети?",
+       "a": "Students[1] и Students[2]. Останалите още не са попълнени."
+      },
+      {
+       "q": "Защо тук ни трябва функция за търсенето?",
+       "a": "Защото искаме отговор обратно: на кое място е курсистът. Функцията връща това число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пълната програма за нова оценка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши трите части една под друга в един файл. Първата част описва данните и добавя пробни курсисти."
+    },
+    {
+     "type": "code",
+     "text": "program FindAndAdd;\n{$mode objfpc}{$H+}\ntype\n  TStudent = record\n    Name: string[30];\n    Grades: array[1..5] of integer;\n    GradeCount: integer;\n  end;\nvar\n  Students: array[1..100] of TStudent;\n  StudentCount, idx, g: integer;\n  wanted: string;\n\nprocedure AddTest(newName: string; g1, g2: integer);\nbegin\n  StudentCount := StudentCount + 1;\n  Students[StudentCount].Name := newName;\n  Students[StudentCount].Grades[1] := g1;\n  Students[StudentCount].Grades[2] := g2;\n  Students[StudentCount].GradeCount := 2;\nend;"
+    },
+    {
+     "type": "text",
+     "text": "Втората част търси, добавя и показва."
+    },
+    {
+     "type": "code",
+     "text": "function FindStudent(who: string): integer;\nvar i: integer;\nbegin\n  FindStudent := 0;\n  for i := 1 to StudentCount do\n    if Students[i].Name = who then\n    begin\n      FindStudent := i;\n      Exit;\n    end;\nend;\nprocedure AddGrade(var s: TStudent; mark: integer);\nbegin\n  if (mark < 2) or (mark > 6) then\n    WriteLn('Оценката трябва да е от 2 до 6.')\n  else if s.GradeCount = 5 then\n    WriteLn('Няма място за нова оценка.')\n  else\n  begin\n    s.GradeCount := s.GradeCount + 1;\n    s.Grades[s.GradeCount] := mark;\n    WriteLn('Добавена оценка ', mark, '.');\n  end;\nend;"
+    },
+    {
+     "type": "code",
+     "text": "procedure ShowOne(s: TStudent);\nvar j: integer;\nbegin\n  Write(s.Name, ':');\n  for j := 1 to s.GradeCount do\n    Write(' ', s.Grades[j]);\n  WriteLn;\nend;"
+    },
+    {
+     "type": "text",
+     "text": "Третата част е главната програма. Тя свързва всичко."
+    },
+    {
+     "type": "code",
+     "text": "begin\n  StudentCount := 0;\n  AddTest('Rosi', 5, 4);\n  AddTest('Niki', 3, 6);\n  Write('Кого търсиш: ');\n  ReadLn(wanted);\n  idx := FindStudent(wanted);\n  if idx = 0 then\n    WriteLn('Няма такъв курсист.')\n  else\n  begin\n    Write('Нова оценка: ');\n    ReadLn(g);\n    AddGrade(Students[idx], g);\n    ShowOne(Students[idx]);\n  end;\nend."
+    }
+   ]
+  },
+  {
+   "title": "Програмата ред по ред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Данните\nTStudent е познатият запис от проекта. Name побира до 30 знака. Grades има пет места. GradeCount казва колко от тях са заети.\nidx ще пази номера на намерения курсист. wanted е името, което търсиш. g е новата оценка."
+    },
+    {
+     "type": "text",
+     "text": "AddTest\nТази процедура само пести писане. Увеличава StudentCount с 1. После попълва новото място: име, две оценки и GradeCount := 2. В истинския дневник тази работа се върши от AddStudent."
+    },
+    {
+     "type": "text",
+     "text": "FindStudent\nПърво слагаме резултат 0. Това значи „не е намерен“.\nЦикълът минава през заетите места от 1 до StudentCount.\nАко името съвпадне, записваме номера i като резултат. Exit спира функцията веднага, защото няма смисъл да търсим нататък.\nАко цикълът свърши без съвпадение, резултатът остава 0."
+    },
+    {
+     "type": "text",
+     "text": "AddGrade\nvar s: TStudent значи, че процедурата работи със самия запис от масива. Без var тя би получила копие.\nПървата проверка спира оценки извън 2 до 6. Втората пази масива: шесто място няма.\nЧак тогава увеличаваме GradeCount и пишем оценката на новото място. Редът има значение: първо броят, после записът."
+    },
+    {
+     "type": "text",
+     "text": "Главната програма\nStudentCount := 0 започва с празен списък. Двете извиквания на AddTest добавят Rosi и Niki.\nReadLn(wanted) чете името. FindStudent връща номера му.\nПроверяваме за 0, преди да пипаме масива. Students[0] не съществува.\nAddGrade получава Students[idx], тоест точно намерения курсист."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща FindStudent('Rosi')?",
+       "a": "1. Rosi е добавена с първото извикване на AddTest, значи е на място 1."
+      },
+      {
+       "q": "Какво би станало без реда FindStudent := 0?",
+       "a": "При липсващо име резултатът на функцията не е зададен. Може да излезе случайно число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пускане и малки опити",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Компилирай и пусни. Напиши Niki, после 5. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Кого търсиш: Niki\nНова оценка: 5\nДобавена оценка 5.\nNiki: 3 6 5"
+    },
+    {
+     "type": "text",
+     "text": "Niki имаше 3 и 6. Новата оценка отиде на трето място. GradeCount вече е 3.\nСега пусни програмата още три пъти и гледай какво се променя."
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: напиши niki с малка буква."
+    },
+    {
+     "type": "code",
+     "text": "Кого търсиш: niki\nНяма такъв курсист."
+    },
+    {
+     "type": "text",
+     "text": "За Паскал 'n' и 'N' са различни знаци. Затова двата низа не са равни."
+    },
+    {
+     "type": "text",
+     "text": "Опит 2: търси Rosi и въведи 8."
+    },
+    {
+     "type": "code",
+     "text": "Кого търсиш: Rosi\nНова оценка: 8\nОценката трябва да е от 2 до 6.\nRosi: 5 4"
+    },
+    {
+     "type": "text",
+     "text": "Проверката спря грешната оценка. Записът остана същият."
+    },
+    {
+     "type": "text",
+     "text": "Опит 3: добави в главната програма ред AddTest('Vili', 6, 6); под реда за Niki. Пусни и потърси Vili с нова оценка 4. Трябва да видиш Vili: 6 6 4."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Промените от опит 2 остават ли след ново пускане?",
+       "a": "Тази програма не пише във файл. При всяко пускане данните идват наново от AddTest. В проекта това се решава със SaveAll."
+      },
+      {
+       "q": "Кое име ще намери FindStudent, ако има двама с име Niki?",
+       "a": "Първия по ред. Exit спира търсенето при първото съвпадение."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: поправяне на оценка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Случва се да запишеш грешна оценка. Добави процедура ChangeGrade, която сменя оценка по нейния номер.\nИзисквания:\n1. Приема записа, номер на оценката и новата стойност.\n2. Отказва номер, по-малък от 1 или по-голям от GradeCount.\n3. Отказва оценка извън 2 до 6.\n4. Главната програма показва оценките преди и след поправката.\nПодсказка: GradeCount не се променя, защото не добавяш ново място.\nОпитай, преди да погледнеш решението отдолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Сложи процедурата под ShowOne, преди главния begin:"
+    },
+    {
+     "type": "code",
+     "text": "procedure ChangeGrade(var s: TStudent; num, mark: integer);\nbegin\n  if (num < 1) or (num > s.GradeCount) then\n    WriteLn('Няма оценка с такъв номер.')\n  else if (mark < 2) or (mark > 6) then\n    WriteLn('Оценката трябва да е от 2 до 6.')\n  else\n    s.Grades[num] := mark;\nend;"
+    },
+    {
+     "type": "text",
+     "text": "Добави num: integer; в раздела var. После замени главната програма:"
+    },
+    {
+     "type": "code",
+     "text": "begin\n  StudentCount := 0;\n  AddTest('Rosi', 5, 4);\n  AddTest('Niki', 3, 6);\n  Write('Кого търсиш: ');\n  ReadLn(wanted);\n  idx := FindStudent(wanted);\n  if idx = 0 then\n    WriteLn('Няма такъв курсист.')\n  else\n  begin\n    ShowOne(Students[idx]);\n    Write('Номер на оценката: ');\n    ReadLn(num);\n    Write('Вярната оценка: ');\n    ReadLn(g);\n    ChangeGrade(Students[idx], num, g);\n    ShowOne(Students[idx]);\n  end;\nend."
+    },
+    {
+     "type": "code",
+     "text": "Кого търсиш: Rosi\nRosi: 5 4\nНомер на оценката: 2\nВярната оценка: 6\nRosi: 5 6"
+    },
+    {
+     "type": "text",
+     "text": "Втората оценка беше 4 и стана 6. Пробвай и номер 3. Ще видиш „Няма оценка с такъв номер.“, защото Rosi има само две оценки."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва var\nНапиши AddGrade(s: TStudent; mark: integer) без var и пусни първата главна програма. Съобщение за грешка няма. Излиза това:"
+    },
+    {
+     "type": "code",
+     "text": "Кого търсиш: Niki\nНова оценка: 5\nДобавена оценка 5.\nNiki: 3 6"
+    },
+    {
+     "type": "text",
+     "text": "Процедурата е променила копие. Копието изчезва, когато тя свърши. Оправяне: върни var пред s."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: точка и запетая пред else"
+    },
+    {
+     "type": "code",
+     "text": "if idx = 0 then\n  WriteLn('Няма такъв курсист.');   // тук ; е излишна\nelse"
+    },
+    {
+     "type": "code",
+     "text": "Fatal: Syntax error, \";\" expected but \"ELSE\" found"
+    },
+    {
+     "type": "text",
+     "text": "Точката и запетаята приключва целия if. След това else няма към какво да се закачи. Махни знака пред else."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: функцията е под мястото, където я викаш"
+    },
+    {
+     "type": "code",
+     "text": "Error: Identifier not found \"FindStudent\""
+    },
+    {
+     "type": "text",
+     "text": "Компилаторът чете отгоре надолу. Премести FindStudent над главния begin. Провери и дали името е изписано еднакво на двете места."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: букви вместо число\nНа въпроса за оценка напиши five. Програмата спира с Runtime error 106. Това значи невалиден числов формат.\nОправяне: добави uses SysUtils; под реда с $mode. Добави text: string; в раздела var. После чети оценката така:"
+    },
+    {
+     "type": "code",
+     "text": "ReadLn(text);\ng := StrToIntDef(Trim(text), 0);"
+    },
+    {
+     "type": "text",
+     "text": "При five в g влиза 0. AddGrade отказва нулата със съобщение и програмата продължава."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Програмата казва „Добавена оценка“, а оценката я няма. Къде гледаш първо?",
+       "a": "В заглавието на AddGrade. Най-вероятно липсва var."
+      },
+      {
+       "q": "Защо при StrToIntDef даваме 0 за резервна стойност?",
+       "a": "0 не е валидна оценка. Проверката в AddGrade я отказва."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути: към find.pas добави процедура RemoveLast(var s: TStudent), която маха последната оценка на намерения курсист. Ако GradeCount е 0, изпиши „Няма оценки.“. Иначе намали GradeCount с 1. Извикай я за Niki и покажи записа преди и след това: трябва да видиш Niki: 3 6, а после Niki: 3. Извикай я още два пъти и провери съобщението."
+}

@@ -1,0 +1,243 @@
+{
+ "id": "programming_m3-026-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: записи и процедури",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 6 задачи, от лесна към трудна. Всяка е отделна програма в отделен файл.\nПърво прочети условието. После пиши и пускай. Подсказката е за момента, в който зациклиш. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: дебела или тънка книга\nНаправи запис TBook с поле Title (заглавие) и поле Pages (страници). Въведи една книга от клавиатурата. Ако страниците са над 300, изпиши, че книгата е дебела. Иначе изпиши, че е тънка.\nПример: Dune и 412 дават „Dune е дебела книга.“\nПодсказка: полетата се четат поотделно: ReadLn(b.Title) и ReadLn(b.Pages)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: най-скъпият артикул\nВъведи 3 артикула. Всеки има име и цена (цяло число). Изпиши името и цената на най-скъпия.\nПример: pen 2, bag 30, map 7 дават bag с цена 30.\nПодсказка: пази номера на най-скъпия досега в променлива best. Започни с 1 и сравнявай с останалите."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: точки в турнир\nОтборът Sokol има име и точки. Напиши процедура AddMatch, която получава отбора и резултата от мач. Победа носи 3 точки, равенство носи 1, загуба носи 0.\nИзиграй мачовете 2:0, 1:1 и 0:3. Изпиши точките накрая.\nПодсказка: процедурата трябва да променя оригиналния запис. Коя дума се пише пред параметъра?"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко точки очакваш за Sokol след трите мача?",
+       "a": "4. Победата дава 3, равенството дава 1, загубата дава 0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "program BookInfo;\ntype\n  TBook = record\n    Title: string[40];\n    Pages: integer;\n  end;\nvar\n  b: TBook;\nbegin\n  Write('Заглавие: ');\n  ReadLn(b.Title);\n  Write('Страници: ');\n  ReadLn(b.Pages);\n  if b.Pages > 300 then\n    WriteLn(b.Title, ' е дебела книга.')\n  else\n    WriteLn(b.Title, ' е тънка книга.');\nend."
+    },
+    {
+     "type": "text",
+     "text": "Записът държи двете данни за книгата заедно. Условието е „над 300“, затова знакът е >. Книга с точно 300 страници излиза тънка. Пред else няма точка и запетая."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2"
+    },
+    {
+     "type": "code",
+     "text": "program TopPrice;\ntype\n  TItem = record\n    Name: string[20];\n    Price: integer;\n  end;\nvar\n  items: array[1..3] of TItem;\n  i, best: integer;\nbegin\n  for i := 1 to 3 do\n  begin\n    Write('Име: ');\n    ReadLn(items[i].Name);\n    Write('Цена: ');\n    ReadLn(items[i].Price);\n  end;\n  best := 1;\n  for i := 2 to 3 do\n    if items[i].Price > items[best].Price then\n      best := i;\n  WriteLn('Най-скъпо: ', items[best].Name, ' - ', items[best].Price);\nend."
+    },
+    {
+     "type": "text",
+     "text": "best пази номер, а не цена. Така накрая имаш и името, и цената. Вторият цикъл започва от 2, защото първият артикул вече е избран. При две еднакви най-високи цени остава първата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3"
+    },
+    {
+     "type": "code",
+     "text": "program Tournament;\ntype\n  TTeam = record\n    Name: string[20];\n    Points: integer;\n  end;\nvar\n  t: TTeam;\nprocedure AddMatch(var team: TTeam; own, other: integer);\nbegin\n  if own > other then\n    team.Points := team.Points + 3\n  else if own = other then\n    team.Points := team.Points + 1;\nend;\nbegin\n  t.Name := 'Sokol';\n  t.Points := 0;\n  AddMatch(t, 2, 0);\n  AddMatch(t, 1, 1);\n  AddMatch(t, 0, 3);\n  WriteLn(t.Name, ': ', t.Points);\nend."
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза Sokol: 4. Думата var позволява точките да се натрупват в t. При загуба нито едно условие не е вярно и точките не се променят. Опитай да махнеш var: ще излезе Sokol: 0."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: низове и файлове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: разделяне на ред\nПотребителят пише един ред във вида клуб;брой, например Chess;12. Раздели го на име и число. Изпиши двете.\nАко няма точка и запетая, изпиши съобщение. Ако вместо брой има букви, също изпиши съобщение.\nПодсказка: Pos намира разделителя, Copy взима частите, StrToIntDef с резервна стойност -1 хваща грешния брой. Трябва ти uses SysUtils."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: най-добър скок\nВъведи 4 скока в сантиметри. Запиши ги във файла jumps.txt, всеки на отделен ред. Затвори файла. После го отвори за четене и намери най-дългия скок.\nПример: 310, 345, 298, 330 дават 345.\nПодсказка: редът е Assign, Rewrite, WriteLn, Close, после Reset, цикъл while not Eof, Close."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: класация\nЧетирима бегачи имат точки: Eli 14, Boyan 22, Dari 9, Kalin 18. Запиши ги в масив от записи направо в кода. Подреди ги от най-много към най-малко точки. Изпиши класацията на екрана и във файла rank.txt, с номер на мястото.\nПодсказка: ползвай метода на мехурчето. Разменяй целите записи чрез временна променлива от същия тип. За низходящ ред разменяш, когато лявото е по-малко от дясното."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 6 се разменят целите записи, а не само точките?",
+       "a": "Иначе точките ще се преместят, а имената ще останат на старите места. Всеки ще получи чужд резултат."
+      },
+      {
+       "q": "Защо в задача 5 затваряш файла, преди да го четеш?",
+       "a": "Close дописва данните на диска. След него Reset отваря файла отначало за четене."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "program SplitLine;\n{$mode objfpc}{$H+}\nuses SysUtils;\nvar\n  line, club: string;\n  p, members: integer;\nbegin\n  Write('Ред (клуб;брой): ');\n  ReadLn(line);\n  p := Pos(';', line);\n  if p = 0 then\n    WriteLn('Липсва точка и запетая.')\n  else\n  begin\n    club := Copy(line, 1, p - 1);\n    members := StrToIntDef(Trim(Copy(line, p + 1, Length(line) - p)), -1);\n    if members < 0 then\n      WriteLn('Броят не е верен.')\n    else\n      WriteLn('Клуб: ', club, ', членове: ', members);\n  end;\nend."
+    },
+    {
+     "type": "text",
+     "text": "За Chess;12 Pos връща 6. Името са първите 5 знака, а след разделителя остава 12. Резервната стойност е -1, защото 0 членове е възможен брой."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "program Jumps;\n{$mode objfpc}{$H+}\nvar\n  f: TextFile;\n  i, x, best: integer;\nbegin\n  Assign(f, 'jumps.txt');\n  Rewrite(f);\n  for i := 1 to 4 do\n  begin\n    Write('Скок ', i, ' в см: ');\n    ReadLn(x);\n    WriteLn(f, x);\n  end;\n  Close(f);\n  best := 0;\n  Reset(f);\n  while not Eof(f) do\n  begin\n    ReadLn(f, x);\n    if x > best then best := x;\n  end;\n  Close(f);\n  WriteLn('Най-добър скок: ', best, ' см');\nend."
+    },
+    {
+     "type": "text",
+     "text": "best започва от 0, защото всеки скок е по-дълъг. Отвори jumps.txt с Notepad: вътре има четири реда с числа."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: напиши двете части в един файл."
+    },
+    {
+     "type": "code",
+     "text": "program Ranking;\n{$mode objfpc}{$H+}\ntype\n  TRunner = record\n    Name: string[20];\n    Points: integer;\n  end;\nvar\n  r: array[1..4] of TRunner;\n  t: TRunner;\n  i, j: integer;\n  f: TextFile;\nprocedure SetRunner(k: integer; n: string; p: integer);\nbegin\n  r[k].Name := n;\n  r[k].Points := p;\nend;"
+    },
+    {
+     "type": "code",
+     "text": "begin\n  SetRunner(1, 'Eli', 14);\n  SetRunner(2, 'Boyan', 22);\n  SetRunner(3, 'Dari', 9);\n  SetRunner(4, 'Kalin', 18);\n  for i := 1 to 3 do\n    for j := 1 to 4 - i do\n      if r[j].Points < r[j + 1].Points then\n      begin\n        t := r[j];\n        r[j] := r[j + 1];\n        r[j + 1] := t;\n      end;\n  Assign(f, 'rank.txt');\n  Rewrite(f);\n  for i := 1 to 4 do\n  begin\n    WriteLn(i, '. ', r[i].Name, ' ', r[i].Points);\n    WriteLn(f, i, '. ', r[i].Name, ' ', r[i].Points);\n  end;\n  Close(f);\nend."
+    },
+    {
+     "type": "code",
+     "text": "1. Boyan 22\n2. Kalin 18\n3. Eli 14\n4. Dari 9"
+    },
+    {
+     "type": "text",
+     "text": "Същите четири реда са и в rank.txt. WriteLn с f отпред пише във файла, а без f пише на екрана."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата тема и я напиши отново без да гледаш решението."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Трябва ти",
+      "Ползваш",
+      "Задача"
+     ],
+     "rows": [
+      [
+       "Различни данни за едно нещо",
+       "record",
+       "1"
+      ],
+      [
+       "Най-голяма стойност в масив",
+       "номер best",
+       "2"
+      ],
+      [
+       "Промяна на оригинала",
+       "var параметър",
+       "3"
+      ],
+      [
+       "Разделяне на низ",
+       "Pos и Copy",
+       "4"
+      ],
+      [
+       "Данни на диска",
+       "TextFile",
+       "5"
+      ],
+      [
+       "Подреждане",
+       "метод на мехурчето",
+       "6"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как достъпваш цената на втория артикул в масива items?",
+       "a": "items[2].Price. Първо номерът в масива, после точка и полето."
+      },
+      {
+       "q": "Каква е разликата между параметър със и без var?",
+       "a": "С var подпрограмата променя оригинала. Без var работи с копие."
+      },
+      {
+       "q": "Какво връща Pos(';', 'abc')?",
+       "a": "0, защото в низа няма точка и запетая."
+      },
+      {
+       "q": "Какво връща Copy('Chess;12', 1, 5)?",
+       "a": "Chess: 5 знака, започвайки от първия."
+      },
+      {
+       "q": "Какво става със стар файл при Rewrite?",
+       "a": "Съдържанието му се изтрива и записването започва отначало."
+      },
+      {
+       "q": "Какво показва Eof(f)?",
+       "a": "True, когато четенето е стигнало края на файла."
+      },
+      {
+       "q": "Колко минавания на външния цикъл правим за 4 елемента?",
+       "a": "3, тоест с един по-малко от броя на елементите."
+      },
+      {
+       "q": "Защо StrToIntDef е по-безопасна от StrToInt за въведен текст?",
+       "a": "При невалиден текст връща резервната стойност. StrToInt спира програмата с грешка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути: направи програма за тренировки. Въведи минутите за 5 дни и ги запиши във файла training.txt, по едно число на ред. После прочети файла и изпиши общо минутите и в колко дни са поне 30. Проверка: за 20, 30, 45, 10, 60 резултатът е общо 165 минути и 3 дни."
+}
