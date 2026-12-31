@@ -855,7 +855,7 @@
     },
     {
      "type": "code",
-     "text": "text = \"-2,5\"\n# 1. Сменяме запетаята с точка\nstep1 = text.replace(\",\", \".\")\nprint(f\"След смяна на запетаята: {step1}\")\n\n# 2. Махаме минуса (ако има)\nstep2 = step1.removeprefix(\"-\")\nprint(f\"След махане на минуса: {step2}\")\n\n# 3. Махаме първата точка\ncheck = step2.replace(\".\", \"\", 1)\nprint(f\"За проверка (само цифри): {check}\")\n\n# 4. Проверяваме дали са само цифри\nif check.isdigit():\n    print(\"Валидно число.\")\n    a = float(text)\n    print(f\"Преобразувано: {a}\")",
+     "text": "text = \"-2,5\"\n# 1. Сменяме запетаята с точка\nstep1 = text.replace(\",\", \".\")\nprint(f\"След смяна на запетаята: {step1}\")\n\n# 2. Махаме минуса (ако има)\nstep2 = step1.removeprefix(\"-\")\nprint(f\"След махане на минуса: {step2}\")\n\n# 3. Махаме първата точка\ncheck = step2.replace(\".\", \"\", 1)\nprint(f\"За проверка (само цифри): {check}\")\n\n# 4. Проверяваме дали са само цифри\nif check.isdigit():\n    print(\"Валидно число.\")\n    a = float(step1)\n    print(f\"Преобразувано: {a}\")",
      "more": 2
     },
     {

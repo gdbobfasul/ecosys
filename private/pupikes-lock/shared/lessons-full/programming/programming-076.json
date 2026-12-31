@@ -357,17 +357,17 @@
     },
     {
      "type": "code",
-     "text": "from models import Book\nfrom library import Library\n\nlib = Library()\nlib.add_book(Book(1, \"Под игото\", \"Иван Вазов\"))\n\ntry:\n    lib.add_book(Book(1, \"Тютюн\", \"Димитър Димов\"))\nexcept Exception as e:\n    print(\"Пойма грешка:\", e)\n\nprint(\"Книга 1:\", lib.get_book(1).title)",
+     "text": "from models import Book\nfrom library import Library\n\nlib = Library()\nlib.add_book(Book(1, \"Под игото\", \"Иван Вазов\"))\n\ntry:\n    lib.add_book(Book(1, \"Тютюн\", \"Димитър Димов\"))\nexcept Exception as e:\n    print(\"Хваната грешка:\", e)\n\n# get_book идва на следващата страница,\n# затова тук гледаме направо в речника\nprint(\"Книга 1:\", lib._books[1].title)",
      "more": 2
     },
     {
      "type": "text",
-     "text": "В опита по-горе използвахме try / except, за да хванем грешката. Това е широко мрежа. В реалния код е по-добре да хващаш конкретното изключение, което очакваш, в случая DuplicateIdError. Така ако се появи друга, неочаквана грешка, тя няма да бъде скрита.\n\nЕто как изглежда по-точният код. Първо добавяме книгата успешно. После опитваме да добавим друга книга със същия номер 1. Хванаме точно DuplicateIdError. Накрая проверяваме какво е запазено в библиотеката. Трябва да е първата книга, „Под игото“, а не втората.",
+     "text": "В опита по-горе използвахме try / except, за да хванем грешката. Това е широка мрежа. В реалния код е по-добре да хващаш конкретното изключение, което очакваш, в случая DuplicateIdError. Така ако се появи друга, неочаквана грешка, тя няма да бъде скрита.\n\nЕто как изглежда по-точният код. Първо добавяме книгата успешно. После опитваме да добавим друга книга със същия номер 1. Хващаме точно DuplicateIdError. Накрая проверяваме какво е запазено в библиотеката. Трябва да е първата книга, „Под игото“, а не втората.",
      "more": 2
     },
     {
      "type": "code",
-     "text": "from models import Book\nfrom library import Library\nfrom errors import DuplicateIdError\n\nlib = Library()\nlib.add_book(Book(1, \"Под игото\", \"Иван Вазов\"))\n\ntry:\n    lib.add_book(Book(1, \"Тютюн\", \"Димитър Димов\"))\nexcept DuplicateIdError as e:\n    print(\"Очаквана грешка:\", e)\n\nprint(\"Книга 1:\", lib.get_book(1).title)",
+     "text": "from models import Book\nfrom library import Library\nfrom errors import DuplicateIdError\n\nlib = Library()\nlib.add_book(Book(1, \"Под игото\", \"Иван Вазов\"))\n\ntry:\n    lib.add_book(Book(1, \"Тютюн\", \"Димитър Димов\"))\nexcept DuplicateIdError as e:\n    print(\"Очаквана грешка:\", e)\n\n# get_book идва на следващата страница,\n# затова тук гледаме направо в речника\nprint(\"Книга 1:\", lib._books[1].title)",
      "more": 2
     },
     {
@@ -584,7 +584,7 @@
     },
     {
      "type": "code",
-     "text": "from models import Book\nfrom library import Library\n\nlib = Library()\nb = Book(1, \"Тест\", \"Автор\")\nlib.add_book(b)\n\n# Преди заемане\nprint(\"Преди:\", b.is_available())\n\n# Заемане чрез библиотеката\nlib.borrow_book(1, 10)\n\n# След заемане: обектът b е същият, но състоянието му е променено\nprint(\"След:\", b.is_available())\nprint(\"Детайли:\", b)",
+     "text": "from models import Book, Reader\nfrom library import Library\n\nlib = Library()\nb = Book(1, \"Тест\", \"Автор\")\nlib.add_book(b)\nlib.add_reader(Reader(10, \"Мира\"))\n\n# Преди заемане\nprint(\"Преди:\", b.is_available())\n\n# Заемане чрез библиотеката\nlib.borrow_book(1, 10)\n\n# След заемане: обектът b е същият, но състоянието му е променено\nprint(\"След:\", b.is_available())\nprint(\"Детайли:\", b)",
      "more": 2
     }
    ]
@@ -619,7 +619,7 @@
     },
     {
      "type": "code",
-     "text": "from library import Library\nfrom models import Book, Reader\n\nlib = Library()\nlib.add_book(Book(1, \"Тест\", \"Автор\"))\nlib.add_reader(Reader(1, \"Читател\"))\n\n# Грешка в името на атрибута\ntry:\n    print(lib.get_book(1).titel)  # грешно име\nexcept LibraryError:\n    print(\"Хвана LibraryError\")\nexcept AttributeError as e:\n    print(\"Хвана AttributeError:\", e)",
+     "text": "from errors import LibraryError\nfrom library import Library\nfrom models import Book, Reader\n\nlib = Library()\nlib.add_book(Book(1, \"Тест\", \"Автор\"))\nlib.add_reader(Reader(1, \"Читател\"))\n\n# Грешка в името на атрибута\ntry:\n    print(lib.get_book(1).titel)  # грешно име\nexcept LibraryError:\n    print(\"Хвана LibraryError\")\nexcept AttributeError as e:\n    print(\"Хвана AttributeError:\", e)",
      "more": 2
     },
     {

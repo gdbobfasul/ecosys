@@ -869,12 +869,12 @@
     },
     {
      "type": "text",
-     "text": "В горния пример с DictWriter видя, че стойността \"химикал, син\" се записва в кавички, защото съдържа запетая. Това е правилното поведение на модула csv. Но има и обратен случай, който често обърква: ако в речника има ключ, който липсва в fieldnames, или ако стойността е None.\n\nАко добавиш нов ключ в речника, който не е посочен в fieldnames, DictWriter по подразбиране ще го игнорира. Например, ако имаш {\"product\": \"хляб\", \"price\": 0.95, \"weight\": 1.2}, а fieldnames е само [\"product\", \"price\"], колоната weight няма да се запише. Ако искаш да се запише, трябва да я добавиш в fieldnames.\n\nАко стойността е None, в CSV файла ще остане празно поле. Това е удобно, защото при четене с DictReader това ще се върне като низ \"\" (празен низ), а не като None. Ако искаш да запазиш текста \"None\", трябва да го напишеш ръчно.",
+     "text": "В горния пример с DictWriter видя, че стойността \"химикал, син\" се записва в кавички, защото съдържа запетая. Това е правилното поведение на модула csv. Но има и обратен случай, който често обърква: ако в речника има ключ, който липсва в fieldnames, или ако стойността е None.\n\nАко в речника има ключ, който не е посочен в fieldnames, DictWriter по подразбиране спира с грешка: ValueError: dict contains fields not in fieldnames: 'weight'. Ако искаш излишните ключове да се пропускат, добави extrasaction=\"ignore\". Например при {\"product\": \"хляб\", \"price\": 0.95, \"weight\": 1.2} и fieldnames само [\"product\", \"price\"] колоната weight няма да се запише. Ако искаш да се запише, добави я в fieldnames.\n\nАко стойността е None, в CSV файла ще остане празно поле. Това е удобно, защото при четене с DictReader това ще се върне като низ \"\" (празен низ), а не като None. Ако искаш да запазиш текста \"None\", трябва да го напишеш ръчно.",
      "more": 2
     },
     {
      "type": "code",
-     "text": "import csv\n\nproducts = [\n    {\"product\": \"хляб\", \"price\": 0.95, \"weight\": 1.2},\n    {\"product\": \"мляко\", \"price\": 1.35, \"weight\": None},\n]\n\nwith open(\"test_dict.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    # weight не е в fieldnames, затова се игнорира\n    writer = csv.DictWriter(f, fieldnames=[\"product\", \"price\"])\n    writer.writeheader()\n    writer.writerows(products)\n\nprint(\"Готово\")",
+     "text": "import csv\n\nproducts = [\n    {\"product\": \"хляб\", \"price\": 0.95, \"weight\": 1.2},\n    {\"product\": \"мляко\", \"price\": 1.35, \"weight\": None},\n]\n\nwith open(\"test_dict.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    # weight не е в fieldnames; extrasaction=\"ignore\" го пропуска\n    writer = csv.DictWriter(f, fieldnames=[\"product\", \"price\"],\n                            extrasaction=\"ignore\")\n    writer.writeheader()\n    writer.writerows(products)\n\nprint(\"Готово\")",
      "more": 2
     },
     {
@@ -884,7 +884,7 @@
     },
     {
      "type": "text",
-     "text": "Виж, че колоната weight изчезна напълно. Това не е грешка, а настройка. Ако искаш да я видиш, добави \"weight\" в списъка fieldnames. Тогава при втория ред, където weight е None, ще остане празно място след запетаята.\n\nОпитай сега да добавиш \"weight\" в fieldnames и да пуснеш кода пак. Във файла ще видиш новата колона. При реда с мляко, стойността е None, така че след запетаята няма да има нищо. Това е стандартният начин да се представят липсващи данни в CSV.",
+     "text": "Това е съдържанието на файла test_dict.csv. На екрана излиза само „Готово“. Колоната weight я няма заради extrasaction=\"ignore\". Ако искаш да я видиш, добави \"weight\" в списъка fieldnames. Тогава при втория ред, където weight е None, след запетаята няма да има нищо.\n\nОпитай сега да добавиш \"weight\" в fieldnames и да пуснеш кода пак. Във файла ще видиш новата колона. При реда с мляко, стойността е None, така че след запетаята няма да има нищо. Това е стандартният начин да се представят липсващи данни в CSV.",
      "more": 2
     },
     {

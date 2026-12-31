@@ -841,7 +841,7 @@
     },
     {
      "type": "code",
-     "text": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n    def transfer(self, other, amount):\n        if self.withdraw(amount):\n            other.deposit(amount)\n            print(f\"Превод от {self.owner} към {other.owner}: {amount} сом\")\n        else:\n            print(f\"Преводът от {self.owner} към {other.owner} е неуспешен\")\n\na = BankAccount(\"Иво\", 100)\nb = BankAccount(\"Дара\", 0)\na.transfer(b, 50)\na.transfer(b, 80)",
+     "text": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n    def deposit(self, amount):\n        self.balance += amount\n    def transfer(self, other, amount):\n        if self.withdraw(amount):\n            other.deposit(amount)\n            print(f\"Превод от {self.owner} към {other.owner}: {amount} сом\")\n        else:\n            print(f\"Преводът от {self.owner} към {other.owner} е неуспешен\")\n\na = BankAccount(\"Иво\", 100)\nb = BankAccount(\"Дара\", 0)\na.transfer(b, 50)\na.transfer(b, 80)",
      "more": 2
     },
     {

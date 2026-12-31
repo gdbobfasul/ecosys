@@ -718,7 +718,7 @@
     },
     {
      "type": "code",
-     "text": "data = [5, 2, 8, 1]\n\n# Грешка: sort връща None\nwrong = data.sort()\nprint(\"Грешен резултат:\", wrong)\n\n# Правилно: sorted връща нов списък\ncorrect = sorted(data)\nprint(\"Правилен резултат:\", correct)\n\n# Проверка: оригиналът не е променен от sorted\nprint(\"Оригиналът:\", data)",
+     "text": "data = [5, 2, 8, 1]\n\n# Грешка: sort връща None\nwrong = data.sort()\nprint(\"Грешен резултат:\", wrong)\n\n# Връщаме началния ред, защото sort вече го промени\ndata = [5, 2, 8, 1]\n\n# Правилно: sorted връща нов списък\ncorrect = sorted(data)\nprint(\"Правилен резултат:\", correct)\n\n# Проверка: оригиналът не е променен от sorted\nprint(\"Оригиналът:\", data)",
      "more": 2
     },
     {
