@@ -1,0 +1,190 @@
+{
+ "id": "programming-107-sun",
+ "slides": [
+  {
+   "title": "Три задачи за загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделен файл, например z1.html. На първия ред сложи <meta charset=\"UTF-8\">, после елементите и накрая <script>. Браузърът ще отвори такъв файл без проблем.\nПрави задачата, преди да отвориш следващия екран с решенията. Ако заседнеш, прочети подсказката и виж конзолата с F12."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Лампата\nНаправи бутон „Включи“ и абзац „В стаята е тъмно.“. При клик фонът на страницата става светложълт, абзацът казва „Лампата свети.“, а бутонът се преименува на „Изключи“. Следващият клик връща всичко обратно.\nПодсказка: пази състоянието в променлива let isOn = false. Операторът ! обръща true във false и обратно. Фонът се сменя с document.body.style.backgroundColor."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Цвят на текста\nНаправи падащо меню с три цвята и абзац „Пробен текст“. Щом избереш цвят, абзацът се оцветява.\nПодсказка: елементите са select и option. Всеки option има value с име на цвят на английски. Събитието е change, а избраното е в e.target.value."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Градуси\nНаправи числово поле за градуси по Целзий. Докато пишеш, под него се показва стойността по Фаренхайт с един знак след точката. При празно поле се показва „Въведи градуси“.\nФормулата е F = C × 9 / 5 + 32.\nПодсказка: събитието е input. Превърни текста в число с parseFloat и провери с isNaN."
+    },
+    {
+     "type": "text",
+     "text": "Преди да продължиш, изпробвай всяка задача поне два пъти: щракни лампата четири пъти, смени цветовете напред и назад, изтрий градусите до празно поле."
+    }
+   ]
+  },
+  {
+   "title": "Решения: лампа, цвят, градуси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<button id=\"lamp\">Включи</button>\n<p id=\"room\">В стаята е тъмно.</p>\n<script>\n  const btn = document.querySelector(\"#lamp\");\n  const room = document.querySelector(\"#room\");\n  let isOn = false;\n\n  btn.addEventListener(\"click\", () => {\n    isOn = !isOn;\n    if (isOn) {\n      btn.textContent = \"Изключи\";\n      room.textContent = \"Лампата свети.\";\n      document.body.style.backgroundColor = \"lightyellow\";\n    } else {\n      btn.textContent = \"Включи\";\n      room.textContent = \"В стаята е тъмно.\";\n      document.body.style.backgroundColor = \"white\";\n    }\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "isOn стои извън функцията, за да помни стойността между кликовете. isOn = !isOn я обръща, после if подрежда страницата според новото състояние. На екрана: първият клик дава жълт фон и бутон „Изключи“, вторият връща белия фон."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<select id=\"color\">\n  <option value=\"black\">Черен</option>\n  <option value=\"green\">Зелен</option>\n  <option value=\"blue\">Син</option>\n</select>\n<p id=\"sample\">Пробен текст</p>\n<script>\n  const menu = document.querySelector(\"#color\");\n  const sample = document.querySelector(\"#sample\");\n\n  menu.addEventListener(\"change\", (e) => {\n    sample.style.color = e.target.value;\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Потребителят вижда българската дума, а кодът получава value. Затова value е green, а не „Зелен“. На екрана: избираш „Син“ и абзацът посинява."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<input type=\"number\" id=\"celsius\" placeholder=\"°C\">\n<p id=\"out\">Въведи градуси</p>\n<script>\n  const field = document.querySelector(\"#celsius\");\n  const out = document.querySelector(\"#out\");\n\n  field.addEventListener(\"input\", () => {\n    const c = parseFloat(field.value);\n    if (isNaN(c)) {\n      out.textContent = \"Въведи градуси\";\n    } else {\n      const f = c * 9 / 5 + 32;\n      out.textContent = c + \" °C = \" + f.toFixed(1) + \" °F\";\n    }\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "field.value винаги е низ. parseFloat го прави число, а при празно поле връща NaN. toFixed(1) оставя един знак след точката. На екрана: при 100 пише „100 °C = 212.0 °F“.\nЧеста грешка при числа: \"10\" + 5 дава \"105\", защото низът и числото се слепват. Затова първо превръщай, после смятай."
+    }
+   ]
+  },
+  {
+   "title": "Три задачи с повече логика",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Каса в кафене\nНаправи три бутона: „Кафе“ (1.20 €), „Чай“ (1.00 €) и „Сок“ (2.50 €). Всеки клик добавя цената към сметката, която се показва с два знака след точката.\nПодсказка: дай на трите бутона class=\"item\" и ги вземи с querySelectorAll. Цените сложи в масив в същия ред. Обходи бутоните с for и let i, за да ползва всеки бутон своята цена prices[i]."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Списък за пазаруване\nНаправи форма с поле и бутон „Добави“. Всеки нов продукт се появява в номериран списък. Празно поле не добавя нищо. След добавяне полето се изчиства, а страницата не се презарежда.\nПодсказка: пази продуктите в масив и ги добавяй с push. После сглоби един низ с цикъл и го сложи в елемент <pre>. В <pre> знакът \\n наистина минава на нов ред."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Познай числото\nТайното число е 14 и е между 1 и 20. Играчът има 5 опита. След всеки грешен опит страницата казва „Нагоре“ или „Надолу“ и колко опита остават. При познато число или свършени опити бутонът става неактивен. Празно поле не хаби опит.\nПодсказка: ползвай форма и submit, брояч let tries = 0 и свойството disabled на бутона. Провери първо за празно поле и излез с return. После увеличи брояча. Накрая подреди случаите: познато, край на опитите, по-малко, по-голямо."
+    },
+    {
+     "type": "text",
+     "text": "Съвет за шестата задача: напиши на лист какво трябва да излезе при 10, 17 и 14, поред. После сравни с това, което показва страницата."
+    }
+   ]
+  },
+  {
+   "title": "Решения: каса, списък, игра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<button class=\"item\">Кафе</button>\n<button class=\"item\">Чай</button>\n<button class=\"item\">Сок</button>\n<p id=\"total\">Сметка: 0.00 €</p>\n<script>\n  const prices = [1.2, 1.0, 2.5];\n  const buttons = document.querySelectorAll(\".item\");\n  const total = document.querySelector(\"#total\");\n  let sum = 0;\n\n  for (let i = 0; i < buttons.length; i++) {\n    buttons[i].addEventListener(\"click\", () => {\n      sum += prices[i];\n      total.textContent = \"Сметка: \" + sum.toFixed(2) + \" €\";\n    });\n  }\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "С let всеки слушател помни своето i. Две кафета и един сок дават „Сметка: 4.90 €“.\nТипична грешка: var i вместо let i. Тогава всички слушатели виждат крайната стойност 3, prices[3] е undefined и на екрана излиза „Сметка: NaN €“. Поправката е let."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<form id=\"f\"><input type=\"text\" id=\"product\"><button>Добави</button></form>\n<pre id=\"list\">Списъкът е празен.</pre>\n<script>\n  const form = document.querySelector(\"#f\");\n  const field = document.querySelector(\"#product\");\n  const list = document.querySelector(\"#list\");\n  const products = [];\n\n  form.addEventListener(\"submit\", (e) => {\n    e.preventDefault();\n    if (field.value === \"\") {\n      return;\n    }\n    products.push(field.value);\n    let text = \"\";\n    for (let i = 0; i < products.length; i++) {\n      text += (i + 1) + \". \" + products[i] + \"\\n\";\n    }\n    list.textContent = text;\n    field.value = \"\";\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Бутон във форма без type изпраща формата. return спира функцията при празно поле. Низът text се сглобява наново всеки път. На екрана след хляб и мляко: „1. хляб“ и на нов ред „2. мляко“."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: HTML частта"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<form id=\"game\">\n  <input type=\"number\" id=\"guess\" placeholder=\"1-20\">\n  <button id=\"go\">Познай</button>\n</form>\n<p id=\"info\">Имаш 5 опита.</p>"
+    },
+    {
+     "type": "text",
+     "text": "Под нея, между <script> и </script>:"
+    },
+    {
+     "type": "code",
+     "text": "const form = document.querySelector(\"#game\");\nconst field = document.querySelector(\"#guess\");\nconst go = document.querySelector(\"#go\");\nconst info = document.querySelector(\"#info\");\nlet tries = 0;\nform.addEventListener(\"submit\", (e) => {\n  e.preventDefault();\n  const n = parseInt(field.value);\n  if (isNaN(n)) {\n    return;\n  }\n  tries++;\n  if (n === 14) {\n    info.textContent = \"Позна от опит \" + tries + \"!\";\n    go.disabled = true;\n  } else if (tries === 5) {\n    info.textContent = \"Край. Числото е 14.\";\n    go.disabled = true;\n  } else if (n < 14) {\n    info.textContent = \"Нагоре. Остават: \" + (5 - tries);\n  } else {\n    info.textContent = \"Надолу. Остават: \" + (5 - tries);\n  }\n});"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за познато число е първа, за да се брои и познаване на петия опит. При 10, 17 и 14 виждаш: „Нагоре. Остават: 4“, „Надолу. Остават: 3“, „Позна от опит 3!“. Неактивният бутон спира и изпращането с Enter."
+    }
+   ]
+  },
+  {
+   "title": "Бърз преговор",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "click: действие с бутон.",
+      "input: реакция при всяка промяна в поле.",
+      "change: реакция след избор или приключено въвеждане.",
+      "submit: изпращане на форма, заедно с e.preventDefault().",
+      "Състоянието (брояч, масив, true/false) стои извън слушателя."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо let isOn е извън функцията на слушателя?",
+       "a": "Променлива, създадена вътре, започва отначало при всяко извикване. Отвън тя помни състоянието между кликовете."
+      },
+      {
+       "q": "Какъв тип е field.value при поле с type=\"number\"?",
+       "a": "Низ. За смятане го превърни с parseInt или parseFloat."
+      },
+      {
+       "q": "Какво връща parseFloat(\"\") и как го проверяваш?",
+       "a": "Връща NaN. Проверката е с isNaN(стойността)."
+      },
+      {
+       "q": "Върху кой елемент се слуша submit?",
+       "a": "Върху формата. Така се хващат и клик върху бутона, и Enter в полето."
+      },
+      {
+       "q": "Защо в касата цикълът е с let i, а не с var i?",
+       "a": "С let всяко завъртане има своя i. С var всички слушатели виждат последната стойност и цената става undefined."
+      },
+      {
+       "q": "Какво прави go.disabled = true?",
+       "a": "Бутонът става неактивен: не приема кликове, а в тази форма и Enter не изпраща нищо."
+      },
+      {
+       "q": "Добавяш слушател, но скриптът е преди бутона в HTML. Какво става?",
+       "a": "querySelector връща null, защото бутонът още не съществува. Конзолата показва TypeError за null. Премести скрипта след елементите."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи калкулатор за площ на стая: форма с две числови полета (дължина и ширина в метри) и бутон „Сметни“. При submit покажи площта с два знака след точката, например за 4 и 3.5 да излезе „Площ: 14.00 кв. м“. Ако някое поле е празно или числото не е по-голямо от 0, покажи съобщение за грешка в червено. При вярни данни цветът трябва да е пак черен."
+}

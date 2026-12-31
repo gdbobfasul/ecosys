@@ -1,0 +1,298 @@
+{
+ "id": "programming-109-sat",
+ "slides": [
+  {
+   "title": "Дневник за тренировки: план и загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малка страница, която пази тренировките ти на екрана. Всяка тренировка е карта със спорт, минути и бутон за премахване. Отгоре стои общият брой минути. Нови карти се добавят от форма. Отдели около 25 минути и пиши кода на компютъра, докато четеш."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "createElement прави нов елемент в паметта. На страницата още го няма.",
+      "textContent слага чист текст. Таговете в него остават обикновени знаци.",
+      "appendChild закача елемента като последно дете на родител. Тогава той се вижда.",
+      "remove() маха точно този елемент."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Създай",
+       "text": "createElement дава празен елемент"
+      },
+      {
+       "title": "Настрой",
+       "text": "текст, клас, събития"
+      },
+      {
+       "title": "Закачи",
+       "text": "appendChild го показва"
+      },
+      {
+       "title": "Махни",
+       "text": "remove() го изважда от страницата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Загрявка: отвори произволна страница, натисни F12 и избери Console. Напиши редовете един по един с Enter. Гледай долния край на страницата след третия и след четвъртия ред. Ако страницата има особено оформление, текстът може да се появи на друго място."
+    },
+    {
+     "type": "code",
+     "text": "const note = document.createElement(\"p\");\nnote.textContent = \"Проба 1\";\ndocument.body.appendChild(note);\nnote.remove();"
+    },
+    {
+     "type": "text",
+     "text": "Ред 1 създава абзац. Ред 2 му дава текст. Ред 3 го закача за body и той се появява. Ред 4 го маха. Променливата note още пази елемента, затова можеш пак да го закачиш с appendChild. Опитай."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "След ред 2 от загрявката има ли нещо ново на страницата?",
+       "a": "Не. Абзацът има текст, но още не е закачен за никого. Той е само в паметта."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Първите две карти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка trenirovki. В нея създай два файла: index.html и app.js. Запиши ги с кодировка UTF-8. Това е целият index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Тренировки</title>\n  <style>\n    .card { border: 1px solid gray; padding: 8px; margin: 8px 0; }\n    .long { background: gold; }\n  </style>\n</head>\n<body>\n  <h1>Моите тренировки</h1>\n  <form id=\"workout-form\" novalidate>\n    <input id=\"sport\" placeholder=\"Спорт\">\n    <input id=\"minutes\" type=\"number\" placeholder=\"Минути\">\n    <button type=\"submit\">Добави</button>\n  </form>\n  <p id=\"message\"></p>\n  <p id=\"total\"></p>\n  <div id=\"list\"></div>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Картите ще влизат в div с id list. Скриптът е в края на body, за да са налични елементите, когато тръгне. Атрибутът novalidate спира вградените съобщения на браузъра, защото ще проверяваш данните с код. Класът long ще ти трябва по-късно.\nСега напиши app.js:"
+    },
+    {
+     "type": "code",
+     "text": "const list = document.querySelector(\"#list\");\nconst totalText = document.querySelector(\"#total\");\nlet total = 0;\n\nfunction showTotal() {\n  totalText.textContent = `Общо: ${total} мин`;\n}\n\nfunction addCard(sport, minutes) {\n  const card = document.createElement(\"div\");\n  card.className = \"card\";\n  const title = document.createElement(\"h3\");\n  title.textContent = sport;\n  card.appendChild(title);\n  const info = document.createElement(\"p\");\n  info.textContent = `${minutes} мин`;\n  card.appendChild(info);\n  list.appendChild(card);\n  total += minutes;\n  showTotal();\n}"
+    },
+    {
+     "type": "code",
+     "text": "// в същия app.js, най-отдолу\nconst workouts = [\n  { sport: \"Бягане\", minutes: 30 },\n  { sport: \"Плуване\", minutes: 45 }\n];\n\nworkouts.forEach(w => addCard(w.sport, w.minutes));"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: list и totalText сочат двете места на страницата. total пази сбора, затова е с let. showTotal изписва сбора. addCard създава кутия card, слага в нея заглавие и абзац, после закача цялата кутия за list. Накрая добавя минутите към сбора и го изписва. forEach вика addCard по веднъж за всеки обект.\nОтвори index.html с двоен клик. Под формата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Общо: 75 мин\n[ Бягане\n  30 мин ]\n[ Плуване\n  45 мин ]"
+    },
+    {
+     "type": "text",
+     "text": "Квадратните скоби тук означават рамката на картата. Опит: добави трети обект в масива, запиши и презареди с F5. Сборът и картите се сменят, без да пипаш HTML. После махни третия обект."
+    }
+   ]
+  },
+  {
+   "title": "Бутон за премахване и добавяне от формата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо дай на всяка карта бутон. Постави тези редове в addCard, точно преди list.appendChild(card);"
+    },
+    {
+     "type": "code",
+     "text": "  const btn = document.createElement(\"button\");\n  btn.textContent = \"Премахни\";\n  btn.addEventListener(\"click\", () => {\n    card.remove();\n    total -= minutes;\n    showTotal();\n  });\n  card.appendChild(btn);"
+    },
+    {
+     "type": "text",
+     "text": "Бутонът получава слушател още преди картата да е на страницата. Функцията вътре помни своите card и minutes. Затова всеки бутон маха точно своята карта и вади точно нейните минути. card.remove() маха кутията заедно със заглавието, абзаца и бутона.\nОпит: презареди и натисни „Премахни“ при Бягане. Остава Плуване, а отгоре пише Общо: 45 мин.\nСега свържи формата. Добави в края на app.js:"
+    },
+    {
+     "type": "code",
+     "text": "const form = document.querySelector(\"#workout-form\");\nconst sportInput = document.querySelector(\"#sport\");\nconst minutesInput = document.querySelector(\"#minutes\");\nconst message = document.querySelector(\"#message\");\n\nform.addEventListener(\"submit\", event => {\n  event.preventDefault();\n  const sport = sportInput.value.trim();\n  const minutes = Number(minutesInput.value);\n  if (sport === \"\" || minutes <= 0) {\n    message.textContent = \"Напиши спорт и минути над 0.\";\n    return;\n  }\n  message.textContent = \"\";\n  addCard(sport, minutes);\n  form.reset();\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "preventDefault() не дава на формата да презареди страницата.",
+      "trim() маха интервалите в началото и в края, така „   “ става празен низ.",
+      "Number() превръща текста от полето в число. Празно поле дава 0.",
+      "return спира функцията, когато данните са лоши.",
+      "addCard е същата функция, която рисува първите две карти.",
+      "form.reset() изчиства полетата."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: презареди, напиши Колело и 20, натисни Enter. Появява се трета карта и сборът става 95:"
+    },
+    {
+     "type": "code",
+     "text": "Общо: 95 мин\n[ Бягане   30 мин   (Премахни) ]\n[ Плуване  45 мин   (Премахни) ]\n[ Колело   20 мин   (Премахни) ]"
+    },
+    {
+     "type": "text",
+     "text": "На твоя екран редовете във всяка карта са един под друг. Натисни „Добави“ с празни полета. Нова карта не се появява, а излиза съобщението. След F5 остават само двете начални карти, защото добавеното не се пази никъде."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо началните карти и картите от формата изглеждат еднакво?",
+       "a": "И двата пътя минават през addCard. Промяна в тази функция важи за всички карти."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: три промени по дневника",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи промените в своите файлове. Опитай поне 7 минути, преди да отвориш решението на следващия екран."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Тренировка от 60 минути или повече да е със златист фон.",
+      "Горният ред да показва и броя: „Тренировки: 2, общо: 75 мин“.",
+      "Бутон „Изчисти всичко“ да маха всички карти и да нулира сбора."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказки:\nФонът вече е описан в класа long. Трябва ти if в addCard.\nБроят на картите е list.children.length. Не ти трябва нова променлива.\nЗа бутона добави елемент button в HTML, извън формата. За изчистване ползвай innerHTML с празен низ.\nНе забравяй сбора: изчистването на екрана не променя променливата total."
+    },
+    {
+     "type": "code",
+     "text": "Очакван резултат след добавяне на Йога, 60:\n\nТренировки: 3, общо: 135 мин\n(Изчисти всичко)\n[ Бягане  ]\n[ Плуване ]\n[ Йога    ]  <- златист фон"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо бутонът „Изчисти всичко“ трябва да е извън формата?",
+       "a": "Бутон без зададен type вътре във форма я изпраща при клик. Извън формата той прави само това, което пише слушателят му."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение на трите промени",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо index.html. Сложи новия бутон между абзаца total и div list:"
+    },
+    {
+     "type": "code",
+     "text": "<p id=\"total\"></p>\n<button id=\"clear\">Изчисти всичко</button>\n<div id=\"list\"></div>"
+    },
+    {
+     "type": "text",
+     "text": "Фонът: в addCard, веднага след реда card.className = \"card\"; добави:"
+    },
+    {
+     "type": "code",
+     "text": "  if (minutes >= 60) {\n    card.className = \"card long\";\n  }"
+    },
+    {
+     "type": "text",
+     "text": "Картата получава два класа. card дава рамката, long дава фона. Знакът >= включва и точно 60.\nБроят: смени функцията showTotal."
+    },
+    {
+     "type": "code",
+     "text": "function showTotal() {\n  const count = list.children.length;\n  totalText.textContent = `Тренировки: ${count}, общо: ${total} мин`;\n}"
+    },
+    {
+     "type": "text",
+     "text": "children са преките деца на list, тоест картите. showTotal се вика след appendChild и след remove(), затова броят е верен и в двата случая.\nИзчистването: добави в края на app.js."
+    },
+    {
+     "type": "code",
+     "text": "document.querySelector(\"#clear\").addEventListener(\"click\", () => {\n  list.innerHTML = \"\";\n  total = 0;\n  showTotal();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред вътре маха всички карти. Вторият нулира сбора. Третият изписва новото състояние. Тук innerHTML е безопасен, защото му даваш празен низ, а не текст от потребител."
+    },
+    {
+     "type": "code",
+     "text": "След „Изчисти всичко“:\nТренировки: 0, общо: 0 мин"
+    },
+    {
+     "type": "text",
+     "text": "Опит: изчисти всичко и после добави Футбол, 90. Трябва да излезе една златиста карта и „Тренировки: 1, общо: 90 мин“."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори конзолата с F12. Направи грешките нарочно една по една, виж какво става и върни кода.\nГрешка 1: главна буква на грешно място."
+    },
+    {
+     "type": "code",
+     "text": "list.appendchild(card);\n\n// Uncaught TypeError: list.appendchild is not a function"
+    },
+    {
+     "type": "text",
+     "text": "JavaScript различава главни и малки букви. Правилно е appendChild.\nГрешка 2: скриптът е преместен в head. Тогава list още не съществува и querySelector връща null."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null (reading 'appendChild')"
+    },
+    {
+     "type": "text",
+     "text": "Върни реда със script в края на body.\nГрешка 3: пропуснато Number(). Съобщение няма, но сборът е грешен. value винаги е низ, а число плюс низ дава слепен низ."
+    },
+    {
+     "type": "code",
+     "text": "const minutes = minutesInput.value;\n// total е 75, добавяш 20\n// излиза: 7520 вместо 95"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: текст от потребител в innerHTML. Ако смениш title.textContent с title.innerHTML и въведеш за спорт реда отдолу, ще изскочи прозорец. Етикет script, вмъкнат с innerHTML, не тръгва, но атрибут като onerror тръгва. Затова за въведен текст ползвай textContent."
+    },
+    {
+     "type": "code",
+     "text": "<img src=x onerror=\"alert('пробив')\">"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 5: липсва event.preventDefault(). Страницата се презарежда и новата карта изчезва веднага. Постави реда в началото на слушателя за submit."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сборът показва 7520 вместо 95. Къде да търсиш?",
+       "a": "Там, където четеш полето. Стойността трябва да мине през Number(), преди да стигне до total."
+      },
+      {
+       "q": "Конзолата казва, че не може да прочете appendChild от null. Какво означава?",
+       "a": "Променливата пред appendChild е null: querySelector не е намерил елемента. Провери селектора, id-то и мястото на script."
+      },
+      {
+       "q": "Какво прави card.remove() с бутона вътре в картата?",
+       "a": "Маха го от страницата заедно с картата, защото бутонът е нейно дете."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Копирай папката trenirovki и направи от нея „Дневник за четене“: заглавие на книга и брой прочетени страници. Всяка книга е карта с бутон „Премахни“. Горният ред показва броя книги и общо страниците. Картите с 50 или повече страници са със златист фон. Празно заглавие и 0 страници не се приемат. Провери: добави 20 и 60 страници, премахни първата карта и виж дали остава „1“ книга и 60 страници."
+}

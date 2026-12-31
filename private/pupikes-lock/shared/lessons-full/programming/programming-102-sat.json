@@ -1,0 +1,292 @@
+{
+ "id": "programming-102-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш: табло за турнир",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма, която следи турнир между отбори. Всеки отбор пази победите, равенствата и загубите си. Програмата смята точките и подрежда класацията. Победата носи 3 точки, равенството 1 точка, загубата 0.\nОтделяш около 25 минути на компютъра. Пиши кода на ръка и пускай всяка стъпка, преди да минеш нататък."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Обект: група от двойки ключ: стойност между { и }.",
+      "Свойство: една такава двойка, например wins: 2.",
+      "Достъп: team.wins или team[\"wins\"].",
+      "Метод: функция в обекта. Извиква се със скоби: team.points().",
+      "this: в метод, извикан като team.points(), сочи към team."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Обект team",
+     "items": [
+      {
+       "title": "name",
+       "text": "име на отбора (текст)"
+      },
+      {
+       "title": "wins, draws, losses",
+       "text": "брой мачове (числа)"
+      },
+      {
+       "title": "points()",
+       "text": "смята точките"
+      },
+      {
+       "title": "record()",
+       "text": "записва нов мач"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи папка turnir и в нея два файла. Първият е index.html, вторият е app.js. Целият JavaScript пишеш в app.js."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Турнир</title>\n</head>\n<body>\n  <h1>Отвори конзолата с F12</h1>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред 4 (meta charset) пази кирилицата четима. Ред script зарежда твоя файл.\nОпит: напиши в app.js реда console.log(\"Работи\"); и запази. Отвори index.html в браузъра, натисни F12 и избери Console. Трябва да излезе Работи. След всяка промяна запазваш файла и презареждаш страницата с F5."
+    }
+   ]
+  },
+  {
+   "title": "Един отбор като обект",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Изтрий пробния ред и напиши в app.js следното:"
+    },
+    {
+     "type": "code",
+     "text": "const team = {\n  name: \"Соколи\",\n  wins: 2,\n  draws: 1,\n  losses: 0\n};\n\nconsole.log(team.name);\nconsole.log(team[\"wins\"]);\nconsole.log(team.wins * 3 + team.draws);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nconst team = { започва нов обект и го записва под името team.\nname: \"Соколи\", е свойство с текст. Запетаята го отделя от следващото.\nwins, draws и losses са числа. След последното свойство запетая не е нужна.\n}; затваря обекта.\nteam.name чете стойността под ключа name.\nteam[\"wins\"] прави същото с квадратни скоби. Ключът е в кавички.\nПоследният ред смята точките: 2 победи по 3, плюс 1 равенство."
+    },
+    {
+     "type": "text",
+     "text": "В конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Соколи\n2\n7"
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: добави най-долу team.wins = team.wins + 1; и после console.log(team.wins);. Излиза 3. Обектът е деклариран с const, но свойствата му могат да се променят. const забранява само да насочиш името team към друга стойност.\nОпит 2: добави console.log(team.city);. Излиза undefined. Ключ city няма, но грешка също няма.\nОпит 3: добави console.log(team); и разгъни обекта в конзолата със стрелката до него. Провери дали вътре има четири свойства.\nКогато приключиш с опитите, изтрий добавените редове."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в team[\"wins\"] думата wins е в кавички?",
+       "a": "Защото това е името на ключа като текст. Без кавички JavaScript търси променлива wins. Такава няма и излиза ReferenceError."
+      },
+      {
+       "q": "Може ли да промениш team.draws, след като team е const?",
+       "a": "Да. const пази връзката между името team и обекта. Свойствата вътре в обекта остават променими."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Методи: отборът смята сам точките си",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сметката wins * 3 + draws ще ти трябва на много места. Затова я слагаме в метод. Втори метод ще записва изиграните мачове. Замени обекта в app.js с този:"
+    },
+    {
+     "type": "code",
+     "text": "const team = {\n  name: \"Соколи\",\n  wins: 2,\n  draws: 1,\n  losses: 0,\n  points() {\n    return this.wins * 3 + this.draws;\n  },\n  record(result) {\n    if (result === \"win\") {\n      this.wins = this.wins + 1;\n    } else if (result === \"draw\") {\n      this.draws = this.draws + 1;\n    } else if (result === \"loss\") {\n      this.losses = this.losses + 1;\n    } else {\n      console.log(\"Непознат резултат: \" + result);\n    }\n  }\n};"
+    },
+    {
+     "type": "text",
+     "text": "Под обекта, в същия файл, добави извикванията:"
+    },
+    {
+     "type": "code",
+     "text": "console.log(team.points());\nteam.record(\"win\");\nconsole.log(team.points());\nteam.record(\"draw\");\nconsole.log(team.points());\nteam.record(\"Win\");\nconsole.log(team.points());"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\npoints() { е метод без параметри. return връща сметката към мястото на извикване.\nthis.wins означава: свойството wins на обекта, който вика метода.\nrecord(result) приема един параметър с резултата от мача.\nВсеки клон на if увеличава точно един брояч.\nПоследният else хваща грешно написан резултат.\nМетодите се отделят със запетая, както всички свойства."
+    },
+    {
+     "type": "code",
+     "text": "7\n10\n11\nНепознат резултат: Win\n11"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Извикване",
+       "text": "team.record(\"win\")"
+      },
+      {
+       "title": "Параметър",
+       "text": "result е \"win\""
+      },
+      {
+       "title": "Условие",
+       "text": "първият if е верен"
+      },
+      {
+       "title": "Промяна",
+       "text": "this.wins расте с 1"
+      },
+      {
+       "title": "Нови точки",
+       "text": "points() смята отново"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Точките не се пазят в отделно свойство. points() ги смята всеки път от броячите, затова няма как да останат стари.\nОпит: извикай team.record(\"loss\"); и изведи team.points() и team.losses. Точките остават 11, а загубите стават 1."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо team.record(\"Win\") не добавя победа?",
+       "a": "Сравнението === различава главни и малки букви. \"Win\" не е равно на \"win\", затова се стига до последния else."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Цялата класация",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Турнирът има четири отбора. Вместо да преписваш методите четири пъти, правиш функция, която връща нов обект. Изтрий всичко в app.js и напиши:"
+    },
+    {
+     "type": "code",
+     "text": "function createTeam(name, wins, draws, losses) {\n  return {\n    name: name,\n    wins: wins,\n    draws: draws,\n    losses: losses,\n    points() {\n      return this.wins * 3 + this.draws;\n    },\n    record(result) {\n      if (result === \"win\") this.wins = this.wins + 1;\n      else if (result === \"draw\") this.draws = this.draws + 1;\n      else if (result === \"loss\") this.losses = this.losses + 1;\n      else console.log(\"Непознат резултат: \" + result);\n    }\n  };\n}"
+    },
+    {
+     "type": "code",
+     "text": "const teams = [\n  createTeam(\"Рисове\", 0, 1, 2),\n  createTeam(\"Соколи\", 2, 1, 0),\n  createTeam(\"Лисици\", 0, 2, 1),\n  createTeam(\"Вълци\", 2, 0, 1)\n];\n\nfunction showTable(list) {\n  const sorted = [...list].sort((a, b) => b.points() - a.points());\n  for (const team of sorted) {\n    console.log(team.name + \": \" + team.points() + \" т.\");\n  }\n}\n\nshowTable(teams);\nconsole.log(\"--- Вълци побеждават Соколи ---\");\nteams[3].record(\"win\");\nteams[1].record(\"loss\");\nshowTable(teams);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nname: name означава: ключ name получава стойността на параметъра name.\nВсяко извикване на createTeam прави отделен обект със свои броячи.\n[...list] прави копие на масива. sort подрежда копието и teams остава в стария ред.\nb.points() - a.points() слага отбора с повече точки отпред.\nfor...of минава през отборите един по един.\nteams[3] е Вълци, а teams[1] е Соколи, защото броенето започва от 0."
+    },
+    {
+     "type": "code",
+     "text": "Соколи: 7 т.\nВълци: 6 т.\nЛисици: 2 т.\nРисове: 1 т.\n--- Вълци побеждават Соколи ---\nВълци: 9 т.\nСоколи: 7 т.\nЛисици: 2 т.\nРисове: 1 т."
+    },
+    {
+     "type": "text",
+     "text": "Опит: запиши равенство между Лисици и Рисове. Извикай record(\"draw\") за teams[2] и за teams[0], после showTable(teams). Лисици стават с 3 точки, Рисове с 2."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след мача се пише teams[3], а не четвъртият ред от отпечатаната класация?",
+       "a": "sort подреди копие на масива. В teams редът е както при създаването: Рисове, Соколи, Лисици, Вълци. Затова Вълци са на индекс 3."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: голова разлика",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "При равни точки по-напред трябва да е отборът с по-добра голова разлика. Това са вкараните минус получените голове. Промени програмата така:\n1. createTeam приема още scored (вкарани) и conceded (получени).\n2. Нов метод goalDifference() връща разликата.\n3. record(scored, conceded) получава головете от мача и решава по тях кой е резултатът.\n4. Класацията сравнява първо точките, после разликата.\nПодсказка: във функцията за sort провери с if дали точките са различни.\nОпитай 8 минути и чак тогава прочети решението."
+    },
+    {
+     "type": "code",
+     "text": "function createTeam(name, wins, draws, losses, scored, conceded) {\n  return {\n    name: name, wins: wins, draws: draws, losses: losses,\n    scored: scored, conceded: conceded,\n    points() {\n      return this.wins * 3 + this.draws;\n    },\n    goalDifference() {\n      return this.scored - this.conceded;\n    },\n    record(scored, conceded) {\n      this.scored = this.scored + scored;\n      this.conceded = this.conceded + conceded;\n      if (scored > conceded) this.wins = this.wins + 1;\n      else if (scored === conceded) this.draws = this.draws + 1;\n      else this.losses = this.losses + 1;\n    }\n  };\n}"
+    },
+    {
+     "type": "code",
+     "text": "const teams = [\n  createTeam(\"Орли\", 2, 1, 0, 4, 2),\n  createTeam(\"Соколи\", 2, 1, 0, 6, 2),\n  createTeam(\"Вълци\", 2, 0, 1, 5, 3)\n];\n\nfunction showTable(list) {\n  const sorted = [...list].sort((a, b) => {\n    if (a.points() !== b.points()) return b.points() - a.points();\n    return b.goalDifference() - a.goalDifference();\n  });\n  for (const t of sorted) {\n    console.log(t.name + \": \" + t.points() + \" т., разлика \" + t.goalDifference());\n  }\n}\n\nshowTable(teams);\nteams[2].record(3, 1);\nconsole.log(\"--- след мача ---\");\nshowTable(teams);"
+    },
+    {
+     "type": "code",
+     "text": "Соколи: 7 т., разлика 4\nОрли: 7 т., разлика 2\nВълци: 6 т., разлика 2\n--- след мача ---\nВълци: 9 т., разлика 4\nСоколи: 7 т., разлика 4\nОрли: 7 т., разлика 2"
+    },
+    {
+     "type": "text",
+     "text": "this.scored е общият брой голове на отбора. scored без this е параметърът, тоест головете само от този мач. Имената съвпадат, но this ги различава."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво става в record, ако напишеш scored = this.scored + scored; без this отляво?",
+       "a": "Променя се само параметърът scored. Свойството на отбора остава старо. Освен това сравнението след това ще ползва грешно число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Предизвикай всяка грешка нарочно, прочети съобщението и я оправи. Съобщенията долу са от Chrome и Edge. Другите браузъри ги пишат с други думи.\n\nГрешка 1: пропуснато this."
+    },
+    {
+     "type": "code",
+     "text": "points() {\n  return wins * 3 + draws;\n}\n// Uncaught ReferenceError: wins is not defined"
+    },
+    {
+     "type": "text",
+     "text": "JavaScript търси променлива wins, а такава няма. Оправяне: this.wins и this.draws.\n\nГрешка 2: сгрешено име на метод."
+    },
+    {
+     "type": "code",
+     "text": "console.log(teams[0].point());\n// Uncaught TypeError: teams[0].point is not a function"
+    },
+    {
+     "type": "text",
+     "text": "Ключ point няма, стойността е undefined и не може да се извика. Оправяне: points().\n\nГрешка 3: индекс извън масива."
+    },
+    {
+     "type": "code",
+     "text": "teams[3].record(1, 0); // отборите са 3: индекси 0, 1, 2\n// Uncaught TypeError: Cannot read properties of undefined\n// (reading 'record')"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери teams.length и ползвай индекс, по-малък от него.\n\nГрешка 4: пропуснати скоби. console.log(teams[0].points); извежда текста на самата функция вместо число. Червено съобщение няма. Оправяне: teams[0].points().\n\nГрешка 5: стрелкова функция като метод."
+    },
+    {
+     "type": "code",
+     "text": "points: () => this.wins * 3 + this.draws\n// резултатът е NaN"
+    },
+    {
+     "type": "text",
+     "text": "Стрелковата функция няма собствено this и не получава обекта отпред. Оправяне: пиши метода като points() { ... }.\n\nГрешка 6: липсва запетая след } на points(), преди record. Излиза SyntaxError и целият файл не тръгва. Оправяне: сложи запетаята. Гледай номера на реда вдясно от съобщението, а ако там всичко изглежда наред, провери и реда над него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Програмата не дава грешка, но вместо точки излиза дълъг текст с return. Какво липсва?",
+       "a": "Скобите след points. Без тях вземаш самата функция, а със скоби я изпълняваш и получаваш числото."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В програмата за турнира добави метод games(), който връща броя изиграни мачове (победи + равенства + загуби), и метод average(), който връща средните точки на мач с два знака след запетаята (toFixed(2)). Изведи за всеки отбор ред във вида „Соколи: 3 мача, 2.33 т. средно“. Провери сметката за един отбор на лист. Помисли какво трябва да връща average(), ако отборът още не е играл."
+}

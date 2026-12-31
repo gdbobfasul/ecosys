@@ -1,0 +1,6 @@
+- Responsive Web Design Media Queries  https://www.w3schools.com/css/css_rwd_mediaqueries.asp
+- PreferenceObject: change event - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/PreferenceObject/change_event
++ Todo List App Using JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/javascript-project-on-todo-list/
+- TypedArray.prototype.filter() - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/filter
++ HTML & CSS Responsive Design  https://www.w3schools.com/htmlcss/htmlcss_responsive_design.asp
++ How to use media queries in a mobile-first approach in HTML ? - GeeksforGeeks  https://www.geeksforgeeks.org/html/how-to-use-media-queries-in-a-mobile-first-approach-in-html/

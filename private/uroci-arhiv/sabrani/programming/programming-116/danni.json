@@ -1,0 +1,66 @@
+{
+ "id": "programming-116",
+ "title": "Проект 3: To-do — запазване и филтри",
+ "course": "programming",
+ "words": 1004,
+ "why": "",
+ "sources": [
+  {
+   "title": "Responsive Web Design Media Queries",
+   "url": "https://www.w3schools.com/css/css_rwd_mediaqueries.asp",
+   "used": false
+  },
+  {
+   "title": "PreferenceObject: change event - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/PreferenceObject/change_event",
+   "used": false
+  },
+  {
+   "title": "Todo List App Using JavaScript - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/javascript-project-on-todo-list/",
+   "used": true
+  },
+  {
+   "title": "TypedArray.prototype.filter() - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/filter",
+   "used": false
+  },
+  {
+   "title": "HTML & CSS Responsive Design",
+   "url": "https://www.w3schools.com/htmlcss/htmlcss_responsive_design.asp",
+   "used": true
+  },
+  {
+   "title": "How to use media queries in a mobile-first approach in HTML ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/html/how-to-use-media-queries-in-a-mobile-first-approach-in-html/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "water-bottle",
+   "caption": "Пластмасова бутилка с вода, която служи като аналогия за контейнер за данни (localStorage), който запазва съдържанието си, докато не бъде изпразнен.",
+   "search": "Water bottle",
+   "by": "Amraepowell",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Multi-use_water_bottle.JPG"
+  },
+  {
+   "id": "sieve",
+   "caption": "Кухненско сито, което визуализира процеса на филтриране на елементите от списъка според определени критерии.",
+   "search": "Sieve",
+   "by": "Landon Heredia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Chef_sifting_flour.jpg"
+  },
+  {
+   "id": "drawer",
+   "caption": "Отворен чекмедже с подредени документи, символизиращо организираното съхранение и лесния достъп до запазените задачи.",
+   "search": "Drawer",
+   "by": "Dr. Marcus Gossler",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Schlagwortkatalog.jpg"
+  }
+ ],
+ "sentences": []
+}

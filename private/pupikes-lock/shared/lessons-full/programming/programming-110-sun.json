@@ -1,0 +1,197 @@
+{
+ "id": "programming-110-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: рекорд, чернова, размер на буквите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи папка exercises с два файла: index.html и tasks.js. Ползвай този шаблон. За всяка задача слагай нейните елементи на мястото на коментара и пиши нов код в tasks.js."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang='bg'>\n<head>\n  <meta charset='UTF-8'>\n  <title>Упражнения</title>\n</head>\n<body>\n  <!-- елементите за задачата -->\n  <script src='tasks.js'></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Първо опитай без помощ. Решенията са на следващия екран.\nЗадача 1: Рекорд в игра. Напиши функция saveRecord(points). Тя записва точките само ако са повече от запазения рекорд. Извикай я с 40, 25 и 90 и изпиши в конзолата какво става.\nПодсказка: при първото извикване getItem връща null. Сравнявай числа, затова ползвай Number.\nЗадача 2: Чернова на бележка. Направи поле textarea. Написаното се пази, докато пишеш, и се връща след F5. Под полето излиза броят на знаците. Бутон трие черновата.\nПодсказка: събитието input се случва при всяка промяна в полето.\nЗадача 3: Размер на буквите. Два бутона, A− и A+, смаляват и уголемяват абзац със стъпка 2px. Границите са 12px и 28px. Размерът се помни.\nПодсказка: пази само числото. Мерната единица px добавяй при слагане на стила."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди задачите: напиши в Console двата реда и сравни резултатите."
+    },
+    {
+     "type": "code",
+     "text": "Number(null)        // 0\n'16' + 2            // '162'"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Не ѝ трябват елементи в страницата."
+    },
+    {
+     "type": "code",
+     "text": "function saveRecord(points) {\n  const saved = localStorage.getItem('record');\n  if (saved === null || points > Number(saved)) {\n    localStorage.setItem('record', points);\n    console.log('Нов рекорд: ' + points);\n  } else {\n    console.log('Рекордът остава ' + saved);\n  }\n}\n\nlocalStorage.removeItem('record'); // чист старт за опита\nsaveRecord(40); // Нов рекорд: 40\nsaveRecord(25); // Рекордът остава 40\nsaveRecord(90); // Нов рекорд: 90"
+    },
+    {
+     "type": "text",
+     "text": "Условието хваща два случая: още няма рекорд или новите точки са повече. removeItem е само за опита. Махни го, за да се пази рекордът между зарежданията.\nЗадача 2. Елементите:"
+    },
+    {
+     "type": "code",
+     "text": "<textarea id='note'></textarea>\n<p id='info'></p>\n<button id='clear-note'>Изтрий черновата</button>"
+    },
+    {
+     "type": "code",
+     "text": "const note = document.getElementById('note');\nconst info = document.getElementById('info');\nconst clearButton = document.getElementById('clear-note');\n\nfunction showLength() {\n  info.textContent = 'Знаци: ' + note.value.length;\n}\n\nnote.value = localStorage.getItem('draft') || '';\nshowLength();\n\nnote.addEventListener('input', function () {\n  localStorage.setItem('draft', note.value);\n  showLength();\n});\n\nclearButton.addEventListener('click', function () {\n  localStorage.removeItem('draft');\n  note.value = '';\n  showLength();\n});"
+    },
+    {
+     "type": "text",
+     "text": "|| '' дава празен текст, когато ключът липсва. Напиши „Здравей“ и излиза „Знаци: 7“. След F5 думата е в полето.\nЗадача 3. Елементите и кодът:"
+    },
+    {
+     "type": "code",
+     "text": "<button id='minus'>A−</button>\n<button id='plus'>A+</button>\n<span id='size-info'></span>\n<p id='sample'>Пробен текст за четене.</p>"
+    },
+    {
+     "type": "code",
+     "text": "const sample = document.getElementById('sample');\nconst sizeInfo = document.getElementById('size-info');\nlet size = Number(localStorage.getItem('fontSize')) || 16;\n\nfunction applySize() {\n  sample.style.fontSize = size + 'px';\n  sizeInfo.textContent = size + 'px';\n  localStorage.setItem('fontSize', size);\n}\n\ndocument.getElementById('plus').addEventListener('click', function () {\n  if (size < 28) { size = size + 2; applySize(); }\n});\ndocument.getElementById('minus').addEventListener('click', function () {\n  if (size > 12) { size = size - 2; applySize(); }\n});\napplySize();"
+    },
+    {
+     "type": "text",
+     "text": "Без запис Number(null) е 0, затова || 16 дава начален размер. До бутоните излиза „16px“, после „18px“. Без Number след F5 size е текст и size + 2 дава '182' вместо 20."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: профил, оценки, гласуване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Профил. Форма с две полета: име и град. След запис излиза „Здравей, Ани от Русе!“. Поздравът остава след F5. Бутон „Забрави ме“ трие профила и страницата поздравява „гост“. Празни полета не се записват.\nПодсказка: пази един обект { name, city } под ключ profile. Бутонът за триене трябва да е с type='button', за да не изпраща формата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Дневник с оценки. Въвеждаш оценка от 2 до 6. Страницата показва всички оценки и средния успех с два знака след точката. Невалидна стойност дава съобщение за грешка и не се записва. Всичко остава след F5.\nПодсказка: пази масив от числа. Събери ги с forEach и раздели на length. Внимавай с празния масив. Методът toFixed(2) показва число с два знака след точката."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Гласуване за обяд. Има три възможности: пица, супа и салата. Всяка е бутон с брой гласове. Щракването добавя глас. Бутонът „Нулирай“ връща нулите. Гласовете се пазят. Ако записът е повреден, страницата започва отначало, без да спира.\nПодсказка: пази масив от обекти { name, votes }. Бутоните създавай с createElement. Чети с try...catch и провери с Array.isArray."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Започни с четенето: какво се случва при първо отваряне",
+      "После направи показването на екрана",
+      "Накрая добави събитията и записа",
+      "Провери всяка стъпка с F5"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Елементи и код:"
+    },
+    {
+     "type": "code",
+     "text": "<form id='profile-form'>\n  <input id='name-input' placeholder='Име'>\n  <input id='city-input' placeholder='Град'>\n  <button>Запази</button>\n  <button type='button' id='forget'>Забрави ме</button>\n</form>\n<p id='hello'></p>"
+    },
+    {
+     "type": "code",
+     "text": "const nameInput = document.getElementById('name-input');\nconst cityInput = document.getElementById('city-input');\nconst hello = document.getElementById('hello');\nfunction showProfile() {\n  const profile = JSON.parse(localStorage.getItem('profile'));\n  if (profile === null) {\n    hello.textContent = 'Здравей, гост!';\n  } else {\n    hello.textContent = 'Здравей, ' + profile.name + ' от ' + profile.city + '!';\n  }\n}\ndocument.getElementById('profile-form').addEventListener('submit', function (event) {\n  event.preventDefault();\n  const profile = { name: nameInput.value.trim(), city: cityInput.value.trim() };\n  if (profile.name === '' || profile.city === '') return;\n  localStorage.setItem('profile', JSON.stringify(profile));\n  showProfile();\n});\ndocument.getElementById('forget').addEventListener('click', function () {\n  localStorage.removeItem('profile');\n  showProfile();\n});\nshowProfile();"
+    },
+    {
+     "type": "text",
+     "text": "showProfile чете записа и решава кой поздрав да покаже. След изтриване getItem връща null и излиза „Здравей, гост!“.\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "<form id='grade-form'>\n  <input id='grade' type='number'>\n  <button>Добави</button>\n</form>\n<p id='error'></p>\n<p id='result'></p>"
+    },
+    {
+     "type": "code",
+     "text": "const input = document.getElementById('grade');\nconst error = document.getElementById('error');\nconst result = document.getElementById('result');\nlet grades = JSON.parse(localStorage.getItem('grades')) || [];\nfunction showGrades() {\n  if (grades.length === 0) { result.textContent = 'Няма оценки'; return; }\n  let sum = 0;\n  grades.forEach(function (g) { sum = sum + g; });\n  result.textContent = grades.join(', ') + ' | Среден успех: ' + (sum / grades.length).toFixed(2);\n}\ndocument.getElementById('grade-form').addEventListener('submit', function (event) {\n  event.preventDefault();\n  const value = Number(input.value);\n  if (value < 2 || value > 6) { error.textContent = 'Въведи от 2 до 6'; return; }\n  error.textContent = '';\n  grades.push(value);\n  localStorage.setItem('grades', JSON.stringify(grades));\n  input.value = '';\n  showGrades();\n});\nshowGrades();"
+    },
+    {
+     "type": "text",
+     "text": "Празно поле дава Number('') = 0 и също се отхвърля. С 5 и 6 излиза „5, 6 | Среден успех: 5.50“.\nЗадача 6:"
+    },
+    {
+     "type": "code",
+     "text": "<div id='votes'></div>\n<button id='reset'>Нулирай</button>"
+    },
+    {
+     "type": "code",
+     "text": "const box = document.getElementById('votes');\nfunction startData() {\n  return [{ name: 'Пица', votes: 0 }, { name: 'Супа', votes: 0 }, { name: 'Салата', votes: 0 }];\n}\nfunction loadVotes() {\n  try {\n    const data = JSON.parse(localStorage.getItem('lunch'));\n    if (Array.isArray(data)) return data;\n  } catch (e) {\n    console.log('Повредени данни, започвам отначало.');\n  }\n  return startData();\n}\nlet options = loadVotes();"
+    },
+    {
+     "type": "code",
+     "text": "function showVotes() {\n  box.innerHTML = '';\n  options.forEach(function (option) {\n    const button = document.createElement('button');\n    button.textContent = option.name + ': ' + option.votes;\n    button.addEventListener('click', function () {\n      option.votes = option.votes + 1;\n      localStorage.setItem('lunch', JSON.stringify(options));\n      showVotes();\n    });\n    box.appendChild(button);\n  });\n}\ndocument.getElementById('reset').addEventListener('click', function () {\n  localStorage.removeItem('lunch');\n  options = startData();\n  showVotes();\n});\nshowVotes();"
+    },
+    {
+     "type": "text",
+     "text": "Отначало бутоните са „Пица: 0“, „Супа: 0“, „Салата: 0“. startData е функция, за да дава всеки път нови обекти с нули.\nОпит: напиши localStorage.setItem('lunch', 'abc') и натисни F5. Излиза съобщението за повредени данни и нулите."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача мина по един и същ път: прочети, покажи, промени, запиши. Числата минават през Number, а обектите и масивите през JSON.\nЕдна честа грешка е да запишеш масива без JSON.stringify. При grades = [5, 6] в паметта остава текстът 5,6. След F5 JSON.parse спира с грешка от вида:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught SyntaxError: Unexpected non-whitespace\ncharacter after JSON at position 1"
+    },
+    {
+     "type": "text",
+     "text": "Оправянето: запиши с JSON.stringify(grades) и изтрий стария ключ с localStorage.removeItem('grades'). Точният текст на съобщението зависи от браузъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 1 проверяваме saved === null?",
+       "a": "При първо извикване няма запазен рекорд. Тогава записваме точките, каквито и да са, дори 0."
+      },
+      {
+       "q": "Какво дава Number(localStorage.getItem('fontSize')) || 16, ако ключът липсва?",
+       "a": "16. Number(null) е 0, а 0 се брои за невярна стойност, затова || връща 16."
+      },
+      {
+       "q": "Кога се записва черновата в задача 2?",
+       "a": "При всяко събитие input, тоест при всяка промяна в полето. Не трябва бутон за запис."
+      },
+      {
+       "q": "Защо бутонът „Забрави ме“ е с type='button'?",
+       "a": "Бутон във форма по подразбиране я изпраща. С type='button' изпълнява само своя код."
+      },
+      {
+       "q": "Защо в задача 5 проверяваме дали масивът е празен?",
+       "a": "Иначе делим 0 на 0 и получаваме NaN. На екрана ще излезе „Среден успех: NaN“."
+      },
+      {
+       "q": "Защо четем гласовете с try...catch и Array.isArray?",
+       "a": "try...catch хваща текст, който не е JSON. Array.isArray отхвърля null и валиден JSON, който не е масив."
+      },
+      {
+       "q": "Коя е разликата между removeItem и clear?",
+       "a": "removeItem трие един ключ. clear трие всички ключове за този origin, включително тези от другите задачи."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи брояч на чаши вода. Бутон „+1 чаша“ увеличава броя, а поле с бутон задава дневна цел (цяло число от 1 до 20). На екрана излиза „Изпити: 3 от 8“, а при стигната цел и „Целта е изпълнена!“. Броят и целта остават след F5. Бутон „Нов ден“ нулира само броя. Провери с F5 след всяко действие."
+}

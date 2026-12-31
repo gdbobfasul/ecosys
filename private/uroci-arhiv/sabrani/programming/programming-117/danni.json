@@ -1,0 +1,66 @@
+{
+ "id": "programming-117",
+ "title": "Проект 3: Прогноза за времето (външен API)",
+ "course": "programming",
+ "words": 1261,
+ "why": "",
+ "sources": [
+  {
+   "title": "JavaScript Fetch API For Beginners – Explained With Code Examples",
+   "url": "https://www.freecodecamp.org/news/javascript-fetch-api-for-beginners/",
+   "used": true
+  },
+  {
+   "title": "JSON.rawJSON() - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/rawJSON",
+   "used": false
+  },
+  {
+   "title": "JavaScript Fetch API",
+   "url": "https://www.w3schools.com/js/js_api_fetch.asp",
+   "used": true
+  },
+  {
+   "title": "How to write denormalized data in Firebase",
+   "url": "https://stackoverflow.com/questions/30693785/how-to-write-denormalized-data-in-firebase",
+   "used": false
+  },
+  {
+   "title": "Метеорология",
+   "url": "https://bg.wikipedia.org/wiki/%D0%9C%D0%B5%D1%82%D0%B5%D0%BE%D1%80%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%8F",
+   "used": false
+  },
+  {
+   "title": "Using the Fetch API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "weather-vane",
+   "caption": "Метеорологичен инструмент, показващ посоката на вятъра, аналогично на данните от API.",
+   "search": "Weather vane",
+   "by": "Betterave55",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Girouette-Gibet-Creue-Meuse-2.png"
+  },
+  {
+   "id": "barometer",
+   "caption": "Уред за измерване на атмосферното налягане, свързан с прогнозата за времето.",
+   "search": "Barometer",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Modern_Aneroid_Barometer.jpg"
+  },
+  {
+   "id": "umbrella",
+   "caption": "Предмет, който се използва в зависимост от прогнозата за дъжд.",
+   "search": "Umbrella",
+   "by": "Anagoria",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:-0325_Etruskische_Trinkschale_aus_Chiusi_Altes_Museum_anagoria.JPG"
+  }
+ ],
+ "sentences": []
+}

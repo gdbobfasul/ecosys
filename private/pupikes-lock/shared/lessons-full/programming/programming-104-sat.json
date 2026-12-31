@@ -1,0 +1,296 @@
+{
+ "id": "programming-104-sat",
+ "slides": [
+  {
+   "title": "Превключвателят: кратко припомняне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мобилното меню работи с три неща. JavaScript намира елементите. После чака клик. Накрая сменя CSS клас.\nСъщата схема върши работа на много места в един сайт. Днес с нея ще направиш секция „Чести въпроси“. Натискаш въпрос и отговорът се показва. Натискаш пак и се скрива."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Намираш",
+       "text": "querySelector или querySelectorAll връщат елементите."
+      },
+      {
+       "title": "Слушаш",
+       "text": "addEventListener чака събитието click."
+      },
+      {
+       "title": "Превключваш",
+       "text": "classList.toggle добавя или маха клас."
+      },
+      {
+       "title": "Показваш",
+       "text": "CSS решава как изглежда елементът с този клас."
+      },
+      {
+       "title": "Съобщаваш",
+       "text": "aria-expanded казва на екранния четец дали е отворено."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Едно уточнение за достъпността. Елемент с display: none е скрит и за екранния четец. Затова тук aria-hidden не ти трябва.\nПровери и менюто си. Ако в HTML пише aria-hidden=\"true\" върху nav, на широк екран връзките се виждат, но четецът ги пропуска. Най-лесно е да махнеш aria-hidden и от HTML, и от JavaScript. aria-expanded на бутона остава."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит. Отвори в браузъра твоя страница, в която има h1. Натисни F12 и избери Console. Напиши двата реда по-долу. После повтори само втория ред още веднъж."
+    },
+    {
+     "type": "code",
+     "text": "const title = document.querySelector('h1');\ntitle.classList.toggle('test');"
+    },
+    {
+     "type": "text",
+     "text": "Първия път конзолата връща true, защото класът е добавен. Втория път връща false, защото класът е махнат. Тази върната стойност ще ни свърши работа след малко."
+    }
+   ]
+  },
+  {
+   "title": "Чести въпроси: HTML и CSS",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 1. Направи нова папка с име vaprosi. В нея създай три файла: index.html, style.css и script.js.\nСтъпка 2. Напиши в index.html следното."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Чести въпроси</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Чести въпроси</h1>\n  <div class=\"faq-item\">\n    <button class=\"faq-question\" aria-expanded=\"false\">Работите ли в събота?</button>\n    <p class=\"faq-answer\">Да, от 10:00 до 14:00 часа.</p>\n  </div>\n  <div class=\"faq-item\">\n    <button class=\"faq-question\" aria-expanded=\"false\">Има ли доставка?</button>\n    <p class=\"faq-answer\">Да, доставяме до 3 работни дни.</p>\n  </div>\n  <script src=\"script.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "meta charset=\"UTF-8\": буквите на кирилица се показват правилно.",
+      "div с клас faq-item: държи заедно един въпрос и неговия отговор.",
+      "button с клас faq-question: въпросът е бутон, затова се натиска и с клавиатура.",
+      "aria-expanded=\"false\": в началото отговорът е затворен.",
+      "p с клас faq-answer: текстът, който ще крием и показваме.",
+      "script в края на body: при изпълнението му бутоните вече съществуват."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. Напиши в style.css следното."
+    },
+    {
+     "type": "code",
+     "text": "body {\n  font-family: sans-serif;\n  max-width: 30rem;\n  margin: 0 auto;\n  padding: 1rem;\n}\n\n.faq-question {\n  width: 100%;\n  padding: 0.75rem;\n  font-size: 1rem;\n  text-align: left;\n}\n\n.faq-answer {\n  display: none;\n}\n\n.faq-answer.active {\n  display: block;\n}"
+    },
+    {
+     "type": "text",
+     "text": "body получава най-голяма ширина 30rem и се центрира с margin: 0 auto. Бутоните заемат цялата ширина. Правилото .faq-answer крие всеки отговор. Правилото .faq-answer.active показва само отговор, който има и двата класа.\nЗапази и отвори index.html. На екрана има заглавие и два широки бутона. Отговорите не се виждат. Клик още не прави нищо, защото script.js е празен."
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави ръчно класа active към първия абзац, така че да стане class=\"faq-answer active\". Презареди. Отговорът се вижда. После върни кода, както беше. Така проверяваш CSS отделно от JavaScript."
+    }
+   ]
+  },
+  {
+   "title": "JavaScript за всеки въпрос",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 4. Напиши в script.js следното. Запази и презареди страницата."
+    },
+    {
+     "type": "code",
+     "text": "const items = document.querySelectorAll('.faq-item');\nconsole.log('Намерени въпроси:', items.length);\n\nitems.forEach((item) => {\n  const button = item.querySelector('.faq-question');\n  const answer = item.querySelector('.faq-answer');\n\n  button.addEventListener('click', () => {\n    const isOpen = answer.classList.toggle('active');\n    button.setAttribute('aria-expanded', isOpen);\n    console.log(button.textContent, isOpen);\n  });\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ред 1: querySelectorAll взема всички блокове с клас faq-item.",
+      "Ред 2: items.length показва колко са намерени.",
+      "Ред 4: forEach изпълнява кода по веднъж за всеки блок. Текущият блок е item.",
+      "Редове 5 и 6: item.querySelector търси само вътре в този блок. Така всеки бутон получава своя отговор.",
+      "Ред 8: всеки бутон получава собствен слушател за клик.",
+      "Ред 9: toggle сменя класа. isOpen е true, ако класът е добавен, и false, ако е махнат.",
+      "Ред 10: атрибутът получава стойността \"true\" или \"false\".",
+      "Ред 11: textContent е текстът в бутона. Изписваме го заедно със състоянието."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Натисни първия въпрос два пъти. Отговорът се показва и после се скрива. В конзолата излиза това:"
+    },
+    {
+     "type": "code",
+     "text": "Намерени въпроси: 2\nРаботите ли в събота? true\nРаботите ли в събота? false"
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: натисни клавиша Tab, докато фокусът стигне до въпрос. После натисни Enter. Отговорът се отваря без мишка, защото въпросът е button.\nОпит 2: копирай един блок faq-item в HTML и смени текстовете. Презареди. Конзолата показва 3 и новият въпрос работи. В JavaScript не пипаш нищо."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем item.querySelector, а не document.querySelector?",
+       "a": "document.querySelector връща първото съвпадение в цялата страница. Тогава всички бутони ще отварят първия отговор. item.querySelector търси само в текущия блок."
+      },
+      {
+       "q": "Какво връща classList.toggle('active'), когато класът вече е бил на елемента?",
+       "a": "Методът маха класа и връща false. Когато добавя класа, връща true."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: един отворен отговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени секцията самостоятелно. Искаме две неща:\nПърво, най-много един отговор да е отворен. Отваряш втория въпрос и първият се затваря.\nВторо, пред всеки въпрос да стои знак. При затворен отговор знакът е +, при отворен е −.\nПовторен клик върху отворен въпрос трябва да го затваря."
+    },
+    {
+     "type": "text",
+     "text": "Подготви HTML. Във всеки бутон добави span с клас sign. Направи го и за двата въпроса, и за третия, ако го има."
+    },
+    {
+     "type": "code",
+     "text": "<button class=\"faq-question\" aria-expanded=\"false\">\n  <span class=\"sign\" aria-hidden=\"true\">+</span>\n  Работите ли в събота?\n</button>"
+    },
+    {
+     "type": "text",
+     "text": "Тук aria-hidden е на място. Знакът е само украса за окото. Състоянието вече е казано с aria-expanded, затова четецът няма нужда да чете „плюс“."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка 1: напиши функция closeItem(item). Тя маха класа active, слага aria-expanded на 'false' и връща знака +.",
+      "Подсказка 2: напиши функция openItem(item), която прави обратното.",
+      "Подсказка 3: при клик първо запомни дали натиснатият въпрос е отворен.",
+      "Подсказка 4: после затвори всички с items.forEach(closeItem).",
+      "Подсказка 5: ако въпросът е бил затворен, отвори го."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отдели около 8 минути за опит, преди да минеш нататък. След всяка малка промяна запазвай и презареждай. Гледай конзолата: червеният ред казва файла и номера на реда с проблема."
+    }
+   ]
+  },
+  {
+   "title": "Решение и защо работи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ето целия script.js. CSS остава същият. В HTML всеки бутон вече има span с клас sign."
+    },
+    {
+     "type": "code",
+     "text": "const items = document.querySelectorAll('.faq-item');\n\nfunction closeItem(item) {\n  item.querySelector('.faq-answer').classList.remove('active');\n  item.querySelector('.faq-question').setAttribute('aria-expanded', 'false');\n  item.querySelector('.sign').textContent = '+';\n}\n\nfunction openItem(item) {\n  item.querySelector('.faq-answer').classList.add('active');\n  item.querySelector('.faq-question').setAttribute('aria-expanded', 'true');\n  item.querySelector('.sign').textContent = '−';\n}\n\nitems.forEach((item) => {\n  const button = item.querySelector('.faq-question');\n\n  button.addEventListener('click', () => {\n    const wasOpen = button.getAttribute('aria-expanded') === 'true';\n    items.forEach(closeItem);\n    if (!wasOpen) {\n      openItem(item);\n    }\n  });\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "closeItem и openItem: всяка описва едно ясно състояние на един блок.",
+      "textContent = '+': сменя текста вътре в span.",
+      "wasOpen: прочита състоянието преди да затворим всичко.",
+      "items.forEach(closeItem): подаваме функцията без скоби. forEach я извиква за всеки блок.",
+      "if (!wasOpen): отваряме само въпрос, който досега е бил затворен."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тук ползваме add и remove, а не toggle. Причината: искаме точно определен резултат. closeItem винаги затваря, без значение какво е било преди.\nНа екрана: натискаш първия въпрос. Пред него излиза − и отговорът се вижда. Натискаш втория. Първият се затваря и получава +, вторият се отваря.\nОпит: премести реда с wasOpen под items.forEach(closeItem). Натисни отворен въпрос. Той остава отворен, защото след затварянето wasOpen винаги е false. Върни реда на мястото му."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем items.forEach(closeItem), а не items.forEach(closeItem())?",
+       "a": "Без скоби подаваме самата функция и forEach я извиква за всеки блок. Със скоби тя се изпълнява веднага, без аргумент, и дава грешка."
+      },
+      {
+       "q": "Защо wasOpen се чете преди затварянето на всички?",
+       "a": "closeItem слага aria-expanded на 'false' навсякъде. След това вече не личи кой въпрос е бил отворен."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1. В един от бутоните липсва span с клас sign. При клик конзолата показва:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot set properties of null\n(setting 'textContent')"
+    },
+    {
+     "type": "text",
+     "text": "item.querySelector('.sign') не намира нищо и връща null. Кодът спира на този ред. Поправка: добави span в бутона, в който липсва.\nГрешка 2. Вместо querySelectorAll е написано querySelector."
+    },
+    {
+     "type": "code",
+     "text": "const items = document.querySelector('.faq-item');\n\n// Конзола:\n// Uncaught TypeError: items.forEach is not a function"
+    },
+    {
+     "type": "text",
+     "text": "querySelector връща един елемент, а един елемент няма forEach. Поправка: добави All в края на името.\nГрешка 3. Пропусната точка в селектора: querySelectorAll('faq-item'). Тук няма червен ред. Браузърът търси таг faq-item, не намира и връща празен списък. Бутоните мълчат. Изпиши items.length. Ако е 0, провери селектора."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Вероятна причина",
+      "Как проверяваш"
+     ],
+     "rows": [
+      [
+       "Клик без ефект, без грешка",
+       "Грешен селектор в querySelectorAll",
+       "console.log(items.length)"
+      ],
+      [
+       "Знакът се сменя, отговорът не",
+       "Различно име на класа в CSS и JS",
+       "Сравни active буква по буква"
+      ],
+      [
+       "Отговорите се виждат от началото",
+       "style.css не е свързан",
+       "Провери реда с link"
+      ],
+      [
+       "Нищо не работи",
+       "Грешен път до script.js",
+       "Виж Console за грешка при зареждане"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: напиши в CSS .faq-answer.Active с главна буква. Знакът се сменя, но отговорът не се показва. Имената на класовете различават главни и малки букви. Върни малката буква."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Клик не прави нищо и конзолата е без грешки. Кое проверяваш първо?",
+       "a": "Колко елемента са намерени: console.log(items.length). При 0 селекторът не съвпада с HTML или скриптът търси преди елементите да са прочетени."
+      },
+      {
+       "q": "Какво значи null в съобщение за грешка при работа със страницата?",
+       "a": "Най-често querySelector не е намерил елемент. Следващият ред се опитва да работи с нещо, което липсва."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави секция „Чести въпроси“ в сайта на фирмата с три твои въпроса. Сложи стиловете и скрипта към файловете на сайта. Ако вече имаш константа със същото име в script.js, дай на новата друго име, например faqItems. Провери с мишка и с Tab и Enter, на ширина 375 пиксела, и че конзолата е без грешки. Накрая качи промените с git add, git commit и git push."
+}

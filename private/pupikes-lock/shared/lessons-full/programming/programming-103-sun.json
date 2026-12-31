@@ -1,0 +1,184 @@
+{
+ "id": "programming-103-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: пътища, снимка и форма",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка uprajnenia, а в нея по една папка за всяка задача. Първо пробвай с подсказката. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Счупените пътища на пекарна „Питка“\nФайловете са css/style.css, js/app.js и img/bread.jpg, а index.html е до тези папки. Трите реда по-долу са грешни. Поправи ги."
+    },
+    {
+     "type": "code",
+     "text": "<link rel=\"stylesheet\" href=\"CSS/Style.css\">\n<img src=\"/img/bread.jpg\" alt=\"Хляб\">\n<script src=\"app.js\"></script>"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: гледай главните букви, началната черта и липсващата папка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Снимка, която не излиза от екрана\nЦветарски магазин „Лале“ иска на началната страница снимка img/tulips.jpg. Тя не бива да е по-широка от екрана, нито да се разтегля. На широк екран трябва да е най-много 600 пиксела и да е в средата.\nПодсказка: трябват ти max-width, height: auto и margin с auto. Изображението трябва да е block. За опита ползвай която и да е своя снимка с това име."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Записване за фризьорски салон „Гребен“\nНаправи форма с полета „Твоето име“ и „Ден за посещение“, и бутон „Запиши час“. И двете полета са задължителни. Щракване върху надписа трябва да избира полето.\nПодсказка: for в label е равно на id на полето. За деня има type=\"date\"."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "<link rel=\"stylesheet\" href=\"css/style.css\">\n<img src=\"img/bread.jpg\" alt=\"Хляб\">\n<script src=\"js/app.js\"></script>"
+    },
+    {
+     "type": "text",
+     "text": "CSS/Style.css става css/style.css, защото GitHub Pages различава главни и малки букви. Чертата пред img сочи към корена на сървъра, а не към папката на проекта. Скриптът е в папка js, затова пътят я включва."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. HTML в body и правилото в css/style.css:"
+    },
+    {
+     "type": "code",
+     "text": "<img src=\"img/tulips.jpg\" alt=\"Букет лалета\" class=\"shop-photo\">"
+    },
+    {
+     "type": "code",
+     "text": ".shop-photo {\n  display: block;\n  width: 100%;\n  max-width: 600px;\n  height: auto;\n  margin: 1rem auto;\n}"
+    },
+    {
+     "type": "text",
+     "text": "width: 100% запълва тесния екран. max-width спира растежа на 600 пиксела. height: auto пази пропорциите. auto отляво и отдясно центрира блока. На телефон снимката е широка колкото екрана. На монитор е 600 пиксела и стои в средата."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3:"
+    },
+    {
+     "type": "code",
+     "text": "<form>\n  <label for=\"client\">Твоето име</label>\n  <input type=\"text\" id=\"client\" name=\"client\" required>\n\n  <label for=\"day\">Ден за посещение</label>\n  <input type=\"date\" id=\"day\" name=\"day\" required>\n\n  <button type=\"submit\">Запиши час</button>\n</form>"
+    },
+    {
+     "type": "text",
+     "text": "required спира изпращането на празно поле и браузърът показва съобщение. type=\"date\" дава поле за избор на дата. Формата още не праща данните никъде, защото няма сървър.\nТипична грешка: id=\"day\" и for=\"date\". Тогава щракването върху надписа не прави нищо. Съобщение в конзолата не се появява, затова провери с щракване."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: решетка, данни и бутони",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Четири букета в решетка\nЗа „Лале“ направи четири карти с имена „Пролет“, „Лято“, „Есен“ и „Зима“. На телефон са в 1 колона, от 600 пиксела са в 2 колони, а от 900 пиксела са в 4.\nПодсказка: display: grid, две @media с min-width и repeat()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Ценоразпис с масив от обекти\nСалон „Гребен“ има три услуги: Подстригване, 12 €, 30 минути; Боядисване, 35 €, 90 минути; Сешоар, 10 €, 20 минути. Изведи ги в конзолата и пресметни общото време.\nПодсказка: масив с три обекта, функция с цикъл for и променлива за сбора. Функцията връща сбора с return."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Два бутона, два списъка\nПекарна „Питка“ иска бутони „Хляб“ и „Сладки“. Вижда се само единият списък. В началото е хлябът.\nПодсказка: скрий втория списък с CSS. Напиши две функции или една функция с два параметъра: кой списък да се покаже и кой да се скрие. Тук задавай 'block' и 'none'."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. HTML в body и CSS:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"bouquets\">\n  <article>Пролет</article>\n  <article>Лято</article>\n  <article>Есен</article>\n  <article>Зима</article>\n</div>"
+    },
+    {
+     "type": "code",
+     "text": ".bouquets { display: grid; grid-template-columns: 1fr; gap: 1rem; }\n.bouquets article { border: 1px solid #999; padding: 1rem; }\n\n@media (min-width: 600px) {\n  .bouquets { grid-template-columns: repeat(2, 1fr); }\n}\n@media (min-width: 900px) {\n  .bouquets { grid-template-columns: repeat(4, 1fr); }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Над 900 пиксела са верни и двете условия. Печели второто правило, защото е по-надолу. Ако размениш двете @media, ще останат 2 колони и на широк екран."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5. Това е файл app.js, свързан с HTML страница:"
+    },
+    {
+     "type": "code",
+     "text": "const services = [\n  { name: 'Подстригване', price: 12, minutes: 30 },\n  { name: 'Боядисване', price: 35, minutes: 90 },\n  { name: 'Сешоар', price: 10, minutes: 20 }\n];\n\nfunction printServices(list) {\n  let total = 0;\n  for (let i = 0; i < list.length; i++) {\n    console.log(list[i].name + ': ' + list[i].price + ' €');\n    total = total + list[i].minutes;\n  }\n  return total;\n}\n\nconsole.log('Общо минути: ' + printServices(services));"
+    },
+    {
+     "type": "text",
+     "text": "Цикълът минава по индекси 0, 1 и 2. В конзолата излизат „Подстригване: 12 €“, „Боядисване: 35 €“, „Сешоар: 10 €“ и „Общо минути: 140“.\nРешение 6. HTML в body, правилото #sweets { display: none; } в css/style.css и app.js:"
+    },
+    {
+     "type": "code",
+     "text": "<button type=\"button\" id=\"bread-btn\">Хляб</button>\n<button type=\"button\" id=\"sweets-btn\">Сладки</button>\n<ul id=\"bread\"><li>Ръжен хляб</li><li>Питка</li></ul>\n<ul id=\"sweets\"><li>Кифла</li><li>Баница с ябълки</li></ul>\n<script src=\"js/app.js\"></script>"
+    },
+    {
+     "type": "code",
+     "text": "function show(visibleId, hiddenId) {\n  document.getElementById(visibleId).style.display = 'block';\n  document.getElementById(hiddenId).style.display = 'none';\n}\n\ndocument.getElementById('bread-btn').addEventListener('click', function() {\n  show('bread', 'sweets');\n});\ndocument.getElementById('sweets-btn').addEventListener('click', function() {\n  show('sweets', 'bread');\n});"
+    },
+    {
+     "type": "text",
+     "text": "Анонимната функция чака натискането и чак тогава вика show с двете имена. Ако напишеш addEventListener('click', show('bread', 'sweets')), show се изпълнява веднага при зареждане и бутонът не прави нищо."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери какво помниш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и пробвай кода на компютъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой път е верен, ако index.html е до папка img: /img/a.jpg или img/a.jpg?",
+       "a": "img/a.jpg. Той тръгва от папката на страницата. Чертата отпред сочи към корена на сървъра."
+      },
+      {
+       "q": "Какво пази пропорциите на снимка, когато я свиваш по ширина?",
+       "a": "height: auto. Височината се пресмята според новата ширина."
+      },
+      {
+       "q": "Коя двойка атрибути свързва надпис с поле?",
+       "a": "for на label и id на полето. Стойностите им трябва да са еднакви."
+      },
+      {
+       "q": "Колко колони има решетката от задача 4 при ширина 700 пиксела?",
+       "a": "Две. Изпълнено е условието min-width: 600px, но не и min-width: 900px."
+      },
+      {
+       "q": "Какъв е индексът на последния елемент в масив с 3 елемента?",
+       "a": "2, защото броенето започва от 0. Затова условието в цикъла е i < list.length."
+      },
+      {
+       "q": "Какво прави return във функцията printServices?",
+       "a": "Връща сбора от минутите на мястото, където функцията е извикана, и приключва изпълнението ѝ."
+      },
+      {
+       "q": "Защо в задача 6 скриваме списъка с CSS, а не чакаме натискане?",
+       "a": "Така още при зареждането се вижда само хлябът. JavaScript сменя състоянието едва при натискане."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница за ветеринарен кабинет „Лапа“ с папки css и js. Сложи заглавие, снимка с alt, която не излиза от екрана, и бутон „Адрес“. Под бутона има абзац с измислен адрес, скрит с CSS. С първо натискане абзацът се показва, с второ се скрива. Провери при ширина 375 и в Console да няма грешки."
+}

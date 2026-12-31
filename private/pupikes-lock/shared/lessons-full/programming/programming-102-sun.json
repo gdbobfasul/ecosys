@@ -1,0 +1,202 @@
+{
+ "id": "programming-102-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: свойства и ключове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 25 минути за осем задачи. Пиши всяка в app.js и изтривай предишната, за да не се повтарят имена. Пускай с F5 и гледай конзолата (F12). Първо опитай, после отвори следващия екран с решенията.\n\nЗадача 1: Картон на домашен любимец\nНаправи обект pet с име „Мърко“, вид „котка“ и възраст 3. Изведи изречението: Мърко е котка на 3 години.\nПодсказка: слепи текст и свойства с +. Внимавай за интервалите в кавичките.\n\nЗадача 2: Герой в игра\nЗададен е обектът hero от кода долу. Увеличи health с 20. Добави свойство level със стойност 2. Изтрий \"magic power\". Изведи health, level и проверка дали ключът \"magic power\" още съществува."
+    },
+    {
+     "type": "code",
+     "text": "const hero = {\n  name: \"Искра\",\n  health: 70,\n  \"magic power\": 40\n};"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: ключ с интервал се пише в квадратни скоби. Трият се свойства с delete, а проверката е с in.\n\nЗадача 3: Ценоразпис\nИмаш обект menu с цени: tea 1.5, coffee 2.5, juice 3. Напиши функция getPrice(item), която връща цената. Ако такова нещо няма, връща „няма в менюто“. Пробвай с \"coffee\" и \"soup\".\nПодсказка: ключът идва от параметър, значи menu[item].\n\nЗадача 4: Крачки за седмицата\nДаден е обектът steps: mon 4200, tue 6500, wed 8100, thu 3900, fri 7300. Изведи общия брой крачки и деня с най-много.\nПодсказка: обходи Object.keys(steps). Пази сбора и най-добрия ден в две променливи."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "const pet = { name: \"Мърко\", kind: \"котка\", age: 3 };\n\nconsole.log(pet.name + \" е \" + pet.kind + \" на \" + pet.age + \" години.\");\n// Мърко е котка на 3 години."
+    },
+    {
+     "type": "text",
+     "text": "Трите свойства се четат с точка. Операторът + слепва текстовете, а числото 3 става част от изречението.\n\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "const hero = {\n  name: \"Искра\",\n  health: 70,\n  \"magic power\": 40\n};\n\nhero.health = hero.health + 20;\nhero.level = 2;\ndelete hero[\"magic power\"];\n\nconsole.log(hero.health);             // 90\nconsole.log(hero.level);              // 2\nconsole.log(\"magic power\" in hero);   // false"
+    },
+    {
+     "type": "text",
+     "text": "Новата стойност на health се смята от старата. level не съществуваше, затова присвояването го създава. delete маха цялата двойка ключ и стойност, а in връща false.\n\nЗадача 3"
+    },
+    {
+     "type": "code",
+     "text": "const menu = { tea: 1.5, coffee: 2.5, juice: 3 };\n\nfunction getPrice(item) {\n  if (item in menu) {\n    return menu[item];\n  }\n  return \"няма в менюто\";\n}\n\nconsole.log(getPrice(\"coffee\")); // 2.5\nconsole.log(getPrice(\"soup\"));   // няма в менюто"
+    },
+    {
+     "type": "text",
+     "text": "menu[item] ползва стойността на параметъра като ключ. Ако напишеш menu.item, ще търсиш ключ с име item и ще получиш undefined.\n\nЗадача 4"
+    },
+    {
+     "type": "code",
+     "text": "const steps = { mon: 4200, tue: 6500, wed: 8100, thu: 3900, fri: 7300 };\nlet total = 0;\nlet bestDay = \"\";\nlet bestCount = 0;\n\nfor (const day of Object.keys(steps)) {\n  total = total + steps[day];\n  if (steps[day] > bestCount) {\n    bestCount = steps[day];\n    bestDay = day;\n  }\n}\n\nconsole.log(total);                        // 30000\nconsole.log(bestDay + \": \" + bestCount);   // wed: 8100"
+    },
+    {
+     "type": "text",
+     "text": "Object.keys дава масив с дните. total расте на всяка стъпка. bestCount помни най-голямото число досега, а bestDay помни кой ден е бил."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–8: методи, разопаковане, JSON",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Батерия на телефон\nНаправи обект phone със свойство battery, равно на 50. Добави методи use(percent) и charge(percent). Батерията не може да падне под 0 и да мине над 100. Пробвай: use(70), после charge(130), после use(25). Извеждай battery след всяко извикване.\nПодсказка: промени this.battery и веднага след това провери границата с if.\n\nЗадача 6: Песен в плейлист\nНапиши функция describe(track), която връща текст от вида: Зора – неизвестен (3:05). Обектът има title и duration в секунди. Свойството artist може да липсва. Пробвай с песента долу."
+    },
+    {
+     "type": "code",
+     "text": "const song = { title: \"Зора\", duration: 185 };"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: разопаковай със стойност по подразбиране за artist. Остатъкът duration % 60 дава секундите. При секунди под 10 добави \"0\" отпред.\n\nЗадача 7: Гласуване за обяд\nДаден е масивът votes от кода долу. Преброй гласовете в обект counts, изведи броя за всяко ястие и накрая победителя."
+    },
+    {
+     "type": "code",
+     "text": "const votes = [\"пица\", \"суши\", \"пица\", \"салата\", \"пица\", \"суши\"];"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: започни с празен обект {}. Ако ястието още не е ключ, сложи 1. Иначе увеличи с 1.\n\nЗадача 8: Истинско копие\nИмаш бележка note със свойства title „Пазар“ и tags, масив с един елемент „дом“. Направи копие така, че добавянето на таг в копието да не променя оригинала. Изведи броя тагове в двата обекта.\nПодсказка: превърни обекта в текст и после обратно в обект."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–8",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "const phone = {\n  battery: 50,\n  use(percent) {\n    this.battery = this.battery - percent;\n    if (this.battery < 0) this.battery = 0;\n  },\n  charge(percent) {\n    this.battery = this.battery + percent;\n    if (this.battery > 100) this.battery = 100;\n  }\n};\n\nphone.use(70);\nconsole.log(phone.battery); // 0\nphone.charge(130);\nconsole.log(phone.battery); // 100\nphone.use(25);\nconsole.log(phone.battery); // 75"
+    },
+    {
+     "type": "text",
+     "text": "Методът първо смята, после поправя излизането извън границите. Така battery винаги е между 0 и 100.\n\nЗадача 6"
+    },
+    {
+     "type": "code",
+     "text": "function describe(track) {\n  const { title, artist = \"неизвестен\", duration } = track;\n  const seconds = duration % 60;\n  const minutes = (duration - seconds) / 60;\n  let secondsText = \"\" + seconds;\n  if (seconds < 10) secondsText = \"0\" + seconds;\n  return title + \" – \" + artist + \" (\" + minutes + \":\" + secondsText + \")\";\n}\n\nconst song = { title: \"Зора\", duration: 185 };\nconsole.log(describe(song)); // Зора – неизвестен (3:05)"
+    },
+    {
+     "type": "text",
+     "text": "artist липсва, затова се взема стойността по подразбиране. 185 % 60 е 5, а (185 - 5) / 60 е 3.\n\nЗадача 7"
+    },
+    {
+     "type": "code",
+     "text": "const votes = [\"пица\", \"суши\", \"пица\", \"салата\", \"пица\", \"суши\"];\nconst counts = {};\n\nfor (const dish of votes) {\n  if (dish in counts) counts[dish] = counts[dish] + 1;\n  else counts[dish] = 1;\n}\n\nlet winner = votes[0];\nfor (const dish of Object.keys(counts)) {\n  console.log(dish + \": \" + counts[dish]); // пица: 3, суши: 2, салата: 1\n  if (counts[dish] > counts[winner]) winner = dish;\n}\nconsole.log(\"Победител: \" + winner); // Победител: пица"
+    },
+    {
+     "type": "text",
+     "text": "Имената на ястията стават ключове, а броят е стойността. Всяко ястие излиза на отделен ред.\n\nЗадача 8"
+    },
+    {
+     "type": "code",
+     "text": "const note = { title: \"Пазар\", tags: [\"дом\"] };\nconst copy = JSON.parse(JSON.stringify(note));\n\ncopy.tags.push(\"спешно\");\n\nconsole.log(note.tags.length); // 1\nconsole.log(copy.tags.length); // 2"
+    },
+    {
+     "type": "text",
+     "text": "stringify прави текст, а parse строи от него нов обект с нов масив. Ако напишеш const copy = note;, двете имена сочат един обект и двата реда ще покажат 2. Този начин на копиране е за данни: методи и undefined свойства се губят."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата тема и я напиши отново без да гледаш."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Искаш да",
+      "Пишеш"
+     ],
+     "rows": [
+      [
+       "прочетеш по известен ключ",
+       "obj.key"
+      ],
+      [
+       "прочетеш по ключ от променлива",
+       "obj[key]"
+      ],
+      [
+       "провериш дали има ключ",
+       "\"key\" in obj"
+      ],
+      [
+       "изтриеш свойство",
+       "delete obj.key"
+      ],
+      [
+       "обходиш ключовете",
+       "Object.keys(obj)"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш const key = \"color\"; и const car = { color: \"син\" };. Какво дават car.key и car[key]?",
+       "a": "car.key дава undefined, защото търси ключ с име key. car[key] дава син, защото ползва стойността на променливата."
+      },
+      {
+       "q": "Какво връща Object.keys({ a: 5, b: 8 })?",
+       "a": "Масив с имената на ключовете: [\"a\", \"b\"]. Стойностите 5 и 8 не са в него."
+      },
+      {
+       "q": "Защо в метод пишеш this.battery, а не само battery?",
+       "a": "battery без this означава променлива. this.battery е свойството на обекта, който вика метода."
+      },
+      {
+       "q": "Какво става при const { size = 10 } = { size: 0 };?",
+       "a": "size е 0. Стойността по подразбиране се ползва само когато свойството дава undefined, а 0 е нормална стойност."
+      },
+      {
+       "q": "Какъв е типът на резултата от JSON.stringify({ x: 1 })?",
+       "a": "Текст (string): {\"x\":1}. За да четеш x като свойство, първо го подай на JSON.parse."
+      },
+      {
+       "q": "Защо JSON.parse(\"{name: 'Ани'}\") дава SyntaxError?",
+       "a": "В JSON ключовете и текстовете са в двойни кавички. Валидният запис е '{\"name\":\"Ани\"}'."
+      },
+      {
+       "q": "Какво извежда console.log({ a: 1 } === { a: 1 });?",
+       "a": "false. Това са два отделни обекта. === сравнява дали е един и същ обект, а не дали съдържанието изглежда еднакво."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи обект piggyBank (касичка) със свойства owner и balance, равно на 0, и методи add(sum) и take(sum). take не трябва да позволява да вземеш повече, отколкото има: тогава извежда съобщение и не променя balance. Добави 20, вземи 5, опитай да вземеш 50. Накрая изведи balance (трябва да е 15) и JSON.stringify(piggyBank). Обясни защо методите липсват в текста."
+}

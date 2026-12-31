@@ -1,0 +1,74 @@
+{
+ "id": "programming-115",
+ "title": "Проект 3: To-do приложение — основа",
+ "course": "programming",
+ "words": 1092,
+ "why": "",
+ "sources": [
+  {
+   "title": "DOM (Document Object Model) - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/DOM",
+   "used": true
+  },
+  {
+   "title": "Todo List App Using JavaScript - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/javascript-project-on-todo-list/",
+   "used": true
+  },
+  {
+   "title": "JavaScript To-Do List Project",
+   "url": "https://www.w3schools.com/js/js_project_todo.asp",
+   "used": true
+  },
+  {
+   "title": "render",
+   "url": "https://en.wiktionary.org/wiki/render",
+   "used": false
+  },
+  {
+   "title": "How To Build a Todo List App Using HTML, CSS, and JavaScript - DEV Community",
+   "url": "https://dev.to/codehuntersharath/how-to-build-a-todo-list-app-using-html-css-and-javascript-4mg6",
+   "used": true
+  },
+  {
+   "title": "How to Build a Beginner-Friendly JavaScript Application ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/how-to-build-a-beginner-friendly-javascript-application/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "clipboard",
+   "caption": "Дъска за бележки с лист хартия, символизираща списъка с задачи, който се визуализира в браузъра.",
+   "search": "Clipboard",
+   "by": "Evan-amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+  },
+  {
+   "id": "ballpoint-pen",
+   "caption": "Черно-бяла химикалка, използвана за отбелязване на изпълнените задачи в списъка.",
+   "search": "Ballpoint pen",
+   "by": "Species Rufus",
+   "lic": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Disassembled_Reassembled_Ystudio_Classic_Revolve_Brassing_Black_Ballpoint_Pen_20261030_1a.jpg"
+  },
+  {
+   "id": "eraser",
+   "caption": "Гумичка за изтриване, която метафорично представлява функцията за изтриване на задача от масива.",
+   "search": "Eraser",
+   "by": "en:User:Prosavage2600",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pencil_Eraser.jpg"
+  },
+  {
+   "id": "paperclip",
+   "caption": "Скоба за хартия, която държи отделните елементи заедно, подобно на обектите в масива.",
+   "search": "Paper clip",
+   "by": "Abc10",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Paper_clip_holder_-_Paperiliitinteline.jpg"
+  }
+ ],
+ "sentences": []
+}

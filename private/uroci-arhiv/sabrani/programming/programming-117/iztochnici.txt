@@ -1,0 +1,6 @@
++ JavaScript Fetch API For Beginners – Explained With Code Examples  https://www.freecodecamp.org/news/javascript-fetch-api-for-beginners/
+- JSON.rawJSON() - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/rawJSON
++ JavaScript Fetch API  https://www.w3schools.com/js/js_api_fetch.asp
+- How to write denormalized data in Firebase  https://stackoverflow.com/questions/30693785/how-to-write-denormalized-data-in-firebase
+- Метеорология  https://bg.wikipedia.org/wiki/%D0%9C%D0%B5%D1%82%D0%B5%D0%BE%D1%80%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%8F
++ Using the Fetch API - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

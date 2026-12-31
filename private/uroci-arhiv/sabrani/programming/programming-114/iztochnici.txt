@@ -1,0 +1,6 @@
++ Developer tools - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Developer_Tools
++ Pause your code with breakpoints | Chrome DevTools | Chrome for Developers  https://developer.chrome.com/docs/devtools/javascript/breakpoints/
+- How to disable the new debug window in VS2017  https://stackoverflow.com/questions/40750701/how-to-disable-the-new-debug-window-in-vs2017
++ Web development tools  https://en.wikipedia.org/wiki/Web_development_tools
++ What are browser developer tools? - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/What_are_browser_developer_tools
++ Console overview | Chrome DevTools | Chrome for Developers  https://developer.chrome.com/docs/devtools/console/

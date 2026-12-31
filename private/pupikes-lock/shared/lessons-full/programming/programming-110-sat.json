@@ -1,0 +1,274 @@
+{
+ "id": "programming-110-sat",
+ "slides": [
+  {
+   "title": "Раница за екскурзия: какво ще направим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш списък за раницата. Пишеш вещ, натискаш бутон и тя се появява на страницата. Можеш да я махнеш. След F5 списъкът си стои.\nОтдели около 25 минути. Пиши кода на ръка, стъпка по стъпка. Така грешките излизат веднага и се учиш да ги четеш."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "setItem(ключ, стойност) записва, getItem(ключ) чете, removeItem(ключ) трие",
+      "Пази се само текст, затова масивът минава през JSON.stringify",
+      "JSON.parse връща текста обратно в масив",
+      "Ако ключът липсва, getItem връща null"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Цялата програма върти един и същ кръг. Масивът в паметта е „истината“, докато страницата е отворена. localStorage е копието, което оцелява след презареждане. Екранът само показва масива."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Прочети",
+       "text": "При зареждане взимаш масива от localStorage"
+      },
+      {
+       "title": "Покажи",
+       "text": "Създаваш по един ред за всяка вещ"
+      },
+      {
+       "title": "Промени",
+       "text": "Добавяш или махаш вещ от масива"
+      },
+      {
+       "title": "Запиши",
+       "text": "Записваш масива и показваш пак"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи нова папка backpack. В нея създай два празни файла: index.html и script.js. Отвори папката в редактора си."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не стига вещите да стоят само в масив?",
+       "a": "Променливите изчезват при презареждане. Копието в localStorage остава и от него масивът се възстановява."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Страницата и четенето на списъка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши това в index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang='bg'>\n<head>\n  <meta charset='UTF-8'>\n  <title>Раница</title>\n</head>\n<body>\n  <h1>Моята раница</h1>\n  <form id='add-form'>\n    <input id='item-input' placeholder='Какво да взема?'>\n    <button>Добави</button>\n  </form>\n  <ul id='list'></ul>\n  <script src='script.js'></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmeta charset='UTF-8' пази кирилицата четима.\nФормата дава нещо удобно: можеш да добавяш и с бутона, и с Enter.\nБутонът е във форма, затова натискането му я изпраща.\nul е празен. Редовете в него ще ги създава JavaScript.\nscript е накрая, за да съществуват елементите, когато кодът ги търси."
+    },
+    {
+     "type": "text",
+     "text": "Сега напиши първата част на script.js:"
+    },
+    {
+     "type": "code",
+     "text": "const form = document.getElementById('add-form');\nconst input = document.getElementById('item-input');\nconst list = document.getElementById('list');\n\nfunction loadItems() {\n  const text = localStorage.getItem('backpack');\n  if (text === null) {\n    return [];\n  }\n  return JSON.parse(text);\n}\n\nfunction saveItems() {\n  localStorage.setItem('backpack', JSON.stringify(items));\n}\n\nlet items = loadItems();\nconsole.log(items);"
+    },
+    {
+     "type": "text",
+     "text": "Първите три реда намират формата, полето и списъка.\nloadItems чете ключа backpack. При първо отваряне той липсва, затова връщаме празен масив. Иначе превръщаме текста в масив.\nsaveItems прави обратното: масив, после текст, после запис.\nitems е с let, защото по-късно може да получи нов масив."
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори index.html в браузъра и натисни F12. В Console трябва да излиза празен масив:"
+    },
+    {
+     "type": "code",
+     "text": "[]"
+    }
+   ]
+  },
+  {
+   "title": "Добавяне, показване и махане на вещи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Изтрий реда console.log(items); и допиши това под останалия код в script.js:"
+    },
+    {
+     "type": "code",
+     "text": "function showItems() {\n  list.innerHTML = '';\n  items.forEach(function (name, index) {\n    const li = document.createElement('li');\n    li.textContent = name + ' ';\n    const button = document.createElement('button');\n    button.textContent = 'Махни';\n    button.addEventListener('click', function () {\n      items.splice(index, 1);\n      saveItems();\n      showItems();\n    });\n    li.appendChild(button);\n    list.appendChild(li);\n  });\n}"
+    },
+    {
+     "type": "code",
+     "text": "form.addEventListener('submit', function (event) {\n  event.preventDefault();\n  const name = input.value.trim();\n  if (name === '') {\n    return;\n  }\n  items.push(name);\n  saveItems();\n  showItems();\n  input.value = '';\n});\n\nshowItems();"
+    },
+    {
+     "type": "text",
+     "text": "showItems първо изчиства списъка. Без това редовете ще се повтарят.\nforEach дава вещта (name) и номера ѝ (index).\ntextContent показва написаното като обикновен текст, дори да съдържа тагове.\nsplice(index, 1) маха един елемент от това място.\npreventDefault спира презареждането при изпращане на формата.\ntrim маха интервалите в краищата. Празно поле не се добавя.\nПоследният ред showItems() показва запазеното още при отваряне."
+    },
+    {
+     "type": "text",
+     "text": "Презареди, добави „фенерче“ и „вода“. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Моята раница\n[ полето ] [Добави]\n• фенерче [Махни]\n• вода [Махни]"
+    },
+    {
+     "type": "text",
+     "text": "Опит: натисни F5. Двата реда остават. После в Console напиши:"
+    },
+    {
+     "type": "code",
+     "text": "localStorage.getItem('backpack')\n// '[\"фенерче\",\"вода\"]'"
+    },
+    {
+     "type": "text",
+     "text": "Виж същото и в панела Application, раздел Local Storage (в Firefox панелът е Storage). Махни „фенерче“ и провери пак. В записа остава само „вода“."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отметка „вече е вътре“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави нова възможност. Щом щракнеш върху името на вещ, тя се зачертава. Значи вече е в раницата. Второ щракване маха чертата. Отметките трябва да остават след F5.\nОпитай около 8 минути, преди да отвориш следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Засега всяка вещ е само текст. Тя няма къде да помни дали е прибрана. Затова я превърни в обект с две свойства:"
+    },
+    {
+     "type": "code",
+     "text": "// преди\n['фенерче', 'вода']\n\n// след\n[\n  { name: 'фенерче', done: true },\n  { name: 'вода', done: false }\n]"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Смени ключа на backpack2, защото форматът на данните вече е друг",
+      "При добавяне слагай обект с done: false",
+      "Сложи името в отделен елемент span и закачи щракването за него",
+      "Зачертаване: span.style.textDecoration = 'line-through'",
+      "Обръщане на стойност: item.done = !item.done",
+      "След всяка промяна: запиши и покажи"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо span, а не целият li? Бутонът „Махни“ е вътре в li. Щракване върху него ще стигне и до li. Със span двете действия не се смесват."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо отметката трябва да е в масива, а не само в стила на span?",
+       "a": "showItems създава елементите наново, а F5 зарежда страницата отначало. Стилът се губи. Свойството done се записва и от него стилът се слага пак."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: вещите стават обекти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо смени 'backpack' с 'backpack2' на двете места: в loadItems и в saveItems. После замени showItems с това:"
+    },
+    {
+     "type": "code",
+     "text": "function showItems() {\n  list.innerHTML = '';\n  items.forEach(function (item, index) {\n    const li = document.createElement('li');\n    const span = document.createElement('span');\n    span.textContent = item.name + ' ';\n    if (item.done) {\n      span.style.textDecoration = 'line-through';\n    }\n    span.addEventListener('click', function () {\n      item.done = !item.done;\n      saveItems();\n      showItems();\n    });\n    const button = document.createElement('button');\n    button.textContent = 'Махни';\n    button.addEventListener('click', function () {\n      items.splice(index, 1);\n      saveItems();\n      showItems();\n    });\n    li.append(span, button);\n    list.appendChild(li);\n  });\n}"
+    },
+    {
+     "type": "text",
+     "text": "В обработчика на формата смени само един ред:"
+    },
+    {
+     "type": "code",
+     "text": "// беше: items.push(name);\nitems.push({ name: name, done: false });"
+    },
+    {
+     "type": "text",
+     "text": "item е самият обект от масива. Когато смениш item.done, променяш и масива, затова saveItems записва новата стойност.\nappend добавя няколко елемента наведнъж. Тук това са span и бутонът.\nif (item.done) слага чертата само на прибраните вещи."
+    },
+    {
+     "type": "text",
+     "text": "Презареди, добави „вода“ и щракни върху думата. Излиза зачертана дума и бутонът до нея. Натисни F5: чертата остава. В Console:"
+    },
+    {
+     "type": "code",
+     "text": "localStorage.getItem('backpack2')\n// '[{\"name\":\"вода\",\"done\":true}]'"
+    },
+    {
+     "type": "text",
+     "text": "Старият ключ backpack още стои в браузъра. Можеш да го изтриеш с localStorage.removeItem('backpack')."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва проверката за null. Ако loadItems само връща JSON.parse(...), при първо отваряне получаваш null. Конзолата показва:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null\n(reading 'forEach')"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: в ключа има текст, който не е JSON. Направи го нарочно: напиши реда долу в Console и натисни F5."
+    },
+    {
+     "type": "code",
+     "text": "localStorage.setItem('backpack2', 'вода')\n\n// след F5:\nUncaught SyntaxError: Unexpected token 'в',\n\"вода\" is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне за двете: замени loadItems с по-здрав вариант. Array.isArray проверява дали стойността е масив. При null или число връща false."
+    },
+    {
+     "type": "code",
+     "text": "function loadItems() {\n  try {\n    const data = JSON.parse(localStorage.getItem('backpack2'));\n    if (Array.isArray(data)) {\n      return data;\n    }\n  } catch (e) {\n    console.log('Повредени данни. Започвам с празен списък.');\n  }\n  return [];\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Вещта изчезва, но след F5 се връща: след splice липсва saveItems()",
+      "Редовете са празни: под ключа има стари низове и item.name липсва. Изтрий ключа",
+      "Редовете се повтарят: липсва list.innerHTML = ''",
+      "Страницата се презарежда при добавяне: липсва event.preventDefault()"
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща JSON.parse(localStorage.getItem('backpack2')), когато ключът липсва?",
+       "a": "null. getItem връща null, а JSON.parse(null) също дава null. Затова проверяваме дали резултатът е масив."
+      },
+      {
+       "q": "Защо след splice викаме и saveItems, и showItems?",
+       "a": "splice променя само масива в паметта. saveItems обновява записа в браузъра, а showItems обновява екрана."
+      },
+      {
+       "q": "Какво прави try...catch в loadItems?",
+       "a": "Ако JSON.parse хвърли грешка, изпълнява се catch и скриптът продължава с празен масив."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към раницата ред „Прибрани: 2 от 5“, който се обновява при добавяне, махане и отмятане. Добави и бутон „Изпразни раницата“, който изчиства масива, трие ключа backpack2 с removeItem и обновява екрана. Провери с F5, че списъкът остава празен. Подсказка: брой прибраните с forEach вътре в showItems."
+}

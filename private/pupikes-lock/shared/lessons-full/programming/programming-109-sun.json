@@ -1,0 +1,178 @@
+{
+ "id": "programming-109-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: списъци от данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделен файл, например z1.html. Пиши в него HTML редовете и скрипта след тях. Отвори файла в браузъра. Опитай задачата, преди да минеш на следващия екран. За трите задачи имаш около 10 минути."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Планети\nИмаш масив с \"Меркурий\", \"Венера\", \"Земя\" и \"Марс\". Покажи ги като номериран списък.\nПодсказка: в HTML сложи празен ol. Номерата се появяват от него, не ги пиши в текста."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Умножение по 7\nПокажи в списък редовете от 7 × 1 = 7 до 7 × 10 = 70.\nПодсказка: тук няма масив. Ползвай цикъл for от 1 до 10 и създавай по един li на всяко завъртане."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Резултати от тест\nДанните са: Ани с 82 точки, Боби с 45, Вени с 50. Покажи по един ред за всеки. Под 50 точки редът е червен и завършва с „(поправка)“. Отдолу изпиши колко са за поправка.\nПодсказка: проверката е с <, затова 50 точки са достатъчни. Преди цикъла направи променлива брояч с let."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В задача 2 къде трябва да стои createElement: преди цикъла или в него?",
+       "a": "В цикъла. Иначе има само един li, който получава нов текст на всяко завъртане и накрая показва последния ред."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. forEach минава през имената по реда им в масива."
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<ol id=\"planets\"></ol>\n<script>\nconst names = [\"Меркурий\", \"Венера\", \"Земя\", \"Марс\"];\nconst planets = document.querySelector(\"#planets\");\n\nnames.forEach(name => {\n  const li = document.createElement(\"li\");\n  li.textContent = name;\n  planets.appendChild(li);\n});\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "На екрана: 1. Меркурий, 2. Венера, 3. Земя, 4. Марс, всяко на отделен ред.\nРешение 2. Променливата i е множителят. Изразът в ${ } се смята, преди да влезе в текста."
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<ul id=\"times\"></ul>\n<script>\nconst times = document.querySelector(\"#times\");\n\nfor (let i = 1; i <= 10; i++) {\n  const li = document.createElement(\"li\");\n  li.textContent = `7 × ${i} = ${7 * i}`;\n  times.appendChild(li);\n}\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Излизат 10 реда. Първият е „7 × 1 = 7“, последният е „7 × 10 = 70“.\nРешение 3. Всеки обект дава един ред. if променя текста и цвета, преди редът да се закачи, и увеличава брояча."
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<ul id=\"scores\"></ul>\n<p id=\"summary\"></p>\n<script>\nconst results = [{ name: \"Ани\", points: 82 },\n  { name: \"Боби\", points: 45 }, { name: \"Вени\", points: 50 }];\nconst scores = document.querySelector(\"#scores\");\nlet failed = 0;\n\nresults.forEach(r => {\n  const li = document.createElement(\"li\");\n  li.textContent = `${r.name}: ${r.points} т.`;\n  if (r.points < 50) {\n    li.textContent += \" (поправка)\";\n    li.style.color = \"red\";\n    failed++;\n  }\n  scores.appendChild(li);\n});\ndocument.querySelector(\"#summary\").textContent = `За поправка: ${failed}`;\n</script>"
+    },
+    {
+     "type": "code",
+     "text": "Ани: 82 т.\nБоби: 45 т. (поправка)     <- в червено\nВени: 50 т.\nЗа поправка: 1"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: бутони, таблица и форма",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три са по-трудни. Имаш около 12 минути. Пробвай всяка стъпка веднага в браузъра."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Звезди\nДва бутона: „Плюс“ добавя знак ★, „Минус“ маха последния. Когато няма звезди, „Минус“ не прави нищо и в конзолата няма грешка.\nПодсказка: звездата е span. Последното дете е children[children.length - 1]. Преди remove() провери дали length е над 0."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Таблица с времето\nДанните са измислени: София, 3 и 8 градуса; Пловдив, 5 и 11; Варна, 7 и 10. Направи таблица с колони Град, Сутрин, Обед.\nПодсказка: напиши функция addCell(row, text), която създава td и го закача за реда. Така не повтаряш три пъти едни и същи редове."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Списък с гости\nПоле и бутон „Покани“. Всяко име влиза в списък. Празно име и повторено име не се приемат, излиза съобщение. Клик върху име го маха.\nПодсказка: мини с for през guests.children и сравни textContent на всяко дете с новото име."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В задача 4 списъкът е празен. Какво дава children[children.length - 1]?",
+       "a": "Дава undefined, защото няма елемент с индекс -1. Извикване на remove() върху него води до TypeError. Затова първо проверяваш length."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Всеки клик на „Плюс“ създава нов span. „Минус“ първо брои децата."
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<button id=\"plus\">Плюс</button>\n<button id=\"minus\">Минус</button>\n<div id=\"stars\"></div>\n<script>\nconst stars = document.querySelector(\"#stars\");\ndocument.querySelector(\"#plus\").addEventListener(\"click\", () => {\n  const star = document.createElement(\"span\");\n  star.textContent = \"★\";\n  stars.appendChild(star);\n});\ndocument.querySelector(\"#minus\").addEventListener(\"click\", () => {\n  const count = stars.children.length;\n  if (count > 0) {\n    stars.children[count - 1].remove();\n  }\n});\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "След три клика на „Плюс“ и един на „Минус“ остават ★★.\nРешение 5. Заглавният ред е в HTML, а редовете с данни идват от масива. Клетките влизат в tr, а tr влиза в tbody."
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<table border=\"1\">\n  <thead><tr><th>Град</th><th>Сутрин</th><th>Обед</th></tr></thead>\n  <tbody id=\"weather\"></tbody>\n</table>\n<script>\nconst cities = [{ city: \"София\", am: 3, noon: 8 },\n  { city: \"Пловдив\", am: 5, noon: 11 }, { city: \"Варна\", am: 7, noon: 10 }];\nconst body = document.querySelector(\"#weather\");\nfunction addCell(row, text) {\n  const td = document.createElement(\"td\");\n  td.textContent = text;\n  row.appendChild(td);\n}\ncities.forEach(c => {\n  const row = document.createElement(\"tr\");\n  addCell(row, c.city);\n  addCell(row, `${c.am} °C`);\n  addCell(row, `${c.noon} °C`);\n  body.appendChild(row);\n});\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Излиза таблица със заглавен ред и три реда под него, например „Пловдив | 5 °C | 11 °C“.\nРешение 6. Първо HTML частта, после скриптът в същия файл."
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"UTF-8\">\n<form id=\"invite\">\n  <input id=\"guest\" placeholder=\"Име\">\n  <button type=\"submit\">Покани</button>\n</form>\n<p id=\"msg\"></p>\n<ul id=\"guests\"></ul>"
+    },
+    {
+     "type": "code",
+     "text": "<script>\nconst form = document.querySelector(\"#invite\");\nconst input = document.querySelector(\"#guest\");\nconst msg = document.querySelector(\"#msg\");\nconst guests = document.querySelector(\"#guests\");\nform.addEventListener(\"submit\", event => {\n  event.preventDefault();\n  const name = input.value.trim();\n  let exists = false;\n  for (let i = 0; i < guests.children.length; i++) {\n    if (guests.children[i].textContent === name) exists = true;\n  }\n  if (name === \"\" || exists) {\n    msg.textContent = \"Името е празно или вече е в списъка.\";\n    return;\n  }\n  const li = document.createElement(\"li\");\n  li.textContent = name;\n  li.addEventListener(\"click\", () => li.remove());\n  guests.appendChild(li);\n  msg.textContent = \"\";\n  form.reset();\n});\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Опит: покани Ива два пъти. Вторият път излиза съобщението. Кликни върху Ива, тя изчезва от списъка и името може да се добави пак. Сравнението различава главни и малки букви, затова „ива“ и „Ива“ са различни имена."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: създаване, закачане, махане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата с тази тема и я напиши пак без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв е редът на трите стъпки за нов елемент, който да се вижда с текст?",
+       "a": "createElement, после настройка с textContent, накрая appendChild към елемент, който вече е на страницата."
+      },
+      {
+       "q": "Правиш div.appendChild(p), но div не е закачен за страницата. Вижда ли се p?",
+       "a": "Не. p е дете на div, а div е само в паметта. Двата се появяват, когато закачиш div."
+      },
+      {
+       "q": "Един и същ li е добавен с appendChild два пъти в един списък. Колко реда има?",
+       "a": "Един. appendChild мести елемента, не го копира."
+      },
+      {
+       "q": "Каква е разликата между li.remove() и list.innerHTML = \"\"?",
+       "a": "Първото маха един елемент. Второто маха всичко вътре в list, а самият list остава."
+      },
+      {
+       "q": "Защо името на гост се слага с textContent?",
+       "a": "Защото идва от потребител. textContent го показва като текст и не създава елементи от него."
+      },
+      {
+       "q": "Защо в задача 5 td се закача за tr, а не направо за tbody?",
+       "a": "В таблицата клетките са деца на ред, а редовете са деца на tbody."
+      },
+      {
+       "q": "Изчистваш списъка, но сборът горе остава стар. Защо?",
+       "a": "innerHTML променя само елементите на страницата. Променливата за сбора трябва да нулираш и да изпишеш наново."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи „Кошница с плодове“: три бутона „Ябълка“, „Банан“ и „Круша“. Всеки клик добавя ред с името на плода в списък. Клик върху ред го маха. Под списъка пиши „Плодове: N“, като N се обновява при добавяне и при махане. Добави бутон „Изпразни“. Подсказка: напиши една функция addFruit(name) и една showCount(), а за броя ползвай children.length."
+}

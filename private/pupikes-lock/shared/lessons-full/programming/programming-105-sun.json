@@ -1,0 +1,208 @@
+{
+ "id": "programming-105-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: табела, рафт и отбор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шест задачи, от лесна към трудна. За всяка направи нов файл. Използвай този шаблон: на мястото на коментара сложи HTML от условието, а под него своя script."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Упражнение</title>\n</head>\n<body>\n  <!-- HTML от задачата и после script -->\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Табелата на вратата. Изведи в конзолата стария текст, после го смени на „Отворено“."
+    },
+    {
+     "type": "code",
+     "text": "<h2 id=\"sign\">Затворено</h2>"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: първо прочети textContent, а после записвай. В обратния ред старият текст се губи.\nЗадача 2. Рафтът с книги. Запиши в параграфа колко книги има: „Книги: 3“."
+    },
+    {
+     "type": "code",
+     "text": "<ul id=\"books\">\n  <li>Под игото</li>\n  <li>Тютюн</li>\n  <li>Бай Ганьо</li>\n</ul>\n<p id=\"count\"></p>"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: свойството children съдържа само елементите деца и има length.\nЗадача 3. Отборът. Сложи номер пред всяко име, така че да се чете „1. Ади“, „2. Боби“, „3. Вики“."
+    },
+    {
+     "type": "code",
+     "text": "<ul id=\"team\">\n  <li>Ади</li>\n  <li>Боби</li>\n  <li>Вики</li>\n</ul>"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: querySelectorAll и цикъл for. Индексът започва от 0, а номерацията от 1."
+    }
+   ]
+  },
+  {
+   "title": "Решения: табела, рафт и отбор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1."
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const sign = document.querySelector(\"#sign\");\n  console.log(\"Преди: \" + sign.textContent);\n  sign.textContent = \"Отворено\";\n  console.log(\"След: \" + sign.textContent);\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред намира заглавието. Вторият чете стария текст. Третият записва новия. Последният проверява промяната. На екрана пише „Отворено“, а в конзолата:"
+    },
+    {
+     "type": "code",
+     "text": "Преди: Затворено\nСлед: Отворено"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2."
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const books = document.querySelector(\"#books\");\n  const count = document.querySelector(\"#count\");\n  count.textContent = \"Книги: \" + books.children.length;\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "books е самият списък. books.children са трите li, затова length е 3. Низът „Книги: “ и числото се залепват. Под списъка излиза „Книги: 3“.\nЧеста грешка тук е childNodes. При този HTML books.childNodes.length е 7: три li и четири текстови възела с новите редове и интервалите.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const players = document.querySelectorAll(\"#team li\");\n  for (let i = 0; i < players.length; i++) {\n    const number = i + 1;\n    players[i].textContent = number + \". \" + players[i].textContent;\n  }\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "players е списък с трите li. number е с 1 по-голямо от индекса. Дясната страна на присвояването първо чете старото име, залепва номера пред него и после записва резултата. На екрана:"
+    },
+    {
+     "type": "code",
+     "text": "1. Ади\n2. Боби\n3. Вики"
+    },
+    {
+     "type": "text",
+     "text": "Тук записът в li е безопасен, защото вътре има само текст и няма други елементи."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: време, профил и склад",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Седмицата на термометъра. Намери средната температура и колко дни са по-топли от нея. Запиши двете числа в параграфа."
+    },
+    {
+     "type": "code",
+     "text": "<p>\n  <span class=\"temp\">18</span> <span class=\"temp\">22</span>\n  <span class=\"temp\">25</span> <span class=\"temp\">19</span>\n  <span class=\"temp\">26</span>\n</p>\n<p id=\"report\"></p>"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: трябват два цикъла. Първият събира, а средното е сумата, разделена на броя. Вторият брои дните над средното.\nЗадача 5. Профил на играч. Данните са в обект. Напиши функция setText(selector, text), която записва текста, ако елементът съществува, и връща true. Иначе връща false. Попълни профила с нея."
+    },
+    {
+     "type": "code",
+     "text": "<h2 id=\"nick\">?</h2>\n<p>Ниво: <span id=\"level\">?</span></p>\n<p>Точки: <span id=\"points\">?</span></p>"
+    },
+    {
+     "type": "code",
+     "text": "const player = { nick: \"Pixel\", level: 4, points: 120 };"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: в тялото на функцията има querySelector, проверка с if и два return.\nЗадача 6. Складът. За всеки продукт с количество 0 напиши „изчерпано“ в неговия span с клас note. После добави към заглавието на кутията броя на изчерпаните: „Склад (изчерпани: 2)“. Стигни до заглавието, като тръгнеш от списъка нагоре."
+    },
+    {
+     "type": "code",
+     "text": "<div>\n  <h2>Склад</h2>\n  <ul id=\"stock\">\n    <li>Мишки: <span class=\"qty\">5</span> <span class=\"note\"></span></li>\n    <li>Кабели: <span class=\"qty\">0</span> <span class=\"note\"></span></li>\n    <li>Слушалки: <span class=\"qty\">0</span> <span class=\"note\"></span></li>\n  </ul>\n</div>"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: от span.qty стигаш до li с parentNode. В този li потърси .note с querySelector. Родителят на списъка е div."
+    }
+   ]
+  },
+  {
+   "title": "Решения: време, профил и склад",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const temps = document.querySelectorAll(\".temp\");\n  let sum = 0;\n  for (let i = 0; i < temps.length; i++) {\n    sum = sum + Number(temps[i].textContent);\n  }\n  const average = sum / temps.length;\n  let warm = 0;\n  for (let i = 0; i < temps.length; i++) {\n    if (Number(temps[i].textContent) > average) {\n      warm++;\n    }\n  }\n  const report = document.querySelector(\"#report\");\n  report.textContent = \"Средно: \" + average + \", по-топли дни: \" + warm;\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Сумата е 110, а дните са 5, значи средното е 22. По-високи от 22 са 25 и 26. Излиза „Средно: 22, по-топли дни: 2“.\nРешение 5."
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const player = { nick: \"Pixel\", level: 4, points: 120 };\n  function setText(selector, text) {\n    const el = document.querySelector(selector);\n    if (el) {\n      el.textContent = text;\n      return true;\n    }\n    return false;\n  }\n  setText(\"#nick\", player.nick);\n  setText(\"#level\", player.level);\n  setText(\"#points\", player.points);\n  console.log(setText(\"#rank\", \"Нов\"));\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Функцията намира елемента. if пропуска null. return true спира функцията след успешен запис. Трите извиквания попълват Pixel, 4 и 120. Елемент #rank няма, затова конзолата показва false и няма грешка.\nРешение 6."
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const list = document.querySelector(\"#stock\");\n  const amounts = list.querySelectorAll(\".qty\");\n  let empty = 0;\n  for (let i = 0; i < amounts.length; i++) {\n    if (Number(amounts[i].textContent) === 0) {\n      const row = amounts[i].parentNode;\n      row.querySelector(\".note\").textContent = \"изчерпано\";\n      empty++;\n    }\n  }\n  const title = list.parentNode.querySelector(\"h2\");\n  title.textContent = title.textContent + \" (изчерпани: \" + empty + \")\";\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "list.querySelectorAll търси само в списъка. За всяка нула row е съответният li, а бележката се пише в неговия .note. list.parentNode е div, в него стои h2. Заглавието става „Склад (изчерпани: 2)“, а при кабелите и слушалките пише „изчерпано“."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на уменията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако се колебаеш, провери с кратък код в конзолата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща querySelectorAll, ако нищо не съвпада?",
+       "a": "Празен NodeList с length 0. Не връща null. Цикъл върху него не се изпълнява нито веднъж."
+      },
+      {
+       "q": "А какво връща querySelector в същия случай?",
+       "a": "null. Затова проверяваш с if, преди да четеш или записваш свойства."
+      },
+      {
+       "q": "Каква е разликата между children и childNodes?",
+       "a": "children съдържа само елементите деца. childNodes съдържа всички възли деца, включително текстовите и коментарите."
+      },
+      {
+       "q": "Какъв тип е textContent, когато в span пише 25?",
+       "a": "Низ: \"25\". За сметки го превърни с Number."
+      },
+      {
+       "q": "Защо в задача 6 бележката е в отделен span?",
+       "a": "Записът в textContent на целия li би изтрил span елементите вътре, заедно с този за количеството."
+      },
+      {
+       "q": "Как от един li стигаш до списъка, в който е?",
+       "a": "С li.parentNode. Родителят на li в тези задачи е ul."
+      },
+      {
+       "q": "Защо script стои след HTML елементите?",
+       "a": "Когато кодът тръгне, елементите вече са в DOM и селекторите могат да ги намерят."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл bilet.html за кино билети: три реда, всеки с име на филм и свободни места в span с клас seats, плюс празен span с клас note. Едно от числата да е 0. С JavaScript напиши „разпродаден“ в бележката на този филм. В параграф под списъка запиши общия брой свободни места."
+}

@@ -1,0 +1,212 @@
+{
+ "id": "programming-104-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: банер, тема, брояч",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделен HTML файл. Започни с основата по-долу и пиши задачата вътре. Редовете в style отиват в head. HTML елементите и script отиват в body."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Задача</title>\n</head>\n<body>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: затваряне на съобщение.\nНаправи блок с текст „Безплатна доставка до петък.“ и бутон ×. При клик върху бутона целият блок изчезва. Бутонът да има aria-label, защото знакът × не казва какво прави."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: направи CSS клас hidden с display: none.",
+      "Подсказка: тук класът само се добавя. Кой метод на classList прави това?"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: тъмна тема.\nНаправи бутон „Тъмна тема“ и един абзац. При клик фонът става тъмен, а текстът светъл. Надписът на бутона става „Светла тема“. Нов клик връща всичко."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: сложи класа dark върху body.",
+      "Подсказка: toggle връща true или false. Използвай го в if."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: брояч с горна граница.\nНаправи бутон „Харесва ми“ и абзац „Харесвания: 0“. Всеки клик добавя 1. Броят не минава 5. Когато стигне 5, абзацът показва „Харесвания: 5. Благодарим!“."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: пази броя в променлива, която може да се променя.",
+      "Подсказка: увеличавай само ако броят е под 5."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опитай и трите, преди да отвориш решенията. След всяка задача провери конзолата с F12."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Банерът получава класа hidden и изчезва."
+    },
+    {
+     "type": "code",
+     "text": "<style>\n  .hidden { display: none; }\n</style>\n\n<div class=\"banner\">\n  Безплатна доставка до петък.\n  <button class=\"close\" aria-label=\"Затвори съобщението\">×</button>\n</div>\n\n<script>\n  const banner = document.querySelector('.banner');\n  const closeButton = document.querySelector('.close');\n\n  closeButton.addEventListener('click', () => {\n    banner.classList.add('hidden');\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Ползваме add, защото банерът само се затваря. След презареждане се появява отново: промяната живее само в отворената страница.\nРешение 2."
+    },
+    {
+     "type": "code",
+     "text": "<style>\n  body.dark { background: #222; color: #eee; }\n</style>\n\n<button class=\"theme\">Тъмна тема</button>\n<p>Работим от понеделник до събота.</p>\n\n<script>\n  const body = document.querySelector('body');\n  const themeButton = document.querySelector('.theme');\n\n  themeButton.addEventListener('click', () => {\n    const isDark = body.classList.toggle('dark');\n    if (isDark) {\n      themeButton.textContent = 'Светла тема';\n    } else {\n      themeButton.textContent = 'Тъмна тема';\n    }\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "toggle сменя класа и връща новото състояние. if избира надписа, който казва какво ще стане при следващия клик.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "<button class=\"like\">Харесва ми</button>\n<p class=\"count\">Харесвания: 0</p>\n\n<script>\n  const likeButton = document.querySelector('.like');\n  const count = document.querySelector('.count');\n  let likes = 0;\n\n  likeButton.addEventListener('click', () => {\n    if (likes < 5) {\n      likes = likes + 1;\n      count.textContent = 'Харесвания: ' + likes;\n    }\n    if (likes === 5) {\n      count.textContent = 'Харесвания: 5. Благодарим!';\n    }\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "likes е извън функцията за клик, затова стойността се пази между кликовете. Ако беше вътре, всеки път щеше да започва от 0.\nОпит: смени let с const и натисни бутона. Конзолата показва Uncaught TypeError: Assignment to constant variable. Константа не може да получи нова стойност. Поправка: върни let."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: часове, филтър, цена",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: отворено или затворено.\nФирмата работи от 9 часа до 18 часа. Напиши функция getStatus(hour), която връща „Отворено“ или „Затворено“. В 9 часа е отворено. В 18 часа вече е затворено. Покажи в абзац резултата за 11 часа. Изпиши в конзолата резултатите за 8, 9 и 18."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: трябват две условия, свързани с &&.",
+      "Подсказка: функцията връща стойност с return, а textContent я показва."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: филтър на услуги.\nИмаш три услуги: „Изработка на сайт“, „Ремонт на лаптоп“ и „Поддръжка на сайт“. Бутон „Уеб“ оставя само двете за сайт. Бутон „Всички“ връща и трите."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: дай на всяка услуга клас card и още един клас: web или repair.",
+      "Подсказка: classList.contains проверява дали елементът има даден клас.",
+      "Подсказка: напиши една функция filterCards(type) и я извиквай от двата бутона."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: сметка за услуги.\nТри бутона: сайт за 400 €, лого за 120 €, снимки за 80 €. Клик избира услугата и бутонът се оцветява. Нов клик я маха. Под бутоните стои „Общо: … €“ с вярната сума."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: опиши услугите с масив от обекти. Всеки обект има selector и price.",
+      "Подсказка: пази сумата в променлива sum.",
+      "Подсказка: при избиране добавяш цената, при махане я вадиш."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Преди кода напиши на лист какво трябва да излезе. Пример за задача 6: избираш сайт и снимки, сумата е 480 €. Махаш сайта, остават 80 €. После сравни с екрана."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "<p class=\"status\"></p>\n\n<script>\n  function getStatus(hour) {\n    if (hour >= 9 && hour < 18) {\n      return 'Отворено';\n    }\n    return 'Затворено';\n  }\n\n  const status = document.querySelector('.status');\n  status.textContent = getStatus(11);\n\n  console.log(getStatus(8));  // Затворено\n  console.log(getStatus(9));  // Отворено\n  console.log(getStatus(18)); // Затворено\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "На екрана пише „Отворено“. Проверяваме точно границите 9 и 18, защото там най-лесно се бърка между < и <=.\nРешение 5."
+    },
+    {
+     "type": "code",
+     "text": "<style> .hidden { display: none; } </style>\n<button class=\"show-all\">Всички</button>\n<button class=\"show-web\">Уеб</button>\n<p class=\"card web\">Изработка на сайт</p>\n<p class=\"card repair\">Ремонт на лаптоп</p>\n<p class=\"card web\">Поддръжка на сайт</p>\n<script>\n  const cards = document.querySelectorAll('.card');\n  function filterCards(type) {\n    cards.forEach((card) => {\n      if (type === 'all' || card.classList.contains(type)) {\n        card.classList.remove('hidden');\n      } else {\n        card.classList.add('hidden');\n      }\n    });\n  }\n  const allButton = document.querySelector('.show-all');\n  const webButton = document.querySelector('.show-web');\n  allButton.addEventListener('click', () => filterCards('all'));\n  webButton.addEventListener('click', () => filterCards('web'));\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Функцията минава през всички карти. Картата остава видима, ако искаме всички или ако има търсения клас. Иначе се скрива.\nРешение 6. Първо CSS и HTML, после скриптът под тях."
+    },
+    {
+     "type": "code",
+     "text": "<style>\n  .selected { background: #1b5e20; color: white; }\n</style>\n<button id=\"site\" aria-pressed=\"false\">Сайт: 400 €</button>\n<button id=\"logo\" aria-pressed=\"false\">Лого: 120 €</button>\n<button id=\"photo\" aria-pressed=\"false\">Снимки: 80 €</button>\n<p class=\"total\">Общо: 0 €</p>"
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const services = [\n    { selector: '#site', price: 400 },\n    { selector: '#logo', price: 120 },\n    { selector: '#photo', price: 80 }\n  ];\n  const total = document.querySelector('.total');\n  let sum = 0;\n\n  services.forEach((service) => {\n    const button = document.querySelector(service.selector);\n    button.addEventListener('click', () => {\n      const isSelected = button.classList.toggle('selected');\n      button.setAttribute('aria-pressed', isSelected);\n      if (isSelected) {\n        sum = sum + service.price;\n      } else {\n        sum = sum - service.price;\n      }\n      total.textContent = 'Общо: ' + sum + ' €';\n    });\n  });\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Всеки бутон помни своята цена чрез обекта service. aria-pressed казва на екранния четец дали бутонът е натиснат. Цените в масива са числа без кавички, за да се събират, а не да се слепват като текст."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо наум или на лист. После отвори отговорите. Ако някой въпрос те затрудни, върни се към задачата и пробвай кода с малка промяна."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога избираш classList.add вместо classList.toggle?",
+       "a": "Когато действието има само една посока, например затваряне на банер. toggle е за неща, които се включват и изключват с един бутон."
+      },
+      {
+       "q": "Защо likes е обявена извън функцията за клик?",
+       "a": "Така стойността се запазва между кликовете. Променлива, обявена вътре, се създава наново при всяко извикване."
+      },
+      {
+       "q": "Какво връща getStatus(18) в задача 4 и защо?",
+       "a": "„Затворено“. Условието hour < 18 не е изпълнено, защото 18 не е по-малко от 18."
+      },
+      {
+       "q": "Каква е разликата между querySelector и querySelectorAll?",
+       "a": "querySelector връща първия намерен елемент или null. querySelectorAll връща списък с всички намерени, който може да е празен."
+      },
+      {
+       "q": "Какво прави card.classList.contains('web')?",
+       "a": "Проверява дали картата има класа web и връща true или false. Не променя нищо."
+      },
+      {
+       "q": "Какво ще стане, ако цената е записана като '400' в кавички и sum е 0?",
+       "a": "sum + '400' дава текста '0400', защото + с текст слепва. Цените трябва да са числа без кавички."
+      },
+      {
+       "q": "Защо × има нужда от aria-label?",
+       "a": "Екранният четец трябва да каже какво прави бутонът. Знакът сам по себе си не обяснява, че затваря съобщението."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница с бутон „Покажи телефона“. При клик под него се показва измислен телефонен номер и надписът става „Скрий телефона“. Нов клик скрива номера и връща стария надпис. Добави aria-expanded на бутона, което се сменя заедно с класа. Провери с Tab и Enter и гледай конзолата за грешки."
+}

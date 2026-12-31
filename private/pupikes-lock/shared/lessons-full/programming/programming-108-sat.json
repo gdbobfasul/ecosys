@@ -1,0 +1,276 @@
+{
+ "id": "programming-108-sat",
+ "slides": [
+  {
+   "title": "Форма за шах турнир: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш форма за записване в шах турнир. Всяко поле ще има собствено съобщение за грешка точно под него. Грешното поле ще получава червена рамка. Така човекът вижда веднага кое да поправи.\nЩе ти трябват редактор за код и браузър. Направи папка turnir и в нея два празни файла: turnir.html и turnir.js."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Събитието submit идва при натискане на бутона или на Enter в поле.",
+      "e.preventDefault() спира презареждането на страницата.",
+      ".value дава текст, дори при числово поле.",
+      ".trim() маха интервалите в началото и в края.",
+      "novalidate изключва балончетата на браузъра и проверките остават за твоя код.",
+      "Проверката в браузъра е за удобство. Истинският сайт проверява всичко и на сървъра."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Първи опит. Отвори произволна страница, натисни F12 и избери Console. Напиши редовете един по един и натискай Enter. Преди всеки ред предположи какво ще излезе."
+    },
+    {
+     "type": "code",
+     "text": "console.log(\"  ab \".trim().length);    // 2\nconsole.log(Number(\"\"));               // 0\nconsole.log(Number(\"12a\"));            // NaN\nconsole.log(\"ime@bg\".indexOf(\"@\"));    // 3"
+    },
+    {
+     "type": "text",
+     "text": "Вторият ред е капан. Празният текст става числото 0, а не NaN. Затова първо проверяваме дали полето е празно и чак после превръщаме в число.\nВ четвъртия ред броенето започва от 0, затова знакът @ е на позиция 3."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Натискане на бутона",
+       "text": "Идва събитието submit."
+      },
+      {
+       "title": "Спиране",
+       "text": "preventDefault() оставя страницата на място."
+      },
+      {
+       "title": "Четене",
+       "text": "Взимаш .value и правиш .trim()."
+      },
+      {
+       "title": "Проверка",
+       "text": "Всяка функция връща текст на грешка или празен низ."
+      },
+      {
+       "title": "Показване",
+       "text": "Грешките отиват под полетата, успехът отива под формата."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо Number(\"\") е опасно при проверка на числово поле?",
+       "a": "Дава 0. Празното поле изглежда като въведена нула. Затова първо проверяваш за празен низ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: страницата с формата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши това в turnir.html и запази файла."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head><meta charset=\"UTF-8\"><title>Шах турнир</title>\n<style>\n  .error { color: #b00020; margin: 4px 0 12px; }\n  .bad { border: 2px solid #b00020; }\n</style>\n</head>\n<body>\n<h1>Записване за шах турнир</h1>\n<form id=\"chess-form\" novalidate>\n  <label for=\"nick\">Прякор:</label>\n  <input type=\"text\" id=\"nick\" aria-describedby=\"nick-error\">\n  <p class=\"error\" id=\"nick-error\" role=\"alert\"></p>\n  <label for=\"mail\">Имейл:</label>\n  <input type=\"email\" id=\"mail\" aria-describedby=\"mail-error\">\n  <p class=\"error\" id=\"mail-error\" role=\"alert\"></p>\n  <button type=\"submit\">Запиши ме</button>\n</form>\n<p id=\"result\"></p>\n<script src=\"turnir.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "meta charset=\"UTF-8\": кирилицата се показва правилно.",
+      ".error: червен текст за съобщенията.",
+      ".bad: червена рамка. Кодът ще слага и маха този клас.",
+      "novalidate: браузърът не спира изпращането, проверява твоят код.",
+      "label for=\"nick\": щракване върху надписа слага курсора в полето.",
+      "aria-describedby: свързва полето с текста за грешка за екранните четци.",
+      "role=\"alert\": екранният четец прочита новото съобщение.",
+      "p с id nick-error и mail-error: празни кутии за грешките. Имената им са id на полето плюс -error.",
+      "script е най-долу, за да са създадени елементите, преди кодът да ги потърси."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори файла с двойно щракване. На екрана има заглавие, две полета с надписи и бутон „Запиши ме“. Червен текст още няма, защото кутиите са празни.\nОпит: щракни върху думата „Имейл“. Курсорът трябва да отиде в полето."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: кодът за проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В turnir.js напиши първата част. Тук са елементите и трите помощни функции."
+    },
+    {
+     "type": "code",
+     "text": "const form = document.getElementById(\"chess-form\");\nconst nickInput = document.getElementById(\"nick\");\nconst mailInput = document.getElementById(\"mail\");\nconst result = document.getElementById(\"result\");\n\nfunction showError(input, message) {\n  const box = document.getElementById(input.id + \"-error\");\n  box.textContent = message;\n  input.classList.toggle(\"bad\", message !== \"\");\n  return message === \"\";\n}\n\nfunction checkNick(value) {\n  if (value === \"\") return \"Напиши прякор.\";\n  if (value.length < 3) return \"Прякорът е поне 3 знака.\";\n  return \"\";\n}\n\nfunction checkMail(value) {\n  if (value === \"\") return \"Напиши имейл.\";\n  const at = value.indexOf(\"@\");\n  const domain = value.substring(at + 1);\n  if (at < 1 || !domain.includes(\".\")) return \"Пример: ime@poshta.bg\";\n  return \"\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите четири реда намират формата, двете полета и абзаца за резултата.\nshowError получава поле и съобщение. От input.id сглобява името на кутията, например mail-error.\nbox.textContent записва съобщението. Празен низ изчиства кутията.\nclassList.toggle с втора стойност слага класа bad при true и го маха при false.\nПоследният ред връща true, когато няма грешка.\ncheckNick и checkMail не пипат страницата. Те получават текст и връщат съобщение.\nat < 1 хваща два случая: няма @ (стойност -1) или @ е първият знак (стойност 0).\nПроверката на имейла е опростена и пропуска някои грешни адреси."
+    },
+    {
+     "type": "text",
+     "text": "Сега добави втората част под първата."
+    },
+    {
+     "type": "code",
+     "text": "form.addEventListener(\"submit\", (e) => {\n  e.preventDefault();\n  result.textContent = \"\";\n\n  const nick = nickInput.value.trim();\n  const mail = mailInput.value.trim();\n\n  const nickOk = showError(nickInput, checkNick(nick));\n  const mailOk = showError(mailInput, checkMail(mail));\n\n  if (nickOk && mailOk) {\n    result.textContent = nick + \", записването ти е прието.\";\n  }\n});"
+    },
+    {
+     "type": "text",
+     "text": "preventDefault() е първият ред, за да остане страницата на място. После изчистваме стария резултат.\nДвете извиквания на showError са на отделни редове нарочно. Ако напишеш showError(...) && showError(...) в if, при грешка в първото поле второто изобщо няма да се провери. Операторът && спира при първото false."
+    }
+   ]
+  },
+  {
+   "title": "Изпробване и изчистване при писане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Запази двата файла и презареди страницата с F5. Опитай трите реда от таблицата. Преди всяко натискане предположи какво ще излезе."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Прякор",
+      "Имейл",
+      "Какво излиза"
+     ],
+     "rows": [
+      [
+       "празно",
+       "празно",
+       "Напиши прякор. / Напиши имейл."
+      ],
+      [
+       "Ян",
+       "yan@",
+       "Прякорът е поне 3 знака. / Пример: ime@poshta.bg"
+      ],
+      [
+       "Рошко",
+       "roshko@poshta.bg",
+       "Рошко, записването ти е прието."
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "При грешка двете рамки стават червени. При верни данни рамките се връщат към обичайния вид и се появява изречението под формата.\nОпит: напиши прякор от три интервала. Излиза „Напиши прякор.“, защото trim() оставя празен низ.\nОстава едно неудобство. Червеният текст стои, докато човекът поправя полето. Добави в края на turnir.js:"
+    },
+    {
+     "type": "code",
+     "text": "nickInput.addEventListener(\"input\", () => {\n  showError(nickInput, \"\");\n  result.textContent = \"\";\n});\n\nmailInput.addEventListener(\"input\", () => {\n  showError(mailInput, \"\");\n  result.textContent = \"\";\n});"
+    },
+    {
+     "type": "text",
+     "text": "Събитието input идва при всяка промяна на текста. Тук то само изчиства: маха съобщението, рамката и стария резултат. Новата проверка става при следващото натискане на бутона.\nТака човекът не вижда грешки, докато още пише. Изчистването на резултата пази от объркване: надписът за прието записване не остава над вече променени данни.\nОпит: предизвикай грешка и натисни една буква в полето. Червеното трябва да изчезне веднага."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо функциите checkNick и checkMail връщат текст, вместо да го пишат на страницата?",
+       "a": "Така всяка функция прави едно нещо. Можеш да я изпробваш в конзолата, а показването е на едно място: в showError."
+      },
+      {
+       "q": "Какво става, ако махнеш novalidate и въведеш yan@ в имейла?",
+       "a": "Браузърът показва свое балонче и спира изпращането. Събитието submit не идва и твоите съобщения не се появяват."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: поле за години",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави трето поле „Години“. Правилата са:\nполето не е празно;\nчислото е цяло;\nчислото е от 8 до 99.\nПодсказка: следвай същия модел. Трябват ти поле, кутия age-error, функция checkAge и три добавки в JavaScript. Остатъкът age % 1 е 0 само при цели числа.\nОпитай първо без да гледаш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. В HTML, преди бутона:"
+    },
+    {
+     "type": "code",
+     "text": "<label for=\"age\">Години:</label>\n<input type=\"number\" id=\"age\" aria-describedby=\"age-error\">\n<p class=\"error\" id=\"age-error\" role=\"alert\"></p>"
+    },
+    {
+     "type": "text",
+     "text": "В turnir.js, преди слушателя за submit:"
+    },
+    {
+     "type": "code",
+     "text": "const ageInput = document.getElementById(\"age\");\n\nfunction checkAge(value) {\n  if (value === \"\") return \"Напиши години.\";\n  const age = Number(value);\n  if (age % 1 !== 0) return \"Само цяло число.\";\n  if (age < 8 || age > 99) return \"Годините са от 8 до 99.\";\n  return \"\";\n}\n\nageInput.addEventListener(\"input\", () => {\n  showError(ageInput, \"\");\n  result.textContent = \"\";\n});"
+    },
+    {
+     "type": "text",
+     "text": "Вътре в слушателя за submit добави реда за проверка и смени условието:"
+    },
+    {
+     "type": "code",
+     "text": "const ageOk = showError(ageInput, checkAge(ageInput.value));\n\nif (nickOk && mailOk && ageOk) {\n  result.textContent = nick + \", записването ти е прието.\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: празното поле се хваща първо, преди Number() да го превърне в 0. При 10.5 остатъкът е 0.5 и излиза „Само цяло число.“. При 7 излиза „Годините са от 8 до 99.“. При 8 и при 99 няма грешка, защото границите са позволени.\nАко в числово поле остане нещо, което не е число, .value е празен низ. Тогава излиза „Напиши години.“."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешките се виждат в конзолата (F12). Съобщенията тук са от Chrome и Edge. Предизвикай всяка нарочно, прочети я и после я поправи.\nПърва грешка: тагът script е преместен в head. Кодът тръгва, преди формата да съществува."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null\n(reading 'addEventListener')"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: върни script преди </body>.\nВтора грешка: забравено .value, например const nick = nickInput.trim(); Полето е елемент, а не текст. Грешката идва при натискане на бутона."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: nickInput.trim is not a function"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: nickInput.value.trim().\nТрета грешка: id на кутията не съвпада, например nick-eror в HTML. getElementById връща null."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot set properties of null\n(setting 'textContent')"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: сравни буква по буква id в HTML с името, което кодът сглобява.\nЧетвърта грешка: липсва e.preventDefault(). Тук червено съобщение в конзолата не остава. Страницата се презарежда, полетата се изпразват и твоите надписи изчезват. Поправка: сложи реда в началото на слушателя."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш „Cannot read properties of null“. Какво проверяваш първо?",
+       "a": "Дали id в getElementById съвпада с id в HTML и дали скриптът тръгва след елемента."
+      },
+      {
+       "q": "Защо при 10.5 години условието age % 1 !== 0 е вярно?",
+       "a": "Остатъкът от 10.5 % 1 е 0.5. Той е различен от 0, значи числото не е цяло."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи форма за заемане на настолна игра (около 10 минути). Полета: име на играта (поне 2 знака) и брой дни (цяло число от 1 до 14). Под всяко поле показвай собствена грешка с червена рамка. При верни данни изпиши: „Заемаш <игра> за <брой> дни.“ Провери с празни полета, с 0, с 2.5 и с 14."
+}

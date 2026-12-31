@@ -1,0 +1,66 @@
+{
+ "id": "programming-114",
+ "title": "DevTools: отстраняване на грешки",
+ "course": "programming",
+ "words": 1394,
+ "why": "",
+ "sources": [
+  {
+   "title": "Developer tools - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Developer_Tools",
+   "used": true
+  },
+  {
+   "title": "Pause your code with breakpoints | Chrome DevTools | Chrome for Developers",
+   "url": "https://developer.chrome.com/docs/devtools/javascript/breakpoints/",
+   "used": true
+  },
+  {
+   "title": "How to disable the new debug window in VS2017",
+   "url": "https://stackoverflow.com/questions/40750701/how-to-disable-the-new-debug-window-in-vs2017",
+   "used": false
+  },
+  {
+   "title": "Web development tools",
+   "url": "https://en.wikipedia.org/wiki/Web_development_tools",
+   "used": true
+  },
+  {
+   "title": "What are browser developer tools? - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/What_are_browser_developer_tools",
+   "used": true
+  },
+  {
+   "title": "Console overview | Chrome DevTools | Chrome for Developers",
+   "url": "https://developer.chrome.com/docs/devtools/console/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "magnifying-glass",
+   "caption": "Увеличително стъкло, което символизира внимателното разглеждане на кода и търсенето на конкретни детайли.",
+   "search": "Magnifying glass",
+   "by": "Francis Flinch",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:BelOMO_10%C3%97_achromatic_triplet_loupe_2.jpg"
+  },
+  {
+   "id": "screwdriver",
+   "caption": "Отвертка като инструмент за разглобяване и поправка, аналогично на инструмента за отстраняване на грешки.",
+   "search": "Screwdriver",
+   "by": "Smial",
+   "lic": "CC BY-SA 2.0 de",
+   "page": "https://commons.wikimedia.org/wiki/File:Magnetschraubendreher_IMGP1940.jpg"
+  },
+  {
+   "id": "flashlight",
+   "caption": "Фенерче, което осветява тъмните места, подобно на това как DevTools осветява скритите проблеми в конзолата.",
+   "search": "Flashlight",
+   "by": "Mrmariokartguy",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Flashlight_clear.JPG"
+  }
+ ],
+ "sentences": []
+}

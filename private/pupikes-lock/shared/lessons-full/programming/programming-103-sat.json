@@ -1,0 +1,273 @@
+{
+ "id": "programming-103-sat",
+ "slides": [
+  {
+   "title": "Меню за телефон: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малък сайт за измислен автосервиз „Болт“. На тесен екран менюто е скрито и се отваря с бутон. На широк екран бутонът изчезва, а връзките стоят в един ред. Накрая менюто ще работи наистина и ще го провериш в браузъра."
+    },
+    {
+     "type": "text",
+     "text": "Първо припомни си четири неща. Ще ти трябват след малко."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Пътищата са относителни: css/style.css и js/app.js, без наклонена черта отпред.",
+      "Имената на файловете и папките са с малки букви. GitHub Pages различава Style.css от style.css.",
+      "Mobile first: правилата извън @media са за телефон. В @media (min-width: 768px) добавяш промените за широк екран.",
+      "Скриптът стои в края на body. Така елементите вече съществуват, когато кодът ги търси."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Трите файла имат различни роли. HTML казва какво има на страницата. CSS казва как изглежда и какво е скрито в началото. JavaScript променя това, когато натиснеш бутона."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Зареждане",
+       "text": "На телефон CSS скрива връзките с display: none."
+      },
+      {
+       "title": "Натискане",
+       "text": "Бутонът извиква функцията toggleMenu."
+      },
+      {
+       "title": "Отваряне",
+       "text": "Функцията задава display: flex и менюто се показва."
+      },
+      {
+       "title": "Второ натискане",
+       "text": "Функцията маха своя стил и CSS пак скрива менюто."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Създай папка servis. Вътре направи папки css и js. После създай три празни файла: index.html в servis, style.css в css и app.js в js. Може с файловия мениджър или направо от редактора за код."
+    },
+    {
+     "type": "code",
+     "text": "servis/\n├── index.html\n├── css/\n│   └── style.css\n└── js/\n    └── app.js"
+    }
+   ]
+  },
+  {
+   "title": "HTML: бутонът и връзките",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори index.html. Напиши първата част от страницата. Двете части по-долу отиват в един и същ файл, една след друга."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Автосервиз Болт</title>\n  <link rel=\"stylesheet\" href=\"css/style.css\">\n</head>\n<body>\n  <header>\n    <p>Автосервиз Болт</p>\n    <button type=\"button\" id=\"menu-btn\" class=\"menu-btn\" aria-label=\"Меню\">☰</button>"
+    },
+    {
+     "type": "code",
+     "text": "    <nav>\n      <ul id=\"nav-menu\" class=\"nav-menu\">\n        <li><a href=\"index.html\">Начало</a></li>\n        <li><a href=\"services.html\">Услуги</a></li>\n        <li><a href=\"contact.html\">Контакти</a></li>\n      </ul>\n    </nav>\n  </header>\n  <main>\n    <h1>Ремонт на автомобили</h1>\n    <p>Работим от понеделник до петък.</p>\n  </main>\n  <script src=\"js/app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nDOCTYPE и lang=\"bg\" казват, че това е HTML5 страница на български.\nmeta charset пази кирилицата. meta viewport кара телефона да ползва истинската си ширина.\nlink свързва стила.\nbutton е бутонът за менюто. По id=\"menu-btn\" ще го намери скриптът. По class=\"menu-btn\" ще го оформи CSS.\ntype=\"button\" казва, че това е обикновен бутон, който не изпраща форма.\naria-label дава име на бутона за екранните четци, защото знакът ☰ не казва нищо.\nul с id=\"nav-menu\" е списъкът, който ще показваш и скриваш.\nscript е последен в body."
+    },
+    {
+     "type": "text",
+     "text": "Запази и отвори index.html в браузъра. На екрана има име на фирмата, малък бутон, три сини подчертани връзки с точки пред тях, голямо заглавие и едно изречение. Натисни бутона. Нищо не става. Така трябва да е, защото app.js е празен."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени текста в h1, запази и презареди с F5. Ако новият текст се вижда, редактираш правилния файл."
+    }
+   ]
+  },
+  {
+   "title": "Стилът: първо за телефон",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори css/style.css и напиши целия код. Редът има значение: общите правила са първи, а @media е накрая."
+    },
+    {
+     "type": "code",
+     "text": "* { box-sizing: border-box; }\nbody { margin: 0; font-family: sans-serif; }\nheader { background-color: #222; color: white; padding: 0.5rem 1rem; }\n.menu-btn { font-size: 1.5rem; padding: 0.5rem 1rem; }\n\n.nav-menu {\n  display: none;\n  flex-direction: column;\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n.nav-menu a { display: block; padding: 0.75rem; color: white; text-decoration: none; }\nmain { padding: 1rem; }\n\n@media (min-width: 768px) {\n  .menu-btn { display: none; }\n  .nav-menu { display: flex; flex-direction: row; gap: 1rem; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nbox-sizing: border-box включва padding и рамката в зададената ширина.\nmargin: 0 на body маха белия кант около страницата.\nheader получава тъмен фон и бял текст.\n.menu-btn е уголемен, за да се натиска лесно с пръст.\ndisplay: none скрива списъка на телефон.\nflex-direction: column ще подреди връзките една под друга, когато менюто стане flex.\nlist-style: none маха точките пред връзките.\ndisplay: block прави цялата лента на връзката натискаема.\nВ @media бутонът се скрива, а списъкът се показва в ред с разстояние 1rem."
+    },
+    {
+     "type": "text",
+     "text": "Презареди страницата. На широк прозорец виждаш тъмна лента, под името има три бели връзки в един ред, а бутон няма. Стесни прозореца под 768 пиксела. Връзките изчезват и се появява бутонът ☰."
+    },
+    {
+     "type": "text",
+     "text": "Ако прозорецът не става достатъчно тесен, натисни F12 и после Ctrl+Shift+M. Това включва изглед за мобилно устройство. Избери ширина 375."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени 768px на 500px и мести ширината. Виж кога се сменя менюто. После върни 768px."
+    }
+   ]
+  },
+  {
+   "title": "JavaScript: бутонът отваря менюто",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори js/app.js и напиши:"
+    },
+    {
+     "type": "code",
+     "text": "const button = document.getElementById('menu-btn');\nconst menu = document.getElementById('nav-menu');\n\nfunction toggleMenu() {\n  if (menu.style.display === 'flex') {\n    menu.style.display = '';\n    console.log('Менюто е затворено');\n  } else {\n    menu.style.display = 'flex';\n    console.log('Менюто е отворено');\n  }\n}\n\nbutton.addEventListener('click', toggleMenu);\nconsole.log('app.js е зареден');"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда намират бутона и списъка по техните id и ги пазят в константи.\ntoggleMenu е функцията за превключване.\nmenu.style.display чете само стила, зададен върху самия елемент. Стилът от style.css не се вижда тук. Затова в началото стойността е празен низ ''.\nПри първото натискане условието не е вярно. Изпълнява се else и менюто става flex.\nПри второто натискане условието е вярно. Празният низ маха стила от елемента и CSS пак решава какво да се вижда.\naddEventListener казва: при click изпълни toggleMenu. Пиши toggleMenu без скоби. Със скоби функцията ще се изпълни веднага, а не при натискане."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Момент",
+      "menu.style.display",
+      "На телефон"
+     ],
+     "rows": [
+      [
+       "След зареждане",
+       "''",
+       "скрито"
+      ],
+      [
+       "1-во натискане",
+       "'flex'",
+       "показано"
+      ],
+      [
+       "2-ро натискане",
+       "''",
+       "скрито"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Презареди, отвори Console (F12) и натисни бутона два пъти. Менюто се показва и после се скрива. В конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "app.js е зареден\nМенюто е отворено\nМенюто е затворено"
+    },
+    {
+     "type": "text",
+     "text": "Защо затваряме с '', а не с 'none'? Стилът върху елемента е по-силен от правилото в style.css. Ако остане 'none' и после разшириш прозореца, менюто ще липсва и на широк екран. С '' този проблем го няма.\nМалък опит: сложи временно 'none' на мястото на ''. Отвори и затвори менюто, после разшири прозореца. Връзките ги няма. Върни ''."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: четвърта връзка и брояч",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи две промени, преди да гледаш решението.\n1. Добави четвърта връзка „Цени“, която води към prices.html. Създай и самия файл с едно заглавие.\n2. Накарай конзолата да показва кое поред е отварянето: първо, второ, трето."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка за връзката: нов li вътре в ul, до другите.",
+      "Подсказка за брояча: променлива с let извън функцията. Увеличавай я само когато менюто се отваря."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение. В index.html добавяш един ред след „Контакти“:"
+    },
+    {
+     "type": "code",
+     "text": "<li><a href=\"prices.html\">Цени</a></li>"
+    },
+    {
+     "type": "text",
+     "text": "Новият файл prices.html стои в servis, до index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Цени</title>\n</head>\n<body>\n  <h1>Цени</h1>\n  <p><a href=\"index.html\">Към началото</a></p>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "В app.js замени функцията и добави брояча над нея. Другите редове остават."
+    },
+    {
+     "type": "code",
+     "text": "let openCount = 0;\n\nfunction toggleMenu() {\n  if (menu.style.display === 'flex') {\n    menu.style.display = '';\n    console.log('Менюто е затворено');\n  } else {\n    menu.style.display = 'flex';\n    openCount = openCount + 1;\n    console.log('Отваряне номер ' + openCount);\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "openCount е с let, защото стойността се променя. Стои извън функцията, за да се пази между натисканията. Ако е вътре, всяко натискане започва от 0 и винаги ще излиза 1.\nПри отваряне, затваряне и пак отваряне конзолата показва:"
+    },
+    {
+     "type": "code",
+     "text": "Отваряне номер 1\nМенюто е затворено\nОтваряне номер 2"
+    }
+   ]
+  },
+  {
+   "title": "Когато менюто не работи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: id в HTML и в JavaScript не съвпадат. Например в HTML е menu-btn, а в скрипта пише menuBtn. getElementById връща null и в конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null\n(reading 'addEventListener')"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: сравни двете имена буква по буква. Конзолата показва вдясно и реда с грешката.\nГрешка 2: трябват две натискания, за да се отвори менюто. Причината е проверка от този вид:"
+    },
+    {
+     "type": "code",
+     "text": "if (menu.style.display === 'none') {\n  menu.style.display = 'flex';\n} else {\n  menu.style.display = 'none';\n}"
+    },
+    {
+     "type": "text",
+     "text": "В началото стойността е '', а не 'none'. Първото натискане отива в else и „скрива“ вече скритото меню. Оправяне: проверявай за 'flex', както в твоя код.\nГрешка 3: страницата е без стил, а конзолата показва net::ERR_FILE_NOT_FOUND. Пътят или името е грешно. В Windows провери и дали файлът не се казва style.css.txt. Включи показването на разширенията във файловия мениджър.\nГрешка 4: промяната не се вижда. Запази файла и презареди с Ctrl+F5."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при зареждане menu.style.display е '', след като в CSS пише display: none?",
+       "a": "style чете само стила, зададен върху самия елемент. Правилата от style.css не се виждат през него."
+      },
+      {
+       "q": "Какво прави menu.style.display = ''?",
+       "a": "Маха стойността, зададена от скрипта. След това важи CSS: на телефон менюто е скрито, а на широк екран е в ред."
+      },
+      {
+       "q": "Защо пишем addEventListener('click', toggleMenu) без скоби?",
+       "a": "Подаваме самата функция, за да се извика при натискане. С toggleMenu() тя би се изпълнила веднага."
+      },
+      {
+       "q": "Къде трябва да е променливата openCount и защо?",
+       "a": "Извън функцията. Така пази стойността си между отделните натискания."
+      },
+      {
+       "q": "Защо бутонът не се вижда на широк екран?",
+       "a": "В @media (min-width: 768px) има правило .menu-btn { display: none; }."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи contact.html за автосервиз „Болт“. Сложи същия header с менюто и бутона, свържи css/style.css и js/app.js. В main добави форма с две полета, „Име“ и „Телефон“ (type=\"tel\"), всяко с label и for, и бутон „Изпрати“. Под main добави footer с името на фирмата. Провери при ширина 375: менюто се отваря и затваря, а щракване върху „Телефон“ поставя курсора в полето."
+}

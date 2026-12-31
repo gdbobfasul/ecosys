@@ -1,0 +1,192 @@
+{
+ "id": "programming-106-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: текст, стил, атрибути и списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш около 25 минути и седем задачи, от лесна към трудна. За всяка направи отделен файл, например task1.html. Сложи в него началния код, а под него напиши <script> с твоето решение. Отвори файла в браузъра и гледай конзолата с F12. Решенията са на следващия екран. Първо опитай, после сравни."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Табела на зала. Смени заглавието на „Зала 3“, а абзаца на „Започваме в 10:00“.\nПодсказка: два пъти querySelector и textContent."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<h2 id=\"room\">Зала ?</h2>\n<p id=\"start\">Час: ?</p>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Важно съобщение. Направи текста тъмносин (darkblue) и с размер 28px. Изпиши в конзолата цвета преди и след промяната.\nПодсказка: в JavaScript font-size се пише fontSize."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<p id=\"notice\">Залата се заключва в 18:00.</p>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Поправи линка. Той трябва да води към rules.html, да има title „Правила на клуба“ и същия текст. Провери в конзолата новия href и дали има атрибут target.\nПодсказка: setAttribute, getAttribute, hasAttribute."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<a id=\"rules\" href=\"#\">Линк</a>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Резултати от тест. Всеки резултат от 50 нагоре получава клас passed. Под списъка напиши колко са преминали.\nПодсказка: querySelectorAll, цикъл, Number() и брояч."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<style> .passed { background: lightgreen; } </style>\n<ul>\n  <li class=\"score\">72</li>\n  <li class=\"score\">38</li>\n  <li class=\"score\">50</li>\n  <li class=\"score\">91</li>\n</ul>\n<p id=\"count\"></p>"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Добави под началния код:"
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const room = document.querySelector('#room');\n  const start = document.querySelector('#start');\n  room.textContent = 'Зала 3';\n  start.textContent = 'Започваме в 10:00';\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "Първите два реда намират елементите по id. Следващите два сменят текста им. На екрана виждаш „Зала 3“ и под него „Започваме в 10:00“. Старият текст не се мярка осезаемо, защото скриптът се изпълнява веднага.\nРешение 2:"
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const notice = document.querySelector('#notice');\n  console.log('Преди: [' + notice.style.color + ']');\n  notice.style.color = 'darkblue';\n  notice.style.fontSize = '28px';\n  console.log('След: [' + notice.style.color + ']');\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "В конзолата излиза Преди: [] и После следва След: [darkblue]. Скобите показват, че първоначално низът е празен: няма inline стил. На екрана текстът е по-голям и тъмносин.\nТипична грешка: notice.style.font-size = '28px'. Тирето се чете като изваждане и получаваш Uncaught SyntaxError: Invalid left-hand side in assignment. Тогава не се изпълнява нито един ред от скрипта. Пиши fontSize.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const link = document.querySelector('#rules');\n  link.setAttribute('href', 'rules.html');\n  link.setAttribute('title', 'Правила на клуба');\n  link.textContent = 'Правила на клуба';\n  console.log(link.getAttribute('href'));\n  console.log(link.hasAttribute('target'));\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "setAttribute сменя href и създава title, който се вижда при посочване с мишката. textContent сменя видимия текст. Конзолата показва rules.html и false, защото target не е добавян. Линкът ще отвори страница само ако имаш файл rules.html в същата папка.\nРешение 4:"
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  const scores = document.querySelectorAll('.score');\n  let passed = 0;\n  for (let i = 0; i < scores.length; i++) {\n    if (Number(scores[i].textContent) >= 50) {\n      scores[i].classList.add('passed');\n      passed = passed + 1;\n    }\n  }\n  document.querySelector('#count').textContent = 'Преминали: ' + passed;\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "scores е списък, затова го обхождаме с цикъл. Number превръща текста в число. Условието >= 50 включва и самото 50. Зелени стават 72, 50 и 91, а отдолу пише „Преминали: 3“.\nТипична грешка: scores.classList.add('passed') дава Uncaught TypeError: Cannot read properties of undefined (reading 'add'). Списъкът няма classList. Трябва scores[i]."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: бутони, поле и данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук вече пишеш функции. Където има бутон, свържи го с onclick и извикай функцията със скоби.\nЗадача 5: Скрита подсказка. Бутонът показва и скрива абзаца. Надписът му трябва да е „Покажи“, когато абзацът е скрит, и „Скрий“, когато се вижда.\nПодсказка: classList.toggle, а после classList.contains."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<style> .hidden { display: none; } </style>\n<button id=\"hintBtn\" onclick=\"toggleHint()\">Покажи</button>\n<p id=\"hint\" class=\"hidden\">Провери дали кабелът е включен.</p>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Поздрав по прякор. При клик покажи „Здравей, …!“ с написаното в полето. Ако полето е празно, напиши с червен цвят „Напиши прякор.“. При следващ успешен поздрав червеният цвят трябва да изчезне.\nПодсказка: .value дава текущия текст в полето. Празен низ е ''."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<input id=\"nick\" type=\"text\">\n<button onclick=\"greet()\">Поздрави</button>\n<p id=\"out\"></p>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Витрина на клуба. Имаш масив с обекти. Направи по един ред li за всеки продукт във вида „Вода – 12 бр.“. Продуктите с 0 бройки получават клас sold-out. Под списъка напиши колко продукта са изчерпани. Добави редовете наведнъж.\nПодсказка: createElement, textContent, DocumentFragment и appendChild."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<style>\n  .sold-out { color: gray; text-decoration: line-through; }\n</style>\n<ul id=\"menu\"></ul>\n<p id=\"summary\"></p>\n<script>\n  const snacks = [\n    { name: 'Вода', count: 12 },\n    { name: 'Сок', count: 0 },\n    { name: 'Вафла', count: 5 }\n  ];\n  // твоят код е тук\n</script>"
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5:"
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  function toggleHint() {\n    const hint = document.querySelector('#hint');\n    const btn = document.querySelector('#hintBtn');\n    hint.classList.toggle('hidden');\n    if (hint.classList.contains('hidden')) {\n      btn.textContent = 'Покажи';\n    } else {\n      btn.textContent = 'Скрий';\n    }\n  }\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "toggle сменя състоянието: маха hidden, ако го има, и го добавя, ако го няма. След това contains проверява какво се е получило и избира надписа. При първи клик абзацът се появява и бутонът казва „Скрий“. При втори всичко се връща.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "<script>\n  function greet() {\n    const nick = document.querySelector('#nick').value;\n    const out = document.querySelector('#out');\n    if (nick === '') {\n      out.textContent = 'Напиши прякор.';\n      out.style.color = 'red';\n    } else {\n      out.textContent = 'Здравей, ' + nick + '!';\n      out.style.color = '';\n    }\n  }\n</script>"
+    },
+    {
+     "type": "text",
+     "text": "value се чете вътре във функцията, тоест в момента на клика. Ако го прочетеш отвън, ще получиш празния низ от зареждането и поздравът никога няма да се появи, без съобщение за грешка. out.style.color = '' маха червения цвят.\nМалък опит: напиши в полето <b>Рекс</b>. Ще видиш таговете като обикновен текст. Това е защитата на textContent.\nРешение 7. Замени коментара в скрипта с:"
+    },
+    {
+     "type": "code",
+     "text": "const menu = document.querySelector('#menu');\nconst fragment = document.createDocumentFragment();\nlet soldOut = 0;\nfor (let i = 0; i < snacks.length; i++) {\n  const li = document.createElement('li');\n  li.textContent = snacks[i].name + ' – ' + snacks[i].count + ' бр.';\n  if (snacks[i].count === 0) {\n    li.classList.add('sold-out');\n    soldOut = soldOut + 1;\n  }\n  fragment.appendChild(li);\n}\nmenu.appendChild(fragment);\ndocument.querySelector('#summary').textContent = 'Изчерпани: ' + soldOut;"
+    },
+    {
+     "type": "text",
+     "text": "Цикълът минава през масива. За всеки обект прави нов li и сглобява текста от name и count. При 0 бройки добавя клас и увеличава брояча. Редовете чакат във fragment и влизат в списъка с един appendChild.\nНа екрана има три реда, редът за сока е сив и зачертан, а отдолу пише „Изчерпани: 1“. Промени count на вафлата на 0 и презареди: ще пише 2."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата с тази тема и промени по нещо в кода."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща document.querySelector('.score'), ако на страницата има четири такива елемента?",
+       "a": "Само първия. За всички ползваш querySelectorAll и ги обхождаш с цикъл."
+      },
+      {
+       "q": "Защо в задача 4 ползваме Number()?",
+       "a": "textContent дава низ. Number го превръща в число и сравнението с 50 става ясно числово сравнение."
+      },
+      {
+       "q": "Как се пише background-color в обекта style?",
+       "a": "backgroundColor. Тирето отпада и следващата буква е главна."
+      },
+      {
+       "q": "Елемент има класове card и hidden. Какви са класовете след classList.toggle('hidden')?",
+       "a": "Остава само card. toggle маха hidden, защото го има, и не пипа другите класове."
+      },
+      {
+       "q": "Кога да ползваш .value, а не getAttribute('value')?",
+       "a": "Когато ти трябва това, което е в полето в момента. getAttribute връща стойността от атрибута, а тя не се сменя при писане."
+      },
+      {
+       "q": "Защо имената от потребител се показват с textContent?",
+       "a": "textContent ги показва като текст. С innerHTML въведени тагове стават елементи и може да се изпълни чужд код, например чрез onerror на картинка."
+      },
+      {
+       "q": "Остава ли новият текст след презареждане на страницата?",
+       "a": "Не. Променяш DOM дървото в паметта, а файлът е същият. При презареждане всичко започва отначало и скриптът се изпълнява пак."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи брояч на хората в залата. Има надпис с число, бутони „Влиза“ и „Излиза“ с onclick и най-много 10 места. Числото не пада под 0 и не минава над 10. При 10 надписът получава клас full с червен цвят и под него пише „Няма места“. Под 10 класът и съобщението изчезват. Време: около 10 минути."
+}

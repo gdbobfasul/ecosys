@@ -1,0 +1,6 @@
++ DOM (Document Object Model) - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/DOM
++ Todo List App Using JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/javascript-project-on-todo-list/
++ JavaScript To-Do List Project  https://www.w3schools.com/js/js_project_todo.asp
+- render  https://en.wiktionary.org/wiki/render
++ How To Build a Todo List App Using HTML, CSS, and JavaScript - DEV Community  https://dev.to/codehuntersharath/how-to-build-a-todo-list-app-using-html-css-and-javascript-4mg6
++ How to Build a Beginner-Friendly JavaScript Application ? - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/how-to-build-a-beginner-friendly-javascript-application/
