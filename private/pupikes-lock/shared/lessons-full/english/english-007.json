@@ -33,7 +33,7 @@
     },
     {
      "type": "code",
-     "text": "zero [ЗИъроу] — нула\none [уАн] — едно\ntwo [ту:] — две\nthree [θри:] — три\nfour [фо:] — четири\nfive [файв] — пет\nsix [сикс] — шест\nseven [СЕвън] — седем\neight [ейт] — осем\nnine [найн] — девет\nten [тен] — десет\neleven [иЛЕвън] — единайсет\ntwelve [туЕлв] — дванайсет"
+     "text": "zero [ˈзиъроу] — нула\none [wан] — едно\ntwo [ту:] — две\nthree [θри:] — три\nfour [фо:] — четири\nfive [файв] — пет\nsix [сикс] — шест\nseven [ˈсевън] — седем\neight [ейт] — осем\nnine [найн] — девет\nten [тен] — десет\neleven [иˈлевън] — единайсет\ntwelve [тwелв] — дванайсет"
     },
     {
      "type": "text",
@@ -146,7 +146,7 @@
     },
     {
      "type": "code",
-     "text": "thirteen [θъ:ТИ:Н] — тринайсет\nfourteen [фо:ТИ:Н] — четиринайсет\nfifteen [фифТИ:Н] — петнайсет\nsixteen [сиксТИ:Н] — шестнайсет\nseventeen [севънТИ:Н] — седемнайсет\neighteen [ейТИ:Н] — осемнайсет\nnineteen [найнТИ:Н] — деветнайсет"
+     "text": "thirteen [ˈθъ:ти:н] — тринайсет\nfourteen [ˈфо:ти:н] — четиринайсет\nfifteen [фифˈти:н] — петнайсет\nsixteen [сикˈсти:н] — шестнайсет\nseventeen [ˈсевънти:н] — седемнайсет\neighteen [ейˈти:н] — осемнайсет\nnineteen [ˈнайнти:н] — деветнайсет"
     },
     {
      "type": "text",
@@ -180,7 +180,7 @@
     },
     {
      "type": "code",
-     "text": "twenty [туЕНти] — двайсет\nthirty [θЪ:ти] — трийсет\nforty [ФО:ти] — четирийсет\nfifty [ФИФти] — петдесет\nsixty [СИКСти] — шейсет\nseventy [СЕвънти] — седемдесет\neighty [ЕЙти] — осемдесет\nninety [НАЙНти] — деветдесет\none hundred [уАн ХАНдръд] — сто"
+     "text": "twenty [ˈтwенти] — двайсет\nthirty [ˈθъ:ди:] — трийсет\nforty [ˈфо:ти] — четирийсет\nfifty [ˈфифти] — петдесет\nsixty [ˈсиксти] — шейсет\nseventy [ˈсевънти] — седемдесет\neighty [ˈейти] — осемдесет\nninety [ˈнайнти] — деветдесет\none hundred [wан ˈхандръд] — сто"
     },
     {
      "type": "diagram",
@@ -281,7 +281,7 @@
     },
     {
      "type": "code",
-     "text": "thirteen, thirty [θъ:ТИ:Н, θЪ:ти] — 13, 30\nfourteen, forty [фо:ТИ:Н, ФО:ти] — 14, 40\nfifteen, fifty [фифТИ:Н, ФИФти] — 15, 50\nsixteen, sixty [сиксТИ:Н, СИКСти] — 16, 60\nSorry, one three or three zero? [СО:ри, уАн θри: о: θри: ЗИъроу] — Извинявай, едно-три или три-нула?\nThree zero. Thirty. [θри: ЗИъроу. θЪ:ти] — Три-нула. Трийсет."
+     "text": "thirteen, thirty [ˈθъ:ти:н ˈθъ:ди:] — 13, 30\nfourteen, forty [ˈфо:ти:н ˈфо:ти] — 14, 40\nfifteen, fifty [фифˈти:н ˈфифти] — 15, 50\nsixteen, sixty [сикˈсти:н ˈсиксти] — 16, 60\nSorry, one three or three zero? [ˈсори wан θри: о: θри: ˈзиъроу] — Извинявай, едно-три или три-нула?\nThree zero. Thirty. [θри: ˈзиъроу ˈθъ:ди:] — Три-нула. Трийсет."
     },
     {
      "type": "text",
@@ -333,7 +333,7 @@
     },
     {
      "type": "code",
-     "text": "twenty-one [туЕНти уАн] — 21\nthirty-two [θЪ:ти ту:] — 32\nforty-seven [ФО:ти СЕвън] — 47\nfifty-three [ФИФти θри:] — 53\nsixty-eight [СИКСти ейт] — 68\nseventy-four [СЕвънти фо:] — 74\neighty-six [ЕЙти сикс] — 86\nninety-nine [НАЙНти найн] — 99"
+     "text": "twenty-one [ˈтwенти wан] — 21\nthirty-two [ˈθъ:ди: ту:] — 32\nforty-seven [ˈфо:ти ˈсевън] — 47\nfifty-three [ˈфифти θри:] — 53\nsixty-eight [ˈсиксти ейт] — 68\nseventy-four [ˈсевънти фо:] — 74\neighty-six [ˈейти сикс] — 86\nninety-nine [ˈнайнти найн] — 99"
     },
     {
      "type": "text",
@@ -406,7 +406,7 @@
     },
     {
      "type": "code",
-     "text": "one chair [уАн чеъ] — един стол\ntwelve chairs [туЕлв чеъз] — дванайсет стола\ntwenty students [туЕНти СТЮ:дънтс] — двайсет ученици\nThe books are new. [дъ букс а: ню:] — Книгите са нови.\nWe are fifteen. [уи а: фифТИ:Н] — Ние сме петнайсет души.\nHow many? [хау МЕни] — Колко (на брой)?"
+     "text": "one chair [wан чеъ] — един стол\ntwelve chairs [тwелв чеъз] — дванайсет стола\ntwenty students [ˈтwенти ˈстю:дънтс] — двайсет ученици\nThe books are new. [ðъ букс а: ню:] — Книгите са нови.\nWe are fifteen. [wи: а: фифˈти:н] — Ние сме петнайсет души.\nHow many? [хау ˈмени] — Колко (на брой)?"
     },
     {
      "type": "text",
@@ -494,7 +494,7 @@
     },
     {
      "type": "code",
-     "text": "How old are you? [хау оулд а: ю] — На колко години си?\nI'm eleven. [айм иЛЕвън] — На единайсет съм.\nHow old is your brother? [хау оулд из йо: БРАдъ] — На колко е брат ти?\nHe's sixteen years old. [хи:з сиксТИ:Н йиъз оулд] — Той е на шестнайсет години.\nMy sister is seven. [май СИСтъ из СЕвън] — Сестра ми е на седем.\nOur school is fifty years old. [АУъ ску:л из ФИФти йиъз оулд] — Училището ни е на петдесет години."
+     "text": "How old are you? [хау оулд а: ю] — На колко години си?\nI'm eleven. [айм иˈлевън] — На единайсет съм.\nHow old is your brother? [хау оулд из йо: ˈбраðъ] — На колко е брат ти?\nHe's sixteen years old. [хи:з сикˈсти:н йиъз оулд] — Той е на шестнайсет години.\nMy sister is seven. [май ˈсистъ из ˈсевън] — Сестра ми е на седем.\nOur school is fifty years old. [ˈауъ ску:л из ˈфифти йиъз оулд] — Училището ни е на петдесет години."
     },
     {
      "type": "text",
@@ -524,7 +524,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Телефонният номер се казва цифра по цифра, а не като големи числа. Вместо „петстотин петдесет и пет“ казваш five five five.\nЗа нулата има две думи. Zero е ясна навсякъде. Oh [оу], като буквата O, се чува много често в телефонни номера, особено във Великобритания.\nДве еднакви цифри подред могат да се кажат с double [ДАбъл], а три с triple [ТРИпъл]. Така 55 е double five, а 555 е triple five. Можеш и просто да ги изредиш.\nЦифрите се казват на групи с кратка пауза между тях."
+     "text": "Телефонният номер се казва цифра по цифра, а не като големи числа. Вместо „петстотин петдесет и пет“ казваш five five five.\nЗа нулата има две думи. Zero е ясна навсякъде. Oh [оу], като буквата O, се чува много често в телефонни номера, особено във Великобритания.\nДве еднакви цифри подред могат да се кажат с double [ˈдабъл], а три с triple [ˈтрипъл]. Така 55 е double five, а 555 е triple five. Можеш и просто да ги изредиш.\nЦифрите се казват на групи с кратка пауза между тях."
     },
     {
      "type": "diagram",
@@ -554,7 +554,7 @@
     },
     {
      "type": "code",
-     "text": "What's your phone number? [уОтс йо: фоун НАМбъ] — Какъв е телефонният ти номер?\nIt's oh, triple five, one two, three four, five six. [итс оу, ТРИпъл файв, уАн ту:, θри: фо:, файв сикс] — Номерът е 0-555-12-34-56.\nCan you repeat that, please? [кен ю риПИ:Т дет, пли:з] — Може ли да го повториш, моля?\nSlowly, please. [СЛОУли, пли:з] — Бавно, моля.\nIs that double seven? [из дет ДАбъл СЕвън] — Две седмици ли са?\nYes, that's right. [йес, детс райт] — Да, точно така."
+     "text": "What's your phone number? [wотс йо: фоун ˈнамбъ] — Какъв е телефонният ти номер?\nIt's oh, triple five, one two, three four, five six. [итс оу ˈтрипъл файв wан ту: θри: фо: файв сикс] — Номерът е 0-555-12-34-56.\nCan you repeat that, please? [кæн ю риˈпи:т ðæт пли:з] — Може ли да го повториш, моля?\nSlowly, please. [ˈслоули пли:з] — Бавно, моля.\nIs that double seven? [из ðæт ˈдабъл ˈсевън] — Две седмици ли са?\nYes, that's right. [йес ðæтс райт] — Да, точно така."
     },
     {
      "type": "pics",
@@ -600,7 +600,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "От 1 януари 2026 г. в България се плаща с евро. На английски еврото е euro [ЮЪроу], а стотната част е cent [сент].\nВ разговор след число по-голямо от 1 се казва euros и cents: one euro, two euros, one cent, fifty cents.\nЦена с центове се казва на две части. €2.50 е two euros fifty или кратко two fifty.\nЗабележи писането. На английски знакът за дробна част е точка: €2.50. На български пишем запетая: 2,50 €. Знакът € на английски обикновено стои пред числото."
+     "text": "От 1 януари 2026 г. в България се плаща с евро. На английски еврото е euro [ˈюъроу], а стотната част е cent [сент].\nВ разговор след число по-голямо от 1 се казва euros и cents: one euro, two euros, one cent, fifty cents.\nЦена с центове се казва на две части. €2.50 е two euros fifty или кратко two fifty.\nЗабележи писането. На английски знакът за дробна част е точка: €2.50. На български пишем запетая: 2,50 €. Знакът € на английски обикновено стои пред числото."
     },
     {
      "type": "diagram",
@@ -640,17 +640,11 @@
     },
     {
      "type": "code",
-     "text": "How much is it? [хау мАч из ит] — Колко струва?\nIt's two euros fifty. [итс ту: ЮЪроуз ФИФти] — Струва два евро и петдесет цента.\nHow much are the pencils? [хау мАч а: дъ ПЕНсълз] — Колко струват моливите?\nThey're eighty cents. [деъ ЕЙти сентс] — Струват осемдесет цента.\nHere you are. [хиъ ю а:] — Заповядай.\nThank you. [θЕНК ю] — Благодаря."
+     "text": "How much is it? [хау мач из ит] — Колко струва?\nIt's two euros fifty. [итс ту: ˈюъроуз ˈфифти] — Струва два евро и петдесет цента.\nHow much are the pencils? [хау мач а: ðъ ˈпенсълз] — Колко струват моливите?\nThey're eighty cents. [ðеъ ˈейти сентс] — Струват осемдесет цента.\nHere you are. [хиъ ю а:] — Заповядай.\nThank you. [θæŋк ю] — Благодаря."
     },
     {
      "type": "text",
      "text": "За един предмет питаш с is it, а за повече с are: How much is the book? How much are the books?\nВъв Великобритания парите са pounds (паунди) и pence (пенсове), а в САЩ са dollars и cents. Числата се казват по същия начин."
-    },
-    {
-     "type": "image",
-     "id": "euro-banknotes",
-     "search": "Euro banknotes",
-     "caption": "Евробанкноти. Прочети на английски стойността на всяка банкнота до 100: five, ten, twenty, fifty, one hundred euros."
     },
     {
      "type": "check",
@@ -676,7 +670,7 @@
     },
     {
      "type": "code",
-     "text": "Two plus three is five. [ту: плАс θри: из файв] — Две плюс три е пет.\nTen minus four is six. [тен МАЙнъс фо: из сикс] — Десет минус четири е шест.\nThree times four is twelve. [θри: таймз фо: из туЕлв] — Три по четири е дванайсет.\nTwenty divided by five is four. [туЕНти диВАЙдид бай файв из фо:] — Двайсет делено на пет е четири.\nWhat's eight plus nine? [уОтс ейт плАс найн] — Колко е осем плюс девет?\nThat's correct. [детс къРЕКТ] — Вярно."
+     "text": "Two plus three is five. [ту: плас θри: из файв] — Две плюс три е пет.\nTen minus four is six. [тен ˈмайнъс фо: из сикс] — Десет минус четири е шест.\nThree times four is twelve. [θри: таймз фо: из тwелв] — Три по четири е дванайсет.\nTwenty divided by five is four. [ˈтwенти диˈвайдид бай файв из фо:] — Двайсет делено на пет е четири.\nWhat's eight plus nine? [wотс ейт плас найн] — Колко е осем плюс девет?\nThat's correct. [ðæтс кърˈект] — Вярно."
     },
     {
      "type": "text",
@@ -720,7 +714,7 @@
     },
     {
      "type": "code",
-     "text": "Eli: Hi! I'm Eli. [хай! айм И:ли] — Здравей! Аз съм Ели.\nMax: Hello! My name is Max. [хеЛОУ! май нейм из мекс] — Здрасти! Казвам се Макс.\nEli: How old are you, Max? [хау оулд а: ю, мекс] — На колко си, Макс?\nMax: I'm thirteen. [айм θъ:ТИ:Н] — На тринайсет съм.\nEli: Thirty? [θЪ:ти] — Трийсет?\nMax: No! Thirteen. One three. [ноу! θъ:ТИ:Н. уАн θри:] — Не! Тринайсет. Едно-три.\nEli: What's your phone number? [уОтс йо: фоун НАМбъ] — Какъв е телефонният ти номер?\nMax: It's oh, triple five, two one, six oh, four eight. [итс оу, ТРИпъл файв, ту: уАн, сикс оу, фо: ейт] — 0-555-21-60-48.\nEli: Thank you. You are in room twelve. [θЕНК ю. ю а: ин ру:м туЕлв] — Благодаря. Ти си в стая дванайсет.\nMax: How much is a sandwich? [хау мАч из ъ СЕНуич] — Колко струва един сандвич?\nEli: It's three euros. [итс θри: ЮЪроуз] — Три евро.\nMax: And the tea? [енд дъ ти:] — А чаят?\nEli: It's one euro twenty. [итс уАн ЮЪроу туЕНти] — Едно евро и двайсет.\nMax: Here you are. [хиъ ю а:] — Заповядай."
+     "text": "Eli: Hi! I'm Eli. [хай айм ˈи:лай] — Здравей! Аз съм Ели.\nMax: Hello! My name is Max. [хъˈлоу май нейм из мæкс] — Здрасти! Казвам се Макс.\nEli: How old are you, Max? [хау оулд а: ю мæкс] — На колко си, Макс?\nMax: I'm thirteen. [айм ˈθъ:ти:н] — На тринайсет съм.\nEli: Thirty? [ˈθъ:ди:] — Трийсет?\nMax: No! Thirteen. One three. [ноу ˈθъ:ти:н wан θри:] — Не! Тринайсет. Едно-три.\nEli: What's your phone number? [wотс йо: фоун ˈнамбъ] — Какъв е телефонният ти номер?\nMax: It's oh, triple five, two one, six oh, four eight. [итс оу ˈтрипъл файв ту: wан сикс оу фо: ейт] — 0-555-21-60-48.\nEli: Thank you. You are in room twelve. [θæŋк ю ю а: ин ру:м тwелв] — Благодаря. Ти си в стая дванайсет.\nMax: How much is a sandwich? [хау мач из ъ ˈсæндwич] — Колко струва един сандвич?\nEli: It's three euros. [итс θри: ˈюъроуз] — Три евро.\nMax: And the tea? [ънд ðъ ти:] — А чаят?\nEli: It's one euro twenty. [итс wан ˈюъроу ˈтwенти] — Едно евро и двайсет.\nMax: Here you are. [хиъ ю а:] — Заповядай."
     },
     {
      "type": "diagram",
@@ -891,7 +885,7 @@
     },
     {
      "type": "code",
-     "text": "My lucky number is nine. [май ЛАки НАМбъ из найн] — Щастливото ми число е девет.\nIt's bus number seventy-six. [итс бАс НАМбъ СЕвънти сикс] — Това е автобус номер 76.\nWe are in room five. [уи а: ин ру:м файв] — Ние сме в стая пет.\nOne moment, please. [уАн МОУмънт, пли:з] — Един момент, моля.\nOne more time, please. [уАн мо: тайм, пли:з] — Още веднъж, моля.\nThat's one hundred per cent right. [детс уАн ХАНдръд пъ сент райт] — Това е сто процента вярно."
+     "text": "My lucky number is nine. [май ˈлаки ˈнамбъ из найн] — Щастливото ми число е девет.\nIt's bus number seventy-six. [итс бас ˈнамбъ ˈсевънти сикс] — Това е автобус номер 76.\nWe are in room five. [wи: а: ин ру:м файв] — Ние сме в стая пет.\nOne moment, please. [wан ˈмоумънт пли:з] — Един момент, моля.\nOne more time, please. [wан мо: тайм пли:з] — Още веднъж, моля.\nThat's one hundred per cent right. [ðæтс wан ˈхандръд пъ: сент райт] — Това е сто процента вярно."
     },
     {
      "type": "pics",

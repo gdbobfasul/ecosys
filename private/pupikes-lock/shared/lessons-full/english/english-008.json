@@ -25,22 +25,22 @@
       {
        "id": "f-world-map",
        "word": "map",
-       "text": "карта [меп]"
+       "text": "карта [мæп]"
       },
       {
        "id": "f-globe-showing-europe-africa",
        "word": "Europe",
-       "text": "Европа [йЮръп], до нея на глобуса е Африка"
+       "text": "Европа [ˈюъръп], до нея на глобуса е Африка"
       },
       {
        "id": "f-globe-showing-asia-australia",
        "word": "Asia",
-       "text": "Азия [Ейжъ], до нея на глобуса е Австралия"
+       "text": "Азия [ˈейжъ], до нея на глобуса е Австралия"
       },
       {
        "id": "f-globe-showing-americas",
        "word": "America",
-       "text": "Америка [ъмЕрикъ], Северна и Южна"
+       "text": "Америка [ъˈмерикъ], Северна и Южна"
       }
      ]
     },
@@ -64,7 +64,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Започваме от нулата. Country [кАнтри] значи „държава“. Nationality [нешънАлъти] значи „националност“. Language [лЕнгуидж] значи „език“, на който се говори.\nБъди внимателно с трите. Те отговарят на различни въпроси. Държавата отговаря на „откъде“. Националността отговаря на „какъв си по народност или гражданство“. Езикът отговаря на „как говориш“.\nЗа произношението: в скобите главната буква показва ударената гласна. В [кАнтри] ударението е на първата сричка. Знакът ъ е кратък, неясен звук, много чест в английския."
+     "text": "Започваме от нулата. Country [ˈкантри] значи „държава“. Nationality [нæʃъˈнæлъти] значи „националност“. Language [ˈлæŋгwидж] значи „език“, на който се говори.\nБъди внимателно с трите. Те отговарят на различни въпроси. Държавата отговаря на „откъде“. Националността отговаря на „какъв си по народност или гражданство“. Езикът отговаря на „как говориш“.\nЗа произношението: в скобите главната буква показва ударената гласна. В [кАнтри] ударението е на първата сричка. Знакът ъ е кратък, неясен звук, много чест в английския."
     },
     {
      "type": "diagram",
@@ -87,7 +87,7 @@
     },
     {
      "type": "code",
-     "text": "country [кАнтри] — държава\ncountries [кАнтриз] — държави\nnationality [нешънАлъти] — националност\nnationalities [нешънАлътиз] — националности\nlanguage [лЕнгуидж] — език\nlanguages [лЕнгуиджиз] — езици\ncity [сИти] — град\ncapital [кЕпитъл] — столица\nWhat's your nationality? [уОтс йор нешънАлъти] — Каква е националността ти?"
+     "text": "country [ˈкантри] — държава\ncountries [ˈкантри:з] — държави\nnationality [нæʃъˈнæлъти] — националност\nnationalities [нæʃъˈнæлити:з] — националности\nlanguage [ˈлæŋгwидж] — език\nlanguages [ˈлæŋгwиджиз] — езици\ncity [ˈсити] — град\ncapital [ˈкæпитъл] — столица\nWhat's your nationality? [wотс йо: нæʃъˈнæлъти] — Каква е националността ти?"
     },
     {
      "type": "text",
@@ -113,7 +113,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Where are you from? [уЕър ар ю фром] значи „Откъде си?“. Научи го като една цяла фраза. Where значи „къде“, are е форма на to be, you е „ти“ или „вие“, from значи „от“.\nЗабележи реда. В английския from остава накрая на въпроса. На български казваме „Откъде си?“, а на английски буквално се получава „Къде си ти от?“.\nОтговорът започва с I'm from. I'm е кратката форма на I am. В разговор почти винаги се ползва кратката форма.\nМожеш да кажеш и града: I'm from Plovdiv. Или града и държавата заедно, със запетая: I'm from Plovdiv, Bulgaria."
+     "text": "Where are you from? [wеъ а: ю фром] значи „Откъде си?“. Научи го като една цяла фраза. Where значи „къде“, are е форма на to be, you е „ти“ или „вие“, from значи „от“.\nЗабележи реда. В английския from остава накрая на въпроса. На български казваме „Откъде си?“, а на английски буквално се получава „Къде си ти от?“.\nОтговорът започва с I'm from. I'm е кратката форма на I am. В разговор почти винаги се ползва кратката форма.\nМожеш да кажеш и града: I'm from Plovdiv. Или града и държавата заедно, със запетая: I'm from Plovdiv, Bulgaria."
     },
     {
      "type": "diagram",
@@ -143,7 +143,7 @@
     },
     {
      "type": "code",
-     "text": "Where are you from? [уЕър ар ю фром] — Откъде си?\nI'm from Bulgaria. [айм фром балгЕъриъ] — От България съм.\nI'm from Sofia, Bulgaria. [айм фром сОуфиъ балгЕъриъ] — От София, България, съм.\nI'm Bulgarian. [айм балгЕъриън] — Националността ми е българска.\nAnd you? [енд ю] — А ти?\nI'm from Kazakhstan. [айм фром казакстАн] — От Казахстан съм.\nReally? That's nice! [рИъли дЕтс найс] — Наистина ли? Чудесно!"
+     "text": "Where are you from? [wеъ а: ю фром] — Откъде си?\nI'm from Bulgaria. [айм фром балˈгеъриъ] — От България съм.\nI'm from Sofia, Bulgaria. [айм фром ˈсоуфиъ балˈгеъриъ] — От София, България, съм.\nI'm Bulgarian. [айм балˈгеъриън] — Националността ми е българска.\nAnd you? [ънд ю] — А ти?\nI'm from Kazakhstan. [айм фром кæзъкˈста:н] — От Казахстан съм.\nReally? That's nice! [ˈрили ðæтс найс] — Наистина ли? Чудесно!"
     },
     {
      "type": "text",
@@ -221,7 +221,7 @@
     },
     {
      "type": "code",
-     "text": "Are you Turkish? [ар ю тЪъкиш] — Турска ли е националността ти?\nYes, I am. [йес ай ем] — Да.\nNo, I'm not. I'm Bulgarian. [ноу айм нот айм балгЕъриън] — Не. Националността ми е българска.\nIs he from Russia? [из хи фром рАшъ] — Той от Русия ли е?\nYes, he is. [йес хи из] — Да.\nIs she American? [из ши ъмЕрикън] — Тя американка ли е?\nNo, she isn't. She's British. [ноу ши Изънт шиз брИтиш] — Не. Тя е британка.\nWhere are they from? [уЕър ар дей фром] — Откъде са те?\nThey're from China. [деър фром чАйнъ] — Те са от Китай."
+     "text": "Are you Turkish? [а: ю ˈтъ:киʃ] — Турска ли е националността ти?\nYes, I am. [йес ай æм] — Да.\nNo, I'm not. I'm Bulgarian. [ноу айм нот айм балˈгеъриън] — Не. Националността ми е българска.\nIs he from Russia? [из хи: фром ˈраʃъ] — Той от Русия ли е?\nYes, he is. [йес хи: из] — Да.\nIs she American? [из ʃи: ъˈмерикън] — Тя американка ли е?\nNo, she isn't. She's British. [ноу ʃи: ˈизънт ʃи:з ˈбритиʃ] — Не. Тя е британка.\nWhere are they from? [wеъ а: ðей фром] — Откъде са те?\nThey're from China. [ðеъ фром ˈчайнъ] — Те са от Китай."
     },
     {
      "type": "text",
@@ -251,11 +251,11 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Най-голямата група думи за националност завършва на -an или -ian. Често просто добавяш n или an към държавата.\nAmerica става American: само едно n отзад. Russia става Russian, също само n. Bulgaria става Bulgarian. India става Indian.\nПонякога държавата завършва на друга буква и се добавя цялото -ian: Egypt става Egyptian, Brazil става Brazilian.\nПри някои има малка промяна в буквите: Italy става Italian, Ukraine става Ukrainian, Mexico става Mexican. Тези три ги запомни наизуст.\nУдарението понякога се мести. Italy е [Итъли], а Italian е [итАлиън]. Egypt е [Ииджипт], а Egyptian е [иджИпшън]."
+     "text": "Най-голямата група думи за националност завършва на -an или -ian. Често просто добавяш n или an към държавата.\nAmerica става American: само едно n отзад. Russia става Russian, също само n. Bulgaria става Bulgarian. India става Indian.\nПонякога държавата завършва на друга буква и се добавя цялото -ian: Egypt става Egyptian, Brazil става Brazilian.\nПри някои има малка промяна в буквите: Italy става Italian, Ukraine става Ukrainian, Mexico става Mexican. Тези три ги запомни наизуст.\nУдарението понякога се мести. Italy е [ˈитъли], а Italian е [иˈтæлйън]. Egypt е [ˈи:джипт], а Egyptian е [иˈджипʃън]."
     },
     {
      "type": "code",
-     "text": "Bulgaria — Bulgarian [балгЕъриън] — български\nRussia — Russian [рАшън] — руски\nthe USA — American [ъмЕрикън] — американски\nItaly — Italian [итАлиън] — италиански\nIndia — Indian [Индиън] — индийски\nBrazil — Brazilian [бръзИлиън] — бразилски\nMexico — Mexican [мЕксикън] — мексикански\nUkraine — Ukrainian [юкрЕйниън] — украински\nRomania — Romanian [румЕйниън] — румънски\nSerbia — Serbian [сЪъбиън] — сръбски\nEgypt — Egyptian [иджИпшън] — египетски"
+     "text": "Bulgaria — Bulgarian [балˈгеъриън] — български\nRussia — Russian [ˈраʃън] — руски\nthe USA — American [ъˈмерикън] — американски\nItaly — Italian [иˈтæлйън] — италиански\nIndia — Indian [ˈиндиън] — индийски\nBrazil — Brazilian [бръˈзилйън] — бразилски\nMexico — Mexican [ˈмексъкън] — мексикански\nUkraine — Ukrainian [ю:ˈкрейниън] — украински\nRomania — Romanian [роуˈмейниън] — румънски\nSerbia — Serbian [ˈсъ:биън] — сръбски\nEgypt — Egyptian [иˈджипʃън] — египетски"
     },
     {
      "type": "pics",
@@ -289,7 +289,7 @@
     },
     {
      "type": "text",
-     "text": "Думата за националност работи и като прилагателно. Слагаш я пред съществително: Italian pizza, Russian dolls, Mexican food. Food [фууд] значи „храна“, dolls [долз] значи „кукли“, clothes [клоудз] значи „дрехи“.\nНа английски прилагателното не се променя по род и число. An Italian city, two Italian cities: Italian остава същото."
+     "text": "Думата за националност работи и като прилагателно. Слагаш я пред съществително: Italian pizza, Russian dolls, Mexican food. Food [фу:д] значи „храна“, dolls [долз] значи „кукли“, clothes [клоуðз] значи „дрехи“.\nНа английски прилагателното не се променя по род и число. An Italian city, two Italian cities: Italian остава същото."
     },
     {
      "type": "check",
@@ -311,11 +311,11 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Втората група завършва на -ish. Често държавата се скъсява, преди да дойде окончанието. Turkey губи ey и става Turkish. Poland губи and и става Polish. Spain става Spanish, а England става English.\nЩе видиш и British [брИтиш] от Britain [брИтън] и Swedish [суИидиш] от Sweden [суИидън].\nТретата група завършва на -ese [ииз]. Ударението пада точно върху окончанието. China [чАйнъ] става Chinese [чайнИиз]. Japan [джъпЕн] става Japanese [джепънИиз].\nSh в края се чете [ш]. Буквата s в -ese се чете [з]."
+     "text": "Втората група завършва на -ish. Често държавата се скъсява, преди да дойде окончанието. Turkey губи ey и става Turkish. Poland губи and и става Polish. Spain става Spanish, а England става English.\nЩе видиш и British [ˈбритиʃ] от Britain [ˈбритън] и Swedish [ˈсwи:диʃ] от Sweden [ˈсwи:дън].\nТретата група завършва на -ese [ииз]. Ударението пада точно върху окончанието. China [ˈчайнъ] става Chinese [чайˈни:з]. Japan [джъˈпæн] става Japanese [джæпъˈни:з].\nSh в края се чете [ш]. Буквата s в -ese се чете [з]."
     },
     {
      "type": "code",
-     "text": "Turkey — Turkish [тЪъкиш] — турски\nthe UK — British [брИтиш] — британски\nEngland — English [Инглиш] — английски\nSpain — Spanish [спЕниш] — испански\nPoland — Polish [пОулиш] — полски\nSweden — Swedish [суИидиш] — шведски\nChina — Chinese [чайнИиз] — китайски\nJapan — Japanese [джепънИиз] — японски\nPortugal — Portuguese [порчугИиз] — португалски\nVietnam — Vietnamese [виетнъмИиз] — виетнамски"
+     "text": "Turkey — Turkish [ˈтъ:киʃ] — турски\nthe UK — British [ˈбритиʃ] — британски\nEngland — English [ˈиŋглиʃ] — английски\nSpain — Spanish [ˈспæниʃ] — испански\nPoland — Polish [ˈполиʃ] — полски\nSweden — Swedish [ˈсwи:диʃ] — шведски\nChina — Chinese [чайˈни:з] — китайски\nJapan — Japanese [джæпъˈни:з] — японски\nPortugal — Portuguese [ˈпо:чъги:з] — португалски\nVietnam — Vietnamese [виетноˈми:с] — виетнамски"
     },
     {
      "type": "pics",
@@ -372,11 +372,11 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Някои думи не следват трите групи. Тях ги учиш една по една. Добрата новина е, че са малко.\nFrance става French. Greece става Greek. The Netherlands става Dutch. Kazakhstan става Kazakh, Uzbekistan става Uzbek, Tajikistan става Tajik, Kyrgyzstan става Kyrgyz. При последните четири окончанието -stan просто отпада.\nGermany [джЪъмъни] става German [джЪъмън]: тук отпада само y."
+     "text": "Някои думи не следват трите групи. Тях ги учиш една по една. Добрата новина е, че са малко.\nFrance става French. Greece става Greek. The Netherlands става Dutch. Kazakhstan става Kazakh, Uzbekistan става Uzbek, Tajikistan става Tajik, Kyrgyzstan става Kyrgyz. При последните четири окончанието -stan просто отпада.\nGermany [ˈджъ:мъни] става German [ˈджъ:мън]: тук отпада само y."
     },
     {
      "type": "code",
-     "text": "France — French [френч] — френски\nGreece — Greek [гриик] — гръцки\nGermany — German [джЪъмън] — немски\nthe Netherlands — Dutch [дач] — нидерландски\nKazakhstan — Kazakh [кАзак] — казахски\nKyrgyzstan — Kyrgyz [кЪъгиз] — киргизки\nUzbekistan — Uzbek [Узбек] — узбекски\nTajikistan — Tajik [таджИк] — таджикски"
+     "text": "France — French [френч] — френски\nGreece — Greek [гри:к] — гръцки\nGermany — German [ˈджъ:мън] — немски\nthe Netherlands — Dutch [дач] — нидерландски\nKazakhstan — Kazakh [къˈзæк] — казахски\nKyrgyzstan — Kyrgyz [ˈкъ:гиз] — киргизки\nUzbekistan — Uzbek [ˈу:збек] — узбекски\nTajikistan — Tajik [ˈтоджик] — таджикски"
     },
     {
      "type": "diagram",
@@ -462,15 +462,15 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Първо правило: държавите, националностите и езиците винаги се пишат с главна буква. На български пишем „български език“ с малка буква, а на английски е Bulgarian, с главна B. Това важи навсякъде в изречението.\nВторо правило: повечето държави нямат член. Казваш I'm from Bulgaria, I'm from China, I'm from Turkey.\nНякои имена обаче искат the отпред. Това са имена, в които има дума като States [стейтс] (щати) или Kingdom [кИнгдъм] (кралство), и имена в множествено число като the Netherlands. Затова казваш the USA, the UK, the Netherlands.\nThe пред USA се чете [дъ], защото следващият звук е [ю]."
+     "text": "Първо правило: държавите, националностите и езиците винаги се пишат с главна буква. На български пишем „български език“ с малка буква, а на английски е Bulgarian, с главна B. Това важи навсякъде в изречението.\nВторо правило: повечето държави нямат член. Казваш I'm from Bulgaria, I'm from China, I'm from Turkey.\nНякои имена обаче искат the отпред. Това са имена, в които има дума като States [стейтс] (щати) или Kingdom [ˈкиŋдъм] (кралство), и имена в множествено число като the Netherlands. Затова казваш the USA, the UK, the Netherlands.\nThe пред USA се чете [дъ], защото следващият звук е [ю]."
     },
     {
      "type": "code",
-     "text": "I'm from the USA. [айм фром дъ ю ес Ей] — От САЩ съм.\nShe's from the UK. [шиз фром дъ ю кЕй] — Тя е от Обединеното кралство.\nThey're from the Netherlands. [деър фром дъ нЕдъландз] — Те са от Нидерландия.\nWe're from Bulgaria. [уИър фром балгЕъриъ] — Ние сме от България.\nthe United States of America [дъ юнАйтид стейтс ов ъмЕрикъ] — Съединените американски щати\nthe United Kingdom [дъ юнАйтид кИнгдъм] — Обединеното кралство"
+     "text": "I'm from the USA. [айм фром ðъ ю: ес ей] — От САЩ съм.\nShe's from the UK. [ʃи:з фром ðъ ю: кей] — Тя е от Обединеното кралство.\nThey're from the Netherlands. [ðеъ фром ðъ ˈнеðълъндз] — Те са от Нидерландия.\nWe're from Bulgaria. [wиъ фром балˈгеъриъ] — Ние сме от България.\nthe United States of America [ðъ ю:ˈнайтид стейтс ъв ъˈмерикъ] — Съединените американски щати\nthe United Kingdom [ðъ ю:ˈнайтид ˈкиŋдъм] — Обединеното кралство"
     },
     {
      "type": "text",
-     "text": "Третото важно нещо: USA и UK са съкращения. Четат се буква по буква, с имената на буквите от азбуката: U [ю], S [ес], A [ей], K [кей].\nЩе срещнеш и по-късата форма the US [дъ ю ес]. Значението е същото."
+     "text": "Третото важно нещо: USA и UK са съкращения. Четат се буква по буква, с имената на буквите от азбуката: U [ю:], S [ес], A [ей], K [кей].\nЩе срещнеш и по-късата форма the US [ðъ ю: ес]. Значението е същото."
     },
     {
      "type": "check",
@@ -496,7 +496,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Много хора казват England, когато имат предвид цялото кралство. Това е грешка.\nThe UK има четири части: England, Scotland [скОтлънд] (Шотландия), Wales [уейлз] (Уелс) и Northern Ireland [нОрдън Айълънд] (Северна Ирландия).\nGreat Britain [грейт брИтън] е големият остров с England, Scotland и Wales.\nЧовек от the UK е British. English е само човек от England. Шотландец е Scottish [скОтиш], а уелсец е Welsh [уелш]."
+     "text": "Много хора казват England, когато имат предвид цялото кралство. Това е грешка.\nThe UK има четири части: England, Scotland [ˈскотлънд] (Шотландия), Wales [wейлз] (Уелс) и Northern Ireland [ˈно:ðън ˈайълънд] (Северна Ирландия).\nGreat Britain [грейт ˈбритън] е големият остров с England, Scotland и Wales.\nЧовек от the UK е British. English е само човек от England. Шотландец е Scottish [ˈскотиʃ], а уелсец е Welsh [wелч]."
     },
     {
      "type": "diagram",
@@ -524,7 +524,7 @@
     },
     {
      "type": "code",
-     "text": "London is the capital of the UK. [лАндън из дъ кЕпитъл ов дъ ю кЕй] — Лондон е столицата на Обединеното кралство.\nHe's Scottish. He's British. [хиз скОтиш хиз брИтиш] — Той е шотландец. Той е британец.\nShe isn't English. She's Welsh. [ши Изънт Инглиш шиз уелш] — Тя не е англичанка. Тя е от Уелс."
+     "text": "London is the capital of the UK. [ˈландън из ðъ ˈкæпитъл ъв ðъ ю: кей] — Лондон е столицата на Обединеното кралство.\nHe's Scottish. He's British. [хи:з ˈскотиʃ хи:з ˈбритиʃ] — Той е шотландец. Той е британец.\nShe isn't English. She's Welsh. [ʃи: ˈизънт ˈиŋглиʃ ʃи:з wелч] — Тя не е англичанка. Тя е от Уелс."
     },
     {
      "type": "check",
@@ -546,7 +546,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "What languages do you speak? [уОт лЕнгуиджиз ду ю спиик] значи „Какви езици говориш?“. Научи го като готова фраза. Speak [спиик] значи „говоря“.\nОтговорът започва с I speak. След него изреждаш езиците. Между тях слагаш запетаи, а преди последния слагаш and [енд] (и).\nЗа да кажеш колко добре говориш, добави дума. A little [ъ лИтъл] значи „малко“ и стои пред езика: a little English. Very well [вЕри уел] значи „много добре“ и стои след езика: English very well.\nКогато говориш за he или she, глаголът получава s накрая: He speaks Greek. She speaks French. С I, you, we и they няма s.\nЗа въпрос с „да“ или „не“ ползвай готовата фраза Do you speak…? Краткият отговор е Yes, I do. или No, I don't. Тук не се отговаря с am, защото въпросът не е с to be."
+     "text": "What languages do you speak? [wот ˈлæŋгwиджиз ду ю спи:к] значи „Какви езици говориш?“. Научи го като готова фраза. Speak [спи:к] значи „говоря“.\nОтговорът започва с I speak. След него изреждаш езиците. Между тях слагаш запетаи, а преди последния слагаш and [ънд] (и).\nЗа да кажеш колко добре говориш, добави дума. A little [ъ ˈлитъл] значи „малко“ и стои пред езика: a little English. Very well [ˈвери wел] значи „много добре“ и стои след езика: English very well.\nКогато говориш за he или she, глаголът получава s накрая: He speaks Greek. She speaks French. С I, you, we и they няма s.\nЗа въпрос с „да“ или „не“ ползвай готовата фраза Do you speak…? Краткият отговор е Yes, I do. или No, I don't. Тук не се отговаря с am, защото въпросът не е с to be."
     },
     {
      "type": "diagram",
@@ -572,11 +572,11 @@
     },
     {
      "type": "code",
-     "text": "What languages do you speak? [уОт лЕнгуиджиз ду ю спиик] — Какви езици говориш?\nI speak Bulgarian and English. [ай спиик балгЕъриън енд Инглиш] — Говоря български и английски.\nI speak a little German. [ай спиик ъ лИтъл джЪъмън] — Говоря малко немски.\nDo you speak Russian? [ду ю спиик рАшън] — Говориш ли руски?\nYes, I do. [йес ай ду] — Да.\nNo, I don't. [ноу ай доунт] — Не.\nHe speaks Turkish very well. [хи спиикс тЪъкиш вЕри уел] — Той говори турски много добре.\nShe speaks a little Chinese. [ши спиикс ъ лИтъл чайнИиз] — Тя говори малко китайски."
+     "text": "What languages do you speak? [wот ˈлæŋгwиджиз ду ю спи:к] — Какви езици говориш?\nI speak Bulgarian and English. [ай спи:к балˈгеъриън ънд ˈиŋглиʃ] — Говоря български и английски.\nI speak a little German. [ай спи:к ъ ˈлитъл ˈджъ:мън] — Говоря малко немски.\nDo you speak Russian? [ду ю спи:к ˈраʃън] — Говориш ли руски?\nYes, I do. [йес ай ду] — Да.\nNo, I don't. [ноу ай доунт] — Не.\nHe speaks Turkish very well. [хи: спи:кс ˈтъ:киʃ ˈвери wел] — Той говори турски много добре.\nShe speaks a little Chinese. [ʃи: спи:кс ъ ˈлитъл чайˈни:з] — Тя говори малко китайски."
     },
     {
      "type": "text",
-     "text": "Националността и езикът невинаги съвпадат. В Brazil се говори Portuguese. В Mexico се говори Spanish. В Austria [Остриъ] се говори German. В the USA най-разпространеният език е English.\nЕдна държава може да има и повече езици. В Canada [кЕнъдъ] официалните езици са English и French. В Kazakhstan се говорят Kazakh и Russian. В Kyrgyzstan също се говорят Kyrgyz и Russian."
+     "text": "Националността и езикът невинаги съвпадат. В Brazil се говори Portuguese. В Mexico се говори Spanish. В Austria [ˈо:стриъ] се говори German. В the USA най-разпространеният език е English.\nЕдна държава може да има и повече езици. В Canada [ˈкæнъдъ] официалните езици са English и French. В Kazakhstan се говорят Kazakh и Russian. В Kyrgyzstan също се говорят Kyrgyz и Russian."
     },
     {
      "type": "check",
@@ -602,11 +602,11 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Думите на -an могат да назовават и човек. Тогава получават член: a Bulgarian (българин или българка), an American (американец или американка), an Italian.\nПравилото за a и an е познато: гледаш първия звук. American започва с гласен звук, затова е an American. Ukrainian се чете [юкрЕйниън] и започва със звук [ю], затова е a Ukrainian.\nВ множествено число добавяш s: two Bulgarians, three Americans.\nПри думите на -ish, -ese и -ch не казвай a British или a Chinese за човек. Използвай ги като прилагателни: He is British. She is a Chinese girl. They are French. Girl [гъъл] значи „момиче“, boy [бой] значи „момче“, man [мен] значи „мъж“, woman [уУмън] значи „жена“."
+     "text": "Думите на -an могат да назовават и човек. Тогава получават член: a Bulgarian (българин или българка), an American (американец или американка), an Italian.\nПравилото за a и an е познато: гледаш първия звук. American започва с гласен звук, затова е an American. Ukrainian се чете [ю:ˈкрейниън] и започва със звук [ю], затова е a Ukrainian.\nВ множествено число добавяш s: two Bulgarians, three Americans.\nПри думите на -ish, -ese и -ch не казвай a British или a Chinese за човек. Използвай ги като прилагателни: He is British. She is a Chinese girl. They are French. Girl [гъ:л] значи „момиче“, boy [бой] значи „момче“, man [мæн] значи „мъж“, woman [ˈwумън] значи „жена“."
     },
     {
      "type": "code",
-     "text": "I'm a Bulgarian. [айм ъ балгЕъриън] — Аз съм от българската нация.\nHe's an American. [хиз ен ъмЕрикън] — Той е американец.\nThey're Italians. [деър итАлиънз] — Те са италианци.\nShe's a French woman. [шиз ъ френч уУмън] — Тя е французойка.\nKen is a Japanese boy. [кен из ъ джепънИиз бой] — Кен е японско момче.\nan Italian city [ен итАлиън сИти] — италиански град\na Turkish man [ъ тЪъкиш мен] — турски мъж"
+     "text": "I'm a Bulgarian. [айм ъ балˈгеъриън] — Аз съм от българската нация.\nHe's an American. [хи:з ън ъˈмерикън] — Той е американец.\nThey're Italians. [ðеъ иˈтæлйънз] — Те са италианци.\nShe's a French woman. [ʃи:з ъ френч ˈwумън] — Тя е французойка.\nKen is a Japanese boy. [кен из ъ джæпъˈни:з бой] — Кен е японско момче.\nan Italian city [ън иˈтæлйън ˈсити] — италиански град\na Turkish man [ъ ˈтъ:киʃ мæн] — турски мъж"
     },
     {
      "type": "diagram",
@@ -641,7 +641,7 @@
     },
     {
      "type": "text",
-     "text": "Song [сонг] значи „песен“, car [каа] значи „кола“. Членът се определя от думата веднага след него. Затова е a city, но an American city."
+     "text": "Song [соŋ] значи „песен“, car [ка:] значи „кола“. Членът се определя от думата веднага след него. Затова е a city, но an American city."
     },
     {
      "type": "check",
@@ -667,11 +667,11 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Aizada [айзадА] и Marco [мАркоу] се запознават в онлайн клуб по английски. Прочети диалога веднъж за смисъла. После го прочети на глас, реплика по реплика. Накрая закрий превода и опитай пак."
+     "text": "Aizada [айзаˈда] и Marco [ˈма:коу] се запознават в онлайн клуб по английски. Прочети диалога веднъж за смисъла. После го прочети на глас, реплика по реплика. Накрая закрий превода и опитай пак."
     },
     {
      "type": "code",
-     "text": "Marco: Hello! I'm Marco. What's your name? [хелОу айм мАркоу уОтс йор нейм] — Здравей! Аз съм Марко. Как се казваш?\nAizada: Hi, Marco! My name is Aizada. [хай мАркоу май нейм из айзадА] — Здрасти, Марко! Казвам се Айзада.\nMarco: Nice to meet you. Where are you from? [найс ту миит ю уЕър ар ю фром] — Приятно ми е. Откъде си?\nAizada: I'm from Kyrgyzstan. I'm Kyrgyz. And you? [айм фром къъгистАн айм кЪъгиз енд ю] — От Киргизстан съм. Националността ми е киргизка. А ти?\nMarco: I'm from Italy. I'm Italian. [айм фром Итъли айм итАлиън] — От Италия съм. Италианец съм.\nAizada: Do you speak Russian? [ду ю спиик рАшън] — Говориш ли руски?\nMarco: No, I don't. I speak Italian, Spanish and English. [ноу ай доунт ай спиик итАлиън спЕниш енд Инглиш] — Не. Говоря италиански, испански и английски.\nAizada: Your English is very good! [йор Инглиш из вЕри гуд] — Английският ти е много добър!\nMarco: Thank you! What languages do you speak? [сенк ю уОт лЕнгуиджиз ду ю спиик] — Благодаря! Какви езици говориш ти?\nAizada: I speak Kyrgyz, Russian and a little English. [ай спиик кЪъгиз рАшън енд ъ лИтъл Инглиш] — Говоря киргизки, руски и малко английски.\nMarco: Great! See you in the club. [грейт сии ю ин дъ клаб] — Страхотно! Ще се видим в клуба."
+     "text": "Marco: Hello! I'm Marco. What's your name? [хъˈлоу айм ˈма:коу wотс йо: нейм] — Здравей! Аз съм Марко. Как се казваш?\nAizada: Hi, Marco! My name is Aizada. [хай ˈма:коу май нейм из айзаˈда] — Здрасти, Марко! Казвам се Айзада.\nMarco: Nice to meet you. Where are you from? [найс ту ми:т ю wеъ а: ю фром] — Приятно ми е. Откъде си?\nAizada: I'm from Kyrgyzstan. I'm Kyrgyz. And you? [айм фром къ:гиˈста:н айм ˈкъ:гиз ънд ю] — От Киргизстан съм. Националността ми е киргизка. А ти?\nMarco: I'm from Italy. I'm Italian. [айм фром ˈитъли айм иˈтæлйън] — От Италия съм. Италианец съм.\nAizada: Do you speak Russian? [ду ю спи:к ˈраʃън] — Говориш ли руски?\nMarco: No, I don't. I speak Italian, Spanish and English. [ноу ай доунт ай спи:к иˈтæлйън ˈспæниʃ ънд ˈиŋглиʃ] — Не. Говоря италиански, испански и английски.\nAizada: Your English is very good! [йо: ˈиŋглиʃ из ˈвери гуд] — Английският ти е много добър!\nMarco: Thank you! What languages do you speak? [θæŋк ю wот ˈлæŋгwиджиз ду ю спи:к] — Благодаря! Какви езици говориш ти?\nAizada: I speak Kyrgyz, Russian and a little English. [ай спи:к ˈкъ:гиз ˈраʃън ънд ъ ˈлитъл ˈиŋглиʃ] — Говоря киргизки, руски и малко английски.\nMarco: Great! See you in the club. [грейт си: ю ин ðъ клаб] — Страхотно! Ще се видим в клуба."
     },
     {
      "type": "text",
@@ -705,7 +705,7 @@
     },
     {
      "type": "code",
-     "text": "twenty years old [туЕнти йЪъз оулд] — на двадесет години\nso [соу] — затова, така че\nbut [бат] — но\nnew friends [ню френдз] — нови приятели\nonline [онлАйн] — онлайн\ntheir [деър] — техен\ndifferent [дИфрънт] — различен\nfive countries [файв кАнтриз] — пет държави"
+     "text": "twenty years old [ˈтwенти йиъз оулд] — на двадесет години\nso [соу] — затова, така че\nbut [бат] — но\nnew friends [ню: френдз] — нови приятели\nonline [ˈонлайн] — онлайн\ntheir [ðеъ] — техен\ndifferent [ˈдифрънт] — различен\nfive countries [файв ˈкантри:з] — пет държави"
     },
     {
      "type": "check",
@@ -794,11 +794,11 @@
     },
     {
      "type": "code",
-     "text": "Where are you from? [уЕър ар ю фром] — Откъде си?\nI'm not from here. [айм нот фром хИъ] — Не съм оттук.\nDo you speak English? [ду ю спиик Инглиш] — Говориш ли английски?\nOnly a little. [Оунли ъ лИтъл] — Само малко.\nSorry, I don't understand. [сОри ай доунт андъстЕнд] — Извинявай, не разбирам.\nCan you repeat, please? [кен ю рипИит плииз] — Може ли да повториш, моля?\nSpeak slowly, please. [спиик слОули плииз] — Говори бавно, моля.\nHow do you spell it? [хАу ду ю спел ит] — Как се пише буква по буква?"
+     "text": "Where are you from? [wеъ а: ю фром] — Откъде си?\nI'm not from here. [айм нот фром хиъ] — Не съм оттук.\nDo you speak English? [ду ю спи:к ˈиŋглиʃ] — Говориш ли английски?\nOnly a little. [ˈоунли ъ ˈлитъл] — Само малко.\nSorry, I don't understand. [ˈсори ай доунт андъˈстæнд] — Извинявай, не разбирам.\nCan you repeat, please? [кæн ю риˈпи:т пли:з] — Може ли да повториш, моля?\nSpeak slowly, please. [спи:к ˈслоули пли:з] — Говори бавно, моля.\nHow do you spell it? [хау ду ю спел ит] — Как се пише буква по буква?"
     },
     {
      "type": "text",
-     "text": "Последната фраза ти върши работа, когато чуеш непозната държава или име. Събеседникът ще ти каже буквите една по една, а ти вече знаеш азбуката.\nПример. Питаш: How do you spell it? Чуваш: P, E, R, U. Записваш: Peru [пърУу] (Перу)."
+     "text": "Последната фраза ти върши работа, когато чуеш непозната държава или име. Събеседникът ще ти каже буквите една по една, а ти вече знаеш азбуката.\nПример. Питаш: How do you spell it? Чуваш: P, E, R, U. Записваш: Peru [пъˈру:] (Перу)."
     },
     {
      "type": "check",
