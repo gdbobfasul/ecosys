@@ -1,0 +1,66 @@
+{
+ "id": "programming-118",
+ "title": "HTTP подробно",
+ "course": "programming",
+ "words": 870,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "Request and Response Lifecycle | How HTTP Works",
+   "url": "https://howhttpworks.com/guides/request-lifecycle",
+   "used": true
+  },
+  {
+   "title": "44 incredible 404 error pages",
+   "url": "https://www.atlassian.com/blog/development/error-pages",
+   "used": false
+  },
+  {
+   "title": "Use of PUT vs PATCH methods in REST API real life scenarios",
+   "url": "https://stackoverflow.com/questions/28459418/use-of-put-vs-patch-methods-in-rest-api-real-life-scenarios",
+   "used": true
+  },
+  {
+   "title": "404 Error Pages: The Ultimate Guide (with 50+ Examples)",
+   "url": "https://seosherpa.com/404-error-page/",
+   "used": false
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "intercom",
+   "caption": "Междусградно съобщение, което илюстрира двупосочната комуникация между клиент и сървър.",
+   "search": "Intercom",
+   "by": "Scottgilman ( talk ) ( Uploads )",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Telex_intercom_system.jpg"
+  },
+  {
+   "id": "turnstile",
+   "caption": "Турникет, който показва контрола на достъпа и валидацията на заявките (401/403).",
+   "search": "Turnstile",
+   "by": "User:ArnoldReinhold",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Turnstiles_in_Alewife_station,_August_2005.jpg"
+  },
+  {
+   "id": "sorting-machine",
+   "caption": "Сортировъчна машина, която символизира ролята на сървъра при обработване и филтриране на данните.",
+   "search": "Sorting machine",
+   "by": "Ronald Charles Blackmore",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:7263_Canterbury_Agricultural_College_farm.jpg"
+  }
+ ],
+ "sentences": []
+}

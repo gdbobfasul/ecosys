@@ -1,0 +1,6 @@
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Request and Response Lifecycle | How HTTP Works  https://howhttpworks.com/guides/request-lifecycle
+- 44 incredible 404 error pages  https://www.atlassian.com/blog/development/error-pages
++ Use of PUT vs PATCH methods in REST API real life scenarios  https://stackoverflow.com/questions/28459418/use-of-put-vs-patch-methods-in-rest-api-real-life-scenarios
+- 404 Error Pages: The Ultimate Guide (with 50+ Examples)  https://seosherpa.com/404-error-page/
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications
