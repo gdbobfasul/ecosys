@@ -1,0 +1,6 @@
++ Input Validation - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
++ PHP Form Validation  https://www.w3schools.com/php/php_form_validation.asp
++ Validate All Inputs - OWASP Developer Guide  https://devguide.owasp.org/en/04-design/02-web-app-checklist/05-validate-inputs/
++ CheatSheetSeries/cheatsheets/Input_Validation_Cheat_Sheet.md at master · OWASP/CheatSheetSeries · GitHub  https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Input_Validation_Cheat_Sheet.md
++ Data validation  https://en.wikipedia.org/wiki/Data_validation
+- Index ASVS - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/IndexASVS.html

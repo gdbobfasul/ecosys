@@ -1,0 +1,6 @@
++ PHP include and require  https://www.w3schools.com/php/php_includes.asp
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ PHP: The Right Way | Reference for PHP best practices  https://phptherightway.com/
++ Difference between require() and include() in PHP - GeeksforGeeks  https://www.geeksforgeeks.org/php/difference-between-require-and-include-in-php/
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers
++ Describe PHP Include and Require - GeeksforGeeks  https://www.geeksforgeeks.org/php/describe-php-include-and-require/

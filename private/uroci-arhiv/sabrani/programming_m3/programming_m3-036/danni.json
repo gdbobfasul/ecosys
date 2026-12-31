@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-036",
+ "title": "PHP: файлове и JSON",
+ "course": "programming_m3",
+ "words": 1046,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  },
+  {
+   "title": "PHP json_decode() returns NULL with seemingly valid JSON?",
+   "url": "https://stackoverflow.com/questions/2410342/php-json-decode-returns-null-with-seemingly-valid-json",
+   "used": true
+  },
+  {
+   "title": "PHP json_encode() Function",
+   "url": "https://www.w3schools.com/php/func_json_encode.asp",
+   "used": true
+  },
+  {
+   "title": "Computer file",
+   "url": "https://en.wikipedia.org/wiki/Computer_file",
+   "used": true
+  },
+  {
+   "title": "webRequest.HttpHeaders - Mozilla | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/webRequest/HttpHeaders",
+   "used": false
+  },
+  {
+   "title": "JSON",
+   "url": "https://en.wikipedia.org/wiki/JSON",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "sticky-note",
+   "caption": "Липсваща бележка, която служи като визуална аналогия за добавяне на нови данни в края на съществуващ файл (append).",
+   "search": "Sticky note",
+   "by": "Bladner32",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Drawing_of_a_Post-It_Note_on_Post-It_Note.jpg"
+  },
+  {
+   "id": "paperclip",
+   "caption": "Скоба, която свързва отделни листове в един документ, символизирайки структурираното съхранение на JSON обекти.",
+   "search": "Paperclip",
+   "by": "Hawyih",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wanzijia.jpg"
+  },
+  {
+   "id": "stamp",
+   "caption": "Печат, който оставя траен след, подобно на записването на timestamp (времева отметка) при всяка операция с файла.",
+   "search": "Rubber stamp",
+   "by": "GodeNehler",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:MEK_II-394.jpg"
+  }
+ ],
+ "sentences": []
+}
