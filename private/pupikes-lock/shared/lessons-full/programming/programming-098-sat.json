@@ -1,0 +1,273 @@
+{
+ "id": "programming-098-sat",
+ "slides": [
+  {
+   "title": "Какво ще направиш: сметка за маса",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Четирима души поръчват пици и сокове. Ще напишеш програма, която смята общата сума, дела на всеки, дали парите стигат и какво ресто остава. Данните ще бъдат текст, както идват от поле във форма. Затова ще ти трябват типовете и операторите.\nПланирай около 25 минути на компютъра. Пиши кода на ръка, защото така грешките се забелязват и се запомнят."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Стойност в кавички е string, дори да изглежда като число.",
+      "Ако единият операнд на + е string, резултатът е слепен текст.",
+      "Number(\"2.25\") дава числото 2.25, а Number(\"2,25\") дава NaN.",
+      "Сравнения като >= и === връщат true или false.",
+      "const пази стойност, на която после не присвояваш нова."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Данни",
+       "text": "Цени и бройки като текст"
+      },
+      {
+       "title": "Конверсия",
+       "text": "Number() прави числа"
+      },
+      {
+       "title": "Сметка",
+       "text": "Умножение, събиране, деление"
+      },
+      {
+       "title": "Проверка",
+       "text": "Стигат ли парите: true или false"
+      },
+      {
+       "title": "Изход",
+       "text": "Редове в конзолата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка smetka. В нея създай два файла в редактора за код: index.html и script.js. Ето целия index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Сметка</title>\n</head>\n<body>\n  <h1>Сметка за маса</h1>\n  <script src=\"script.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: <!DOCTYPE html> казва, че това е HTML страница. meta charset=\"UTF-8\" пази кирилицата. h1 е заглавието, което ще видиш в браузъра. script src=\"script.js\" зарежда твоя JavaScript файл от същата папка.\nВ script.js напиши един ред:"
+    },
+    {
+     "type": "code",
+     "text": "console.log(\"Скриптът работи\");"
+    },
+    {
+     "type": "text",
+     "text": "Запази двата файла, отвори index.html в браузъра и натисни F12. Избери раздела Console. На страницата стои заглавието, а в конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Скриптът работи"
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени текста между кавичките, запази и натисни F5. Новият текст трябва да се появи. Така ще работиш до края: пишеш, запазваш, презареждаш."
+    }
+   ]
+  },
+  {
+   "title": "Първи стъпки: от текст към числа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Изтрий реда в script.js и напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "const pizzaPrice = \"12.50\";\nconst juicePrice = \"2.25\";\n\nconsole.log(typeof pizzaPrice);\nconsole.log(pizzaPrice + juicePrice);"
+    },
+    {
+     "type": "text",
+     "text": "Първите два реда пазят цените като текст. typeof показва типа на стойността. Последният ред използва + с два текста, затова ги долепя един до друг. В конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "string\n12.502.25"
+    },
+    {
+     "type": "text",
+     "text": "Това не е сума. Програмата не спира и няма червено съобщение, но резултатът е грешен. Поправката е да превърнеш текстовете в числа преди сметката. Замени целия файл:"
+    },
+    {
+     "type": "code",
+     "text": "const pizzaPrice = \"12.50\";\nconst pizzaCount = \"3\";\nconst juicePrice = \"2.25\";\nconst juiceCount = \"4\";\n\nconst pizzaTotal = Number(pizzaPrice) * Number(pizzaCount);\nconst juiceTotal = Number(juicePrice) * Number(juiceCount);\nconst total = pizzaTotal + juiceTotal;\n\nconsole.log(pizzaTotal);\nconsole.log(juiceTotal);\nconsole.log(total);"
+    },
+    {
+     "type": "text",
+     "text": "Редове 1–4: цени и бройки, всичките като текст.\nРед 6: двата текста за пиците стават числа 12.5 и 3, после се умножават.\nРед 7: същото за соковете: 2.25 по 4.\nРед 8: pizzaTotal и juiceTotal вече са числа, затова + ги събира.\nПоследните три реда печатат резултатите:"
+    },
+    {
+     "type": "code",
+     "text": "37.5\n9\n46.5"
+    },
+    {
+     "type": "text",
+     "text": "Умножението с * щеше да превърне текстовете в числа и без Number(). Пишем го изрично, за да се вижда какво става и да не разчиташ на коерция.\nОпит: махни Number() само от двата множителя на реда за пиците. Резултатът остава 37.5. После напиши pizzaPrice + pizzaCount в отделен console.log. Излиза 12.503. Върни Number() на мястото му."
+    }
+   ]
+  },
+  {
+   "title": "Цялата програма: дял на човек и ресто",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добавяш броя на хората и парите, с които разполагате. Ето пълния script.js:"
+    },
+    {
+     "type": "code",
+     "text": "const pizzaPrice = \"12.50\";\nconst pizzaCount = \"3\";\nconst juicePrice = \"2.25\";\nconst juiceCount = \"4\";\nconst people = \"4\";\nconst budget = \"50\";\n\nconst pizzaTotal = Number(pizzaPrice) * Number(pizzaCount);\nconst juiceTotal = Number(juicePrice) * Number(juiceCount);\nconst total = pizzaTotal + juiceTotal;\nconst perPerson = total / Number(people);\nconst isEnough = Number(budget) >= total;\nconst change = Number(budget) - total;\n\nconsole.log(`Пици: ${pizzaTotal} €`);\nconsole.log(`Сокове: ${juiceTotal} €`);\nconsole.log(`Общо: ${total} €`);\nconsole.log(`На човек: ${perPerson} €`);\nconsole.log(`Стигат ли парите: ${isEnough}`);\nconsole.log(`Ресто: ${change} €`);"
+    },
+    {
+     "type": "text",
+     "text": "people и budget също са текст, както цените.\nperPerson дели общата сума на броя хора.\nisEnough сравнява парите с общата сума. >= значи „по-голямо или равно“, затова точно 46.5 също би стигнало.\nchange изважда сметката от парите.\nВ console.log текстът е в обратни кавички. Клавишът им обикновено е под Esc, на английска подредба. Мястото ${...} се заменя със стойността."
+    },
+    {
+     "type": "code",
+     "text": "Пици: 37.5 €\nСокове: 9 €\nОбщо: 46.5 €\nНа човек: 11.625 €\nСтигат ли парите: true\nРесто: 3.5 €"
+    },
+    {
+     "type": "text",
+     "text": "Делът 11.625 има три знака след точката. Сметката е вярна, а закръглянето не е част от тази задача.\nОпит 1: смени budget на \"40\". Очаквай false и ресто -6.5. Отрицателното ресто показва колко не достига.\nОпит 2: смени budget на \"46.5\". Очаквай true и ресто 0.\nОпит 3: смени people на \"0\". Делът става Infinity, защото делиш на нула. Върни \"4\"."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: десерт и бакшиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени програмата без да гледаш решението по-долу. Изискванията са:\n1. Има два десерта по 4.75 €.\n2. Бакшишът е 12.5 процента от храната и напитките.\n3. Парите на масата са 60 €.\n4. Изведи храната, бакшиша, крайната сума, дела на човек, дали парите стигат и колко не достига.\nПодсказка: процент от число се смята като число * процент / 100. Отдели 8 минути и провери дали крайната сума е 63."
+    },
+    {
+     "type": "text",
+     "text": "Решение:"
+    },
+    {
+     "type": "code",
+     "text": "const pizzaPrice = \"12.50\";\nconst pizzaCount = \"3\";\nconst juicePrice = \"2.25\";\nconst juiceCount = \"4\";\nconst dessertPrice = \"4.75\";\nconst dessertCount = \"2\";\nconst tipPercent = \"12.5\";\nconst people = \"4\";\nconst budget = \"60\";\n\nconst pizzaTotal = Number(pizzaPrice) * Number(pizzaCount);\nconst juiceTotal = Number(juicePrice) * Number(juiceCount);\nconst dessertTotal = Number(dessertPrice) * Number(dessertCount);\nconst food = pizzaTotal + juiceTotal + dessertTotal;\nconst tip = food * Number(tipPercent) / 100;\nconst total = food + tip;\n\nconsole.log(`Храна: ${food} €`);\nconsole.log(`Бакшиш: ${tip} €`);\nconsole.log(`Общо: ${total} €`);\nconsole.log(`На човек: ${total / Number(people)} €`);\nconsole.log(`Стигат ли парите: ${Number(budget) >= total}`);\nconsole.log(`Недостиг: ${total - Number(budget)} €`);"
+    },
+    {
+     "type": "text",
+     "text": "Десертите се смятат като пиците и соковете. food събира трите суми: 37.5 + 9 + 9.5. tip е 56 * 12.5 / 100, тоест 7. total добавя бакшиша към храната.\nВ ${...} може да стои цял израз. Затова делът, сравнението и недостигът се смятат направо в реда за печат."
+    },
+    {
+     "type": "code",
+     "text": "Храна: 56 €\nБакшиш: 7 €\nОбщо: 63 €\nНа човек: 15.75 €\nСтигат ли парите: false\nНедостиг: 3 €"
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: десетична запетая. Ако напишеш \"12,50\", Number() връща NaN и той заразява всички следващи сметки. Червено съобщение няма."
+    },
+    {
+     "type": "code",
+     "text": "const price = Number(\"12,50\");\nconsole.log(price * 3);\nconsole.log(Number.isNaN(price));"
+    },
+    {
+     "type": "code",
+     "text": "NaN\ntrue"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: пиши точка, \"12.50\". С Number.isNaN() откриваш коя стойност е развалена.\nГрешка 2: ново присвояване на const. Пробвай в script.js само тези редове:"
+    },
+    {
+     "type": "code",
+     "text": "const total = 46.5;\ntotal = total + 5;\nconsole.log(total);"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Assignment to constant variable."
+    },
+    {
+     "type": "text",
+     "text": "Поправка: дай ново име, например const totalWithTip = total + 5; или обяви total с let.\nГрешка 3: сгрешено име. Ако обявиш total, а напишеш console.log(totl);, излиза Uncaught ReferenceError: totl is not defined. Конзолата сочи файла и реда. Сравни имената буква по буква, включително главните.\nГрешка 4: две обявявания с едно име. Два реда const total = ... дават Uncaught SyntaxError: Identifier 'total' has already been declared. При SyntaxError не тръгва нито един ред от файла. Махни второто const или смени името."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Вероятна причина",
+      "Поправка"
+     ],
+     "rows": [
+      [
+       "12.502.25",
+       "+ между два текста",
+       "Number() за всеки"
+      ],
+      [
+       "NaN",
+       "запетая или букви в число",
+       "точка и само цифри"
+      ],
+      [
+       "${total} на екрана",
+       "обикновени кавички",
+       "обратни кавички"
+      ],
+      [
+       "нищо в конзолата",
+       "файлът не е запазен",
+       "запази и натисни F5"
+      ],
+      [
+       "ERR_FILE_NOT_FOUND",
+       "грешно име на файла",
+       "провери дали не е script.js.txt"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: напиши console.log(\"Общо: ${5 + 5}\"); и после същото с обратни кавички. Първият ред печата знаците буквално, вторият печата Общо: 10."
+    }
+   ]
+  },
+  {
+   "title": "Провери се",
+   "blocks": [
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво излиза при console.log(\"3\" + \"4\") и при console.log(\"3\" * \"4\")?",
+       "a": "Първото е 34, защото + долепя текстове. Второто е 12, защото * превръща двата текста в числа."
+      },
+      {
+       "q": "Защо в програмата за сметката ползваме Number(), преди да събираме?",
+       "a": "Данните са текст. Без Number() операторът + би ги слепил, вместо да ги събере."
+      },
+      {
+       "q": "Парите са 46.5, сметката е 46.5. Какво дават budget > total и budget >= total, ако и двете са числа?",
+       "a": "Първото дава false, защото 46.5 не е по-голямо от 46.5. Второто дава true, защото равенството се брои."
+      },
+      {
+       "q": "Какво означава Uncaught TypeError: Assignment to constant variable?",
+       "a": "Кодът опитва да присвои нова стойност на име, обявено с const. Ползвай ново име или let."
+      },
+      {
+       "q": "Колко е 80 * Number(\"10\") / 100?",
+       "a": "8. Това са 10 процента от 80: първо 80 * 10 = 800, после 800 / 100."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Кино: 2 билета за възрастни по \"7.50\" € и 3 детски по \"4.25\" €. Парите са \"30\" €. В нов файл пази всички данни като текст, превърни ги с Number() и изведи с обратни кавички: общата сума, дали парите стигат и рестото. Провери се: сумата е 27.75, а рестото е 2.25. Накрая напиши една цена със запетая, виж какво излиза и я поправи."
+}

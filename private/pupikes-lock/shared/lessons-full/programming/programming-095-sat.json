@@ -1,0 +1,231 @@
+{
+ "id": "programming-095-sat",
+ "slides": [
+  {
+   "title": "Афиш за турнир: планът и първият файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш афиш за шахматен турнир в един файл. Накрая ще имаш тъмна лента със заглавие, три карти с информация и бутон за записване. На телефон картите са една под друга, а на широк екран са в ред.\nРаботиш на стъпки. След всяка стъпка записваш файла с Ctrl+S, отиваш в браузъра и натискаш F5. Така веднага личи кой ред какво прави."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Utility клас: малък клас с една задача. p-4 е вътрешен отстъп 1rem, font-bold е удебелен текст.",
+      "Префикс за състояние: hover: и focus: прилагат класа само при посочване или при фокус.",
+      "Префикс за ширина: md: прилага класа от 768px нагоре. Класът без префикс важи навсякъде.",
+      "Подредба: flex е за един ред или колона, grid е за мрежа."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "header",
+       "text": "заглавие вляво, дата вдясно (flex)"
+      },
+      {
+       "title": "main",
+       "text": "карти с информация (grid)"
+      },
+      {
+       "title": "button",
+       "text": "записване (hover и focus)"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка turnir и в нея файл turnir.html. Напиши това и го отвори с двойно щракване:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Шахматен турнир</title>\n  <script src=\"https://cdn.tailwindcss.com\"></script>\n</head>\n<body class=\"bg-slate-100 p-4\">\n  <h1>Проба</h1>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n<!DOCTYPE html> казва, че документът е HTML5.\nmeta charset позволява кирилицата да се чете правилно.\nmeta viewport кара телефона да ползва истинската ширина на екрана си. Без този ред md: няма да работи както очакваш на телефон.\nscript зарежда Tailwind от интернет, затова трябва да имаш връзка.\nbg-slate-100 дава много светъл синьо-сив фон, а p-4 отдалечава съдържанието от краищата.\nНа екрана виждаш светъл фон и думата „Проба“ с обикновен размер, макар че е в h1. Tailwind изчиства стандартните стилове на браузъра. Размерът на заглавието го задаваш ти."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: дай на h1 class=\"text-4xl font-bold\" и презареди. Текстът става голям и удебелен. После смени text-4xl с text-xl и сравни."
+    }
+   ]
+  },
+  {
+   "title": "Тъмна лента със заглавие и дата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Изтрий реда с „Проба“. На негово място, в body, напиши лентата:"
+    },
+    {
+     "type": "code",
+     "text": "<header class=\"max-w-3xl mx-auto flex justify-between items-center bg-slate-800 text-white p-4 rounded-lg\">\n  <h1 class=\"text-xl font-bold\">♞ Зимен шах турнир</h1>\n  <span class=\"text-sm text-slate-300\">16 януари</span>\n</header>"
+    },
+    {
+     "type": "text",
+     "text": "Класовете на header един по един:\nmax-w-3xl не дава лентата да стане по-широка от 48rem (768px).\nmx-auto разделя свободното място поравно вляво и вдясно, така че лентата стои в средата.\nflex нарежда двете деца на един ред.\njustify-between праща първото в левия край, а второто в десния.\nitems-center ги изравнява по средата на височината.\nbg-slate-800 и text-white дават тъмен фон и бял текст.\np-4 и rounded-lg добавят въздух и заоблени ъгли.\nПри h1 text-xl font-bold прави заглавието по-едро. При span text-sm text-slate-300 прави датата по-малка и по-бледа, за да не се бори със заглавието."
+    },
+    {
+     "type": "code",
+     "text": "Какво излиза:\n\n[ ♞ Зимен шах турнир                  16 януари ]\n  (тъмна лента, заоблени ъгли, в средата на прозореца)"
+    },
+    {
+     "type": "text",
+     "text": "Защо header, а не div? От семантичния HTML знаеш, че header казва какво е това съдържание. Tailwind отговаря за вида, а тагът за смисъла.\nЗабележи, че text- върши две различни неща. text-xl задава размер, а text-white задава цвят. Затова двете могат да стоят заедно."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: махни justify-between и презареди. Датата се залепва за заглавието. Добави gap-4 и между тях се появяват 16px. Накрая върни justify-between и махни gap-4."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой клас държи лентата в средата на широк прозорец?",
+       "a": "mx-auto, заедно с max-w-3xl. Ограничената ширина оставя свободно място, а mx-auto го разделя поравно от двете страни."
+      },
+      {
+       "q": "Защо text-xl и text-white не си пречат?",
+       "a": "Те задават различни свойства: първият размер на шрифта, вторият цвят."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Три карти в мрежа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Под затварящия таг </header> добави основната част с картите:"
+    },
+    {
+     "type": "code",
+     "text": "<main class=\"max-w-3xl mx-auto mt-4 grid grid-cols-1 md:grid-cols-3 gap-4\">\n  <div class=\"bg-white p-4 rounded-lg shadow\">\n    <h2 class=\"font-bold\">Начало</h2>\n    <p class=\"text-slate-600\">10:00 ч.</p>\n  </div>\n  <div class=\"bg-white p-4 rounded-lg shadow\">\n    <h2 class=\"font-bold\">Място</h2>\n    <p class=\"text-slate-600\">Клубът, зала 2</p>\n  </div>\n  <div class=\"bg-white p-4 rounded-lg shadow\">\n    <h2 class=\"font-bold\">Формат</h2>\n    <p class=\"text-slate-600\">5 кръга</p>\n  </div>\n</main>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmain е основното съдържание на страницата.\nmax-w-3xl mx-auto дава на картите същата ширина и позиция като на лентата.\nmt-4 оставя 16px над мрежата.\ngrid включва CSS Grid.\ngrid-cols-1 е една колона. Това е видът за телефон.\nmd:grid-cols-3 прави три равни колони от 768px нагоре.\ngap-4 слага 16px между картите, и по хоризонтала, и по вертикала.\nВсяка карта е бяла (bg-white), с вътрешен отстъп (p-4), заоблени ъгли (rounded-lg) и лека сянка (shadow)."
+    },
+    {
+     "type": "code",
+     "text": "Широк прозорец (768px или повече):\n[ Начало   ]  [ Място          ]  [ Формат  ]\n[ 10:00 ч. ]  [ Клубът, зала 2 ]  [ 5 кръга ]\n\nТесен прозорец:\n[ Начало ]\n[ Място  ]\n[ Формат ]"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: натисни F12, после Ctrl+Shift+M. Това е режимът за устройства. Задай ширина 767 и после 768. Подредбата се сменя точно между тези две числа.\nЗащо не пишеш md:grid-cols-1? Класът без префикс вече важи за всички ширини. С префикс описваш само промяната за по-широките."
+    }
+   ]
+  },
+  {
+   "title": "Бутонът за записване и целият афиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Под </main> добави бутона. После сравни файла си с пълния вариант:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Шахматен турнир</title>\n  <script src=\"https://cdn.tailwindcss.com\"></script>\n</head>\n<body class=\"bg-slate-100 p-4\">\n  <header class=\"max-w-3xl mx-auto flex justify-between items-center bg-slate-800 text-white p-4 rounded-lg\">\n    <h1 class=\"text-xl font-bold\">♞ Зимен шах турнир</h1>\n    <span class=\"text-sm text-slate-300\">16 януари</span>\n  </header>\n  <main class=\"max-w-3xl mx-auto mt-4 grid grid-cols-1 md:grid-cols-3 gap-4\">\n    <div class=\"bg-white p-4 rounded-lg shadow\"><h2 class=\"font-bold\">Начало</h2><p class=\"text-slate-600\">10:00 ч.</p></div>\n    <div class=\"bg-white p-4 rounded-lg shadow\"><h2 class=\"font-bold\">Място</h2><p class=\"text-slate-600\">Клубът, зала 2</p></div>\n    <div class=\"bg-white p-4 rounded-lg shadow\"><h2 class=\"font-bold\">Формат</h2><p class=\"text-slate-600\">5 кръга</p></div>\n  </main>\n  <button type=\"button\" class=\"block mx-auto mt-6 bg-amber-400 font-bold px-6 py-3 rounded-lg hover:bg-amber-500 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:ring-offset-2 transition\">\n    Запиши се\n  </button>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Новото в бутона:\nblock го слага на отделен ред, а mx-auto го центрира.\nmt-6 оставя 24px отгоре.\nbg-amber-400 е топъл жълт фон, а px-6 py-3 го прави удобен за натискане.\nhover:bg-amber-500 потъмнява фона, когато мишката е отгоре.\nfocus:outline-none маха стандартния контур, а трите ring класа слагат на негово място тъмен пръстен с малък бял процеп.\ntransition прави смяната плавна."
+    },
+    {
+     "type": "text",
+     "text": "На екрана виждаш лентата, картите и жълт бутон в средата. Посочи го: става по-тъмен. Натисни Tab: около него се появява пръстен. Щракването с мишка също му дава фокус, затова пръстенът остава, докато щракнеш другаде.\nБутонът още не записва никого. Тук правиш вида му."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво става, ако оставиш focus:outline-none и махнеш ring класовете?",
+       "a": "При обхождане с Tab не личи, че бутонът е на фокус. Който ползва клавиатура, не знае къде се намира."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: четвърта карта и нов цвят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Копирай turnir.html като turnir2.html и направи три промени. Опитай, преди да погледнеш решението.\n1. Добави четвърта карта „Награди“ с текст „Купа и грамоти“.\n2. Картите да са в 1 колона на телефон, в 2 колони от 640px и в 4 колони от 1024px.\n3. Смени тъмната лента и пръстена на бутона с тъмнозелено (emerald-800).\nПодсказка: префиксите са sm: за 640px и lg: за 1024px."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Променят се лентата, отварящият таг на main, една нова карта и един клас на бутона:"
+    },
+    {
+     "type": "code",
+     "text": "<header class=\"max-w-3xl mx-auto flex justify-between items-center bg-emerald-800 text-white p-4 rounded-lg\">\n  <h1 class=\"text-xl font-bold\">♞ Зимен шах турнир</h1>\n  <span class=\"text-sm text-emerald-200\">16 януари</span>\n</header>\n\n<main class=\"max-w-3xl mx-auto mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4\">\n  <!-- трите стари карти остават тук -->\n  <div class=\"bg-white p-4 rounded-lg shadow\">\n    <h2 class=\"font-bold\">Награди</h2>\n    <p class=\"text-slate-600\">Купа и грамоти</p>\n  </div>\n</main>\n\n<!-- в класовете на бутона: -->\n<!-- focus:ring-slate-800 става focus:ring-emerald-800 -->"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: grid-cols-1 важи отначало. От 640px sm:grid-cols-2 го заменя. От 1024px lg:grid-cols-4 заменя и него. Всеки по-широк праг надделява над по-тесните.\nКакво излиза: под 640px има четири карти една под друга. Между 640px и 1023px виждаш два реда по две. От 1024px всичките четири са на един ред.\nЦветът на датата също се сменя. Сиво-синият slate-300 стои чуждо върху зелено, а emerald-200 му подхожда."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко колони има при ширина 800px в turnir2.html?",
+       "a": "Две. sm: вече е активен (от 640px), а lg: още не е (от 1024px)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не излиза",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: сгрешен адрес на скрипта, например .con вместо .com. Страницата е гола: без фон, без карти, без цветове. В конзолата (F12, раздел Console) в Chrome стои:"
+    },
+    {
+     "type": "code",
+     "text": "GET https://cdn.tailwindcss.con/ net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: напиши адреса точно https://cdn.tailwindcss.com и провери дали имаш интернет.\nВ конзолата ще видиш и жълто предупреждение, което започва така:"
+    },
+    {
+     "type": "code",
+     "text": "cdn.tailwindcss.com should not be used in production."
+    },
+    {
+     "type": "text",
+     "text": "То казва, че този начин не е за истински сайт. За учене не пречи.\nГрешка 2: сгрешен клас. Тук няма никакво съобщение. Класът просто не прави нищо."
+    },
+    {
+     "type": "code",
+     "text": "ГРЕШНО          ПРАВИЛНО          КАКВО СЕ ВИЖДА\nbg-amber400     bg-amber-400       бутонът е без фон\nmd-grid-cols-3  md:grid-cols-3     винаги една колона\nhover bg-...    hover:bg-...       цветът не се сменя при посочване"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: щракни с десен бутон върху елемента и избери Inspect. В панела Styles търси правило с името на класа. Ако го няма, класът е написан грешно.\nГрешка 3: промяната не се появява. Най-често файлът не е записан или е отворен друг файл. Натисни Ctrl+S, после F5, и виж името в адресната лента. Сега имаш turnir.html и turnir2.html и е лесно да ги объркаш.\nМалък опит: напиши нарочно md-grid-cols-3, презареди, намери проблема с Inspect и го оправи."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Конзолата няма червени грешки, но един клас не действа. Каква е вероятната причина?",
+       "a": "Името на класа е сгрешено. Tailwind пропуска непознатите класове без съобщение."
+      },
+      {
+       "q": "Защо на телефон трябва meta viewport?",
+       "a": "Без него мобилният браузър приема, че страницата е широка около 980px. Тогава md: се включва и на телефон и всичко излиза дребно."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл kino.html с афиш за филмова вечер в клуба: лента със заглавие и час (flex, justify-between), три карти с филми (една колона на телефон, три от md:) и бутон „Запази място“ с hover: и focus: стилове. Провери го при ширина 375px и 1024px и го обходи с Tab."
+}

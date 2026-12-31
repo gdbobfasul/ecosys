@@ -1,0 +1,193 @@
+{
+ "id": "programming-095-sun",
+ "slides": [
+  {
+   "title": "Етикет, връзка и лента за пекарна",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи файл zadachi.html с този шаблон. Кода от всяка задача слагай в body и замествай предишния."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Упражнения</title>\n  <script src=\"https://cdn.tailwindcss.com\"></script>\n</head>\n<body class=\"bg-gray-100 p-4\">\n  <!-- задачата тук -->\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: етикет „Ново“.\nНаправи малък етикет за нова стока: светлозелен фон, тъмнозелен удебелен дребен текст, напълно заоблени краища.\nПодсказка: ползвай span. Трябват ти bg-green-100, text-green-800 и клас за пълно заобляне. Отстъпите отстрани са по-големи от тези отгоре и отдолу."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: връзка „Виж менюто“.\nТекстът е син и полудебел. При посочване става по-тъмен и се подчертава.\nПодсказка: два класа с hover:. За подчертаване класът е underline."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: лента за пекарна.\nВляво стои името „Топъл хляб“, вдясно са връзките „Хляб“, „Сладки“ и „Контакти“ с разстояние между тях. Фонът е бял със сянка.\nПодсказка: два flex контейнера. Външният раздалечава името от менюто, а вътрешният (nav) нарежда връзките с gap."
+    }
+   ]
+  },
+  {
+   "title": "Решения: етикет, връзка и лента",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "<span class=\"inline-block bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full\">\n  Ново\n</span>"
+    },
+    {
+     "type": "text",
+     "text": "inline-block държи етикета широк колкото текста и му позволява да има отстъпи от всички страни. rounded-full прави краищата полукръгли. px-3 е 12px отстрани, а py-1 е 4px отгоре и отдолу. На екрана виждаш малко зелено „хапче“ с надпис „Ново“."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "<a href=\"#\" class=\"text-blue-700 font-semibold hover:text-blue-900 hover:underline\">\n  Виж менюто\n</a>"
+    },
+    {
+     "type": "text",
+     "text": "Tailwind маха стандартния син цвят и подчертаването на връзките, затова ги задаваш с класове. Двата hover: класа действат едновременно. На екрана виждаш син надпис, който потъмнява и се подчертава под мишката."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3:"
+    },
+    {
+     "type": "code",
+     "text": "<header class=\"flex justify-between items-center bg-white p-4 shadow\">\n  <span class=\"text-xl font-bold text-amber-800\">Топъл хляб</span>\n  <nav class=\"flex gap-4\">\n    <a href=\"#\" class=\"hover:text-amber-700\">Хляб</a>\n    <a href=\"#\" class=\"hover:text-amber-700\">Сладки</a>\n    <a href=\"#\" class=\"hover:text-amber-700\">Контакти</a>\n  </nav>\n</header>"
+    },
+    {
+     "type": "text",
+     "text": "Външният flex има две деца: span и nav. justify-between ги праща в двата края. nav е отделен flex контейнер и gap-4 важи само за връзките в него. На екрана виждаш бяла лента с кафяво име вляво и три връзки вдясно."
+    }
+   ]
+  },
+  {
+   "title": "Книга с описание и музикална галерия",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: представяне на книга.\nНаправи „корица“ (цветен правоъгълник с надпис) и до нея заглавие и описание. На телефон корицата е отгоре и заема цялата ширина. От 768px тя е вляво, широка 10rem, а текстът заема останалото място.\nПодсказка: започни с flex flex-col и добави md:flex-row. За ширината на корицата ползвай md:w-40, а за текста md:flex-1."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: галерия на музикален клуб.\nТрябват ти 7 плочки. Първата е с надпис „Нашите инструменти“ и заема две колони. Останалите шест са с по една емотикона. На телефон колоните са 2, а от 768px са 4.\nПодсказка: grid, grid-cols-2, префикс md: и col-span-2. За центриране вътре в плочката ползвай flex. Всяка плочка е висока h-24 (96px)."
+    },
+    {
+     "type": "text",
+     "text": "Преди да отвориш решенията, начертай на лист как очакваш да изглежда всяка задача при тесен и при широк екран. После сравни чертежа с браузъра. Така проверяваш разбирането си, а не паметта за класовете."
+    }
+   ]
+  },
+  {
+   "title": "Решения: книга и галерия",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "<article class=\"flex flex-col md:flex-row gap-4 bg-white p-4 rounded-lg shadow\">\n  <div class=\"w-full md:w-40 h-48 bg-red-800 text-white rounded flex items-center justify-center\">\n    Под игото\n  </div>\n  <div class=\"md:flex-1\">\n    <h2 class=\"text-2xl font-bold\">Под игото</h2>\n    <p class=\"text-gray-500\">Иван Вазов</p>\n    <p class=\"mt-2\">Роман за живота в едно българско градче преди Априлското въстание и по време на него.</p>\n  </div>\n</article>"
+    },
+    {
+     "type": "text",
+     "text": "Без префикс статията е колона, затова корицата стои отгоре с w-full. От 768px md:flex-row обръща посоката, md:w-40 свива корицата до 160px, а md:flex-1 дава на текста цялото останало място. Корицата сама по себе си също е flex контейнер, за да е надписът в средата ѝ."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"grid grid-cols-2 md:grid-cols-4 gap-3 text-3xl text-center\">\n  <div class=\"col-span-2 h-24 flex items-center justify-center bg-indigo-600 text-white text-xl rounded-lg\">Нашите инструменти</div>\n  <div class=\"h-24 flex items-center justify-center bg-white rounded-lg\">🎸</div>\n  <div class=\"h-24 flex items-center justify-center bg-white rounded-lg\">🎹</div>\n  <div class=\"h-24 flex items-center justify-center bg-white rounded-lg\">🎻</div>\n  <div class=\"h-24 flex items-center justify-center bg-white rounded-lg\">🥁</div>\n  <div class=\"h-24 flex items-center justify-center bg-white rounded-lg\">🎺</div>\n  <div class=\"h-24 flex items-center justify-center bg-white rounded-lg\">🎷</div>\n</div>"
+    },
+    {
+     "type": "text",
+     "text": "text-3xl на мрежата се наследява от плочките, а първата го заменя с text-xl. На телефон виждаш широка синьо-виолетова плочка и под нея три реда по две. На широк екран първият ред е широката плочка и две малки, а вторият е с четири малки. Няма празни клетки, защото 2 + 6 = 8, тоест два пълни реда по 4."
+    }
+   ]
+  },
+  {
+   "title": "Абонамент и ценови планове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 6: форма за абонамент за бюлетин.\nПоле за имейл и бутон „Абонирай ме“. На телефон са един под друг. От 640px са на един ред и полето заема свободното място. Полето и бутонът показват ясен пръстен при фокус.\nПодсказка: form с flex flex-col sm:flex-row gap-2. За полето: border, sm:flex-1 и focus:ring-2."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: три плана на плувен клуб.\nКарти „Старт“, „Редовен“ и „Неограничен“ с цена, описание и бутон „Избери“. Средната карта има синя рамка. На телефон са една под друга, а от 768px са в три колони. Бутоните трябва да са на една линия, дори когато описанията са с различна дължина.\nПодсказка: всяка карта е flex flex-col, а бутонът има mt-auto. Картите в един ред на grid по подразбиране са еднакво високи."
+    },
+    {
+     "type": "text",
+     "text": "Типична спънка в задача 6: пишеш sm:flex-row, но забравяш flex. Няма съобщение за грешка, а flex-direction няма ефект без flex контейнер. Оправяне: class=\"flex flex-col sm:flex-row\"."
+    }
+   ]
+  },
+  {
+   "title": "Решения и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 6:"
+    },
+    {
+     "type": "code",
+     "text": "<form class=\"flex flex-col sm:flex-row gap-2 max-w-md mx-auto\">\n  <input type=\"email\" aria-label=\"Имейл\" placeholder=\"Твоят имейл\"\n    class=\"sm:flex-1 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500\">\n  <button type=\"button\" class=\"bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2\">\n    Абонирай ме\n  </button>\n</form>"
+    },
+    {
+     "type": "text",
+     "text": "На телефон колоната разпъва полето и бутона по цялата ширина. От 640px са в ред, а sm:flex-1 дава на полето свободното място. aria-label дава име на полето за екранните четци. Формата не изпраща нищо, тя показва само вида.\nРешение 7:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto\">\n  <div class=\"flex flex-col bg-white p-6 rounded-lg shadow\">\n    <h2 class=\"text-xl font-bold\">Старт</h2>\n    <p class=\"text-3xl my-2\">20 €</p>\n    <p class=\"mb-4\">4 посещения.</p>\n    <button class=\"mt-auto bg-gray-800 text-white py-2 rounded hover:bg-gray-700\">Избери</button>\n  </div>\n  <div class=\"flex flex-col bg-white p-6 rounded-lg shadow border-2 border-blue-600\">\n    <h2 class=\"text-xl font-bold\">Редовен</h2>\n    <p class=\"text-3xl my-2\">35 €</p>\n    <p class=\"mb-4\">8 посещения, треньор в групата и шкафче за целия месец.</p>\n    <button class=\"mt-auto bg-blue-600 text-white py-2 rounded hover:bg-blue-700\">Избери</button>\n  </div>\n  <div class=\"flex flex-col bg-white p-6 rounded-lg shadow\">\n    <h2 class=\"text-xl font-bold\">Неограничен</h2>\n    <p class=\"text-3xl my-2\">50 €</p>\n    <p class=\"mb-4\">Плуваш всеки ден.</p>\n    <button class=\"mt-auto bg-gray-800 text-white py-2 rounded hover:bg-gray-700\">Избери</button>\n  </div>\n</div>"
+    },
+    {
+     "type": "text",
+     "text": "mt-auto поема свободната височина над бутона и го бута към дъното на картата. Затова трите бутона са на една линия."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой клас прави етикет с напълно заоблени краища?",
+       "a": "rounded-full."
+      },
+      {
+       "q": "Защо връзките в Tailwind изглеждат като обикновен текст?",
+       "a": "Tailwind изчиства стандартните стилове на браузъра. Цвета и подчертаването задаваш с класове."
+      },
+      {
+       "q": "Какво прави md:flex-1 на текста до корицата?",
+       "a": "От 768px нагоре текстът заема свободното място в реда. Под тази ширина класът не действа."
+      },
+      {
+       "q": "Колко колони заема елемент с col-span-2 в grid-cols-4?",
+       "a": "Две от четирите, тоест половината ред."
+      },
+      {
+       "q": "Защо sm:flex-row не действа без flex?",
+       "a": "flex-row задава само посоката. Тя има значение, когато елементът е flex контейнер."
+      },
+      {
+       "q": "Какво прави mt-auto в карта с flex flex-col?",
+       "a": "Дава цялото свободно вертикално място като горен отстъп и избутва елемента най-долу."
+      },
+      {
+       "q": "От каква ширина действат sm: и md:?",
+       "a": "sm: от 640px, а md: от 768px нагоре."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл portfolio.html с раздел „Моите проекти“: лента със заглавие и две връзки, мрежа с 4 проекта (1 колона на телефон, 2 от md:) и етикет „Ново“ върху един от тях. Всяка карта да има връзка „Отвори“ със стил hover:, долепена до дъното с mt-auto."
+}

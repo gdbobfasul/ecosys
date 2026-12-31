@@ -1,0 +1,187 @@
+{
+ "id": "programming-094-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: бутони, колони, снимки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи файл uprazhnenia.html с този шаблон. Всяко решение поставяш в main, на мястото на коментара. Преди следващата задача изтрий предишното решение."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Упражнения</title>\n  <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" rel=\"stylesheet\">\n</head>\n<body>\n  <main class=\"container mt-4\">\n    <!-- тук поставяш решението -->\n  </main>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Бутони за такси.\nНаправи три бутона: „Откажи“ (малък, с червена рамка), „Запази адреса“ (сив) и „Поръчай“ (голям, зелен).\nПодсказка: всеки бутон има btn и клас за цвят. Размерът е трети клас.\n\nЗадача 2. Рецепта в две колони.\nОт 768px нагоре вляво са продуктите (една трета), вдясно са стъпките (две трети). На телефон са една под друга. Продуктите са в list-group.\nПодсказка: двете числа в класовете правят 12.\n\nЗадача 3. Галерия с четири снимки.\nНа тесен екран са по две на ред, от 992px са четири. Между тях има разстояние. Снимките не излизат от колоните.\nПодсказка: трябват ти col-6, още един клас за широк екран, g-3 и img-fluid. За снимка ползвай https://placehold.co/300."
+    },
+    {
+     "type": "text",
+     "text": "Опитай всяка задача, преди да отвориш следващия екран. Провери резултата на тесен и на широк прозорец."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "<button type=\"button\" class=\"btn btn-outline-danger btn-sm\">Откажи</button>\n<button type=\"button\" class=\"btn btn-secondary\">Запази адреса</button>\n<button type=\"button\" class=\"btn btn-success btn-lg\">Поръчай</button>"
+    },
+    {
+     "type": "text",
+     "text": "btn дава формата на бутона. btn-outline-danger рисува червена рамка, btn-secondary е сив, btn-success е зелен. btn-sm смалява, btn-lg уголемява.\nНа екрана виждаш три бутона с различен размер. Най-силно изпъква „Поръчай“.\n\nРешение на задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "<h1>Палачинки</h1>\n<div class=\"row\">\n  <div class=\"col-md-4\">\n    <ul class=\"list-group\">\n      <li class=\"list-group-item\">2 яйца</li>\n      <li class=\"list-group-item\">250 мл мляко</li>\n      <li class=\"list-group-item\">120 г брашно</li>\n    </ul>\n  </div>\n  <div class=\"col-md-8\">\n    <ol>\n      <li>Разбий яйцата с млякото.</li>\n      <li>Добави брашното и разбъркай.</li>\n      <li>Изпечи в загрят тиган.</li>\n    </ol>\n  </div>\n</div>"
+    },
+    {
+     "type": "text",
+     "text": "col-md-4 и col-md-8 правят 12, затова са на един ред от 768px. list-group рисува рамка около всеки продукт. ol номерира стъпките, защото редът им е важен.\n\nРешение на задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"row g-3\">\n  <div class=\"col-6 col-lg-3\">\n    <img src=\"https://placehold.co/300\" class=\"img-fluid\" alt=\"Снимка 1\">\n  </div>\n  <div class=\"col-6 col-lg-3\">\n    <img src=\"https://placehold.co/300\" class=\"img-fluid\" alt=\"Снимка 2\">\n  </div>\n  <div class=\"col-6 col-lg-3\">\n    <img src=\"https://placehold.co/300\" class=\"img-fluid\" alt=\"Снимка 3\">\n  </div>\n  <div class=\"col-6 col-lg-3\">\n    <img src=\"https://placehold.co/300\" class=\"img-fluid\" alt=\"Снимка 4\">\n  </div>\n</div>"
+    },
+    {
+     "type": "text",
+     "text": "col-6 дава половин ред от най-малкия екран. col-lg-3 дава четвърт ред от 992px. g-3 оставя 1rem между снимките. img-fluid не позволява снимката да стане по-широка от колоната. Атрибутът alt описва снимката, ако тя не се зареди."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: търсене, форма, меню",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Търсачка за книги.\nНаправи поле за търсене и бутон „Търси“ на един ред. Полето заема цялото свободно място. Бутонът е широк колкото текста си. Редът остава един и на телефон.\nПодсказка: формата може да е самият ред. Сравни col и col-auto.\n\nЗадача 5. Резервация на маса.\nНаправи форма в средата на страницата, широка половината от реда от 768px. Трябват ти: поле за дата, падащ списък за час, два радио бутона („вътре“ и „на терасата“) и бутон на цялата ширина.\nПодсказка: justify-content-center центрира колоната. Радио бутоните с еднакво name позволяват само един избор. Класовете са form-check, form-check-input и form-check-label.\n\nЗадача 6. Меню на библиотека.\nНаправи зелено меню с име „Библиотека“ и връзки „Книги“ и „Работно време“ вдясно. Под 768px връзките се сгъват. Всяка връзка води до своя секция на страницата.\nПодсказка: navbar-expand-md, ms-auto и скриптът bootstrap.bundle.min.js. Връзка с href=\"#books\" води до елемент с id=\"books\"."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Структура",
+       "text": "напиши таговете без класове"
+      },
+      {
+       "title": "Класове",
+       "text": "добави мрежата и компонентите"
+      },
+      {
+       "title": "Проверка",
+       "text": "свий и разшири прозореца"
+      },
+      {
+       "title": "Поправка",
+       "text": "сравни id, data-bs-target и сбора от части"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 иска менюто да е извън main, за да е широко колкото прозореца. Постави го веднага след <body>."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "<form class=\"row g-2\">\n  <div class=\"col\">\n    <input type=\"search\" class=\"form-control\" aria-label=\"Търсене\" placeholder=\"Търси книга\">\n  </div>\n  <div class=\"col-auto\">\n    <button type=\"submit\" class=\"btn btn-primary\">Търси</button>\n  </div>\n</form>"
+    },
+    {
+     "type": "text",
+     "text": "col взима свободното място, col-auto е широка колкото бутона. g-2 ги раздалечава. aria-label дава име на полето за екранните четци, защото тук няма label. Търсене още не се извършва: това е само изгледът.\n\nРешение на задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "<div class=\"row justify-content-center\"><form class=\"col-md-6\">\n  <label for=\"day\" class=\"form-label\">Дата</label>\n  <input type=\"date\" class=\"form-control mb-3\" id=\"day\">\n  <label for=\"hour\" class=\"form-label\">Час</label>\n  <select class=\"form-select mb-3\" id=\"hour\">\n    <option>18:00</option>\n    <option>19:00</option>\n  </select>\n  <div class=\"form-check\">\n    <input class=\"form-check-input\" type=\"radio\" name=\"place\" id=\"in\" checked>\n    <label class=\"form-check-label\" for=\"in\">Вътре</label>\n  </div>\n  <div class=\"form-check mb-3\">\n    <input class=\"form-check-input\" type=\"radio\" name=\"place\" id=\"out\">\n    <label class=\"form-check-label\" for=\"out\">На терасата</label>\n  </div>\n  <button type=\"submit\" class=\"btn btn-success w-100\">Резервирай</button>\n</form></div>"
+    },
+    {
+     "type": "text",
+     "text": "Формата е колоната: col-md-6 ѝ дава половин ред."
+    },
+    {
+     "type": "text",
+     "text": "Всеки label е свързан с поле чрез for и id. checked избира „Вътре“ в началото. Еднаквото name=\"place\" свързва двата радио бутона.\n\nРешение на задача 6. Замени всичко в body с този код:"
+    },
+    {
+     "type": "code",
+     "text": "<nav class=\"navbar navbar-expand-md navbar-dark bg-success\">\n  <div class=\"container\">\n    <a class=\"navbar-brand\" href=\"#\">Библиотека</a>\n    <button class=\"navbar-toggler\" type=\"button\" data-bs-toggle=\"collapse\"\n      data-bs-target=\"#libMenu\" aria-label=\"Меню\">\n      <span class=\"navbar-toggler-icon\"></span>\n    </button>\n    <div class=\"collapse navbar-collapse\" id=\"libMenu\">\n      <ul class=\"navbar-nav ms-auto\">\n        <li class=\"nav-item\"><a class=\"nav-link\" href=\"#books\">Книги</a></li>\n        <li class=\"nav-item\"><a class=\"nav-link\" href=\"#hours\">Работно време</a></li>\n      </ul>\n    </div>\n  </div>\n</nav>\n<main class=\"container mt-3\">\n  <h2 id=\"books\">Книги</h2>\n  <p>Нови заглавия всеки месец.</p>\n  <h2 id=\"hours\">Работно време</h2>\n  <p>От понеделник до петък, 9–18 ч.</p>\n</main>\n<script src=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js\"></script>"
+    },
+    {
+     "type": "text",
+     "text": "От 768px връзките са вдясно. Под 768px виждаш бутон с три черти, който отваря менюто. data-bs-target сочи към id=\"libMenu\". Скриптът прави отварянето. Ако екранът е висок и текстът е малко, щракването върху връзка няма да превърти страницата."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери се",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата с тази тема и я напиши отново без подсказка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв е редът на влагане в мрежата?",
+       "a": "container, после row, после колони. Съдържанието стои в колоните."
+      },
+      {
+       "q": "Колко карти на ред дава col-6 col-lg-3 на екран 700px?",
+       "a": "Две. Под 992px действа col-6, а 6 + 6 = 12."
+      },
+      {
+       "q": "Коя е разликата между col и col-auto?",
+       "a": "col взима свободното място. col-auto е широка колкото съдържанието си."
+      },
+      {
+       "q": "Защо снимката получава img-fluid?",
+       "a": "За да не стане по-широка от колоната си. Височината се променя пропорционално."
+      },
+      {
+       "q": "Бутонът на менюто не отваря нищо. Какво проверяваш?",
+       "a": "Дали bootstrap.bundle.min.js е добавен и дали data-bs-target съвпада с id на менюто, заедно със знака # пред името."
+      },
+      {
+       "q": "Как позволяваш само един избор между два радио бутона?",
+       "a": "Даваш им еднаква стойност на атрибута name."
+      },
+      {
+       "q": "Какъв клас ползваш за select и какъв за textarea?",
+       "a": "form-select за select и form-control за textarea."
+      },
+      {
+       "q": "Какво прави justify-content-center върху row?",
+       "a": "Центрира колоните хоризонтално, когато не запълват всичките 12 части."
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Мрежа: 12 части на ред.",
+      "Без действащ клас за ширина колоната col-* заема целия ред.",
+      "Компоненти: btn, card, list-group, navbar, form-control.",
+      "Проверка: свий прозореца и виж Console при проблем."
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница за приют за животни: меню, което се сгъва под 992px, три снимки с img-fluid (една под друга на телефон, три на ред от 768px) и форма „Искам да помогна“ с име, имейл, падащ списък с вид помощ и бутон. Провери я на 400px и на 1000px."
+}
