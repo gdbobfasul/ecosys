@@ -1,0 +1,6 @@
++ Relational database  https://en.wikipedia.org/wiki/Relational_database
++ Row vs Column - Difference Between Them  https://www.guru99.com/difference-between-rows-and-columns.html
++ What Is a Primary Key? | IBM  https://www.ibm.com/think/topics/primary-key
++ What Columns VS Rows Means in Data Tables  https://www.fanruan.com/en/blog/columns-vs-rows-difference-in-data-tables-explained
++ Primary Key in DBMS - GeeksforGeeks  https://www.geeksforgeeks.org/dbms/primary-key-in-dbms/
++ SQL  https://en.wikipedia.org/wiki/SQL

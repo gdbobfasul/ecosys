@@ -1,0 +1,58 @@
+{
+ "id": "programming-123",
+ "title": "Подреждане и агрегатни функции",
+ "course": "programming",
+ "words": 1034,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Aggregate function",
+   "url": "https://en.wikipedia.org/wiki/Aggregate_function",
+   "used": true
+  },
+  {
+   "title": "SQL",
+   "url": "https://bg.wikipedia.org/wiki/SQL",
+   "used": true
+  },
+  {
+   "title": "ORDER BY and LIMIT in SQL, visualized | WriteCode",
+   "url": "https://writecode.in/concepts/sql/order-by-limit",
+   "used": true
+  },
+  {
+   "title": "SQL Aggregate Functions",
+   "url": "https://www.w3schools.com/sql/sql_aggregate_functions.asp",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "scale",
+   "caption": "Везни, които показват сумирането на теглото, аналог на функцията SUM.",
+   "search": "Scale (measuring instrument)",
+   "by": "Hawobo",
+   "lic": "CC BY-SA 3.0 de",
+   "page": "https://commons.wikimedia.org/wiki/File:Alte_Dezimalwaage.JPG"
+  },
+  {
+   "id": "thermometer",
+   "caption": "Термометър, показващ минимални и максимални стойности, свързан с MIN и MAX.",
+   "search": "Thermometer",
+   "by": "Anonimski",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mercury_Thermometer.jpg"
+  }
+ ],
+ "sentences": []
+}

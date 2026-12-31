@@ -1,0 +1,6 @@
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Aggregate function  https://en.wikipedia.org/wiki/Aggregate_function
++ SQL  https://bg.wikipedia.org/wiki/SQL
++ ORDER BY and LIMIT in SQL, visualized | WriteCode  https://writecode.in/concepts/sql/order-by-limit
++ SQL Aggregate Functions  https://www.w3schools.com/sql/sql_aggregate_functions.asp
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

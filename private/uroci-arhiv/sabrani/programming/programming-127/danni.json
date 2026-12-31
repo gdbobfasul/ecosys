@@ -1,0 +1,58 @@
+{
+ "id": "programming-127",
+ "title": "UPDATE, DELETE и транзакции",
+ "course": "programming",
+ "words": 659,
+ "why": "",
+ "sources": [
+  {
+   "title": "Difference Between COMMIT and ROLLBACK in SQL - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/sql/difference-between-commit-and-rollback-in-sql/",
+   "used": true
+  },
+  {
+   "title": "Difference Between SQL Commit and SQL Rollback",
+   "url": "https://www.analyticsvidhya.com/blog/2024/07/sql-commit-and-sql-rollback/",
+   "used": true
+  },
+  {
+   "title": "SQL Commit and Rollback: Commands, Examples, and Differences",
+   "url": "https://intellipaat.com/blog/commit-and-rollback-in-sql/",
+   "used": true
+  },
+  {
+   "title": "ACID: The 4 Properties of Database Transactions Explained Simply",
+   "url": "https://sql-academy.org/en/blog/sql-acid",
+   "used": true
+  },
+  {
+   "title": "SQL Transactions and ACID Properties Explained Simply | Sqlism",
+   "url": "https://sqlism.com/sql-transactions-and-acid-properties-explained-simply",
+   "used": true
+  },
+  {
+   "title": "SQL",
+   "url": "https://en.wikipedia.org/wiki/SQL",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "bank-vault-door",
+   "caption": "Тежка врата на банкова хранилище, символизираща защитата и целостността на данните при транзакции.",
+   "search": "Bank vault",
+   "by": "Renaud d'Avout",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Immeuble_du_Cr%C3%A9dit_Lyonnais_(si%C3%A8ge).jpg"
+  },
+  {
+   "id": "safety-pin",
+   "caption": "Сигурна скоба, която държи нещата заедно, подобно на начина, по който COMMIT фиксира промените.",
+   "search": "Safety pin",
+   "by": "Haragayato",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Safety_Pin.jpg"
+  }
+ ],
+ "sentences": []
+}

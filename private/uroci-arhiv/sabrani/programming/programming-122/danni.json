@@ -1,0 +1,66 @@
+{
+ "id": "programming-122",
+ "title": "INSERT, SELECT, WHERE",
+ "course": "programming",
+ "words": 878,
+ "why": "",
+ "sources": [
+  {
+   "title": "SQL INSERT INTO Statement",
+   "url": "https://www.w3schools.com/sql/sql_insert.asp",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "SQLAlchemy: SQL Expression with multiple where conditions",
+   "url": "https://stackoverflow.com/questions/9091668/sqlalchemy-sql-expression-with-multiple-where-conditions",
+   "used": false
+  },
+  {
+   "title": "SQL INSERT into Table with Code Examples",
+   "url": "https://www.mssqltips.com/sqlservertip/7281/sql-insert-into-table-code-examples/",
+   "used": true
+  },
+  {
+   "title": "SQL",
+   "url": "https://en.wikipedia.org/wiki/SQL",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "bookshelf",
+   "caption": "Полица с подредени книги, символизираща таблицата с данни, от която избираме записи.",
+   "search": "Bookshelf",
+   "by": "Tore Sætre",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:H%C3%B8yesteretts_hus_1._avdeling_rettsal_(145842).jpg"
+  },
+  {
+   "id": "filter",
+   "caption": "Кафен филтър, който отделя нежеланите части, подобно на WHERE филтъра в SQL.",
+   "search": "Coffee filter",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Coffee-filter.jpg"
+  },
+  {
+   "id": "stamps",
+   "caption": "Марки с различни номинали, илюстриращи добавянето на нови записи (INSERT) в системата.",
+   "search": "Postage stamp",
+   "by": "U.S. Post Office -- Bureau of Engraving and Printing",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Champion_of_Liberty_series,_1957-1961.jpg"
+  }
+ ],
+ "sentences": []
+}

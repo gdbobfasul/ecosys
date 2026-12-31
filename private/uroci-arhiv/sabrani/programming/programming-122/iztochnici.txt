@@ -1,0 +1,6 @@
++ SQL INSERT INTO Statement  https://www.w3schools.com/sql/sql_insert.asp
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
+- SQLAlchemy: SQL Expression with multiple where conditions  https://stackoverflow.com/questions/9091668/sqlalchemy-sql-expression-with-multiple-where-conditions
++ SQL INSERT into Table with Code Examples  https://www.mssqltips.com/sqlservertip/7281/sql-insert-into-table-code-examples/
++ SQL  https://en.wikipedia.org/wiki/SQL
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

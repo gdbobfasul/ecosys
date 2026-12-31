@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Database Indexing Explained: Why It's Like a Book's Table of Contents - DEV Community  https://dev.to/rajasekhar_beemireddy_cb8/database-indexing-explained-why-its-like-a-books-table-of-contents-1ojm
++ Third Normal Form (3NF) - GeeksforGeeks  https://www.geeksforgeeks.org/dbms/third-normal-form-3nf/
++ Database normalization  https://en.wikipedia.org/wiki/Database_normalization
+- SQL Server: Clustered index considerably slower than equivalent non-clustered index  https://stackoverflow.com/questions/65355981/sql-server-clustered-index-considerably-slower-than-equivalent-non-clustered-in
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

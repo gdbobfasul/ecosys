@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ PostgreSQL: Documentation: 19: 3.3. Foreign Keys  https://www.postgresql.org/docs/current/tutorial-fk.html
++ Foreign key  https://en.wikipedia.org/wiki/Foreign_key
++ One-to-Many Relationships in ER Diagrams: Examples | Creately  https://creately.com/guides/one-to-many-relationships-in-er-diagrams/
+- What's the difference between using INDEX vs KEY in MySQL?  https://stackoverflow.com/questions/1401572/whats-the-difference-between-using-index-vs-key-in-mysql
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

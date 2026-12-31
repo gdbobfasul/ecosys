@@ -1,0 +1,66 @@
+{
+ "id": "programming-124",
+ "title": "GROUP BY и HAVING",
+ "course": "programming",
+ "words": 1357,
+ "why": "",
+ "sources": [
+  {
+   "title": "SQL Aggregate Functions",
+   "url": "https://www.w3schools.com/sql/sql_aggregate_functions.asp",
+   "used": true
+  },
+  {
+   "title": "Difference Between Having Clause and Group by Clause - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/sql/difference-between-having-clause-and-group-by-clause/",
+   "used": true
+  },
+  {
+   "title": "SQL GROUP BY and HAVING Explained — WHERE vs HAVING with Real Examples | SQLFormat.io",
+   "url": "https://sqlformat.io/blog/sql-group-by-having-explained",
+   "used": true
+  },
+  {
+   "title": "How to Use GROUP BY and HAVING in SQL | DataCamp",
+   "url": "https://www.datacamp.com/tutorial/group-by-having-clause-sql",
+   "used": true
+  },
+  {
+   "title": "group",
+   "url": "https://en.wiktionary.org/wiki/group",
+   "used": false
+  },
+  {
+   "title": "How to Use GROUP BY and HAVING in SQL? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/sql/sql-query-using-count-and-having-clause/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "sorting-hat",
+   "caption": "Магическа шапка, която разпределя ученици в различни къщи, визуализираща как GROUP BY групира редове по общо свойство.",
+   "search": "Sorting hat",
+   "by": "Hogwarts Legacy official YouTube channel",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Talking_Wizard_Hat_of_Harry_Potter_world_choosing_the_best-fitting_house_of_magic_school_(Hogwarts_Legacy).jpg"
+  },
+  {
+   "id": "bottle-cap",
+   "caption": "Метални капачки, сортирани по цвят и размер, демонстриращи идеята за агрегиране на елементи в групи преди филтриране.",
+   "search": "Bottle cap",
+   "by": "Basilicofresco",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Plastic_screw_caps.jpg"
+  },
+  {
+   "id": "post-it",
+   "caption": "Цветни стикери, залепени върху документ, показващи как отделни записи се събират в логически категории за по-лесен анализ.",
+   "search": "Post-it",
+   "by": "Sandra Fauconnier",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Structured_Data_on_Commons_data_modelling_session_at_the_Wikimania_2019_Hackathon_-_post_it_notes_02.jpg"
+  }
+ ],
+ "sentences": []
+}

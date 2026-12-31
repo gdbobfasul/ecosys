@@ -1,0 +1,6 @@
++ Difference Between COMMIT and ROLLBACK in SQL - GeeksforGeeks  https://www.geeksforgeeks.org/sql/difference-between-commit-and-rollback-in-sql/
++ Difference Between SQL Commit and SQL Rollback  https://www.analyticsvidhya.com/blog/2024/07/sql-commit-and-sql-rollback/
++ SQL Commit and Rollback: Commands, Examples, and Differences  https://intellipaat.com/blog/commit-and-rollback-in-sql/
++ ACID: The 4 Properties of Database Transactions Explained Simply  https://sql-academy.org/en/blog/sql-acid
++ SQL Transactions and ACID Properties Explained Simply | Sqlism  https://sqlism.com/sql-transactions-and-acid-properties-explained-simply
+- SQL  https://en.wikipedia.org/wiki/SQL

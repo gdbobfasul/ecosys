@@ -1,0 +1,6 @@
++ SQL CREATE TABLE Statement  https://www.w3schools.com/sql/sql_create_table.asp
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ PostgreSQL: Documentation: 19: Part I. Tutorial  https://www.postgresql.org/docs/current/tutorial.html
++ SQL CREATE TABLE (With Examples)  https://www.programiz.com/sql/create-table
++ SQL CREATE TABLE  https://www.w3schools.com/mysql/sql_ref_create_table.asp
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

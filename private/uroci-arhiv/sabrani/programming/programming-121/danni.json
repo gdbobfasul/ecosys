@@ -1,0 +1,58 @@
+{
+ "id": "programming-121",
+ "title": "PostgreSQL: първи стъпки",
+ "course": "programming",
+ "words": 952,
+ "why": "",
+ "sources": [
+  {
+   "title": "SQL CREATE TABLE Statement",
+   "url": "https://www.w3schools.com/sql/sql_create_table.asp",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "PostgreSQL: Documentation: 19: Part I. Tutorial",
+   "url": "https://www.postgresql.org/docs/current/tutorial.html",
+   "used": true
+  },
+  {
+   "title": "SQL CREATE TABLE (With Examples)",
+   "url": "https://www.programiz.com/sql/create-table",
+   "used": true
+  },
+  {
+   "title": "SQL CREATE TABLE",
+   "url": "https://www.w3schools.com/mysql/sql_ref_create_table.asp",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "index-card-box",
+   "caption": "Каталог с картички, показващ как данните се индексират и търсят бързо.",
+   "search": "Card catalog",
+   "by": "Ricardo from Manchester, UK",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2010_Manchester_UK_4467481691.jpg"
+  },
+  {
+   "id": "stamp-collection",
+   "caption": "Колекция от марки, демонстрираща категоризацията на данни по атрибути като страна и година.",
+   "search": "Postage stamp",
+   "by": "US Post Office",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Benjamin_Franklin_2-Big-Bens_1918_Issue.jpg"
+  }
+ ],
+ "sentences": []
+}

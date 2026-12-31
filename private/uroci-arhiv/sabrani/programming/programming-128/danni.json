@@ -1,0 +1,66 @@
+{
+ "id": "programming-128",
+ "title": "Индекси и нормализация",
+ "course": "programming",
+ "words": 914,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Database Indexing Explained: Why It's Like a Book's Table of Contents - DEV Community",
+   "url": "https://dev.to/rajasekhar_beemireddy_cb8/database-indexing-explained-why-its-like-a-books-table-of-contents-1ojm",
+   "used": true
+  },
+  {
+   "title": "Third Normal Form (3NF) - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dbms/third-normal-form-3nf/",
+   "used": true
+  },
+  {
+   "title": "Database normalization",
+   "url": "https://en.wikipedia.org/wiki/Database_normalization",
+   "used": true
+  },
+  {
+   "title": "SQL Server: Clustered index considerably slower than equivalent non-clustered index",
+   "url": "https://stackoverflow.com/questions/65355981/sql-server-clustered-index-considerably-slower-than-equivalent-non-clustered-in",
+   "used": false
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "book-index",
+   "caption": "Страница с алфавитен указател в края на книга, която показва как индексирането ускорява намирането на информация.",
+   "search": "Book index",
+   "by": "User Michiel1972 on nl.wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Atlas_-_book.jpg"
+  },
+  {
+   "id": "phone-book",
+   "caption": "Телефонен указател, подреден по имена, който демонстрира принципа на индексиране за бързо търсене.",
+   "search": "Telephone directory",
+   "by": "ProjectManhattan",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Singapore_Yellow_Pages_2.jpg"
+  },
+  {
+   "id": "stamp-collection",
+   "caption": "Албум за марки с подредени категории, показващ как структурното организиране предотвратява дублирането на данни.",
+   "search": "Stamp album",
+   "by": "177777",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:German_Empire_page_from_a_stamp_album.jpg"
+  }
+ ],
+ "sentences": []
+}

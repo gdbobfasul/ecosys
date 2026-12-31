@@ -1,0 +1,6 @@
++ SQL Aggregate Functions  https://www.w3schools.com/sql/sql_aggregate_functions.asp
++ Difference Between Having Clause and Group by Clause - GeeksforGeeks  https://www.geeksforgeeks.org/sql/difference-between-having-clause-and-group-by-clause/
++ SQL GROUP BY and HAVING Explained — WHERE vs HAVING with Real Examples | SQLFormat.io  https://sqlformat.io/blog/sql-group-by-having-explained
++ How to Use GROUP BY and HAVING in SQL | DataCamp  https://www.datacamp.com/tutorial/group-by-having-clause-sql
+- group  https://en.wiktionary.org/wiki/group
++ How to Use GROUP BY and HAVING in SQL? - GeeksforGeeks  https://www.geeksforgeeks.org/sql/sql-query-using-count-and-having-clause/

@@ -1,0 +1,66 @@
+{
+ "id": "programming-120",
+ "title": "Бази данни: таблици, редове, колони",
+ "course": "programming",
+ "words": 1027,
+ "why": "",
+ "sources": [
+  {
+   "title": "Relational database",
+   "url": "https://en.wikipedia.org/wiki/Relational_database",
+   "used": true
+  },
+  {
+   "title": "Row vs Column - Difference Between Them",
+   "url": "https://www.guru99.com/difference-between-rows-and-columns.html",
+   "used": true
+  },
+  {
+   "title": "What Is a Primary Key? | IBM",
+   "url": "https://www.ibm.com/think/topics/primary-key",
+   "used": true
+  },
+  {
+   "title": "What Columns VS Rows Means in Data Tables",
+   "url": "https://www.fanruan.com/en/blog/columns-vs-rows-difference-in-data-tables-explained",
+   "used": true
+  },
+  {
+   "title": "Primary Key in DBMS - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dbms/primary-key-in-dbms/",
+   "used": true
+  },
+  {
+   "title": "SQL",
+   "url": "https://en.wikipedia.org/wiki/SQL",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ledger-book",
+   "caption": "Счетоводна книга с редове и колони, която визуализира структурата на таблица.",
+   "search": "Ledger (accounting)",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Hauptbuch_Hochstetter_vor_1828.jpg"
+  },
+  {
+   "id": "grid-paper",
+   "caption": "Квадратна хартия, която показва как данните се подреждат в мрежа от клетки.",
+   "search": "Graph paper",
+   "by": "Bill Ward",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Two_styles_of_graph_paper_(5843580902).jpg"
+  },
+  {
+   "id": "card-catalog",
+   "caption": "Каталог с картички, който демонстрира организацията на данни в релационна база.",
+   "search": "Card catalog",
+   "by": "rochelle hartman from somewhere in the midwest",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Library_Of_Congress_Card_Catalog.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-126",
+ "title": "JOIN: заявки към няколко таблици",
+ "course": "programming",
+ "words": 1200,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "A Visual Explanation of SQL Joins | Towards Data Science",
+   "url": "https://towardsdatascience.com/visual-sql-joins-4e3899d9d46c/",
+   "used": true
+  },
+  {
+   "title": "PostgreSQL - Joins",
+   "url": "https://www.w3schools.com/postgresql/postgresql_joins.php",
+   "used": true
+  },
+  {
+   "title": "SQL JOINs Explained with Venn Diagrams | LearnSQL.com",
+   "url": "https://learnsql.com/blog/sql-joins/",
+   "used": true
+  },
+  {
+   "title": "Join (SQL)",
+   "url": "https://en.wikipedia.org/wiki/Join_%28SQL%29",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "puzzle",
+   "caption": "Сглобяване на части от пъзел, което символизира свързването на отделни таблици в единен резултат.",
+   "search": "Jigsaw puzzle",
+   "by": "Scouten",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jigsaw_puzzle_01_by_Scouten.jpg"
+  },
+  {
+   "id": "zipper",
+   "caption": "Застъпване на зъбците на ципа, което нагледно показва как се сливат два отделни реда данни.",
+   "search": "Zipper",
+   "by": "Peter Southwood",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Plastic_watertight_drysuit_zipper_closed_teeth_detail_P8110024.jpg"
+  },
+  {
+   "id": "bridge",
+   "caption": "Мост, свързващ два бряга, като метафора за връзката между две независими бази данни.",
+   "search": "Bridge",
+   "by": "Siyuwj",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Anji_Bridge,_Zhao_County,_2020-09-06_05.jpg"
+  }
+ ],
+ "sentences": []
+}

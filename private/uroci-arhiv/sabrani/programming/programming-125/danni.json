@@ -1,0 +1,66 @@
+{
+ "id": "programming-125",
+ "title": "Връзки между таблици: ключове",
+ "course": "programming",
+ "words": 751,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "PostgreSQL: Documentation: 19: 3.3. Foreign Keys",
+   "url": "https://www.postgresql.org/docs/current/tutorial-fk.html",
+   "used": true
+  },
+  {
+   "title": "Foreign key",
+   "url": "https://en.wikipedia.org/wiki/Foreign_key",
+   "used": true
+  },
+  {
+   "title": "One-to-Many Relationships in ER Diagrams: Examples | Creately",
+   "url": "https://creately.com/guides/one-to-many-relationships-in-er-diagrams/",
+   "used": true
+  },
+  {
+   "title": "What's the difference between using INDEX vs KEY in MySQL?",
+   "url": "https://stackoverflow.com/questions/1401572/whats-the-difference-between-using-index-vs-key-in-mysql",
+   "used": false
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "library-card",
+   "caption": "Библиотечна карта, която свързва потребителя с книгите, които е изтеглил, подобно на външен ключ.",
+   "search": "Library card",
+   "by": "David Rees (1943—), Environmental Protection Agency",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Librarian_at_the_card_files_at_a_senior_high_school_in_New_Ulm,_Minnesota.jpg"
+  },
+  {
+   "id": "parking-ticket",
+   "caption": "Паркинг талон, който идентифицира конкретното паркиране и връзва то към автомобила и мястото.",
+   "search": "Parking ticket",
+   "by": "293.xx.xxx.xx",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:ParkingViolationSticker.jpg"
+  },
+  {
+   "id": "card-catalog",
+   "caption": "Каталог с картички, които организират информацията и показват връзките между записите.",
+   "search": "Card catalog",
+   "by": "Karl Thomas Moore",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Yale_VI.JPG"
+  }
+ ],
+ "sentences": []
+}
