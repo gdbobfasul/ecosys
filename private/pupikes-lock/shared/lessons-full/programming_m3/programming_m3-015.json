@@ -417,7 +417,7 @@
     },
     {
      "type": "code",
-     "text": "program ShopItem;\nvar\n  productName: string;\n  unitPrice: real;\n  quantity: integer;\n  totalValue: real;\nbegin\n  productName := 'Laptop';\n  unitPrice := 1499.50;\n  quantity := 5;\n  totalValue := unitPrice * quantity;\n  writeln('Име: ', productName);\n  writeln('Цена: ', unitPrice:0:2);\n  writeln('Брой: ', quantity);\n  writeln('Общо: ', totalValue:0:2);\nend."
+     "text": "program ShopItem;\n{$codepage utf8}\nvar\n  productName: string;\n  unitPrice: real;\n  quantity: integer;\n  totalValue: real;\nbegin\n  productName := 'Laptop';\n  unitPrice := 1499.50;\n  quantity := 5;\n  totalValue := unitPrice * quantity;\n  writeln('Име: ', productName);\n  writeln('Цена: ', unitPrice:0:2);\n  writeln('Брой: ', quantity);\n  writeln('Общо: ', totalValue:0:2);\nend."
     },
     {
      "type": "text",
@@ -446,7 +446,7 @@
     },
     {
      "type": "code",
-     "text": "program FormatDemo;\nvar\n  price: real;\nbegin\n  price := 149.56789;\n  writeln('Цена: ', price); { По подразбиране }\n  writeln('Форматирана: ', price:0:2); { 2 знака }\nend."
+     "text": "program FormatDemo;\n{$codepage utf8}\nvar\n  price: real;\nbegin\n  price := 149.56789;\n  writeln('Цена: ', price); { По подразбиране }\n  writeln('Форматирана: ', price:0:2); { 2 знака }\nend."
     },
     {
      "type": "text",
@@ -472,7 +472,7 @@
     },
     {
      "type": "code",
-     "text": "program PrecisionDemo;\nvar\n  pi: real;\nbegin\n  pi := 3.14159265;\n  writeln('Pi (2 знака): ', pi:0:2);\n  writeln('Pi (4 знака): ', pi:0:4);\n  writeln('Pi (6 знака): ', pi:0:6);\nend."
+     "text": "program PrecisionDemo;\n{$codepage utf8}\nvar\n  pi: real;\nbegin\n  pi := 3.14159265;\n  writeln('Pi (2 знака): ', pi:0:2);\n  writeln('Pi (4 знака): ', pi:0:4);\n  writeln('Pi (6 знака): ', pi:0:6);\nend."
     },
     {
      "type": "code",
@@ -579,7 +579,7 @@
     },
     {
      "type": "code",
-     "text": "program Review;\nvar\n  age: integer;\n  price: real;\n  name: string;\n  isPaid: boolean;\nbegin\n  age := 25;\n  price := 19.99;\n  name := 'Coffee';\n  isPaid := true;\n  writeln('Име: ', name);\n  writeln('Цена: ', price:0:2);\n  writeln('Платено: ', isPaid);\nend."
+     "text": "program Review;\n{$codepage utf8}\nvar\n  age: integer;\n  price: real;\n  name: string;\n  isPaid: boolean;\nbegin\n  age := 25;\n  price := 19.99;\n  name := 'Coffee';\n  isPaid := true;\n  writeln('Име: ', name);\n  writeln('Цена: ', price:0:2);\n  writeln('Платено: ', isPaid);\nend."
     },
     {
      "type": "text",

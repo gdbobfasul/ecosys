@@ -6,7 +6,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Масивът пази много стойности от един тип под едно име. До всяка стигаш с номер, наречен индекс. При array[1..7] of integer имаш седем места, от 1 до 7.\nВажно е да различаваш две неща. Индексът казва къде гледаш. Стойността казва какво има там. В pages[4] числото 4 е индексът, а записаното на това място е стойността.\nДнес правиш „Дневник на четенето“. Въвеждаш колко страници си чел всеки ден от седмицата. Програмата ги показва, смята общия брой и средното, намира най-силния ден и брои дните над средното.\nЗащо тук масивът е нужен? Средното се знае чак след като са въведени всички числа. После трябва пак да минеш през тях, за да ги сравниш със средното. Затова числата трябва да са запазени."
+     "text": "Масивът пази много стойности от един тип под едно име. До всяка стигаш с номер, наречен индекс. При array[1..7] of integer имаш седем места, от 1 до 7.\nВажно е да различаваш две неща. Индексът казва къде гледаш. Стойността казва какво има там. В pages[4] числото 4 е индексът, а записаното на това място е стойността.\nДнес правиш „Дневник на четенето“. Въвеждаш колко страници са прочетени всеки ден от седмицата. Програмата ги показва, смята общия брой и средното, намира най-силния ден и брои дните над средното.\nЗащо тук масивът е нужен? Средното се знае чак след като са въведени всички числа. После трябва пак да минеш през тях, за да ги сравниш със средното. Затова числата трябва да са запазени."
     },
     {
      "type": "diagram",
@@ -56,7 +56,7 @@
     },
     {
      "type": "text",
-     "text": "Отвори редактора за Паскал и създай нов файл reading.pas. Ще го разширяваш стъпка по стъпка. След всяка стъпка компилирай и пускай. Така, ако нещо се счупи, знаеш, че е в последните редове.\nАко на екрана кирилицата излиза като странни знаци, проблемът е в кодирането на конзолата, а не в логиката. Тогава пиши съобщенията с латиница."
+     "text": "Отвори редактора за Паскал и създай нов файл reading.pas. Ще го разширяваш стъпка по стъпка. След всяка стъпка компилирай и пускай. Така, ако нещо се счупи, знаеш, че е в последните редове.\nАко на екрана кирилицата излиза като странни знаци, провери дали под реда program стои {$codepage utf8}. Ако пак не става, пиши съобщенията с латиница."
     }
    ]
   },
@@ -69,7 +69,7 @@
     },
     {
      "type": "code",
-     "text": "program Reading;\nvar\n  pages: array[1..7] of integer;\n  i: integer;\nbegin\n  for i := 1 to 7 do\n  begin\n    write('Ден ', i, ': ');\n    readln(pages[i]);\n  end;\n\n  writeln('Записано:');\n  for i := 1 to 7 do\n    write(pages[i], ' ');\n  writeln;\nend."
+     "text": "program Reading;\n{$codepage utf8}\nvar\n  pages: array[1..7] of integer;\n  i: integer;\nbegin\n  for i := 1 to 7 do\n  begin\n    write('Ден ', i, ': ');\n    readln(pages[i]);\n  end;\n\n  writeln('Записано:');\n  for i := 1 to 7 do\n    write(pages[i], ' ');\n  writeln;\nend."
     },
     {
      "type": "text",
@@ -148,7 +148,7 @@
     },
     {
      "type": "code",
-     "text": "program Reading;\nvar\n  pages: array[1..7] of integer;\n  i, total, best, above: integer;\n  avg: real;\nbegin\n  total := 0;\n  for i := 1 to 7 do\n  begin\n    write('Ден ', i, ': ');\n    readln(pages[i]);\n    total := total + pages[i];\n  end;\n  avg := total / 7;\n  best := 1;\n  above := 0;\n  for i := 1 to 7 do\n  begin\n    if pages[i] > pages[best] then best := i;\n    if pages[i] > avg then above := above + 1;\n  end;\n  writeln('Общо: ', total, ', средно: ', avg:0:2);\n  writeln('Най-силен ден: ', best, ' (', pages[best], ' стр.)');\n  writeln('Дни над средното: ', above);\nend."
+     "text": "program Reading;\n{$codepage utf8}\nvar\n  pages: array[1..7] of integer;\n  i, total, best, above: integer;\n  avg: real;\nbegin\n  total := 0;\n  for i := 1 to 7 do\n  begin\n    write('Ден ', i, ': ');\n    readln(pages[i]);\n    total := total + pages[i];\n  end;\n  avg := total / 7;\n  best := 1;\n  above := 0;\n  for i := 1 to 7 do\n  begin\n    if pages[i] > pages[best] then best := i;\n    if pages[i] > avg then above := above + 1;\n  end;\n  writeln('Общо: ', total, ', средно: ', avg:0:2);\n  writeln('Най-силен ден: ', best, ' (', pages[best], ' стр.)');\n  writeln('Дни над средното: ', above);\nend."
     },
     {
      "type": "text",
@@ -173,7 +173,7 @@
     },
     {
      "type": "code",
-     "text": "program ReadingGoal;\nvar\n  pages: array[1..7] of integer;\n  i, worst, goalDays: integer;\nbegin\n  for i := 1 to 7 do\n  begin\n    write('Ден ', i, ': ');\n    readln(pages[i]);\n  end;\n  worst := 1;\n  goalDays := 0;\n  for i := 1 to 7 do\n  begin\n    if pages[i] < pages[worst] then worst := i;\n    if pages[i] >= 15 then goalDays := goalDays + 1;\n  end;\n  writeln('Най-слаб ден: ', worst, ' (', pages[worst], ' стр.)');\n  writeln('Дни с изпълнена цел: ', goalDays);\nend."
+     "text": "program ReadingGoal;\n{$codepage utf8}\nvar\n  pages: array[1..7] of integer;\n  i, worst, goalDays: integer;\nbegin\n  for i := 1 to 7 do\n  begin\n    write('Ден ', i, ': ');\n    readln(pages[i]);\n  end;\n  worst := 1;\n  goalDays := 0;\n  for i := 1 to 7 do\n  begin\n    if pages[i] < pages[worst] then worst := i;\n    if pages[i] >= 15 then goalDays := goalDays + 1;\n  end;\n  writeln('Най-слаб ден: ', worst, ' (', pages[worst], ' стр.)');\n  writeln('Дни с изпълнена цел: ', goalDays);\nend."
     },
     {
      "type": "text",

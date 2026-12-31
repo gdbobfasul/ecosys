@@ -310,7 +310,7 @@
     },
     {
      "type": "code",
-     "text": "program InfiniteRepeat;\nvar\n  counter: integer;\nbegin\n  counter := 0;\n  repeat\n    writeln('Още веднъж');\n    { Липсва counter := counter + 1; }\n  until counter > 5;\n  writeln('Край');\nend."
+     "text": "program InfiniteRepeat;\n{$codepage utf8}\nvar\n  counter: integer;\nbegin\n  counter := 0;\n  repeat\n    writeln('Още веднъж');\n    { Липсва counter := counter + 1; }\n  until counter > 5;\n  writeln('Край');\nend."
     },
     {
      "type": "text",
@@ -414,7 +414,7 @@
     },
     {
      "type": "code",
-     "text": "program AgeValidation;\nvar\n  age: integer;\nbegin\n  repeat\n    write('Въведи възраст (18-65): ');\n    readln(age);\n    if (age < 18) or (age > 65) then\n      writeln('Невалидна възраст, опитай отново.');\n  until (age >= 18) and (age <= 65);\n  writeln('Приета възраст: ', age);\nend."
+     "text": "program AgeValidation;\n{$codepage utf8}\nvar\n  age: integer;\nbegin\n  repeat\n    write('Въведи възраст (18-65): ');\n    readln(age);\n    if (age < 18) or (age > 65) then\n      writeln('Невалидна възраст, опитай отново.');\n  until (age >= 18) and (age <= 65);\n  writeln('Приета възраст: ', age);\nend."
     },
     {
      "type": "text",
@@ -508,7 +508,7 @@
     },
     {
      "type": "code",
-     "text": "program Zar;\nvar\n  n: integer;\nbegin\n  randomize;\n  n := random(6) + 1;\n  writeln('Падна се ', n);\nend."
+     "text": "program Zar;\n{$codepage utf8}\nvar\n  n: integer;\nbegin\n  randomize;\n  n := random(6) + 1;\n  writeln('Падна се ', n);\nend."
     },
     {
      "type": "text",
@@ -516,7 +516,7 @@
     },
     {
      "type": "code",
-     "text": "program DoShestica;\nvar\n  n, broi: integer;\nbegin\n  randomize;\n  broi := 0;\n  repeat\n    n := random(6) + 1;\n    broi := broi + 1;\n    writeln(n);\n  until n = 6;\n  writeln('Хвърляния: ', broi);\nend."
+     "text": "program DoShestica;\n{$codepage utf8}\nvar\n  n, broi: integer;\nbegin\n  randomize;\n  broi := 0;\n  repeat\n    n := random(6) + 1;\n    broi := broi + 1;\n    writeln(n);\n  until n = 6;\n  writeln('Хвърляния: ', broi);\nend."
     },
     {
      "type": "check",

@@ -86,7 +86,7 @@
     },
     {
      "type": "code",
-     "text": "program CheckPositive;\nvar\n  n: Integer;\nbegin\n  n := 5;\n  if n > 0 then\n    writeln('Числото е положително');\nend."
+     "text": "program CheckPositive;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 5;\n  if n > 0 then\n    writeln('Числото е положително');\nend."
     },
     {
      "type": "text",
@@ -107,7 +107,7 @@
     },
     {
      "type": "code",
-     "text": "program CheckAge;\nvar\n  age: Integer;\nbegin\n  age := 15;\n  if age >= 18 then\n    writeln('Пълнолетен')\n  else\n    writeln('Непълнолетен');\nend."
+     "text": "program CheckAge;\n{$codepage utf8}\nvar\n  age: Integer;\nbegin\n  age := 15;\n  if age >= 18 then\n    writeln('Пълнолетен')\n  else\n    writeln('Непълнолетен');\nend."
     },
     {
      "type": "text",
@@ -119,7 +119,7 @@
     },
     {
      "type": "code",
-     "text": "program MultiElse;\nvar\n  x: Integer;\nbegin\n  x := 5;\n  if x > 10 then\n    writeln('Голямо')\n  else\n  begin\n    writeln('Малко');\n    writeln('Проверено');\n  end;\nend."
+     "text": "program MultiElse;\n{$codepage utf8}\nvar\n  x: Integer;\nbegin\n  x := 5;\n  if x > 10 then\n    writeln('Голямо')\n  else\n  begin\n    writeln('Малко');\n    writeln('Проверено');\n  end;\nend."
     }
    ]
   },
@@ -136,7 +136,7 @@
     },
     {
      "type": "code",
-     "text": "program Test;\nvar\n  n: Integer;\nbegin\n  n := 10;\n  if n > 5 then\n    writeln('Числото е голямо')\n    writeln('Продължавам')\n  else\n    writeln('Числото е малко');\nend."
+     "text": "program Test;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 10;\n  if n > 5 then\n    writeln('Числото е голямо')\n    writeln('Продължавам')\n  else\n    writeln('Числото е малко');\nend."
     },
     {
      "type": "text",
@@ -144,7 +144,7 @@
     },
     {
      "type": "code",
-     "text": "program TestWrong;\nvar\n  n: Integer;\nbegin\n  n := 3;\n  if n > 5 then\n    writeln('Числото е голямо');\n  writeln('Продължавам');\n  else\n    writeln('Числото е малко');\nend."
+     "text": "program TestWrong;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 3;\n  if n > 5 then\n    writeln('Числото е голямо');\n  writeln('Продължавам');\n  else\n    writeln('Числото е малко');\nend."
     },
     {
      "type": "text",
@@ -156,7 +156,7 @@
     },
     {
      "type": "code",
-     "text": "program TestCorrect;\nvar\n  n: Integer;\nbegin\n  n := 10;\n  if n > 5 then\n  begin\n    writeln('Числото е голямо');\n    writeln('Продължавам');\n  end\n  else\n  begin\n    writeln('Числото е малко');\n    writeln('Край');\n  end;\nend."
+     "text": "program TestCorrect;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 10;\n  if n > 5 then\n  begin\n    writeln('Числото е голямо');\n    writeln('Продължавам');\n  end\n  else\n  begin\n    writeln('Числото е малко');\n    writeln('Край');\n  end;\nend."
     }
    ]
   },
@@ -169,7 +169,7 @@
     },
     {
      "type": "code",
-     "text": "program CheckAge;\nvar\n  age: Integer;\nbegin\n  write('Възраст: ');\n  readln(age);\n  if age >= 18 then\n    writeln('Пълнолетен')\n  else\n    writeln('Непълнолетен');\nend."
+     "text": "program CheckAge;\n{$codepage utf8}\nvar\n  age: Integer;\nbegin\n  write('Възраст: ');\n  readln(age);\n  if age >= 18 then\n    writeln('Пълнолетен')\n  else\n    writeln('Непълнолетен');\nend."
     },
     {
      "type": "text",
@@ -242,7 +242,7 @@
     },
     {
      "type": "code",
-     "text": "program Grades;\nvar\n  score: Integer;\nbegin\n  write('Точки (0-100): ');\n  readln(score);\n  if (score < 0) or (score > 100) then\n    writeln('Невалидно число')\n  else if score >= 90 then\n    writeln('A')\n  else if score >= 80 then\n    writeln('B')\n  else if score >= 70 then\n    writeln('C')\n  else\n    writeln('F');\nend."
+     "text": "program Grades;\n{$codepage utf8}\nvar\n  score: Integer;\nbegin\n  write('Точки (0-100): ');\n  readln(score);\n  if (score < 0) or (score > 100) then\n    writeln('Невалидно число')\n  else if score >= 90 then\n    writeln('A')\n  else if score >= 80 then\n    writeln('B')\n  else if score >= 70 then\n    writeln('C')\n  else\n    writeln('F');\nend."
     },
     {
      "type": "text",
@@ -285,7 +285,7 @@
     },
     {
      "type": "code",
-     "text": "program CaseExample;\nvar\n  day: Integer;\nbegin\n  day := 6;\n  case day of\n    1..5: writeln('Работен ден');\n    6, 7: writeln('Почивен ден');\n  else\n    writeln('Грешка');\n  end;\nend."
+     "text": "program CaseExample;\n{$codepage utf8}\nvar\n  day: Integer;\nbegin\n  day := 6;\n  case day of\n    1..5: writeln('Работен ден');\n    6, 7: writeln('Почивен ден');\n  else\n    writeln('Грешка');\n  end;\nend."
     }
    ]
   },
@@ -302,7 +302,7 @@
     },
     {
      "type": "code",
-     "text": "program DayCheck;\nvar\n  day: Integer;\nbegin\n  day := 6;\n  case day of\n    6, 7: writeln('Почивен ден');\n    1, 2, 3, 4, 5: writeln('Работен ден');\n  else\n    writeln('Невалиден ден');\n  end;\nend."
+     "text": "program DayCheck;\n{$codepage utf8}\nvar\n  day: Integer;\nbegin\n  day := 6;\n  case day of\n    6, 7: writeln('Почивен ден');\n    1, 2, 3, 4, 5: writeln('Работен ден');\n  else\n    writeln('Невалиден ден');\n  end;\nend."
     },
     {
      "type": "text",
@@ -318,7 +318,7 @@
     },
     {
      "type": "code",
-     "text": "program Znak;\nvar\n  op: Char;\nbegin\n  write('Знак (+ - * /): ');\n  readln(op);\n  case op of\n    '+': writeln('събиране');\n    '-': writeln('изваждане');\n    '*': writeln('умножение');\n    '/': writeln('деление');\n  else\n    writeln('непознат знак');\n  end;\nend."
+     "text": "program Znak;\n{$codepage utf8}\nvar\n  op: Char;\nbegin\n  write('Знак (+ - * /): ');\n  readln(op);\n  case op of\n    '+': writeln('събиране');\n    '-': writeln('изваждане');\n    '*': writeln('умножение');\n    '/': writeln('деление');\n  else\n    writeln('непознат знак');\n  end;\nend."
     },
     {
      "type": "check",
@@ -344,7 +344,7 @@
     },
     {
      "type": "code",
-     "text": "program DayType;\nvar\n  day: Integer;\nbegin\n  write('Въведи ден (1-7): ');\n  readln(day);\n  \n  case day of\n    1, 2, 3, 4, 5: writeln('Работен ден');\n    6, 7: writeln('Почивен ден');\n  else\n    writeln('Невалиден ден');\n  end;\nend."
+     "text": "program DayType;\n{$codepage utf8}\nvar\n  day: Integer;\nbegin\n  write('Въведи ден (1-7): ');\n  readln(day);\n  \n  case day of\n    1, 2, 3, 4, 5: writeln('Работен ден');\n    6, 7: writeln('Почивен ден');\n  else\n    writeln('Невалиден ден');\n  end;\nend."
     },
     {
      "type": "text",
@@ -373,7 +373,7 @@
     },
     {
      "type": "code",
-     "text": "program ErrorDemo;\nvar\n  n: Integer;\nbegin\n  n := 1;\n  if n = 1 then\n    writeln('едно');\n  else\n    writeln('друго');\nend."
+     "text": "program ErrorDemo;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 1;\n  if n = 1 then\n    writeln('едно');\n  else\n    writeln('друго');\nend."
     },
     {
      "type": "text",
@@ -381,7 +381,7 @@
     },
     {
      "type": "code",
-     "text": "program CorrectDemo;\nvar\n  n: Integer;\nbegin\n  n := 1;\n  if n = 1 then\n    writeln('едно')\n  else\n    writeln('друго');\nend."
+     "text": "program CorrectDemo;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 1;\n  if n = 1 then\n    writeln('едно')\n  else\n    writeln('друго');\nend."
     },
     {
      "type": "text",
@@ -419,11 +419,11 @@
     },
     {
      "type": "code",
-     "text": "program ErrorDemo;\nvar\n  n: Integer;\nbegin\n  n := 5;\n  if n > 0 then\n    writeln('Положително');\n    n := n + 1;   { винаги се изпълнява }\n  writeln('Стойност: ', n);\nend."
+     "text": "program ErrorDemo;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 5;\n  if n > 0 then\n    writeln('Положително');\n    n := n + 1;   { винаги се изпълнява }\n  writeln('Стойност: ', n);\nend."
     },
     {
      "type": "code",
-     "text": "program FixedDemo;\nvar\n  n: Integer;\nbegin\n  n := -5;\n  if n > 0 then\n  begin\n    writeln('Положително');\n    n := n + 1;\n  end;\n  writeln('Стойност: ', n);\nend."
+     "text": "program FixedDemo;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := -5;\n  if n > 0 then\n  begin\n    writeln('Положително');\n    n := n + 1;\n  end;\n  writeln('Стойност: ', n);\nend."
     },
     {
      "type": "text",
@@ -449,7 +449,7 @@
     },
     {
      "type": "code",
-     "text": "program FixedEvenOdd;\nvar\n  n: Integer;\nbegin\n  n := 8;\n  if n mod 2 = 0 then\n    writeln('Четно')\n  else\n  begin\n    writeln('Нечетно');\n    n := n * 3;\n  end;\n  writeln('Резултат: ', n);   { 8 }\nend."
+     "text": "program FixedEvenOdd;\n{$codepage utf8}\nvar\n  n: Integer;\nbegin\n  n := 8;\n  if n mod 2 = 0 then\n    writeln('Четно')\n  else\n  begin\n    writeln('Нечетно');\n    n := n * 3;\n  end;\n  writeln('Резултат: ', n);   { 8 }\nend."
     }
    ]
   },
@@ -503,7 +503,7 @@
    "blocks": [
     {
      "type": "code",
-     "text": "program Review;\nvar\n  x: Integer;\nbegin\n  x := 10;\n  if x > 5 then\n    writeln('Голямо')\n  else\n    writeln('Малко');\n\n  case x of\n    1..5: writeln('Нисък диапазон');\n    6..10: writeln('Среден диапазон');\n  else\n    writeln('Висок диапазон');\n  end;\nend."
+     "text": "program Review;\n{$codepage utf8}\nvar\n  x: Integer;\nbegin\n  x := 10;\n  if x > 5 then\n    writeln('Голямо')\n  else\n    writeln('Малко');\n\n  case x of\n    1..5: writeln('Нисък диапазон');\n    6..10: writeln('Среден диапазон');\n  else\n    writeln('Висок диапазон');\n  end;\nend."
     },
     {
      "type": "code",

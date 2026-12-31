@@ -40,7 +40,7 @@
     },
     {
      "type": "code",
-     "text": "program Receipt;\n\nprocedure Line(ch: char; n: integer);\nvar\n  i: integer;\nbegin\n  for i := 1 to n do\n    write(ch);\n  writeln;\nend;\n\nbegin\n  Line('=', 24);\n  writeln('КАФЕНЕ В КЛУБА');\n  Line('-', 24);\nend."
+     "text": "program Receipt;\n{$codepage utf8}\n{$H+}\n\nprocedure Line(ch: char; n: integer);\nvar\n  i: integer;\nbegin\n  for i := 1 to n do\n    write(ch);\n  writeln;\nend;\n\nbegin\n  Line('=', 24);\n  writeln('КАФЕНЕ В КЛУБА');\n  Line('-', 24);\nend."
     },
     {
      "type": "text",
@@ -52,7 +52,7 @@
     },
     {
      "type": "text",
-     "text": "Опит: смени '=' с '*' и 24 с 10 в първото извикване. Преди да пуснеш, кажи на глас какво очакваш. После пробвай Line('#', 0): излиза празен ред, защото цикълът не се изпълнява нито веднъж.\nАко кирилицата излиза като странни знаци, причината е в кодирането на конзолата. Логиката на кода е същата и за опита можеш да пишеш текстовете на латиница."
+     "text": "Опит: смени '=' с '*' и 24 с 10 в първото извикване. Преди да пуснеш, кажи на глас какво очакваш. После пробвай Line('#', 0): излиза празен ред, защото цикълът не се изпълнява нито веднъж.\nДвата реда {$codepage utf8} и {$H+} под program са нужни, за да излизат правилно българските букви, и по-нататък в имената на продуктите. Ако въпреки тях виждаш странни знаци, пиши текстовете на латиница."
     }
    ]
   },
@@ -65,7 +65,7 @@
     },
     {
      "type": "code",
-     "text": "program Receipt;\n\nprocedure Line(ch: char; n: integer);\nvar\n  i: integer;\nbegin\n  for i := 1 to n do\n    write(ch);\n  writeln;\nend;\n\nfunction ItemTotal(qty: integer; price: real): real;\nbegin\n  ItemTotal := qty * price;\nend;\n\nbegin\n  Line('-', 24);\n  writeln('Сок: ', ItemTotal(2, 1.50):0:2);\n  Line('-', 24);\nend."
+     "text": "program Receipt;\n{$codepage utf8}\n{$H+}\n\nprocedure Line(ch: char; n: integer);\nvar\n  i: integer;\nbegin\n  for i := 1 to n do\n    write(ch);\n  writeln;\nend;\n\nfunction ItemTotal(qty: integer; price: real): real;\nbegin\n  ItemTotal := qty * price;\nend;\n\nbegin\n  Line('-', 24);\n  writeln('Сок: ', ItemTotal(2, 1.50):0:2);\n  Line('-', 24);\nend."
     },
     {
      "type": "text",
@@ -229,11 +229,11 @@
     },
     {
      "type": "code",
-     "text": "Error: Incompatible type for arg no. 1:\nGot \"ShortInt\", expected \"Char\""
+     "text": "Error: Incompatible type for arg no. 2:\nGot \"Char\", expected \"SmallInt\""
     },
     {
      "type": "text",
-     "text": "Оправяне: първо знакът, после броят: Line('=', 24). ShortInt е името, с което компилаторът означава малкото цяло число 24.\nГрешка 4: липсва var пред total. Тук няма съобщение за грешка. Програмата тръгва и показва ОБЩО: 0.00. Такива грешки се хващат, като сметнеш очаквания резултат на лист.\nГрешка 5: ItemTotal е обявена да връща integer, а price е real. Компилаторът отказва да запише дробно число в цяло и дава Incompatible types. Оправяне: типът на функцията да е real."
+     "text": "Оправяне: първо знакът, после броят: Line('=', 24). SmallInt е името, с което компилаторът означава типа integer. Той посочва втория аргумент: там стои знак, а се очаква число.\nГрешка 4: липсва var пред total. Тук няма съобщение за грешка. Програмата тръгва и показва ОБЩО: 0.00. Такива грешки се хващат, като сметнеш очаквания резултат на лист.\nГрешка 5: ItemTotal е обявена да връща integer, а price е real. Компилаторът отказва да запише дробно число в цяло и дава Incompatible types. Оправяне: типът на функцията да е real."
     },
     {
      "type": "check",

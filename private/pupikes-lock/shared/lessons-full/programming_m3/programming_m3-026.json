@@ -123,7 +123,7 @@
     },
     {
      "type": "code",
-     "text": "program DailyLog;\nvar\n  choice: integer;\nbegin\n  repeat\n    WriteLn('=== Дневник с оценки ===');\n    WriteLn('1. Добави курсист');\n    WriteLn('2. Покажи всички');\n    WriteLn('3. Среден успех');\n    WriteLn('4. Запази');\n    WriteLn('0. Изход');\n    Write('Избери: ');\n    ReadLn(choice);\n    \n    case choice of\n      1: WriteLn('Точка 1: Тук ще пишем AddStudent');\n      2: WriteLn('Точка 2: Тук ще пишем ShowAll');\n      3: WriteLn('Точка 3: Тук ще пишем Average');\n      4: WriteLn('Точка 4: Тук ще пишем Save');\n    end;\n  until choice = 0;\n  WriteLn('Приключване на програмата.');\nend."
+     "text": "program DailyLog;\n{$codepage utf8}\nvar\n  choice: integer;\nbegin\n  repeat\n    WriteLn('=== Дневник с оценки ===');\n    WriteLn('1. Добави курсист');\n    WriteLn('2. Покажи всички');\n    WriteLn('3. Среден успех');\n    WriteLn('4. Запази');\n    WriteLn('0. Изход');\n    Write('Избери: ');\n    ReadLn(choice);\n    \n    case choice of\n      1: WriteLn('Точка 1: Тук ще пишем AddStudent');\n      2: WriteLn('Точка 2: Тук ще пишем ShowAll');\n      3: WriteLn('Точка 3: Тук ще пишем Average');\n      4: WriteLn('Точка 4: Тук ще пишем Save');\n    end;\n  until choice = 0;\n  WriteLn('Приключване на програмата.');\nend."
     },
     {
      "type": "text",

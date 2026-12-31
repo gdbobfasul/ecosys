@@ -56,7 +56,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\nvar\n  a, b: integer;\n  c: real;\nbegin\n  a := 5;\n  b := 3;\n  writeln('Събиране: ', a + b);      // 8\n  writeln('Изваждане: ', a - b);    // 2\n  writeln('Умножение: ', a * b);    // 15\n  c := 5.0;\n  writeln('Смесено: ', c + b:0:1); // 8.0 (real)\nend."
+     "text": "program Main;\n{$codepage utf8}\nvar\n  a, b: integer;\n  c: real;\nbegin\n  a := 5;\n  b := 3;\n  writeln('Събиране: ', a + b);      // 8\n  writeln('Изваждане: ', a - b);    // 2\n  writeln('Умножение: ', a * b);    // 15\n  c := 5.0;\n  writeln('Смесено: ', c + b:0:1); // 8.0 (real)\nend."
     },
     {
      "type": "code",
@@ -184,7 +184,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\nvar\n  a, b: integer;\n  res: real;\nbegin\n  a := 10;\n  b := 2;\n  res := a / b;\n  writeln('Резултат: ', res:0:1);\nend."
+     "text": "program Main;\n{$codepage utf8}\nvar\n  a, b: integer;\n  res: real;\nbegin\n  a := 10;\n  b := 2;\n  res := a / b;\n  writeln('Резултат: ', res:0:1);\nend."
     },
     {
      "type": "code",
@@ -229,7 +229,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\nvar\n  a, b: integer;\nbegin\n  a := 17 div 5;\n  writeln('div: ', a); // Изход: div: 3\nend."
+     "text": "program Main;\n{$codepage utf8}\nvar\n  a, b: integer;\nbegin\n  a := 17 div 5;\n  writeln('div: ', a); // Изход: div: 3\nend."
     },
     {
      "type": "text",
@@ -237,11 +237,11 @@
     },
     {
      "type": "code",
-     "text": "program Main;\nvar\n  r: integer;\nbegin\n  r := 17 mod 5;\n  writeln('mod: ', r); // Изход: mod: 2\nend."
+     "text": "program Main;\n{$codepage utf8}\nvar\n  r: integer;\nbegin\n  r := 17 mod 5;\n  writeln('mod: ', r); // Изход: mod: 2\nend."
     },
     {
      "type": "code",
-     "text": "program Main;\nvar\n  x: real;\nbegin\n  x := 17 / 5;\n  writeln('/: ', x:0:1); // Изход: /: 3.4\nend."
+     "text": "program Main;\n{$codepage utf8}\nvar\n  x: real;\nbegin\n  x := 17 / 5;\n  writeln('/: ', x:0:1); // Изход: /: 3.4\nend."
     },
     {
      "type": "diagram",
@@ -292,7 +292,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\nbegin\n  writeln('Без скоби: ', 2 + 3 * 4);   // Излиза 14\n  writeln('Със скоби:   ', (2 + 3) * 4); // Излиза 20\n  writeln('Смесени:   ', 10 - 2 * 3);  // Излиза 4 (първо 2*3=6, после 10-6)\nend."
+     "text": "program Main;\n{$codepage utf8}\nbegin\n  writeln('Без скоби: ', 2 + 3 * 4);   // Излиза 14\n  writeln('Със скоби:   ', (2 + 3) * 4); // Излиза 20\n  writeln('Смесени:   ', 10 - 2 * 3);  // Излиза 4 (първо 2*3=6, после 10-6)\nend."
     },
     {
      "type": "text",
@@ -422,7 +422,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\nvar\n  a: real;\n  b: integer;\nbegin\n  a := 7.5;\n  b := trunc(a) mod 2;\n  writeln('Остатък: ', b);\nend."
+     "text": "program Main;\n{$codepage utf8}\nvar\n  a: real;\n  b: integer;\nbegin\n  a := 7.5;\n  b := trunc(a) mod 2;\n  writeln('Остатък: ', b);\nend."
     },
     {
      "type": "code",
@@ -529,7 +529,7 @@
     },
     {
      "type": "code",
-     "text": "program TimeConverter;\nvar\n  totalSeconds, hours, minutes, seconds: integer;\nbegin\n  totalSeconds := 3725;\n  hours := totalSeconds div 3600;\n  totalSeconds := totalSeconds mod 3600;\n  minutes := totalSeconds div 60;\n  seconds := totalSeconds mod 60;\n  writeln('Часове: ', hours);\n  writeln('Минути: ', minutes);\n  writeln('Секунди: ', seconds);\nend."
+     "text": "program TimeConverter;\n{$codepage utf8}\nvar\n  totalSeconds, hours, minutes, seconds: integer;\nbegin\n  totalSeconds := 3725;\n  hours := totalSeconds div 3600;\n  totalSeconds := totalSeconds mod 3600;\n  minutes := totalSeconds div 60;\n  seconds := totalSeconds mod 60;\n  writeln('Часове: ', hours);\n  writeln('Минути: ', minutes);\n  writeln('Секунди: ', seconds);\nend."
     },
     {
      "type": "code",

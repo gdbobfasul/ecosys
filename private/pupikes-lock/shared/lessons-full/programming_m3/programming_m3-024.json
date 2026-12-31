@@ -278,7 +278,7 @@
     },
     {
      "type": "code",
-     "text": "program TwoPeople;\ntype\n  TAddress = record\n    street: string;\n    city: string;\n  end;\n  TPerson = record\n    name: string;\n    address: TAddress;\n  end;\nvar\n  a, b: TPerson;\nbegin\n  a.name := 'Alice';\n  a.address.street := 'Main St 5';\n  a.address.city := 'Bratislava';\n\n  b.name := 'Boris';\n  b.address := a.address;          { целият адрес наведнъж }\n  b.address.street := 'Main St 9'; { Борис се мести }\n\n  writeln(a.name, ': ', a.address.street, ', ', a.address.city);\n  writeln(b.name, ': ', b.address.street, ', ', b.address.city);\nend."
+     "text": "program TwoPeople;\n{$codepage utf8}\ntype\n  TAddress = record\n    street: string;\n    city: string;\n  end;\n  TPerson = record\n    name: string;\n    address: TAddress;\n  end;\nvar\n  a, b: TPerson;\nbegin\n  a.name := 'Alice';\n  a.address.street := 'Main St 5';\n  a.address.city := 'Bratislava';\n\n  b.name := 'Boris';\n  b.address := a.address;          { целият адрес наведнъж }\n  b.address.street := 'Main St 9'; { Борис се мести }\n\n  writeln(a.name, ': ', a.address.street, ', ', a.address.city);\n  writeln(b.name, ': ', b.address.street, ', ', b.address.city);\nend."
     },
     {
      "type": "code",

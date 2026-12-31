@@ -17,7 +17,7 @@
     },
     {
      "type": "code",
-     "text": "program Broene;\nvar\n  i: integer;\nbegin\n  for i := 1 to 5 do\n    writeln('Стъпка ', i);\nend."
+     "text": "program Broene;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 5 do\n    writeln('Стъпка ', i);\nend."
     },
     {
      "type": "code",
@@ -51,11 +51,11 @@
     },
     {
      "type": "code",
-     "text": "program SyntaxDemo;\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n    writeln('Итерация: ', i);\nend."
+     "text": "program SyntaxDemo;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n    writeln('Итерация: ', i);\nend."
     },
     {
      "type": "code",
-     "text": "program MultiLine;\nvar\n  i: integer;\nbegin\n  for i := 1 to 2 do\n  begin\n    writeln('Ред 1: ', i);\n    writeln('Ред 2: ', i * 10);\n  end;\nend."
+     "text": "program MultiLine;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 2 do\n  begin\n    writeln('Ред 1: ', i);\n    writeln('Ред 2: ', i * 10);\n  end;\nend."
     },
     {
      "type": "check",
@@ -127,7 +127,7 @@
     },
     {
      "type": "code",
-     "text": "program SumExample;\nvar\n  i, sum: integer;\nbegin\n  sum := 0; { Важно: започваме от нула }\n  for i := 1 to 100 do\n    sum := sum + i;\n  writeln('Сумата от 1 до 100 е: ', sum);\nend."
+     "text": "program SumExample;\n{$codepage utf8}\nvar\n  i, sum: integer;\nbegin\n  sum := 0; { Важно: започваме от нула }\n  for i := 1 to 100 do\n    sum := sum + i;\n  writeln('Сумата от 1 до 100 е: ', sum);\nend."
     },
     {
      "type": "text",
@@ -158,7 +158,7 @@
     },
     {
      "type": "code",
-     "text": "program Countdown;\nvar\n  i: integer;\nbegin\n  for i := 10 downto 1 do\n    writeln('Остават ', i, ' секунди');\nend."
+     "text": "program Countdown;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 10 downto 1 do\n    writeln('Остават ', i, ' секунди');\nend."
     },
     {
      "type": "text",
@@ -230,7 +230,7 @@
     },
     {
      "type": "code",
-     "text": "program MultiLineLoop;\nvar\n  i: integer;\nbegin\n  for i := 1 to 5 do\n  begin\n    writeln('Ред номер: ', i);\n    writeln('Стойност: ', i * 2);\n  end;\nend."
+     "text": "program MultiLineLoop;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 5 do\n  begin\n    writeln('Ред номер: ', i);\n    writeln('Стойност: ', i * 2);\n  end;\nend."
     },
     {
      "type": "text",
@@ -259,7 +259,7 @@
     },
     {
      "type": "code",
-     "text": "program SumDemo;\nvar\n  i: integer;\n  sum: integer;\nbegin\n  sum := 0;\n  for i := 1 to 5 do\n    sum := sum + i;\n  writeln('Сумата е: ', sum);\nend."
+     "text": "program SumDemo;\n{$codepage utf8}\nvar\n  i: integer;\n  sum: integer;\nbegin\n  sum := 0;\n  for i := 1 to 5 do\n    sum := sum + i;\n  writeln('Сумата е: ', sum);\nend."
     },
     {
      "type": "text",
@@ -330,7 +330,7 @@
     },
     {
      "type": "code",
-     "text": "program RangeCheck;\nvar\n  i: integer;\nbegin\n  writeln('Първи цикъл:');\n  for i := 1 to 5 do\n    writeln(i);\n\n  writeln('Втори цикъл:');\n  for i := 5 to 1 do\n    writeln(i);\n\n  writeln('Трети цикъл:');\n  for i := 5 downto 1 do\n    writeln(i);\nend."
+     "text": "program RangeCheck;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  writeln('Първи цикъл:');\n  for i := 1 to 5 do\n    writeln(i);\n\n  writeln('Втори цикъл:');\n  for i := 5 to 1 do\n    writeln(i);\n\n  writeln('Трети цикъл:');\n  for i := 5 downto 1 do\n    writeln(i);\nend."
     },
     {
      "type": "code",
@@ -351,7 +351,7 @@
     },
     {
      "type": "code",
-     "text": "program ErrorDemo;\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n    writeln('Първа команда: ', i);\n    writeln('Втора команда: ', i); { Грешка: тази команда е извън цикъла }\nend."
+     "text": "program ErrorDemo;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n    writeln('Първа команда: ', i);\n    writeln('Втора команда: ', i); { Грешка: тази команда е извън цикъла }\nend."
     },
     {
      "type": "text",
@@ -363,7 +363,7 @@
     },
     {
      "type": "code",
-     "text": "program CorrectDemo;\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n  begin\n    writeln('Първа команда: ', i);\n    writeln('Втора команда: ', i);\n  end;\nend."
+     "text": "program CorrectDemo;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n  begin\n    writeln('Първа команда: ', i);\n    writeln('Втора команда: ', i);\n  end;\nend."
     },
     {
      "type": "text",
@@ -396,7 +396,7 @@
     },
     {
      "type": "code",
-     "text": "program TablePart1;\nvar\n  i: integer;\nbegin\n  for i := 1 to 9 do\n  begin\n    writeln('Ред ', i, ':');\n  end;\nend."
+     "text": "program TablePart1;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 9 do\n  begin\n    writeln('Ред ', i, ':');\n  end;\nend."
     },
     {
      "type": "text",
@@ -454,7 +454,7 @@
     },
     {
      "type": "code",
-     "text": "program FactorialDemo;\nvar\n  i, product: integer;\nbegin\n  product := 1;\n  for i := 1 to 10 do\n    product := product * i;\n  writeln('Произведение от 1 до 10: ', product);\nend."
+     "text": "program FactorialDemo;\n{$codepage utf8}\nvar\n  i, product: integer;\nbegin\n  product := 1;\n  for i := 1 to 10 do\n    product := product * i;\n  writeln('Произведение от 1 до 10: ', product);\nend."
     },
     {
      "type": "text",
@@ -466,7 +466,7 @@
     },
     {
      "type": "code",
-     "text": "program EvenSumDemo;\nvar\n  i, sum: integer;\nbegin\n  sum := 0;\n  for i := 1 to 20 do\n  begin\n    if i mod 2 = 0 then\n      sum := sum + i;\n  end;\n  writeln('Сума на четните от 1 до 20: ', sum);\nend."
+     "text": "program EvenSumDemo;\n{$codepage utf8}\nvar\n  i, sum: integer;\nbegin\n  sum := 0;\n  for i := 1 to 20 do\n  begin\n    if i mod 2 = 0 then\n      sum := sum + i;\n  end;\n  writeln('Сума на четните от 1 до 20: ', sum);\nend."
     },
     {
      "type": "text",
@@ -492,7 +492,7 @@
     },
     {
      "type": "code",
-     "text": "program Review;\nvar\n  i: integer;\nbegin\n  for i := 1 to 5 do\n    writeln('Възходящ: ', i);\n  \n  for i := 5 downto 1 do\n    writeln('Низходящ: ', i);\nend."
+     "text": "program Review;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 5 do\n    writeln('Възходящ: ', i);\n  \n  for i := 5 downto 1 do\n    writeln('Низходящ: ', i);\nend."
     },
     {
      "type": "text",
@@ -500,7 +500,7 @@
     },
     {
      "type": "code",
-     "text": "program MultiLine;\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n  begin\n    writeln('Ред ', i);\n    writeln('Друг ред за ', i);\n  end;\nend."
+     "text": "program MultiLine;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  for i := 1 to 3 do\n  begin\n    writeln('Ред ', i);\n    writeln('Друг ред за ', i);\n  end;\nend."
     },
     {
      "type": "text",

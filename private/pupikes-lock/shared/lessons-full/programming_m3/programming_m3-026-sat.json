@@ -10,7 +10,7 @@
     },
     {
      "type": "text",
-     "text": "Припомни си три неща, защото ще ти трябват:"
+     "text": "Припомни си най-важното, защото ще ти трябва:"
     },
     {
      "type": "bullets",
@@ -50,7 +50,7 @@
     },
     {
      "type": "text",
-     "text": "Ще работиш в нов файл, например find.pas. Така проектът ти остава непокътнат. Двама курсисти ще бъдат записани направо в кода. Така няма да ги въвеждаш при всяко пускане.\nИмената пиши на латиница. Ако съобщенията на кирилица излизат като странни знаци, запази файла като UTF-8. После изпълни chcp 65001 в черния прозорец и пусни програмата от него."
+     "text": "Ще работиш в нов файл, например find.pas. Така проектът ти остава непокътнат. Двама курсисти ще бъдат записани направо в кода. Така няма да ги въвеждаш при всяко пускане.\nИмената пиши на латиница. Ако съобщенията на кирилица излизат като странни знаци, провери дали под реда program стои {$codepage utf8} и запази файла като UTF-8."
     },
     {
      "type": "check",
@@ -76,7 +76,7 @@
     },
     {
      "type": "code",
-     "text": "program FindAndAdd;\n{$mode objfpc}{$H+}\ntype\n  TStudent = record\n    Name: string[30];\n    Grades: array[1..5] of integer;\n    GradeCount: integer;\n  end;\nvar\n  Students: array[1..100] of TStudent;\n  StudentCount, idx, g: integer;\n  wanted: string;\n\nprocedure AddTest(newName: string; g1, g2: integer);\nbegin\n  StudentCount := StudentCount + 1;\n  Students[StudentCount].Name := newName;\n  Students[StudentCount].Grades[1] := g1;\n  Students[StudentCount].Grades[2] := g2;\n  Students[StudentCount].GradeCount := 2;\nend;"
+     "text": "program FindAndAdd;\n{$codepage utf8}\n{$mode objfpc}{$H+}\ntype\n  TStudent = record\n    Name: string[30];\n    Grades: array[1..5] of integer;\n    GradeCount: integer;\n  end;\nvar\n  Students: array[1..100] of TStudent;\n  StudentCount, idx, g: integer;\n  wanted: string;\n\nprocedure AddTest(newName: string; g1, g2: integer);\nbegin\n  StudentCount := StudentCount + 1;\n  Students[StudentCount].Name := newName;\n  Students[StudentCount].Grades[1] := g1;\n  Students[StudentCount].Grades[2] := g2;\n  Students[StudentCount].GradeCount := 2;\nend;"
     },
     {
      "type": "text",

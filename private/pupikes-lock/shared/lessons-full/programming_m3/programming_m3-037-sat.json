@@ -1,0 +1,274 @@
+{
+ "id": "programming_m3-037-sat",
+ "slides": [
+  {
+   "title": "Меню, което знае коя страница е отворена",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече знаеш как една страница се сглобява от няколко файла. Сега ще направиш сайт за компютърен клуб с нещо ново. Менюто ще идва от масив и ще показва с удебелен шрифт страницата, на която си. Всяка страница ще има и свое заглавие в раздела на браузъра."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "require вмъква файл и спира, ако го няма.",
+      "require_once не зарежда същия файл втори път. Ползвай го за функции.",
+      "__DIR__ е папката на файла, в който е написано.",
+      "Вмъкнатият файл се изпълнява все едно кодът му стои на това място. Затова вижда променливите, създадени преди реда с require."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Последният ред от списъка е ключът днес. Страницата ще каже как се казва, а общата горна част ще прочете това и ще нарисува менюто.\nСъздай папка klub, а в нея папки lib и parts. Файловете ще добавяш един по един. Запазвай ги с кодировка UTF-8, за да излиза кирилицата правилно."
+    },
+    {
+     "type": "code",
+     "text": "klub/\n├── index.php\n├── games.php\n├── lib/\n│   └── functions.php\n└── parts/\n    ├── header.php\n    └── footer.php"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Страница създава $title и после прави require на header.php. Вижда ли header.php променливата?",
+       "a": "Да. Кодът от header.php се изпълнява на мястото на require, след като $title вече съществува."
+      },
+      {
+       "q": "С коя команда ще заредиш lib/functions.php?",
+       "a": "С require_once. Без функциите страницата не работи, а двойно зареждане би дало Cannot redeclare function."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Функция за връзка и обща горна част",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 1. Напиши lib/functions.php. Функцията получава файл, надпис и името на текущата страница."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/functions.php\nfunction menuLink(string $file, string $label, string $current): string {\n    if ($file === $current) {\n        return \"<strong>\" . $label . \"</strong>\";\n    }\n    return \"<a href=\\\"\" . $file . \"\\\">\" . $label . \"</a>\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nif сравнява файла на връзката с отворената страница.\nАко съвпадат, връща удебелен надпис без връзка. Няма смисъл да отиваш там, където вече си.\nИначе връща обикновена връзка. Знакът \\\" слага кавичка вътре в текста."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: в папката klub направи файл try.php, пусни php try.php и виж резултата. После изтрий файла."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire_once __DIR__ . \"/lib/functions.php\";\necho menuLink(\"a.php\", \"А\", \"a.php\") . \"\\n\";\necho menuLink(\"b.php\", \"Б\", \"a.php\") . \"\\n\";"
+    },
+    {
+     "type": "code",
+     "text": "<strong>А</strong>\n<a href=\"b.php\">Б</a>"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. Напиши parts/header.php. Най-горе е масивът с менюто. Ключът е името на файла, а стойността е надписът."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// parts/header.php\n$menu = [\n    \"index.php\" => \"Начало\",\n    \"games.php\" => \"Игри\",\n];\n?>\n<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n<meta charset=\"UTF-8\">\n<title><?= $title ?></title>\n</head>\n<body>\n<nav>\n<?php\nforeach ($menu as $file => $label) {\n    echo menuLink($file, $label, $current) . \"\\n\";\n}\n?>\n</nav>"
+    },
+    {
+     "type": "text",
+     "text": "<?= $title ?> изписва заглавието, което страницата е задала.\nforeach минава през масива и за всеки ред вика menuLink().\n$current не се създава тук. Идва от страницата, както и $title."
+    }
+   ]
+  },
+  {
+   "title": "Долна част и начална страница",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 3. Долната част е кратка. Запиши я в parts/footer.php."
+    },
+    {
+     "type": "code",
+     "text": "<p>Компютърен клуб, <?= date(\"Y\") ?></p>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "date(\"Y\") дава годината с четири цифри. Тук се затварят таговете, отворени в header.php.\nСтъпка 4. Сега началната страница index.php."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire_once __DIR__ . \"/lib/functions.php\";\n\n$title = \"Клуб: Начало\";\n$current = \"index.php\";\n\nrequire __DIR__ . \"/parts/header.php\";\n\necho \"<h1>Добре дошли в клуба</h1>\\n\";\necho \"<p>Тук играем и учим.</p>\\n\";\n\nrequire __DIR__ . \"/parts/footer.php\";"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nrequire_once зарежда функцията menuLink(). Трябва да е преди header.php, защото там тя се вика.\n$title и $current описват тази страница. Стоят преди горната част.\nПървият require рисува началото и менюто.\nДвата echo са собственият текст на страницата.\nПоследният require затваря страницата.\nПусни php index.php в папката klub. Излиза това (годината е според часовника на компютъра, а празните редове може леко да се различават):"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n<meta charset=\"UTF-8\">\n<title>Клуб: Начало</title>\n</head>\n<body>\n<nav>\n<strong>Начало</strong>\n<a href=\"games.php\">Игри</a>\n</nav>\n<h1>Добре дошли в клуба</h1>\n<p>Тук играем и учим.</p>\n<p>Компютърен клуб, 2027</p>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Опитай: смени $current на \"games.php\" и пусни пак. Удебелен става надписът „Игри“, а „Начало“ става връзка. После върни \"index.php\"."
+    }
+   ]
+  },
+  {
+   "title": "Втора страница и пускане в браузъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 5. Напиши games.php. Горе се сменят само двете променливи. Списъкът с игри идва от масив."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire_once __DIR__ . \"/lib/functions.php\";\n\n$title = \"Клуб: Игри\";\n$current = \"games.php\";\n\nrequire __DIR__ . \"/parts/header.php\";\n\n$games = [\"Шах\" => 2, \"Домино\" => 4, \"Морски шах\" => 2];\n\necho \"<h1>Игри</h1>\\n<ul>\\n\";\nforeach ($games as $name => $players) {\n    echo \"<li>\" . $name . \" (играчи: \" . $players . \")</li>\\n\";\n}\necho \"</ul>\\n\";\n\nrequire __DIR__ . \"/parts/footer.php\";"
+    },
+    {
+     "type": "text",
+     "text": "$games пази името на играта и броя играчи.\nforeach прави по един елемент <li> за всяка игра.\n<ul> се отваря преди цикъла и се затваря след него, за да има един общ списък.\nСтъпка 6. В папката klub пусни сървъра и отвори http://localhost:8000 в браузъра."
+    },
+    {
+     "type": "code",
+     "text": "php -S localhost:8000"
+    },
+    {
+     "type": "text",
+     "text": "На екрана виждаш удебелено „Начало“ и връзка „Игри“. Натисни връзката. Разделът на браузъра вече се казва „Клуб: Игри“, а под менюто има:"
+    },
+    {
+     "type": "code",
+     "text": "Игри\n• Шах (играчи: 2)\n• Домино (играчи: 4)\n• Морски шах (играчи: 2)"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Функции",
+       "text": "games.php зарежда menuLink()"
+      },
+      {
+       "title": "Данни за страницата",
+       "text": "Задава $title и $current"
+      },
+      {
+       "title": "Горна част",
+       "text": "header.php чете двете променливи и прави менюто"
+      },
+      {
+       "title": "Съдържание",
+       "text": "Цикълът изписва игрите"
+      },
+      {
+       "title": "Долна част",
+       "text": "footer.php затваря страницата"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо $current трябва да е преди require на header.php?",
+       "a": "Горната част го ползва веднага, докато прави менюто. Ако още не е създаден, PHP не го намира."
+      },
+      {
+       "q": "Добавяш игра в $games. Кой друг файл трябва да промениш?",
+       "a": "Никой. Цикълът сам минава през всички елементи на масива."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: страница с работно време",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи трета страница hours.php с надпис „Часове“ в менюто. Тя показва таблица с три дни и часове. Добави и в долната част ред „Страници в сайта: 3“, като числото се смята от менюто.\nОпитай първо без да гледаш решението. Помисли: в кой файл е менюто и коя функция брои елементите на масив?"
+    },
+    {
+     "type": "text",
+     "text": "Решение, част 1. В parts/header.php добави един ред в масива:"
+    },
+    {
+     "type": "code",
+     "text": "$menu = [\n    \"index.php\" => \"Начало\",\n    \"games.php\" => \"Игри\",\n    \"hours.php\" => \"Часове\",\n];"
+    },
+    {
+     "type": "text",
+     "text": "Част 2. Новият файл hours.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire_once __DIR__ . \"/lib/functions.php\";\n\n$title = \"Клуб: Часове\";\n$current = \"hours.php\";\n\nrequire __DIR__ . \"/parts/header.php\";\n\n$hours = [\"Понеделник\" => \"14-19\", \"Сряда\" => \"14-19\", \"Петък\" => \"15-20\"];\n\necho \"<h1>Часове</h1>\\n<table border=\\\"1\\\">\\n\";\nforeach ($hours as $day => $time) {\n    echo \"<tr><td>\" . $day . \"</td><td>\" . $time . \"</td></tr>\\n\";\n}\necho \"</table>\\n\";\n\nrequire __DIR__ . \"/parts/footer.php\";"
+    },
+    {
+     "type": "text",
+     "text": "Част 3. В parts/footer.php добави този ред най-отгоре:"
+    },
+    {
+     "type": "code",
+     "text": "<p>Страници в сайта: <?= count($menu) ?></p>"
+    },
+    {
+     "type": "text",
+     "text": "count() връща броя на елементите. footer.php вижда $menu, защото header.php вече го е създал в същата програма.\nОбнови браузъра. И на трите страници менюто има три надписа, а отдолу пише „Страници в сайта: 3“. Новата връзка е добавена само на едно място."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: $title е зададен след require на header.php. Излиза предупреждение:"
+    },
+    {
+     "type": "code",
+     "text": "Warning: Undefined variable $title in ...header.php on line ..."
+    },
+    {
+     "type": "text",
+     "text": "То попада вътре в <title>, затова гледай раздела на браузъра или „Преглед на кода“. Оправяне: премести реда с $title над require.\nГрешка 2: забравен е $current. След предупреждението Undefined variable $current програмата спира:"
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Uncaught TypeError: menuLink(): Argument #3 ($current)\nmust be of type string, null given, called in ..."
+    },
+    {
+     "type": "text",
+     "text": "Функцията чака текст, а получава null. Оправяне: задай $current преди горната част.\nГрешка 3: липсва require_once за функциите."
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Uncaught Error: Call to undefined function menuLink() in ..."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: няма съобщение, но нищо не е удебелено. Например $current е \"Games.php\", а ключът в менюто е \"games.php\". Операторът === различава главни и малки букви.\nОпитай всяка грешка нарочно, прочети съобщението и върни кода."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш Call to undefined function menuLink(). Какво проверяваш първо?",
+       "a": "Дали страницата има require_once за lib/functions.php и дали редът е преди header.php."
+      },
+      {
+       "q": "Менюто излиза, но текущата страница е връзка. Каква е причината?",
+       "a": "Стойността на $current не съвпада точно с ключа в $menu. Провери буквите и разширението .php."
+      },
+      {
+       "q": "Къде добавяш четвърта връзка?",
+       "a": "В масива $menu в parts/header.php. Всички страници я получават оттам."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към сайта klub страница rules.php с надпис „Правила“ в менюто. Сложи масив с поне 4 правила във файл lib/rules.php. В lib/functions.php напиши функция numberedList(array $items): string, която връща HTML списък <ol> с по един <li> за всяко правило. Страницата зарежда двата файла и изписва списъка. Провери, че „Правила“ е удебелено само на тази страница и че долната част показва 4 страници."
+}

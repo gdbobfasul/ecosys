@@ -40,7 +40,7 @@
     },
     {
      "type": "text",
-     "text": "Отвори редактора, с който пишеш на Паскал, и направи нов файл stranici.pas. Пиши кода на ръка, без копиране. Така по-лесно забелязваш точките и запетаите.\nАко вместо кирилица на екрана излизат странни знаци, причината е в кодировката на конзолата. В Windows отвори cmd, напиши chcp 65001 и пусни програмата от същия прозорец."
+     "text": "Отвори редактора, с който пишеш на Паскал, и направи нов файл stranici.pas. Пиши кода на ръка, без копиране. Така по-лесно забелязваш точките и запетаите.\nАко вместо кирилица на екрана излизат странни знаци, провери дали под реда program стои {$codepage utf8}. Ако пак не става, пиши текстовете с латински букви."
     }
    ]
   },
@@ -53,7 +53,7 @@
     },
     {
      "type": "code",
-     "text": "program Stranici;\nvar\n  days, i, pages: integer;\nbegin\n  write('Колко дни? ');\n  readln(days);\n  for i := 1 to days do\n  begin\n    write('Страници за ден ', i, ': ');\n    readln(pages);\n    writeln('Записах ', pages);\n  end;\nend."
+     "text": "program Stranici;\n{$codepage utf8}\nvar\n  days, i, pages: integer;\nbegin\n  write('Колко дни? ');\n  readln(days);\n  for i := 1 to days do\n  begin\n    write('Страници за ден ', i, ': ');\n    readln(pages);\n    writeln('Записах ', pages);\n  end;\nend."
     },
     {
      "type": "text",
@@ -148,7 +148,7 @@
     },
     {
      "type": "code",
-     "text": "program Stranici;\nvar\n  days, i, pages, total, best, bestDay: integer;\n  average: real;\nbegin\n  write('Колко дни? ');\n  readln(days);\n  total := 0;  best := 0;  bestDay := 0;\n  for i := 1 to days do\n  begin\n    write('Страници за ден ', i, ': ');\n    readln(pages);\n    total := total + pages;\n    if pages > best then\n    begin best := pages; bestDay := i; end;\n  end;\n  writeln('Общо: ', total);\n  if days > 0 then\n  begin\n    average := total / days;\n    writeln('Средно на ден: ', average:0:1);\n    writeln('Най-силен ден: ', bestDay, ' (', best, ' стр.)');\n  end;\nend."
+     "text": "program Stranici;\n{$codepage utf8}\nvar\n  days, i, pages, total, best, bestDay: integer;\n  average: real;\nbegin\n  write('Колко дни? ');\n  readln(days);\n  total := 0;  best := 0;  bestDay := 0;\n  for i := 1 to days do\n  begin\n    write('Страници за ден ', i, ': ');\n    readln(pages);\n    total := total + pages;\n    if pages > best then\n    begin best := pages; bestDay := i; end;\n  end;\n  writeln('Общо: ', total);\n  if days > 0 then\n  begin\n    average := total / days;\n    writeln('Средно на ден: ', average:0:1);\n    writeln('Най-силен ден: ', bestDay, ' (', best, ' стр.)');\n  end;\nend."
     },
     {
      "type": "code",
@@ -169,7 +169,7 @@
     },
     {
      "type": "code",
-     "text": "program StraniciCel;\nvar\n  days, i, pages, total, goal, count: integer;\nbegin\n  write('Колко дни? ');\n  readln(days);\n  write('Цел на ден: ');\n  readln(goal);\n  total := 0;\n  count := 0;\n  for i := 1 to days do\n  begin\n    write('Страници за ден ', i, ': ');\n    readln(pages);\n    total := total + pages;\n    if pages >= goal then\n      count := count + 1;\n  end;\n  writeln('Общо: ', total);\n  writeln('Дни с изпълнена цел: ', count, ' от ', days);\nend."
+     "text": "program StraniciCel;\n{$codepage utf8}\nvar\n  days, i, pages, total, goal, count: integer;\nbegin\n  write('Колко дни? ');\n  readln(days);\n  write('Цел на ден: ');\n  readln(goal);\n  total := 0;\n  count := 0;\n  for i := 1 to days do\n  begin\n    write('Страници за ден ', i, ': ');\n    readln(pages);\n    total := total + pages;\n    if pages >= goal then\n      count := count + 1;\n  end;\n  writeln('Общо: ', total);\n  writeln('Дни с изпълнена цел: ', count, ' от ', days);\nend."
     },
     {
      "type": "code",

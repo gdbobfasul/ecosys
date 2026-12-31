@@ -31,7 +31,7 @@
     },
     {
      "type": "code",
-     "text": "program Demo;\nvar\n  a: array[1..5] of integer;\n  f: TextFile;\n  i: integer;\nbegin\n  a[1] := 5; a[2] := 1; a[3] := 4; a[4] := 2; a[5] := 8;\n  \n  // Свързване на променливата f с файла 'rezultat.txt'\n  AssignFile(f, 'rezultat.txt');\n  \n  // Отваряне за запис (създава нов или заличава стар)\n  Rewrite(f);\n  \n  // Запис на първото число\n  WriteLn(f, a[1]);\n  \n  // Затваряне на файла\n  CloseFile(f);\n  \n  WriteLn('Файлът е създаден.');\n  ReadLn;\nend."
+     "text": "program Demo;\n{$codepage utf8}\nvar\n  a: array[1..5] of integer;\n  f: TextFile;\n  i: integer;\nbegin\n  a[1] := 5; a[2] := 1; a[3] := 4; a[4] := 2; a[5] := 8;\n  \n  // Свързване на променливата f с файла 'rezultat.txt'\n  AssignFile(f, 'rezultat.txt');\n  \n  // Отваряне за запис (създава нов или заличава стар)\n  Rewrite(f);\n  \n  // Запис на първото число\n  WriteLn(f, a[1]);\n  \n  // Затваряне на файла\n  CloseFile(f);\n  \n  WriteLn('Файлът е създаден.');\n  ReadLn;\nend."
     },
     {
      "type": "diagram",
@@ -371,7 +371,7 @@
     },
     {
      "type": "code",
-     "text": "program SafeRead;\n{$mode objfpc}{$H+}\nuses SysUtils;\nvar\n  f: TextFile;\n  x: integer;\nbegin\n  AssignFile(f, 'data.txt');\n  try\n    Reset(f);\n    try\n      ReadLn(f, x);\n      WriteLn('Прочетох: ', x);\n    finally\n      CloseFile(f);\n    end;\n  except\n    on E: EInOutError do\n      WriteLn('Грешка с файла: ', E.Message);\n  end;\nend."
+     "text": "program SafeRead;\n{$codepage utf8}\n{$mode objfpc}{$H+}\nuses SysUtils;\nvar\n  f: TextFile;\n  x: integer;\nbegin\n  AssignFile(f, 'data.txt');\n  try\n    Reset(f);\n    try\n      ReadLn(f, x);\n      WriteLn('Прочетох: ', x);\n    finally\n      CloseFile(f);\n    end;\n  except\n    on E: EInOutError do\n      WriteLn('Грешка с файла: ', E.Message);\n  end;\nend."
     },
     {
      "type": "text",

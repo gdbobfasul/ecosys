@@ -17,7 +17,7 @@
     },
     {
      "type": "code",
-     "text": "program hello;\nvar\n  name: string;\nbegin\n  write('Как се казваш? ');\n  readln(name);\n  writeln('Здравей, ', name);\nend."
+     "text": "program hello;\n{$codepage utf8}\nvar\n  name: string;\nbegin\n  write('Как се казваш? ');\n  readln(name);\n  writeln('Здравей, ', name);\nend."
     },
     {
      "type": "code",
@@ -65,7 +65,7 @@
     },
     {
      "type": "code",
-     "text": "program hello;\nvar\n  name: string;\nbegin\n  write('Как се казваш? ');\n  readln(name);\n  writeln('Здравей, ', name);\nend."
+     "text": "program hello;\n{$codepage utf8}\nvar\n  name: string;\nbegin\n  write('Как се казваш? ');\n  readln(name);\n  writeln('Здравей, ', name);\nend."
     },
     {
      "type": "text",
@@ -86,7 +86,7 @@
     },
     {
      "type": "code",
-     "text": "program demo;\nbegin\n  write('Ред 1');\n  write(' Ред 2');\n  writeln;\n  writeln('Ред 3');\nend."
+     "text": "program demo;\n{$codepage utf8}\nbegin\n  write('Ред 1');\n  write(' Ред 2');\n  writeln;\n  writeln('Ред 3');\nend."
     },
     {
      "type": "text",
@@ -141,7 +141,7 @@
     },
     {
      "type": "code",
-     "text": "program read_numbers;\nvar\n  a, b: integer;\n  name: string;\nbegin\n  write('Въведи първо число: ');\n  readln(a);\n  write('Въведи второ число: ');\n  readln(b);\n  write('Въведи име: ');\n  readln(name);\n  writeln('Числата са ', a, ' и ', b);\n  writeln('Името е ', name);\nend."
+     "text": "program read_numbers;\n{$codepage utf8}\nvar\n  a, b: integer;\n  name: string;\nbegin\n  write('Въведи първо число: ');\n  readln(a);\n  write('Въведи второ число: ');\n  readln(b);\n  write('Въведи име: ');\n  readln(name);\n  writeln('Числата са ', a, ' и ', b);\n  writeln('Името е ', name);\nend."
     },
     {
      "type": "text",
@@ -168,7 +168,7 @@
     },
     {
      "type": "code",
-     "text": "program hello;\nvar\n  name: string;\nbegin\n  write('Как се казваш? ');\n  readln(name);\n  writeln('Здравей, ', name);\nend."
+     "text": "program hello;\n{$codepage utf8}\nvar\n  name: string;\nbegin\n  write('Как се казваш? ');\n  readln(name);\n  writeln('Здравей, ', name);\nend."
     },
     {
      "type": "text",
@@ -185,7 +185,7 @@
     },
     {
      "type": "code",
-     "text": "program calculator;\nvar\n  a, b: integer;\nbegin\n  write('Въведи първо число: ');\n  readln(a);\n  write('Въведи второ число: ');\n  readln(b);\n  writeln('Сумата е: ', a + b);\nend."
+     "text": "program calculator;\n{$codepage utf8}\nvar\n  a, b: integer;\nbegin\n  write('Въведи първо число: ');\n  readln(a);\n  write('Въведи второ число: ');\n  readln(b);\n  writeln('Сумата е: ', a + b);\nend."
     },
     {
      "type": "text",
@@ -210,7 +210,7 @@
     },
     {
      "type": "code",
-     "text": "program format_demo;\nvar\n  pi: real;\nbegin\n  pi := 3.14159265;\n  writeln('Без форматиране: ', pi);\n  writeln('Ширина 10, 2 знака: ', pi:10:2);\n  writeln('Ширина 15, 4 знака: ', pi:15:4);\n  writeln('Ширина 0, 3 знака: ', pi:0:3);\nend."
+     "text": "program format_demo;\n{$codepage utf8}\nvar\n  pi: real;\nbegin\n  pi := 3.14159265;\n  writeln('Без форматиране: ', pi);\n  writeln('Ширина 10, 2 знака: ', pi:10:2);\n  writeln('Ширина 15, 4 знака: ', pi:15:4);\n  writeln('Ширина 0, 3 знака: ', pi:0:3);\nend."
     },
     {
      "type": "text",
@@ -300,7 +300,7 @@
     },
     {
      "type": "code",
-     "text": "program error_demo;\nbegin\n  write('Здравей')\n  writeln('Свете');\nend."
+     "text": "program error_demo;\n{$codepage utf8}\nbegin\n  write('Здравей')\n  writeln('Свете');\nend."
     },
     {
      "type": "text",
@@ -308,7 +308,7 @@
     },
     {
      "type": "code",
-     "text": "program input_error;\nvar\n  num: integer;\nbegin\n  write('Въведи число: ');\n  readln(num);\n  writeln('Двойното е: ', num * 2);\nend."
+     "text": "program input_error;\n{$codepage utf8}\nvar\n  num: integer;\nbegin\n  write('Въведи число: ');\n  readln(num);\n  writeln('Двойното е: ', num * 2);\nend."
     },
     {
      "type": "code",
@@ -320,11 +320,11 @@
     },
     {
      "type": "code",
-     "text": "program format_error;\nvar\n  name: string;\n  age: integer;\nbegin\n  name := 'Иван';\n  age := 20;\n  write('Име: ', name);\n  write('Възраст: ', age);\nend."
+     "text": "program format_error;\n{$codepage utf8}\nvar\n  name: string;\n  age: integer;\nbegin\n  name := 'Ivan';\n  age := 20;\n  write('Име: ', name);\n  write('Възраст: ', age);\nend."
     },
     {
      "type": "code",
-     "text": "Име: ИванВъзраст: 20"
+     "text": "Име: IvanВъзраст: 20"
     },
     {
      "type": "text",
@@ -345,7 +345,7 @@
     },
     {
      "type": "code",
-     "text": "program age_calc;\nvar\n  age: integer;\nbegin\n  write('На колко години си? ');\n  readln(age);\n  writeln('След 10 години ще си на ', age + 10);\nend."
+     "text": "program age_calc;\n{$codepage utf8}\nvar\n  age: integer;\nbegin\n  write('На колко години си? ');\n  readln(age);\n  writeln('След 10 години ще си на ', age + 10);\nend."
     },
     {
      "type": "text",
@@ -374,7 +374,7 @@
     },
     {
      "type": "code",
-     "text": "program room_calc;\nvar\n  length, width, area, perimeter: integer;\nbegin\n  write('Въведи дължината: ');\n  readln(length);\n  write('Въведи ширината: ');\n  readln(width);\n  area := length * width;\n  perimeter := 2 * (length + width);\n  writeln('Лицето е: ', area);\n  writeln('Обиколката е: ', perimeter);\nend."
+     "text": "program room_calc;\n{$codepage utf8}\nvar\n  length, width, area, perimeter: integer;\nbegin\n  write('Въведи дължината: ');\n  readln(length);\n  write('Въведи ширината: ');\n  readln(width);\n  area := length * width;\n  perimeter := 2 * (length + width);\n  writeln('Лицето е: ', area);\n  writeln('Обиколката е: ', perimeter);\nend."
     },
     {
      "type": "text",
@@ -399,7 +399,7 @@
     },
     {
      "type": "code",
-     "text": "program calc;\nvar\n  age: integer;\n  name: string;\nbegin\n  write('Въведи възраст: ');\n  readln(age);\n  write('Въведи име: ');\n  readln(name);\n  writeln('Здравей, ', name, '! На ', age, ' години.');\nend."
+     "text": "program calc;\n{$codepage utf8}\nvar\n  age: integer;\n  name: string;\nbegin\n  write('Въведи възраст: ');\n  readln(age);\n  write('Въведи име: ');\n  readln(name);\n  writeln('Здравей, ', name, '! На ', age, ' години.');\nend."
     },
     {
      "type": "diagram",
@@ -472,7 +472,7 @@
     },
     {
      "type": "code",
-     "text": "program demo;\nbegin\n  write('А');\n  write('Б');\n  writeln;\n  writeln('В');\nend."
+     "text": "program demo;\n{$codepage utf8}\nbegin\n  write('А');\n  write('Б');\n  writeln;\n  writeln('В');\nend."
     },
     {
      "type": "code",
@@ -488,7 +488,7 @@
     },
     {
      "type": "code",
-     "text": "program fmt;\nvar\n  x: integer;\n  y: real;\nbegin\n  x := 42;\n  y := 3.14159;\n  writeln('Цяло: ', x:10);\n  writeln('Реално: ', y:10:2);\nend."
+     "text": "program fmt;\n{$codepage utf8}\nvar\n  x: integer;\n  y: real;\nbegin\n  x := 42;\n  y := 3.14159;\n  writeln('Цяло: ', x:10);\n  writeln('Реално: ', y:10:2);\nend."
     },
     {
      "type": "code",

@@ -31,7 +31,7 @@
     },
     {
      "type": "code",
-     "text": "program Garden;\nvar\n  a, b: integer;\nbegin\n  write('Страна a: '); readln(a);\n  write('Страна b: '); readln(b);\n  writeln('Лице: ', a * b, ' кв. м');\n  writeln('Обиколка: ', 2 * (a + b), ' м');\nend."
+     "text": "program Garden;\n{$codepage utf8}\nvar\n  a, b: integer;\nbegin\n  write('Страна a: '); readln(a);\n  write('Страна b: '); readln(b);\n  writeln('Лице: ', a * b, ' кв. м');\n  writeln('Обиколка: ', 2 * (a + b), ' м');\nend."
     },
     {
      "type": "text",
@@ -39,7 +39,7 @@
     },
     {
      "type": "code",
-     "text": "program Eggs;\nvar\n  n, full, rest, need: integer;\nbegin\n  write('Брой яйца: '); readln(n);\n  full := n div 10;\n  rest := n mod 10;\n  need := (10 - rest) mod 10;\n  writeln('Пълни кутии: ', full);\n  writeln('Остават: ', rest);\n  writeln('Нужни до пълна кутия: ', need);\nend."
+     "text": "program Eggs;\n{$codepage utf8}\nvar\n  n, full, rest, need: integer;\nbegin\n  write('Брой яйца: '); readln(n);\n  full := n div 10;\n  rest := n mod 10;\n  need := (10 - rest) mod 10;\n  writeln('Пълни кутии: ', full);\n  writeln('Остават: ', rest);\n  writeln('Нужни до пълна кутия: ', need);\nend."
     },
     {
      "type": "text",
@@ -47,7 +47,7 @@
     },
     {
      "type": "code",
-     "text": "program Marks;\nvar\n  x, y, z: integer;\n  avg: real;\nbegin\n  write('Три оценки: '); readln(x, y, z);\n  avg := (x + y + z) / 3;\n  writeln('Средна: ', avg:0:2);\n  writeln('Закръглена: ', round(avg));\nend."
+     "text": "program Marks;\n{$codepage utf8}\nvar\n  x, y, z: integer;\n  avg: real;\nbegin\n  write('Три оценки: '); readln(x, y, z);\n  avg := (x + y + z) / 3;\n  writeln('Средна: ', avg:0:2);\n  writeln('Закръглена: ', round(avg));\nend."
     },
     {
      "type": "text",
@@ -81,7 +81,7 @@
     },
     {
      "type": "code",
-     "text": "program Digits;\nvar\n  n, h, t, u: integer;\nbegin\n  write('Трицифрено число: '); readln(n);\n  h := n div 100;\n  t := (n div 10) mod 10;\n  u := n mod 10;\n  writeln('Цифри: ', h, ', ', t, ', ', u);\n  writeln('Сбор: ', h + t + u);\n  writeln('Наобратно: ', u * 100 + t * 10 + h);\nend."
+     "text": "program Digits;\n{$codepage utf8}\nvar\n  n, h, t, u: integer;\nbegin\n  write('Трицифрено число: '); readln(n);\n  h := n div 100;\n  t := (n div 10) mod 10;\n  u := n mod 10;\n  writeln('Цифри: ', h, ', ', t, ', ', u);\n  writeln('Сбор: ', h + t + u);\n  writeln('Наобратно: ', u * 100 + t * 10 + h);\nend."
     },
     {
      "type": "text",
@@ -89,7 +89,7 @@
     },
     {
      "type": "code",
-     "text": "program Cinema;\nvar\n  h, m, len, total: integer;\nbegin\n  write('Начален час: '); readln(h);\n  write('Начална минута: '); readln(m);\n  write('Продължителност в минути: '); readln(len);\n  total := (h * 60 + m + len) mod 1440;\n  writeln('Край: ', total div 60, ' ч ', total mod 60, ' мин');\nend."
+     "text": "program Cinema;\n{$codepage utf8}\nvar\n  h, m, len, total: integer;\nbegin\n  write('Начален час: '); readln(h);\n  write('Начална минута: '); readln(m);\n  write('Продължителност в минути: '); readln(len);\n  total := (h * 60 + m + len) mod 1440;\n  writeln('Край: ', total div 60, ' ч ', total mod 60, ' мин');\nend."
     },
     {
      "type": "text",
@@ -97,7 +97,7 @@
     },
     {
      "type": "code",
-     "text": "program Tiles;\nvar\n  len, wid, side: integer;\n  along, across, tiles, boxes: integer;\nbegin\n  write('Дължина, ширина, плочка (см): ');\n  readln(len, wid, side);\n  along := (len + side - 1) div side;\n  across := (wid + side - 1) div side;\n  tiles := along * across;\n  boxes := (tiles + 9) div 10;\n  writeln('Плочки: ', tiles);\n  writeln('Кутии: ', boxes);\n  writeln('Остават: ', boxes * 10 - tiles);\nend."
+     "text": "program TileFloor;\n{$codepage utf8}\nvar\n  len, wid, side: integer;\n  along, across, tiles, boxes: integer;\nbegin\n  write('Дължина, ширина, плочка (см): ');\n  readln(len, wid, side);\n  along := (len + side - 1) div side;\n  across := (wid + side - 1) div side;\n  tiles := along * across;\n  boxes := (tiles + 9) div 10;\n  writeln('Плочки: ', tiles);\n  writeln('Кутии: ', boxes);\n  writeln('Остават: ', boxes * 10 - tiles);\nend."
     },
     {
      "type": "text",

@@ -40,7 +40,7 @@
     },
     {
      "type": "code",
-     "text": "program BookInfo;\ntype\n  TBook = record\n    Title: string[40];\n    Pages: integer;\n  end;\nvar\n  b: TBook;\nbegin\n  Write('Заглавие: ');\n  ReadLn(b.Title);\n  Write('Страници: ');\n  ReadLn(b.Pages);\n  if b.Pages > 300 then\n    WriteLn(b.Title, ' е дебела книга.')\n  else\n    WriteLn(b.Title, ' е тънка книга.');\nend."
+     "text": "program BookInfo;\n{$codepage utf8}\ntype\n  TBook = record\n    Title: string[40];\n    Pages: integer;\n  end;\nvar\n  b: TBook;\nbegin\n  Write('Заглавие: ');\n  ReadLn(b.Title);\n  Write('Страници: ');\n  ReadLn(b.Pages);\n  if b.Pages > 300 then\n    WriteLn(b.Title, ' е дебела книга.')\n  else\n    WriteLn(b.Title, ' е тънка книга.');\nend."
     },
     {
      "type": "text",
@@ -52,7 +52,7 @@
     },
     {
      "type": "code",
-     "text": "program TopPrice;\ntype\n  TItem = record\n    Name: string[20];\n    Price: integer;\n  end;\nvar\n  items: array[1..3] of TItem;\n  i, best: integer;\nbegin\n  for i := 1 to 3 do\n  begin\n    Write('Име: ');\n    ReadLn(items[i].Name);\n    Write('Цена: ');\n    ReadLn(items[i].Price);\n  end;\n  best := 1;\n  for i := 2 to 3 do\n    if items[i].Price > items[best].Price then\n      best := i;\n  WriteLn('Най-скъпо: ', items[best].Name, ' - ', items[best].Price);\nend."
+     "text": "program TopPrice;\n{$codepage utf8}\ntype\n  TItem = record\n    Name: string[20];\n    Price: integer;\n  end;\nvar\n  items: array[1..3] of TItem;\n  i, best: integer;\nbegin\n  for i := 1 to 3 do\n  begin\n    Write('Име: ');\n    ReadLn(items[i].Name);\n    Write('Цена: ');\n    ReadLn(items[i].Price);\n  end;\n  best := 1;\n  for i := 2 to 3 do\n    if items[i].Price > items[best].Price then\n      best := i;\n  WriteLn('Най-скъпо: ', items[best].Name, ' - ', items[best].Price);\nend."
     },
     {
      "type": "text",
@@ -111,7 +111,7 @@
     },
     {
      "type": "code",
-     "text": "program SplitLine;\n{$mode objfpc}{$H+}\nuses SysUtils;\nvar\n  line, club: string;\n  p, members: integer;\nbegin\n  Write('Ред (клуб;брой): ');\n  ReadLn(line);\n  p := Pos(';', line);\n  if p = 0 then\n    WriteLn('Липсва точка и запетая.')\n  else\n  begin\n    club := Copy(line, 1, p - 1);\n    members := StrToIntDef(Trim(Copy(line, p + 1, Length(line) - p)), -1);\n    if members < 0 then\n      WriteLn('Броят не е верен.')\n    else\n      WriteLn('Клуб: ', club, ', членове: ', members);\n  end;\nend."
+     "text": "program SplitLine;\n{$codepage utf8}\n{$mode objfpc}{$H+}\nuses SysUtils;\nvar\n  line, club: string;\n  p, members: integer;\nbegin\n  Write('Ред (клуб;брой): ');\n  ReadLn(line);\n  p := Pos(';', line);\n  if p = 0 then\n    WriteLn('Липсва точка и запетая.')\n  else\n  begin\n    club := Copy(line, 1, p - 1);\n    members := StrToIntDef(Trim(Copy(line, p + 1, Length(line) - p)), -1);\n    if members < 0 then\n      WriteLn('Броят не е верен.')\n    else\n      WriteLn('Клуб: ', club, ', членове: ', members);\n  end;\nend."
     },
     {
      "type": "text",
@@ -123,7 +123,7 @@
     },
     {
      "type": "code",
-     "text": "program Jumps;\n{$mode objfpc}{$H+}\nvar\n  f: TextFile;\n  i, x, best: integer;\nbegin\n  Assign(f, 'jumps.txt');\n  Rewrite(f);\n  for i := 1 to 4 do\n  begin\n    Write('Скок ', i, ' в см: ');\n    ReadLn(x);\n    WriteLn(f, x);\n  end;\n  Close(f);\n  best := 0;\n  Reset(f);\n  while not Eof(f) do\n  begin\n    ReadLn(f, x);\n    if x > best then best := x;\n  end;\n  Close(f);\n  WriteLn('Най-добър скок: ', best, ' см');\nend."
+     "text": "program Jumps;\n{$codepage utf8}\n{$mode objfpc}{$H+}\nvar\n  f: TextFile;\n  i, x, best: integer;\nbegin\n  Assign(f, 'jumps.txt');\n  Rewrite(f);\n  for i := 1 to 4 do\n  begin\n    Write('Скок ', i, ' в см: ');\n    ReadLn(x);\n    WriteLn(f, x);\n  end;\n  Close(f);\n  best := 0;\n  Reset(f);\n  while not Eof(f) do\n  begin\n    ReadLn(f, x);\n    if x > best then best := x;\n  end;\n  Close(f);\n  WriteLn('Най-добър скок: ', best, ' см');\nend."
     },
     {
      "type": "text",

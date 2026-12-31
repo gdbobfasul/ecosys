@@ -127,7 +127,7 @@
     },
     {
      "type": "code",
-     "text": "program Excursion;\nvar\n  students, seats, busPrice: integer;\n  fullBuses, rest, buses, total: integer;\n  perStudent: real;\nbegin\n  write('Брой ученици: ');\n  readln(students);\n  write('Места в един автобус: ');\n  readln(seats);\n  write('Цена на един автобус (евро): ');\n  readln(busPrice);\n\n  fullBuses := students div seats;\n  rest := students mod seats;\n  buses := (students + seats - 1) div seats;\n  total := buses * busPrice;\n  perStudent := total / students;\n\n  writeln('Пълни автобуси: ', fullBuses);\n  writeln('Ученици извън тях: ', rest);\n  writeln('Нужни автобуси: ', buses);\n  writeln('Обща цена: ', total, ' евро');\n  writeln('На ученик: ', perStudent:0:2, ' евро');\nend."
+     "text": "program Excursion;\n{$codepage utf8}\nvar\n  students, seats, busPrice: integer;\n  fullBuses, rest, buses, total: integer;\n  perStudent: real;\nbegin\n  write('Брой ученици: ');\n  readln(students);\n  write('Места в един автобус: ');\n  readln(seats);\n  write('Цена на един автобус (евро): ');\n  readln(busPrice);\n\n  fullBuses := students div seats;\n  rest := students mod seats;\n  buses := (students + seats - 1) div seats;\n  total := buses * busPrice;\n  perStudent := total / students;\n\n  writeln('Пълни автобуси: ', fullBuses);\n  writeln('Ученици извън тях: ', rest);\n  writeln('Нужни автобуси: ', buses);\n  writeln('Обща цена: ', total, ' евро');\n  writeln('На ученик: ', perStudent:0:2, ' евро');\nend."
     },
     {
      "type": "text",
@@ -192,7 +192,7 @@
     },
     {
      "type": "code",
-     "text": "program Excursion2;\nvar\n  students, teachers, people, seats, busPrice: integer;\n  buses, total, empty: integer;\n  perStudent: real;\nbegin\n  write('Брой ученици: '); readln(students);\n  write('Брой учители: '); readln(teachers);\n  write('Места в един автобус: '); readln(seats);\n  write('Цена на един автобус (евро): '); readln(busPrice);\n  people := students + teachers;\n  buses := (people + seats - 1) div seats;\n  empty := buses * seats - people;\n  total := buses * busPrice;\n  perStudent := total / students;\n  writeln('Нужни автобуси: ', buses);\n  writeln('Свободни места: ', empty);\n  writeln('Обща цена: ', total, ' евро');\n  writeln('На ученик: ', perStudent:0:2, ' евро');\nend."
+     "text": "program Excursion2;\n{$codepage utf8}\nvar\n  students, teachers, people, seats, busPrice: integer;\n  buses, total, empty: integer;\n  perStudent: real;\nbegin\n  write('Брой ученици: '); readln(students);\n  write('Брой учители: '); readln(teachers);\n  write('Места в един автобус: '); readln(seats);\n  write('Цена на един автобус (евро): '); readln(busPrice);\n  people := students + teachers;\n  buses := (people + seats - 1) div seats;\n  empty := buses * seats - people;\n  total := buses * busPrice;\n  perStudent := total / students;\n  writeln('Нужни автобуси: ', buses);\n  writeln('Свободни места: ', empty);\n  writeln('Обща цена: ', total, ' евро');\n  writeln('На ученик: ', perStudent:0:2, ' евро');\nend."
     },
     {
      "type": "text",

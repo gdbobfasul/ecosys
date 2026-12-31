@@ -45,7 +45,7 @@
     },
     {
      "type": "code",
-     "text": "program EvenOdd;\nvar\n  a: array[1..6] of integer;\n  i, evenCount: integer;\nbegin\n  evenCount := 0;\n  for i := 1 to 6 do\n  begin\n    readln(a[i]);\n    if a[i] mod 2 = 0 then\n      evenCount := evenCount + 1;\n  end;\n  writeln('Четни: ', evenCount);\n  writeln('Нечетни: ', 6 - evenCount);\nend."
+     "text": "program EvenOdd;\n{$codepage utf8}\nvar\n  a: array[1..6] of integer;\n  i, evenCount: integer;\nbegin\n  evenCount := 0;\n  for i := 1 to 6 do\n  begin\n    readln(a[i]);\n    if a[i] mod 2 = 0 then\n      evenCount := evenCount + 1;\n  end;\n  writeln('Четни: ', evenCount);\n  writeln('Нечетни: ', 6 - evenCount);\nend."
     },
     {
      "type": "text",
@@ -53,7 +53,7 @@
     },
     {
      "type": "code",
-     "text": "program Search;\nvar\n  a: array[1..6] of integer;\n  i, x, place: integer;\nbegin\n  for i := 1 to 6 do\n    readln(a[i]);\n  write('Търсено: ');\n  readln(x);\n  place := 0;\n  i := 1;\n  while (i <= 6) and (place = 0) do\n  begin\n    if a[i] = x then place := i;\n    i := i + 1;\n  end;\n  if place = 0 then writeln('Няма го')\n  else writeln('Място: ', place);\nend."
+     "text": "program Search;\n{$codepage utf8}\nvar\n  a: array[1..6] of integer;\n  i, x, place: integer;\nbegin\n  for i := 1 to 6 do\n    readln(a[i]);\n  write('Търсено: ');\n  readln(x);\n  place := 0;\n  i := 1;\n  while (i <= 6) and (place = 0) do\n  begin\n    if a[i] = x then place := i;\n    i := i + 1;\n  end;\n  if place = 0 then writeln('Няма го')\n  else writeln('Място: ', place);\nend."
     },
     {
      "type": "text",
@@ -101,7 +101,7 @@
     },
     {
      "type": "code",
-     "text": "program Sorted;\nvar\n  a: array[1..5] of integer;\n  i: integer;\n  ok: boolean;\nbegin\n  for i := 1 to 5 do readln(a[i]);\n  ok := true;\n  for i := 1 to 4 do\n    if a[i] > a[i + 1] then ok := false;\n  if ok then writeln('Подредени са')\n  else writeln('Не са подредени');\nend."
+     "text": "program Sorted;\n{$codepage utf8}\nvar\n  a: array[1..5] of integer;\n  i: integer;\n  ok: boolean;\nbegin\n  for i := 1 to 5 do readln(a[i]);\n  ok := true;\n  for i := 1 to 4 do\n    if a[i] > a[i + 1] then ok := false;\n  if ok then writeln('Подредени са')\n  else writeln('Не са подредени');\nend."
     },
     {
      "type": "text",
@@ -109,7 +109,7 @@
     },
     {
      "type": "code",
-     "text": "program Dice;\nvar\n  count: array[1..6] of integer;\n  i, roll: integer;\nbegin\n  for i := 1 to 6 do count[i] := 0;\n  for i := 1 to 10 do\n  begin\n    repeat\n      write('Хвърляне ', i, ': ');\n      readln(roll);\n    until (roll >= 1) and (roll <= 6);\n    count[roll] := count[roll] + 1;\n  end;\n  for i := 1 to 6 do\n    writeln(i, ' -> ', count[i], ' пъти');\nend."
+     "text": "program Dice;\n{$codepage utf8}\nvar\n  count: array[1..6] of integer;\n  i, roll: integer;\nbegin\n  for i := 1 to 6 do count[i] := 0;\n  for i := 1 to 10 do\n  begin\n    repeat\n      write('Хвърляне ', i, ': ');\n      readln(roll);\n    until (roll >= 1) and (roll <= 6);\n    count[roll] := count[roll] + 1;\n  end;\n  for i := 1 to 6 do\n    writeln(i, ' -> ', count[i], ' пъти');\nend."
     },
     {
      "type": "text",

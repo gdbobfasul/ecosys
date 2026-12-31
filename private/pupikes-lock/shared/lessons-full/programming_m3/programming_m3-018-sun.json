@@ -31,7 +31,7 @@
    "blocks": [
     {
      "type": "code",
-     "text": "program Voda;\nvar\n  t: Integer;\nbegin\n  write('Градуси: '); readln(t);\n  if t <= 0 then\n    writeln('Водата замръзва')\n  else\n    writeln('Водата не замръзва');\nend."
+     "text": "program Voda;\n{$codepage utf8}\nvar\n  t: Integer;\nbegin\n  write('Градуси: '); readln(t);\n  if t <= 0 then\n    writeln('Водата замръзва')\n  else\n    writeln('Водата не замръзва');\nend."
     },
     {
      "type": "text",
@@ -39,7 +39,7 @@
     },
     {
      "type": "code",
-     "text": "program Golyamo;\nvar\n  a, b: Integer;\nbegin\n  write('Първо: '); readln(a);\n  write('Второ: '); readln(b);\n  if a > b then\n    writeln('По-голямо: ', a)\n  else if b > a then\n    writeln('По-голямо: ', b)\n  else\n    writeln('Равни са');\nend."
+     "text": "program Golyamo;\n{$codepage utf8}\nvar\n  a, b: Integer;\nbegin\n  write('Първо: '); readln(a);\n  write('Второ: '); readln(b);\n  if a > b then\n    writeln('По-голямо: ', a)\n  else if b > a then\n    writeln('По-голямо: ', b)\n  else\n    writeln('Равни са');\nend."
     },
     {
      "type": "text",
@@ -47,7 +47,7 @@
     },
     {
      "type": "code",
-     "text": "program Yaitsa;\nvar\n  n, boxes, rest: Integer;\nbegin\n  write('Брой яйца: '); readln(n);\n  boxes := n div 6;\n  rest := n mod 6;\n  writeln('Пълни кутии: ', boxes);\n  if rest = 0 then\n    writeln('Няма остатък')\n  else\n    writeln('Остават: ', rest);\nend."
+     "text": "program Yaitsa;\n{$codepage utf8}\nvar\n  n, boxes, rest: Integer;\nbegin\n  write('Брой яйца: '); readln(n);\n  boxes := n div 6;\n  rest := n mod 6;\n  writeln('Пълни кутии: ', boxes);\n  if rest = 0 then\n    writeln('Няма остатък')\n  else\n    writeln('Остават: ', rest);\nend."
     },
     {
      "type": "text",
@@ -55,7 +55,7 @@
     },
     {
      "type": "code",
-     "text": "program Sezon;\nvar\n  m: Integer;\nbegin\n  write('Месец (1-12): '); readln(m);\n  case m of\n    12, 1, 2: writeln('Зима');\n    3..5: writeln('Пролет');\n    6..8: writeln('Лято');\n    9..11: writeln('Есен');\n  else\n    writeln('Няма такъв месец');\n  end;\nend."
+     "text": "program Sezon;\n{$codepage utf8}\nvar\n  m: Integer;\nbegin\n  write('Месец (1-12): '); readln(m);\n  case m of\n    12, 1, 2: writeln('Зима');\n    3..5: writeln('Пролет');\n    6..8: writeln('Лято');\n    9..11: writeln('Есен');\n  else\n    writeln('Няма такъв месец');\n  end;\nend."
     },
     {
      "type": "text",
@@ -130,7 +130,7 @@
    "blocks": [
     {
      "type": "code",
-     "text": "program VidZnak;\nvar\n  c: Char;\nbegin\n  write('Символ: '); readln(c);\n  case c of\n    '0'..'9': writeln('Цифра');\n    'a'..'z': writeln('Малка буква');\n    'A'..'Z': writeln('Главна буква');\n  else\n    writeln('Друг знак');\n  end;\nend."
+     "text": "program VidZnak;\n{$codepage utf8}\nvar\n  c: Char;\nbegin\n  write('Символ: '); readln(c);\n  case c of\n    '0'..'9': writeln('Цифра');\n    'a'..'z': writeln('Малка буква');\n    'A'..'Z': writeln('Главна буква');\n  else\n    writeln('Друг знак');\n  end;\nend."
     },
     {
      "type": "text",
@@ -138,7 +138,7 @@
     },
     {
      "type": "code",
-     "text": "program Triagalnik;\nvar\n  a, b, c: Integer;\nbegin\n  readln(a); readln(b); readln(c);\n  if (a + b > c) and (a + c > b) and (b + c > a) then\n  begin\n    if (a = b) and (b = c) then\n      writeln('Равностранен')\n    else if (a = b) or (b = c) or (a = c) then\n      writeln('Равнобедрен')\n    else\n      writeln('Разностранен');\n  end\n  else\n    writeln('Не е триъгълник');\nend."
+     "text": "program Triagalnik;\n{$codepage utf8}\nvar\n  a, b, c: Integer;\nbegin\n  readln(a); readln(b); readln(c);\n  if (a + b > c) and (a + c > b) and (b + c > a) then\n  begin\n    if (a = b) and (b = c) then\n      writeln('Равностранен')\n    else if (a = b) or (b = c) or (a = c) then\n      writeln('Равнобедрен')\n    else\n      writeln('Разностранен');\n  end\n  else\n    writeln('Не е триъгълник');\nend."
     },
     {
      "type": "text",
@@ -146,7 +146,7 @@
     },
     {
      "type": "code",
-     "text": "program Visokosna;\nvar\n  year: Integer;\nbegin\n  write('Година: '); readln(year);\n  if ((year mod 4 = 0) and (year mod 100 <> 0))\n     or (year mod 400 = 0) then\n    writeln('Високосна')\n  else\n    writeln('Не е високосна');\nend."
+     "text": "program Visokosna;\n{$codepage utf8}\nvar\n  year: Integer;\nbegin\n  write('Година: '); readln(year);\n  if ((year mod 4 = 0) and (year mod 100 <> 0))\n     or (year mod 400 = 0) then\n    writeln('Високосна')\n  else\n    writeln('Не е високосна');\nend."
     },
     {
      "type": "text",

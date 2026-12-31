@@ -142,7 +142,7 @@
     },
     {
      "type": "code",
-     "text": "program LengthExample;\nvar\n  name: string[20];\nbegin\n  name := 'Ivan';\n  writeln('Дължина: ', length(name));\n  name := 'Ivan Petrov';\n  writeln('Нова дължина: ', length(name));\nend."
+     "text": "program LengthExample;\n{$codepage utf8}\nvar\n  name: string[20];\nbegin\n  name := 'Ivan';\n  writeln('Дължина: ', length(name));\n  name := 'Ivan Petrov';\n  writeln('Нова дължина: ', length(name));\nend."
     },
     {
      "type": "text",
@@ -164,7 +164,7 @@
     },
     {
      "type": "code",
-     "text": "program CheckLength;\nvar\n  s: string[5];\nbegin\n  s := 'ABCDE';\n  writeln('Дължина: ', length(s));\n  s := 'ABCDEF';\n  writeln('След отрязване: ', s);\n  writeln('Дължина: ', length(s));\nend."
+     "text": "program CheckLength;\n{$codepage utf8}\nvar\n  s: string[5];\nbegin\n  s := 'ABCDE';\n  writeln('Дължина: ', length(s));\n  s := 'ABCDEF';\n  writeln('След отрязване: ', s);\n  writeln('Дължина: ', length(s));\nend."
     },
     {
      "type": "text",
@@ -224,7 +224,7 @@
     },
     {
      "type": "code",
-     "text": "program FindChar;\nvar\n  s: string;\n  p: integer;\nbegin\n  s := 'Pascal';\n  p := pos('a', s);\n  if p > 0 then\n    writeln('Намерено на позиция: ', p)\n  else\n    writeln('Не е намерено');\nend."
+     "text": "program FindChar;\n{$codepage utf8}\nvar\n  s: string;\n  p: integer;\nbegin\n  s := 'Pascal';\n  p := pos('a', s);\n  if p > 0 then\n    writeln('Намерено на позиция: ', p)\n  else\n    writeln('Не е намерено');\nend."
     },
     {
      "type": "text",
@@ -302,7 +302,7 @@
     },
     {
      "type": "code",
-     "text": "program CompareStrings;\nvar\n  a, b: string;\nbegin\n  a := 'apple';\n  b := 'banana';\n  \n  if a < b then\n    writeln('a е по-малко от b')\n  else\n    writeln('a не е по-малко от b');\n\n  if a = 'apple' then\n    writeln('a е точно apple');\nend."
+     "text": "program CompareStrings;\n{$codepage utf8}\nvar\n  a, b: string;\nbegin\n  a := 'apple';\n  b := 'banana';\n  \n  if a < b then\n    writeln('a е по-малко от b')\n  else\n    writeln('a не е по-малко от b');\n\n  if a = 'apple' then\n    writeln('a е точно apple');\nend."
     },
     {
      "type": "text",
@@ -310,7 +310,7 @@
     },
     {
      "type": "code",
-     "text": "program ComparePrefix;\nvar\n  s1, s2: string;\nbegin\n  s1 := 'car';\n  s2 := 'card';\n  \n  if s1 < s2 then\n    writeln('s1 е по-малко от s2')\n  else if s1 > s2 then\n    writeln('s1 е по-голямо от s2')\n  else\n    writeln('сравнението е равно');\nend."
+     "text": "program ComparePrefix;\n{$codepage utf8}\nvar\n  s1, s2: string;\nbegin\n  s1 := 'car';\n  s2 := 'card';\n  \n  if s1 < s2 then\n    writeln('s1 е по-малко от s2')\n  else if s1 > s2 then\n    writeln('s1 е по-голямо от s2')\n  else\n    writeln('сравнението е равно');\nend."
     },
     {
      "type": "text",
@@ -331,7 +331,7 @@
     },
     {
      "type": "code",
-     "text": "program ChangeChar;\nvar\n  s: string;\nbegin\n  s := 'pascal';\n  writeln('Преди промяна: ', s);\n  \n  s[1] := 'P';\n  writeln('След промяна: ', s);\n  \n  s[length(s)] := '!';\n  writeln('След втора промяна: ', s);\nend."
+     "text": "program ChangeChar;\n{$codepage utf8}\nvar\n  s: string;\nbegin\n  s := 'pascal';\n  writeln('Преди промяна: ', s);\n  \n  s[1] := 'P';\n  writeln('След промяна: ', s);\n  \n  s[length(s)] := '!';\n  writeln('След втора промяна: ', s);\nend."
     },
     {
      "type": "text",

@@ -93,11 +93,11 @@
     },
     {
      "type": "code",
-     "text": "program IndexDemo;\nvar\n  nums: array[1..4] of integer;\n  i: integer;\nbegin\n  nums[1] := 10;\n  nums[2] := 20;\n  nums[3] := 30;\n  nums[4] := 40;\n  \n  writeln('Първи елемент: ', nums[1]);\n  writeln('Трети елемент: ', nums[3]);\n  \n  for i := 1 to 4 do\n    writeln('Елемент ', i, ': ', nums[i]);\nend."
+     "text": "program IndexDemo;\n{$codepage utf8}\nvar\n  nums: array[1..4] of integer;\n  i: integer;\nbegin\n  nums[1] := 10;\n  nums[2] := 20;\n  nums[3] := 30;\n  nums[4] := 40;\n  \n  writeln('Първи елемент: ', nums[1]);\n  writeln('Трети елемент: ', nums[3]);\n  \n  for i := 1 to 4 do\n    writeln('Елемент ', i, ': ', nums[i]);\nend."
     },
     {
      "type": "code",
-     "text": "program DynamicIndex;\nvar\n  data: array[1..3] of real;\n  idx: integer;\nbegin\n  data[1] := 1.5;\n  data[2] := 2.5;\n  data[3] := 3.5;\n  \n  idx := 2;\n  writeln('Стойност на индекс ', idx, ': ', data[idx]:0:1);\n  \n  idx := idx + 1;\n  writeln('Стойност на индекс ', idx, ': ', data[idx]:0:1);\nend."
+     "text": "program DynamicIndex;\n{$codepage utf8}\nvar\n  data: array[1..3] of real;\n  idx: integer;\nbegin\n  data[1] := 1.5;\n  data[2] := 2.5;\n  data[3] := 3.5;\n  \n  idx := 2;\n  writeln('Стойност на индекс ', idx, ': ', data[idx]:0:1);\n  \n  idx := idx + 1;\n  writeln('Стойност на индекс ', idx, ': ', data[idx]:0:1);\nend."
     },
     {
      "type": "code",
@@ -139,7 +139,7 @@
     },
     {
      "type": "code",
-     "text": "program ReadArray;\nvar\n  numbers: array[1..5] of integer;\n  i: integer;\nbegin\n  for i := 1 to 5 do\n  begin\n    write('Въведи число ', i, ': ');\n    readln(numbers[i]);\n  end;\nend."
+     "text": "program ReadArray;\n{$codepage utf8}\nvar\n  numbers: array[1..5] of integer;\n  i: integer;\nbegin\n  for i := 1 to 5 do\n  begin\n    write('Въведи число ', i, ': ');\n    readln(numbers[i]);\n  end;\nend."
     },
     {
      "type": "code",
@@ -316,7 +316,7 @@
     },
     {
      "type": "code",
-     "text": "program AvgCalc;\nvar\n  arr: array[1..5] of integer;\n  sum, i: integer;\n  avg: real;\nbegin\n  sum := 0;\n  for i := 1 to 5 do\n  begin\n    write('Число ', i, ': ');\n    readln(arr[i]);\n    sum := sum + arr[i];\n  end;\n  avg := sum / 5;\n  writeln('Сбор: ', sum);\n  writeln('Средно: ', avg:0:2);\nend."
+     "text": "program AvgCalc;\n{$codepage utf8}\nvar\n  arr: array[1..5] of integer;\n  sum, i: integer;\n  avg: real;\nbegin\n  sum := 0;\n  for i := 1 to 5 do\n  begin\n    write('Число ', i, ': ');\n    readln(arr[i]);\n    sum := sum + arr[i];\n  end;\n  avg := sum / 5;\n  writeln('Сбор: ', sum);\n  writeln('Средно: ', avg:0:2);\nend."
     },
     {
      "type": "code",
@@ -437,7 +437,7 @@
     },
     {
      "type": "code",
-     "text": "program Vowels;\nvar\n  chars: array[1..3] of char;\n  i: integer;\nbegin\n  for i := 1 to 3 do\n    readln(chars[i]);\n  \n  for i := 1 to 3 do\n  begin\n    if (chars[i] = 'a') or (chars[i] = 'o') or (chars[i] = 'u') then\n      writeln('Гласна: ', chars[i]);\n  end;\nend."
+     "text": "program Vowels;\n{$codepage utf8}\nvar\n  chars: array[1..3] of char;\n  i: integer;\nbegin\n  for i := 1 to 3 do\n    readln(chars[i]);\n  \n  for i := 1 to 3 do\n  begin\n    if (chars[i] = 'a') or (chars[i] = 'o') or (chars[i] = 'u') then\n      writeln('Гласна: ', chars[i]);\n  end;\nend."
     },
     {
      "type": "text",
@@ -463,7 +463,7 @@
     },
     {
      "type": "code",
-     "text": "program Review;\nvar\n  arr: array[1..3] of integer;\n  i, sum, max, min: integer;\nbegin\n  for i := 1 to 3 do\n    readln(arr[i]);\n  sum := 0;\n  max := arr[1];\n  min := arr[1];\n  for i := 1 to 3 do\n  begin\n    sum := sum + arr[i];\n    if arr[i] > max then max := arr[i];\n    if arr[i] < min then min := arr[i];\n  end;\n  writeln('Сбор: ', sum);\n  writeln('Най-голямо: ', max);\n  writeln('Най-малко: ', min);\nend."
+     "text": "program Review;\n{$codepage utf8}\nvar\n  arr: array[1..3] of integer;\n  i, sum, max, min: integer;\nbegin\n  for i := 1 to 3 do\n    readln(arr[i]);\n  sum := 0;\n  max := arr[1];\n  min := arr[1];\n  for i := 1 to 3 do\n  begin\n    sum := sum + arr[i];\n    if arr[i] > max then max := arr[i];\n    if arr[i] < min then min := arr[i];\n  end;\n  writeln('Сбор: ', sum);\n  writeln('Най-голямо: ', max);\n  writeln('Най-малко: ', min);\nend."
     },
     {
      "type": "text",

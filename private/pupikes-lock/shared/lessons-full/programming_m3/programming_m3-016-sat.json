@@ -23,7 +23,7 @@
     },
     {
      "type": "code",
-     "text": "program recall;\nvar\n  city: string;\n  n: integer;\nbegin\n  write('Твоят град: ');\n  readln(city);\n  write('Число: ');\n  readln(n);\n  writeln('Здравей от ', city);\n  writeln('[', n:6, ']');\n  writeln('[', n / 4:0:2, ']');\nend."
+     "text": "program recall;\n{$codepage utf8}\nvar\n  city: string;\n  n: integer;\nbegin\n  write('Твоят град: ');\n  readln(city);\n  write('Число: ');\n  readln(n);\n  writeln('Здравей от ', city);\n  writeln('[', n:6, ']');\n  writeln('[', n / 4:0:2, ']');\nend."
     },
     {
      "type": "text",
@@ -85,7 +85,7 @@
     },
     {
      "type": "code",
-     "text": "program receipt;\nvar\n  item: string;\n  price, total: real;\n  qty: integer;\nbegin\n  write('Артикул: ');\n  readln(item);\n  write('Единична цена: ');\n  readln(price);\n  write('Брой: ');\n  readln(qty);\n  total := price * qty;\n  writeln('Купуваш: ', item);\n  writeln('Общо: ', total:0:2, ' евро');\nend."
+     "text": "program receipt;\n{$codepage utf8}\nvar\n  item: string;\n  price, total: real;\n  qty: integer;\nbegin\n  write('Артикул: ');\n  readln(item);\n  write('Единична цена: ');\n  readln(price);\n  write('Брой: ');\n  readln(qty);\n  total := price * qty;\n  writeln('Купуваш: ', item);\n  writeln('Общо: ', total:0:2, ' евро');\nend."
     },
     {
      "type": "text",
@@ -110,7 +110,7 @@
     },
     {
      "type": "code",
-     "text": "program receipt2;\nvar\n  item: string;\n  price, total, paid, change: real;\n  qty: integer;\nbegin\n  write('Артикул: ');\n  readln(item);\n  write('Единична цена: ');\n  readln(price);\n  write('Брой: ');\n  readln(qty);\n  write('Платени пари: ');\n  readln(paid);\n  total := price * qty;\n  change := paid - total;\n  writeln('----- БЕЛЕЖКА -----');\n  writeln('Артикул: ', item);\n  writeln('Цена:   ', price:8:2);\n  writeln('Брой:   ', qty:8);\n  writeln('Общо:   ', total:8:2);\n  writeln('Платено:', paid:8:2);\n  writeln('Ресто:  ', change:8:2);\n  writeln('-------------------');\nend."
+     "text": "program receipt2;\n{$codepage utf8}\nvar\n  item: string;\n  price, total, paid, change: real;\n  qty: integer;\nbegin\n  write('Артикул: ');\n  readln(item);\n  write('Единична цена: ');\n  readln(price);\n  write('Брой: ');\n  readln(qty);\n  write('Платени пари: ');\n  readln(paid);\n  total := price * qty;\n  change := paid - total;\n  writeln('----- БЕЛЕЖКА -----');\n  writeln('Артикул: ', item);\n  writeln('Цена:   ', price:8:2);\n  writeln('Брой:   ', qty:8);\n  writeln('Общо:   ', total:8:2);\n  writeln('Платено:', paid:8:2);\n  writeln('Ресто:  ', change:8:2);\n  writeln('-------------------');\nend."
     },
     {
      "type": "text",
@@ -166,7 +166,7 @@
    "blocks": [
     {
      "type": "code",
-     "text": "program receipt3;\nvar\n  item1, item2: string;\n  price1, price2, sum1, sum2: real;\n  total, paid, change: real;\n  qty1, qty2: integer;\nbegin\n  write('Артикул 1: '); readln(item1);\n  write('Цена: '); readln(price1);\n  write('Брой: '); readln(qty1);\n  write('Артикул 2: '); readln(item2);\n  write('Цена: '); readln(price2);\n  write('Брой: '); readln(qty2);\n  write('Платени пари: '); readln(paid);\n  sum1 := price1 * qty1;\n  sum2 := price2 * qty2;\n  total := sum1 + sum2;\n  change := paid - total;\n  writeln(item1, ': ', sum1:0:2);\n  writeln(item2, ': ', sum2:0:2);\n  writeln('Общо:   ', total:8:2);\n  writeln('Платено:', paid:8:2);\n  writeln('Ресто:  ', change:8:2);\nend."
+     "text": "program receipt3;\n{$codepage utf8}\nvar\n  item1, item2: string;\n  price1, price2, sum1, sum2: real;\n  total, paid, change: real;\n  qty1, qty2: integer;\nbegin\n  write('Артикул 1: '); readln(item1);\n  write('Цена: '); readln(price1);\n  write('Брой: '); readln(qty1);\n  write('Артикул 2: '); readln(item2);\n  write('Цена: '); readln(price2);\n  write('Брой: '); readln(qty2);\n  write('Платени пари: '); readln(paid);\n  sum1 := price1 * qty1;\n  sum2 := price2 * qty2;\n  total := sum1 + sum2;\n  change := paid - total;\n  writeln(item1, ': ', sum1:0:2);\n  writeln(item2, ': ', sum2:0:2);\n  writeln('Общо:   ', total:8:2);\n  writeln('Платено:', paid:8:2);\n  writeln('Ресто:  ', change:8:2);\nend."
     },
     {
      "type": "text",
@@ -203,7 +203,7 @@
     },
     {
      "type": "text",
-     "text": "Съобщението е String exceeds line: текстът стига до края на реда, без да е затворен. Правилно е write('Брой: ');\nГрешка 4: сбъркано име, например totl вместо total. Съобщението е Identifier not found \"totl\". Сравни името с това във var.\nГрешка 5: сметката стои преди readln(qty). Няма съобщение, но сумата е грешна, обикновено 0.00. Премести сметката след всички въпроси.\nАко прозорецът се затваря веднага, добави readln; преди end. Тогава програмата чака да натиснеш Enter.\nАко вместо български букви излизат странни знаци, напиши надписите на латиница. Програмата смята по същия начин.\nОпит: направи нарочно грешки 3 и 4, прочети съобщенията и ги оправи."
+     "text": "Съобщението е String exceeds line: текстът стига до края на реда, без да е затворен. Правилно е write('Брой: ');\nГрешка 4: сбъркано име, например totl вместо total. Съобщението е Identifier not found \"totl\". Сравни името с това във var.\nГрешка 5: сметката стои преди readln(qty). Няма съобщение, но сумата е грешна, обикновено 0.00. Премести сметката след всички въпроси.\nАко прозорецът се затваря веднага, добави readln; преди end. Тогава програмата чака да натиснеш Enter.\nАко вместо български букви излизат странни знаци, провери дали под реда program стои {$codepage utf8}. Ако пак не става, напиши надписите на латиница. Програмата смята по същия начин.\nОпит: направи нарочно грешки 3 и 4, прочети съобщенията и ги оправи."
     },
     {
      "type": "check",

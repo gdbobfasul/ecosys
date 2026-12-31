@@ -1,0 +1,222 @@
+{
+ "id": "programming_m3-037-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: настройки, повторение и функция",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш седем задачи, от лесна към трудна. За всяка направи отделна папка: z1, z2 и така нататък. Пускай файловете от самата папка с командата php и името на файла. Изходът е обикновен текст в терминала.\nАко в терминала на Windows кирилицата излиза с непознати знаци, напиши chcp 65001 и пусни пак.\nПърво опитай без помощ. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Настройки на клуба.\nУсловие: във файл config.php сложи име на клуб „Бит и байт“ и номер на зала 12. Файлът welcome.php ги зарежда и изписва:"
+    },
+    {
+     "type": "code",
+     "text": "Клуб Бит и байт\nЗала 12"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: config.php само създава две променливи. Без тях програмата няма смисъл, затова избери require."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Разделителна линия.\nУсловие: parts/line.php изписва 20 тирета и нов ред. report.php показва линия, после „Отчет за деня“, после пак линия.\nПодсказка: str_repeat() повтаря текст. Помисли дали require_once ще свърши работа, когато файлът трябва да се изпълни два пъти."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Среден успех.\nУсловие: lib/math.php има функция average(array $numbers): float. За празен масив връща 0. Файлът scores.php я вика за [5, 6, 4, 6] и за [] и показва резултатите с два знака след точката.\nПодсказка: array_sum() събира, count() брои, number_format() форматира. Дели само ако има какво."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Първо config.php, после welcome.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// config.php\n$clubName = \"Бит и байт\";\n$room = 12;"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// welcome.php\nrequire __DIR__ . \"/config.php\";\n\necho \"Клуб \" . $clubName . \"\\n\";\necho \"Зала \" . $room . \"\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "require изпълнява config.php на това място. След него двете променливи съществуват. Смяната на залата става само в config.php.\nЗадача 2. parts/line.php и report.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// parts/line.php\necho str_repeat(\"-\", 20) . \"\\n\";"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// report.php\nrequire __DIR__ . \"/parts/line.php\";\necho \"Отчет за деня\\n\";\nrequire __DIR__ . \"/parts/line.php\";"
+    },
+    {
+     "type": "code",
+     "text": "--------------------\nОтчет за деня\n--------------------"
+    },
+    {
+     "type": "text",
+     "text": "Тук трябва обикновен require. С require_once на двата реда втората линия няма да излезе, защото файлът вече е зареден.\nЗадача 3. lib/math.php и scores.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/math.php\nfunction average(array $numbers): float {\n    if (count($numbers) === 0) {\n        return 0;\n    }\n    return array_sum($numbers) / count($numbers);\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// scores.php\nrequire_once __DIR__ . \"/lib/math.php\";\n\necho number_format(average([5, 6, 4, 6]), 2) . \"\\n\";\necho number_format(average([]), 2) . \"\\n\";"
+    },
+    {
+     "type": "code",
+     "text": "5.25\n0.00"
+    },
+    {
+     "type": "text",
+     "text": "Сборът е 21, числата са 4, а 21 / 4 е 5.25. Проверката за празен масив пази от деление на нула."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: проверки, данни и JSON",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Обява, която може да липсва.\nУсловие: board.php изписва „Дъска за обяви“. Ако има файл parts/notice.php, го вмъква. Ако няма, изписва „Няма обява.“. Накрая винаги пише „Край“. Пусни го със и без файла. Не бива да има предупреждения.\nПодсказка: is_file() казва дали файлът съществува."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Свободни книги.\nУсловие: data/books.php пази масив с три книги: „Под игото“ (свободна), „Тютюн“ (заета), „Бай Ганьо“ (свободна). lib/books.php има функция freeTitles(), която връща само заглавията на свободните. library.php показва броя им и всяко заглавие.\nПодсказка: всяка книга е масив с ключове title и free. Функцията пълни нов масив в цикъл."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Картон за всеки участник.\nУсловие: pupils.php има масив: Ани 18 точки, Боби 25, Вики 21. За всеки вмъква parts/card.php, който изписва името и точките. При 20 или повече точки добавя звездичка.\nПодсказка: require може да стои вътре в foreach. Вмъкнатият файл вижда променливите на цикъла."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Брояч на пускания.\nУсловие: lib/storage.php има функции loadData() и saveData() за JSON файл. Програмата tools/count.php увеличава брояч във visits.json в главната папка z7 и го изписва. Трябва да работи и когато файлът още го няма.\nПодсказка: от tools се качваш нагоре с /.. след __DIR__. Ползвай json_decode() с втори аргумент true."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. board.php и по желание parts/notice.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// board.php\necho \"Дъска за обяви\\n\";\n$file = __DIR__ . \"/parts/notice.php\";\nif (is_file($file)) {\n    include $file;\n} else {\n    echo \"Няма обява.\\n\";\n}\necho \"Край\\n\";"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// parts/notice.php\necho \"Утре отваряме в 15:00.\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "С файла средният ред е „Утре отваряме в 15:00.“, а без него е „Няма обява.“. Пътят се пише веднъж в $file.\nЗадача 5. Трите файла:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// data/books.php\n$books = [\n    [\"title\" => \"Под игото\", \"free\" => true],\n    [\"title\" => \"Тютюн\", \"free\" => false],\n    [\"title\" => \"Бай Ганьо\", \"free\" => true],\n];"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/books.php\nfunction freeTitles(array $books): array {\n    $result = [];\n    foreach ($books as $book) {\n        if ($book[\"free\"]) {\n            $result[] = $book[\"title\"];\n        }\n    }\n    return $result;\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// library.php\nrequire __DIR__ . \"/data/books.php\";\nrequire_once __DIR__ . \"/lib/books.php\";\n$free = freeTitles($books);\necho \"Свободни: \" . count($free) . \"\\n\";\nforeach ($free as $title) {\n    echo \"- \" . $title . \"\\n\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Свободни: 2“, после „- Под игото“ и „- Бай Ганьо“. Данните, логиката и показването са в три различни файла.\nЗадача 6. pupils.php и parts/card.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// pupils.php\n$pupils = [\"Ани\" => 18, \"Боби\" => 25, \"Вики\" => 21];\nforeach ($pupils as $name => $points) {\n    require __DIR__ . \"/parts/card.php\";\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// parts/card.php\n$mark = $points >= 20 ? \" *\" : \"\";\necho $name . \": \" . $points . \" т.\" . $mark . \"\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Ани: 18 т.“, „Боби: 25 т. *“ и „Вики: 21 т. *“. С require_once щеше да се покаже само Ани.\nЗадача 7. lib/storage.php и tools/count.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/storage.php\nfunction loadData(string $file): array {\n    if (!is_file($file)) {\n        return [\"visits\" => 0];\n    }\n    return json_decode(file_get_contents($file), true);\n}\n\nfunction saveData(string $file, array $data) {\n    file_put_contents($file, json_encode($data));\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// tools/count.php\nrequire_once __DIR__ . \"/../lib/storage.php\";\n$file = __DIR__ . \"/../visits.json\";\n$data = loadData($file);\n$data[\"visits\"]++;\nsaveData($file, $data);\necho \"Пускания: \" . $data[\"visits\"] . \"\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "Пусни php tools/count.php два пъти. Първо излиза „Пускания: 1“, после „Пускания: 2“. Двата пътя тръгват от __DIR__, затова работят и когато пускаш програмата от друга папка. Решението приема, че visits.json се пише само от тази програма и съдържа верен JSON."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери какво помниш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговора. Ако някой въпрос те затрудни, пусни съответната задача пак и промени нещо в нея."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Настройки и данни: отделен файл, зареден с require.",
+      "Функции: в lib, заредени с require_once.",
+      "Повтарящ се блок: обикновен require, също и в цикъл.",
+      "Файл, който може да липсва: проверка с is_file() и после include.",
+      "Пътища: започват с __DIR__ и наклонена черта."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 2 не става с require_once на двата реда?",
+       "a": "Вторият ред се пропуска, защото файлът вече е зареден, и долната линия липсва."
+      },
+      {
+       "q": "Какво ще стане в задача 1, ако преместиш require след двата echo?",
+       "a": "Ще излязат предупреждения Undefined variable, а на мястото на името и залата ще е празно. Променливите се създават чак при require."
+      },
+      {
+       "q": "Защо average() проверява count() преди делението?",
+       "a": "При празен масив делителят е 0. PHP 8 спира с DivisionByZeroError."
+      },
+      {
+       "q": "Какъв път пишеш от tools/count.php до lib/storage.php?",
+       "a": "__DIR__ . \"/../lib/storage.php\". С /.. се качваш една папка нагоре."
+      },
+      {
+       "q": "Какво прави include, ако файлът липсва?",
+       "a": "Показва предупреждения и програмата продължава. require би спрял с Fatal error."
+      },
+      {
+       "q": "Защо json_decode() е с втори аргумент true?",
+       "a": "За да върне асоциативен масив. Тогава пишеш $data[\"visits\"]."
+      },
+      {
+       "q": "Колко пъти се изпълнява parts/card.php в задача 6?",
+       "a": "Три пъти, по веднъж за всеки елемент от масива."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи папка weather. Във файл data/temps.php сложи масив с температурите за 5 дни, по ваш избор, с ключ деня. В lib/temps.php напиши функция warmest(array $temps): string, която връща деня с най-висока температура. Файлът index.php зарежда двата файла, изписва всеки ден чрез parts/row.php, вмъкнат в цикъл, и накрая показва най-топлия ден. Пусни го с php index.php и провери резултата на ръка."
+}

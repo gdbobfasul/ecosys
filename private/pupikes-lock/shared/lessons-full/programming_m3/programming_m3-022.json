@@ -17,7 +17,7 @@
     },
     {
      "type": "code",
-     "text": "program Demo;\nvar\n  i: integer;\nbegin\n  writeln('Здравей');\n  for i := 1 to 10 do write('-');\n  writeln;\nend."
+     "text": "program Demo;\n{$codepage utf8}\nvar\n  i: integer;\nbegin\n  writeln('Здравей');\n  for i := 1 to 10 do write('-');\n  writeln;\nend."
     },
     {
      "type": "bullets",
@@ -95,7 +95,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\n\nprocedure Line(n: integer);\nvar\n  i: integer;\nbegin\n  for i := 1 to n do\n    write('-');\n  writeln;\nend;\n\nbegin\n  writeln('Заглавие');\n  Line(10);\n  writeln('Край');\nend."
+     "text": "program Main;\n{$codepage utf8}\n\nprocedure Line(n: integer);\nvar\n  i: integer;\nbegin\n  for i := 1 to n do\n    write('-');\n  writeln;\nend;\n\nbegin\n  writeln('Заглавие');\n  Line(10);\n  writeln('Край');\nend."
     },
     {
      "type": "code",
@@ -174,7 +174,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\n\nfunction Max(a, b: integer): integer;\nbegin\n  if a > b then\n    Max := a\n  else\n    Max := b;\nend;\n\nvar\n  x, y: integer;\nbegin\n  x := 15;\n  y := 22;\n  writeln('По-голямото е: ', Max(x, y));\nend."
+     "text": "program Main;\n{$codepage utf8}\n\nfunction Max(a, b: integer): integer;\nbegin\n  if a > b then\n    Max := a\n  else\n    Max := b;\nend;\n\nvar\n  x, y: integer;\nbegin\n  x := 15;\n  y := 22;\n  writeln('По-голямото е: ', Max(x, y));\nend."
     },
     {
      "type": "code",
@@ -254,7 +254,7 @@
     },
     {
      "type": "code",
-     "text": "program Scope;\nvar\n  x: integer;\n\nprocedure CallFunction;\nvar\n  x: integer;\nbegin\n  x := 5;\n  writeln('Локална x вътре: ', x);\nend;\n\nbegin\n  x := 10;\n  writeln('Глобална x: ', x);\n  CallFunction;\n  writeln('Глобална x след извикване: ', x);\nend."
+     "text": "program Scope;\n{$codepage utf8}\nvar\n  x: integer;\n\nprocedure CallFunction;\nvar\n  x: integer;\nbegin\n  x := 5;\n  writeln('Локална x вътре: ', x);\nend;\n\nbegin\n  x := 10;\n  writeln('Глобална x: ', x);\n  CallFunction;\n  writeln('Глобална x след извикване: ', x);\nend."
     },
     {
      "type": "code",
@@ -300,7 +300,7 @@
     },
     {
      "type": "code",
-     "text": "program TestVar;\n\nprocedure Double(var n: integer);\nbegin\n  n := n * 2;\nend;\n\nvar\n  x: integer;\nbegin\n  x := 5;\n  Double(x);\n  writeln('Стойност на x: ', x);\n  readln;\nend."
+     "text": "program TestVar;\n{$codepage utf8}\n\nprocedure Double(var n: integer);\nbegin\n  n := n * 2;\nend;\n\nvar\n  x: integer;\nbegin\n  x := 5;\n  Double(x);\n  writeln('Стойност на x: ', x);\n  readln;\nend."
     },
     {
      "type": "text",
@@ -329,7 +329,7 @@
     },
     {
      "type": "code",
-     "text": "program SwapDemo;\n\nprocedure Swap(var a, b: integer);\nvar\n  t: integer;\nbegin\n  t := a;\n  a := b;\n  b := t;\nend;\n\nvar\n  x, y: integer;\nbegin\n  x := 3;\n  y := 8;\n  writeln('Преди: ', x, ' ', y);\n  Swap(x, y);\n  writeln('След: ', x, ' ', y);\nend."
+     "text": "program SwapDemo;\n{$codepage utf8}\n\nprocedure Swap(var a, b: integer);\nvar\n  t: integer;\nbegin\n  t := a;\n  a := b;\n  b := t;\nend;\n\nvar\n  x, y: integer;\nbegin\n  x := 3;\n  y := 8;\n  writeln('Преди: ', x, ' ', y);\n  Swap(x, y);\n  writeln('След: ', x, ' ', y);\nend."
     },
     {
      "type": "code",
@@ -447,7 +447,7 @@
     },
     {
      "type": "code",
-     "text": "program Main;\n{ тук се слагат Add и PrintSum отгоре }\nvar\n  r: integer;\nbegin\n  r := Add(5, 10) * 2;\n  writeln('Резултат: ', r);\n  PrintSum(5, 10);\nend."
+     "text": "program Main;\n{$codepage utf8}\n{ тук се слагат Add и PrintSum отгоре }\nvar\n  r: integer;\nbegin\n  r := Add(5, 10) * 2;\n  writeln('Резултат: ', r);\n  PrintSum(5, 10);\nend."
     },
     {
      "type": "code",
