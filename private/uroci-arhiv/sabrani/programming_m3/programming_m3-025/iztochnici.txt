@@ -1,0 +1,6 @@
++ File Handling In Pascal - FPC/Lazarus wiki  https://wiki.freepascal.org/File_Handling_In_Pascal
++ File Handling I - Free Pascal Cookbook  https://ikelaiah.github.io/free-pascal-cookbook/docs/core-tasks/file-handling/
++ Bubble sort  https://en.wikipedia.org/wiki/Bubble_sort
++ What is the Difference Between Bubble Sort and Insertion Sort - Pediaa.Com  https://pediaa.com/what-is-the-difference-between-bubble-sort-and-insertion-sort/
++ Basic Pascal Tutorial/Chapter 2/Files - FPC/Lazarus wiki  https://wiki.freepascal.org/Basic_Pascal_Tutorial/Chapter_2/Files
+- Computer file  https://en.wikipedia.org/wiki/Computer_file

@@ -1,0 +1,74 @@
+{
+ "id": "programming_m3-026",
+ "title": "Паскал: проект „Дневник с оценки“",
+ "course": "programming_m3",
+ "words": 1179,
+ "why": "",
+ "sources": [
+  {
+   "title": "Inno Setup: Single installer that reads names from an INI file and creates an installation for each name",
+   "url": "https://stackoverflow.com/questions/57944160/inno-setup-single-installer-that-reads-names-from-an-ini-file-and-creates-an-in",
+   "used": false
+  },
+  {
+   "title": "Pascal Programming: Files, Arrays, and Memory Management",
+   "url": "https://theochem.mercer.edu/csc330/languages/Pascal/pascalFiles.html",
+   "used": true
+  },
+  {
+   "title": "Pascal Programming",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming",
+   "used": true
+  },
+  {
+   "title": "Object Pascal",
+   "url": "https://en.wikipedia.org/wiki/Object_Pascal",
+   "used": false
+  },
+  {
+   "title": "Pascal - Arrays",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_arrays.htm",
+   "used": true
+  },
+  {
+   "title": "Pascal Programming/Records",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming/Records",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "notebook",
+   "caption": "Спирачна тетрадка, използвана за ръчно записване на оценки преди автоматизацията.",
+   "search": "Notebook",
+   "by": "L.Marie",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Notebooks.jpg"
+  },
+  {
+   "id": "calculator",
+   "caption": "Калкулатор, с който се изчислява средният успех на курсистите.",
+   "search": "Calculator",
+   "by": "Morn",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Braun_4856_solar_card_calculator,_2.jpg"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Дъска за записване, символизираща временното съхранение на данните в паметта.",
+   "search": "Clipboard",
+   "by": "Evan-amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+  },
+  {
+   "id": "pencil",
+   "caption": "Молив за корекции, аналогичен на редактирането на записи в масива.",
+   "search": "Pencil",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Number-2-pencil.jpg"
+  }
+ ],
+ "sentences": []
+}

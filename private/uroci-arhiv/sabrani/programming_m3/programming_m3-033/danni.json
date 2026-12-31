@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-033",
+ "title": "PHP: низове и дати",
+ "course": "programming_m3",
+ "words": 1244,
+ "why": "",
+ "sources": [
+  {
+   "title": "PHP Date and Time",
+   "url": "https://www.w3schools.com/php/php_date.asp",
+   "used": true
+  },
+  {
+   "title": "String Functions in PHP - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/php-string-functions/",
+   "used": true
+  },
+  {
+   "title": "PHP: String Functions - Manual",
+   "url": "https://www.php.net/manual/en/ref.strings.php",
+   "used": true
+  },
+  {
+   "title": "Unicode",
+   "url": "https://en.wikipedia.org/wiki/Unicode",
+   "used": false
+  },
+  {
+   "title": "Низ",
+   "url": "https://bg.wikipedia.org/wiki/%D0%9D%D0%B8%D0%B7",
+   "used": false
+  },
+  {
+   "title": "PHP Strings",
+   "url": "https://www.w3schools.com/php/php_string.asp",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ruler",
+   "caption": "Линейка, която показва дължината на текста като брой символи.",
+   "search": "Ruler",
+   "by": "Geof",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diverse%C2%B7Ma%C3%9Fst%C3%A4be,15.365.jpg"
+  },
+  {
+   "id": "calendar",
+   "caption": "Календар, който визуализира дати и временни интервали.",
+   "search": "Calendar",
+   "by": "",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mechanische_muurkalender_van_het_merk_Star_-_INDUS_V09604.JPG"
+  },
+  {
+   "id": "scissors",
+   "caption": "Ножици, които символизират режете и манипулиране на низове.",
+   "search": "Scissors",
+   "by": "Doggerelblogger",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Detatchable_kitchen.jpg"
+  }
+ ],
+ "sentences": []
+}

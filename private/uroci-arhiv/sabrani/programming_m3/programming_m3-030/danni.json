@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-030",
+ "title": "PHP: цикли",
+ "course": "programming_m3",
+ "words": 1185,
+ "why": "",
+ "sources": [
+  {
+   "title": "SyntaxError: for-in loop head declarations may not have initializers - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Invalid_for-in_initializer",
+   "used": false
+  },
+  {
+   "title": "Performance of for vs foreach in PHP - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/performance-of-for-vs-foreach-in-php/",
+   "used": true
+  },
+  {
+   "title": "PHP.ORG – Troubleshooting PHP Loop Errors: Best Practices",
+   "url": "https://www.php.org/result/what-are-best-practices-for-troubleshooting-69b6fb",
+   "used": true
+  },
+  {
+   "title": "PDO::fetchAll vs. PDO::fetch in a loop",
+   "url": "https://stackoverflow.com/questions/2770630/pdofetchall-vs-pdofetch-in-a-loop",
+   "used": false
+  },
+  {
+   "title": "for - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for",
+   "used": false
+  },
+  {
+   "title": "What is the difference between for and Foreach loop in PHP ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/what-is-the-difference-between-for-and-foreach-loop-in-php/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "conveyor-belt",
+   "caption": "Конвейерна лента, която непрекъснато пренася предмети, символизирайки повторението на действия в цикъл.",
+   "search": "Conveyor belt",
+   "by": "NipponBill",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sushi_conyeyor_chain_3.jpg"
+  },
+  {
+   "id": "rotary-dial",
+   "caption": "Ротационен телефонен диск, който се завърта стъпка по стъпка, подобно на итерациите в for цикъл.",
+   "search": "Rotary dial",
+   "by": "R Sull / Dhscommtech at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rotarydial.JPG"
+  },
+  {
+   "id": "gearbox",
+   "caption": "Скоростна кутия с зъбни колела, които се въртят последователно, илюстрирайки логиката на while цикъла.",
+   "search": "Gearbox",
+   "by": "A7N8X",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cambio_H.jpg"
+  }
+ ],
+ "sentences": []
+}

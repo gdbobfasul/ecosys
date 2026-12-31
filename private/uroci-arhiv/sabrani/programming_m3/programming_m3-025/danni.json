@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-025",
+ "title": "Паскал: сортиране и файлове",
+ "course": "programming_m3",
+ "words": 1467,
+ "why": "",
+ "sources": [
+  {
+   "title": "File Handling In Pascal - FPC/Lazarus wiki",
+   "url": "https://wiki.freepascal.org/File_Handling_In_Pascal",
+   "used": true
+  },
+  {
+   "title": "File Handling I - Free Pascal Cookbook",
+   "url": "https://ikelaiah.github.io/free-pascal-cookbook/docs/core-tasks/file-handling/",
+   "used": true
+  },
+  {
+   "title": "Bubble sort",
+   "url": "https://en.wikipedia.org/wiki/Bubble_sort",
+   "used": true
+  },
+  {
+   "title": "What is the Difference Between Bubble Sort and Insertion Sort - Pediaa.Com",
+   "url": "https://pediaa.com/what-is-the-difference-between-bubble-sort-and-insertion-sort/",
+   "used": true
+  },
+  {
+   "title": "Basic Pascal Tutorial/Chapter 2/Files - FPC/Lazarus wiki",
+   "url": "https://wiki.freepascal.org/Basic_Pascal_Tutorial/Chapter_2/Files",
+   "used": true
+  },
+  {
+   "title": "Computer file",
+   "url": "https://en.wikipedia.org/wiki/Computer_file",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "deck-of-cards",
+   "caption": "Разбъркани карти, които трябва да се подредят по стойност, за да се обясни логиката на сортирането.",
+   "search": "Playing cards",
+   "by": "Ron Maijen",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:AcetoFive.JPG"
+  },
+  {
+   "id": "paper-envelope",
+   "caption": "Печатен плик, символизиращ файла, в който се записват резултатите от програмата.",
+   "search": "Envelope",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Envelope_-_Boonville_Address-002.jpg"
+  },
+  {
+   "id": "wooden-drawer",
+   "caption": "Отворен чекмедже с подредени предмети, илюстриращо концепцията за организирано съхранение на данни.",
+   "search": "Drawer",
+   "by": "Dr. Marcus Gossler",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Schlagwortkatalog.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
+- Inno Setup: Single installer that reads names from an INI file and creates an installation for each name  https://stackoverflow.com/questions/57944160/inno-setup-single-installer-that-reads-names-from-an-ini-file-and-creates-an-in
++ Pascal Programming: Files, Arrays, and Memory Management  https://theochem.mercer.edu/csc330/languages/Pascal/pascalFiles.html
++ Pascal Programming  https://en.wikibooks.org/wiki/Pascal_Programming
+- Object Pascal  https://en.wikipedia.org/wiki/Object_Pascal
++ Pascal - Arrays  https://www.tutorialspoint.com/pascal/pascal_arrays.htm
++ Pascal Programming/Records  https://en.wikibooks.org/wiki/Pascal_Programming/Records

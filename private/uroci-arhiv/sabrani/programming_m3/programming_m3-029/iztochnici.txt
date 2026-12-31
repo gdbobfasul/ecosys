@@ -1,0 +1,6 @@
++ PHP: Comparison - Manual  https://www.php.net/manual/en/language.operators.comparison.php
++ PHP If, Else and Elseif Conditional Statements - Tutorial Republic  https://www.tutorialrepublic.com/php-tutorial/php-if-else-statements.php
++ PHP if...else Statements  https://www.w3schools.com/php/php_if_else_if.asp
+- Логическо програмиране  https://bg.wikipedia.org/wiki/%D0%9B%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE_%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B8%D1%80%D0%B0%D0%BD%D0%B5
++ Difference between the (=), (==), and (===) operators in PHP - GeeksforGeeks  https://www.geeksforgeeks.org/php/difference-between-the-and-operators-in-php/
++ PHP: PHP type comparison tables - Manual  https://www.php.net/manual/en/types.comparisons.php

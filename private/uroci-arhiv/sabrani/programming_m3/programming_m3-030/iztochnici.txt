@@ -1,0 +1,6 @@
+- SyntaxError: for-in loop head declarations may not have initializers - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Invalid_for-in_initializer
++ Performance of for vs foreach in PHP - GeeksforGeeks  https://www.geeksforgeeks.org/php/performance-of-for-vs-foreach-in-php/
++ PHP.ORG – Troubleshooting PHP Loop Errors: Best Practices  https://www.php.org/result/what-are-best-practices-for-troubleshooting-69b6fb
+- PDO::fetchAll vs. PDO::fetch in a loop  https://stackoverflow.com/questions/2770630/pdofetchall-vs-pdofetch-in-a-loop
+- for - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for
++ What is the difference between for and Foreach loop in PHP ? - GeeksforGeeks  https://www.geeksforgeeks.org/php/what-is-the-difference-between-for-and-foreach-loop-in-php/

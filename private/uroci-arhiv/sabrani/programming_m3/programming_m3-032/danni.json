@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-032",
+ "title": "PHP: масиви",
+ "course": "programming_m3",
+ "words": 989,
+ "why": "",
+ "sources": [
+  {
+   "title": "Array.isArray() - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray",
+   "used": false
+  },
+  {
+   "title": "Array (data structure)",
+   "url": "https://en.wikipedia.org/wiki/Array_%28data_structure%29",
+   "used": true
+  },
+  {
+   "title": "PHP: list - Manual",
+   "url": "https://www.php.net/manual/en/function.list.php",
+   "used": true
+  },
+  {
+   "title": "Programming: Associative Array — Complete Guide – DodaTech",
+   "url": "https://tutorials.dodatech.com/programming-glossary/associative-array/",
+   "used": true
+  },
+  {
+   "title": "What is the difference between lists and arrays? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dsa/what-is-the-difference-between-lists-and-arrays/",
+   "used": true
+  },
+  {
+   "title": "array",
+   "url": "https://en.wiktionary.org/wiki/array",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "filing-cabinet",
+   "caption": "Файл-кабинет с етикетираните папки, илюстриращ как ключовете в асоциативен масив организират данни.",
+   "search": "Filing cabinet",
+   "by": "Pptudela at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+  },
+  {
+   "id": "bookshelf",
+   "caption": "Библиотечна рафта с книги, подредени по редови индекси, подобно на индексирани масиви.",
+   "search": "Bookshelf",
+   "by": "Frank Schulenburg",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Blick_in_den_Heyne-Lesesaal_der_Nieders%C3%A4chsischen_Staats-_und_Universit%C3%A4tsbibliothek,_September_2022.jpg"
+  },
+  {
+   "id": "postcard",
+   "caption": "Пощенска картичка с адрес и съдържание, показваща връзката между ключ (адрес) и стойност (съобщение).",
+   "search": "Postcard",
+   "by": "german postal service",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Feldpost-Correspondenzkarte.jpg"
+  }
+ ],
+ "sentences": []
+}

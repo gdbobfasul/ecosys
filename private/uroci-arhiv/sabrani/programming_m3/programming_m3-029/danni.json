@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-029",
+ "title": "PHP: условия",
+ "course": "programming_m3",
+ "words": 816,
+ "why": "",
+ "sources": [
+  {
+   "title": "PHP: Comparison - Manual",
+   "url": "https://www.php.net/manual/en/language.operators.comparison.php",
+   "used": true
+  },
+  {
+   "title": "PHP If, Else and Elseif Conditional Statements - Tutorial Republic",
+   "url": "https://www.tutorialrepublic.com/php-tutorial/php-if-else-statements.php",
+   "used": true
+  },
+  {
+   "title": "PHP if...else Statements",
+   "url": "https://www.w3schools.com/php/php_if_else_if.asp",
+   "used": true
+  },
+  {
+   "title": "Логическо програмиране",
+   "url": "https://bg.wikipedia.org/wiki/%D0%9B%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE_%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B8%D1%80%D0%B0%D0%BD%D0%B5",
+   "used": false
+  },
+  {
+   "title": "Difference between the (=), (==), and (===) operators in PHP - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/difference-between-the-and-operators-in-php/",
+   "used": true
+  },
+  {
+   "title": "PHP: PHP type comparison tables - Manual",
+   "url": "https://www.php.net/manual/en/types.comparisons.php",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "turnstile",
+   "caption": "Турникет, който пропуска само при валиден билет – аналогия на if/else условия.",
+   "search": "Turnstile",
+   "by": "Fabtron",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Q-Lane_Space_Saver_Turnstiles.jpg"
+  },
+  {
+   "id": "ticket-machine",
+   "caption": "Автомат за билети, който изчислява цена в зависимост от типа – аналогия на match.",
+   "search": "Ticket machine",
+   "by": "Maksym Kozlenko",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Opal_card_Top_up_machine_at_Engadine_train_station.jpg"
+  },
+  {
+   "id": "security-badge",
+   "caption": "Безопасен бележник с код за достъп – проверка на права преди вход.",
+   "search": "Security badge",
+   "by": "Errant . Original uploader was ErrantX at en.wikipedia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mobiles.JPG"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
++ PHP Date and Time  https://www.w3schools.com/php/php_date.asp
++ String Functions in PHP - GeeksforGeeks  https://www.geeksforgeeks.org/php/php-string-functions/
++ PHP: String Functions - Manual  https://www.php.net/manual/en/ref.strings.php
+- Unicode  https://en.wikipedia.org/wiki/Unicode
+- Низ  https://bg.wikipedia.org/wiki/%D0%9D%D0%B8%D0%B7
++ PHP Strings  https://www.w3schools.com/php/php_string.asp
