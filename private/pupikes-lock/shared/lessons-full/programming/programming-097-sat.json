@@ -1,0 +1,241 @@
+{
+ "id": "programming-097-sat",
+ "slides": [
+  {
+   "title": "Бележка за закуска: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес ще направиш малка касова бележка за закуска. Ти задаваш цените и броя, а JavaScript смята сумата и рестото. Накрая резултатът се вижда на самата страница, а не само в конзолата.\nОтдели около 25 минути и пиши кода на компютъра, докато четеш. След всяка стъпка запази файла (Ctrl+S) и презареди страницата (F5)."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Външен скрипт: <script src=\"app.js\"></script> се слага точно преди </body>.",
+      "Конзола: F12 → Console. Там излизат console.log и грешките.",
+      "const е за име, което няма да получава нова стойност. let е за име, което може да получи.",
+      "Шаблонен низ: пише се с обратни кавички ` ` и приема ${израз}.",
+      "toFixed(2) превръща число в текст с два знака след точката. Удобно е за пари."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Данни",
+       "text": "Цени и брой в променливи."
+      },
+      {
+       "title": "Сметки",
+       "text": "Умножение, събиране, изваждане."
+      },
+      {
+       "title": "Текст",
+       "text": "Редовете на бележката с шаблонни низове."
+      },
+      {
+       "title": "Показване",
+       "text": "Текстът отива в абзаците на страницата."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи нова папка с име smetka. В нея създай два празни файла: index.html и app.js. Отвори цялата папка в редактора си, за да виждаш двата файла един до друг.\nВнимавай с имената. В Windows разширенията понякога са скрити и файлът може да се окаже app.js.txt. Включи показването на разширенията в File Explorer и провери."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: страницата и първата проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши това в index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Бележка</title>\n</head>\n<body>\n    <h1>Закуска</h1>\n    <p id=\"line1\">...</p>\n    <p id=\"line2\">...</p>\n    <p id=\"total\">...</p>\n    <p id=\"change\">...</p>\n\n    <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "А това напиши в app.js:"
+    },
+    {
+     "type": "code",
+     "text": "console.log(\"Скриптът работи\");"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n<!DOCTYPE html> казва на браузъра, че това е HTML5 страница.\n<meta charset=\"UTF-8\"> пази кирилицата. Запази и двата файла като UTF-8.\nЧетирите абзаца са празни места за бележката. Всеки има свой id: line1, line2, total и change. По този id скриптът ще намери абзаца. Всеки id се среща само веднъж на страницата.\nТрите точки са временен текст. Ако останат на екрана, значи скриптът не ги е сменил.\nТагът script стои след абзаците. Когато кодът тръгне, те вече съществуват."
+    },
+    {
+     "type": "text",
+     "text": "Отвори index.html в браузъра и натисни F12. На страницата виждаш заглавието и четири реда с три точки. В конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Скриптът работи"
+    },
+    {
+     "type": "text",
+     "text": "Опит: промени текста в app.js на нещо твое, запази и натисни F5. Ако в конзолата стои старият текст, файлът не е запазен.\nОще един опит: в index.html напиши src=\"ap.js\" и презареди. В конзолата се появява червен ред, че файлът не е намерен. Върни src=\"app.js\", преди да продължиш."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: данните и сметките",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Купуваш 3 банички по 1.20 € и 2 айряна по 0.80 €. Изтрий всичко в app.js и напиши:"
+    },
+    {
+     "type": "code",
+     "text": "const banitsaPrice = 1.20;\nconst ayranPrice = 0.80;\nlet banitsaQty = 3;\nlet ayranQty = 2;\n\nlet banitsaSum = banitsaPrice * banitsaQty;\nlet ayranSum = ayranPrice * ayranQty;\nlet total = banitsaSum + ayranSum;\n\nconsole.log(`Банички: ${banitsaSum.toFixed(2)} €`);\nconsole.log(`Айрян: ${ayranSum.toFixed(2)} €`);\nconsole.log(`Общо: ${total.toFixed(2)} €`);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда са цените. Те са const, защото в тази бележка не се сменят. Дробните числа се пишат с точка: 1.20, а не 1,20.\nСледващите два реда са броят. Той е let, защото клиентът може да поиска още.\nbanitsaSum е цената по броя. Звездичката * означава умножение.\nayranSum се смята по същия начин.\ntotal събира двете суми.\nТрите console.log изписват резултата. ${...} слага стойността в текста, а toFixed(2) оставя два знака след точката."
+    },
+    {
+     "type": "text",
+     "text": "В конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Банички: 3.60 €\nАйрян: 1.60 €\nОбщо: 5.20 €"
+    },
+    {
+     "type": "text",
+     "text": "Опит: кликни в конзолата, напиши banitsaSum и натисни Enter. Излиза:"
+    },
+    {
+     "type": "code",
+     "text": "3.5999999999999996"
+    },
+    {
+     "type": "text",
+     "text": "Защо не е точно 3.6? Компютърът пази дробните числа в двоичен вид и някои от тях се записват само приблизително. Затова при пари показваме резултата с toFixed(2).\nОще един опит: смени banitsaQty на 5, запази и презареди. Първо сметни наум какво трябва да излезе за баничките и общо. После провери в конзолата. Накрая върни 3."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: бележката излиза на страницата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клиентът не отваря конзола, затова ще пишем в абзаците. Добави тези редове най-долу в app.js, под досегашния код:"
+    },
+    {
+     "type": "code",
+     "text": "let paid = 10;\nlet change = paid - total;\n\nconst first = document.getElementById(\"line1\");\nconst second = document.getElementById(\"line2\");\nconst totalLine = document.getElementById(\"total\");\nconst changeLine = document.getElementById(\"change\");\n\nfirst.textContent = `Банички: ${banitsaQty} бр. = ${banitsaSum.toFixed(2)} €`;\nsecond.textContent = `Айрян: ${ayranQty} бр. = ${ayranSum.toFixed(2)} €`;\ntotalLine.textContent = `Общо: ${total.toFixed(2)} €`;\nchangeLine.textContent = `Платени: ${paid} €, ресто: ${change.toFixed(2)} €`;"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\npaid е сумата, която клиентът дава. change е рестото: платеното минус общата сума.\ndocument е страницата. getElementById(\"line1\") намира елемента с id line1. Пазим го в const, за да го използваме после.\nСледват още три такива реда за другите абзаци.\ntextContent е текстът вътре в елемента. Когато му присвоиш нов низ, старите три точки изчезват и се появява твоят текст.\nИмето total вече е заето от числото, затова абзацът се казва totalLine."
+    },
+    {
+     "type": "text",
+     "text": "Презареди. Под заглавието „Закуска“ виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "Банички: 3 бр. = 3.60 €\nАйрян: 2 бр. = 1.60 €\nОбщо: 5.20 €\nПлатени: 10 €, ресто: 4.80 €"
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени paid на 20 и презареди. Рестото трябва да стане 14.80 €. После пробвай paid = 5. Рестото излиза -0.20 €, защото парите не стигат. Програмата просто смята и не проверява дали това има смисъл. Такива проверки се правят с условия, а те са по-нататък.\nВърни paid на 10."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: кафе и отстъпка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени бележката без да гледаш решението:\n1. Добави 1 кафе за 1.50 €.\n2. Направи 10% отстъпка от цялата сметка.\n3. Покажи на страницата реда за кафето, отстъпката, сумата за плащане и рестото от 10 €.\nПодсказка: трябват ти два нови абзаца с id line3 и discount. Отстъпката е total * 0.10."
+    },
+    {
+     "type": "text",
+     "text": "Решение. В index.html добави новите абзаци: line3 след line2 и discount преди total."
+    },
+    {
+     "type": "code",
+     "text": "<p id=\"line1\">...</p>\n<p id=\"line2\">...</p>\n<p id=\"line3\">...</p>\n<p id=\"discount\">...</p>\n<p id=\"total\">...</p>\n<p id=\"change\">...</p>"
+    },
+    {
+     "type": "text",
+     "text": "Ето целия нов app.js:"
+    },
+    {
+     "type": "code",
+     "text": "const banitsaPrice = 1.20;\nconst ayranPrice = 0.80;\nconst coffeePrice = 1.50;\nconst discountRate = 0.10;\nlet banitsaQty = 3;\nlet ayranQty = 2;\nlet coffeeQty = 1;\nlet paid = 10;\n\nlet banitsaSum = banitsaPrice * banitsaQty;\nlet ayranSum = ayranPrice * ayranQty;\nlet coffeeSum = coffeePrice * coffeeQty;\nlet total = banitsaSum + ayranSum + coffeeSum;\nlet discount = total * discountRate;\nlet toPay = total - discount;\nlet change = paid - toPay;\n\ndocument.getElementById(\"line1\").textContent = `Банички: ${banitsaSum.toFixed(2)} €`;\ndocument.getElementById(\"line2\").textContent = `Айрян: ${ayranSum.toFixed(2)} €`;\ndocument.getElementById(\"line3\").textContent = `Кафе: ${coffeeSum.toFixed(2)} €`;\ndocument.getElementById(\"discount\").textContent = `Отстъпка: ${discount.toFixed(2)} €`;\ndocument.getElementById(\"total\").textContent = `За плащане: ${toPay.toFixed(2)} €`;\ndocument.getElementById(\"change\").textContent = `Ресто: ${change.toFixed(2)} €`;"
+    },
+    {
+     "type": "text",
+     "text": "Тук намирането на елемента и смяната на текста са на един ред. Действието е същото като преди, само без помощна променлива.\ndiscountRate е 0.10, защото 10% е същото като 10 от 100. На страницата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Банички: 3.60 €\nАйрян: 1.60 €\nКафе: 1.50 €\nОтстъпка: 0.67 €\nЗа плащане: 6.03 €\nРесто: 3.97 €"
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи тези грешки нарочно, една по една. Прочети съобщението и поправи кода. Текстовете по-долу са от Chrome и Edge. Другите браузъри ги казват с други думи.\nГрешка 1: сгрешен id."
+    },
+    {
+     "type": "code",
+     "text": "document.getElementById(\"totl\").textContent = \"Общо\";\n\nUncaught TypeError: Cannot set properties of null (setting 'textContent')"
+    },
+    {
+     "type": "text",
+     "text": "null означава, че такъв елемент няма. Сравни id в app.js и в index.html буква по буква. Същата грешка излиза, ако тагът script стои в head, защото тогава абзаците още не съществуват. Редовете преди грешния вече са изпълнени, а тези след него не се изпълняват.\nГрешка 2: десетична запетая."
+    },
+    {
+     "type": "code",
+     "text": "const coffeePrice = 1,50;\n\nUncaught SyntaxError: Unexpected number"
+    },
+    {
+     "type": "text",
+     "text": "Напиши 1.50. При SyntaxError не тръгва нито един ред от файла, затова на страницата остават само точките.\nГрешка 3: цена в кавички."
+    },
+    {
+     "type": "code",
+     "text": "const coffeePrice = \"1.50\";\nconsole.log(coffeePrice.toFixed(2));\n\nUncaught TypeError: coffeePrice.toFixed is not a function"
+    },
+    {
+     "type": "text",
+     "text": "\"1.50\" е текст, а toFixed работи с числа. Махни кавичките.\nГрешка 4: обикновени кавички. Тук съобщение няма, но на екрана виждаш буквално ${toPay}. Смени кавичките с обратни.\nГрешка 5: сгрешено име, например toPey вместо toPay. Конзолата казва: ReferenceError: toPey is not defined. Отдясно на съобщението пише файлът и номерът на реда. Кликни върху него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "На страницата стоят само трите точки. Къде гледаш първо?",
+       "a": "В конзолата (F12). Червеният ред казва каква е грешката и на кой ред е. Ако конзолата е празна, провери дали тагът script е на мястото си и дали е затворен."
+      },
+      {
+       "q": "Защо цените са const, а броят е let?",
+       "a": "Цените не се сменят, докато скриптът работи. Броят е нещо, което може да получи нова стойност. С const и броят би работил, стига да не му присвояваш нова стойност."
+      },
+      {
+       "q": "Какво връща getElementById, ако няма елемент с такъв id?",
+       "a": "Връща null. Опитът да зададеш textContent на null дава TypeError."
+      },
+      {
+       "q": "Колко ще струват 4 банички по 1.20 € с 10% отстъпка?",
+       "a": "4 * 1.20 = 4.80 €. Отстъпката е 0.48 €, а за плащане остават 4.32 €."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи нова папка с index.html и app.js за бележка от книжарница: 4 тетрадки по 0.90 € и 2 химикалки по 0.65 €, платени с 10 €. Покажи на страницата сумата за всеки артикул, общата сума и рестото с два знака след точката. За проверка: общо 4.90 €, ресто 5.10 €."
+}
