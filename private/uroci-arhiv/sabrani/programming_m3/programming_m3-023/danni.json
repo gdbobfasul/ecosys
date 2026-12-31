@@ -1,0 +1,74 @@
+{
+ "id": "programming_m3-023",
+ "title": "Паскал: низове",
+ "course": "programming_m3",
+ "words": 1163,
+ "why": "",
+ "sources": [
+  {
+   "title": "Pascal Programming/Strings",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming/Strings",
+   "used": true
+  },
+  {
+   "title": "Character and string types - FPC/Lazarus wiki",
+   "url": "https://pascal.chat/wiki/Character_and_string_types",
+   "used": true
+  },
+  {
+   "title": "String Types in Pascal (programming language)",
+   "url": "https://pascaltips.com/string-types.html",
+   "used": true
+  },
+  {
+   "title": "Pascal - Strings",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_strings.htm",
+   "used": true
+  },
+  {
+   "title": "Char vs String: What Is the Difference? With Examples | CodeBegun",
+   "url": "https://www.codebegun.com/compare/char-vs-string",
+   "used": false
+  },
+  {
+   "title": "What are Pascal Strings ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dsa/what-are-pascal-strings/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "bead-string",
+   "caption": "Редица от перли, свързани последователно, илюстрираща структурата на низа като последователност от символи.",
+   "search": "Bead string",
+   "by": "",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Melon_Bead_Necklace_MET_DP112378.jpg"
+  },
+  {
+   "id": "zipper",
+   "caption": "Застъпка, която обединява две части в едно цяло, аналогично на операцията за конкатенация (залепване) на низове.",
+   "search": "Zipper",
+   "by": "Woodbine9",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Coil_plastic_and_metal_zippers.jpg"
+  },
+  {
+   "id": "measuring-tape",
+   "caption": "Лента за измерване, показваща дължината на обекта, което кореспондира с функцията за определяне дължината на низа.",
+   "search": "Measuring tape",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Measuring-tape.jpg"
+  },
+  {
+   "id": "scissors",
+   "caption": "Ножици, използвани за изрязване на част от материала, символизиращи функцията за копиране на подниз.",
+   "search": "Scissors",
+   "by": "Doggerelblogger",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Embroidery_scissors2022.jpg"
+  }
+ ],
+ "sentences": []
+}

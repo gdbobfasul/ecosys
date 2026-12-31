@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-021",
+ "title": "Паскал: масиви",
+ "course": "programming_m3",
+ "words": 838,
+ "why": "",
+ "sources": [
+  {
+   "title": "What is the difference between lists and arrays? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dsa/what-is-the-difference-between-lists-and-arrays/",
+   "used": false
+  },
+  {
+   "title": "Array (data structure)",
+   "url": "https://en.wikipedia.org/wiki/Array_%28data_structure%29",
+   "used": true
+  },
+  {
+   "title": "Delphi Array Initializations",
+   "url": "https://stackoverflow.com/questions/17153787/delphi-array-initializations",
+   "used": false
+  },
+  {
+   "title": "Pascal Programming/Arrays - Wikibooks, open books for an open world",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming/Arrays",
+   "used": true
+  },
+  {
+   "title": "Array (data type)",
+   "url": "https://en.wikipedia.org/wiki/Array_%28data_type%29",
+   "used": true
+  },
+  {
+   "title": "Pascal Programming",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "shoe-rack",
+   "caption": "Ред от обувки в касета, илюстриращ последователното съхранение на елементи в масив.",
+   "search": "Shoe rack",
+   "by": "BKMzastavka",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Photo_Bate%C5%BEo_Ka_Mikilu.JPG"
+  },
+  {
+   "id": "parking-meter",
+   "caption": "Ред от паркомати, показващ как отделни обекти могат да се адресират по номер.",
+   "search": "Parking meter",
+   "by": "Marlith",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:ParkingMeter.JPG"
+  },
+  {
+   "id": "library-shelf",
+   "caption": "Книги на рафт, демонстриращо концепцията за индексация и последователност.",
+   "search": "Library shelf",
+   "by": "Skwanem",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HK_Wan_Chai_Library_Inside_Bookcase_a.jpg"
+  }
+ ],
+ "sentences": []
+}

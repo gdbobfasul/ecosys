@@ -1,0 +1,6 @@
++ Pascal Programming/Input and Output  https://en.wikibooks.org/wiki/Pascal_Programming/Input_and_Output
++ Write - FPC/Lazarus wiki  https://wiki.freepascal.org/Write
+- Input/output  https://en.wikipedia.org/wiki/Input/output
+- input  https://en.wiktionary.org/wiki/input
++ Pascal Tutorial by Daniel D'Agostino  https://swordsandsoftware.com/pascal.htm
+- Input–output model  https://en.wikipedia.org/wiki/Input%E2%80%93output_model

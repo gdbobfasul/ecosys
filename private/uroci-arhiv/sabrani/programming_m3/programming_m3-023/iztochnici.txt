@@ -1,0 +1,6 @@
++ Pascal Programming/Strings  https://en.wikibooks.org/wiki/Pascal_Programming/Strings
++ Character and string types - FPC/Lazarus wiki  https://pascal.chat/wiki/Character_and_string_types
++ String Types in Pascal (programming language)  https://pascaltips.com/string-types.html
++ Pascal - Strings  https://www.tutorialspoint.com/pascal/pascal_strings.htm
+- Char vs String: What Is the Difference? With Examples | CodeBegun  https://www.codebegun.com/compare/char-vs-string
++ What are Pascal Strings ? - GeeksforGeeks  https://www.geeksforgeeks.org/dsa/what-are-pascal-strings/

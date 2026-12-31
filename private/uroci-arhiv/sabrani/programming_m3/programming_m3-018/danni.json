@@ -1,0 +1,58 @@
+{
+ "id": "programming_m3-018",
+ "title": "Паскал: условия if и case",
+ "course": "programming_m3",
+ "words": 1056,
+ "why": "",
+ "sources": [
+  {
+   "title": "Pascal conditionals - if, else, and case statements",
+   "url": "https://zetcode.com/pascal/conditionals/",
+   "used": true
+  },
+  {
+   "title": "Difference Between if-else and switch in C - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/cpp/difference-between-if-else-and-switch-in-c/",
+   "used": false
+  },
+  {
+   "title": "Pascal if/else program syntax error",
+   "url": "https://stackoverflow.com/questions/25827359/pascal-if-else-program-syntax-error",
+   "used": true
+  },
+  {
+   "title": "Case Statement vs. If Statement - What's the Difference? | This vs. That",
+   "url": "https://thisvsthat.io/case-statement-vs-if-statement",
+   "used": false
+  },
+  {
+   "title": "Pascal - Case Else Statement",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_case_else_statement.htm",
+   "used": true
+  },
+  {
+   "title": "Interactive Antlr",
+   "url": "https://stackoverflow.com/questions/5110507/interactive-antlr",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "traffic-light",
+   "caption": "Светофор с червено, жълто и зелено, илюстриращ логиката на избор между различни състояния.",
+   "search": "Traffic light",
+   "by": "わいはま",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+  },
+  {
+   "id": "sorting-machine",
+   "caption": "Машина за сортиране на обекти, показваща как елементите се насочват към различни категории.",
+   "search": "Sorting machine",
+   "by": "Ronald Charles Blackmore",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:7268_Canterbury_Agricultural_College_farm.jpg"
+  }
+ ],
+ "sentences": []
+}

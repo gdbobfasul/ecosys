@@ -1,0 +1,6 @@
+- What is the difference between lists and arrays? - GeeksforGeeks  https://www.geeksforgeeks.org/dsa/what-is-the-difference-between-lists-and-arrays/
++ Array (data structure)  https://en.wikipedia.org/wiki/Array_%28data_structure%29
+- Delphi Array Initializations  https://stackoverflow.com/questions/17153787/delphi-array-initializations
++ Pascal Programming/Arrays - Wikibooks, open books for an open world  https://en.wikibooks.org/wiki/Pascal_Programming/Arrays
++ Array (data type)  https://en.wikipedia.org/wiki/Array_%28data_type%29
+- Pascal Programming  https://en.wikibooks.org/wiki/Pascal_Programming

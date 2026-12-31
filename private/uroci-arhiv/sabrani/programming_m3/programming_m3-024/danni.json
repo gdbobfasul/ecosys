@@ -1,0 +1,64 @@
+{
+ "id": "programming_m3-024",
+ "title": "Паскал: записи (record)",
+ "course": "programming_m3",
+ "words": 1371,
+ "why": "",
+ "sources": [
+  {
+   "title": "Pascal - Records",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_records.htm",
+   "used": true
+  },
+  {
+   "title": "Pascal records - fields, variants, and managed types",
+   "url": "https://zetcode.com/pascal/records/",
+   "used": true
+  },
+  {
+   "title": "Chapter 11: Records and Variant Records — Structured Data | Pascal Programming",
+   "url": "https://datafield.dev/pascal-programming/part-02/chapter-11/",
+   "used": true
+  },
+  {
+   "title": "Pascal - Arrays",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_arrays.htm",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "file-folder",
+   "caption": "Папка с документи, която символизира групирането на различни данни в един обект.",
+   "search": "File folder",
+   "by": "allispossible.org.uk",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Manila_folder.jpg"
+  },
+  {
+   "id": "id-card",
+   "caption": "Лична карта, на която лични данни са събрани в един структуриран формат.",
+   "search": "Identification card",
+   "by": "Government of Vietnam",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:C%C4%83n_c%C6%B0%E1%BB%9Bc_c%C3%B4ng_d%C3%A2n_g%E1%BA%AFn_ch%C3%ADp_m%E1%BA%B7t_tr%C6%B0%E1%BB%9Bc.jpg"
+  },
+  {
+   "id": "business-card",
+   "caption": "Визитка, която съдържа име, длъжност и контакт в един малък, дефиниран обект.",
+   "search": "Business card",
+   "by": "Unknown author Unknown author",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Eug%C3%A8ne_ChigotBusinesscard.jpg"
+  },
+  {
+   "id": "passport",
+   "caption": "Паспорт, който е пример за сложна структура с множество полета за лична информация.",
+   "search": "Passport",
+   "by": "FurkanYalcin3",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ottoman-russian-empire-passport.jpg"
+  }
+ ],
+ "sentences": []
+}

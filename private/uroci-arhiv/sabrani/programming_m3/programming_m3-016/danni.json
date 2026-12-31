@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-016",
+ "title": "Паскал: вход и изход",
+ "course": "programming_m3",
+ "words": 868,
+ "why": "",
+ "sources": [
+  {
+   "title": "Pascal Programming/Input and Output",
+   "url": "https://en.wikibooks.org/wiki/Pascal_Programming/Input_and_Output",
+   "used": true
+  },
+  {
+   "title": "Write - FPC/Lazarus wiki",
+   "url": "https://wiki.freepascal.org/Write",
+   "used": true
+  },
+  {
+   "title": "Input/output",
+   "url": "https://en.wikipedia.org/wiki/Input/output",
+   "used": false
+  },
+  {
+   "title": "input",
+   "url": "https://en.wiktionary.org/wiki/input",
+   "used": false
+  },
+  {
+   "title": "Pascal Tutorial by Daniel D'Agostino",
+   "url": "https://swordsandsoftware.com/pascal.htm",
+   "used": true
+  },
+  {
+   "title": "Input–output model",
+   "url": "https://en.wikipedia.org/wiki/Input%E2%80%93output_model",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "mailbox",
+   "caption": "Кутия за поща, която приема входящи писма, аналогично на функцията readln за четене на данни.",
+   "search": "Mailbox",
+   "by": "Rootology",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mailbox_US_in_the_shade.jpg"
+  },
+  {
+   "id": "megaphone",
+   "caption": "Микрофон или мегафон, използван за предаване на гласово съобщение, което символизира изхода на информация.",
+   "search": "Megaphone",
+   "by": "Nathaniel Sullivan",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HPIM0145_megaphone.jpg"
+  },
+  {
+   "id": "door",
+   "caption": "Врата, през която влизат и излизат хора, представяща канала за комуникация между програма и потребител.",
+   "search": "Door",
+   "by": "Patrick Janicek (marsupilami92 on Flickr )",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Armoiries_de_lIrlande_%C3%A0_lambassade_dIrlande_%C3%A0_Paris.jpg"
+  }
+ ],
+ "sentences": []
+}

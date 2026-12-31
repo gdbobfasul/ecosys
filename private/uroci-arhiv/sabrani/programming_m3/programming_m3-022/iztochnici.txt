@@ -1,0 +1,6 @@
+- Difference Between Function and Procedure in Programming Languages  https://testbook.com/key-differences/difference-between-function-and-procedure
+- Intel x86 assembly optimization techniques for expanding 8 bits to 8 boolean bytes of 0 or 1  https://stackoverflow.com/questions/1414911/intel-x86-assembly-optimization-techniques-for-expanding-8-bits-to-8-boolean-byt
+- Difference between Function and Procedure  https://www.tutorialspoint.com/article/difference-between-function-and-procedure
++ Pascal procedures and functions - parameters and overloading  https://zetcode.com/pascal/procedures/
+- Function vs Procedure - GeeksforGeeks  https://www.geeksforgeeks.org/computer-science-fundamentals/difference-between-function-and-procedure/
++ Pascal - Procedures  https://www.tutorialspoint.com/pascal/pascal_procedures.htm

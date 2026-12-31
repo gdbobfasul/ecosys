@@ -1,0 +1,4 @@
++ Pascal - Records  https://www.tutorialspoint.com/pascal/pascal_records.htm
++ Pascal records - fields, variants, and managed types  https://zetcode.com/pascal/records/
++ Chapter 11: Records and Variant Records — Structured Data | Pascal Programming  https://datafield.dev/pascal-programming/part-02/chapter-11/
+- Pascal - Arrays  https://www.tutorialspoint.com/pascal/pascal_arrays.htm

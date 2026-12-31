@@ -1,0 +1,6 @@
+- Pascal data types - integers, reals, Booleans, characters, and strings  https://zetcode.com/pascal/data-types/
++ Arithmetic, div and mod — Pascal  https://easycompilers.com/courses/pascal/arithmetic/
+- Real Types - The GNU Pascal Manual  https://www.gnu-pascal.de/gpc/Real-Types.html
+- Pascal - Data Types  https://www.tutorialspoint.com/pascal/pascal_data_types.htm
++ Pascal operators and expressions - arithmetic, logic, and precedence  https://zetcode.com/pascal/operators/
++ Pascal - Arithmetic Operators  https://www.tutorialspoint.com/pascal/pascal_arithmetic_operators.htm

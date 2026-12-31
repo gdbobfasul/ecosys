@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-020",
+ "title": "Паскал: while и repeat",
+ "course": "programming_m3",
+ "words": 1087,
+ "why": "",
+ "sources": [
+  {
+   "title": "Цикъл (програмиране)",
+   "url": "https://bg.wikipedia.org/wiki/%D0%A6%D0%B8%D0%BA%D1%8A%D0%BB_%28%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B8%D1%80%D0%B0%D0%BD%D0%B5%29",
+   "used": true
+  },
+  {
+   "title": "Loop (statement)",
+   "url": "https://en.wikipedia.org/wiki/Loop_%28statement%29",
+   "used": true
+  },
+  {
+   "title": "SuperPascal/book/06_LoopsAndIteration/02_RepeatUntilLoops.md at main · superpascal/SuperPascal · GitHub",
+   "url": "https://github.com/superpascal/SuperPascal/blob/main/book/06_LoopsAndIteration/02_RepeatUntilLoops.md",
+   "used": true
+  },
+  {
+   "title": "Pascal loops - for, while, repeat, and for-in",
+   "url": "https://zetcode.com/pascal/loops/",
+   "used": true
+  },
+  {
+   "title": "For - FPC/Lazarus wiki",
+   "url": "https://wiki.freepascal.org/For",
+   "used": false
+  },
+  {
+   "title": "Chapter 6: Loops and Iteration: REPEAT, WHILE, and FOR | Pascal Programming",
+   "url": "https://datafield.dev/pascal-programming/part-01/chapter-06/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "turnstile",
+   "caption": "Въртяща се врата, която позволява преминаване само след проверка на билет, подобно на while цикъла, който проверява условие преди всяко действие.",
+   "search": "Turnstile",
+   "by": "User:ArnoldReinhold",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Turnstiles_in_Alewife_station,_August_2005.jpg"
+  },
+  {
+   "id": "fountain-pen",
+   "caption": "Перо, което пише докато има мастило, и спира, когато резервоарът се изпразни, символизирайки цикъл, който завършва при изчерпване на ресурс.",
+   "search": "Fountain pen",
+   "by": "Thirteen Of Clubs",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lamy_2000_fountain_pen,_EF_semi_hooded_nib.jpg"
+  },
+  {
+   "id": "hourglass",
+   "caption": "Пясъчен часовник, чийто пясък пада непрекъснато, докато не свърши, визуализиращ повторението на действие до достигане на крайно състояние.",
+   "search": "Hourglass",
+   "by": "Thamizhpparithi Maari",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sand_Clock.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming_m3-022",
+ "title": "Паскал: процедури и функции",
+ "course": "programming_m3",
+ "words": 890,
+ "why": "",
+ "sources": [
+  {
+   "title": "Difference Between Function and Procedure in Programming Languages",
+   "url": "https://testbook.com/key-differences/difference-between-function-and-procedure",
+   "used": false
+  },
+  {
+   "title": "Intel x86 assembly optimization techniques for expanding 8 bits to 8 boolean bytes of 0 or 1",
+   "url": "https://stackoverflow.com/questions/1414911/intel-x86-assembly-optimization-techniques-for-expanding-8-bits-to-8-boolean-byt",
+   "used": false
+  },
+  {
+   "title": "Difference between Function and Procedure",
+   "url": "https://www.tutorialspoint.com/article/difference-between-function-and-procedure",
+   "used": false
+  },
+  {
+   "title": "Pascal procedures and functions - parameters and overloading",
+   "url": "https://zetcode.com/pascal/procedures/",
+   "used": true
+  },
+  {
+   "title": "Function vs Procedure - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/computer-science-fundamentals/difference-between-function-and-procedure/",
+   "used": false
+  },
+  {
+   "title": "Pascal - Procedures",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_procedures.htm",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "vending-machine",
+   "caption": "Автомат за напитки, който връща конкретен продукт (функция) в замяна на входни данни (парични средства).",
+   "search": "Vending machine",
+   "by": "Sgroey",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Beer_vending_machines_at_an_onsen_in_Japan.jpg"
+  },
+  {
+   "id": "elevator",
+   "caption": "Асансьор, който изпълнява действие (преместване) без да връща стойност, подобно на процедура.",
+   "search": "Elevator",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:BMF_Paternoster.jpg"
+  },
+  {
+   "id": "thermostat",
+   "caption": "Термостат, който регулира температурата въз основа на входни параметри, демонстрирайки логиката на условни оператори.",
+   "search": "Thermostat",
+   "by": "Flickr user midnightcomm",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Honeywell_round_thermostat.jpg"
+  }
+ ],
+ "sentences": []
+}

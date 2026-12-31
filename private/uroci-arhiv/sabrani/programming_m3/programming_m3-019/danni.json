@@ -1,0 +1,58 @@
+{
+ "id": "programming_m3-019",
+ "title": "Паскал: цикъл for",
+ "course": "programming_m3",
+ "words": 739,
+ "why": "",
+ "sources": [
+  {
+   "title": "Chapter 6: Loops and Iteration: REPEAT, WHILE, and FOR | Pascal Programming",
+   "url": "https://datafield.dev/pascal-programming/part-01/chapter-06/",
+   "used": true
+  },
+  {
+   "title": "Difference between For Loop and While Loop in Programming - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dsa/difference-between-for-loop-and-while-loop-in-programming/",
+   "used": true
+  },
+  {
+   "title": "For - FPC/Lazarus wiki",
+   "url": "https://wiki.freepascal.org/For",
+   "used": true
+  },
+  {
+   "title": "Embedding a Low Performance Scripting Language in Python",
+   "url": "https://stackoverflow.com/questions/5099043/embedding-a-low-performance-scripting-language-in-python",
+   "used": false
+  },
+  {
+   "title": "Pascal - For-do Loop",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_for_do_loop.htm",
+   "used": true
+  },
+  {
+   "title": "Difference between For, While and Do-While Loop in Programming - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dsa/difference-between-for-while-and-do-while-loop-in-programming/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "escalator",
+   "caption": "Ескалатор, който се движи стъпка по стъпка, символизирайки последователното изпълнение на итерациите в цикъла.",
+   "search": "Escalator",
+   "by": "Tim-desser",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Escalator_Under_Repair_-_Dallas,_TX.jpg"
+  },
+  {
+   "id": "staircase",
+   "caption": "Стълбище, което се изкачва стъпка по стъпка, показвайки прогресията от начална до крайна стойност.",
+   "search": "Staircase",
+   "by": "User:Intheknow214",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:102_University_Ave--Palo_Alto,_CA-Designed_by_Joseph_Bellomo_Architects_2014-05-20_21-12.jpg"
+  }
+ ],
+ "sentences": []
+}

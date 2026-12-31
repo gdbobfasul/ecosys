@@ -1,0 +1,6 @@
++ Chapter 6: Loops and Iteration: REPEAT, WHILE, and FOR | Pascal Programming  https://datafield.dev/pascal-programming/part-01/chapter-06/
++ Difference between For Loop and While Loop in Programming - GeeksforGeeks  https://www.geeksforgeeks.org/dsa/difference-between-for-loop-and-while-loop-in-programming/
++ For - FPC/Lazarus wiki  https://wiki.freepascal.org/For
+- Embedding a Low Performance Scripting Language in Python  https://stackoverflow.com/questions/5099043/embedding-a-low-performance-scripting-language-in-python
++ Pascal - For-do Loop  https://www.tutorialspoint.com/pascal/pascal_for_do_loop.htm
++ Difference between For, While and Do-While Loop in Programming - GeeksforGeeks  https://www.geeksforgeeks.org/dsa/difference-between-for-while-and-do-while-loop-in-programming/

@@ -1,0 +1,58 @@
+{
+ "id": "programming_m3-017",
+ "title": "Паскал: аритметика",
+ "course": "programming_m3",
+ "words": 1038,
+ "why": "",
+ "sources": [
+  {
+   "title": "Pascal data types - integers, reals, Booleans, characters, and strings",
+   "url": "https://zetcode.com/pascal/data-types/",
+   "used": false
+  },
+  {
+   "title": "Arithmetic, div and mod — Pascal",
+   "url": "https://easycompilers.com/courses/pascal/arithmetic/",
+   "used": true
+  },
+  {
+   "title": "Real Types - The GNU Pascal Manual",
+   "url": "https://www.gnu-pascal.de/gpc/Real-Types.html",
+   "used": false
+  },
+  {
+   "title": "Pascal - Data Types",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_data_types.htm",
+   "used": false
+  },
+  {
+   "title": "Pascal operators and expressions - arithmetic, logic, and precedence",
+   "url": "https://zetcode.com/pascal/operators/",
+   "used": true
+  },
+  {
+   "title": "Pascal - Arithmetic Operators",
+   "url": "https://www.tutorialspoint.com/pascal/pascal_arithmetic_operators.htm",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "pizza-slices",
+   "caption": "Пица, разделена на равни парчета, илюстрираща концепцията за остатък при деление.",
+   "search": "Pizza",
+   "by": "igorovsyannykov",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"
+  },
+  {
+   "id": "clock-face",
+   "caption": "Часовник, показващ цикличното поведение на модулното аритметично действие.",
+   "search": "Clock",
+   "by": "Alvesgaspar",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Greenwich_clock_1-manipulated.jpg"
+  }
+ ],
+ "sentences": []
+}
