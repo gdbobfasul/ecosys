@@ -1,0 +1,250 @@
+{
+ "id": "programming_m3-023-sat",
+ "slides": [
+  {
+   "title": "Визитка от едно въведено име",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес ще направиш програма, която чете име и фамилия на един ред, например ivan petrov. После ги разделя, слага главни букви и изписва инициалите. Така работят много формуляри: взимат текст от човек и го подреждат.\nИмаш около 25 минути. Пиши всяка стъпка на компютъра и я пускай, преди да продължиш. Пиши имената на латиница, защото в Lazarus една българска буква заема 2 места."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "s[1] е първият знак в низа. Броенето започва от 1.",
+      "length(s) дава колко знака има в момента. Интервалът също се брои.",
+      "pos(' ', s) дава мястото на първия интервал или 0, ако няма такъв.",
+      "copy(s, начало, брой) връща част от низа. Самият s не се променя.",
+      "upcase(s[1]) дава главната латинска буква. За да се запази, трябва да я присвоиш."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Четене",
+       "text": "Целият ред влиза в една променлива."
+      },
+      {
+       "title": "Търсене",
+       "text": "pos намира интервала."
+      },
+      {
+       "title": "Рязане",
+       "text": "copy взима името и фамилията."
+      },
+      {
+       "title": "Главни букви",
+       "text": "upcase оправя първите знаци."
+      },
+      {
+       "title": "Извеждане",
+       "text": "Име, инициали и брой букви."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори Lazarus и направи нова конзолна програма: Project, New Project, Simple Program. Изтрий кода, който се появи, и пиши на негово място. Програмата се пуска с F9. Накрая на всеки пример има readln, за да не се затвори прозорецът веднага."
+    }
+   ]
+  },
+  {
+   "title": "Прочети реда и намери интервала",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо провери дали програмата чете целия ред и къде намира интервала. Напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "program NameStep;\nvar\n  full: string;\n  p: integer;\nbegin\n  write('Full name: ');\n  readln(full);\n  p := pos(' ', full);\n  writeln('Length: ', length(full));\n  writeln('Space at: ', p);\n  readln;\nend."
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nprogram NameStep; дава име на програмата.\nfull: string; е мястото за целия ред. p: integer; пази число, защото pos връща позиция.\nwrite показва подканата и оставя курсора на същия ред.\nreadln(full) чете всичко до клавиша Enter, заедно с интервала.\np := pos(' ', full); търси интервала. Между двата апострофа има точно един интервал.\nДвата реда с writeln показват дължината и позицията.\nПоследният readln чака да натиснеш Enter."
+    },
+    {
+     "type": "code",
+     "text": "Full name: ivan petrov\nLength: 11\nSpace at: 5"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Позиции",
+      "Знаци",
+      "Какво е това"
+     ],
+     "rows": [
+      [
+       "1 до 4",
+       "ivan",
+       "името"
+      ],
+      [
+       "5",
+       "интервал",
+       "разделител"
+      ],
+      [
+       "6 до 11",
+       "petrov",
+       "фамилията"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: въведи maria ivanova. Преди да натиснеш Enter, познай двете числа. Трябва да излязат 13 и 6.\nОпит 2: въведи само ivan. Ще видиш Space at: 0. Запомни това, защото ще ти потрябва накрая."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при ivan petrov дължината е 11, щом буквите са 10?",
+       "a": "Интервалът е знак и заема позиция 5. 4 букви, 1 интервал и 6 букви правят 11."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Разрежи името на две части",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Щом знаеш къде е интервалът, можеш да разрежеш реда. Всичко преди позиция p е името. Всичко след нея е фамилията."
+    },
+    {
+     "type": "code",
+     "text": "program NameCut;\nvar\n  full, first, last: string;\n  p: integer;\nbegin\n  write('Full name: ');\n  readln(full);\n  p := pos(' ', full);\n  first := copy(full, 1, p - 1);\n  last := copy(full, p + 1, length(full) - p);\n  writeln('[', first, ']');\n  writeln('[', last, ']');\n  readln;\nend."
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nfull, first, last: string; обявява три низа наведнъж.\nfirst := copy(full, 1, p - 1); започва от позиция 1 и взима p - 1 знака. При p = 5 това са 4 знака: ivan. Самият интервал не влиза.\nlast := copy(full, p + 1, length(full) - p); започва веднага след интервала. Знаците след него са всички без първите p, тоест 11 - 5 = 6.\nКвадратните скоби в writeln са само за проверка. С тях личи дали някъде е останал излишен интервал."
+    },
+    {
+     "type": "code",
+     "text": "Full name: ivan petrov\n[ivan]\n[petrov]"
+    },
+    {
+     "type": "text",
+     "text": "Опит 3: смени p - 1 с p и пусни пак. Ще излезе [ivan ] с интервал преди скобата. Виж разликата и върни p - 1.\nОпит 4: смени p + 1 с p. Сега фамилията започва с интервала, а последната буква изчезва: [ petro]. Върни p + 1."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "При anna koleva колко е p и какво взима copy(full, 1, p - 1)?",
+       "a": "p е 5, защото anna заема позиции 1 до 4. copy взима 4 знака: anna."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Главни букви и готова визитка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остава да оправиш първите букви и да изведеш резултата. Това е цялата програма:"
+    },
+    {
+     "type": "code",
+     "text": "program NameCard;\nvar\n  full, first, last: string;\n  p: integer;\nbegin\n  write('Full name: ');\n  readln(full);\n  p := pos(' ', full);\n  first := copy(full, 1, p - 1);\n  last := copy(full, p + 1, length(full) - p);\n  first[1] := upcase(first[1]);\n  last[1] := upcase(last[1]);\n  writeln('Name: ', first, ' ', last);\n  writeln('Initials: ', copy(first, 1, 1), '.', copy(last, 1, 1), '.');\n  writeln('Letters: ', length(first) + length(last));\n  readln;\nend."
+    },
+    {
+     "type": "text",
+     "text": "Новите редове:\nfirst[1] := upcase(first[1]); взима първия знак, прави го главен и го връща на същото място. Останалите букви не се пипат.\nlast[1] := upcase(last[1]); прави същото за фамилията.\nwriteln с Name изрежда името, един интервал и фамилията.\ncopy(first, 1, 1) взима първата буква като низ. След нея се изписва точка.\nlength(first) + length(last) събира две числа. Интервалът не влиза, защото не е в нито една от двете части."
+    },
+    {
+     "type": "code",
+     "text": "Full name: ivan petrov\nName: Ivan Petrov\nInitials: I.P.\nLetters: 10"
+    },
+    {
+     "type": "text",
+     "text": "Опит 5: въведи PETER iliev. Ще излезе Name: PETER Iliev. upcase не прави букви малки: главните си остават главни.\nОпит 6: сложи фигурни скоби около реда first[1] := upcase(first[1]); и пусни пак. Така редът става коментар и името остава с малка буква. После махни скобите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо upcase(first[1]); не стига без присвояване?",
+       "a": "upcase връща нов знак и не променя низа. Резултатът трябва да се запише обратно с first[1] := upcase(first[1])."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: кратък код от името",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави в NameCard два нови реда на изхода:\n1. Фамилията, запетая, интервал и името: Petrov, Ivan.\n2. Кратък код от първите 3 букви на името и първите 3 букви на фамилията: IvaPet.\nЗа кода обяви нова променлива code: string;. Опитай около 5 минути, преди да четеш надолу. Подсказка: трябват ти copy и +."
+    },
+    {
+     "type": "code",
+     "text": "program NameCode;\nvar\n  full, first, last, code: string;\n  p: integer;\nbegin\n  write('Full name: ');\n  readln(full);\n  p := pos(' ', full);\n  first := copy(full, 1, p - 1);\n  last := copy(full, p + 1, length(full) - p);\n  first[1] := upcase(first[1]);\n  last[1] := upcase(last[1]);\n  code := copy(first, 1, 3) + copy(last, 1, 3);\n  writeln(last, ', ', first);\n  writeln('Code: ', code);\n  readln;\nend."
+    },
+    {
+     "type": "code",
+     "text": "Full name: ivan petrov\nPetrov, Ivan\nCode: IvaPet"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи:\ncode := copy(first, 1, 3) + copy(last, 1, 3); взима две парчета и ги залепва с +. Редът има значение: първо е парчето от името.\nРедът идва след upcase, затова кодът е с главни букви I и P. Ако го преместиш преди двата реда с upcase, ще получиш ivapet.\nwriteln(last, ', ', first); само подрежда по друг начин вече готовите части.\nОпит 7: въведи bo li. Имената са по-къси от 3 букви. copy взима колкото има и кодът е BoLi, без грешка."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо се обърка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Най-честият проблем идва от вход, който не очакваш. Ако въведеш само ivan, p е 0. Тогава first остава празен низ и first[1] сочи знак, който не съществува. Програмата може да спре с грешка при изпълнение или да даде странен резултат.\nОправяш го, като питаш отново, докато интервалът не е на добро място: нито в началото, нито в края."
+    },
+    {
+     "type": "code",
+     "text": "program NameSafe;\nvar\n  full, first, last: string;\n  p: integer;\nbegin\n  repeat\n    write('Full name: ');\n    readln(full);\n    p := pos(' ', full);\n  until (p > 1) and (p < length(full));\n  first := copy(full, 1, p - 1);\n  last := copy(full, p + 1, length(full) - p);\n  first[1] := upcase(first[1]);\n  last[1] := upcase(last[1]);\n  writeln('Name: ', first, ' ', last);\n  readln;\nend."
+    },
+    {
+     "type": "text",
+     "text": "repeat повтаря трите реда, докато условието след until стане вярно. p > 1 значи, че има интервал и пред него стои поне един знак. p < length(full) значи, че след него има още нещо.\nОпит 8: въведи ivan, после ivan с интервал накрая, после ivan petrov. Първите два пъти програмата пита пак.\nОстава един случай: два интервала между имената. Тогава фамилията започва с интервал, затова въвеждай точно един."
+    },
+    {
+     "type": "text",
+     "text": "Две грешки, които спират компилирането. Ако напишеш lenght вместо length, излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Error: Identifier not found \"lenght\""
+    },
+    {
+     "type": "text",
+     "text": "Оправяш я, като поправиш правописа: length. Ако напишеш first[1] := 'Iv';, излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Error: Incompatible types: got \"Constant String\" expected \"Char\""
+    },
+    {
+     "type": "text",
+     "text": "В една позиция се побира само един знак. Напиши first[1] := 'I';. Щракни два пъти върху съобщението в Lazarus и курсорът ще отиде на грешния ред."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво е p при вход, който започва с интервал, и ще мине ли проверката?",
+       "a": "p е 1. Условието p > 1 не е вярно, затова програмата пита отново."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши програма, която чете имейл адрес като maria@mail.bg. Ако няма знак @, да изведе No @ found. Иначе да изведе на един ред частта преди @ и на втори ред частта след него. Провери с maria@mail.bg и с maria.mail.bg. Използвай pos, copy, length и if."
+}

@@ -1,0 +1,160 @@
+{
+ "id": "programming_m3-024-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: един и два записа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 25 минути и шест задачи, от лесна към трудна. За всяка първо напиши своя програма и я пусни. Решенията са на следващия екран. Твоят код може да изглежда различно и пак да е верен, ако дава същия резултат."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Картон за книга.\nОпиши запис TBook с полета title (string) и pages (integer). Прочети ги от клавиатурата и отпечатай един ред във вида: заглавие (брой pages).\nПодсказка: четеш всяко поле с отделен readln. Целият запис не може да се прочете наведнъж."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Стойност на стока.\nЗапис TProduct има name, price (real) и qty (integer), тоест брой. Попълни в кода: Notebook, цена 2.50, брой 4. Покажи общата стойност с два знака след точката.\nПодсказка: умножи две полета на един и същ запис. Резултатът е real."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. По-дългият филм.\nЗапис TMovie има name и minutes. Направи две променливи a и b: Robots с 95 минути и Ocean със 112. Покажи кой е по-дълъг и с колко минути. Предвиди и случая с равна продължителност.\nПодсказка: сравняваш a.minutes с b.minutes. Случаите са три, значи ти трябват if и else if."
+    },
+    {
+     "type": "code",
+     "text": "Какво трябва да излиза:\n\nЗадача 1:  Dragon Island (210 pages)\nЗадача 2:  Notebook: 10.00\nЗадача 3:  Longer: Ocean, +17 min"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "program Task1;\ntype\n  TBook = record\n    title: string;\n    pages: integer;\n  end;\nvar\n  b: TBook;\nbegin\n  write('Title: ');\n  readln(b.title);\n  write('Pages: ');\n  readln(b.pages);\n  writeln(b.title, ' (', b.pages, ' pages)');\nend."
+    },
+    {
+     "type": "text",
+     "text": "write оставя курсора на същия ред, за да пишеш до въпроса. readln пълни първо b.title, после b.pages. Ако въведеш Dragon Island и 210, последният ред е Dragon Island (210 pages).\nОпит: за pages въведи abc. Програмата спира с Runtime error 106, защото очаква число."
+    },
+    {
+     "type": "code",
+     "text": "program Task2;\ntype\n  TProduct = record\n    name: string;\n    price: real;\n    qty: integer;\n  end;\nvar\n  p: TProduct;\n  total: real;\nbegin\n  p.name := 'Notebook';\n  p.price := 2.50;\n  p.qty := 4;\n  total := p.price * p.qty;\n  writeln(p.name, ': ', total:0:2);\nend."
+    },
+    {
+     "type": "text",
+     "text": "total е обикновена променлива, не е поле. Тя пази сметката 2.50 * 4. Форматът :0:2 дава 10.00."
+    },
+    {
+     "type": "code",
+     "text": "program Task3;\ntype\n  TMovie = record\n    name: string;\n    minutes: integer;\n  end;\nvar\n  a, b: TMovie;\nbegin\n  a.name := 'Robots'; a.minutes := 95;\n  b.name := 'Ocean';  b.minutes := 112;\n  if a.minutes > b.minutes then\n    writeln('Longer: ', a.name, ', +', a.minutes - b.minutes, ' min')\n  else if b.minutes > a.minutes then\n    writeln('Longer: ', b.name, ', +', b.minutes - a.minutes, ' min')\n  else\n    writeln('Equal');\nend."
+    },
+    {
+     "type": "text",
+     "text": "Преди else не се слага ; защото if още не е свършил. Записите не се сравняват цели: if a > b не се компилира. Сравняваш конкретно поле.\nОпит: дай на двата филма по 100 минути. Трябва да излезе Equal."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: масиви, процедури, дати",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Телефони за зареждане.\nЗапис TPhone има owner и battery (проценти, integer). Направи масив с 4 телефона: Niki 15, Vanya 80, Rumi 5, Sasho 20. Покажи тези с батерия под 20 процента и колко са на брой.\nПодсказка: трябва ти брояч, който започва от 0. Помисли дали 20 е „под 20“."
+    },
+    {
+     "type": "code",
+     "text": "Charge: Niki (15%)\nCharge: Rumi (5%)\nCount: 2"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Часовник.\nЗапис TTime има h и m. Напиши процедура AddMinutes, която добавя минути към даден час. След 23:59 идва 0:00. Провери с 23:50 плюс 25 минути. Минутите под 10 се показват с нула отпред.\nПодсказка: превърни всичко в минути, после раздели с div и mod. Параметърът за часа трябва да е var."
+    },
+    {
+     "type": "code",
+     "text": "0:15"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Първото събитие в клуба.\nЗапис TDate има day, month, year. Запис TEvent има name и date от тип TDate. Дадени са три събития: Chess на 14.3.2027, Robots на 2.3.2027 и Games на 20.12.2026. Намери най-ранното.\nПодсказка: напиши функция Earlier, която връща boolean. Първо сравни годините. Ако са равни, сравни месеците. Ако и те са равни, сравни дните."
+    },
+    {
+     "type": "code",
+     "text": "First: Games 20.12.2026"
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "program Task4;\ntype\n  TPhone = record\n    owner: string;\n    battery: integer;\n  end;\nvar\n  ph: array[1..4] of TPhone;\n  i, count: integer;\nbegin\n  ph[1].owner := 'Niki';  ph[1].battery := 15;\n  ph[2].owner := 'Vanya'; ph[2].battery := 80;\n  ph[3].owner := 'Rumi';  ph[3].battery := 5;\n  ph[4].owner := 'Sasho'; ph[4].battery := 20;\n  count := 0;\n  for i := 1 to 4 do\n    if ph[i].battery < 20 then\n    begin\n      writeln('Charge: ', ph[i].owner, ' (', ph[i].battery, '%)');\n      count := count + 1;\n    end;\n  writeln('Count: ', count);\nend."
+    },
+    {
+     "type": "text",
+     "text": "begin и end държат печата и броенето заедно под условието. Sasho има точно 20, а 20 < 20 не е вярно.\nОпит: смени < с <=. Броят става 3."
+    },
+    {
+     "type": "code",
+     "text": "program Task5;\ntype\n  TTime = record\n    h, m: integer;\n  end;\nvar\n  t: TTime;\nprocedure AddMinutes(var x: TTime; extra: integer);\nvar total: integer;\nbegin\n  total := x.h * 60 + x.m + extra;\n  x.h := (total div 60) mod 24;\n  x.m := total mod 60;\nend;\nbegin\n  t.h := 23; t.m := 50;\n  AddMinutes(t, 25);\n  write(t.h, ':');\n  if t.m < 10 then write('0');\n  writeln(t.m);\nend."
+    },
+    {
+     "type": "text",
+     "text": "total става 1455. div 60 дава 24 часа, mod 24 ги прави 0. mod 60 дава 15 минути.\nОпит: махни var пред x. Излиза 23:50, защото процедурата променя само копие."
+    },
+    {
+     "type": "code",
+     "text": "program Task6;\ntype\n  TDate = record day, month, year: integer; end;\n  TEvent = record name: string; date: TDate; end;\nvar\n  e: array[1..3] of TEvent;\n  i, first: integer;\nfunction Earlier(const a, b: TDate): boolean;\nbegin\n  if a.year <> b.year then Earlier := a.year < b.year\n  else if a.month <> b.month then Earlier := a.month < b.month\n  else Earlier := a.day < b.day;\nend;\nbegin\n  e[1].name := 'Chess';  e[1].date.day := 14;\n  e[1].date.month := 3;  e[1].date.year := 2027;\n  e[2].name := 'Robots'; e[2].date.day := 2;\n  e[2].date.month := 3;  e[2].date.year := 2027;\n  e[3].name := 'Games';  e[3].date.day := 20;\n  e[3].date.month := 12; e[3].date.year := 2026;\n  first := 1;\n  for i := 2 to 3 do\n    if Earlier(e[i].date, e[first].date) then first := i;\n  with e[first] do\n    writeln('First: ', name, ' ', date.day, '.', date.month, '.', date.year);\nend."
+    },
+    {
+     "type": "text",
+     "text": "first пази номера на най-ранното събитие досега. Функцията получава само датите, а const не позволява да ги промени. with спестява повтарянето на e[first].\nОпит: смени годината на Games на 2028. Тогава първи са Robots на 2.3.2027."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после провери. Ако някой въпрос те затрудни, напиши кратка програма и изпробвай."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде в програмата се описва типът на един запис?",
+       "a": "В секцията type. Тя стои преди променливите, които използват този тип."
+      },
+      {
+       "q": "Имаш масив ph от записи. Как четеш от клавиатурата батерията на втория телефон?",
+       "a": "readln(ph[2].battery); първо индексът в скоби, после точка и полето."
+      },
+      {
+       "q": "e е от тип TEvent. Как стигаш до месеца?",
+       "a": "e.date.month. Всяка точка влиза едно ниво навътре."
+      },
+      {
+       "q": "Коя е разликата между параметър var и const от тип запис?",
+       "a": "С var процедурата може да променя оригинала. С const само чете, а опит за промяна дава грешка при компилиране."
+      },
+      {
+       "q": "Какво прави b := a, ако a и b са TMovie, и какво става после при b.minutes := 10?",
+       "a": "Първият ред копира всички полета. Вторият променя само b, a остава както преди."
+      },
+      {
+       "q": "Може ли writeln(p), ако p е TProduct?",
+       "a": "Не. Компилаторът дава Can't read or write variables of this type. Печата се всяко поле."
+      },
+      {
+       "q": "Търсиш най-голямата стойност на поле в масив. Какво е по-удобно да пазиш?",
+       "a": "Номера на елемента. С него имаш достъп до всички полета на намерения запис."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи запис THero с полета name и health (integer). Попълни масив с 3 героя: Iron със 100, Fox с 35 и Owl с 60. Напиши процедура Damage(var h: THero; points: integer), която намалява health, но не под 0. Нанеси по 40 щети на всеки герой. После отпечатай всички с останалото здраве и колко героя са с health над 0."
+}
