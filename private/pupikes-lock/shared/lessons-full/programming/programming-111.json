@@ -11,7 +11,7 @@
     },
     {
      "type": "code",
-     "text": "console.log('Start');\n\nfunction task(msg) {\n  let n = 10000000000;\n  while (n > 0) {\n    n--;\n  }\n  console.log(msg);\n}\n\ntask('Slow');\nconsole.log('End');"
+     "text": "console.log('Start');\n\nfunction task(msg) {\n  let n = 1000000000;\n  while (n > 0) {\n    n--;\n  }\n  console.log(msg);\n}\n\ntask('Slow');\nconsole.log('End');"
     },
     {
      "type": "code",

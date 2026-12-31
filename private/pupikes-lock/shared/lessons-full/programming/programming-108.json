@@ -16,7 +16,7 @@
     },
     {
      "type": "code",
-     "text": "// Пример за сървърна логика (псевдокод)\nfunction validateServerSide(age, email) {\n  // 1. Проверка на диапазона (синтактична + семантична)\n  if (age < 18 || age > 99) {\n    return { valid: false, error: \"Възрастта трябва да е между 18 и 99\" };\n  }\n\n  // 2. Проверка за уникалност (само на сървъра)\n  const existsInDB = checkDatabase(email); // Хипотетична функция\n  if (existsInDB) {\n    return { valid: false, error: \"Имейлът вече е регистриран\" };\n  }\n\n  return { valid: true };\n}\n\n// Тест 1: Невалидна възраст\nconsole.log(validateServerSide(15, \"new@example.com\"));\n\n// Тест 2: Валидна възраст, но имейлът съществува\nconsole.log(validateServerSide(25, \"old@example.com\"));",
+     "text": "// Пример за сървърна логика. Вместо база данни ползваме масив\nconst savedEmails = [\"old@example.com\"];\n\nfunction checkDatabase(email) {\n  return savedEmails.includes(email);\n}\n\nfunction validateServerSide(age, email) {\n  // 1. Проверка на диапазона (синтактична + семантична)\n  if (age < 18 || age > 99) {\n    return { valid: false, error: \"Възрастта трябва да е между 18 и 99\" };\n  }\n\n  // 2. Проверка за уникалност (само на сървъра)\n  const existsInDB = checkDatabase(email);\n  if (existsInDB) {\n    return { valid: false, error: \"Имейлът вече е регистриран\" };\n  }\n\n  return { valid: true };\n}\n\n// Тест 1: Невалидна възраст\nconsole.log(validateServerSide(15, \"new@example.com\"));\n\n// Тест 2: Валидна възраст, но имейлът съществува\nconsole.log(validateServerSide(25, \"old@example.com\"));",
      "more": 2
     },
     {

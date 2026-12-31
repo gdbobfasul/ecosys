@@ -1,0 +1,58 @@
+{
+ "id": "programming-119",
+ "title": "REST: ресурси и адреси",
+ "course": "programming",
+ "words": 858,
+ "why": "",
+ "sources": [
+  {
+   "title": "Safe (HTTP Methods) - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP",
+   "used": true
+  },
+  {
+   "title": "Difference Between PUT and PATCH Request - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/difference-between-put-and-patch-request/",
+   "used": true
+  },
+  {
+   "title": "Web API Design Best Practices - Azure Architecture Center | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+   "used": true
+  },
+  {
+   "title": "HTTP: Differences Between PUT and PATCH | Baeldung on Computer Science",
+   "url": "https://www.baeldung.com/cs/http-put-vs-patch",
+   "used": true
+  },
+  {
+   "title": "Uniform Resource Identifier",
+   "url": "https://en.wikipedia.org/wiki/Uniform_Resource_Identifier",
+   "used": false
+  },
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "library-card",
+   "caption": "Библиотечна карта с уникален номер, който служи като идентификатор за достъп до ресурси.",
+   "search": "Library card",
+   "by": "Solomon203",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:ROC_National_Central_Library_membership_card_20050531_face.jpg"
+  },
+  {
+   "id": "parking-ticket",
+   "caption": "Паркинг талон с уникален код, който идентифицира конкретното паркирано място.",
+   "search": "Parking ticket",
+   "by": "Ildar Sagdejev ( Specious )",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2009-02-26_Red_Hummer_with_parking_citation.jpg"
+  }
+ ],
+ "sentences": []
+}

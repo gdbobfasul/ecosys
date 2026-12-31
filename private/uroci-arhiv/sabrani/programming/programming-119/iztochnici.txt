@@ -1,0 +1,6 @@
++ Safe (HTTP Methods) - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP
++ Difference Between PUT and PATCH Request - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/difference-between-put-and-patch-request/
++ Web API Design Best Practices - Azure Architecture Center | Microsoft Learn  https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design
++ HTTP: Differences Between PUT and PATCH | Baeldung on Computer Science  https://www.baeldung.com/cs/http-put-vs-patch
+- Uniform Resource Identifier  https://en.wikipedia.org/wiki/Uniform_Resource_Identifier
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods

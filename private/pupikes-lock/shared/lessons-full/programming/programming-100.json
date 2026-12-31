@@ -581,7 +581,7 @@
     },
     {
      "type": "code",
-     "text": "Грешка: count is NaN"
+     "text": "Грешка: count е NaN"
     },
     {
      "type": "text",
@@ -589,7 +589,7 @@
     },
     {
      "type": "code",
-     "text": "Верно: count е 1"
+     "text": "Вярно: count е 1"
     },
     {
      "type": "text",
