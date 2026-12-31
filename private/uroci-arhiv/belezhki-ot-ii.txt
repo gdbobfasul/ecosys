@@ -226,3 +226,4 @@ programming-102 стр. 5: добавена подтема: Контекст н�
 programming-103 стр. 4: добавена подтема: justify-content: space-between vs space-around
 programming-103 стр. 4: добавена подтема: Разлика между space-between и space-around в Flexbox
 programming-103 стр. 4: добавена подтема: Разлика между space-between и space-around в навигационно меню
+programming-104 стр. 15: добавена подтема: Проверка на публикуването и тестване на реално устройство
