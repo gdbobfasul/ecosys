@@ -1,0 +1,898 @@
+{
+ "id": "english-008",
+ "slides": [
+  {
+   "title": "Примери",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "Kyrgyzstan — Kyrgyz         Kazakhstan — Kazakh\nRussia — Russian            Bulgaria — Bulgarian\nTurkey — Turkish            China — Chinese\nthe USA — American          the UK — British"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Where are you from? — I'm from Kyrgyzstan. I'm Kyrgyz.",
+      "What languages do you speak? — I speak Kyrgyz, Russian and a little English."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Виж двойките горе. Вляво стои държавата, вдясно стои думата за националност. Двете си приличат, но накрая нещо се променя: Russia става Russian, Turkey става Turkish, China става Chinese.\nНа български казваме „Русия“ и „руснак“, „Турция“ и „турчин“. На английски идеята е същата: една дума за мястото и друга дума за хората.\nИма и трета дума: езикът. Много често тя съвпада с думата за националност. Turkish значи и „турски“, и „турски език“.\nСлед този урок можеш да кажеш откъде си, каква е националността ти и какви езици говориш. Можеш и да попиташ друг човек за същото."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-world-map",
+       "word": "map",
+       "text": "карта [меп]"
+      },
+      {
+       "id": "f-globe-showing-europe-africa",
+       "word": "Europe",
+       "text": "Европа [йЮръп], до нея на глобуса е Африка"
+      },
+      {
+       "id": "f-globe-showing-asia-australia",
+       "word": "Asia",
+       "text": "Азия [Ейжъ], до нея на глобуса е Австралия"
+      },
+      {
+       "id": "f-globe-showing-americas",
+       "word": "America",
+       "text": "Америка [ъмЕрикъ], Северна и Южна"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя дума е държавата: Kazakh или Kazakhstan?",
+       "a": "Kazakhstan е държавата. Kazakh е думата за националността и за езика."
+      },
+      {
+       "q": "Как отговаряш на Where are you from?, ако си от България?",
+       "a": "I'm from Bulgaria. След from стои държавата, а не думата за националност."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Три думи: държава, националност, език",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започваме от нулата. Country [кАнтри] значи „държава“. Nationality [нешънАлъти] значи „националност“. Language [лЕнгуидж] значи „език“, на който се говори.\nБъди внимателно с трите. Те отговарят на различни въпроси. Държавата отговаря на „откъде“. Националността отговаря на „какъв си по народност или гражданство“. Езикът отговаря на „как говориш“.\nЗа произношението: в скобите главната буква показва ударената гласна. В [кАнтри] ударението е на първата сричка. Знакът ъ е кратък, неясен звук, много чест в английския."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Aizada",
+     "items": [
+      {
+       "title": "Country",
+       "text": "Kyrgyzstan: I'm from Kyrgyzstan."
+      },
+      {
+       "title": "Nationality",
+       "text": "Kyrgyz: I'm Kyrgyz."
+      },
+      {
+       "title": "Languages",
+       "text": "Kyrgyz, Russian, English: I speak Kyrgyz."
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "country [кАнтри] — държава\ncountries [кАнтриз] — държави\nnationality [нешънАлъти] — националност\nnationalities [нешънАлътиз] — националности\nlanguage [лЕнгуидж] — език\nlanguages [лЕнгуиджиз] — езици\ncity [сИти] — град\ncapital [кЕпитъл] — столица\nWhat's your nationality? [уОтс йор нешънАлъти] — Каква е националността ти?"
+    },
+    {
+     "type": "text",
+     "text": "Множественото число вече го познаваш. При country буквата y стои след съгласна, затова става ies: one country, two countries. Същото е при nationality: nationalities. При language просто добавяш s: languages.\nПред единствено число слагаш член: a country, a language, a city. Пред nationality също: a nationality."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как е множественото число на country?",
+       "a": "countries. y след съгласна се сменя с ies."
+      },
+      {
+       "q": "Bulgaria, Bulgarian, Bulgarian: коя дума отговаря на „откъде“?",
+       "a": "Bulgaria. Тя е държавата. Bulgarian е националността и езикът."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Въпросът Where are you from?",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Where are you from? [уЕър ар ю фром] значи „Откъде си?“. Научи го като една цяла фраза. Where значи „къде“, are е форма на to be, you е „ти“ или „вие“, from значи „от“.\nЗабележи реда. В английския from остава накрая на въпроса. На български казваме „Откъде си?“, а на английски буквално се получава „Къде си ти от?“.\nОтговорът започва с I'm from. I'm е кратката форма на I am. В разговор почти винаги се ползва кратката форма.\nМожеш да кажеш и града: I'm from Plovdiv. Или града и държавата заедно, със запетая: I'm from Plovdiv, Bulgaria."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "1. Поздрави",
+       "text": "Hi! / Hello!"
+      },
+      {
+       "title": "2. Попитай",
+       "text": "Where are you from?"
+      },
+      {
+       "title": "3. Отговорът: държава",
+       "text": "I'm from Turkey."
+      },
+      {
+       "title": "4. Отговорът: националност",
+       "text": "I'm Turkish."
+      },
+      {
+       "title": "5. Върни въпроса",
+       "text": "And you? Where are you from?"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "Where are you from? [уЕър ар ю фром] — Откъде си?\nI'm from Bulgaria. [айм фром балгЕъриъ] — От България съм.\nI'm from Sofia, Bulgaria. [айм фром сОуфиъ балгЕъриъ] — От София, България, съм.\nI'm Bulgarian. [айм балгЕъриън] — Националността ми е българска.\nAnd you? [енд ю] — А ти?\nI'm from Kazakhstan. [айм фром казакстАн] — От Казахстан съм.\nReally? That's nice! [рИъли дЕтс найс] — Наистина ли? Чудесно!"
+    },
+    {
+     "type": "text",
+     "text": "Решен пример. Искаш да кажеш: „От Китай съм.“ Стъпка 1: намираш държавата, China. Стъпка 2: слагаш I'm from отпред. Готово: I'm from China.\nСега искаш да кажеш националността. Стъпка 1: думата е Chinese. Стъпка 2: слагаш само I'm отпред, без from. Готово: I'm Chinese."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Поправи: I'm from Bulgarian.",
+       "a": "Вярно е I'm from Bulgaria. или I'm Bulgarian. След from стои държава."
+      },
+      {
+       "q": "Как връщаш въпроса към събеседника с две думи?",
+       "a": "And you? Значи „А ти?“."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Въпроси и отговори с to be",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Глаголът to be вече ти е познат: I am, you are, he is, she is, it is, we are, they are. С държави и националности той ти върши цялата работа.\nЗа да зададеш въпрос с „да“ или „не“, разместваш двете думи. You are Turkish става Are you Turkish? Отговорът е кратък: Yes, I am. или No, I'm not.\nЗа отрицание добавяш not след глагола: I'm not Turkish. He isn't Russian. They aren't American."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Кой",
+      "Твърдение",
+      "Отрицание",
+      "Въпрос"
+     ],
+     "rows": [
+      [
+       "I",
+       "I'm Bulgarian.",
+       "I'm not Bulgarian.",
+       "Am I Bulgarian?"
+      ],
+      [
+       "you",
+       "You're Kazakh.",
+       "You aren't Kazakh.",
+       "Are you Kazakh?"
+      ],
+      [
+       "he",
+       "He's Russian.",
+       "He isn't Russian.",
+       "Is he Russian?"
+      ],
+      [
+       "she",
+       "She's Chinese.",
+       "She isn't Chinese.",
+       "Is she Chinese?"
+      ],
+      [
+       "we",
+       "We're British.",
+       "We aren't British.",
+       "Are we British?"
+      ],
+      [
+       "they",
+       "They're American.",
+       "They aren't American.",
+       "Are they American?"
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "text": "Are you Turkish? [ар ю тЪъкиш] — Турска ли е националността ти?\nYes, I am. [йес ай ем] — Да.\nNo, I'm not. I'm Bulgarian. [ноу айм нот айм балгЕъриън] — Не. Националността ми е българска.\nIs he from Russia? [из хи фром рАшъ] — Той от Русия ли е?\nYes, he is. [йес хи из] — Да.\nIs she American? [из ши ъмЕрикън] — Тя американка ли е?\nNo, she isn't. She's British. [ноу ши Изънт шиз брИтиш] — Не. Тя е британка.\nWhere are they from? [уЕър ар дей фром] — Откъде са те?\nThey're from China. [деър фром чАйнъ] — Те са от Китай."
+    },
+    {
+     "type": "text",
+     "text": "Внимавай с краткия положителен отговор. Казваш Yes, I am. и Yes, he is. с пълните форми. Формите Yes, I'm и Yes, he's са грешни, когато след тях няма нищо.\nПри отрицателния отговор кратките форми са напълно нормални: No, I'm not. No, he isn't."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Направи въпрос: She is Kazakh.",
+       "a": "Is she Kazakh? Глаголът is минава пред she."
+      },
+      {
+       "q": "Отговори с „да“: Are they Russian?",
+       "a": "Yes, they are. Пълната форма are, не they're."
+      },
+      {
+       "q": "Направи отрицание: He is Chinese.",
+       "a": "He isn't Chinese. Може и He's not Chinese."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Окончания -an и -ian",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Най-голямата група думи за националност завършва на -an или -ian. Често просто добавяш n или an към държавата.\nAmerica става American: само едно n отзад. Russia става Russian, също само n. Bulgaria става Bulgarian. India става Indian.\nПонякога държавата завършва на друга буква и се добавя цялото -ian: Egypt става Egyptian, Brazil става Brazilian.\nПри някои има малка промяна в буквите: Italy става Italian, Ukraine става Ukrainian, Mexico става Mexican. Тези три ги запомни наизуст.\nУдарението понякога се мести. Italy е [Итъли], а Italian е [итАлиън]. Egypt е [Ииджипт], а Egyptian е [иджИпшън]."
+    },
+    {
+     "type": "code",
+     "text": "Bulgaria — Bulgarian [балгЕъриън] — български\nRussia — Russian [рАшън] — руски\nthe USA — American [ъмЕрикън] — американски\nItaly — Italian [итАлиън] — италиански\nIndia — Indian [Индиън] — индийски\nBrazil — Brazilian [бръзИлиън] — бразилски\nMexico — Mexican [мЕксикън] — мексикански\nUkraine — Ukrainian [юкрЕйниън] — украински\nRomania — Romanian [румЕйниън] — румънски\nSerbia — Serbian [сЪъбиън] — сръбски\nEgypt — Egyptian [иджИпшън] — египетски"
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-statue-of-liberty",
+       "word": "the USA",
+       "text": "Статуята на свободата: American"
+      },
+      {
+       "id": "f-pizza",
+       "word": "Italy",
+       "text": "пица: Italian pizza"
+      },
+      {
+       "id": "f-nesting-dolls",
+       "word": "Russia",
+       "text": "матрьошки: Russian dolls"
+      },
+      {
+       "id": "f-taco",
+       "word": "Mexico",
+       "text": "тако: Mexican food"
+      },
+      {
+       "id": "f-sari",
+       "word": "India",
+       "text": "сари: Indian clothes"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Думата за националност работи и като прилагателно. Слагаш я пред съществително: Italian pizza, Russian dolls, Mexican food. Food [фууд] значи „храна“, dolls [долз] значи „кукли“, clothes [клоудз] значи „дрехи“.\nНа английски прилагателното не се променя по род и число. An Italian city, two Italian cities: Italian остава същото."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е думата за националност от Brazil?",
+       "a": "Brazilian. Добавя се -ian."
+      },
+      {
+       "q": "Как ще кажеш „два италиански града“?",
+       "a": "two Italian cities. Само city отива в множествено число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Окончания -ish и -ese",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Втората група завършва на -ish. Често държавата се скъсява, преди да дойде окончанието. Turkey губи ey и става Turkish. Poland губи and и става Polish. Spain става Spanish, а England става English.\nЩе видиш и British [брИтиш] от Britain [брИтън] и Swedish [суИидиш] от Sweden [суИидън].\nТретата група завършва на -ese [ииз]. Ударението пада точно върху окончанието. China [чАйнъ] става Chinese [чайнИиз]. Japan [джъпЕн] става Japanese [джепънИиз].\nSh в края се чете [ш]. Буквата s в -ese се чете [з]."
+    },
+    {
+     "type": "code",
+     "text": "Turkey — Turkish [тЪъкиш] — турски\nthe UK — British [брИтиш] — британски\nEngland — English [Инглиш] — английски\nSpain — Spanish [спЕниш] — испански\nPoland — Polish [пОулиш] — полски\nSweden — Swedish [суИидиш] — шведски\nChina — Chinese [чайнИиз] — китайски\nJapan — Japanese [джепънИиз] — японски\nPortugal — Portuguese [порчугИиз] — португалски\nVietnam — Vietnamese [виетнъмИиз] — виетнамски"
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-tokyo-tower",
+       "word": "Japan",
+       "text": "кулата в Токио: Japanese"
+      },
+      {
+       "id": "f-sushi",
+       "word": "sushi",
+       "text": "суши: Japanese food"
+      },
+      {
+       "id": "f-mount-fuji",
+       "word": "Mount Fuji",
+       "text": "планината Фуджи в Япония"
+      },
+      {
+       "id": "f-kimono",
+       "word": "kimono",
+       "text": "кимоно: Japanese clothes"
+      }
+     ]
+    },
+    {
+     "type": "image",
+     "id": "great-wall-china",
+     "search": "Great Wall of China",
+     "caption": "Великата китайска стена. На английски: the Great Wall of China. Тя е в Китай, затова е Chinese."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е националността при Poland?",
+       "a": "Polish. Краят and отпада и идва -ish."
+      },
+      {
+       "q": "Къде е ударението в Japanese?",
+       "a": "В края: [джепънИиз]."
+      },
+      {
+       "q": "Коя дума е от Spain?",
+       "a": "Spanish. Пише се с едно i след n и без буквата i след a."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Особени случаи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Някои думи не следват трите групи. Тях ги учиш една по една. Добрата новина е, че са малко.\nFrance става French. Greece става Greek. The Netherlands става Dutch. Kazakhstan става Kazakh, Uzbekistan става Uzbek, Tajikistan става Tajik, Kyrgyzstan става Kyrgyz. При последните четири окончанието -stan просто отпада.\nGermany [джЪъмъни] става German [джЪъмън]: тук отпада само y."
+    },
+    {
+     "type": "code",
+     "text": "France — French [френч] — френски\nGreece — Greek [гриик] — гръцки\nGermany — German [джЪъмън] — немски\nthe Netherlands — Dutch [дач] — нидерландски\nKazakhstan — Kazakh [кАзак] — казахски\nKyrgyzstan — Kyrgyz [кЪъгиз] — киргизки\nUzbekistan — Uzbek [Узбек] — узбекски\nTajikistan — Tajik [таджИк] — таджикски"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Окончание",
+      "Държава",
+      "Националност"
+     ],
+     "rows": [
+      [
+       "-an / -ian",
+       "Russia, Italy",
+       "Russian, Italian"
+      ],
+      [
+       "-ish",
+       "Turkey, Spain",
+       "Turkish, Spanish"
+      ],
+      [
+       "-ese",
+       "China, Japan",
+       "Chinese, Japanese"
+      ],
+      [
+       "без -stan",
+       "Kazakhstan, Uzbekistan",
+       "Kazakh, Uzbek"
+      ],
+      [
+       "особени",
+       "France, Greece",
+       "French, Greek"
+      ]
+     ]
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-croissant",
+       "word": "France",
+       "text": "кроасан: French croissant"
+      },
+      {
+       "id": "f-baguette-bread",
+       "word": "baguette",
+       "text": "багета: French bread"
+      },
+      {
+       "id": "f-passport-control",
+       "word": "passport control",
+       "text": "паспортна проверка"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит за запомняне. Покрий дясната колона на таблицата с ръка. Прочети държавата на глас и кажи националността. После покрий средната колона и направи обратното. Повтори три пъти. Думите, на които се запъваш, запиши на отделно листче."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е думата за националност от France?",
+       "a": "French [френч]."
+      },
+      {
+       "q": "От коя държава е човек, който е Dutch?",
+       "a": "От the Netherlands (Нидерландия)."
+      },
+      {
+       "q": "Какво става с -stan в Uzbekistan?",
+       "a": "Отпада: Uzbek."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Главна буква и the",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо правило: държавите, националностите и езиците винаги се пишат с главна буква. На български пишем „български език“ с малка буква, а на английски е Bulgarian, с главна B. Това важи навсякъде в изречението.\nВторо правило: повечето държави нямат член. Казваш I'm from Bulgaria, I'm from China, I'm from Turkey.\nНякои имена обаче искат the отпред. Това са имена, в които има дума като States [стейтс] (щати) или Kingdom [кИнгдъм] (кралство), и имена в множествено число като the Netherlands. Затова казваш the USA, the UK, the Netherlands.\nThe пред USA се чете [дъ], защото следващият звук е [ю]."
+    },
+    {
+     "type": "code",
+     "text": "I'm from the USA. [айм фром дъ ю ес Ей] — От САЩ съм.\nShe's from the UK. [шиз фром дъ ю кЕй] — Тя е от Обединеното кралство.\nThey're from the Netherlands. [деър фром дъ нЕдъландз] — Те са от Нидерландия.\nWe're from Bulgaria. [уИър фром балгЕъриъ] — Ние сме от България.\nthe United States of America [дъ юнАйтид стейтс ов ъмЕрикъ] — Съединените американски щати\nthe United Kingdom [дъ юнАйтид кИнгдъм] — Обединеното кралство"
+    },
+    {
+     "type": "text",
+     "text": "Третото важно нещо: USA и UK са съкращения. Четат се буква по буква, с имената на буквите от азбуката: U [ю], S [ес], A [ей], K [кей].\nЩе срещнеш и по-късата форма the US [дъ ю ес]. Значението е същото."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое е вярно: I speak english или I speak English?",
+       "a": "I speak English. Езиците се пишат с главна буква."
+      },
+      {
+       "q": "Къде трябва the: Turkey, UK, China?",
+       "a": "Само пред UK: the UK."
+      },
+      {
+       "q": "Прочети на глас буква по буква: UK.",
+       "a": "[ю кей]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The UK, Great Britain и England",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Много хора казват England, когато имат предвид цялото кралство. Това е грешка.\nThe UK има четири части: England, Scotland [скОтлънд] (Шотландия), Wales [уейлз] (Уелс) и Northern Ireland [нОрдън Айълънд] (Северна Ирландия).\nGreat Britain [грейт брИтън] е големият остров с England, Scotland и Wales.\nЧовек от the UK е British. English е само човек от England. Шотландец е Scottish [скОтиш], а уелсец е Welsh [уелш]."
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "the UK",
+       "text": "England + Scotland + Wales + Northern Ireland. Хората са British."
+      },
+      {
+       "title": "Great Britain",
+       "text": "Островът с England, Scotland и Wales."
+      },
+      {
+       "title": "England",
+       "text": "Само една от четирите части. Хората са English."
+      }
+     ]
+    },
+    {
+     "type": "image",
+     "id": "big-ben",
+     "search": "Big Ben",
+     "caption": "Часовниковата кула в Лондон, известна като Big Ben. Лондон е столицата на England и на the UK."
+    },
+    {
+     "type": "code",
+     "text": "London is the capital of the UK. [лАндън из дъ кЕпитъл ов дъ ю кЕй] — Лондон е столицата на Обединеното кралство.\nHe's Scottish. He's British. [хиз скОтиш хиз брИтиш] — Той е шотландец. Той е британец.\nShe isn't English. She's Welsh. [ши Изънт Инглиш шиз уелш] — Тя не е англичанка. Тя е от Уелс."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Човек от Scotland British ли е?",
+       "a": "Да. Scotland е част от the UK. Този човек е и Scottish."
+      },
+      {
+       "q": "Може ли да наречеш всеки британец English?",
+       "a": "Не. English е само човек от England. За всички от the UK ползвай British."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Езици: I speak…",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "What languages do you speak? [уОт лЕнгуиджиз ду ю спиик] значи „Какви езици говориш?“. Научи го като готова фраза. Speak [спиик] значи „говоря“.\nОтговорът започва с I speak. След него изреждаш езиците. Между тях слагаш запетаи, а преди последния слагаш and [енд] (и).\nЗа да кажеш колко добре говориш, добави дума. A little [ъ лИтъл] значи „малко“ и стои пред езика: a little English. Very well [вЕри уел] значи „много добре“ и стои след езика: English very well.\nКогато говориш за he или she, глаголът получава s накрая: He speaks Greek. She speaks French. С I, you, we и they няма s.\nЗа въпрос с „да“ или „не“ ползвай готовата фраза Do you speak…? Краткият отговор е Yes, I do. или No, I don't. Тук не се отговаря с am, защото въпросът не е с to be."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Кой говори",
+       "text": "I / She"
+      },
+      {
+       "title": "Глагол",
+       "text": "speak / speaks"
+      },
+      {
+       "title": "Колко (по желание)",
+       "text": "a little"
+      },
+      {
+       "title": "Език",
+       "text": "English"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "What languages do you speak? [уОт лЕнгуиджиз ду ю спиик] — Какви езици говориш?\nI speak Bulgarian and English. [ай спиик балгЕъриън енд Инглиш] — Говоря български и английски.\nI speak a little German. [ай спиик ъ лИтъл джЪъмън] — Говоря малко немски.\nDo you speak Russian? [ду ю спиик рАшън] — Говориш ли руски?\nYes, I do. [йес ай ду] — Да.\nNo, I don't. [ноу ай доунт] — Не.\nHe speaks Turkish very well. [хи спиикс тЪъкиш вЕри уел] — Той говори турски много добре.\nShe speaks a little Chinese. [ши спиикс ъ лИтъл чайнИиз] — Тя говори малко китайски."
+    },
+    {
+     "type": "text",
+     "text": "Националността и езикът невинаги съвпадат. В Brazil се говори Portuguese. В Mexico се говори Spanish. В Austria [Остриъ] се говори German. В the USA най-разпространеният език е English.\nЕдна държава може да има и повече езици. В Canada [кЕнъдъ] официалните езици са English и French. В Kazakhstan се говорят Kazakh и Russian. В Kyrgyzstan също се говорят Kyrgyz и Russian."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв език се говори в Brazil?",
+       "a": "Portuguese. Brazilian е националността."
+      },
+      {
+       "q": "Допълни: He ___ French. (speak)",
+       "a": "speaks. С he глаголът получава s."
+      },
+      {
+       "q": "Как отговаряш с „не“ на Do you speak Greek?",
+       "a": "No, I don't."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A, an и множествено число с националности",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Думите на -an могат да назовават и човек. Тогава получават член: a Bulgarian (българин или българка), an American (американец или американка), an Italian.\nПравилото за a и an е познато: гледаш първия звук. American започва с гласен звук, затова е an American. Ukrainian се чете [юкрЕйниън] и започва със звук [ю], затова е a Ukrainian.\nВ множествено число добавяш s: two Bulgarians, three Americans.\nПри думите на -ish, -ese и -ch не казвай a British или a Chinese за човек. Използвай ги като прилагателни: He is British. She is a Chinese girl. They are French. Girl [гъъл] значи „момиче“, boy [бой] значи „момче“, man [мен] значи „мъж“, woman [уУмън] значи „жена“."
+    },
+    {
+     "type": "code",
+     "text": "I'm a Bulgarian. [айм ъ балгЕъриън] — Аз съм от българската нация.\nHe's an American. [хиз ен ъмЕрикън] — Той е американец.\nThey're Italians. [деър итАлиънз] — Те са италианци.\nShe's a French woman. [шиз ъ френч уУмън] — Тя е французойка.\nKen is a Japanese boy. [кен из ъ джепънИиз бой] — Кен е японско момче.\nan Italian city [ен итАлиън сИти] — италиански град\na Turkish man [ъ тЪъкиш мен] — турски мъж"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Израз",
+      "Член",
+      "Защо"
+     ],
+     "rows": [
+      [
+       "American city",
+       "an",
+       "започва с гласен звук"
+      ],
+      [
+       "Italian pizza",
+       "an",
+       "започва с гласен звук"
+      ],
+      [
+       "Ukrainian song",
+       "a",
+       "започва със звук [ю]"
+      ],
+      [
+       "Japanese car",
+       "a",
+       "започва със съгласен звук"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Song [сонг] значи „песен“, car [каа] значи „кола“. Членът се определя от думата веднага след него. Затова е a city, но an American city."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "a или an: ___ Egyptian boy?",
+       "a": "an Egyptian boy. Egyptian започва с гласен звук."
+      },
+      {
+       "q": "Как е „трима американци“?",
+       "a": "three Americans."
+      },
+      {
+       "q": "Кое е по-естествено: He is a British или He is British?",
+       "a": "He is British. British се ползва като прилагателно."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Диалог: нов човек в клуба",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Aizada [айзадА] и Marco [мАркоу] се запознават в онлайн клуб по английски. Прочети диалога веднъж за смисъла. После го прочети на глас, реплика по реплика. Накрая закрий превода и опитай пак."
+    },
+    {
+     "type": "code",
+     "text": "Marco: Hello! I'm Marco. What's your name? [хелОу айм мАркоу уОтс йор нейм] — Здравей! Аз съм Марко. Как се казваш?\nAizada: Hi, Marco! My name is Aizada. [хай мАркоу май нейм из айзадА] — Здрасти, Марко! Казвам се Айзада.\nMarco: Nice to meet you. Where are you from? [найс ту миит ю уЕър ар ю фром] — Приятно ми е. Откъде си?\nAizada: I'm from Kyrgyzstan. I'm Kyrgyz. And you? [айм фром къъгистАн айм кЪъгиз енд ю] — От Киргизстан съм. Националността ми е киргизка. А ти?\nMarco: I'm from Italy. I'm Italian. [айм фром Итъли айм итАлиън] — От Италия съм. Италианец съм.\nAizada: Do you speak Russian? [ду ю спиик рАшън] — Говориш ли руски?\nMarco: No, I don't. I speak Italian, Spanish and English. [ноу ай доунт ай спиик итАлиън спЕниш енд Инглиш] — Не. Говоря италиански, испански и английски.\nAizada: Your English is very good! [йор Инглиш из вЕри гуд] — Английският ти е много добър!\nMarco: Thank you! What languages do you speak? [сенк ю уОт лЕнгуиджиз ду ю спиик] — Благодаря! Какви езици говориш ти?\nAizada: I speak Kyrgyz, Russian and a little English. [ай спиик кЪъгиз рАшън енд ъ лИтъл Инглиш] — Говоря киргизки, руски и малко английски.\nMarco: Great! See you in the club. [грейт сии ю ин дъ клаб] — Страхотно! Ще се видим в клуба."
+    },
+    {
+     "type": "text",
+     "text": "Две бележки за звуците. В Thank you звукът th няма точен български звук. Постави върха на езика леко между зъбите и издишай. В скобите е записан приблизително със [с], но езикът отива по-напред.\nNg в English и language се произнася назално, отзад в гърлото."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Откъде е Marco?",
+       "a": "Marco is from Italy. He is Italian."
+      },
+      {
+       "q": "Говори ли Marco руски?",
+       "a": "Не. Отговорът му е No, I don't."
+      },
+      {
+       "q": "Колко езика изрежда Aizada?",
+       "a": "Три: Kyrgyz, Russian и a little English."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Текст за четене: Our English club",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Прочети текста два пъти. Първия път не спирай на непознати думи. Втория път провери думите под него.\n\nHello! My name is Aizada. I'm twenty years old. I'm from Kyrgyzstan, so I'm Kyrgyz. I speak Kyrgyz, Russian and a little English.\nMy new friends are in an online English club. Marco is from Italy. He is Italian, and he speaks Italian, Spanish and English. Yuki and Ken are from Japan. They are Japanese. Their English is very good.\nMaria is from Brazil. She is Brazilian, but her language is not “Brazilian”. She speaks Portuguese. John is from the UK. He is British, but he is not English. He is from Scotland.\nWe are from five different countries, but in the club we speak one language: English!"
+    },
+    {
+     "type": "code",
+     "text": "twenty years old [туЕнти йЪъз оулд] — на двадесет години\nso [соу] — затова, така че\nbut [бат] — но\nnew friends [ню френдз] — нови приятели\nonline [онлАйн] — онлайн\ntheir [деър] — техен\ndifferent [дИфрънт] — различен\nfive countries [файв кАнтриз] — пет държави"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "How old is Aizada? (На колко години е Aizada?)",
+       "a": "She is twenty. В текста: I'm twenty years old."
+      },
+      {
+       "q": "Are Yuki and Ken Chinese?",
+       "a": "No, they aren't. They are Japanese."
+      },
+      {
+       "q": "What language does Maria speak? (Какъв език говори Maria?)",
+       "a": "She speaks Portuguese. Няма език „Brazilian“."
+      },
+      {
+       "q": "Is John English?",
+       "a": "No, he isn't. He is British, от Scotland."
+      },
+      {
+       "q": "Избери държавите в текста: Kyrgyzstan, France, Italy, Japan, Brazil, the UK.",
+       "a": "Всички без France. Те са пет: точно както казва five different countries."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и фрази за всеки ден",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки идват най-вече от превод дума по дума от български. Прочети всяка двойка и кажи на глас само вярното изречение."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Грешно",
+      "Вярно",
+      "Защо"
+     ],
+     "rows": [
+      [
+       "I from Bulgaria.",
+       "I'm from Bulgaria.",
+       "трябва to be"
+      ],
+      [
+       "I'm from Bulgarian.",
+       "I'm from Bulgaria.",
+       "след from: държава"
+      ],
+      [
+       "I speak bulgarian.",
+       "I speak Bulgarian.",
+       "главна буква"
+      ],
+      [
+       "I'm from USA.",
+       "I'm from the USA.",
+       "USA иска the"
+      ],
+      [
+       "From where you are?",
+       "Where are you from?",
+       "from е накрая"
+      ],
+      [
+       "He speak English.",
+       "He speaks English.",
+       "s след he"
+      ],
+      [
+       "Yes, I'm.",
+       "Yes, I am.",
+       "пълна форма накрая"
+      ],
+      [
+       "I'm a Chinese.",
+       "I'm Chinese.",
+       "без член"
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "text": "Where are you from? [уЕър ар ю фром] — Откъде си?\nI'm not from here. [айм нот фром хИъ] — Не съм оттук.\nDo you speak English? [ду ю спиик Инглиш] — Говориш ли английски?\nOnly a little. [Оунли ъ лИтъл] — Само малко.\nSorry, I don't understand. [сОри ай доунт андъстЕнд] — Извинявай, не разбирам.\nCan you repeat, please? [кен ю рипИит плииз] — Може ли да повториш, моля?\nSpeak slowly, please. [спиик слОули плииз] — Говори бавно, моля.\nHow do you spell it? [хАу ду ю спел ит] — Как се пише буква по буква?"
+    },
+    {
+     "type": "text",
+     "text": "Последната фраза ти върши работа, когато чуеш непозната държава или име. Събеседникът ще ти каже буквите една по една, а ти вече знаеш азбуката.\nПример. Питаш: How do you spell it? Чуваш: P, E, R, U. Записваш: Peru [пърУу] (Перу)."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Поправи: She from the Spain.",
+       "a": "She's from Spain. Трябва is, а Spain няма the."
+      },
+      {
+       "q": "Какво казваш, когато събеседникът говори прекалено бързо?",
+       "a": "Speak slowly, please."
+      },
+      {
+       "q": "Поправи: I am a turkish.",
+       "a": "I'm Turkish. Без член и с главна буква."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Обобщение и преговор",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Country — държава. Стои след from: I'm from Turkey.",
+      "Nationality — националност. Стои след am, is, are: I'm Turkish.",
+      "Language — език. Стои след speak: I speak Turkish.",
+      "-an / -ian — Russian, Bulgarian, American, Italian.",
+      "-ish — Turkish, British, Spanish, Polish.",
+      "-ese — Chinese, Japanese, Portuguese.",
+      "Особени — French, Greek, Dutch, Kazakh, Kyrgyz.",
+      "Главна буква — винаги при държави, националности и езици.",
+      "The — the USA, the UK, the Netherlands."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Име",
+       "text": "My name is Ivo."
+      },
+      {
+       "title": "Държава",
+       "text": "I'm from Bulgaria."
+      },
+      {
+       "title": "Националност",
+       "text": "I'm Bulgarian."
+      },
+      {
+       "title": "Езици",
+       "text": "I speak Bulgarian and a little English."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тези четири изречения са твоето кратко представяне. Смени имената, държавата и езиците със своите. Кажи ги на глас три пъти, без да гледаш.\nСега провери наученото. Отговори на въпросите на глас и чак после отвори отговора."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кажи на английски: „Откъде са те?“",
+       "a": "Where are they from?"
+      },
+      {
+       "q": "Каква е националността от Greece?",
+       "a": "Greek."
+      },
+      {
+       "q": "Допълни: She is from China. She is ___.",
+       "a": "Chinese."
+      },
+      {
+       "q": "Допълни: I'm from ___ UK.",
+       "a": "the: I'm from the UK."
+      },
+      {
+       "q": "Отговори за себе си: What languages do you speak?",
+       "a": "Примерен отговор: I speak Bulgarian and a little English. Езиците са с главна буква."
+      },
+      {
+       "q": "Преведи: „Той не е руснак. Той е украинец.“",
+       "a": "He isn't Russian. He's Ukrainian."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Интервю с 4 души (около 20 минути). Попитай 4 съученици откъде са и какви езици говорят; запиши отговорите на английски.\n1) Подготви таблица с колони Name, Country, Nationality, Languages (3 минути).\n2) Задай на всеки въпросите: What's your name? Where are you from? What languages do you speak? Ако не чуеш добре, кажи: Can you repeat, please? или How do you spell it? (10 минути).\n3) За всеки напиши по 3 изречения, например: Maria is from Bulgaria. She is Bulgarian. She speaks Bulgarian and a little English. Внимавай за главните букви и за s в speaks (5 минути).\n4) Прочети на глас едно от описанията и провери всяко изречение по таблицата с честите грешки (2 минути).\nАко всички в групата са от една държава или нямаш с кого да работиш, измислете или измисли си роли: всеки „става“ човек от друга държава, например Japan, Brazil, France или Turkey, и отговаря от негово име."
+}

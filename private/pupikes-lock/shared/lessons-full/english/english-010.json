@@ -1,0 +1,1064 @@
+{
+ "id": "english-010",
+ "slides": [
+  {
+   "title": "Wh- въпроси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "С думите от урок 3 и глагола to be вече можеш да кажеш кой си и откъде си. Сега идва другата половина на разговора: да питаш. За това служат въпросителните думи.\nПовечето от тях на английски започват с wh: what, who, where, when, why. Затова ги наричат Wh- въпроси. How започва с h, но е от същото семейство.\nВъпросителната дума стои в самото начало на изречението. Тя показва каква информация търсиш: предмет, човек, място, време, причина, начин, възраст или цена."
+    },
+    {
+     "type": "code",
+     "text": "What?  какво        Who?   кой\nWhere? къде         When?  кога\nWhy?   защо         How?   как\nHow old? на колко   How much? колко струва"
+    },
+    {
+     "type": "text",
+     "text": "Ето три въпроса в действие. В първия има една нова дума: the [дъ]. Това е определителен член. Казваш the bank, когато имаш предвид конкретна банка, която и двамата знаете или търсите. На български това е окончанието: банк-а. Звукът th се прави с връх на езика между зъбите."
+    },
+    {
+     "type": "code",
+     "text": "Where is the bank?   Who is she?   How much is it? — It's 200 soms."
+    },
+    {
+     "type": "text",
+     "text": "Превод: Къде е банката? Коя е тя? Колко струва? Струва 200 сома.\nSom [сом] е паричната единица на Киргизстан. Числото 200 се казва two hundred [ту хъндрид]: две стотици."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-red-question-mark",
+       "word": "question",
+       "text": "въпрос [куесчън]"
+      },
+      {
+       "id": "f-bank",
+       "word": "bank",
+       "text": "банка [бенк]"
+      },
+      {
+       "id": "f-woman",
+       "word": "she",
+       "text": "тя [ши]"
+      },
+      {
+       "id": "f-money-bag",
+       "word": "money",
+       "text": "пари [мани]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Два вида въпроси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "От урока за to be знаеш въпроси, на които се отговаря с „да“ или „не“. При тях глаголът излиза отпред: Are you from Bulgaria? Is he a teacher?\nWh- въпросите искат повече. На тях не можеш да отговориш с yes или no. Трябва да дадеш информация: име, град, число, причина.\nСравни двата вида. Въпросът Is Ivan a doctor? проверява нещо, което вече предполагаш. Въпросът Who is Ivan? пита за нещо, което не знаеш."
+    },
+    {
+     "type": "code",
+     "text": "Are you from Sofia? [а ю фром софия] — От София ли си?\nYes, I am. [йес, ай ем] — Да.\nWhere are you from? [уеа а ю фром] — Откъде си?\nI'm from Varna. [айм фром варна] — От Варна съм.\nIs he a driver? [из хи ъ драйвър] — Шофьор ли е той?\nNo, he isn't. [ноу, хи изънт] — Не, не е.\nWhat is his job? [уот из хиз джоб] — Каква е работата му?\nHe's a cook. [хиз ъ кук] — Той е готвач."
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "Въпрос с yes / no",
+       "text": "Is she a nurse? Отговор: Yes, she is. / No, she isn't."
+      },
+      {
+       "title": "Въпрос с въпросителна дума",
+       "text": "Who is she? Отговор: She's Maria."
+      },
+      {
+       "title": "Разликата",
+       "text": "Въпросителната дума застава пред is, am или are."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опитай: вземи изречението Are you at home? (У дома ли си?). Сложи Where отпред и махни at home, защото точно това питаш. Получава се Where are you? (Къде си?). Така всеки въпрос с yes / no се превръща във въпрос за информация."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Може ли да отговориш с „Yes“ на въпроса Where is the bank?",
+       "a": "Не. Въпросът пита за място, затова отговорът назовава място, например It's near the station (близо до гарата)."
+      },
+      {
+       "q": "Кой въпрос е за информация: Is it a key? или What is it?",
+       "a": "What is it? Започва с въпросителна дума и иска да назовеш предмета. Другият се отговаря с yes или no."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What — какво, какъв",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "What [уот] пита за предмети, имена, числа и занятия. На български го превеждаме според случая: „какво“, „какъв“, „каква“, „как“.\nВнимавай с името. На български питаш „Как се казваш?“, а на английски „Какво е името ти?“: What is your name? Думата how тук е грешка.\nВ разговор what is се слива в what's [уотс]. Апострофът показва, че буквата i липсва. Значението е същото."
+    },
+    {
+     "type": "code",
+     "text": "What's your name? [уотс йор нейм] — Как се казваш?\nMy name is Petar. [май нейм из петър] — Казвам се Петър.\nWhat is it? [уот из ит] — Какво е това?\nIt's a key. [итс ъ ки] — Ключ е.\nWhat is your job? [уот из йор джоб] — Каква е работата ти?\nWhat is your phone number? [уот из йор фоун намбър] — Какъв е телефонният ти номер?\nWhat are their names? [уот а деър неймз] — Как се казват те?\nWhat is „ябълка“ in English? [уот из ... ин инглиш] — Как е „ябълка“ на английски?\nIt's an apple. [итс ън епъл] — Това е apple."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-key",
+       "word": "a key",
+       "text": "ключ [ки]"
+      },
+      {
+       "id": "f-mobile-phone",
+       "word": "a phone",
+       "text": "телефон [фоун]"
+      },
+      {
+       "id": "f-red-apple",
+       "word": "an apple",
+       "text": "ябълка [епъл]"
+      },
+      {
+       "id": "f-backpack",
+       "word": "a bag",
+       "text": "чанта, раница [бег]"
+      },
+      {
+       "id": "f-umbrella",
+       "word": "an umbrella",
+       "text": "чадър [амбрела]"
+      },
+      {
+       "id": "f-pencil",
+       "word": "a pencil",
+       "text": "молив [пенсъл]"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решен пример. Трябва да разбереш телефонния номер на нов познат.\nСтъпка 1: търсиш информация за номер, значи думата е what.\nСтъпка 2: номерът е един, затова глаголът е is.\nСтъпка 3: „твоят“ е your, „телефонен номер“ е phone number.\nРезултат: What is your phone number?\nНомерът се чете цифра по цифра. За нулата в телефонен номер често се казва oh [оу]. Пример: 0888 се чете oh, eight, eight, eight."
+    },
+    {
+     "type": "text",
+     "text": "Опитай: посочи три предмета около себе си и за всеки питай на глас What is it? Отговори с It's a ... или It's an ... . Спомни си от урок 6: an стои пред гласен звук, например an apple, an umbrella."
+    }
+   ]
+  },
+  {
+   "title": "Who — кой, коя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Who [ху] пита за хора. Буквите wh тук се четат като [х], а w не се чува. На български думата е „кой“, „коя“, „кое“ или „кои“, но на английски формата е една.\nWho is се слива в who's [хуз].\nЗа един човек използваш is: Who is he? За повече хора използваш are: Who are they?\nОтговорът може да е име (She's Maria), роднина или приятел (He's my friend), или професия (She's our teacher)."
+    },
+    {
+     "type": "code",
+     "text": "Who is she? [ху из ши] — Коя е тя?\nShe's my friend. [шиз май френд] — Тя ми е приятелка.\nWho's he? [хуз хи] — Кой е той?\nHe's our teacher. [хиз ауър тийчър] — Той е нашият учител.\nWho are they? [ху а дей] — Кои са те?\nThey are students from Italy. [дей а стюдънтс фром итъли] — Те са студенти от Италия.\nWho are you? [ху а ю] — Кой си ти?"
+    },
+    {
+     "type": "text",
+     "text": "Въпросът Who are you? може да прозвучи рязко, ако го кажеш на непознат. По-любезно е да започнеш със своето име и после да попиташ: Hello, I'm Elena. What's your name?\nСравни who и what. Who търси конкретния човек. What с думата job търси професията.\nWho is he? → He's Georgi.\nWhat is his job? → He's a firefighter."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-teacher",
+       "word": "a teacher",
+       "text": "учител [тийчър]"
+      },
+      {
+       "id": "f-health-worker",
+       "word": "a doctor",
+       "text": "лекар [доктър]"
+      },
+      {
+       "id": "f-cook",
+       "word": "a cook",
+       "text": "готвач [кук]"
+      },
+      {
+       "id": "f-firefighter",
+       "word": "a firefighter",
+       "text": "пожарникар [файърфайтър]"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преведи: Кои са те?",
+       "a": "Who are they? Местоимението they е за много хора и върви с are."
+      },
+      {
+       "q": "Some one asks: Who is she? Отговорът She's a doctor или She's Anna е по-точен?",
+       "a": "She's Anna казва кой е човекът. She's a doctor също се среща, но за професия по-ясният въпрос е What is her job?"
+      },
+      {
+       "q": "Как се чете who?",
+       "a": "[ху]. Буквата w не се произнася."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where — къде",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Where [уеа] пита за място: къде се намира нещо или някой, откъде е даден човек.\nWhere is се слива в where's [уеаз]. За много предмети или хора казваш Where are ...?\nЗа произхода има малка дума в края: from (от). Where are you from? значи „Откъде си?“. На български „от“ стои в началото, а на английски from остава накрая.\nЗа отговора ти трябват няколко думи за място: in (в), at (при, на), near (близо до), here (тук), there (там)."
+    },
+    {
+     "type": "code",
+     "text": "Where is the station? [уеа из дъ стейшън] — Къде е гарата?\nIt's near the hotel. [итс ниър дъ хоутел] — Близо до хотела е.\nWhere's my phone? [уеаз май фоун] — Къде ми е телефонът?\nIt's in your bag. [итс ин йор бег] — В чантата ти е.\nWhere are the children? [уеа а дъ чилдрън] — Къде са децата?\nThey are at school. [дей а ет скуул] — На училище са.\nWhere is he from? [уеа из хи фром] — Откъде е той?\nHe's from Spain. [хиз фром спейн] — От Испания е.\nI'm here. [айм хиър] — Тук съм."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-station",
+       "word": "station",
+       "text": "гара [стейшън]"
+      },
+      {
+       "id": "f-hotel",
+       "word": "hotel",
+       "text": "хотел [хоутел]"
+      },
+      {
+       "id": "f-school",
+       "word": "school",
+       "text": "училище [скуул]"
+      },
+      {
+       "id": "f-hospital",
+       "word": "hospital",
+       "text": "болница [хоспитъл]"
+      },
+      {
+       "id": "f-post-office",
+       "word": "post office",
+       "text": "поща [поуст офис]"
+      },
+      {
+       "id": "f-house",
+       "word": "home",
+       "text": "дом [хоум]; at home значи у дома"
+      }
+     ]
+    },
+    {
+     "type": "image",
+     "id": "eiffel-tower",
+     "search": "Eiffel Tower",
+     "caption": "Where is the Eiffel Tower? — It's in Paris, France. Един въпрос за място и отговор с град и държава."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Попитай къде са ключовете (keys).",
+       "a": "Where are the keys? Ключовете са много, затова глаголът е are."
+      },
+      {
+       "q": "Къде отива from във въпроса „Откъде са те?“",
+       "a": "В края: Where are they from?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Редът на думите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Wh- въпросите с to be имат един и същ скелет: въпросителна дума, после am / is / are, после за кого или за какво питаш.\nНа български редът е по-свободен: „Къде е тя?“ и „Тя къде е?“ звучат еднакво добре. На английски редът е твърд. Where she is? не е правилен въпрос. Трябва Where is she?"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Въпросителна дума",
+      "to be",
+      "За кого / какво",
+      "Превод"
+     ],
+     "rows": [
+      [
+       "Where",
+       "am",
+       "I?",
+       "Къде съм?"
+      ],
+      [
+       "Who",
+       "are",
+       "you?",
+       "Кой си ти?"
+      ],
+      [
+       "Where",
+       "is",
+       "he?",
+       "Къде е той?"
+      ],
+      [
+       "How old",
+       "is",
+       "she?",
+       "На колко години е тя?"
+      ],
+      [
+       "What",
+       "is",
+       "it?",
+       "Какво е това?"
+      ],
+      [
+       "Where",
+       "are",
+       "we?",
+       "Къде сме?"
+      ],
+      [
+       "Why",
+       "are",
+       "you here?",
+       "Защо си тук?"
+      ],
+      [
+       "Who",
+       "are",
+       "they?",
+       "Кои са те?"
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "1. Какво не знаеш",
+       "text": "Човек, място, време, причина, цена?"
+      },
+      {
+       "title": "2. Въпросителна дума",
+       "text": "Who, Where, When, Why, How much..."
+      },
+      {
+       "title": "3. Форма на to be",
+       "text": "am за I; is за he, she, it и едно нещо; are за you, we, they и много неща."
+      },
+      {
+       "title": "4. Подлог",
+       "text": "Местоимение или име: she, your bag, the keys."
+      },
+      {
+       "title": "5. Въпросителен знак",
+       "text": "При изговаряне гласът пада в края."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решен пример: „Къде са родителите ти?“\nМясто → Where. Родителите са много → are. „Родителите ти“ → your parents [йор пеърънтс].\nСглобяваш: Where are your parents?\nОбърни внимание, че your parents върви заедно като един блок. Не го разделяй с глагола."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Подреди думите: is / where / your / car / ?",
+       "a": "Where is your car? Първо въпросителната дума, после is, накрая your car."
+      },
+      {
+       "q": "Коя форма е правилна: Who is they? или Who are they?",
+       "a": "Who are they? Местоимението they винаги върви с are."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When — кога",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "When [уен] пита за време. Отговорът може да е ден, месец, час или дума като today и tomorrow.\nЗа отговорите ти трябват три малки предлога. On стои пред ден от седмицата: on Monday. In стои пред месец: in May. At стои пред час: at five o'clock (в пет часа).\nO'clock [ъклок] се казва само при кръгъл час. Числата от 1 до 12 вече знаеш.\nДните и месеците на английски винаги се пишат с главна буква."
+    },
+    {
+     "type": "code",
+     "text": "Monday [мандей] — понеделник\nTuesday [тюздей] — вторник\nWednesday [уензди] — сряда\nThursday [тхърздей] — четвъртък\nFriday [фрайдей] — петък\nSaturday [сетърдей] — събота\nSunday [сандей] — неделя\ntoday [тъдей] — днес\ntomorrow [тъмороу] — утре\nWhen is the lesson? [уен из дъ лесън] — Кога е урокът?\nIt's on Monday. [итс он мандей] — В понеделник е.\nWhen is your birthday? [уен из йор бъртдей] — Кога е рожденият ти ден?\nIt's in June. [итс ин джуун] — През юни е.\nWhen is the film? [уен из дъ филм] — Кога е филмът?\nIt's at seven o'clock. [итс ет севън ъклок] — В седем часа е."
+    },
+    {
+     "type": "text",
+     "text": "Месеците, за да отговаряш за рождения си ден: January [дженюъри], February [фебруъри], March [марч], April [ейприл], May [мей], June [джуун], July [джулай], August [огъст], September [септембър], October [октоубър], November [ноувембър], December [дисембър].\nКогато питаш точно за часа в момента, използваш what: What time is it? [уот тайм из ит] — Колко е часът? Отговор: It's three o'clock."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-calendar",
+       "word": "calendar",
+       "text": "календар [келъндър]"
+      },
+      {
+       "id": "f-alarm-clock",
+       "word": "clock",
+       "text": "часовник [клок]"
+      },
+      {
+       "id": "f-birthday-cake",
+       "word": "birthday",
+       "text": "рожден ден [бъртдей]"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой предлог: The lesson is ___ Friday.",
+       "a": "on. Пред ден от седмицата стои on."
+      },
+      {
+       "q": "Кой предлог: My birthday is ___ March.",
+       "a": "in. Пред месец стои in."
+      },
+      {
+       "q": "Попитай кога е изпитът (exam).",
+       "a": "When is the exam?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why — защо",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Why [уай] пита за причина. Отговорът обикновено започва с because [бикоз] — „защото“.\nСхемата е проста: Because + цяло кратко изречение. Например: Because it's cold (Защото е студено). Cold [коулд] значи студен, hot [хот] — горещ.\nВ изречението Because it's cold думата it не означава предмет. На английски всяко изречение трябва да има подлог, затова за времето навън казваш it."
+    },
+    {
+     "type": "code",
+     "text": "Why are you happy? [уай а ю хепи] — Защо се радваш?\nBecause it's Friday. [бикоз итс фрайдей] — Защото е петък.\nWhy is he tired? [уай из хи тайърд] — Защо е уморен той?\nBecause he's a night guard. [бикоз хиз ъ найт гард] — Защото е нощен пазач.\nWhy are they at home? [уай а дей ет хоум] — Защо са у дома?\nBecause it's Sunday. [бикоз итс сандей] — Защото е неделя.\nWhy are you late? [уай а ю лейт] — Защо закъсняваш?\nSorry, the bus is slow. [сори, дъ бас из слоу] — Извинявай, автобусът е бавен."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-smiling-face-with-smiling-eyes",
+       "word": "happy",
+       "text": "радостен [хепи]"
+      },
+      {
+       "id": "f-tired-face",
+       "word": "tired",
+       "text": "уморен [тайърд]"
+      },
+      {
+       "id": "f-cold-face",
+       "word": "cold",
+       "text": "студено [коулд]"
+      },
+      {
+       "id": "f-hot-face",
+       "word": "hot",
+       "text": "горещо [хот]"
+      },
+      {
+       "id": "f-bus",
+       "word": "bus",
+       "text": "автобус [бас]"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Забележи разликата с български. „Защо“ и „защото“ си приличат. Why и because не си приличат. Why е само за въпроса, because е само за отговора.\nВ разговор често се отговаря без because: Why are you here? — For the lesson. (За урока.) Думата for [фор] значи „за“.\nОпитай: задай си три въпроса с Why за днешния ден и отговори с Because. Използвай думите happy, tired, cold, hot."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "С коя дума започва отговорът на Why?",
+       "a": "С because. Пример: Why is she at home? — Because it's Sunday."
+      },
+      {
+       "q": "Преведи: Защо си тук?",
+       "a": "Why are you here? Въпросителна дума, после are, после you и here."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How — как",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "How [хау] пита как е някой или какво е нещо: добро ли е, приятно ли е. Най-познатият пример е How are you?\nHow is се слива в how's [хауз].\nHow се комбинира и с друга дума. Тогава двете заедно стоят в началото и пред глагола: How old, How much, How many. Не ги разделяй."
+    },
+    {
+     "type": "code",
+     "text": "How are you? [хау а ю] — Как си?\nI'm fine, thanks. [айм файн, тхенкс] — Добре съм, благодаря.\nAnd you? [енд ю] — А ти?\nHow is your mother? [хау из йор мадър] — Как е майка ти?\nShe's very well. [шиз вери уел] — Много добре е.\nHow's your new job? [хауз йор нюу джоб] — Как е новата ти работа?\nIt's great! [итс грейт] — Чудесна е!\nHow is the soup? [хау из дъ суп] — Как е супата?\nIt's very good. [итс вери гуд] — Много е вкусна."
+    },
+    {
+     "type": "text",
+     "text": "Отговорите на How are you? по скала от най-добър към най-слаб:\nGreat! — чудесно.\nVery well, thank you. — много добре.\nFine, thanks. — добре.\nSo-so. [соу соу] — горе-долу.\nNot very well. — не много добре.\nВ ежедневна среща най-често се чува кратко Fine, thanks. And you? Подробен разказ за здравето обикновено не се очаква."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "How",
+     "items": [
+      {
+       "title": "How?",
+       "text": "как: How are you?"
+      },
+      {
+       "title": "How old?",
+       "text": "на колко години: How old is he?"
+      },
+      {
+       "title": "How much?",
+       "text": "колко струва: How much is it?"
+      },
+      {
+       "title": "How many?",
+       "text": "колко на брой: How many keys are in the bag?"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как ще попиташ „Как е баща ти?“ (father)",
+       "a": "How is your father? или кратко How's your father?"
+      },
+      {
+       "q": "Защо How is your name? е грешно?",
+       "a": "За име английският пита „какво“: What is your name?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How old — на колко години",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За възраст питаш с How old. Дословно значи „колко стар“, но е напълно нормален и любезен въпрос за дете, сграда или кола. Към непознат възрастен човек питането за годините може да е неудобно.\nНай-важното: на английски годините са с to be, не с „имам“. Казваш I am 20, дословно „аз съм 20“. Можеш да добавиш years old [йиърз оулд]: I am 20 years old.\nПри една година думата е в единствено число: He is one year old."
+    },
+    {
+     "type": "code",
+     "text": "How old are you? [хау оулд а ю] — На колко години си?\nI'm twenty-five. [айм туенти файв] — На двадесет и пет съм.\nHow old is your son? [хау оулд из йор сан] — На колко е синът ти?\nHe's seven years old. [хиз севън йиърз оулд] — На седем години е.\nHow old is the baby? [хау оулд из дъ бейби] — На колко е бебето?\nShe's one year old. [шиз уан йиър оулд] — На една година е.\nHow old are the twins? [хау оулд а дъ туинз] — На колко са близнаците?\nThey're twelve. [деър туелв] — На дванадесет са."
+    },
+    {
+     "type": "text",
+     "text": "Решен пример. Виждаш снимка на момиче и искаш да разбереш възрастта му.\nСтъпка 1: възраст → How old.\nСтъпка 2: едно момиче → is.\nСтъпка 3: подлог → she.\nВъпрос: How old is she?\nОтговор: She's ten. Числото десет е ten. Не добавяй years без old накрая: казваш ten или ten years old."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-baby",
+       "word": "baby",
+       "text": "бебе [бейби]"
+      },
+      {
+       "id": "f-girl",
+       "word": "girl",
+       "text": "момиче [гърл]"
+      },
+      {
+       "id": "f-boy",
+       "word": "boy",
+       "text": "момче [бой]"
+      },
+      {
+       "id": "f-old-man",
+       "word": "old man",
+       "text": "възрастен мъж [оулд мен]"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преведи: Тя е на 30 години.",
+       "a": "She is thirty (years old). Глаголът е is, а не has."
+      },
+      {
+       "q": "Кое е правилно: one year old или one years old?",
+       "a": "one year old. При едно няма окончание s."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "How much и How many",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "How much [хау мач] пита за цена, когато е с is или are. За един предмет: How much is it? За няколко: How much are they?\nHow many [хау мени] пита за брой. След него стои дума в множествено число, която можеш да преброиш: students, keys, chairs.\nЦената се казва с It's или They're и после числото и валутата. Валутата е в множествено число, когато числото не е едно: one euro, five euros."
+    },
+    {
+     "type": "code",
+     "text": "How much is the ticket? [хау мач из дъ тикет] — Колко струва билетът?\nIt's four euros. [итс фор юроуз] — Четири евро е.\nHow much are the apples? [хау мач а ди епълз] — Колко струват ябълките?\nThey're two euros. [деър ту юроуз] — Две евро са.\nHow much is the coffee? [хау мач из дъ кофи] — Колко струва кафето?\nIt's one euro fifty. [итс уан юроу фифти] — Евро и петдесет.\nHow many students are in the club? [хау мени стюдънтс а ин дъ клаб] — Колко ученици има в клуба?\nTwenty-one. [туенти уан] — Двадесет и един.\nHow many keys are in your bag? [хау мени кийз а ин йор бег] — Колко ключа има в чантата ти?"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Питаш за",
+      "Въпрос",
+      "Отговор"
+     ],
+     "rows": [
+      [
+       "цена на едно",
+       "How much is it?",
+       "It's ten euros."
+      ],
+      [
+       "цена на няколко",
+       "How much are they?",
+       "They're six euros."
+      ],
+      [
+       "брой",
+       "How many chairs are in the room?",
+       "Eight."
+      ],
+      [
+       "възраст",
+       "How old is it?",
+       "It's five years old."
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "bars",
+     "unit": "евро",
+     "text": "Примерно меню за упражнение: How much is ...?",
+     "items": [
+      {
+       "title": "water",
+       "value": 1
+      },
+      {
+       "title": "coffee",
+       "value": 2
+      },
+      {
+       "title": "sandwich",
+       "value": 4
+      },
+      {
+       "title": "pizza",
+       "value": 9
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опитай с менюто от схемата. Питай на глас How much is the water? и отговори It's one euro. Направи същото за coffee, sandwich и pizza. После питай How much are the coffee and the sandwich? Отговорът е They're six euros, защото 2 + 4 = 6."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко е пицата и водата заедно според менюто? Отговори на английски.",
+       "a": "They're ten euros. Пицата е 9, водата е 1."
+      },
+      {
+       "q": "How much или How many: ___ books are in the bag?",
+       "a": "How many. Книгите се броят и books е в множествено число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which и Whose",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Две думи допълват списъка.\nWhich [уич] значи „кой от тези“. Използваш го, когато изборът е ограничен: две чанти, три врати, няколко автобуса. What пита свободно, без предварително зададени възможности.\nWhose [хуз] значи „чий, чия, чие, чии“. След него обикновено стои предметът: Whose bag, Whose keys. Отговорът използва притежателните местоимения от урок 5: my, your, his, her, our, their."
+    },
+    {
+     "type": "code",
+     "text": "Which is your bag? [уич из йор бег] — Коя е твоята чанта?\nThe black bag. [дъ блек бег] — Черната.\nWhich bus is it? [уич бас из ит] — Кой автобус е?\nIt's number twenty. [итс намбър туенти] — Номер двадесет е.\nWhose phone is it? [хуз фоун из ит] — Чий е телефонът?\nIt's my phone. [итс май фоун] — Мой е.\nWhose keys are on the table? [хуз кийз а он дъ тейбъл] — Чии са ключовете на масата?\nThey're her keys. [деър хър кийз] — Нейни са."
+    },
+    {
+     "type": "text",
+     "text": "Whose и who's звучат еднакво: [хуз]. Значението е различно.\nWho's = who is. Who's he? → Кой е той?\nWhose = чий. Whose car is it? → Чия е колата?\nПроверка: опитай да замениш думата с who is. Ако изречението има смисъл, пишеш who's. Ако няма, пишеш whose."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Who's или whose: ___ umbrella is it?",
+       "a": "Whose. „Who is umbrella“ няма смисъл, значи питаш чий е чадърът."
+      },
+      {
+       "q": "Who's или whose: ___ your teacher?",
+       "a": "Who's. Изречението значи Who is your teacher?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Произношение и интонация",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Думите с wh имат два различни начални звука.\nВ what, where, when, why, which буквите wh звучат като английско w: устните са свити и кръгли, после се отварят. Звукът е близък до кратко [у].\nВ who и whose буквите wh звучат като [х].\nHow също започва с [х], а ow се чете [ау]."
+    },
+    {
+     "type": "code",
+     "text": "what [уот] — какво\nwhere [уеа] — къде\nwhen [уен] — кога\nwhy [уай] — защо\nwhich [уич] — кой от тези\nwho [ху] — кой\nwhose [хуз] — чий\nhow [хау] — как"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Двойка",
+      "Произношение",
+      "Как да ги различиш"
+     ],
+     "rows": [
+      [
+       "where / were",
+       "[уеа] / [уър]",
+       "where е „къде“; were ще ти трябва по-късно за минало време"
+      ],
+      [
+       "how / who",
+       "[хау] / [ху]",
+       "how завършва с [ау], who с [у]"
+      ],
+      [
+       "why / we",
+       "[уай] / [уи]",
+       "why е „защо“, we е „ние“"
+      ],
+      [
+       "when / what",
+       "[уен] / [уот]",
+       "различна гласна в средата"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Интонацията също носи смисъл.\nПри Wh- въпрос гласът обикновено пада в края: Where do you hear it? В последната дума тонът слиза надолу: Where is the ↘bank?\nПри въпрос с yes / no гласът обикновено се качва: Is it a ↗bank?\nОпит: кажи на глас двата въпроса един след друг три пъти. Запиши се с телефона и чуй дали първият слиза, а вторият се изкачва.\nУдарението пада върху въпросителната дума и върху важната дума накрая: WHERE is the BANK? Глаголът is се чува слабо."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя дума започва със звук [х]: where, who или when?",
+       "a": "who [ху]. Where и when започват със звук, близък до [у]."
+      },
+      {
+       "q": "Накъде отива гласът в края на What's your name?",
+       "a": "Обикновено надолу, защото е въпрос с въпросителна дума."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Диалог в клуба",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мария идва за първи път в компютърен клуб и говори с Даниел на рецепцията. Прочети веднъж за смисъла, после на глас с двете роли."
+    },
+    {
+     "type": "code",
+     "text": "Daniel: Hello! What's your name? [хелоу, уотс йор нейм] — Здравей! Как се казваш?\nMaria: I'm Maria. How are you? [айм мария, хау а ю] — Аз съм Мария. Как си?\nDaniel: Fine, thanks. Where are you from? [файн, тхенкс. уеа а ю фром] — Добре, благодаря. Откъде си?\nMaria: I'm from Ruse. [айм фром русе] — От Русе съм.\nDaniel: How old are you? [хау оулд а ю] — На колко години си?\nMaria: I'm nineteen. [айм найнтийн] — На деветнадесет.\nMaria: When is the English lesson? [уен из ди инглиш лесън] — Кога е урокът по английски?\nDaniel: It's on Tuesday at six o'clock. [итс он тюздей ет сикс ъклок] — Във вторник в шест часа.\nMaria: Who is the teacher? [ху из дъ тийчър] — Кой преподава?\nDaniel: Mr. Kolev. He's very nice. [мистър колев. хиз вери найс] — Господин Колев. Много е приятен.\nMaria: How much is the course? [хау мач из дъ корс] — Колко струва курсът?\nDaniel: It's thirty euros a month. [итс тхърти юроуз ъ мант] — Тридесет евро на месец.\nMaria: Great! Where is the room? [грейт, уеа из дъ руум] — Чудесно! Къде е залата?\nDaniel: It's there, near the door. [итс деър, ниър дъ дор] — Ето там, близо до вратата."
+    },
+    {
+     "type": "text",
+     "text": "Разбор на два реда.\nIt's on Tuesday at six o'clock: денят е с on, часът е с at. Двете стоят едно след друго.\nThirty euros a month: a month тук значи „на месец“.\nMr. [мистър] е обръщение към мъж и се поставя пред фамилията. Към жена се казва Ms. [миз]."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Where is Maria from?",
+       "a": "She's from Ruse. (Тя е от Русе.)"
+      },
+      {
+       "q": "How old is Maria?",
+       "a": "She's nineteen."
+      },
+      {
+       "q": "When is the lesson?",
+       "a": "It's on Tuesday at six o'clock."
+      },
+      {
+       "q": "How much is the course?",
+       "a": "It's thirty euros a month."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Четене: A day in Plovdiv",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Прочети текста два пъти. Първия път не спирай на всяка дума. Втория път провери новите: friend [френд] — приятел, museum [мюзиъм] — музей, ticket [тикет] — билет, weather [уедър] — време навън, nice [найс] — приятен, very [вери] — много, we [уи] — ние."
+    },
+    {
+     "type": "text",
+     "text": "Hello! My name is Elena. I am from Bulgaria. I am twenty-four years old and I am a nurse.\nMy friend is Mark. He is from Canada. He is thirty and he is a driver.\nToday is Saturday. We are in Plovdiv. The museum is near the station. The ticket is five euros.\nWe are very happy because the weather is nice."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Прочети въпроса",
+       "text": "Намери въпросителната дума."
+      },
+      {
+       "title": "Реши какво търсиш",
+       "text": "Who → човек; Where → място; When → време; Why → причина."
+      },
+      {
+       "title": "Намери реда в текста",
+       "text": "Потърси име, град, ден или число."
+      },
+      {
+       "title": "Отговори с цяло изречение",
+       "text": "Смени I с he или she: I am → She is."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Who is Mark?",
+       "a": "He is Elena's friend. Може и: He's her friend. (Той е неин приятел.)"
+      },
+      {
+       "q": "What is Elena's job?",
+       "a": "She is a nurse (медицинска сестра)."
+      },
+      {
+       "q": "Where is Mark from?",
+       "a": "He is from Canada."
+      },
+      {
+       "q": "How old is Elena?",
+       "a": "She is twenty-four."
+      },
+      {
+       "q": "Where is the museum?",
+       "a": "It is near the station."
+      },
+      {
+       "q": "Why are they very happy?",
+       "a": "Because the weather is nice."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Забележи формата Elena's friend. Знакът 's след име показва притежание: приятелят на Елена. Той изглежда като краткото is, но значението се разбира от изречението: Elena's a nurse (Елена е сестра) и Elena's friend (приятелят на Елена)."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и фрази за всеки ден",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки идват най-често от превод дума по дума от български."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Грешно",
+      "Вярно",
+      "Защо"
+     ],
+     "rows": [
+      [
+       "How is your name?",
+       "What is your name?",
+       "за име се пита с what"
+      ],
+      [
+       "Where you are?",
+       "Where are you?",
+       "глаголът стои пред подлога"
+      ],
+      [
+       "Where is you?",
+       "Where are you?",
+       "you върви с are"
+      ],
+      [
+       "How many years are you?",
+       "How old are you?",
+       "възрастта се пита с how old"
+      ],
+      [
+       "I have 20 years.",
+       "I am 20.",
+       "годините са с to be"
+      ],
+      [
+       "How much is they?",
+       "How much are they?",
+       "they върви с are"
+      ],
+      [
+       "Why? — Why it's late.",
+       "Why? — Because it's late.",
+       "отговорът е с because"
+      ],
+      [
+       "Who's bag is it?",
+       "Whose bag is it?",
+       "„чий“ е whose"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Фразите по-долу ти помагат, когато разговорът тръгне твърде бързо. Научи ги като готови изрази. Някои имат думи, чиято граматика идва по-късно."
+    },
+    {
+     "type": "code",
+     "text": "Sorry? [сори] — Моля? (не чух)\nAgain, please. [ъген, плийз] — Още веднъж, моля.\nSlowly, please. [слоули, плийз] — Бавно, моля.\nI don't know. [ай доунт ноу] — Не знам.\nWhat's the matter? [уотс дъ метър] — Какво има?\nWhat's up? [уотс ап] — Как е? Какво става? (между приятели)\nWhere's the toilet, please? [уеаз дъ тойлет, плийз] — Къде е тоалетната, моля?\nHow much is it, please? [хау мач из ит, плийз] — Колко струва, моля?\nWho's next? [хуз некст] — Кой е следващият?\nWhy not? [уай нот] — Защо не?"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Поправи: Where she is from?",
+       "a": "Where is she from? Глаголът is стои веднага след въпросителната дума."
+      },
+      {
+       "q": "Не чуваш добре въпроса. Какво казваш?",
+       "a": "Sorry? Again, please. Ако говорят бързо: Slowly, please."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Обобщение и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Формулата е една: въпросителна дума + am / is / are + подлог + ? \nHow old, How much и How many стоят заедно в началото. Отговорът на Why започва с Because. Въпросът Where ... from? завършва с from. Гласът в Wh- въпрос обикновено пада."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Въпросителни думи",
+     "items": [
+      {
+       "title": "What",
+       "text": "какво: What is it?"
+      },
+      {
+       "title": "Who",
+       "text": "кой: Who is she?"
+      },
+      {
+       "title": "Where",
+       "text": "къде: Where is the bank?"
+      },
+      {
+       "title": "When",
+       "text": "кога: When is the lesson?"
+      },
+      {
+       "title": "Why",
+       "text": "защо: Why are you here?"
+      },
+      {
+       "title": "How",
+       "text": "как: How are you?"
+      },
+      {
+       "title": "Which",
+       "text": "кой от тези: Which is your bag?"
+      },
+      {
+       "title": "Whose",
+       "text": "чий: Whose key is it?"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Преговорна игра. Закрий отговорите и за всеки кажи въпроса на глас:\n1. I'm from Burgas.\n2. She's my teacher.\n3. It's eight euros.\n4. He's fifteen.\n5. Because it's cold."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Въпрос за отговора I'm from Burgas.",
+       "a": "Where are you from?"
+      },
+      {
+       "q": "Въпрос за отговора She's my teacher.",
+       "a": "Who is she?"
+      },
+      {
+       "q": "Въпрос за отговора It's eight euros.",
+       "a": "How much is it?"
+      },
+      {
+       "q": "Въпрос за отговора He's fifteen.",
+       "a": "How old is he?"
+      },
+      {
+       "q": "Въпрос за отговора Because it's cold.",
+       "a": "Започва с Why, например Why are you at home? (Защо си у дома?)"
+      },
+      {
+       "q": "Въпрос за отговора It's on Sunday.",
+       "a": "When is it? Или с конкретна дума: When is the lesson?"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Интервю с човека до теб (около 20 минути).\n1. (5 минути) Напиши 8 въпроса, всеки с различна въпросителна дума или израз. Избери от: What, Who, Where, When, Why, How, How old, How much, How many, Which, Whose. Използвай само am, is, are. За How much можеш да посочиш предмет и да попиташ за измислена цена.\n2. (7 минути) Задай въпросите на глас и запиши отговорите. Ако не чуеш, кажи Sorry? Again, please. После си разменете ролите.\n3. (5 минути) Напиши 6 изречения за човека, с когото говориш, по отговорите. Пример: His name is Ivan. He is from Pleven. Избери he, she или they според това как човекът говори за себе си; при they глаголът е are.\n4. (3 минути) Провери всеки въпрос: въпросителната дума ли е първа, подходяща ли е формата am / is / are и има ли въпросителен знак накрая."
+}

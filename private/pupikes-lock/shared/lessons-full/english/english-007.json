@@ -1,0 +1,1021 @@
+{
+ "id": "english-007",
+ "slides": [
+  {
+   "title": "Броене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Числата ти трябват всеки ден: за възраст, телефон, цена, номер на автобус, стая или апартамент. На английски се учат лесно, защото след 20 следват ясно правило.\nЦелият урок се крепи на три групи думи. Първата е от 0 до 12: тези думи се учат наизуст. Втората е от 13 до 19: те завършват на -teen. Третата са десетиците 20, 30, 40 и нататък: те завършват на -ty. Всичко друго се сглобява от тях.\nЕто картата на числата. Прочети я веднъж на глас. Произношението на всяка дума идва на следващите екрани."
+    },
+    {
+     "type": "code",
+     "text": "1 one  2 two  3 three  4 four  5 five  6 six  7 seven  8 eight  9 nine  10 ten\n11 eleven 12 twelve 13 thirteen … 19 nineteen\n20 twenty 30 thirty 40 forty 50 fifty … 100 one hundred\n25 twenty-five   99 ninety-nine"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "How old are you? — I'm 24.  What's your phone number? — It's 0-555-12-34-56."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Двата въпроса горе значат „На колко години си?“ и „Какъв е телефонният ти номер?“. Засега ги запомни като цели изрази. Отговорът и в двата случая използва глагола to be: I'm = I am (аз съм), It's = it is (то е).\nКак да четеш произношението в скобите: буквите са български, двоеточието (:) значи дълъг звук, а главните букви показват сричката под ударение. Знакът θ е звукът от think: върхът на езика е леко между зъбите и издухваш въздух."
+    }
+   ]
+  },
+  {
+   "title": "От 0 до 12: думите за наизуст",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези тринайсет думи нямат общо правило. Учат се една по една. Добрата новина е, че са къси. Чети всеки ред три пъти: бавно, после нормално, после без да гледаш превода."
+    },
+    {
+     "type": "code",
+     "text": "zero [ЗИъроу] — нула\none [уАн] — едно\ntwo [ту:] — две\nthree [θри:] — три\nfour [фо:] — четири\nfive [файв] — пет\nsix [сикс] — шест\nseven [СЕвън] — седем\neight [ейт] — осем\nnine [найн] — девет\nten [тен] — десет\neleven [иЛЕвън] — единайсет\ntwelve [туЕлв] — дванайсет"
+    },
+    {
+     "type": "text",
+     "text": "Правописът и звукът често се разминават. В one няма буква w, но чуваш [у] в началото. В two буквата w не се произнася. В eight буквите gh мълчат.\nОбърни внимание на края на five и twelve. Звукът [в] остава звучен. В българския „лев“ се чува като „леф“, а в английския five не бива да става „файф“.\nОпит: сложи ръка на гърлото и кажи [ффф], после [ввв]. При [в] усещаш трептене. Същото трептене трябва да има в края на five."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-red-apple",
+       "word": "one apple",
+       "text": "една ябълка"
+      },
+      {
+       "id": "f-banana",
+       "word": "two bananas",
+       "text": "два банана (на картинката е един, ти кажи фразата за два)"
+      },
+      {
+       "id": "f-game-die",
+       "word": "a die",
+       "text": "зар: числата от one до six"
+      },
+      {
+       "id": "f-abacus",
+       "word": "an abacus",
+       "text": "сметало: за броене"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кажи на английски: 0, 8, 11, 12.",
+       "a": "zero, eight, eleven, twelve. При eight буквите gh не се четат."
+      },
+      {
+       "q": "Коя дума е числото: to или two?",
+       "a": "two. Двете звучат еднакво, когато са под ударение, но to е друга дума и не означава число."
+      },
+      {
+       "q": "Брой наобратно от ten до one.",
+       "a": "ten, nine, eight, seven, six, five, four, three, two, one."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "От 13 до 19: окончанието -teen",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Числата от 13 до 19 се образуват от единицата плюс -teen [ти:н]. Окончанието носи значението „и десет“: fourteen е четири и десет, тоест 14.\nПри четири от числата всичко е ясно: four + teen = fourteen, six + teen = sixteen, seven + teen = seventeen, nine + teen = nineteen.\nТри числа променят основата. Three става thir-, five става fif-. При eight има едно t, а не две: eighteen."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Число",
+      "Основа",
+      "Дума",
+      "Внимание"
+     ],
+     "rows": [
+      [
+       "13",
+       "three → thir",
+       "thirteen",
+       "буквите са разменени"
+      ],
+      [
+       "14",
+       "four",
+       "fourteen",
+       "u остава"
+      ],
+      [
+       "15",
+       "five → fif",
+       "fifteen",
+       "няма v"
+      ],
+      [
+       "16",
+       "six",
+       "sixteen",
+       "без промяна"
+      ],
+      [
+       "17",
+       "seven",
+       "seventeen",
+       "без промяна"
+      ],
+      [
+       "18",
+       "eight",
+       "eighteen",
+       "само едно t"
+      ],
+      [
+       "19",
+       "nine",
+       "nineteen",
+       "e остава"
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "text": "thirteen [θъ:ТИ:Н] — тринайсет\nfourteen [фо:ТИ:Н] — четиринайсет\nfifteen [фифТИ:Н] — петнайсет\nsixteen [сиксТИ:Н] — шестнайсет\nseventeen [севънТИ:Н] — седемнайсет\neighteen [ейТИ:Н] — осемнайсет\nnineteen [найнТИ:Н] — деветнайсет"
+    },
+    {
+     "type": "text",
+     "text": "Решен пример: как да напишеш 15? Взимаш five. Сменяш го с fif. Добавяш teen. Получаваш fifteen. Грешният вариант „fiveteen“ е много чест, затова го провери два пъти.\nОпит: напиши на лист числата 13–19 с цифри в разбъркан ред. Посочвай ги с пръст и ги казвай на глас. Целта е една дума на секунда."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как се пише 13 и как се пише 18?",
+       "a": "thirteen и eighteen. При 13 е thir-, а при 18 има само едно t."
+      },
+      {
+       "q": "Колко е seven + teen?",
+       "a": "seventeen, тоест 17."
+      },
+      {
+       "q": "Защо „fiveteen“ е грешно?",
+       "a": "Основата five се променя на fif-. Правилно е fifteen."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Десетиците: окончанието -ty",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Десетиците завършват на -ty [ти]. То значи „по десет“: sixty е шест десетици, тоест 60.\nОсновите приличат на тези при -teen: thir-, fif-, eigh-. Има и две нови неща. Twenty идва от two, но изглежда различно и се учи отделно. Forty се пише без u, макар че four и fourteen имат u."
+    },
+    {
+     "type": "code",
+     "text": "twenty [туЕНти] — двайсет\nthirty [θЪ:ти] — трийсет\nforty [ФО:ти] — четирийсет\nfifty [ФИФти] — петдесет\nsixty [СИКСти] — шейсет\nseventy [СЕвънти] — седемдесет\neighty [ЕЙти] — осемдесет\nninety [НАЙНти] — деветдесет\none hundred [уАн ХАНдръд] — сто"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Единица",
+      "-teen",
+      "-ty"
+     ],
+     "rows": [
+      [
+       "three",
+       "thirteen 13",
+       "thirty 30"
+      ],
+      [
+       "four",
+       "fourteen 14",
+       "forty 40"
+      ],
+      [
+       "five",
+       "fifteen 15",
+       "fifty 50"
+      ],
+      [
+       "six",
+       "sixteen 16",
+       "sixty 60"
+      ],
+      [
+       "eight",
+       "eighteen 18",
+       "eighty 80"
+      ],
+      [
+       "nine",
+       "nineteen 19",
+       "ninety 90"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Числото 100 е one hundred. В разговор често чуваш и a hundred. Двете значат едно и също.\nОпит: брой по десет от ten до one hundred и удряй леко по масата на всяка дума. Ритъмът помага: ten, twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, one hundred.\nПосле опитай наобратно. Ако спреш на някое число, запиши го и го повтори пет пъти."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Напиши с думи 40 и 14.",
+       "a": "forty (без u) и fourteen (с u)."
+      },
+      {
+       "q": "Коя е десетицата след seventy?",
+       "a": "eighty, тоест 80."
+      },
+      {
+       "q": "Кои са двата начина да кажеш 100?",
+       "a": "one hundred и a hundred."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "13 или 30: чуй разликата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Thirteen и thirty са най-честият капан. Ако ги объркаш, може да чуеш цена 13 евро и да подадеш 30. Разликата е на две места.\nПърво, ударението. При -ty то е в началото: THIRty. При -teen краят се чува силно: thirTEEN.\nВторо, краят на думата. -teen има дълго [и:] и ясно [н]. -ty е късо и няма [н].\nКогато броиш бързо или числото стои пред дума, ударението на -teen може да се премести напред. Затова слушай най-вече за звука [н] накрая."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Чуваш число",
+       "text": "Началото е еднакво: thir-, fif-, six-."
+      },
+      {
+       "title": "Слушай края",
+       "text": "Има ли дълго „ти:н“ с ясно [н]?"
+      },
+      {
+       "title": "Да",
+       "text": "Числото е от 13 до 19."
+      },
+      {
+       "title": "Не",
+       "text": "Краят е късо „ти“, значи е десетица."
+      },
+      {
+       "title": "Провери",
+       "text": "Кажи Sorry, one three or three zero?"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "thirteen, thirty [θъ:ТИ:Н, θЪ:ти] — 13, 30\nfourteen, forty [фо:ТИ:Н, ФО:ти] — 14, 40\nfifteen, fifty [фифТИ:Н, ФИФти] — 15, 50\nsixteen, sixty [сиксТИ:Н, СИКСти] — 16, 60\nSorry, one three or three zero? [СО:ри, уАн θри: о: θри: ЗИъроу] — Извинявай, едно-три или три-нула?\nThree zero. Thirty. [θри: ЗИъроу. θЪ:ти] — Три-нула. Трийсет."
+    },
+    {
+     "type": "text",
+     "text": "Казването на числото цифра по цифра е сигурен начин да се разберете. Хора с роден английски също го правят, когато връзката е лоша или наоколо е шумно.\nОпит по двойки: единият казва една дума от двойка, например fifty. Другият вдига лява ръка за -teen и дясна за -ty. Правите десет опита и сменяте ролите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Чуваш [ФО:ти]. Кое число е?",
+       "a": "40 (forty). Ударението е в началото и накрая няма [н]."
+      },
+      {
+       "q": "Как ще провериш дали е казано 15 или 50?",
+       "a": "Sorry, one five or five zero? Цифрите една по една не се бъркат."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "От 21 до 99: сглобяване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук няма нови думи. Първо казваш десетицата, после единицата. Между тях при писане стои тире (hyphen): twenty-five, ninety-nine.\nНа български казваме „двайсет и пет“. На английски няма „и“. Казва се twenty-five, а не „twenty and five“.\nОкръглите числа нямат тире и нямат zero накрая: 30 е thirty, а не „thirty-zero“."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Раздели числото",
+       "text": "47 = 40 и 7."
+      },
+      {
+       "title": "Десетицата",
+       "text": "40 = forty."
+      },
+      {
+       "title": "Единицата",
+       "text": "7 = seven."
+      },
+      {
+       "title": "Съедини с тире",
+       "text": "forty-seven."
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "twenty-one [туЕНти уАн] — 21\nthirty-two [θЪ:ти ту:] — 32\nforty-seven [ФО:ти СЕвън] — 47\nfifty-three [ФИФти θри:] — 53\nsixty-eight [СИКСти ейт] — 68\nseventy-four [СЕвънти фо:] — 74\neighty-six [ЕЙти сикс] — 86\nninety-nine [НАЙНти найн] — 99"
+    },
+    {
+     "type": "text",
+     "text": "Решен пример 1: 83. Десетицата е 80, тоест eighty. Единицата е 3, тоест three. Отговор: eighty-three.\nРешен пример 2: чуваш sixty-one. Sixty е 60, one е 1. Записваш 61.\nРешен пример 3: 19 и 91 изглеждат като огледални. Nineteen е една дума с -teen. Ninety-one са две части: десетица и единица.\nОпит: кажи на глас на колко е равна всяка двойка огледални числа: 24 и 42, 36 и 63, 58 и 85. Следи коя цифра казваш първа."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Напиши с думи 56.",
+       "a": "fifty-six. Десетицата е първа и има тире."
+      },
+      {
+       "q": "Кое число е seventy-two?",
+       "a": "72."
+      },
+      {
+       "q": "Поправи грешката: thirty and four.",
+       "a": "thirty-four. Между десетицата и единицата няма and."
+      },
+      {
+       "q": "Напиши с думи 19 и 91.",
+       "a": "nineteen и ninety-one."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Числа и предмети",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "От урока за множествено число знаеш: a book значи една книга, а за повече добавяш -s. С числата е същото. След one думата е в единствено число. След всяко друго число, включително zero, е в множествено: zero points, one point, two points.\nПред число и множествено число не слагаш a или an. Казваш five pencils, а не „a five pencils“. One и a са близки: a book е „една книга“ изобщо, а one book подчертава бройката.\nНякои думи имат особено множествено число: one child, two children; one man, three men; one woman, four women."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-books",
+       "word": "three books",
+       "text": "три книги"
+      },
+      {
+       "id": "f-pencil",
+       "word": "one pencil",
+       "text": "един молив"
+      },
+      {
+       "id": "f-backpack",
+       "word": "a backpack",
+       "text": "раница; two backpacks са две раници"
+      },
+      {
+       "id": "f-cat",
+       "word": "one cat",
+       "text": "една котка; ten cats са десет котки"
+      },
+      {
+       "id": "f-dog",
+       "word": "one dog",
+       "text": "едно куче; two dogs са две кучета"
+      },
+      {
+       "id": "f-chair",
+       "word": "a chair",
+       "text": "стол; twelve chairs са дванайсет стола"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "one chair [уАн чеъ] — един стол\ntwelve chairs [туЕлв чеъз] — дванайсет стола\ntwenty students [туЕНти СТЮ:дънтс] — двайсет ученици\nThe books are new. [дъ букс а: ню:] — Книгите са нови.\nWe are fifteen. [уи а: фифТИ:Н] — Ние сме петнайсет души.\nHow many? [хау МЕни] — Колко (на брой)?"
+    },
+    {
+     "type": "text",
+     "text": "How many? е готов въпрос за бройка. Отговорът може да е само числото: Seven.\nОпит: огледай стаята и преброй три неща: столове, прозорци (windows) и компютри (computers). Кажи за всяко число и дума, например eight computers. Провери дали накрая се чува [с] или [з]."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преведи: „двайсет и една книги“.",
+       "a": "twenty-one books. Думата е в множествено число, защото числото не е самото one."
+      },
+      {
+       "q": "Кое е правилно: a three cats или three cats?",
+       "a": "three cats. Пред число не слагаме a."
+      },
+      {
+       "q": "Преведи: „пет деца“.",
+       "a": "five children. Child има особено множествено число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Колко си голям: възрастта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "На български казваме „на 12 години съм“. На английски също се ползва глаголът to be: I am twelve. Никога не се казва „I have 12 years“.\nИма два верни варианта. Къс: I'm twelve. Пълен: I'm twelve years old. Думата year значи година, а old значи стар. Ако кажеш years, добави и old. Изречението „I'm twelve years“ е непълно.\nФормата на to be зависи от местоимението."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Кой",
+      "Изречение",
+      "Въпрос",
+      "Превод"
+     ],
+     "rows": [
+      [
+       "I",
+       "I'm ten.",
+       "How old am I?",
+       "аз"
+      ],
+      [
+       "you",
+       "You're ten.",
+       "How old are you?",
+       "ти, вие"
+      ],
+      [
+       "he",
+       "He's ten.",
+       "How old is he?",
+       "той"
+      ],
+      [
+       "she",
+       "She's ten.",
+       "How old is she?",
+       "тя"
+      ],
+      [
+       "it",
+       "It's ten.",
+       "How old is it?",
+       "то (предмет, животно)"
+      ],
+      [
+       "we",
+       "We're ten.",
+       "How old are we?",
+       "ние"
+      ],
+      [
+       "they",
+       "They're ten.",
+       "How old are they?",
+       "те"
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "text": "How old are you? [хау оулд а: ю] — На колко години си?\nI'm eleven. [айм иЛЕвън] — На единайсет съм.\nHow old is your brother? [хау оулд из йо: БРАдъ] — На колко е брат ти?\nHe's sixteen years old. [хи:з сиксТИ:Н йиъз оулд] — Той е на шестнайсет години.\nMy sister is seven. [май СИСтъ из СЕвън] — Сестра ми е на седем.\nOur school is fifty years old. [АУъ ску:л из ФИФти йиъз оулд] — Училището ни е на петдесет години."
+    },
+    {
+     "type": "text",
+     "text": "Притежателните местоимения от урок 5 помагат да питаш за други хора: your friend, his mother, her father, their dog.\nРешен пример: искаш да кажеш „Котката ѝ е на три“. „Ѝ“ е her. Котка е cat. Котката е една, значи is. Получава се Her cat is three."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Поправи: I have 14 years.",
+       "a": "I'm fourteen. Или I'm fourteen years old. За възраст се ползва to be."
+      },
+      {
+       "q": "Как ще попиташ за възрастта на момче, за което говориш с he?",
+       "a": "How old is he?"
+      },
+      {
+       "q": "Преведи: „Те са на девет години.“",
+       "a": "They're nine years old. Или They're nine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Телефонни номера",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Телефонният номер се казва цифра по цифра, а не като големи числа. Вместо „петстотин петдесет и пет“ казваш five five five.\nЗа нулата има две думи. Zero е ясна навсякъде. Oh [оу], като буквата O, се чува много често в телефонни номера, особено във Великобритания.\nДве еднакви цифри подред могат да се кажат с double [ДАбъл], а три с triple [ТРИпъл]. Така 55 е double five, а 555 е triple five. Можеш и просто да ги изредиш.\nЦифрите се казват на групи с кратка пауза между тях."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "0",
+       "text": "oh или zero"
+      },
+      {
+       "title": "555",
+       "text": "triple five"
+      },
+      {
+       "title": "12",
+       "text": "one two"
+      },
+      {
+       "title": "34",
+       "text": "three four"
+      },
+      {
+       "title": "56",
+       "text": "five six"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "What's your phone number? [уОтс йо: фоун НАМбъ] — Какъв е телефонният ти номер?\nIt's oh, triple five, one two, three four, five six. [итс оу, ТРИпъл файв, уАн ту:, θри: фо:, файв сикс] — Номерът е 0-555-12-34-56.\nCan you repeat that, please? [кен ю риПИ:Т дет, пли:з] — Може ли да го повториш, моля?\nSlowly, please. [СЛОУли, пли:з] — Бавно, моля.\nIs that double seven? [из дет ДАбъл СЕвън] — Две седмици ли са?\nYes, that's right. [йес, детс райт] — Да, точно така."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-telephone",
+       "word": "a telephone",
+       "text": "телефон"
+      },
+      {
+       "id": "f-mobile-phone",
+       "word": "a mobile phone",
+       "text": "мобилен телефон"
+      },
+      {
+       "id": "f-memo",
+       "word": "a note",
+       "text": "бележка, на която записваш номера"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Важно за безопасността: в упражненията ползвай измислени номера. Истински телефон не се дава на непознати.\nОпит: измисли номер с девет цифри, в който има две еднакви една до друга. Продиктувай го два пъти: веднъж цифра по цифра и веднъж с double."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как ще прочетеш 0887?",
+       "a": "oh double eight seven. Може и zero eight eight seven."
+      },
+      {
+       "q": "Какво значи Can you repeat that, please?",
+       "a": "Може ли да го повториш, моля? Ползва се, когато не си чул нещо."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Цени: евро и центове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "От 1 януари 2026 г. в България се плаща с евро. На английски еврото е euro [ЮЪроу], а стотната част е cent [сент].\nВ разговор след число по-голямо от 1 се казва euros и cents: one euro, two euros, one cent, fifty cents.\nЦена с центове се казва на две части. €2.50 е two euros fifty или кратко two fifty.\nЗабележи писането. На английски знакът за дробна част е точка: €2.50. На български пишем запетая: 2,50 €. Знакът € на английски обикновено стои пред числото."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Пише се",
+      "Казва се",
+      "Кратко"
+     ],
+     "rows": [
+      [
+       "€1.00",
+       "one euro",
+       "one euro"
+      ],
+      [
+       "€3.20",
+       "three euros twenty",
+       "three twenty"
+      ],
+      [
+       "€7.99",
+       "seven euros ninety-nine",
+       "seven ninety-nine"
+      ],
+      [
+       "€15.50",
+       "fifteen euros fifty",
+       "fifteen fifty"
+      ],
+      [
+       "€0.60",
+       "sixty cents",
+       "sixty cents"
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "text": "How much is it? [хау мАч из ит] — Колко струва?\nIt's two euros fifty. [итс ту: ЮЪроуз ФИФти] — Струва два евро и петдесет цента.\nHow much are the pencils? [хау мАч а: дъ ПЕНсълз] — Колко струват моливите?\nThey're eighty cents. [деъ ЕЙти сентс] — Струват осемдесет цента.\nHere you are. [хиъ ю а:] — Заповядай.\nThank you. [θЕНК ю] — Благодаря."
+    },
+    {
+     "type": "text",
+     "text": "За един предмет питаш с is it, а за повече с are: How much is the book? How much are the books?\nВъв Великобритания парите са pounds (паунди) и pence (пенсове), а в САЩ са dollars и cents. Числата се казват по същия начин."
+    },
+    {
+     "type": "image",
+     "id": "euro-banknotes",
+     "search": "Euro banknotes",
+     "caption": "Евробанкноти. Прочети на английски стойността на всяка банкнота до 100: five, ten, twenty, fifty, one hundred euros."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как се казва €4.30?",
+       "a": "four euros thirty или кратко four thirty."
+      },
+      {
+       "q": "Избери: How much ___ the apples?",
+       "a": "are. Apples е в множествено число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Сметки на английски",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Смятането на глас е добра тренировка, защото мислиш за отговора и за думата едновременно. Трябват ти четири израза: plus (плюс), minus (минус), times (по), divided by (делено на). Знакът „равно“ се казва is."
+    },
+    {
+     "type": "code",
+     "text": "Two plus three is five. [ту: плАс θри: из файв] — Две плюс три е пет.\nTen minus four is six. [тен МАЙнъс фо: из сикс] — Десет минус четири е шест.\nThree times four is twelve. [θри: таймз фо: из туЕлв] — Три по четири е дванайсет.\nTwenty divided by five is four. [туЕНти диВАЙдид бай файв из фо:] — Двайсет делено на пет е четири.\nWhat's eight plus nine? [уОтс ейт плАс найн] — Колко е осем плюс девет?\nThat's correct. [детс къРЕКТ] — Вярно."
+    },
+    {
+     "type": "text",
+     "text": "Решен пример 1: What's thirty plus fifteen? Тридесет и петнайсет правят 45. Отговор: It's forty-five.\nРешен пример 2: What's one hundred minus one? Отговор: It's ninety-nine.\nРешен пример 3: What's six times seven? Отговор: It's forty-two."
+    },
+    {
+     "type": "image",
+     "id": "dice",
+     "search": "Dice",
+     "caption": "Зарове. Точките дават числата от one до six и са удобни за бързи сметки."
+    },
+    {
+     "type": "text",
+     "text": "Опит със зарове: хвърли два зара. Кажи цялото изречение, например Four plus five is nine. После умножи същите числа: Four times five is twenty.\nНа обикновения зар точките на две срещуположни страни дават седем. Провери го и го кажи на английски: One plus six is seven. Two plus five is seven. Three plus four is seven."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "What's twelve plus thirteen?",
+       "a": "It's twenty-five. 12 + 13 = 25."
+      },
+      {
+       "q": "What's ninety minus twenty?",
+       "a": "It's seventy. 90 − 20 = 70."
+      },
+      {
+       "q": "What's eight times eight?",
+       "a": "It's sixty-four. 8 × 8 = 64."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Диалог: на щанда в клуба",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ели записва новодошло момче в клуба и после двамата отиват до щанда за закуски. Прочетете диалога по двойки. После сменете ролите."
+    },
+    {
+     "type": "code",
+     "text": "Eli: Hi! I'm Eli. [хай! айм И:ли] — Здравей! Аз съм Ели.\nMax: Hello! My name is Max. [хеЛОУ! май нейм из мекс] — Здрасти! Казвам се Макс.\nEli: How old are you, Max? [хау оулд а: ю, мекс] — На колко си, Макс?\nMax: I'm thirteen. [айм θъ:ТИ:Н] — На тринайсет съм.\nEli: Thirty? [θЪ:ти] — Трийсет?\nMax: No! Thirteen. One three. [ноу! θъ:ТИ:Н. уАн θри:] — Не! Тринайсет. Едно-три.\nEli: What's your phone number? [уОтс йо: фоун НАМбъ] — Какъв е телефонният ти номер?\nMax: It's oh, triple five, two one, six oh, four eight. [итс оу, ТРИпъл файв, ту: уАн, сикс оу, фо: ейт] — 0-555-21-60-48.\nEli: Thank you. You are in room twelve. [θЕНК ю. ю а: ин ру:м туЕлв] — Благодаря. Ти си в стая дванайсет.\nMax: How much is a sandwich? [хау мАч из ъ СЕНуич] — Колко струва един сандвич?\nEli: It's three euros. [итс θри: ЮЪроуз] — Три евро.\nMax: And the tea? [енд дъ ти:] — А чаят?\nEli: It's one euro twenty. [итс уАн ЮЪроу туЕНти] — Едно евро и двайсет.\nMax: Here you are. [хиъ ю а:] — Заповядай."
+    },
+    {
+     "type": "diagram",
+     "kind": "bars",
+     "unit": "евро",
+     "text": "Цени на щанда в клуба",
+     "items": [
+      {
+       "title": "tea",
+       "value": 1.2
+      },
+      {
+       "title": "juice",
+       "value": 2
+      },
+      {
+       "title": "sandwich",
+       "value": 3
+      },
+      {
+       "title": "pizza",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Погледни схемата и отговори на глас с цели изречения: How much is the juice? How much is the pizza? Кое е най-евтиното? Кое е най-скъпото?\nПосле сметни колко са сандвич и чай заедно: three euros plus one euro twenty is four euros twenty."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "На колко години е Макс?",
+       "a": "He's thirteen. Ели първо чува thirty, затова Макс казва цифрите една по една."
+      },
+      {
+       "q": "В коя стая е Макс?",
+       "a": "He's in room twelve."
+      },
+      {
+       "q": "Колко струват два сока според схемата?",
+       "a": "four euros. Един сок е two euros, а two plus two is four."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Текст за четене: стая 24",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Прочети текста веднъж мълчаливо, после на глас. Нови думи: room (стая), flat (апартамент), floor (етаж), desk (бюро), favourite (любим), friend (приятел).\n\nThis is room twenty-four. It is a computer room. In the room there are fifteen desks and fifteen computers. The chairs are black.\nMy name is Nina. I am twelve years old. My friend Alex is in the room too. He is thirteen. His favourite number is seven. My favourite number is thirty-three.\nOur teacher is Mr Brown. He is forty-one. His room is on floor two.\nMy flat is number eighteen. Alex's flat is number eighty. We are not in one building.\n\nДва израза за разбиране: there are значи „има“ за повече неща. Alex's значи „на Алекс“."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-desktop-computer",
+       "word": "a computer",
+       "text": "компютър; fifteen computers"
+      },
+      {
+       "id": "f-door",
+       "word": "a door",
+       "text": "врата с номер на стая"
+      },
+      {
+       "id": "f-house",
+       "word": "a house",
+       "text": "къща, дом"
+      },
+      {
+       "id": "f-bus",
+       "word": "a bus",
+       "text": "автобус; bus number twenty-two"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "What is the number of the room?",
+       "a": "It's twenty-four (24)."
+      },
+      {
+       "q": "How many computers are in the room?",
+       "a": "Fifteen (15)."
+      },
+      {
+       "q": "How old is Alex?",
+       "a": "He's thirteen (13). Nina е на twelve."
+      },
+      {
+       "q": "What is Nina's favourite number?",
+       "a": "It's thirty-three (33)."
+      },
+      {
+       "q": "Whose flat is number eighty? (Чий апартамент е номер 80?)",
+       "a": "Alex's flat. Апартаментът на Нина е eighteen (18). Тук личи разликата между eighteen и eighty."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача към текста: препиши всички числа с цифри в реда, в който се срещат. Трябва да получиш 24, 15, 15, 12, 13, 7, 33, 41, 2, 18, 80.\nПосле напиши пет подобни изречения за твоята стая и за измислен приятел. Използвай поне две числа над 20."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и фрази за всеки ден",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки идват от българския или от приликата между думите. Прегледай ги и отбележи кои може да допуснеш."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Грешно",
+      "Вярно",
+      "Защо"
+     ],
+     "rows": [
+      [
+       "I have 12 years.",
+       "I'm 12.",
+       "възрастта иска to be"
+      ],
+      [
+       "fourty",
+       "forty",
+       "без u"
+      ],
+      [
+       "fiveteen",
+       "fifteen",
+       "five става fif"
+      ],
+      [
+       "twenty and one",
+       "twenty-one",
+       "няма and"
+      ],
+      [
+       "two book",
+       "two books",
+       "множествено число"
+      ],
+      [
+       "€2,50",
+       "€2.50",
+       "на английски е точка"
+      ],
+      [
+       "How old you are?",
+       "How old are you?",
+       "във въпрос are е преди you"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Има и грешки в произношението. Three не е „три“ с обикновено [т] и не е „фри“: езикът отива между зъбите. Five и twelve не губят звучния си край. Eight и eighty започват с [ей], а не с [е]."
+    },
+    {
+     "type": "code",
+     "text": "My lucky number is nine. [май ЛАки НАМбъ из найн] — Щастливото ми число е девет.\nIt's bus number seventy-six. [итс бАс НАМбъ СЕвънти сикс] — Това е автобус номер 76.\nWe are in room five. [уи а: ин ру:м файв] — Ние сме в стая пет.\nOne moment, please. [уАн МОУмънт, пли:з] — Един момент, моля.\nOne more time, please. [уАн мо: тайм, пли:з] — Още веднъж, моля.\nThat's one hundred per cent right. [детс уАн ХАНдръд пъ сент райт] — Това е сто процента вярно."
+    },
+    {
+     "type": "pics",
+     "items": [
+      {
+       "id": "f-euro-banknote",
+       "word": "a euro note",
+       "text": "банкнота от евро"
+      },
+      {
+       "id": "f-coin",
+       "word": "a coin",
+       "text": "монета"
+      },
+      {
+       "id": "f-receipt",
+       "word": "a receipt",
+       "text": "касова бележка с цени"
+      },
+      {
+       "id": "f-birthday-cake",
+       "word": "a birthday cake",
+       "text": "торта за рожден ден: How old are you?"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Поправи: She have eight years.",
+       "a": "She's eight. Или She is eight years old."
+      },
+      {
+       "q": "Как ще помолиш някого да повтори?",
+       "a": "One more time, please. Или Can you repeat that, please?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Обобщение и преговор",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Numbers 0–100",
+     "items": [
+      {
+       "title": "0–12",
+       "text": "учат се наизуст: zero … twelve"
+      },
+      {
+       "title": "13–19",
+       "text": "окончание -teen, краят се чува силно"
+      },
+      {
+       "title": "20–90",
+       "text": "окончание -ty, ударение в началото"
+      },
+      {
+       "title": "21–99",
+       "text": "десетица, тире, единица"
+      },
+      {
+       "title": "Възраст",
+       "text": "I'm ten. / I'm ten years old."
+      },
+      {
+       "title": "Телефон",
+       "text": "цифра по цифра; oh, double, triple"
+      },
+      {
+       "title": "Цени",
+       "text": "How much is it? It's two fifty."
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Три основи се променят: three → thir, five → fif, eight → eigh (eighteen, eighty).",
+      "Forty се пише без u.",
+      "След one думата е в единствено число, след другите числа е в множествено.",
+      "За възраст се ползва to be.",
+      "Ако не се разберете за 13 и 30, кажете цифрите една по една."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Бърза тренировка за две минути: брой на глас от 0 до 20. После брой по пет до 100: five, ten, fifteen, twenty, twenty-five и така нататък. Накрая кажи възрастта си, любимото си число и измислен телефонен номер."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Напиши с думи: 3, 12, 15, 40, 88.",
+       "a": "three, twelve, fifteen, forty, eighty-eight."
+      },
+      {
+       "q": "Кои числа са: sixty-six, nineteen, ninety?",
+       "a": "66, 19, 90."
+      },
+      {
+       "q": "Преведи: „На колко години е тя? На единайсет е.“",
+       "a": "How old is she? She's eleven."
+      },
+      {
+       "q": "Преведи: „Колко струва? Шест евро и двайсет.“",
+       "a": "How much is it? It's six euros twenty."
+      },
+      {
+       "q": "Прочети номера 0-555-70-99.",
+       "a": "oh, triple five, seven oh, double nine. Вместо oh може zero."
+      },
+      {
+       "q": "What's fifty plus fifty?",
+       "a": "It's one hundred."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Работете по двойки около 20 минути.\n1. Напиши тайно на лист 5 измислени телефонни номера и 5 цени в евро. В цените включи поне две числа с -teen и две с -ty (например €13.30).\n2. Диктувай на съседа номерата цифра по цифра. Използвай oh, double и triple, където става.\n3. Диктувай цените с изречение: It's thirteen euros thirty. Съседът ги записва с цифри. Може да пита: Can you repeat that, please? или Sorry, one three or three zero?\n4. Сравнете листовете и отбележете всяка разлика. Кажете погрешното и вярното число на глас.\n5. Сменете ролите.\n6. Накрая направете кратък диалог от 8 реплики: поздрав, име, How old are you?, What's your phone number?, How much is it? и благодарност. Изиграйте го без да четете."
+}
