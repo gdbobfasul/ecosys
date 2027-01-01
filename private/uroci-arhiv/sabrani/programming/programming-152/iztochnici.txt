@@ -1,0 +1,6 @@
++ Behind a Proxy - FastAPI  https://fastapi.tiangolo.com/advanced/behind-a-proxy/
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Can't see FastAPI documentation with 2 main.py and 1 nginx reverse proxy  https://stackoverflow.com/questions/67402767/cant-see-fastapi-documentation-with-2-main-py-and-1-nginx-reverse-proxy
++ FastAPI Nginx Reverse Proxy Setup Guide - CloudMinister  https://cloudminister.com/blog/fastapi-nginx-reverse-proxy/
++ Setting Up a FastAPI Project with NGINX Reverse Proxy on Ubuntu - DEV Community  https://dev.to/udara_dananjaya/setting-up-a-fastapi-project-with-nginx-reverse-proxy-on-ubuntu-883
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

@@ -1,0 +1,192 @@
+{
+ "id": "programming-119-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: адреси и филтри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка zadachi с index.html, който зарежда api.js. За всяка задача с код замени съдържанието на api.js, запиши и презареди. Първо опитай, после мини на решенията."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Готварски сайт има тези заявки:\nGET /getRecipes\nPOST /newRecipe\nGET /recipe/delete/4\nПренапиши ги по правилата на REST.\nПодсказка: махни глаголите. Провери и дали методът на третата заявка е подходящ."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Музикално приложение има плейлисти с песни. Напиши метода и адреса за три действия: списък с песните в плейлист 3, добавяне на песен в него, махане на песен 8 от него.\nПодсказка: песните са под-колекция на плейлиста."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Напиши функция buildPath(resource, id). Без id тя връща адреса на колекцията, а с id връща адреса на един елемент. Трябва да работи и при id равно на 0.\nПодсказка: провери дали id е undefined, вместо да пишеш if (id)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Напиши функция parseQuery(path), която от '/pets?kind=cat&age=2' прави обект с полета kind и age. Адрес без въпросителен знак дава празен обект.\nПодсказка: раздели първо по '?', после по '&', накрая по '='."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Ресурсът е recipes, в множествено число. Действието го носи методът. Третата заявка трие с GET, а GET не бива да променя данни. Затова сменяме и метода."
+    },
+    {
+     "type": "code",
+     "text": "GET    /recipes\nPOST   /recipes\nDELETE /recipes/4"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. Адресът показва, че песните са в плейлист 3. При добавяне номерът на песента не е в адреса, а данните отиват в тялото. При махане сочим конкретния елемент. Тук DELETE маха песента от този плейлист."
+    },
+    {
+     "type": "code",
+     "text": "GET    /playlists/3/songs\nPOST   /playlists/3/songs\nDELETE /playlists/3/songs/8"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3."
+    },
+    {
+     "type": "code",
+     "text": "function buildPath(resource, id) {\n  if (id === undefined) return '/' + resource;\n  return '/' + resource + '/' + id;\n}\n\nconsole.log(buildPath('pets'));\nconsole.log(buildPath('pets', 12));\nconsole.log(buildPath('pets', 0));"
+    },
+    {
+     "type": "code",
+     "text": "/pets\n/pets/12\n/pets/0"
+    },
+    {
+     "type": "text",
+     "text": "Когато подадеш само един аргумент, id е undefined и се връща колекцията. Числото 0 се брои за false в if, затова if (id) би върнало грешно /pets за третото извикване.\nРешение 4."
+    },
+    {
+     "type": "code",
+     "text": "function parseQuery(path) {\n  const result = {};\n  const query = path.split('?')[1];\n  if (query === undefined) return result;\n  query.split('&').forEach(pair => {\n    const [key, value] = pair.split('=');\n    result[key] = value;\n  });\n  return result;\n}\n\nconsole.log(JSON.stringify(parseQuery('/pets?kind=cat&age=2')));\nconsole.log(JSON.stringify(parseQuery('/pets')));"
+    },
+    {
+     "type": "code",
+     "text": "{\"kind\":\"cat\",\"age\":\"2\"}\n{}"
+    },
+    {
+     "type": "text",
+     "text": "split('?')[1] взема частта след въпросителния знак. Всяка двойка ключ=стойност става поле в result. Записът result[key] създава поле с име, което е в променливата key. Обърни внимание, че age е низът \"2\": всичко от адреса пристига като текст."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: данни, вложени адреси, fetch",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Имаш масива отдолу. Напиши функция filterPets(filters), която връща животните, отговарящи на всички подадени условия. При празен обект връща всички. Провери с filterPets({ kind: 'cat', age: '2' }).\nПодсказка: Object.keys(filters) дава имената на условията. Методът every връща true, ако проверката минава за всеки елемент. Стойностите във filters са низове."
+    },
+    {
+     "type": "code",
+     "text": "const pets = [\n  { id: 1, name: 'Рошко', kind: 'dog', age: 3 },\n  { id: 2, name: 'Мърка', kind: 'cat', age: 2 },\n  { id: 3, name: 'Пух', kind: 'cat', age: 5 }\n];"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Снимките са в албуми. Напиши getPhoto(path) за адрес от вида /albums/2/photos/7. Тя връща 200 и снимката само ако снимката съществува и е в посочения албум. Във всички други случаи връща 404.\nПодсказка: адресът се реже на 5 части. Сравни и двата номера."
+    },
+    {
+     "type": "code",
+     "text": "const photos = [\n  { id: 7, albumId: 2, title: 'Море' },\n  { id: 8, albumId: 3, title: 'Планина' }\n];"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Тук трябва интернет. JSONPlaceholder (https://jsonplaceholder.typicode.com) е безплатно учебно REST API. Вземи публикациите на потребител 3 по два начина: с вложен адрес /users/3/posts и с филтър /posts?userId=3. Сравни колко са. После поискай /posts/9999 и изпиши статуса на грешката.\nПодсказка: fetch не хвърля грешка при 404. Провери response.ok."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Постави масива pets от условието и под него този код."
+    },
+    {
+     "type": "code",
+     "text": "function filterPets(filters) {\n  return pets.filter(pet =>\n    Object.keys(filters).every(key => String(pet[key]) === filters[key])\n  );\n}\n\nconsole.log(JSON.stringify(filterPets({ kind: 'cat', age: '2' })));\nconsole.log(filterPets({}).length);"
+    },
+    {
+     "type": "code",
+     "text": "[{\"id\":2,\"name\":\"Мърка\",\"kind\":\"cat\",\"age\":2}]\n3"
+    },
+    {
+     "type": "text",
+     "text": "filter проверява всяко животно, а every изисква всички условия да са изпълнени. String превръща числото 2 в низа '2', за да е възможно сравнението. Празен обект няма ключове, затова every връща true и минават всички.\nРешение 6. Постави масива photos и под него този код."
+    },
+    {
+     "type": "code",
+     "text": "function getPhoto(path) {\n  const parts = path.split('/');\n  if (parts.length !== 5 || parts[1] !== 'albums' || parts[3] !== 'photos') {\n    return { status: 404, data: null };\n  }\n  const albumId = Number(parts[2]);\n  const photoId = Number(parts[4]);\n  const photo = photos.find(p => p.id === photoId && p.albumId === albumId);\n  if (!photo) return { status: 404, data: null };\n  return { status: 200, data: photo };\n}\n\nconsole.log(getPhoto('/albums/2/photos/7').status);\nconsole.log(getPhoto('/albums/2/photos/8').status);"
+    },
+    {
+     "type": "code",
+     "text": "200\n404"
+    },
+    {
+     "type": "text",
+     "text": "Първо проверяваме формата на адреса. После find търси снимка с този номер в този албум. Снимка 8 съществува, но е в албум 3, затова под албум 2 я няма.\nРешение 7."
+    },
+    {
+     "type": "code",
+     "text": "const BASE = 'https://jsonplaceholder.typicode.com';\n\nasync function getJson(path) {\n  const response = await fetch(BASE + path);\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  return response.json();\n}\n\nasync function main() {\n  try {\n    const nested = await getJson('/users/3/posts');\n    const filtered = await getJson('/posts?userId=3');\n    console.log(nested.length, filtered.length);\n    await getJson('/posts/9999');\n  } catch (error) {\n    console.log(error.message);\n  }\n}\n\nmain();"
+    },
+    {
+     "type": "code",
+     "text": "10 10\nHTTP 404"
+    },
+    {
+     "type": "text",
+     "text": "getJson проверява response.ok и хвърля грешка при неуспешен статус. Двата адреса дават еднакъв брой публикации. catch хваща грешката от третата заявка. Конзолата показва и червен ред за 404 от самия браузър, това е очаквано."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: адреси, методи, статуси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговорите. Ако някой въпрос затрудни, върни се към задачата със същата тема и я напиши още веднъж без подсказка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой адрес е по правилата: /playlist/add или /playlists?",
+       "a": "/playlists. Той е съществително име в множествено число. Добавянето се изразява с метода POST."
+      },
+      {
+       "q": "Кога номерът е част от пътя и кога пишеш нещо след въпросителен знак?",
+       "a": "Номерът в пътя сочи конкретен ресурс: /pets/2. След въпросителния знак стоят условия за колекцията: /pets?kind=cat."
+      },
+      {
+       "q": "Какъв тип е стойността age, извадена от /pets?age=2 със split?",
+       "a": "Низ: '2'. Преди сравнение с число трябва преобразуване, например с Number."
+      },
+      {
+       "q": "Изпращаш един и същ POST два пъти. Колко записа има?",
+       "a": "Два, всеки със свой номер. POST не е идемпотентен."
+      },
+      {
+       "q": "fetch получава отговор 404. Стига ли се до catch без проверка на response.ok?",
+       "a": "Не заради самия статус. fetch отхвърля Promise при мрежов проблем и подобни грешки, а 404 е получен отговор. Затова проверяваш response.ok."
+      },
+      {
+       "q": "Снимка 8 е в албум 3. Какво трябва да върне GET /albums/2/photos/8?",
+       "a": "404. В албум 2 няма такава снимка."
+      },
+      {
+       "q": "Какво означават 201 и 204?",
+       "a": "201: създаден е нов ресурс. 204: заявката е успешна и отговорът няма съдържание."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В папката zadachi напиши функция removePhoto(path) за DELETE на адрес /albums/{албум}/photos/{снимка}. Използвай масива photos от задача 6. Ако снимката е в посочения албум, махни я с findIndex и splice и върни статус 204. Иначе върни 404. Извикай функцията два пъти с '/albums/2/photos/7' и изпиши статусите: очаква се 204, после 404. Провери и че '/albums/2/photos/8' дава 404 и не трие нищо."
+}

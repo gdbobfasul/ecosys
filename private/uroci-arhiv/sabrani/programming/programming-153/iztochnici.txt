@@ -1,0 +1,6 @@
++ HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ How to Configure Nginx as a Reverse Proxy for Node.js Applications | Better Stack Community  https://betterstack.com/community/guides/scaling-nodejs/nodejs-reverse-proxy-nginx/
++ Environment variable  https://en.wikipedia.org/wiki/Environment_variable
+- How to deploy a nodejs application to google cloud?  https://stackoverflow.com/questions/32810514/how-to-deploy-a-nodejs-application-to-google-cloud
++ Best Way to Manage Production Environment Variables in 2026  https://kuberns.com/blogs/environment-variables-in-production/
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

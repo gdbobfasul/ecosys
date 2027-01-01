@@ -1,0 +1,256 @@
+{
+ "id": "programming-118-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: статус, категории и четене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решавай в Console. Отвори https://jsonplaceholder.typicode.com, натисни F12 и избери Console. Там можеш да пишеш await направо. За нов ред без изпълнение натискаш Shift+Enter.\nПърво прочети условието и опитай сам. Погледни подсказката, ако заседнеш. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Визитка на отговора.\nВземи потребителя с номер 3. Изпиши статуса, Content-Type и името му.\nПодсказка: статусът е в response.status, а хедърът се чете с response.headers.get(...)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Коя е категорията?\nНапиши функция categoryOf(code). Тя връща „успех“ за 2xx, „пренасочване“ за 3xx, „грешка на клиента“ за 4xx и „грешка на сървъра“ за 5xx. За всичко друго връща „друго“. Пробвай я с 204, 302, 403 и 503.\nПодсказка: Math.floor(code / 100) дава първата цифра на трицифрено число."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Колко са коментарите?\nВземи коментарите само за пост 2. Изпиши статуса и броя им.\nПодсказка: филтърът се пише в адреса след въпросителен знак: /comments?postId=..."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Грешка, която се хваща.\nНапиши функция getJson(path). Тя връща данните при успех. При неуспешен статус хвърля грешка с текст „HTTP“ и кода. Извикай я за /users/1 и за /users/50.\nПодсказка: провери response.ok и ползвай throw new Error(...). Извикванията сложи в try/catch."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1."
+    },
+    {
+     "type": "code",
+     "text": "const res1 = await fetch('/users/3');\nconsole.log(res1.status);\nconsole.log(res1.headers.get('Content-Type'));\nconst user = await res1.json();\nconsole.log(user.name);"
+    },
+    {
+     "type": "code",
+     "text": "200\napplication/json; charset=utf-8\nClementine Bauch"
+    },
+    {
+     "type": "text",
+     "text": "Адресът започва с /, защото вече си на сайта на API. Статусът и хедърите са налични веднага след fetch. Тялото се чете отделно с await res1.json()."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2."
+    },
+    {
+     "type": "code",
+     "text": "function categoryOf(code) {\n  const first = Math.floor(code / 100);\n  if (first === 2) return 'успех';\n  if (first === 3) return 'пренасочване';\n  if (first === 4) return 'грешка на клиента';\n  if (first === 5) return 'грешка на сървъра';\n  return 'друго';\n}\n\n[204, 302, 403, 503].forEach(c => console.log(c, categoryOf(c)));"
+    },
+    {
+     "type": "code",
+     "text": "204 'успех'\n302 'пренасочване'\n403 'грешка на клиента'\n503 'грешка на сървъра'"
+    },
+    {
+     "type": "text",
+     "text": "За 403 делението дава 4.03, а Math.floor оставя 4. Всеки return спира функцията, затова else не е нужен. Конзолата може да покаже текста със или без кавички според това как го отпечатва.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "const res3 = await fetch('/comments?postId=2');\nconst comments = await res3.json();\nconsole.log(res3.status, comments.length);"
+    },
+    {
+     "type": "code",
+     "text": "200 5"
+    },
+    {
+     "type": "text",
+     "text": "Частта ?postId=2 е параметър в адреса. Сървърът връща само коментарите за този пост. Отговорът е масив, затова length дава броя.\nРешение 4."
+    },
+    {
+     "type": "code",
+     "text": "async function getJson(path) {\n  const response = await fetch(path);\n  if (!response.ok) {\n    throw new Error('HTTP ' + response.status);\n  }\n  return response.json();\n}\n\ntry {\n  console.log((await getJson('/users/1')).name);\n  await getJson('/users/50');\n} catch (err) {\n  console.log('Грешка:', err.message);\n}"
+    },
+    {
+     "type": "code",
+     "text": "Leanne Graham\nГрешка: HTTP 404"
+    },
+    {
+     "type": "text",
+     "text": "!response.ok е true за всеки статус извън 200–299. throw прекъсва функцията и управлението отива в catch. В Console ще има и червен ред за 404 от самия браузър. Той е очакван."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: създаване, поправка и правила",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Нова задача в списъка.\nСъздай todo със заглавие „Полей цветята“, completed със стойност false и userId 1. Пътят е /todos. Изпиши статуса, новото id и заглавието.\nПодсказка: нужни са method, headers и body. Обектът минава през JSON.stringify."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Открий двете грешки.\nКодът трябва да отбележи задача 1 като изпълнена. Изпълни го. Статусът е 200, но completed остава false. Защо? Поправи кода."
+    },
+    {
+     "type": "code",
+     "text": "const bad = await fetch('/todos/1', {\n  method: 'PATCH',\n  body: { completed: true }\n});\nconsole.log(bad.status, (await bad.json()).completed);"
+    },
+    {
+     "type": "code",
+     "text": "200 false"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: виж в Network → Payload какво е изпратено. После виж какъв Content-Type има заявката."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Твой малък сървър.\nБез мрежа. Има масив books с една книга: id 1, title „Под игото“, pages 480. Напиши функция handle(method, id, data), която връща обект със status и при нужда body. Правила:\n• ако няма книга с това id, статусът е 404\n• GET връща книгата със статус 200\n• PUT заменя всички полета освен id\n• PATCH сменя само подадените полета\n• DELETE маха книгата и връща 204\n• друг метод връща 400\nПробвай по ред: PATCH с pages 500, PUT с pages 520, DELETE и пак DELETE.\nПодсказка: findIndex намира мястото, splice изтрива. Записът { ...a, ...b } слива два обекта и полетата от b имат предимство."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5."
+    },
+    {
+     "type": "code",
+     "text": "const res5 = await fetch('/todos', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ title: 'Полей цветята', completed: false, userId: 1 })\n});\nconst created = await res5.json();\nconsole.log(res5.status, created.id, created.title);"
+    },
+    {
+     "type": "code",
+     "text": "201 201 'Полей цветята'"
+    },
+    {
+     "type": "text",
+     "text": "Първото 201 е статусът „създадено“. Второто е id на новата задача, защото в този API вече има 200 задачи. Съвпадението на числата е случайно. Записът не се пази на сървъра.\nРешение 6. Първата грешка: body е обект, а трябва да е текст. fetch го превръща в [object Object]. Втората: липсва Content-Type: application/json."
+    },
+    {
+     "type": "code",
+     "text": "const good = await fetch('/todos/1', {\n  method: 'PATCH',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ completed: true })\n});\nconst todo = await good.json();\nconsole.log(good.status, todo.completed, todo.title);"
+    },
+    {
+     "type": "code",
+     "text": "200 true 'delectus aut autem'"
+    },
+    {
+     "type": "text",
+     "text": "Заглавието остава, защото PATCH сменя само подаденото поле. Изводът: статус 200 не гарантира, че промяната е такава, каквато я искаш. Провери и данните.\nРешение 7."
+    },
+    {
+     "type": "code",
+     "text": "const books = [{ id: 1, title: 'Под игото', pages: 480 }];\n\nfunction handle(method, id, data) {\n  const i = books.findIndex(b => b.id === id);\n  if (i === -1) return { status: 404 };\n  if (method === 'DELETE') {\n    books.splice(i, 1);\n    return { status: 204 };\n  }\n  if (method === 'PUT') books[i] = { id, ...data };\n  else if (method === 'PATCH') books[i] = { ...books[i], ...data };\n  else if (method !== 'GET') return { status: 400 };\n  return { status: 200, body: books[i] };\n}\n\nconst show = r => console.log(JSON.stringify(r));\nshow(handle('PATCH', 1, { pages: 500 }));\nshow(handle('PUT', 1, { pages: 520 }));\nshow(handle('DELETE', 1));\nshow(handle('DELETE', 1));"
+    },
+    {
+     "type": "code",
+     "text": "{\"status\":200,\"body\":{\"id\":1,\"title\":\"Под игото\",\"pages\":500}}\n{\"status\":200,\"body\":{\"id\":1,\"pages\":520}}\n{\"status\":204}\n{\"status\":404}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Проверката за 404 е първа. Така останалият код работи само с намерена книга.",
+      "PUT прави нов обект от id и подадените данни. Затова title изчезва.",
+      "PATCH тръгва от старата книга и презаписва само новите полета.",
+      "Второто DELETE дава 404, но масивът е същият като след първото. Затова DELETE е идемпотентен.",
+      "show превръща резултата в текст. Така виждаш стойността му точно в този момент."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Преговор на методи и отговори",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако нещо куца, пусни отново съответната задача и я гледай в Network."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Метод",
+      "Действие",
+      "Тяло в заявката",
+      "Идемпотентен"
+     ],
+     "rows": [
+      [
+       "GET",
+       "чете",
+       "обикновено няма",
+       "да"
+      ],
+      [
+       "POST",
+       "създава",
+       "да",
+       "не"
+      ],
+      [
+       "PUT",
+       "заменя",
+       "да, целият обект",
+       "да"
+      ],
+      [
+       "PATCH",
+       "променя част",
+       "да, промените",
+       "не е гарантирано"
+      ],
+      [
+       "DELETE",
+       "изтрива",
+       "обикновено няма",
+       "да"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой метод ползваш, за да смениш само телефона на потребител?",
+       "a": "PATCH. Пращаш само новия телефон и другите полета остават."
+      },
+      {
+       "q": "Пращаш POST два пъти заради двоен клик. Какво може да стане на истински сървър?",
+       "a": "Може да се създадат два записа, защото POST не е идемпотентен. Един лесен начин да ограничиш това е да изключиш бутона, докато чакаш отговора."
+      },
+      {
+       "q": "Каква е разликата между 401 и 403?",
+       "a": "При 401 липсва валидно удостоверяване: сървърът не знае кой си. При 403 сървърът отказва достъпа, например защото нямаш нужните права."
+      },
+      {
+       "q": "Защо body минава през JSON.stringify?",
+       "a": "Тялото трябва да е в подходящ за изпращане вид. Обикновен обект се превръща в текста [object Object]. JSON.stringify дава правилен JSON текст."
+      },
+      {
+       "q": "Получаваш 500. Къде вероятно е проблемът?",
+       "a": "В сървъра. Заявката ти може да е отключила грешката, затова запиши какво изпращаш, а причината се търси в логовете на сървъра."
+      },
+      {
+       "q": "Статусът е 200, но страницата не показва новите данни. Какво гледаш?",
+       "a": "Payload, за да видиш какво е изпратено. Response, за да видиш какво е върнато. После кода, който записва данните на екрана."
+      },
+      {
+       "q": "Къде в адреса се пише филтър при GET заявка?",
+       "a": "След въпросителен знак, например /comments?postId=2. Няколко параметъра се разделят със знака &."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница с поле за число и бутон „Покажи“. При клик вземи поста с това число от https://jsonplaceholder.typicode.com/posts/ и покажи заглавието му. При статус 404 покажи „Няма такъв пост“. При празно поле не пращай заявка, а подкани за число. Докато чакаш отговора, изключи бутона. Пробвай с 7, с 500 и с празно поле."
+}

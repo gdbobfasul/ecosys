@@ -1,0 +1,222 @@
+{
+ "id": "programming-117-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: работа с един отговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка с два файла: practice.html и празен practice.js. За всяка задача замени всичко в practice.js, запази, презареди с F5 и гледай Console (F12)."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<ul id=\"list\"></ul>\n<script src=\"practice.js\"></script>"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Изречение за времето\nНапиши функция describe(name, weather), която връща низ като „Нарин: -8.4 °C, вятър 5.2 км/ч“. Пробвай с обекта { temperature: -8.4, windspeed: 5.2 }.\nПодсказка: шаблонен низ с обратни кавички и ${...}."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Адрес за Талас\nНапиши функция makeUrl(place), която получава { lat: 42.52, lon: 72.24 } и връща пълния URL за текущото време. Изпиши го и го отвори в браузъра.\nПодсказка: latitude взема lat, longitude взема lon. Параметрите се свързват с &."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Ден или нощ\nВ отговора има поле is_day. То е 1 през деня и 0 през нощта. Напиши функция dayText(weather), която връща „ден“, „нощ“ или „няма данни“, ако полето липсва.\nПодсказка: провери първо за undefined. Стойността 0 е истинска стойност."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Посока на вятъра с дума\nПолето winddirection е в градуси и казва откъде духа вятърът: 0 е север, 90 изток, 180 юг, 270 запад. Напиши windName(degrees), която връща най-близката от четирите посоки. Пробвай с 0, 100, 200 и 350.\nПодсказка: раздели на 90, закръгли с Math.round и вземи остатъка при деление на 4."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "function describe(name, weather) {\n  return `${name}: ${weather.temperature} °C, вятър ${weather.windspeed} км/ч`;\n}\n\nconsole.log(describe(\"Нарин\", { temperature: -8.4, windspeed: 5.2 }));"
+    },
+    {
+     "type": "text",
+     "text": "Функцията връща низ и не пише сама на екрана. Така можеш да го сложиш в конзолата или в елемент. Излиза: Нарин: -8.4 °C, вятър 5.2 км/ч"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2"
+    },
+    {
+     "type": "code",
+     "text": "function makeUrl(place) {\n  return `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current_weather=true`;\n}\n\nconsole.log(makeUrl({ lat: 42.52, lon: 72.24 }));"
+    },
+    {
+     "type": "text",
+     "text": "Излиза адрес с latitude=42.52&longitude=72.24. В браузъра той връща JSON с current_weather."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3"
+    },
+    {
+     "type": "code",
+     "text": "function dayText(weather) {\n  if (weather.is_day === undefined) return \"няма данни\";\n  return weather.is_day === 1 ? \"ден\" : \"нощ\";\n}\n\nconsole.log(dayText({ is_day: 1 }));\nconsole.log(dayText({ is_day: 0 }));\nconsole.log(dayText({}));"
+    },
+    {
+     "type": "text",
+     "text": "Излиза: ден, нощ, няма данни, всяко на нов ред. Ако напишеш if (!weather.is_day), нощта ще се брои за липсващи данни, защото 0 се приема за false."
+    },
+    {
+     "type": "text",
+     "text": "Решение 4"
+    },
+    {
+     "type": "code",
+     "text": "function windName(degrees) {\n  const names = [\"север\", \"изток\", \"юг\", \"запад\"];\n  const index = Math.round(degrees / 90) % 4;\n  return names[index];\n}\n\nfor (const d of [0, 100, 200, 350]) {\n  console.log(d + \" → \" + windName(d));\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза: 0 → север, 100 → изток, 200 → юг, 350 → север. За 350 делението дава около 3.89, закръглено 4. Остатъкът 4 % 4 е 0, тоест пак север."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: списък, грешки и няколко заявки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Подредба по температура\nИмаш масив с три измервания: Нарин -11, Талас -2, Чолпон-Ата 1. Покажи ги в списъка #list, от най-топлото към най-студеното.\nПодсказка: sort с функция b.temp - a.temp, после createElement(\"li\") и appendChild."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Какво не хареса сървърът\nПри грешни координати Open-Meteo връща статус 400 и JSON с поле reason. То обяснява проблема на английски. Напиши async функция getTemp(lat, lon), която при грешка изписва статуса и reason, а при успех изписва температурата. Пробвай с (999, 76.00) и с (41.43, 76.00).\nПодсказка: тук прочети response.json() преди проверката на response.ok, за да имаш достъп до reason."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Къде духа най-силно\nВземи текущия вятър за Нарин (41.43, 76.00), Талас (42.52, 72.24) и Чолпон-Ата (42.65, 77.08). Изпиши всеки град и накрая този с най-силен вятър. Ако една заявка се провали, останалите продължават.\nПодсказка: for...of с await вътре. try...catch е в тялото на цикъла. Пази най-добрия резултат в променлива, която в началото е null."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Следващ град",
+       "text": "Цикълът взема един обект от масива."
+      },
+      {
+       "title": "Заявка",
+       "text": "await чака отговора за него."
+      },
+      {
+       "title": "Сравнение",
+       "text": "По-силен ли е вятърът от досегашния най-силен?"
+      },
+      {
+       "title": "Край",
+       "text": "След последния град изписваме победителя."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5"
+    },
+    {
+     "type": "code",
+     "text": "const readings = [\n  { name: \"Нарин\", temp: -11 },\n  { name: \"Талас\", temp: -2 },\n  { name: \"Чолпон-Ата\", temp: 1 }\n];\nconst list = document.querySelector(\"#list\");\nconst sorted = readings.slice().sort((a, b) => b.temp - a.temp);\n\nfor (const item of sorted) {\n  const li = document.createElement(\"li\");\n  li.textContent = item.name + \": \" + item.temp + \" °C\";\n  list.appendChild(li);\n}"
+    },
+    {
+     "type": "text",
+     "text": "slice прави копие, за да остане readings непроменен. На страницата се виждат: Чолпон-Ата: 1 °C, Талас: -2 °C, Нарин: -11 °C."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6"
+    },
+    {
+     "type": "code",
+     "text": "async function getTemp(lat, lon) {\n  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;\n  try {\n    const response = await fetch(url);\n    const data = await response.json();\n    if (!response.ok) {\n      throw new Error(`HTTP ${response.status}: ${data.reason}`);\n    }\n    console.log(data.current_weather.temperature + \" °C\");\n  } catch (error) {\n    console.log(\"Грешка: \" + error.message);\n  }\n}\n\nasync function main() {\n  await getTemp(999, 76.00);\n  await getTemp(41.43, 76.00);\n}\nmain();"
+    },
+    {
+     "type": "text",
+     "text": "Първо излиза ред „Грешка: HTTP 400: ...“ с обяснението от сървъра, после температурата. Браузърът добавя и свой червен ред за статус 400. Това е очаквано."
+    },
+    {
+     "type": "text",
+     "text": "Решение 7, първа част: данните и заявката."
+    },
+    {
+     "type": "code",
+     "text": "const places = [\n  { name: \"Нарин\", lat: 41.43, lon: 76.00 },\n  { name: \"Талас\", lat: 42.52, lon: 72.24 },\n  { name: \"Чолпон-Ата\", lat: 42.65, lon: 77.08 }\n];\n\nasync function getWind(place) {\n  const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current_weather=true`;\n  const response = await fetch(url);\n  if (!response.ok) throw new Error(\"HTTP \" + response.status);\n  const data = await response.json();\n  return data.current_weather.windspeed;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Втора част: добави я под първата."
+    },
+    {
+     "type": "code",
+     "text": "async function findWindiest() {\n  let best = null;\n  for (const place of places) {\n    try {\n      const wind = await getWind(place);\n      console.log(place.name + \": \" + wind + \" км/ч\");\n      if (best === null || wind > best.wind) {\n        best = { name: place.name, wind: wind };\n      }\n    } catch (error) {\n      console.log(place.name + \": няма данни\");\n    }\n  }\n  console.log(best ? \"Най-силен вятър: \" + best.name : \"Няма данни\");\n}\nfindWindiest();"
+    },
+    {
+     "type": "text",
+     "text": "Излизат три реда с вятъра и един с победителя. При равни стойности остава първият, защото сравнението е със знака >. Без мрежа има три реда „няма данни“ и накрая „Няма данни“."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо на глас или на лист. После отвори отговора."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой параметър в URL-а задава географската ширина и кой дължината?",
+       "a": "latitude е ширината, longitude е дължината. За Нарин са 41.43 и 76.00."
+      },
+      {
+       "q": "Ще отиде ли кодът в catch при статус 400, ако не проверяваш response.ok?",
+       "a": "Самият fetch не хвърля грешка при такъв статус. Трябва да провериш response.ok и да хвърлиш грешка с throw."
+      },
+      {
+       "q": "Защо await е нужен пред response.json()?",
+       "a": "response.json() връща Promise. С await получаваш самия обект с данните."
+      },
+      {
+       "q": "is_day е 0. Какво означава и защо if (!weather.is_day) е подвеждаща проверка за липса?",
+       "a": "Означава нощ. Числото 0 се приема за false, затова проверката бърка нощта с липсваща стойност. Сравнявай с undefined."
+      },
+      {
+       "q": "Коя посока е winddirection 270?",
+       "a": "Запад. Вятърът духа от запад."
+      },
+      {
+       "q": "Защо в задачата за най-силен вятър try...catch е вътре в цикъла?",
+       "a": "Грешка за един град се хваща там и цикълът продължава със следващия. Ако try обгръща целия цикъл, първата грешка го спира."
+      },
+      {
+       "q": "Как добавяш нов ред в списък ul от JavaScript?",
+       "a": "Създаваш елемент с document.createElement(\"li\"), задаваш textContent и го добавяш с appendChild."
+      },
+      {
+       "q": "Какво ще покаже weather.wind_speed за отговор от current_weather?",
+       "a": "undefined, защото полето се казва windspeed."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница с бутон „Времето в Нарин“ (41.43, 76.00). При клик тя взема текущата температура и я показва в абзац. Под нея добави съвет: под 0 градуса „Сложи дебело яке“, от 0 до 15 „Вземи яке“, над 15 „Леки дрехи стигат“. При грешка покажи „Няма данни“."
+}

@@ -1,0 +1,58 @@
+{
+ "id": "programming-153",
+ "title": "Проект 4: публикуване",
+ "course": "programming",
+ "words": 1357,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": true
+  },
+  {
+   "title": "How to Configure Nginx as a Reverse Proxy for Node.js Applications | Better Stack Community",
+   "url": "https://betterstack.com/community/guides/scaling-nodejs/nodejs-reverse-proxy-nginx/",
+   "used": true
+  },
+  {
+   "title": "Environment variable",
+   "url": "https://en.wikipedia.org/wiki/Environment_variable",
+   "used": true
+  },
+  {
+   "title": "How to deploy a nodejs application to google cloud?",
+   "url": "https://stackoverflow.com/questions/32810514/how-to-deploy-a-nodejs-application-to-google-cloud",
+   "used": false
+  },
+  {
+   "title": "Best Way to Manage Production Environment Variables in 2026",
+   "url": "https://kuberns.com/blogs/environment-variables-in-production/",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "post-office",
+   "caption": "Пощенски клон, където се обработват и доставят писма, аналогично на сървъра, който обработва и доставя HTTP заявки.",
+   "search": "Post office",
+   "by": "Mtaylor848",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Otley_Post_Office.jpg"
+  },
+  {
+   "id": "postman",
+   "caption": "Пощальон, който доставя съобщенията до адресатите, символизирайки ролята на мрежата и браузъра в доставянето на данни.",
+   "search": "Postman",
+   "by": "Rosarinagazo",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Estatua_El_Cartero.jpg"
+  }
+ ],
+ "sentences": []
+}

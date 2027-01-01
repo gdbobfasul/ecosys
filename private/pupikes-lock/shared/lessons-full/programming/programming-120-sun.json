@@ -1,0 +1,187 @@
+{
+ "id": "programming-120-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: игри и играчи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът организира вечер на игрите. Ще направиш базата за нея в sqliteonline.com. Задачите вървят от лесна към трудна и използват таблиците от предишните стъпки. Не презареждай страницата, докато работиш.\nПреди всяка задача изтрий полето за писане. Натискай Run и сравнявай резултата. Първо опитай, после виж решението на следващия екран.\nАко искаш да започнеш всичко отначало, изпълни кода отдолу. Редът е важен: първо се трият таблиците, които сочат към други."
+    },
+    {
+     "type": "code",
+     "text": "PRAGMA foreign_keys = ON;\nDROP TABLE IF EXISTS scores;\nDROP TABLE IF EXISTS entries;\nDROP TABLE IF EXISTS bookings;\nDROP TABLE IF EXISTS games;\nDROP TABLE IF EXISTS players;\nDROP TABLE IF EXISTS computers;"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Създай таблица games с колони id (първичен ключ), title (задължителен текст) и min_age (цяло число). Добави четири игри: Шах от 6 години, Морски бой от 8, Лабиринт от 12, Мемори от 5. Покажи цялата таблица.\nПодсказка: CREATE TABLE, четири пъти INSERT INTO и накрая SELECT *.\nЗадача 2. Покажи заглавието и възрастта само на игрите, подходящи под 10 години, тоест с min_age по-малко от 10.\nПодсказка: вместо звездичка изброй колоните. След FROM добави WHERE.\nЗадача 3. Създай таблица players с колони id, nickname (задължителен и без повторения) и age (задължителна). Добави Вихър на 11, Искра на 9 и Мълния на 13 години. После опитай да добавиш втора Искра и играч без възраст.\nПодсказка: на една колона можеш да сложиш UNIQUE NOT NULL заедно."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE games (\n    id INTEGER PRIMARY KEY,\n    title VARCHAR(50) NOT NULL,\n    min_age INTEGER\n);\nINSERT INTO games (id, title, min_age) VALUES (1, 'Шах', 6);\nINSERT INTO games (id, title, min_age) VALUES (2, 'Морски бой', 8);\nINSERT INTO games (id, title, min_age) VALUES (3, 'Лабиринт', 12);\nINSERT INTO games (id, title, min_age) VALUES (4, 'Мемори', 5);\nSELECT * FROM games;"
+    },
+    {
+     "type": "text",
+     "text": "Първите редове описват колоните. Всеки INSERT добавя една игра, а стойностите следват реда на изброените колони. Излизат четири реда с номера от 1 до 4."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "SELECT title, min_age FROM games WHERE min_age < 10;"
+    },
+    {
+     "type": "code",
+     "text": "title      | min_age\nШах        | 6\nМорски бой | 8\nМемори     | 5"
+    },
+    {
+     "type": "text",
+     "text": "Изброените колони определят какво виждаш. WHERE определя кои редове остават. Лабиринт отпада, защото 12 не е по-малко от 10.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE players (\n    id INTEGER PRIMARY KEY,\n    nickname VARCHAR(30) UNIQUE NOT NULL,\n    age INTEGER NOT NULL\n);\nINSERT INTO players (id, nickname, age) VALUES (1, 'Вихър', 11);\nINSERT INTO players (id, nickname, age) VALUES (2, 'Искра', 9);\nINSERT INTO players (id, nickname, age) VALUES (3, 'Мълния', 13);"
+    },
+    {
+     "type": "text",
+     "text": "Пусни двата грешни реда поотделно:"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO players (id, nickname, age) VALUES (4, 'Искра', 10);\n-- UNIQUE constraint failed: players.nickname\n\nINSERT INTO players (id, nickname) VALUES (4, 'Комета');\n-- NOT NULL constraint failed: players.age"
+    },
+    {
+     "type": "text",
+     "text": "Номер 4 остава свободен, защото и двата реда са отхвърлени. Първият се поправя с друг прякор, а вторият с добавена възраст."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: условия и връзки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Покажи игрите, чието заглавие започва с буквата М и които са подходящи под 8 години.\nПодсказка: LIKE 'М%' значи „започва с М“. Пиши главна буква на кирилица. Двете условия се свързват с AND.\nЗадача 5. Създай таблица scores за резултати с колони id, player_id, game_id и points. Всички са задължителни. Играчът и играта трябва да съществуват. Добави: играч 1 има 40 точки на игра 1, играч 2 има 55 точки на игра 1, играч 1 има 70 точки на игра 4. Покажи резултатите над 50 точки. После опитай да добавиш резултат за играч 9.\nПодсказка: трябват ти два реда FOREIGN KEY. Включи проверката с PRAGMA.\nЗадача 6. Създай таблица entries за записване в турнири с колони player_id и game_id. Един играч не може да се запише два пъти за една игра. Запиши играч 1 за игри 1 и 4, а играч 2 за игра 1. Покажи игрите на играч 1. Опитай повторно записване.\nПодсказка: първичният ключ е от две колони.\nЗадача 7. Някой пази резервациите за компютри в една таблица с колони computer_name, room и day. Така стаята се повтаря при всяка резервация. Раздели данните в две таблици: computers и bookings. Добави компютър PC-A в стая 1 и PC-B в стая 2. Запази PC-A за понеделник и за сряда. После премести PC-A в стая 3 с една промяна.\nПодсказка: в bookings пази само номера на компютъра. Промяната се прави с UPDATE ... SET ... WHERE."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Остава само Мемори. Морски бой също започва с М, но 8 не е по-малко от 8."
+    },
+    {
+     "type": "code",
+     "text": "SELECT title FROM games WHERE title LIKE 'М%' AND min_age < 8;"
+    },
+    {
+     "type": "text",
+     "text": "Решение 5. Двата чужди ключа пазят връзките към players и games."
+    },
+    {
+     "type": "code",
+     "text": "PRAGMA foreign_keys = ON;\nCREATE TABLE scores (\n    id INTEGER PRIMARY KEY,\n    player_id INTEGER NOT NULL,\n    game_id INTEGER NOT NULL,\n    points INTEGER NOT NULL,\n    FOREIGN KEY (player_id) REFERENCES players(id),\n    FOREIGN KEY (game_id) REFERENCES games(id)\n);\nINSERT INTO scores (id, player_id, game_id, points) VALUES (1, 1, 1, 40);\nINSERT INTO scores (id, player_id, game_id, points) VALUES (2, 2, 1, 55);\nINSERT INTO scores (id, player_id, game_id, points) VALUES (3, 1, 4, 70);\nSELECT player_id, game_id, points FROM scores WHERE points > 50;"
+    },
+    {
+     "type": "text",
+     "text": "Излизат редовете 2, 1, 55 и 1, 4, 70. Ред с player_id 9 дава FOREIGN KEY constraint failed, защото няма такъв играч.\nРешение 6. Ключът от две колони забранява повторената двойка."
+    },
+    {
+     "type": "code",
+     "text": "PRAGMA foreign_keys = ON;\nCREATE TABLE entries (\n    player_id INTEGER NOT NULL,\n    game_id INTEGER NOT NULL,\n    PRIMARY KEY (player_id, game_id),\n    FOREIGN KEY (player_id) REFERENCES players(id),\n    FOREIGN KEY (game_id) REFERENCES games(id)\n);\nINSERT INTO entries (player_id, game_id) VALUES (1, 1);\nINSERT INTO entries (player_id, game_id) VALUES (1, 4);\nINSERT INTO entries (player_id, game_id) VALUES (2, 1);\nSELECT game_id FROM entries WHERE player_id = 1;"
+    },
+    {
+     "type": "text",
+     "text": "Резултатът е 1 и 4. Повторен ред (1, 1) дава UNIQUE constraint failed: entries.player_id, entries.game_id.\nРешение 7. Стаята принадлежи на компютъра, затова стои в computers."
+    },
+    {
+     "type": "code",
+     "text": "PRAGMA foreign_keys = ON;\nCREATE TABLE computers (\n    id INTEGER PRIMARY KEY,\n    name VARCHAR(20) NOT NULL,\n    room INTEGER NOT NULL\n);\nCREATE TABLE bookings (\n    id INTEGER PRIMARY KEY,\n    computer_id INTEGER NOT NULL,\n    day VARCHAR(20) NOT NULL,\n    FOREIGN KEY (computer_id) REFERENCES computers(id)\n);\nINSERT INTO computers (id, name, room) VALUES (1, 'PC-A', 1);\nINSERT INTO computers (id, name, room) VALUES (2, 'PC-B', 2);\nINSERT INTO bookings (id, computer_id, day) VALUES (1, 1, 'понеделник');\nINSERT INTO bookings (id, computer_id, day) VALUES (2, 1, 'сряда');\nUPDATE computers SET room = 3 WHERE id = 1;\nSELECT * FROM computers;"
+    },
+    {
+     "type": "text",
+     "text": "Виждаш PC-A в стая 3 и PC-B в стая 2. Резервациите не се променят, защото пазят само номер 1."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на ключове и правила",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата идея и я пусни отново."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Правила в таблицата",
+     "items": [
+      {
+       "title": "PRIMARY KEY",
+       "text": "Различава всеки ред."
+      },
+      {
+       "title": "FOREIGN KEY",
+       "text": "Сочи към съществуващ ред."
+      },
+      {
+       "title": "NOT NULL",
+       "text": "Изисква стойност."
+      },
+      {
+       "title": "UNIQUE",
+       "text": "Не допуска повторение."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между колона и ред в таблицата games?",
+       "a": "Колоната е една характеристика за всички игри, например min_age. Редът е всичко за една игра, например Шах с номер 1 и възраст 6."
+      },
+      {
+       "q": "Защо nickname е UNIQUE, а не е първичен ключ?",
+       "a": "Прякорът може да се смени. Номерът остава същият и другите таблици сочат към него. UNIQUE пак пази прякорите различни."
+      },
+      {
+       "q": "Кое правило нарушава ред в scores с game_id 20?",
+       "a": "Чуждият ключ към games, защото игра с номер 20 няма. Проверката в SQLite трябва да е включена."
+      },
+      {
+       "q": "Защо entries има ключ от две колони?",
+       "a": "Един играч се записва за много игри и една игра има много играчи. Уникална трябва да е двойката."
+      },
+      {
+       "q": "Какво прави UPDATE computers SET room = 3 WHERE id = 1?",
+       "a": "Сменя стаята на реда с id 1 на 3. Без WHERE ще се променят всички редове."
+      },
+      {
+       "q": "Кога WHERE връща празен резултат?",
+       "a": "Когато никой ред не отговаря на условието. Това не е грешка. Провери стойността и правописа в условието."
+      },
+      {
+       "q": "Защо таблицата players се създава преди scores?",
+       "a": "scores сочи към players. Редовете с резултати имат смисъл само когато играчите вече съществуват."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Клубът дава под наем настолни игри. Начертай на лист две таблици: members (членове) и rentals (наемания). Избери колоните, първичните ключове, чуждия ключ и задължителните полета. После ги напиши с CREATE TABLE, добави двама членове и три наемания и покажи наеманията на един от членовете. Накрая опитай наемане с несъществуващ член."
+}

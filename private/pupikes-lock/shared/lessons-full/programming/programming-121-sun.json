@@ -1,0 +1,200 @@
+{
+ "id": "programming-121-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: основните правила",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще решиш седем задачи, от лесна към трудна. Първо пиши в psql, после сравни с решенията на следващия екран.\nЗа всички задачи използваш нова база. Влез с sudo -u postgres psql и изпълни:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE weekend;\n\\c weekend"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: настолни игри. Създай таблица games с автоматичен номер id, задължително заглавие title до 60 символа и цяло число max_players. Добави шаха с 2 играчи и покажи таблицата.\nПодсказка: три колони и не пишеш id в INSERT."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: велосипеди под наем. Таблица bikes с id, задължителен model и status, който по подразбиране е 'свободен'. Добави три реда: „Планински“ без статус, „Градски“ със статус 'зает' и „Детски“ със статус NULL. Преди SELECT познай какво ще пише в status на всеки ред.\nПодсказка: пропусната колона и изрично написан NULL са различни неща."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: тениски. Таблица shirts с id и size. Размерът е задължителен и може да бъде само 'S', 'M' или 'L'. Провери с 'M', после с 'XL' и с 'm'.\nПодсказка: операторът IN изброява позволените стойности."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: поправи кода. Долната команда има три грешки. PostgreSQL ги показва една по една, затова поправяй и пускай отново."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE snacks (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(40) NOT NULL,\n  price NUMERIC(5, 2) CHECK price > 0,\n  shelf VARCHAR(10) DEFAULT \"горе\",\n);"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: гледай скобите, кавичките и запетаите."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. SERIAL дава номера, NOT NULL пази заглавието, а max_players може да остане празно."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE games (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(60) NOT NULL,\n  max_players INT\n);\nINSERT INTO games (title, max_players) VALUES ('Шах', 2);\nSELECT * FROM games;"
+    },
+    {
+     "type": "code",
+     "text": " id | title | max_players\n----+-------+-------------\n  1 | Шах   |           2\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. DEFAULT работи само когато колоната липсва в INSERT. При изричен NULL се записва NULL."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE bikes (\n  id SERIAL PRIMARY KEY,\n  model VARCHAR(30) NOT NULL,\n  status VARCHAR(20) DEFAULT 'свободен'\n);\nINSERT INTO bikes (model) VALUES ('Планински');\nINSERT INTO bikes (model, status) VALUES ('Градски', 'зает');\nINSERT INTO bikes (model, status) VALUES ('Детски', NULL);\nSELECT * FROM bikes;"
+    },
+    {
+     "type": "code",
+     "text": " id |   model   |  status\n----+-----------+----------\n  1 | Планински | свободен\n  2 | Градски   | зает\n  3 | Детски    |\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. 'XL' се побира във VARCHAR(2), но не е в списъка. 'm' също се отхвърля, защото малката и главната буква са различни."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE shirts (\n  id SERIAL PRIMARY KEY,\n  size VARCHAR(2) NOT NULL CHECK (size IN ('S', 'M', 'L'))\n);\nINSERT INTO shirts (size) VALUES ('M');\n-- INSERT 0 1\nINSERT INTO shirts (size) VALUES ('XL');\n-- ERROR:  new row for relation \"shirts\" violates check constraint \"shirts_size_check\"\nINSERT INTO shirts (size) VALUES ('m');\n-- същата грешка"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Трите поправки: скоби около условието на CHECK, единични кавички около горе и без запетая след последната колона."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE snacks (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(40) NOT NULL,\n  price NUMERIC(5, 2) CHECK (price > 0),\n  shelf VARCHAR(10) DEFAULT 'горе'\n);"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: по-трудните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: познай резултата. Създай таблицата readings за измервания. Преди да пуснеш INSERT командите, запиши на лист кои ще минат, какво ще се запише и какъв id ще получи всеки приет ред."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE readings (\n  id SERIAL PRIMARY KEY,\n  city VARCHAR(10) NOT NULL,\n  degrees NUMERIC(4, 1) CHECK (degrees BETWEEN -50 AND 60),\n  humidity INT CHECK (humidity BETWEEN 0 AND 100)\n);"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO readings (city, degrees, humidity) VALUES ('Варна', 21.46, 60);\nINSERT INTO readings (city, degrees, humidity) VALUES ('Русе', 75, 40);\nINSERT INTO readings (city, degrees, humidity) VALUES ('Бургас', NULL, 99.6);\nINSERT INTO readings (city, degrees, humidity) VALUES ('Плевен', -3, 101);\nINSERT INTO readings (city, degrees, humidity) VALUES ('Видин', 0, 0);\nINSERT INTO readings (city, degrees, humidity) VALUES ('Велико Търново', 10, 50);"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: мисли за закръгляне, за границите, за NULL, за дължината на текста и за това какво става с номера при отказ."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: график на залите. Таблица matches с id, задължителна зала hall до 20 символа, начало starts_at и край ends_at. Двата часа са задължителни. Краят трябва да е след началото. Добави един верен мач и един, който свършва преди да започне.\nПодсказка: типът е TIMESTAMP, а правилото сравнява две колони и стои на отделен ред."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: вещи под наем. Направи таблица rentals по тези правила:\n• item: какво се наема, задължително, до 50 символа;\n• days: от 1 до 14, задължително, по подразбиране 1;\n• deposit: пари с два знака след точката, не е отрицателен, задължителен, по подразбиране 0;\n• taken_at: кога е взета вещта, задължително, по подразбиране сегашният момент;\n• returned_at: кога е върната, празно, докато вещта е навън;\n• за наем над 7 дни депозитът е поне 20;\n• връщането не може да е преди вземането.\nПодсказка: шест колони плюс id и два отделни реда CHECK. За сегашния момент има now()."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Минават редовете за Варна, Бургас и Видин.\nВарна: 21.46 се записва като 21.5, защото колоната пази един знак след точката.\nРусе: 75 е над границата. Отказ, а номер 2 е изхабен.\nБургас: NULL минава през CHECK, а 99.6 се закръгля до 100.\nПлевен: 101 е над границата. Отказ, номер 4 е изхабен.\nВидин: 0 и 0 са верни стойности. Нулата не е NULL.\nВелико Търново е 14 символа с интервала, а лимитът е 10. Грешката е value too long for type character varying(10)."
+    },
+    {
+     "type": "code",
+     "text": "SELECT * FROM readings;\n\n id |  city  | degrees | humidity\n----+--------+---------+----------\n  1 | Варна  |    21.5 |       60\n  3 | Бургас |         |      100\n  5 | Видин  |     0.0 |        0\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Едно условие в CHECK не стига да е в една колона, затова стои отделно. Вторият мач свършва в 9:00, а започва в 10:00."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE matches (\n  id SERIAL PRIMARY KEY,\n  hall VARCHAR(20) NOT NULL,\n  starts_at TIMESTAMP NOT NULL,\n  ends_at TIMESTAMP NOT NULL,\n  CHECK (ends_at > starts_at)\n);\nINSERT INTO matches (hall, starts_at, ends_at)\nVALUES ('Голяма', '2027-01-09 10:00', '2027-01-09 11:30');\n-- INSERT 0 1\nINSERT INTO matches (hall, starts_at, ends_at)\nVALUES ('Малка', '2027-01-09 10:00', '2027-01-09 09:00');\n-- ERROR:  new row for relation \"matches\" violates check constraint \"matches_check\""
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Правилото за депозита се чете така: „или наемът е до 7 дни, или депозитът е поне 20“. При празно returned_at сравнението дава неизвестен резултат и редът минава. Точно това трябва, докато вещта е навън."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE rentals (\n  id SERIAL PRIMARY KEY,\n  item VARCHAR(50) NOT NULL,\n  days INT NOT NULL DEFAULT 1 CHECK (days BETWEEN 1 AND 14),\n  deposit NUMERIC(6, 2) NOT NULL DEFAULT 0 CHECK (deposit >= 0),\n  taken_at TIMESTAMP NOT NULL DEFAULT now(),\n  returned_at TIMESTAMP,\n  CHECK (days <= 7 OR deposit >= 20),\n  CHECK (returned_at >= taken_at)\n);"
+    },
+    {
+     "type": "text",
+     "text": "Провери с три реда. Първият минава, другите два трябва да получат грешка за нарушен CHECK."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO rentals (item) VALUES ('Палатка');\nINSERT INTO rentals (item, days, deposit) VALUES ('Каяк', 10, 5);\nINSERT INTO rentals (item, returned_at) VALUES ('Шейна', '2020-01-01 12:00');"
+    }
+   ]
+  },
+  {
+   "title": "Преговор: правила и капани",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини въпросите един по един. Първо отговори наум, после отвори отговора. Ако се колебаеш, провери в psql с малка пробна таблица.\nНакрая си припомни реда на работа: избираш базата, създаваш таблицата, проверяваш я с \\d, добавяш верни редове и изпитваш правилата с лоши."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога се използва стойността от DEFAULT?",
+       "a": "Когато колоната липсва в списъка на INSERT. Изрично написан NULL не се заменя със стойността по подразбиране."
+      },
+      {
+       "q": "Колона age INT CHECK (age > 0) приема ли NULL?",
+       "a": "Да. CHECK отхвърля реда само когато условието е лъжа. За задължителна стойност добави NOT NULL."
+      },
+      {
+       "q": "Какво се записва, ако в NUMERIC(4, 1) добавиш 7.28?",
+       "a": "7.3. Числото се закръгля до един знак след точката."
+      },
+      {
+       "q": "Кога пишеш CHECK на отделен ред след колоните?",
+       "a": "Когато условието сравнява две или повече колони, например ends_at > starts_at."
+      },
+      {
+       "q": "Защо в номерата id може да има дупки?",
+       "a": "SERIAL взима номер и при опит, който после е отхвърлен от NOT NULL или CHECK. Номерът не се връща."
+      },
+      {
+       "q": "Как се различават 'горе' и \"горе\" в SQL?",
+       "a": "'горе' е текст. \"горе\" се чете като име, например на колона."
+      },
+      {
+       "q": "Как да видиш правилата на таблицата rentals?",
+       "a": "С \\d rentals. Там са типовете, задължителните колони, стойностите по подразбиране и CHECK ограниченията."
+      },
+      {
+       "q": "Изпълняваш DROP TABLE games; Какво губиш?",
+       "a": "Таблицата и всички редове в нея. Затова преди тази команда провери името и базата, в която си."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В базата weekend създай таблица workshops за работилници в клуба: id (автоматичен номер), title (задължително, до 80 символа), seats (от 4 до 20, задължително), fee (пари с два знака, не е отрицателна, по подразбиране 0), starts_at и ends_at (задължителни, краят е след началото). Добави правило: ако таксата е над 30, местата са най-много 10. Напиши един верен ред и по един лош ред за всяко от трите CHECK правила: места, край и такса с места. Провери с SELECT * FROM workshops; и \\d workshops."
+}

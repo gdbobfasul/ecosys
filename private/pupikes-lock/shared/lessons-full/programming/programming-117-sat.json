@@ -1,0 +1,244 @@
+{
+ "id": "programming-117-sat",
+ "slides": [
+  {
+   "title": "Какво вече знаеш и какво ще добавиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Приложението за времето минава през пет стъпки: избор на град, URL, fetch, JSON, показване на екрана.\nСега ще му добавиш памет. То ще пази последните успешни данни за всеки град. Ако мрежата спре, ще показва запазеното и ще казва от кога е."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "await fetch(url) дава отговора. await response.json() дава обекта.",
+      "response.ok е false при статус като 400, 404 или 500. Тогава fetch не хвърля грешка.",
+      "Вятърът е в data.current_weather.windspeed. Пише се слято, без долна черта.",
+      "localStorage пази само низове. Обект се записва с JSON.stringify и се чете с JSON.parse."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди да започнеш. Отвори произволна страница, натисни F12 и избери Console. Напиши двата реда един по един."
+    },
+    {
+     "type": "code",
+     "text": "localStorage.setItem(\"test\", JSON.stringify({ temperature: 5 }))\nJSON.parse(localStorage.getItem(\"test\")).temperature"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред връща undefined, защото setItem не връща нищо. Вторият връща числото 5. Записахме обект като низ и после го превърнахме пак в обект.\nАко поискаш ключ, който не съществува, getItem връща null. JSON.parse(null) също дава null. Това ще ти свърши работа след малко."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Избран град",
+       "text": "Четем ключа от менюто."
+      },
+      {
+       "title": "Паметта",
+       "text": "Ако има запазени данни, показваме ги веднага."
+      },
+      {
+       "title": "Заявка",
+       "text": "Искаме нови данни от Open-Meteo."
+      },
+      {
+       "title": "Успех",
+       "text": "Записваме ги и ги показваме."
+      },
+      {
+       "title": "Провал",
+       "text": "Остават старите и пишем от кога са."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: страницата, градовете и екранът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка. В нея създай два файла: weather.html и weather.js. Това е целият HTML."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Времето</title>\n</head>\n<body>\n  <h1>Времето</h1>\n  <select id=\"city\">\n    <option value=\"bishkek\">Бишкек</option>\n    <option value=\"osh\">Ош</option>\n    <option value=\"karakol\">Каракол</option>\n  </select>\n  <p>Температура: <span id=\"temp\">--</span></p>\n  <p>Вятър: <span id=\"wind\">--</span></p>\n  <p id=\"status\"></p>\n  <script src=\"weather.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Скриптът е в края на body. Така елементите вече съществуват, когато кодът ги търси.\nСега започни weather.js. Следващите четири парчета код се пишат едно под друго в този файл."
+    },
+    {
+     "type": "code",
+     "text": "const cities = {\n  bishkek: { lat: 42.87, lon: 74.59 },\n  osh: { lat: 40.53, lon: 72.80 },\n  karakol: { lat: 42.49, lon: 78.39 }\n};\n\nconst citySelect = document.querySelector(\"#city\");\nconst tempEl = document.querySelector(\"#temp\");\nconst windEl = document.querySelector(\"#wind\");\nconst statusEl = document.querySelector(\"#status\");"
+    },
+    {
+     "type": "code",
+     "text": "function show(weather) {\n  tempEl.textContent = weather.temperature + \" °C\";\n  windEl.textContent = weather.windspeed + \" км/ч\";\n}\n\nfunction showStart(saved) {\n  if (saved) {\n    show(saved);\n    statusEl.textContent = \"Запазени данни, търся нови...\";\n  } else {\n    tempEl.textContent = \"--\";\n    windEl.textContent = \"--\";\n    statusEl.textContent = \"Зареждане...\";\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n• cities държи координатите. Ключовете съвпадат с value в менюто.\n• Четирите константи пазят елементите, за да не ги търсим всеки път.\n• show получава обект с времето и пише двете стойности.\n• showStart решава какво се вижда, докато чакаме. Ако има запазени данни, показва тях. Ако няма, чисти екрана, за да не останат числата на предишния град."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: паметта и заявката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Третото парче чете от паметта и взема нови данни. Добави го под предишното."
+    },
+    {
+     "type": "code",
+     "text": "function readSaved(key) {\n  return JSON.parse(localStorage.getItem(\"weather-\" + key));\n}\n\nasync function fetchWeather(key) {\n  const city = cities[key];\n  const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current_weather=true&timezone=auto`;\n  const response = await fetch(url);\n  if (!response.ok) {\n    throw new Error(\"HTTP \" + response.status);\n  }\n  const data = await response.json();\n  return data.current_weather;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n• readSaved сглобява името на записа, например weather-osh. Всеки град има свой запис.\n• Ако записът липсва, функцията връща null.\n• cities[key] взема координатите на избрания град.\n• URL-ът има нов параметър: timezone=auto. С него часът в отговора е местният за мястото. Без него е по GMT.\n• При лош статус хвърляме грешка. Ще я хванем на едно място.\n• Връщаме само current_weather. Другото не ни трябва."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит. Постави този адрес в лентата на браузъра и натисни Enter."
+    },
+    {
+     "type": "code",
+     "text": "https://api.open-meteo.com/v1/forecast?latitude=42.87&longitude=74.59&current_weather=true&timezone=auto"
+    },
+    {
+     "type": "text",
+     "text": "Ще видиш JSON. Намери в него current_weather. Ето как изглежда тази част. Числата при теб ще са други."
+    },
+    {
+     "type": "code",
+     "text": "\"current_weather\": {\n  \"time\": \"2027-01-02T14:15\",\n  \"interval\": 900,\n  \"temperature\": -1.3,\n  \"windspeed\": 4.7,\n  \"winddirection\": 130,\n  \"is_day\": 1,\n  \"weathercode\": 3\n}"
+    },
+    {
+     "type": "text",
+     "text": "Полето time казва за кой момент са данните. Буквата T разделя датата от часа. Това поле ще ни покаже колко стари са запазените числа."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: сглобяване и проба без мрежа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Това е последното парче. Добави го най-отдолу."
+    },
+    {
+     "type": "code",
+     "text": "async function loadCity() {\n  const key = citySelect.value;\n  const saved = readSaved(key);\n  showStart(saved);\n\n  try {\n    const weather = await fetchWeather(key);\n    localStorage.setItem(\"weather-\" + key, JSON.stringify(weather));\n    if (citySelect.value !== key) return;\n    show(weather);\n    statusEl.textContent = \"Измерено: \" + weather.time.replace(\"T\", \" \");\n  } catch (error) {\n    console.error(error.message);\n    if (citySelect.value !== key) return;\n    statusEl.textContent = saved\n      ? \"Няма нови данни. Запазени от \" + saved.time.replace(\"T\", \" \")\n      : \"Не успях да взема данни.\";\n  }\n}\n\ncitySelect.addEventListener(\"change\", loadCity);\nloadCity();"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n• key и saved се вземат преди заявката.\n• showStart пълни екрана веднага.\n• След успех записваме данните под името на града.\n• Проверката citySelect.value !== key пази от объркване. Ако междувременно избереш друг град, закъснелият отговор не се показва.\n• replace сменя буквата T с интервал.\n• В catch избираме съобщение според това дали има запазени данни.\n• Последните два реда реагират на избор и зареждат първия град."
+    },
+    {
+     "type": "text",
+     "text": "Отвори weather.html с двоен клик. Първия път за кратко пише „Зареждане...“, после излиза нещо такова:"
+    },
+    {
+     "type": "code",
+     "text": "Температура: -1.3 °C\nВятър: 4.7 км/ч\nИзмерено: 2027-01-02 14:15"
+    },
+    {
+     "type": "text",
+     "text": "Сега опитът без мрежа:\n1. Избери Ош и после Каракол, за да се запишат и те.\n2. Натисни F12 и отвори Network.\n3. От менюто за скоростта (обикновено пише No throttling) избери Offline.\n4. Върни се на Ош.\nЧислата за Ош остават, а отдолу пише „Няма нови данни. Запазени от ...“. В Console има ред Failed to fetch (в Chrome и Edge). Накрая върни No throttling."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бутон „Обнови“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега данните се обновяват само при смяна на града. Добави бутон „Обнови“ под менюто. Докато заявката тече, бутонът трябва да е неактивен, за да не се натиска много пъти.\nПодсказка: бутонът има свойство disabled. loadCity е async, значи можеш да я изчакаш с await.\nОпитай преди да погледнеш решението. Провери с бавна мрежа: в Network избери някой от бавните варианти."
+    },
+    {
+     "type": "text",
+     "text": "Решение. В weather.html добави този ред веднага след затварящия таг на select:"
+    },
+    {
+     "type": "code",
+     "text": "<button id=\"refresh\">Обнови</button>"
+    },
+    {
+     "type": "text",
+     "text": "В края на weather.js добави:"
+    },
+    {
+     "type": "code",
+     "text": "const refreshBtn = document.querySelector(\"#refresh\");\n\nrefreshBtn.addEventListener(\"click\", async function () {\n  refreshBtn.disabled = true;\n  await loadCity();\n  refreshBtn.disabled = false;\n});"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n• Намираме бутона.\n• При клик функцията е async, за да може да чака.\n• disabled = true го прави сив и кликовете не действат.\n• await loadCity() чака заявката да приключи.\n• disabled = false го връща. Това става и при грешка в заявката, защото loadCity я хваща в своя catch.\nНа екрана виждаш как бутонът посивява за момент и после пак става активен. При бърза мрежа това е почти незабележимо.\nЧасът „Измерено“ може да не се смени след клика. Open-Meteo обновява текущите данни на интервали, а полето interval показва 900 секунди, тоест 15 минути."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: записваш обекта без JSON.stringify."
+    },
+    {
+     "type": "code",
+     "text": "localStorage.setItem(\"weather-\" + key, weather);"
+    },
+    {
+     "type": "text",
+     "text": "В паметта влиза низът [object Object]. При следващото четене в конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught (in promise) SyntaxError: \"[object Object]\" is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "Поправи реда с JSON.stringify(weather). После изтрий разваления запис. За Бишкек напиши в конзолата:"
+    },
+    {
+     "type": "code",
+     "text": "localStorage.removeItem(\"weather-bishkek\")"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: пропуснат await пред fetchWeather(key). Тогава weather е Promise. На екрана излиза „undefined °C“, а в конзолата: Cannot read properties of undefined (reading 'replace'). Добави await и изтрий записите, защото в тях е останало {}.\nГрешка 3: wind_speed вместо windspeed. На екрана пише „undefined км/ч“.\nГрешка 4: скриптът е в head. Елементите още ги няма, querySelector връща null и излиза Cannot read properties of null (reading 'addEventListener'). Премести script в края на body."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо показваме запазените данни преди заявката?",
+       "a": "Заявката отнема време. Запазените числа се виждат веднага, а после се заменят с новите."
+      },
+      {
+       "q": "Защо всеки град има отделен ключ в localStorage?",
+       "a": "С един общ ключ данните за Ош щяха да заменят тези за Бишкек. Без мрежа можеше да видиш числата на друг град."
+      },
+      {
+       "q": "Какво връща readSaved за град без запис?",
+       "a": "null. getItem връща null, а JSON.parse(null) също дава null. Затова if (saved) отива в else."
+      },
+      {
+       "q": "За какво служи проверката citySelect.value !== key?",
+       "a": "Отговорът може да дойде, след като вече е избран друг град. Проверката спира показването на чуждите данни."
+      },
+      {
+       "q": "Мрежата е спряна и за града няма запис. Какво се вижда?",
+       "a": "Две чертички за температурата и вятъра и съобщението „Не успях да взема данни.“"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон „Изчисти паметта“. При клик той изтрива с localStorage.removeItem записите за трите града и пише в #status „Паметта е изчистена“. Провери: изчисти, включи Offline и смени града. Трябва да видиш чертички и „Не успях да взема данни.“"
+}

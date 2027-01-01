@@ -1,0 +1,257 @@
+{
+ "id": "programming-120-sat",
+ "slides": [
+  {
+   "title": "Какво ни трябва от таблиците",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес ще направиш малка база данни за библиотеката на клуба. Ще пазиш кой чете и коя книга е взета. Ще пишеш истински SQL, ще го изпълняваш и ще гледаш какво връща базата. Накрая нарочно ще нарушиш правилата, за да видиш как тя се защитава.\nПърво да си припомним основните думи. Таблицата пази един вид неща, например читатели. Колоната описва една характеристика, например име или град. Редът е един запис, тоест един конкретен читател. Таблиците се описват веднъж, а след това в тях се добавят редове."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "PRIMARY KEY (първичен ключ): стойност, която различава всеки ред от останалите.",
+      "FOREIGN KEY (чужд ключ): колона, която сочи към ред в друга таблица.",
+      "NOT NULL: полето трябва да има стойност.",
+      "UNIQUE: попълнените стойности не се повтарят."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ето какво ще построим. Читателите са в една таблица, а заеманията са в друга. Във всяко заемане стои само номерът на читателя. Името и градът се пазят на едно място. Ако читателят смени града си, поправяш един ред."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "readers",
+       "text": "id, name, city. Един ред за всеки читател."
+      },
+      {
+       "title": "loans",
+       "text": "id, book, days, reader_id. Един ред за всяко заемане."
+      },
+      {
+       "title": "Връзката",
+       "text": "loans.reader_id сочи към readers.id."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Един читател взема три книги. Колко реда има в readers и колко в loans за този човек?",
+       "a": "Един ред в readers и три реда в loans. И трите реда в loans имат един и същ reader_id."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Първата таблица: читатели",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори в браузъра сайта sqliteonline.com. Там работи SQLite: малка релационна база данни, за която не инсталираш нищо. Изтрий текста в полето за писане, въведи кода отдолу и натисни бутона Run. Въвеждай само измислени данни."
+    },
+    {
+     "type": "code",
+     "text": "PRAGMA foreign_keys = ON;\nDROP TABLE IF EXISTS favorites;\nDROP TABLE IF EXISTS loans;\nDROP TABLE IF EXISTS readers;\n\nCREATE TABLE readers (\n    id INTEGER PRIMARY KEY,\n    name VARCHAR(50) NOT NULL,\n    city VARCHAR(50)\n);\n\nINSERT INTO readers (id, name, city) VALUES (1, 'Елица', 'Русе');\nINSERT INTO readers (id, name, city) VALUES (2, 'Калоян', 'Варна');\n\nSELECT * FROM readers;"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "PRAGMA foreign_keys = ON; включва проверката на чуждите ключове. В SQLite тя обикновено е изключена.",
+      "DROP TABLE IF EXISTS изтрива таблицата заедно с данните, ако я има. Така можеш да пускаш кода отначало. Първо се трият таблиците, които сочат към други.",
+      "CREATE TABLE readers ( започва описанието на новата таблица.",
+      "id INTEGER PRIMARY KEY е цяло число, различно за всеки ред.",
+      "name VARCHAR(50) NOT NULL е текст, който не може да липсва.",
+      "city VARCHAR(50) е текст, който може да остане празен. След последната колона няма запетая.",
+      "INSERT INTO добавя по един ред. Текстът е в единични кавички, числата са без кавички.",
+      "SELECT * FROM readers; показва всички колони и редове. Звездичката значи „всички колони“."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза таблица с два реда:"
+    },
+    {
+     "type": "code",
+     "text": "id | name   | city\n1  | Елица  | Русе\n2  | Калоян | Варна"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: изтрий всичко в полето, напиши само двата реда отдолу и натисни Run. Таблицата вече съществува в страницата, затова не я създаваш пак. Трябва да видиш Елица и Невена, защото само те са от Русе.\nАко презаредиш страницата, данните може да се изгубят. Тогава пусни големия код отначало."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO readers (id, name, city) VALUES (3, 'Невена', 'Русе');\nSELECT * FROM readers WHERE city = 'Русе';"
+    }
+   ]
+  },
+  {
+   "title": "Втората таблица: заемания",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега идва връзката. Всяко заемане трябва да принадлежи на читател, който наистина е записан. Изтрий полето, въведи този код и натисни Run."
+    },
+    {
+     "type": "code",
+     "text": "PRAGMA foreign_keys = ON;\nDROP TABLE IF EXISTS loans;\n\nCREATE TABLE loans (\n    id INTEGER PRIMARY KEY,\n    book VARCHAR(100) NOT NULL,\n    days INTEGER NOT NULL,\n    reader_id INTEGER NOT NULL,\n    FOREIGN KEY (reader_id) REFERENCES readers(id)\n);\n\nINSERT INTO loans (id, book, days, reader_id) VALUES (1, 'Под игото', 14, 1);\nINSERT INTO loans (id, book, days, reader_id) VALUES (2, 'Тютюн', 7, 2);\nINSERT INTO loans (id, book, days, reader_id) VALUES (3, 'Бай Ганьо', 21, 1);\n\nSELECT * FROM loans WHERE reader_id = 1;"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "id INTEGER PRIMARY KEY е номерът на самото заемане.",
+      "book VARCHAR(100) NOT NULL е заглавието. Заемане без книга няма смисъл.",
+      "days INTEGER NOT NULL е за колко дни е взета книгата.",
+      "reader_id INTEGER NOT NULL е номерът на читателя.",
+      "FOREIGN KEY (reader_id) REFERENCES readers(id) казва: този номер трябва да го има в колоната id на readers.",
+      "Трите INSERT реда добавят три заемания. Две от тях са на читател 1.",
+      "WHERE reader_id = 1 оставя само редовете на Елица."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "id | book      | days | reader_id\n1  | Под игото | 14   | 1\n3  | Бай Ганьо | 21   | 1"
+    },
+    {
+     "type": "text",
+     "text": "Заемане 2 липсва, защото е на читател 2. Забележи, че името „Елица“ не се повтаря в loans. Там стои само числото 1.\nМалък опит: смени условието на days > 10 и пусни отново целия код. Излизат заеманията с номера 1 и 3. После опитай WHERE days > 10 AND reader_id = 2. Резултатът е празен, защото Калоян има едно заемане и то е за 7 дни."
+    }
+   ]
+  },
+  {
+   "title": "Нарушаваме правилата нарочно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добрата база отказва грешните данни. Пробвай следващите четири опита един по един. Преди всеки изтривай полето. Първият ред включва отново проверката, в случай че страницата я е изключила."
+    },
+    {
+     "type": "code",
+     "text": "-- Опит 1: читател 9 не съществува\nPRAGMA foreign_keys = ON;\nINSERT INTO loans (id, book, days, reader_id) VALUES (4, 'Тютюн', 7, 9);"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението съдържа: FOREIGN KEY constraint failed. Оправяне: напиши номер на съществуващ читател или първо добави читател 9 в readers."
+    },
+    {
+     "type": "code",
+     "text": "-- Опит 2: номер 1 вече е зает\nINSERT INTO readers (id, name, city) VALUES (1, 'Стоян', 'Плевен');"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението съдържа: UNIQUE constraint failed: readers.id. Оправяне: дай свободен номер, например 4."
+    },
+    {
+     "type": "code",
+     "text": "-- Опит 3: липсва заглавието\nINSERT INTO loans (id, days, reader_id) VALUES (4, 7, 2);"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението съдържа: NOT NULL constraint failed: loans.book. Оправяне: добави колоната book и нейна стойност."
+    },
+    {
+     "type": "code",
+     "text": "-- Опит 4: триене на читател, който има книги\nPRAGMA foreign_keys = ON;\nDELETE FROM readers WHERE id = 1;"
+    },
+    {
+     "type": "text",
+     "text": "DELETE изтрива редовете, които отговарят на условието. Тук базата отказва със съобщение FOREIGN KEY constraint failed. Причината е, че две заемания сочат към читател 1. Ако изтриването мине, те ще останат без читател.\nОт всяко съобщение можеш да разбереш кое правило е нарушено. При UNIQUE и NOT NULL виждаш и таблицата, и колоната. Затова чети текста докрай, преди да поправяш."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: любими жанрове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега разширяваш библиотеката. Един читател може да харесва много жанрове. Един жанр може да се харесва от много читатели.\nЗадача:\n1. Създай таблица favorites с колони reader_id и genre.\n2. Двойката (reader_id, genre) трябва да е първичен ключ.\n3. reader_id трябва да сочи към readers.\n4. Добави: читател 1 харесва фентъзи и криминале, читател 2 харесва фентъзи.\n5. Покажи всички редове за жанра фентъзи.\n6. Опитай да добавиш един от редовете втори път."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: ключ от две колони се пише на отделен ред в края: PRIMARY KEY (колона1, колона2).",
+      "Подсказка: напиши NOT NULL и на двете колони. SQLite не го добавя автоматично при ключ от две колони.",
+      "Подсказка: започни с PRAGMA foreign_keys = ON;"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опитай 5 минути, преди да погледнеш решението."
+    },
+    {
+     "type": "code",
+     "text": "PRAGMA foreign_keys = ON;\nDROP TABLE IF EXISTS favorites;\n\nCREATE TABLE favorites (\n    reader_id INTEGER NOT NULL,\n    genre VARCHAR(30) NOT NULL,\n    PRIMARY KEY (reader_id, genre),\n    FOREIGN KEY (reader_id) REFERENCES readers(id)\n);\n\nINSERT INTO favorites (reader_id, genre) VALUES (1, 'фентъзи');\nINSERT INTO favorites (reader_id, genre) VALUES (1, 'криминале');\nINSERT INTO favorites (reader_id, genre) VALUES (2, 'фентъзи');\n\nSELECT * FROM favorites WHERE genre = 'фентъзи';"
+    },
+    {
+     "type": "code",
+     "text": "reader_id | genre\n1         | фентъзи\n2         | фентъзи"
+    },
+    {
+     "type": "text",
+     "text": "Числото 1 се повтаря в таблицата и думата „фентъзи“ се повтаря. Това е позволено. Забранено е да се повтори цялата двойка. Провери го с този ред:"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO favorites (reader_id, genre) VALUES (1, 'фентъзи');"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението съдържа: UNIQUE constraint failed: favorites.reader_id, favorites.genre. Оправяне: нищо не добавяш, защото този факт вече е записан."
+    }
+   ]
+  },
+  {
+   "title": "Кое се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки се появяват често при първите таблици. Сравни съобщението на екрана с примерите."
+    },
+    {
+     "type": "code",
+     "text": "-- Липсва запетая между две колони\nname VARCHAR(50) NOT NULL  city VARCHAR(50)\n-- near \"city\": syntax error\n\n-- Текст без кавички\nINSERT INTO readers (id, name, city) VALUES (5, Борис, 'Русе');\n-- no such column: Борис\n\n-- Грешно име на таблица\nSELECT * FROM reader;\n-- no such table: reader"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "syntax error: гледай около думата в кавичките. Често пропускът е точно преди нея.",
+      "no such column при текст: сложи единични кавички, 'Борис'.",
+      "no such table: провери правописа и дали кодът за създаване е изпълнен.",
+      "table readers already exists: таблицата вече я има. Пусни кода с DROP TABLE IF EXISTS или не я създавай повторно.",
+      "Приема се читател, който не съществува: изпълни PRAGMA foreign_keys;. Резултат 1 значи включена проверка, 0 значи изключена.",
+      "Текст в колона за число: SQLite приема 'десет' в колона INTEGER без грешка. Други бази, например PostgreSQL, отказват. Проверявай какво вмъкваш."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в loans пазим reader_id, а не името на читателя?",
+       "a": "Името се пази веднъж, в readers. При промяна поправяш един ред. Освен това двама читатели може да имат еднакви имена, а номерата им са различни."
+      },
+      {
+       "q": "Кой код трябва да се изпълни първо: за readers или за loans? Защо?",
+       "a": "За readers. Редовете в loans сочат към читатели, затова читателите трябва вече да съществуват."
+      },
+      {
+       "q": "Може ли читател 2 да има два реда в favorites?",
+       "a": "Да, ако жанровете са различни. Ключът е двойката (reader_id, genre)."
+      },
+      {
+       "q": "Видиш съобщение NOT NULL constraint failed: loans.days. Какво е станало?",
+       "a": "Добавяш ред в loans без стойност за days. Трябва да посочиш колоната и да ѝ дадеш число."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи таблица books с колони id (първичен ключ), title (задължително) и year. Добави три книги с измислени или познати заглавия. Покажи само книгите, издадени след 2000 година. После опитай да добавиш книга със зает номер, прочети съобщението и поправи реда."
+}

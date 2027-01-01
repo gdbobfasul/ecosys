@@ -1,0 +1,58 @@
+{
+ "id": "programming-154",
+ "title": "Преговор: година 1",
+ "course": "programming",
+ "words": 1184,
+ "why": "",
+ "sources": [
+  {
+   "title": "Safe (HTTP Methods) - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP",
+   "used": true
+  },
+  {
+   "title": "Why Storing Password Hashes Instead of Cleartext is More Secure",
+   "url": "https://techvortex.net/why-storing-password-hashes-instead-of-cleartext-is-more-secure/",
+   "used": true
+  },
+  {
+   "title": "HTTP",
+   "url": "https://en.wikipedia.org/wiki/HTTP",
+   "used": false
+  },
+  {
+   "title": "What Is Hashing in Cybersecurity? | Microsoft Security",
+   "url": "https://www.microsoft.com/en-us/security/business/security-101/what-is-hashing-cybersecurity",
+   "used": true
+  },
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": true
+  },
+  {
+   "title": "SQL",
+   "url": "https://en.wikipedia.org/wiki/SQL",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "mail-sorter",
+   "caption": "Устройство за сортиране на поща, което илюстрира логиката на JOIN-ове – свързване на данни по общ критерий.",
+   "search": "Mail sorter",
+   "by": "Hannu Lindroos / Helsingin Sanomat",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Posti-Finland-assorting-1972.jpg"
+  },
+  {
+   "id": "firewall-brick",
+   "caption": "Стена от тухли, която символизира ролята на CORS като бариера между различни домейни.",
+   "search": "Firewall",
+   "by": "Bruno Pedrozo",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Firewall.png"
+  }
+ ],
+ "sentences": []
+}

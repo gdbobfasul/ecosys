@@ -1,0 +1,350 @@
+{
+ "id": "programming-118-sat",
+ "slides": [
+  {
+   "title": "Какво ни трябва от HTTP",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка страница, която се казва „HTTP лаборатория“. Тя има бутони. Всеки бутон праща различна заявка. Страницата показва метода, статуса, типа на отговора и самите данни.\nЩе ползваш jsonplaceholder.typicode.com. Това е безплатен учебен API. Той приема GET, POST, PUT, PATCH и DELETE. Промените обаче не се записват на сървъра. Той само се преструва, че ги прави. Затова можеш спокойно да опитваш.\nПърво припомни основното. Ти пращаш заявка: метод, път, хедъри и понякога тяло. Сървърът връща отговор: статус, хедъри и понякога тяло."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клик",
+       "text": "Натискаш бутон на страницата."
+      },
+      {
+       "title": "Заявка",
+       "text": "fetch праща метод, адрес, хедъри и тяло."
+      },
+      {
+       "title": "Отговор",
+       "text": "Сървърът връща статус, Content-Type и тяло."
+      },
+      {
+       "title": "Екран",
+       "text": "JavaScript записва резултата в страницата."
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "GET чете. POST създава. PUT заменя целия обект. PATCH променя част от него. DELETE изтрива.",
+      "2xx означава успех. 4xx означава грешка в заявката. 5xx означава проблем в сървъра.",
+      "fetch не хвърля грешка при 404 или 500. Статуса го проверяваш ти.",
+      "При JSON тяло слагаш хедър Content-Type: application/json и ползваш JSON.stringify."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сървърът връща 404. Ще се изпълни ли catch само заради това?",
+       "a": "Не. Отговорът е пристигнал, значи fetch успява. catch се изпълнява при проблем като липса на мрежа или блокирана заявка, или когато кодът в try хвърли грешка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Страницата и първата GET заявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи папка http-lab. В нея създай два файла: index.html и script.js. Първо напиши HTML файла."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>HTTP лаборатория</title>\n</head>\n<body>\n  <h1>HTTP лаборатория</h1>\n  <button id=\"btnGet\">GET пост 1</button>\n  <p id=\"status\">Натисни бутон.</p>\n  <pre id=\"output\"></pre>\n  <script src=\"script.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Сега напиши script.js."
+    },
+    {
+     "type": "code",
+     "text": "const API = 'https://jsonplaceholder.typicode.com';\nconst statusLine = document.querySelector('#status');\nconst output = document.querySelector('#output');\n\nasync function send(path, options = {}) {\n  const method = options.method || 'GET';\n  statusLine.textContent = 'Изпращам...';\n  output.textContent = '';\n  try {\n    const response = await fetch(API + path, options);\n    const type = response.headers.get('Content-Type');\n    const text = await response.text();\n    statusLine.textContent = method + ' ' + path + ' → ' + response.status + ' | ' + type;\n    output.textContent = text;\n  } catch (err) {\n    statusLine.textContent = 'Мрежова грешка: ' + err.message;\n  }\n}\n\ndocument.querySelector('#btnGet').addEventListener('click', () => send('/posts/1'));"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "const API пази началото на адреса. Така не го пишеш всеки път.",
+      "statusLine и output са двата елемента, в които пишеш резултата.",
+      "send приема път и настройки. Ако не подадеш настройки, options е празен обект.",
+      "options.method || 'GET' взима метода. Ако няма такъв, заявката е GET.",
+      "Двата реда с textContent чистят стария резултат.",
+      "await fetch чака отговора.",
+      "response.headers.get('Content-Type') чете един хедър от отговора.",
+      "response.text() чете тялото като обикновен текст. Това работи и когато тялото е празно.",
+      "catch хваща мрежови проблеми и показва съобщението.",
+      "Последният ред свързва бутона с функцията."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори index.html с двоен клик и натисни бутона. Трябва ти интернет. На екрана излиза това (дългите текстове тук са съкратени):"
+    },
+    {
+     "type": "code",
+     "text": "GET /posts/1 → 200 | application/json; charset=utf-8\n\n{\n  \"userId\": 1,\n  \"id\": 1,\n  \"title\": \"sunt aut facere ...\",\n  \"body\": \"quia et suscipit ...\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени '/posts/1' с '/posts/2'. Запази файла, презареди с F5 и натисни бутона. Кое поле id виждаш сега? После върни 1."
+    }
+   ]
+  },
+  {
+   "title": "Още четири бутона: 404, POST, PUT, DELETE",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Функцията send вече върши общата работа. За нова заявка ти трябват бутон и няколко реда. Добави в index.html под първия бутон:"
+    },
+    {
+     "type": "code",
+     "text": "<button id=\"btnMissing\">GET пост 999</button>\n<button id=\"btnPost\">POST нов пост</button>\n<button id=\"btnPut\">PUT пост 1</button>\n<button id=\"btnDelete\">DELETE пост 1</button>"
+    },
+    {
+     "type": "text",
+     "text": "Добави в края на script.js:"
+    },
+    {
+     "type": "code",
+     "text": "document.querySelector('#btnMissing').addEventListener('click', () => send('/posts/999'));\n\ndocument.querySelector('#btnPost').addEventListener('click', () => send('/posts', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ title: 'Моят пост', body: 'Здравей', userId: 1 })\n}));\n\ndocument.querySelector('#btnPut').addEventListener('click', () => send('/posts/1', {\n  method: 'PUT',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ title: 'Ново заглавие' })\n}));\n\ndocument.querySelector('#btnDelete').addEventListener('click', () => send('/posts/1', {\n  method: 'DELETE'\n}));"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "btnMissing иска пост, който не съществува.",
+      "method казва какво искаш да направиш.",
+      "headers казва, че тялото е JSON.",
+      "JSON.stringify превръща обекта в текст. По мрежата пътува текст.",
+      "При POST пътят е /posts, без номер. Номера го дава сървърът.",
+      "При PUT и DELETE пътят сочи конкретен пост: /posts/1.",
+      "DELETE няма тяло, затова няма и Content-Type."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Натисни бутоните един по един. Ето какво излиза:"
+    },
+    {
+     "type": "code",
+     "text": "GET /posts/999 → 404 | application/json; charset=utf-8\n{}\n\nPOST /posts → 201 | application/json; charset=utf-8\n{ \"title\": \"Моят пост\", \"body\": \"Здравей\", \"userId\": 1, \"id\": 101 }\n\nPUT /posts/1 → 200 | application/json; charset=utf-8\n{ \"title\": \"Ново заглавие\", \"id\": 1 }\n\nDELETE /posts/1 → 200 | application/json; charset=utf-8\n{}"
+    },
+    {
+     "type": "text",
+     "text": "На екрана JSON обектите са на няколко реда. Тук са събрани, за да се четат по-лесно.\nВиж PUT. Полетата body и userId ги няма. PUT заменя целия пост с това, което пращаш.\nВиж и DELETE. Този API връща 200 с празен обект. Други API връщат 204 без тяло. И двете означават успех, затова чети документацията на своя API."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след POST не можеш да прочетеш новия пост с GET /posts/101?",
+       "a": "jsonplaceholder не записва промените. Отговорът 201 с id 101 е симулация, затова GET /posts/101 връща 404."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Същите заявки в Network",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Страницата показва част от информацията. DevTools показва цялата. Натисни F12 и избери таба Network. Включи филтъра Fetch/XHR. После натисни бутона POST.\nЩе видиш ред с име posts. Кликни върху него. Разгледай трите части по-долу."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Къде",
+      "Какво търсиш",
+      "При POST"
+     ],
+     "rows": [
+      [
+       "Headers → General",
+       "Request Method",
+       "POST"
+      ],
+      [
+       "Headers → General",
+       "Status Code",
+       "201"
+      ],
+      [
+       "Headers → Request Headers",
+       "Content-Type",
+       "application/json"
+      ],
+      [
+       "Payload",
+       "изпратените данни",
+       "title, body, userId"
+      ],
+      [
+       "Response",
+       "върнатите данни",
+       "същите полета и id"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Може да видиш и ред с метод OPTIONS или тип preflight. С него браузърът пита сървъра дали позволява заявката към друг домейн. Твоята заявка е другият ред, с метод POST.\nАко списъкът е празен, провери дали Network е отворен преди клика. DevTools записва заявките, докато е отворен."
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: натисни GET пост 999. Редът в Network се оцветява в червено. Страницата ти обаче работи нормално и показва 404. Червеният ред показва статуса. Той не означава, че кодът ти е спрял.\nОпит 2: в Network избери Offline от менюто за ограничаване на скоростта (там пише No throttling). Натисни GET пост 1. На страницата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Мрежова грешка: Failed to fetch"
+    },
+    {
+     "type": "text",
+     "text": "Точният текст е от Chrome. В друг браузър може да е различен. Тук няма статус, защото няма отговор. Върни настройката на No throttling."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В кой раздел на Network виждаш данните, които ти изпращаш?",
+       "a": "В Payload. Response показва какво връща сървърът."
+      },
+      {
+       "q": "Каква е разликата между 404 и „Failed to fetch“?",
+       "a": "При 404 сървърът отговаря и казва, че ресурсът го няма. При „Failed to fetch“ кодът изобщо не получава отговор."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: PATCH и цветен статус",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи две промени сам. Опитай, преди да четеш надолу.\n1. Добави бутон PATCH пост 1. Той сменя заглавието на „Само заглавие“.\n2. Оцвети реда със статуса: зелено при успех, червено при неуспех.\nПодсказки: копирай кода за PUT. За цвета ползвай response.ok и statusLine.style.color. Свойството response.ok е true при статуси от 200 до 299."
+    },
+    {
+     "type": "text",
+     "text": "Решение. В index.html добави бутона:"
+    },
+    {
+     "type": "code",
+     "text": "<button id=\"btnPatch\">PATCH пост 1</button>"
+    },
+    {
+     "type": "text",
+     "text": "В края на script.js добави:"
+    },
+    {
+     "type": "code",
+     "text": "document.querySelector('#btnPatch').addEventListener('click', () => send('/posts/1', {\n  method: 'PATCH',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ title: 'Само заглавие' })\n}));"
+    },
+    {
+     "type": "text",
+     "text": "Във функцията send намери реда output.textContent = ''; и добави под него:"
+    },
+    {
+     "type": "code",
+     "text": "statusLine.style.color = 'black';"
+    },
+    {
+     "type": "text",
+     "text": "После намери реда output.textContent = text; и добави под него:"
+    },
+    {
+     "type": "code",
+     "text": "statusLine.style.color = response.ok ? 'green' : 'red';"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първият нов ред връща черния цвят преди всяка заявка. Така старият цвят не остава.",
+      "response.ok ? 'green' : 'red' избира зелено при успех и червено в останалите случаи.",
+      "PATCH праща само полето title. Другите полета остават."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "PATCH /posts/1 → 200 | application/json; charset=utf-8\n{\n  \"userId\": 1,\n  \"id\": 1,\n  \"title\": \"Само заглавие\",\n  \"body\": \"quia et suscipit ...\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сравни с PUT. Натисни двата бутона един след друг. При PATCH полетата userId и body ги има. При PUT ги няма."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва Content-Type. Изтрий за малко реда headers в POST заявката и натисни бутона. Статусът пак е 201, но отговорът е:"
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"id\": 101\n}"
+    },
+    {
+     "type": "text",
+     "text": "Няма червено съобщение, а данните ги няма. fetch праща текстовото тяло като text/plain и този сървър не го чете като JSON. Поправка: върни реда headers.\nГрешка 2: тялото се чете два пъти. Пробвай в Console:"
+    },
+    {
+     "type": "code",
+     "text": "const r = await fetch('https://jsonplaceholder.typicode.com/posts/1');\nawait r.text();\nawait r.json();"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Failed to execute 'json' on 'Response': body stream already read"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: чети тялото веднъж и пази резултата в променлива. Ако ти трябва обект от текста, ползвай JSON.parse(text).\nГрешка 3: .json() върху празно тяло. Можеш да си направиш празен отговор за опит:"
+    },
+    {
+     "type": "code",
+     "text": "const empty = new Response(null, { status: 204 });\nawait empty.json();"
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: Failed to execute 'json' on 'Response': Unexpected end of JSON input"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: при статус 204 не чети тялото като JSON.\nГрешка 4: сгрешено id. Ако в HTML пише btnPost, а в JavaScript #btnpost, излиза:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Cannot read properties of null (reading 'addEventListener')"
+    },
+    {
+     "type": "text",
+     "text": "querySelector не намира елемент и връща null. Главните и малките букви имат значение. Поправка: изравни двете имена."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "POST връща 201, но в отговора има само id. Какво проверяваш първо?",
+       "a": "Request Headers в Network. Най-вероятно липсва Content-Type: application/json. После проверяваш Payload."
+      },
+      {
+       "q": "Защо send чете тялото с text(), а не с json()?",
+       "a": "text() работи и при празно тяло, и при отговор, който не е JSON. Така лабораторията показва каквото е пристигнало."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон GET потребители, който взима /users от същия API. Покажи имената на потребителите в списък ul, като създаваш елементите li с JavaScript. Над списъка изпиши статуса на отговора. Ако response.ok е false, покажи съобщение вместо списък. Провери в Network колко заявки се пращат при един клик."
+}

@@ -1,0 +1,321 @@
+{
+ "id": "programming-121-sat",
+ "slides": [
+  {
+   "title": "Какво пази една таблица",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малък каталог на домашни растения. Ще създадеш база и таблица, ще я напълниш с редове и после нарочно ще се опиташ да я „счупиш“.\nТова последното е важно. Едно правило върши работа, когато отказва лошите данни. Затова всяко правило се проверява с ред, който трябва да бъде отхвърлен."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Запис",
+      "Какво прави"
+     ],
+     "rows": [
+      [
+       "SERIAL PRIMARY KEY",
+       "дава номер и не допуска два еднакви"
+      ],
+      [
+       "NOT NULL",
+       "изисква стойност"
+      ],
+      [
+       "DEFAULT",
+       "попълва пропусната колона"
+      ],
+      [
+       "CHECK",
+       "пуска реда само ако условието не е лъжа"
+      ],
+      [
+       "VARCHAR(n) / TEXT",
+       "текст с лимит / без зададен лимит"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Влез в psql от терминала. Първият ред пишеш в обикновения терминал. Ако поиска парола, това е паролата за sudo.\nКогато видиш postgres=#, можеш да пишеш SQL. Всяка SQL команда завършва с точка и запетая. Командите с обратна черта, като \\c и \\dt, минават и без нея."
+    },
+    {
+     "type": "code",
+     "text": "sudo -u postgres psql"
+    },
+    {
+     "type": "text",
+     "text": "Опит: напиши долния ред без точка и запетая и натисни Enter. Промптът става postgres-# и psql чака продължение. Напиши само ; на новия ред и натисни Enter. Командата се изпълнява."
+    },
+    {
+     "type": "code",
+     "text": "SELECT version()"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво означава промпт, който завършва на -# вместо на =#?",
+       "a": "Командата още не е завършена. psql чака продължение. Добави ; или прекъсни с Ctrl+C."
+      },
+      {
+       "q": "Защо не стига да видиш, че таблицата приема верни данни?",
+       "a": "Таблица без никакви правила също ги приема. Правилото се доказва, когато лош ред получи грешка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Базата и таблицата за растенията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо правиш нова база greenhouse и се свързваш с нея. Създаването на базата не те прехвърля в нея. Затова е нужен \\c."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE greenhouse;\n\\c greenhouse"
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE\nYou are now connected to database \"greenhouse\" as user \"postgres\"."
+    },
+    {
+     "type": "text",
+     "text": "Промптът вече е greenhouse=#. Сега напиши таблицата. Можеш да я въвеждаш ред по ред. Докато скобата е отворена, промптът е greenhouse(# и това е нормално."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE plants (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(30) NOT NULL,\n  room VARCHAR(30) DEFAULT 'хол',\n  water_ml INT NOT NULL CHECK (water_ml BETWEEN 20 AND 1000),\n  note TEXT\n);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nCREATE TABLE plants ( дава име на таблицата и отваря списъка с колони.\nid SERIAL PRIMARY KEY е номерът на растението. Базата го дава автоматично.\nname VARCHAR(30) NOT NULL е името. То е задължително и е до 30 символа.\nroom VARCHAR(30) DEFAULT 'хол' е стаята. Ако пропуснеш колоната, записва се хол.\nwater_ml INT NOT NULL CHECK (...) е водата за едно поливане в милилитри. Трябва да има стойност от 20 до 1000, като двете граници са позволени.\nnote TEXT е бележка. Тя може да остане празна.\n); затваря списъка и завършва командата. След последната колона няма запетая.\nНа екрана излиза CREATE TABLE. Провери какво е създадено:"
+    },
+    {
+     "type": "code",
+     "text": "\\d plants"
+    },
+    {
+     "type": "code",
+     "text": "                              Table \"public.plants\"\n  Column  |         Type          | Collation | Nullable |              Default\n----------+-----------------------+-----------+----------+------------------------------------\n id       | integer               |           | not null | nextval('plants_id_seq'::regclass)\n name     | character varying(30) |           | not null |\n room     | character varying(30) |           |          | 'хол'::character varying\n water_ml | integer               |           | not null |\n note     | text                  |           |          |\nIndexes:\n    \"plants_pkey\" PRIMARY KEY, btree (id)\nCheck constraints:\n    \"plants_water_ml_check\" CHECK (water_ml >= 20 AND water_ml <= 1000)"
+    },
+    {
+     "type": "text",
+     "text": "Виж последния ред. Ти написа BETWEEN, а PostgreSQL го показва като две сравнения с >= и <=. Смисълът е същият. Запомни и името plants_water_ml_check. Ще го видиш в грешката."
+    }
+   ]
+  },
+  {
+   "title": "Пълним каталога и гледаме редовете",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега добавяш три растения. В INSERT INTO изброяваш колоните, а във VALUES даваш стойностите в същия ред. Текстът е в единични кавички. Числата са без кавички.\nКолоната id я няма никъде, защото номерът идва от SERIAL."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO plants (name, room, water_ml)\nVALUES ('Алое', 'кухня', 100);\n\nINSERT INTO plants (name, water_ml)\nVALUES ('Фикус', 300);\n\nINSERT INTO plants (name, water_ml, note)\nVALUES ('Орхидея', 50, 'Полива се в неделя');"
+    },
+    {
+     "type": "code",
+     "text": "INSERT 0 1\nINSERT 0 1\nINSERT 0 1"
+    },
+    {
+     "type": "text",
+     "text": "INSERT 0 1 означава, че е добавен един ред. Числото, което те интересува, е последното.\nЗа да видиш редовете, използваш SELECT. Звездичката значи „всички колони“, а след FROM е името на таблицата."
+    },
+    {
+     "type": "code",
+     "text": "SELECT * FROM plants;"
+    },
+    {
+     "type": "code",
+     "text": " id |  name   | room  | water_ml |        note\n----+---------+-------+----------+--------------------\n  1 | Алое    | кухня |      100 |\n  2 | Фикус   | хол   |      300 |\n  3 | Орхидея | хол   |       50 | Полива се в неделя\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Прочети изхода ред по ред:\nАлоето е в кухнята, защото посочи стаята.\nФикусът и орхидеята са в хола, защото пропусна room и сработи DEFAULT.\nПразното място в note означава NULL, тоест няма стойност. Колоната позволява това.\n(3 rows) е броят на показаните редове.\nОпит: добави растение по твой избор в спалнята. Преди SELECT познай какъв id ще получи. Отговорът е 4."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо фикусът е в хола, без да си писал тази дума в заявката?",
+       "a": "Колоната room липсва от списъка в INSERT, затова базата използва стойността от DEFAULT."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Изпитай правилата с лоши редове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За да са номерата същите като тук, започни начисто. DROP TABLE трие таблицата заедно с редовете. Тук това са пробни данни. После пусни отново CREATE TABLE и трите INSERT от предишните два екрана. Със стрелка нагоре връщаш стари редове."
+    },
+    {
+     "type": "code",
+     "text": "DROP TABLE plants;"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Избери правило",
+       "text": "например водата е от 20 до 1000"
+      },
+      {
+       "title": "Напиши лош ред",
+       "text": "нарушава точно това правило"
+      },
+      {
+       "title": "Прочети грешката",
+       "text": "кое ограничение е спряло реда"
+      },
+      {
+       "title": "Провери таблицата",
+       "text": "лошият ред липсва"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: кактус с 5 милилитра. Това е под долната граница."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO plants (name, water_ml) VALUES ('Кактус', 5);"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  new row for relation \"plants\" violates check constraint \"plants_water_ml_check\"\nDETAIL:  Failing row contains (4, Кактус, хол, 5, null)."
+    },
+    {
+     "type": "text",
+     "text": "Опит 2: ред без име."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO plants (water_ml) VALUES (200);"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  null value in column \"name\" of relation \"plants\" violates not-null constraint\nDETAIL:  Failing row contains (5, null, хол, 200, null)."
+    },
+    {
+     "type": "text",
+     "text": "Опит 3: номер, който вече е зает. После добави един верен ред."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO plants (id, name, water_ml) VALUES (1, 'Мента', 200);\nINSERT INTO plants (name, water_ml) VALUES ('Мента', 200);\nSELECT * FROM plants;"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  duplicate key value violates unique constraint \"plants_pkey\"\nDETAIL:  Key (id)=(1) already exists.\nINSERT 0 1\n id |  name   | room  | water_ml |        note\n----+---------+-------+----------+--------------------\n  1 | Алое    | кухня |      100 |\n  2 | Фикус   | хол   |      300 |\n  3 | Орхидея | хол   |       50 | Полива се в неделя\n  6 | Мента   | хол   |      200 |\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Ментата е с номер 6. Номерата 4 и 5 са изхабени от отхвърлените редове. Виждаш ги в редовете DETAIL. SERIAL взима номер, преди базата да провери реда, и не го връща. Дупките в номерата са нормални.\nПри опит 3 даде номера ръчно, затова SERIAL не взе нов."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ще приеме ли таблицата растение с точно 20 милилитра?",
+       "a": "Да. BETWEEN включва и двете граници. Пробвай с 20, после с 19 и сравни."
+      },
+      {
+       "q": "Защо ментата получи 6, а не 4?",
+       "a": "Двата отхвърлени реда вече бяха взели номерата 4 и 5 от брояча."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: нови правила",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега разширяваш каталога. Изтрий таблицата с DROP TABLE plants; и я създай наново с тези промени:\n1. Нова колона height_cm: височина в сантиметри. Цяло положително число. Може да липсва.\n2. Нова колона in_sun: приема само 'да' или 'не'. Задължителна е и по подразбиране е 'не'.\n3. Правило между две колони: растение, по-високо от 100 см, получава поне 200 милилитра.\nПодсказка: третото правило се пише като отделен ред CHECK след колоните. Помисли за него така: „или е до 100 см, или водата е поне 200“.\nОпитай 7–8 минути и чак тогава гледай решението."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE plants (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(30) NOT NULL,\n  room VARCHAR(30) DEFAULT 'хол',\n  water_ml INT NOT NULL CHECK (water_ml BETWEEN 20 AND 1000),\n  note TEXT,\n  height_cm INT CHECK (height_cm > 0),\n  in_sun VARCHAR(2) NOT NULL DEFAULT 'не' CHECK (in_sun IN ('да', 'не')),\n  CHECK (height_cm <= 100 OR water_ml >= 200)\n);"
+    },
+    {
+     "type": "text",
+     "text": "Новите редове:\nheight_cm INT CHECK (height_cm > 0) спира нула и отрицателни числа. Празна стойност минава.\nin_sun VARCHAR(2) побира двете думи. IN изброява позволените стойности.\nПоследният CHECK гледа две колони. Достатъчно е едната част на OR да е вярна.\nСега го изпитай с висока палма и малко вода, а после с достатъчно вода:"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO plants (name, height_cm, water_ml)\nVALUES ('Палма', 150, 120);\n\nINSERT INTO plants (name, height_cm, water_ml)\nVALUES ('Палма', 150, 500);"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  new row for relation \"plants\" violates check constraint \"plants_check\"\nDETAIL:  Failing row contains (1, Палма, хол, 120, null, 150, не).\nINSERT 0 1"
+    },
+    {
+     "type": "text",
+     "text": "Правилото за две колони се казва plants_check. Втората палма е с id 2, защото първият опит изхаби номер 1. Новата таблица брои отначало."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ще мине ли растение без височина и с 50 милилитра?",
+       "a": "Да. Сравнението с NULL дава неизвестен резултат, а CHECK отхвърля реда само при лъжа. Ако височината трябва да е задължителна, добави NOT NULL."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: двойни кавички около текст. В SQL двойните кавички означават име на колона или таблица. Текстът се огражда с единични."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO plants (name, water_ml) VALUES (\"Босилек\", 150);\n-- ERROR:  column \"Босилек\" does not exist\n\nINSERT INTO plants (name, water_ml) VALUES ('Босилек', 150);\n-- INSERT 0 1"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: пускаш CREATE TABLE втори път. Излиза ERROR:  relation \"plants\" already exists. Виж таблицата с \\d plants. Ако искаш нова и данните не ти трябват, първо DROP TABLE plants;.\nГрешка 3: таблицата „изчезва“. Командата \\d plants казва Did not find any relation named \"plants\". Най-често си в друга база. Напиши \\c greenhouse.\nГрешка 4: дробно число в INT колона. Тук няма никакво съобщение. Числото без кавички се закръгля."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO plants (name, water_ml) VALUES ('Лавандула', 99.7);\n-- INSERT 0 1, но в таблицата пише 100\n\nINSERT INTO plants (name, water_ml) VALUES ('Розмарин', '99.7');\n-- ERROR:  invalid input syntax for type integer: \"99.7\""
+    },
+    {
+     "type": "text",
+     "text": "Ако дробната част е важна, колоната трябва да е NUMERIC.\nГрешка 5: отворена кавичка. Промптът става greenhouse'# и каквото пишеш, влиза в текста. Натисни Ctrl+C и напиши командата отново.\nНакрая излез с \\q. Базата и редовете остават. Следващия път влизаш и пишеш \\c greenhouse."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш ERROR: column \"Мента\" does not exist. Какво поправяш?",
+       "a": "Заменяш двойните кавички около Мента с единични."
+      },
+      {
+       "q": "INSERT минава, но вместо 99.7 в таблицата стои 100. Защо?",
+       "a": "Колоната е INT. PostgreSQL закръгля числото до цяло без предупреждение."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В базата greenhouse създай таблица seeds с колони: id (номер, който се дава автоматично), name (задължително, до 40 символа), packets (цяло число, 0 или повече, по подразбиране 1) и sow_month (цяло число от 1 до 12, задължително). Добави два верни реда, единият без packets. После напиши два лоши реда: с месец 13 и с -2 пакета. Провери с SELECT * FROM seeds; че в таблицата са само верните."
+}

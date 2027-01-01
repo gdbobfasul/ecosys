@@ -1,0 +1,6 @@
++ Safe (HTTP Methods) - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP
++ Why Storing Password Hashes Instead of Cleartext is More Secure  https://techvortex.net/why-storing-password-hashes-instead-of-cleartext-is-more-secure/
+- HTTP  https://en.wikipedia.org/wiki/HTTP
++ What Is Hashing in Cybersecurity? | Microsoft Security  https://www.microsoft.com/en-us/security/business/security-101/what-is-hashing-cybersecurity
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ SQL  https://en.wikipedia.org/wiki/SQL

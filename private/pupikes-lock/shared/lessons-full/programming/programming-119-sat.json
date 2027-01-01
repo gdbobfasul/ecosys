@@ -1,0 +1,237 @@
+{
+ "id": "programming-119-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш: мини API за филми",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко, важното за REST е следното. Адресът назовава ресурса със съществително име: /movies. Методът казва какво правиш с него: GET чете, POST създава, PUT заменя изцяло, PATCH променя част, DELETE изтрива. Колекцията е /movies, а един елемент от нея е /movies/2. Филтрите стоят след въпросителен знак: /movies?year=2023.\nДосега адресите бяха на хартия или водеха към чужд сървър. Сега ще напишеш функция, която играе ролята на сървър. Тя получава метод, адрес и тяло, а връща статус код и данни. Всичко работи в браузъра, без интернет и без инсталации. Така се вижда какво прави един сървър, когато получи твоята заявка."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Заявка",
+      "Какво прави",
+      "Успех"
+     ],
+     "rows": [
+      [
+       "GET /movies",
+       "връща всички филми",
+       "200"
+      ],
+      [
+       "GET /movies/2",
+       "връща филм 2",
+       "200"
+      ],
+      [
+       "POST /movies",
+       "добавя филм",
+       "201"
+      ],
+      [
+       "DELETE /movies/2",
+       "изтрива филм 2",
+       "204"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка films. В нея създай два файла: index.html и api.js. Запиши ги в кодировка UTF-8, за да се четат буквите на кирилица. В index.html сложи кода отдолу. Файлът api.js засега остава празен."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Филми API</title>\n</head>\n<body>\n  <p>Отвори конзолата с F12.</p>\n  <script src=\"api.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: meta charset казва на браузъра как да чете буквите. Абзацът е само напомняне къде да гледаш. Тагът script зарежда api.js. Отвори index.html с двоен клик, натисни F12 и избери Console. След всяка промяна в api.js записвай файла и презареждай страницата с F5. Презареждането връща данните в началното им състояние, защото те живеят само в паметта."
+    }
+   ]
+  },
+  {
+   "title": "Данните и разчитането на адреса",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Един сървър първо трябва да разбере адреса. От /movies/2 му трябват две неща: името на ресурса (movies) и номерът (2). Напиши това в api.js."
+    },
+    {
+     "type": "code",
+     "text": "const movies = [\n  { id: 1, title: 'Маяк', year: 2019 },\n  { id: 2, title: 'Тих град', year: 2023 }\n];\nlet nextId = 3;\n\nfunction parsePath(path) {\n  const [route, query] = path.split('?');\n  const parts = route.split('/');\n  return {\n    name: parts[1],\n    id: Number(parts[2]),\n    hasId: parts.length > 2,\n    query: query\n  };\n}\n\nconsole.log(parsePath('/movies/2'));"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение ред по ред:\nmovies е масивът, който замества базата данни.\nnextId пази номера за следващия нов филм. Сървърът раздава номерата, клиентът не ги избира.\npath.split('?') реже адреса на две: пътя и филтъра. Ако няма въпросителен знак, query е undefined.\nroute.split('/') за /movies/2 дава ['', 'movies', '2']. Първият елемент е празен, защото адресът започва с наклонена черта.\nNumber(parts[2]) превръща низа '2' в числото 2.\nhasId показва дали адресът сочи един елемент или цялата колекция."
+    },
+    {
+     "type": "code",
+     "text": "{name: 'movies', id: 2, hasId: true, query: undefined}"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени адреса в последния ред на '/movies' и презареди. Полето id става NaN (не е число), а hasId става false. После опитай с '/movies?year=2023' и виж какво има в query. Накрая изтрий реда с console.log."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "метод, адрес, тяло"
+      },
+      {
+       "title": "Разчитане",
+       "text": "име, номер, филтър"
+      },
+      {
+       "title": "Ресурс",
+       "text": "непознато име дава 404"
+      },
+      {
+       "title": "Колекция или елемент",
+       "text": "гледа се hasId"
+      },
+      {
+       "title": "Метод",
+       "text": "действие и статус код"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Сървърът: метод плюс адрес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега идва главната функция. Добави я в api.js под parsePath. Тя следва стъпките от схемата."
+    },
+    {
+     "type": "code",
+     "text": "function request(method, path, body) {\n  const { name, id, hasId } = parsePath(path);\n  if (name !== 'movies') return { status: 404, data: null };\n  if (!hasId) {\n    if (method === 'GET') return { status: 200, data: movies };\n    if (method === 'POST') {\n      if (!body || !body.title) return { status: 400, data: null };\n      const movie = { id: nextId, title: body.title, year: body.year };\n      nextId++;\n      movies.push(movie);\n      return { status: 201, data: movie };\n    }\n    return { status: 405, data: null };\n  }\n  const index = movies.findIndex(m => m.id === id);\n  if (index === -1) return { status: 404, data: null };\n  if (method === 'GET') return { status: 200, data: movies[index] };\n  if (method === 'DELETE') {\n    movies.splice(index, 1);\n    return { status: 204, data: null };\n  }\n  return { status: 405, data: null };\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървият ред в тялото взема трите части на адреса.\nАко ресурсът не е movies, отговорът е 404.\nБлокът if (!hasId) обслужва колекцията /movies. GET връща всичко. POST първо проверява дали има заглавие. Без заглавие връща 400, тоест невалидна заявка. Иначе създава обект с нов номер, добавя го и връща 201.\n405 означава, че адресът съществува, но този метод не е разрешен за него.\nПод блока работим с един елемент. findIndex връща позицията на филма в масива или -1, ако го няма.\nsplice(index, 1) маха един елемент от тази позиция. Кодът 204 значи успех без съдържание, затова data е null."
+    },
+    {
+     "type": "text",
+     "text": "За да виждаш отговорите, добави накрая помощна функция show и няколко заявки. JSON.stringify превръща данните в текст. Така в конзолата остава точно състоянието към момента на заявката."
+    },
+    {
+     "type": "code",
+     "text": "function show(method, path, body) {\n  const res = request(method, path, body);\n  console.log(method, path, res.status, JSON.stringify(res.data));\n}\n\nshow('GET', '/movies');\nshow('GET', '/movies/2');\nshow('POST', '/movies', { title: 'Север', year: 2025 });\nshow('DELETE', '/movies/1');\nshow('GET', '/movies/1');\nshow('GET', '/movies');"
+    },
+    {
+     "type": "code",
+     "text": "GET /movies 200 [{\"id\":1,\"title\":\"Маяк\",\"year\":2019},{\"id\":2,\"title\":\"Тих град\",\"year\":2023}]\nGET /movies/2 200 {\"id\":2,\"title\":\"Тих град\",\"year\":2023}\nPOST /movies 201 {\"id\":3,\"title\":\"Север\",\"year\":2025}\nDELETE /movies/1 204 null\nGET /movies/1 404 null\nGET /movies 200 [{\"id\":2,\"title\":\"Тих град\",\"year\":2023},{\"id\":3,\"title\":\"Север\",\"year\":2025}]"
+    },
+    {
+     "type": "text",
+     "text": "Виж петия ред. Филм 1 вече е изтрит, затова същият адрес дава 404. Опитай и show('DELETE', '/movies'). Отговорът е 405: цялата колекция не може да се изтрие с тази функция."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: PATCH и филтър по година",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави две неща, преди да прочетеш решението.\nПърво: PATCH /movies/2 с тяло { year: 2024 } сменя само годината. Заглавието остава.\nВторо: GET /movies?year=2025 връща само филмите от 2025 г.\nПодсказка: PATCH отива при методите за един елемент. Филтърът отива при GET за колекцията и използва query."
+    },
+    {
+     "type": "text",
+     "text": "Решение, част 1. Сложи този блок преди последния ред return на функцията request, след блока за DELETE."
+    },
+    {
+     "type": "code",
+     "text": "if (method === 'PATCH') {\n  if (!body) return { status: 400, data: null };\n  if (body.title !== undefined) movies[index].title = body.title;\n  if (body.year !== undefined) movies[index].year = body.year;\n  return { status: 200, data: movies[index] };\n}"
+    },
+    {
+     "type": "text",
+     "text": "Всяко поле се сменя само ако е изпратено. Липсващото поле не се пипа. Точно това отличава PATCH от PUT. Полето id не се чете от тялото, така че клиентът не може да го промени.\nРешение, част 2. Във втория ред на request добави query: const { name, id, hasId, query } = parsePath(path); После замени реда за GET на колекцията с този блок."
+    },
+    {
+     "type": "code",
+     "text": "if (method === 'GET') {\n  if (query === undefined) return { status: 200, data: movies };\n  const [key, value] = query.split('=');\n  if (key !== 'year') return { status: 400, data: null };\n  const found = movies.filter(m => m.year === Number(value));\n  return { status: 200, data: found };\n}"
+    },
+    {
+     "type": "text",
+     "text": "Без филтър връщаме всичко. С филтър query е 'year=2025', а split('=') го дели на key и value. Непознат филтър дава 400. value е низ, затова минава през Number. filter връща нов масив и не променя movies. Адресът си остава /movies.\nДобави тези редове най-долу, след старите заявки."
+    },
+    {
+     "type": "code",
+     "text": "show('PATCH', '/movies/2', { year: 2024 });\nshow('GET', '/movies?year=2025');\nshow('GET', '/movies?year=1990');"
+    },
+    {
+     "type": "code",
+     "text": "PATCH /movies/2 200 {\"id\":2,\"title\":\"Тих град\",\"year\":2024}\nGET /movies?year=2025 200 [{\"id\":3,\"title\":\"Север\",\"year\":2025}]\nGET /movies?year=1990 200 []"
+    },
+    {
+     "type": "text",
+     "text": "Последният ред е важен. Колекцията съществува, само че по този филтър в нея няма нищо. Затова отговорът е 200 с празен масив, а не 404."
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: номерът остава низ. Ако в parsePath напишеш id: parts[2], сравнението m.id === id сравнява число с низ. То винаги е false. Съобщение за грешка няма, но съществуващ филм изглежда изчезнал."
+    },
+    {
+     "type": "code",
+     "text": "GET /movies/2 404 null"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: id: Number(parts[2]).\nГрешка 2: четеш поле от тяло, което липсва. Опитай да смениш проверката в POST на if (!body.title) и извикай show('POST', '/movies'). Скриптът спира."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of undefined (reading 'title')"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението казва: опит да се прочете title от undefined. Оправяне: първо провери самото тяло, if (!body || !body.title).\nГрешка 3: забравен return. Ако в блока за DELETE махнеш реда с return, филмът се изтрива, но изпълнението продължава надолу. Клиентът получава 405 и мисли, че нищо не е станало."
+    },
+    {
+     "type": "code",
+     "text": "DELETE /movies/1 405 null"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: наклонена черта в края. Адресът /movies/ се реже на три части, третата е празна. Number('') е 0, а филм с номер 0 няма, затова идва 404. Пиши адресите без черта накрая.\nСлед всеки опит върни кода в правилния му вид."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо nextId се пази от сървъра, а не се изпраща от клиента?",
+       "a": "Сървърът знае кои номера са заети. Двама клиенти биха могли да изберат един и същ номер."
+      },
+      {
+       "q": "Какъв статус връща request('PUT', '/movies/2') в кода дотук и защо?",
+       "a": "405. Адресът и филмът съществуват, но за PUT няма блок, така че се стига до последния return."
+      },
+      {
+       "q": "Каква е разликата между отговорите на GET /movies/99 и GET /movies?year=1990?",
+       "a": "Първият е 404: търсиш конкретен ресурс, който го няма. Вторият е 200 с []: колекцията съществува, но филтърът не намира нищо."
+      },
+      {
+       "q": "Изтриваш филм с най-големия номер и добавяш нов. Получава ли новият стария номер?",
+       "a": "Не. nextId само расте и не се връща назад. Така стар адрес не започва да сочи друг филм."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в request метод PUT за /movies/{номер}. PUT заменя целия филм: ако липсва title или year, върни 400 и не променяй нищо. При успех запази същия id и върни 200 с новия филм. Провери с три заявки: пълно тяло за /movies/2, тяло само с title (очаква се 400) и пълно тяло за /movies/99 (очаква се 404)."
+}

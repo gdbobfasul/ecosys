@@ -1,0 +1,66 @@
+{
+ "id": "programming-152",
+ "title": "nginx, домейн и HTTPS",
+ "course": "programming",
+ "words": 896,
+ "why": "",
+ "sources": [
+  {
+   "title": "Behind a Proxy - FastAPI",
+   "url": "https://fastapi.tiangolo.com/advanced/behind-a-proxy/",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Can't see FastAPI documentation with 2 main.py and 1 nginx reverse proxy",
+   "url": "https://stackoverflow.com/questions/67402767/cant-see-fastapi-documentation-with-2-main-py-and-1-nginx-reverse-proxy",
+   "used": true
+  },
+  {
+   "title": "FastAPI Nginx Reverse Proxy Setup Guide - CloudMinister",
+   "url": "https://cloudminister.com/blog/fastapi-nginx-reverse-proxy/",
+   "used": true
+  },
+  {
+   "title": "Setting Up a FastAPI Project with NGINX Reverse Proxy on Ubuntu - DEV Community",
+   "url": "https://dev.to/udara_dananjaya/setting-up-a-fastapi-project-with-nginx-reverse-proxy-on-ubuntu-883",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "postman",
+   "caption": "Класически пощенски пощальон, който разпределя писмата по адресите, подобно на ролята на nginx като reverse proxy.",
+   "search": "Postman",
+   "by": "Unknown author Unknown author",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Provincia_de_Buenos_Aires_-_Cartero_en_1920.jpg"
+  },
+  {
+   "id": "security-badge",
+   "caption": "Електронен бейдж за достъп, символизиращ удостоверяването и сигурността, осигурени от HTTPS.",
+   "search": "Security badge",
+   "by": "Errant . Original uploader was ErrantX at en.wikipedia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mobiles.JPG"
+  },
+  {
+   "id": "mailbox",
+   "caption": "Пощенска кутия, която приема входяща кореспонденция, аналогично на сървъра, който приема HTTP заявки.",
+   "search": "Mailbox",
+   "by": "Cathaysblue",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_bank_of_wall_mounted_post_boxes.jpg"
+  }
+ ],
+ "sentences": []
+}

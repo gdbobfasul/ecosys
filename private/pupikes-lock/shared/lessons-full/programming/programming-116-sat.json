@@ -1,0 +1,233 @@
+{
+ "id": "programming-116-sat",
+ "slides": [
+  {
+   "title": "Филмов списък: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко приложение „Филми за гледане“. Добавяш заглавие, с клик го отбелязваш като гледано и филтрираш списъка. Новото е, че приложението помни и избрания филтър. След презареждане виждаш същия изглед, който остави.\nОтдели около 25 минути и пиши кода на компютъра, докато четеш."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Данните живеят в масив. Екранът само ги показва.",
+      "localStorage пази само текст: записваш с JSON.stringify, четеш с JSON.parse.",
+      "getItem връща null, ако ключът го няма.",
+      "След всяка промяна: първо запис, после ново рендиране."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка movies. В нея създай два файла: index.html и app.js. Започни с HTML файла."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Филми за гледане</title>\n  <style>\n    body { font-family: sans-serif; max-width: 400px; margin: 0 auto; }\n    .seen span { text-decoration: line-through; color: gray; }\n    .current { background: gold; }\n  </style>\n</head>\n<body>\n  <form id=\"form\">\n    <input id=\"title\" placeholder=\"Заглавие\">\n    <button>Добави</button>\n  </form>\n  <button id=\"btn-all\">Всички</button>\n  <button id=\"btn-new\">Негледани</button>\n  <button id=\"btn-seen\">Гледани</button>\n  <ul id=\"list\"></ul>\n  <p id=\"counter\"></p>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmeta charset казва на браузъра как да чете кирилицата. meta viewport прави страницата четима на телефон.\nВ style има три правила. body стеснява страницата и я центрира. .seen span зачертава заглавието на гледан филм. .current оцветява бутона на избрания филтър.\nformата съдържа поле и бутон. Бутон във форма я изпраща и при клик, и при Enter.\nТрите бутона имат id, които започват с btn- и завършват с името на филтъра. Това ще спести код след малко.\nscript стои в края на body, за да съществуват елементите, когато кодът тръгне.\nОпит: отвори index.html с двоен клик. Виждаш поле и четири бутона. Още нищо не работи, защото app.js е празен."
+    }
+   ]
+  },
+  {
+   "title": "Данните: четене, запис и филтър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега напиши първата част на app.js. Тук няма нищо видимо. Кодът подготвя данните."
+    },
+    {
+     "type": "code",
+     "text": "const form = document.getElementById('form');\nconst input = document.getElementById('title');\nconst list = document.getElementById('list');\nconst counter = document.getElementById('counter');\n\nlet movies = [];\nconst stored = localStorage.getItem('movies');\nif (stored) {\n  movies = JSON.parse(stored);\n}\nlet filter = localStorage.getItem('movieFilter') || 'all';\n\nfunction save() {\n  localStorage.setItem('movies', JSON.stringify(movies));\n}\n\nfunction getVisible() {\n  if (filter === 'new') {\n    return movies.filter(m => !m.seen);\n  }\n  if (filter === 'seen') {\n    return movies.filter(m => m.seen);\n  }\n  return movies;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите четири реда намират елементите веднъж и ги пазят в константи.\nlet movies = [] е началният празен списък. Пишем let, защото по-късно може да заменим целия масив.\nstored получава текста от localStorage или null. Ако има текст, JSON.parse го превръща в масив.\nЗа филтъра няма нужда от JSON.parse, защото той е обикновен текст. Операторът || взема дясната стойност, ако лявата е null. Така при първо отваряне filter е 'all'.\nsave записва целия масив под ключа 'movies'.\ngetVisible връща само филмите за показване. При 'new' остават тези със seen: false. При 'seen' остават гледаните. Иначе връща всичко. Масивът movies не се променя, защото filter прави нов масив."
+    },
+    {
+     "type": "text",
+     "text": "Опит: запиши файла, презареди страницата и отвори конзолата с F12. Напиши редовете един по един."
+    },
+    {
+     "type": "code",
+     "text": "filter\n// 'all'\nmovies\n// []\ngetVisible()\n// []"
+    },
+    {
+     "type": "text",
+     "text": "Ако вместо това видиш червена грешка, прочети номера на реда вдясно от нея. Най-често причината е липсваща скоба или кавичка."
+    }
+   ]
+  },
+  {
+   "title": "Рендиране и събития: приложението оживява",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави под досегашния код функцията render. Тя изчертава списъка, брояча и избрания бутон."
+    },
+    {
+     "type": "code",
+     "text": "function render() {\n  list.innerHTML = '';\n  getVisible().forEach(movie => {\n    const li = document.createElement('li');\n    const span = document.createElement('span');\n    span.textContent = movie.name;\n    if (movie.seen) {\n      li.classList.add('seen');\n    }\n    span.addEventListener('click', () => {\n      movie.seen = !movie.seen;\n      save();\n      render();\n    });\n    li.appendChild(span);\n    list.appendChild(li);\n  });\n  const left = movies.filter(m => !m.seen).length;\n  counter.textContent = `Негледани: ${left}`;\n  ['all', 'new', 'seen'].forEach(name => {\n    const button = document.getElementById('btn-' + name);\n    button.classList.toggle('current', name === filter);\n  });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Под нея добави последната част: събитията и първото рендиране."
+    },
+    {
+     "type": "code",
+     "text": "form.addEventListener('submit', event => {\n  event.preventDefault();\n  const name = input.value.trim();\n  if (name === '') return;\n  movies.push({ id: Date.now(), name: name, seen: false });\n  save();\n  render();\n  input.value = '';\n});\n\n['all', 'new', 'seen'].forEach(name => {\n  document.getElementById('btn-' + name).addEventListener('click', () => {\n    filter = name;\n    localStorage.setItem('movieFilter', filter);\n    render();\n  });\n});\n\nrender();"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nrender първо изчиства списъка. После за всеки видим филм прави li и span. Кликът върху заглавието обръща seen: true става false и обратно.\nleft брои негледаните в целия масив, затова не зависи от филтъра.\nclassList.toggle с втори аргумент добавя класа при true и го маха при false.\nПри submit preventDefault спира презареждането. trim маха интервалите в краищата. Празно заглавие не се добавя.\nПоследният ред render() показва записаното още при отварянето."
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави „Аватар“ и „Шрек“. После кликни върху „Шрек“. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "• Аватар\n• Шрек          (зачертан и сив)\nНегледани: 1"
+    }
+   ]
+  },
+  {
+   "title": "Проверка след презареждане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега идва най-важният тест. Натисни бутона „Гледани“. В списъка остава само „Шрек“, а бутонът става жълт. Натисни F5.\nСлед презареждането пак виждаш само „Шрек“ и жълт бутон „Гледани“. Приложението помни и данните, и изгледа.\nОтвори DevTools, раздел Application (във Firefox е Storage), после Local Storage. Там има два ключа:"
+    },
+    {
+     "type": "code",
+     "text": "movieFilter   seen\nmovies        [{\"id\":1798800000000,\"name\":\"Аватар\",\"seen\":false},\n               {\"id\":1798800005000,\"name\":\"Шрек\",\"seen\":true}]"
+    },
+    {
+     "type": "text",
+     "text": "Числата за id при теб ще са други, защото идват от часа на добавяне.\nЗабележи разликата: movieFilter е гол текст, а movies е JSON. Затова само вторият ключ минава през JSON.parse.\nЕто какво става при всяко действие:"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Действие",
+       "text": "Клик или Enter"
+      },
+      {
+       "title": "Промяна",
+       "text": "Сменя се movies или filter"
+      },
+      {
+       "title": "Запис",
+       "text": "setItem в localStorage"
+      },
+      {
+       "title": "Екран",
+       "text": "render изчертава наново"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: изтрий ключа movieFilter от DevTools и презареди. Филтърът се връща на „Всички“, а филмите си остават. Двата ключа са независими.\nОще един опит: избери „Негледани“ и кликни върху „Аватар“. Той изчезва веднага, защото вече е гледан и не минава филтъра. Отвори „Всички“ и ще го намериш зачертан."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо филтърът се чете без JSON.parse?",
+       "a": "Записан е като обикновен текст, например seen. JSON.parse('seen') би хвърлил грешка, защото това не е валиден JSON."
+      },
+      {
+       "q": "Защо броячът не се променя, когато смениш филтъра?",
+       "a": "Брои от целия масив movies, а филтърът влияе само на това, което връща getVisible."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: изчистване на гледаните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени приложението без да гледаш надолу. Имаш около 7 минути.\nДобави бутон „Изчисти гледаните“. Той трябва да маха всички гледани филми, включително от localStorage. Когато няма гледани, бутонът да е неактивен.\nПодсказка: filter може да върне списък само с негледаните. Неактивен бутон става със свойството disabled, което приема true или false.\nПърво опитай. После сравни с решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение, стъпка 1. В index.html добави бутона веднага под реда с counter:"
+    },
+    {
+     "type": "code",
+     "text": "<button id=\"btn-clear\">Изчисти гледаните</button>"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. В app.js, преди последния ред render(), добави слушател:"
+    },
+    {
+     "type": "code",
+     "text": "document.getElementById('btn-clear').addEventListener('click', () => {\n  movies = movies.filter(m => !m.seen);\n  save();\n  render();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. Вътре в render, точно след реда с counter.textContent, добави:"
+    },
+    {
+     "type": "code",
+     "text": "document.getElementById('btn-clear').disabled = left === movies.length;"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи:\nfilter връща нов масив само с негледаните и го присвояваме на movies. Затова movies е с let.\nsave записва по-късия масив върху стария текст. Без този ред гледаните филми се връщат след F5.\nleft е броят на негледаните. Ако е равен на дължината на целия масив, значи гледани няма и бутонът се изключва. При празен списък 0 === 0 също дава true.\nОпит: отбележи един филм, натисни бутона и презареди. Филмът не се връща, а бутонът е сив."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: script е преместен в head. Опитай: сложи реда със script под title и презареди. В конзолата излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null\n(reading 'addEventListener')"
+    },
+    {
+     "type": "text",
+     "text": "Кодът тръгва, преди браузърът да стигне до формата, и form е null. Оправяне: върни script в края на body.\nГрешка 2: запис без JSON.stringify. Опитай: в save напиши localStorage.setItem('movies', movies). Остави точно един филм в списъка, кликни върху него и презареди. Chrome показва:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught SyntaxError: \"[object Object]\" is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "Масивът се превръща в текста [object Object] и данните се губят. Оправяне: върни JSON.stringify. Развалената стойност обаче още е записана, затова напиши в конзолата localStorage.removeItem('movies') и презареди.\nГрешка 3: различни имена на ключа, например запис в 'movies' и четене от 'movie'. Тук няма червено съобщение. Списъкът просто е празен след F5. Провери ключовете в Application.\nГрешка 4: липсва render() след смяна на filter. Кликът изглежда без ефект, но след F5 изгледът е сменен. Това показва, че записът работи, а екранът не е обновен."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща JSON.parse(null)?",
+       "a": "Връща null без грешка. Проблемът идва по-късно, например при movies.filter, защото null няма такъв метод."
+      },
+      {
+       "q": "Списъкът е празен след F5, а в конзолата няма грешки. Какво проверяваш първо?",
+       "a": "Дали в Application има стойност и дали ключът при запис и при четене е изписан еднакво."
+      },
+      {
+       "q": "Защо след „Изчисти гледаните“ трябва save()?",
+       "a": "Промяната е само в паметта. Без запис localStorage пази стария масив и той се връща при презареждане."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави до всеки филм бутон „X“, който трие само този филм. Трий по id с filter, после извикай save() и render(). Провери, че изтритият филм не се връща след F5 и че триенето работи правилно и при филтър „Гледани“."
+}
