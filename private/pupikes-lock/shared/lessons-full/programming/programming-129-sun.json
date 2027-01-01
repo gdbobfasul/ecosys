@@ -1,0 +1,231 @@
+{
+ "id": "programming-129-sun",
+ "slides": [
+  {
+   "title": "Турнири в клуба: задачи 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът организира турнири. Един играч може да участва в много турнири. Един турнир има много играчи. Ще построиш базата задача по задача, затова ги реши по ред.\nПърво направи нова база."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE club;\n\\c club"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Играчите.\nСъздай таблица players с номер и прякор (nickname). Прякорът е задължителен и не се повтаря. Добави Vex, Mira и Kiro в този ред. Изведи всички редове.\nПодсказка: SERIAL PRIMARY KEY за номера, NOT NULL UNIQUE за прякора."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Турнирите.\nСъздай таблица tournaments с номер, име (title), такса (fee) и брой места (seats). Таксата може да е 0, но не и отрицателна. Местата са повече от 0. Добави в този ред: „Шах блиц“ с такса 3.00 и 8 места, „Футболна купа“ с такса 5.00 и 16 места, „Пъзел спринт“ с такса 0 и 10 места.\nПодсказка: таксата е DECIMAL(10,2), а ограниченията са с CHECK."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Записванията.\nСъздай таблица registrations, която свързва турнири и играчи. Пази и платената сума (paid). Един играч не може да се запише два пъти за един турнир. При изтриване на турнир записванията за него се трият. Играч със записвания не бива да се изтрива.\nПодсказка: съставен първичен ключ и два външни ключа. Само единият е с ON DELETE CASCADE."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE players (\n    id SERIAL PRIMARY KEY,\n    nickname VARCHAR(30) NOT NULL UNIQUE\n);\nINSERT INTO players (nickname) VALUES ('Vex'), ('Mira'), ('Kiro');\nSELECT * FROM players ORDER BY id;"
+    },
+    {
+     "type": "code",
+     "text": " id | nickname\n----+----------\n  1 | Vex\n  2 | Mira\n  3 | Kiro\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "UNIQUE пази от два еднакви прякора. Ако опиташ да добавиш Vex отново, получаваш duplicate key value violates unique constraint \"players_nickname_key\".\nРешение 2."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE tournaments (\n    id SERIAL PRIMARY KEY,\n    title VARCHAR(50) NOT NULL,\n    fee DECIMAL(10,2) NOT NULL CHECK (fee >= 0),\n    seats INT NOT NULL CHECK (seats > 0)\n);\nINSERT INTO tournaments (title, fee, seats) VALUES\n    ('Шах блиц', 3.00, 8),\n    ('Футболна купа', 5.00, 16),\n    ('Пъзел спринт', 0, 10);"
+    },
+    {
+     "type": "text",
+     "text": "Излиза CREATE TABLE и INSERT 0 3. fee >= 0 допуска безплатен турнир. seats > 0 не допуска турнир без места.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE registrations (\n    tournament_id INT NOT NULL,\n    player_id INT NOT NULL,\n    paid DECIMAL(10,2) NOT NULL CHECK (paid >= 0),\n    PRIMARY KEY (tournament_id, player_id),\n    FOREIGN KEY (tournament_id)\n        REFERENCES tournaments(id) ON DELETE CASCADE,\n    FOREIGN KEY (player_id) REFERENCES players(id)\n);"
+    },
+    {
+     "type": "text",
+     "text": "Двойката tournament_id и player_id е уникална. Външният ключ към players е без ON DELETE, затова изтриването на записан играч се отказва. paid пази колко е платено тогава, дори таксата по-късно да се промени."
+    }
+   ]
+  },
+  {
+   "title": "Заявки и промени: задачи 4 до 7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Кой къде играе.\nЗапиши Vex и Mira за шаха с по 3.00. Запиши Vex за футбола с 5.00, а Kiro с отстъпка за 4.00. После изведи име на турнира, прякор и платена сума. Подреди по номер на турнира, а после по прякор.\nПодсказка: тръгни от registrations и направи два JOIN."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Отчет за всеки турнир.\nЗа всеки турнир изведи името, броя записани, свободните места и събраната сума. Турнир без записани също трябва да излезе.\nПодсказка: LEFT JOIN запазва всички редове от лявата таблица. Брой с COUNT(r.player_id), за да получиш 0 при празен турнир."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Редовните участници.\nИзведи прякорите на хората, записани за поне 2 турнира, и броя на турнирите им.\nПодсказка: GROUP BY по играч, а условието за броя е в HAVING."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Напускане на клуба.\nVex напуска. Първо опитай да изтриеш само реда от players и прочети грешката. После в транзакция изтрий записванията и реда за Vex. Провери броя на редовете в двете таблици. Накрая отмени всичко, за да запазиш данните.\nПодсказка: първо се трият редовете, които сочат към играча. Последната команда е ROLLBACK."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Таблица",
+      "Какво пази",
+      "Ключ"
+     ],
+     "rows": [
+      [
+       "players",
+       "играчи",
+       "id"
+      ],
+      [
+       "tournaments",
+       "турнири",
+       "id"
+      ],
+      [
+       "registrations",
+       "кой къде е записан",
+       "tournament_id + player_id"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4 и 5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO registrations (tournament_id, player_id, paid) VALUES\n    (1, 1, 3.00), (1, 2, 3.00), (2, 1, 5.00), (2, 3, 4.00);\n\nSELECT t.title, p.nickname, r.paid\nFROM registrations r\nJOIN tournaments t ON r.tournament_id = t.id\nJOIN players p ON r.player_id = p.id\nORDER BY t.id, p.nickname;"
+    },
+    {
+     "type": "code",
+     "text": "     title     | nickname | paid\n---------------+----------+------\n Шах блиц      | Mira     | 3.00\n Шах блиц      | Vex      | 3.00\n Футболна купа | Kiro     | 4.00\n Футболна купа | Vex      | 5.00\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "registrations съдържа само номера. Двата JOIN ги превръщат в имена. ORDER BY подрежда първо по турнир, а вътре в него по прякор.\nРешение 5."
+    },
+    {
+     "type": "code",
+     "text": "SELECT t.title,\n       COUNT(r.player_id) AS players,\n       t.seats - COUNT(r.player_id) AS free,\n       SUM(r.paid) AS total\nFROM tournaments t\nLEFT JOIN registrations r ON r.tournament_id = t.id\nGROUP BY t.id, t.title, t.seats\nORDER BY t.id;"
+    },
+    {
+     "type": "code",
+     "text": "     title     | players | free | total\n---------------+---------+------+-------\n Шах блиц      |       2 |    6 |  6.00\n Футболна купа |       2 |   14 |  9.00\n Пъзел спринт  |       0 |   10 |\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "LEFT JOIN запазва пъзела, въпреки че за него няма записвания. Колоните от registrations там са NULL. COUNT(r.player_id) не брои NULL и дава 0. SUM няма какво да събере и връща NULL, който psql показва като празно.\nОпит: смени COUNT(r.player_id) с COUNT(*) на двете места. Пъзелът ще покаже 1 играч и 9 места, защото COUNT(*) брои и празния ред."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 6 и 7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 6."
+    },
+    {
+     "type": "code",
+     "text": "SELECT p.nickname, COUNT(*) AS tournaments_count\nFROM players p\nJOIN registrations r ON r.player_id = p.id\nGROUP BY p.id, p.nickname\nHAVING COUNT(*) >= 2;"
+    },
+    {
+     "type": "code",
+     "text": " nickname | tournaments_count\n----------+-------------------\n Vex      |                 2\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "GROUP BY прави по една група за всеки играч. HAVING оставя групите с поне 2 реда. WHERE не става тук, защото филтрира редовете преди групирането.\nРешение 7. Първо опитът, който не минава."
+    },
+    {
+     "type": "code",
+     "text": "DELETE FROM players WHERE id = 1;\n\nERROR:  update or delete on table \"players\" violates foreign key constraint \"registrations_player_id_fkey\" on table \"registrations\"\nDETAIL:  Key (id)=(1) is still referenced from table \"registrations\"."
+    },
+    {
+     "type": "text",
+     "text": "Грешката казва, че записванията още сочат към играч 1. Оправянето е да ги изтриеш преди него."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nDELETE FROM registrations WHERE player_id = 1;\nDELETE FROM players WHERE id = 1;\nSELECT COUNT(*) FROM players;\nSELECT COUNT(*) FROM registrations;\nROLLBACK;"
+    },
+    {
+     "type": "code",
+     "text": "BEGIN\nDELETE 2\nDELETE 1\n count\n-------\n     2\n(1 row)\n\n count\n-------\n     2\n(1 row)\n\nROLLBACK"
+    },
+    {
+     "type": "text",
+     "text": "Вътре в транзакцията виждаш резултата от изтриването. След ROLLBACK играчите пак са 3, а записванията са 4. Провери го с два нови SELECT."
+    }
+   ]
+  },
+  {
+   "title": "Бърз преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас, преди да отвориш отговора. При колебание пусни опит в базата club и го отмени с ROLLBACK."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо registrations е отделна таблица?",
+       "a": "Връзката между играчи и турнири е много към много. Всеки ред в междинната таблица свързва един играч с един турнир."
+      },
+      {
+       "q": "Какво спира двойното записване за един турнир?",
+       "a": "Съставният първичен ключ (tournament_id, player_id). Втори ред със същата двойка дава грешка за повторен ключ."
+      },
+      {
+       "q": "Защо пазиш paid, след като има fee?",
+       "a": "fee е текущата такса, а paid е реално платеното. Kiro плаща 4.00 при такса 5.00."
+      },
+      {
+       "q": "Какво става със записванията, ако изтриеш турнир?",
+       "a": "Трият се заедно с него, защото външният ключ към tournaments е с ON DELETE CASCADE. Играчите остават."
+      },
+      {
+       "q": "Кога ползваш LEFT JOIN вместо JOIN?",
+       "a": "Когато искаш всички редове от лявата таблица, дори без съответствие в дясната. Пример: турнир без записани."
+      },
+      {
+       "q": "Каква е разликата между WHERE и HAVING?",
+       "a": "WHERE филтрира отделните редове преди групирането. HAVING филтрира готовите групи, например по COUNT(*)."
+      },
+      {
+       "q": "Ограничението PRIMARY KEY спира ли записването, когато местата свършат?",
+       "a": "Не. То пази само от повторение на двойката. seats е обикновено число в друга таблица и в тази схема трябва да провериш свободните места преди записване."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В базата club създай индекс върху registrations(player_id) с име idx_registrations_player. После изведи за всеки записан играч прякора и общо платената сума, подредени от най-голямата към най-малката. Провери резултата си: Vex 8.00, Kiro 4.00, Mira 3.00. Накрая напиши с едно изречение защо индексът е по player_id (подсказка: виж коя колона е първа в съставния ключ)."
+}

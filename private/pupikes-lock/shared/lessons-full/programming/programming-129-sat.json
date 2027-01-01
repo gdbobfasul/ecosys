@@ -1,0 +1,289 @@
+{
+ "id": "programming-129-sat",
+ "slides": [
+  {
+   "title": "Поръчка, която се записва изцяло или никак",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече имаш модел за магазин с таблици, ключове и връзки. Сега ще го накараш да работи. Ще приемаш поръчки в малка пекарна.\nЕдна поръчка прави три неща. Записва кой поръчва, записва какво поръчва и намалява наличността. Ако мине само част от тях, данните стават грешни. Например стоката намалява, а поръчка няма.\nЗатова трите неща влизат в една транзакция. Освен това базата ще пази наличността да не падне под нула."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Транзакция: BEGIN започва, COMMIT записва всичко, ROLLBACK отменя всичко.",
+      "CHECK: условие, което всеки ред трябва да изпълнява.",
+      "order_items: междинната таблица между поръчки и продукти.",
+      "Цената в order_items: цената в момента на покупката."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "customers ──< orders ──< order_items >── products"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "BEGIN",
+       "text": "Започваш транзакцията."
+      },
+      {
+       "title": "Поръчка",
+       "text": "Нов ред в orders."
+      },
+      {
+       "title": "Редове",
+       "text": "Продуктите отиват в order_items."
+      },
+      {
+       "title": "Склад",
+       "text": "UPDATE намалява stock."
+      },
+      {
+       "title": "Край",
+       "text": "COMMIT при успех, ROLLBACK при грешка."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори psql и пиши командите заедно с текста. Всяка SQL команда завършва с точка и запетая. Командите, които започват с \\, са за самия psql и нямат нужда от нея."
+    }
+   ]
+  },
+  {
+   "title": "Таблиците и началните данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи отделна база, за да не пипаш старите си таблици."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE bakery;\n\\c bakery"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE customers (\n    id SERIAL PRIMARY KEY,\n    name VARCHAR(50) NOT NULL\n);\nCREATE TABLE products (\n    id SERIAL PRIMARY KEY,\n    name VARCHAR(50) NOT NULL UNIQUE,\n    price DECIMAL(10,2) NOT NULL CHECK (price > 0),\n    stock INT NOT NULL CHECK (stock >= 0)\n);\nCREATE TABLE orders (\n    id SERIAL PRIMARY KEY,\n    customer_id INT NOT NULL,\n    FOREIGN KEY (customer_id) REFERENCES customers(id)\n);\nCREATE TABLE order_items (\n    order_id INT NOT NULL,\n    product_id INT NOT NULL,\n    qty INT NOT NULL CHECK (qty > 0),\n    price DECIMAL(10,2) NOT NULL,\n    PRIMARY KEY (order_id, product_id),\n    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,\n    FOREIGN KEY (product_id) REFERENCES products(id)\n);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nid SERIAL PRIMARY KEY дава номер на всеки нов ред.\nCHECK (price > 0) спира нулева или отрицателна цена.\nCHECK (stock >= 0) е пазачът на склада. Наличност 0 е позволена, -1 не е.\nFOREIGN KEY в orders изисква клиентът да съществува.\nPRIMARY KEY (order_id, product_id) позволява един продукт само веднъж в дадена поръчка.\nON DELETE CASCADE трие редовете на поръчката заедно с нея.\nРедът на създаване е важен: първо таблиците, към които сочат външните ключове.\nСлед всяка команда излиза CREATE TABLE."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO customers (name) VALUES ('Ани'), ('Борис');\nINSERT INTO products (name, price, stock) VALUES\n    ('Кифла', 1.20, 20),\n    ('Баница', 2.50, 8),\n    ('Козунак', 6.00, 3);\nSELECT * FROM products ORDER BY id;"
+    },
+    {
+     "type": "code",
+     "text": "INSERT 0 2\nINSERT 0 3\n id |  name   | price | stock\n----+---------+-------+-------\n  1 | Кифла   |  1.20 |    20\n  2 | Баница  |  2.50 |     8\n  3 | Козунак |  6.00 |     3\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: накарай склада да стане отрицателен."
+    },
+    {
+     "type": "code",
+     "text": "UPDATE products SET stock = -1 WHERE id = 1;\n\nERROR:  new row for relation \"products\" violates check constraint \"products_stock_check\"\nDETAIL:  Failing row contains (1, Кифла, 1.20, -1)."
+    },
+    {
+     "type": "text",
+     "text": "Базата отказва промяната и кифлите остават 20. Цените в примера са в евро."
+    }
+   ]
+  },
+  {
+   "title": "Първата поръчка стъпка по стъпка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ани купува 3 кифли и 1 баница. Пиши командите една по една и гледай отговора след всяка."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nINSERT INTO orders (customer_id) VALUES (1);\nSELECT MAX(id) FROM orders;"
+    },
+    {
+     "type": "code",
+     "text": "BEGIN\nINSERT 0 1\n max\n-----\n   1\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "BEGIN отваря транзакцията. INSERT създава поръчката за клиент 1. SELECT MAX(id) показва номера ѝ. Той ти трябва за редовете.\nТози начин става за упражнение, в което само ти пишеш в базата. При много потребители най-големият номер може да е на чужда поръчка."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO order_items (order_id, product_id, qty, price)\nVALUES (1, 1, 3, 1.20), (1, 2, 1, 2.50);\nUPDATE products SET stock = stock - 3 WHERE id = 1;\nUPDATE products SET stock = stock - 1 WHERE id = 2;\nCOMMIT;"
+    },
+    {
+     "type": "code",
+     "text": "INSERT 0 2\nUPDATE 1\nUPDATE 1\nCOMMIT"
+    },
+    {
+     "type": "text",
+     "text": "Първата команда записва два реда с цените от този момент. stock = stock - 3 смята от текущата стойност, така че не е нужно да знаеш колко има. UPDATE 1 значи, че е променен един ред. COMMIT прави всичко окончателно.\nСега провери склада и сумата."
+    },
+    {
+     "type": "code",
+     "text": "SELECT name, stock FROM products ORDER BY id;\nSELECT SUM(qty * price) AS total\nFROM order_items WHERE order_id = 1;"
+    },
+    {
+     "type": "code",
+     "text": "  name   | stock\n---------+-------\n Кифла   |    17\n Баница  |     7\n Козунак |     3\n(3 rows)\n\n total\n-------\n  6.10\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "Сметката е 3 × 1.20 + 1 × 2.50 = 6.10.\nОпит: вдигни цената на кифлата и виж дали старата сума се променя."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nUPDATE products SET price = 9.99 WHERE id = 1;\nSELECT SUM(qty * price) AS total\nFROM order_items WHERE order_id = 1;\nROLLBACK;"
+    },
+    {
+     "type": "text",
+     "text": "Сумата пак е 6.10, защото идва от order_items. ROLLBACK връща старата цена на кифлата."
+    }
+   ]
+  },
+  {
+   "title": "Когато стоката не стига",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Борис иска 5 козунака, а има само 3. Направи поръчката както преди и виж какво ще стане."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nINSERT INTO orders (customer_id) VALUES (2);\nSELECT MAX(id) FROM orders;      -- излиза 2\nINSERT INTO order_items (order_id, product_id, qty, price)\nVALUES (2, 3, 5, 6.00);\nUPDATE products SET stock = stock - 5 WHERE id = 3;"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  new row for relation \"products\" violates check constraint \"products_stock_check\"\nDETAIL:  Failing row contains (3, Козунак, 6.00, -2)."
+    },
+    {
+     "type": "text",
+     "text": "UPDATE опитва да направи 3 - 5 = -2. CHECK не позволява това. Поръчката и редът ѝ вече са вмъкнати, но още не са записани окончателно. Транзакцията е в състояние на грешка.\nОпитай да напишеш COMMIT."
+    },
+    {
+     "type": "code",
+     "text": "COMMIT;\n\nROLLBACK"
+    },
+    {
+     "type": "text",
+     "text": "Искаш COMMIT, а PostgreSQL отговаря ROLLBACK. Така ти казва, че е отменил всичко. Провери."
+    },
+    {
+     "type": "code",
+     "text": "SELECT COUNT(*) FROM orders;\nSELECT stock FROM products WHERE id = 3;"
+    },
+    {
+     "type": "code",
+     "text": " count\n-------\n     1\n(1 row)\n\n stock\n-------\n     3\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "Остава само поръчката на Ани и козунаците са си 3. Полуготова поръчка няма.\nТова е ползата от двете защити заедно. CHECK открива проблема, а транзакцията отменя и стъпките преди него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво щеше да стане без BEGIN?",
+       "a": "Всяка команда щеше да се запише веднага. Поръчката и редът за 5 козунака щяха да останат, а само UPDATE щеше да се провали. В базата щеше да има поръчка, която не можеш да изпълниш."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: нова поръчка за Борис",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Борис променя желанието си: 2 козунака и 4 кифли.\nНапиши цялата транзакция без да гледаш решението. После изведи всички поръчки с името на клиента и сумата. Внимавай с номера на новата поръчка: прочети го от базата, не го предполагай."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nINSERT INTO orders (customer_id) VALUES (2);\nSELECT MAX(id) FROM orders;      -- излиза 3\nINSERT INTO order_items (order_id, product_id, qty, price)\nVALUES (3, 3, 2, 6.00), (3, 1, 4, 1.20);\nUPDATE products SET stock = stock - 2 WHERE id = 3;\nUPDATE products SET stock = stock - 4 WHERE id = 1;\nCOMMIT;"
+    },
+    {
+     "type": "text",
+     "text": "Номерът е 3, а не 2. SERIAL не връща вече раздадените номера, дори след ROLLBACK. Дупката е нормална и не е грешка. Ако при теб номерът е друг, ползвай него."
+    },
+    {
+     "type": "code",
+     "text": "SELECT o.id, c.name, SUM(oi.qty * oi.price) AS total\nFROM orders o\nJOIN customers c ON o.customer_id = c.id\nJOIN order_items oi ON oi.order_id = o.id\nGROUP BY o.id, c.name\nORDER BY o.id;"
+    },
+    {
+     "type": "code",
+     "text": " id | name  | total\n----+-------+-------\n  1 | Ани   |  6.10\n  3 | Борис | 16.80\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "FROM orders o дава кратко име o на таблицата. Първият JOIN добавя името на клиента. Вторият добавя редовете на поръчката. GROUP BY събира редовете на всяка поръчка в един, а SUM смята сумата: 2 × 6.00 + 4 × 1.20 = 16.80.\nСега козунакът има наличност 1, а кифлите са 13."
+    }
+   ]
+  },
+  {
+   "title": "Най-честите грешки и как се оправят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първа грешка: продължаваш да пишеш след грешка в транзакция."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  current transaction is aborted, commands ignored until end of transaction block"
+    },
+    {
+     "type": "text",
+     "text": "Напиши ROLLBACK; и започни отначало с BEGIN.\nВтора грешка: добавяш втори ред за продукт, който вече е в поръчката."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO order_items VALUES (1, 1, 1, 1.20);\n\nERROR:  duplicate key value violates unique constraint \"order_items_pkey\"\nDETAIL:  Key (order_id, product_id)=(1, 1) already exists."
+    },
+    {
+     "type": "text",
+     "text": "Оправя се с UPDATE на qty в съществуващия ред. В истинска поръчка намаляваш и склада в същата транзакция.\nТрета грешка: UPDATE без WHERE. Командата UPDATE products SET stock = stock - 1; намалява всички продукти и отговаря UPDATE 3. В транзакция можеш да я отмениш с ROLLBACK. Преди COMMIT гледай броя на променените редове.\nЧетвърта грешка: грешен номер на поръчка. Ако такава поръчка няма, външният ключ спира реда."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  insert or update on table \"order_items\" violates foreign key constraint \"order_items_order_id_fkey\""
+    },
+    {
+     "type": "text",
+     "text": "По-опасно е, ако сбъркаш с номера на друга, съществуваща поръчка. Тогава грешка няма. Затова винаги чети номера от базата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо трите стъпки на поръчката са в една транзакция?",
+       "a": "За да се запишат всичките или нито една. Иначе може да остане поръчка без намалена наличност или обратното."
+      },
+      {
+       "q": "Защо CHECK (stock >= 0), а не CHECK (stock > 0)?",
+       "a": "Последната бройка трябва да може да се продаде. След това наличността е 0, а това е вярна стойност."
+      },
+      {
+       "q": "Какво означава отговорът ROLLBACK, когато пишеш COMMIT?",
+       "a": "В транзакцията е имало грешка. PostgreSQL отменя всички промени в нея и нищо не се записва."
+      },
+      {
+       "q": "Защо сумата на старата поръчка не се променя, когато кифлата поскъпне?",
+       "a": "Сумата се смята от price в order_items. Там стои цената от момента на покупката."
+      },
+      {
+       "q": "Защо след отменена поръчка номерата прескачат?",
+       "a": "Номерът от SERIAL се взима при вмъкването и не се връща при ROLLBACK. Номерата са уникални, без да са задължително поредни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Борис отказва поръчка номер 3 (ползвай своя номер, ако е друг). В една транзакция върни 2 козунака и 4 кифли в склада и изтрий поръчката от orders. Редовете в order_items трябва да изчезнат заради ON DELETE CASCADE. После провери: козунакът е с наличност 3, кифлите са 17, а в orders остава само поръчката на Ани."
+}

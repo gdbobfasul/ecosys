@@ -1,0 +1,221 @@
+{
+ "id": "programming-128-sat",
+ "slides": [
+  {
+   "title": "Какво да помниш и какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук ще правиш нещата с ръцете си. Отвори psql, свържи се с твоя учебна база и пиши всяка заявка, докато четеш. Предвиди около 25 минути."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Нормализация: всеки факт се пази на едно място. Таблиците се свързват с ключове.",
+      "Транзитивна зависимост: колона зависи от друга колона, която не е ключ. Изнасяш двете в отделна таблица.",
+      "Индекс: отделна структура за по-бързо търсене. Плаща се с място и с по-бавен запис.",
+      "PRIMARY KEY получава индекс автоматично. Колоната с REFERENCES не получава."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Новото днес: ще пренесеш „плоска“ таблица в нормализирани таблици и ще провериш с JOIN, че нищо не се е изгубило. Примерът е малка библиотека, която записва кой коя книга е взел."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Плоска таблица",
+       "text": "Читател, телефон, книга и автор на всеки ред"
+      },
+      {
+       "title": "Проблемът",
+       "text": "Един телефон се променя само на един ред"
+      },
+      {
+       "title": "Три таблици",
+       "text": "readers, books, loans"
+      },
+      {
+       "title": "Проверка",
+       "text": "JOIN връща същите 5 заемания"
+      },
+      {
+       "title": "Индекси",
+       "text": "За търсене и за уникален телефон"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Започни начисто. Първият ред по-долу трие таблиците с тези имена, ако ги има. Увери се, че в тази база нямаш свои данни в таблици със същите имена. При първо пускане ще видиш съобщения NOTICE, че таблиците не съществуват. Това не е грешка."
+    },
+    {
+     "type": "code",
+     "text": "DROP TABLE IF EXISTS loans_flat, loans, books, readers;\n\nCREATE TABLE loans_flat (\n    loan_id INT PRIMARY KEY,\n    reader_name VARCHAR(50),\n    reader_phone VARCHAR(20),\n    book_title VARCHAR(100),\n    book_author VARCHAR(50),\n    loan_date DATE\n);\n\nINSERT INTO loans_flat VALUES\n(1, 'Ана Колева', '0888111222', 'Под игото', 'Иван Вазов', '2026-03-02'),\n(2, 'Ана Колева', '0888111222', 'Тютюн', 'Димитър Димов', '2026-03-02'),\n(3, 'Петър Илиев', '0899333444', 'Под игото', 'Иван Вазов', '2026-03-05'),\n(4, 'Ана Колева', '0888111222', 'Бай Ганьо', 'Алеко Константинов', '2026-03-09'),\n(5, 'Мира Стоянова', '0877555666', 'Тютюн', 'Димитър Димов', '2026-03-10');"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: CREATE TABLE описва шестте колони. loan_id е ключът и различава заеманията. Един INSERT добавя пет реда, разделени със запетаи. Датите са във формат година-месец-ден. На екрана накрая излиза INSERT 0 5. Числото 5 е броят на добавените редове."
+    }
+   ]
+  },
+  {
+   "title": "Счупи данните нарочно, после ги раздели",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Опит: смени телефона на Ана само в един ред. Направи го в транзакция, за да можеш да върнеш всичко назад."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\n\nUPDATE loans_flat\nSET reader_phone = '0888999000'\nWHERE loan_id = 1;\n\nSELECT reader_name, reader_phone, COUNT(*)\nFROM loans_flat\nGROUP BY reader_name, reader_phone\nORDER BY reader_name, reader_phone;\n\nROLLBACK;"
+    },
+    {
+     "type": "code",
+     "text": "  reader_name  | reader_phone | count\n---------------+--------------+-------\n Ана Колева    | 0888111222   |     2\n Ана Колева    | 0888999000   |     1\n Мира Стоянова | 0877555666   |     1\n Петър Илиев   | 0899333444   |     1\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "BEGIN отваря транзакция. UPDATE променя само реда с loan_id = 1. GROUP BY събира редовете с еднакви име и телефон, а COUNT(*) ги брои. Ана излиза два пъти с различни телефони и базата не знае кой е верният. Това е аномалия при обновяване. ROLLBACK отменя промяната."
+    },
+    {
+     "type": "text",
+     "text": "Сега раздели данните. Читателят и книгата са отделни неща, затова получават свои таблици. Заемането пази само кой, какво и кога."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE readers (\n    id INT PRIMARY KEY,\n    name VARCHAR(50) NOT NULL,\n    phone VARCHAR(20) NOT NULL\n);\n\nCREATE TABLE books (\n    id INT PRIMARY KEY,\n    title VARCHAR(100) NOT NULL,\n    author VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE loans (\n    id INT PRIMARY KEY,\n    reader_id INT NOT NULL REFERENCES readers(id),\n    book_id INT NOT NULL REFERENCES books(id),\n    loan_date DATE NOT NULL\n);"
+    },
+    {
+     "type": "text",
+     "text": "NOT NULL забранява празна стойност. REFERENCES прави чужд ключ: в loans.reader_id може да стои само id, което вече го има в readers. Затова readers и books се създават преди loans. Три пъти ще видиш CREATE TABLE."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо датата на заемане стои в loans, а не в books?",
+       "a": "Датата описва конкретно заемане. Една книга може да бъде заемана много пъти на различни дати."
+      },
+      {
+       "q": "Какво прави ROLLBACK в опита с телефона?",
+       "a": "Отменя всички промени след BEGIN. Телефонът на първия ред остава старият."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пренеси данните, провери и добави индекси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Кои са различните читатели? Групирането по име и телефон ги показва: трима души. Книгите са също три. Даваш на всеки номер и после в loans пишеш номерата вместо текста."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO readers VALUES\n(1, 'Ана Колева', '0888111222'),\n(2, 'Петър Илиев', '0899333444'),\n(3, 'Мира Стоянова', '0877555666');\n\nINSERT INTO books VALUES\n(1, 'Под игото', 'Иван Вазов'),\n(2, 'Тютюн', 'Димитър Димов'),\n(3, 'Бай Ганьо', 'Алеко Константинов');\n\nINSERT INTO loans VALUES\n(1, 1, 1, '2026-03-02'),\n(2, 1, 2, '2026-03-02'),\n(3, 2, 1, '2026-03-05'),\n(4, 1, 3, '2026-03-09'),\n(5, 3, 2, '2026-03-10');\n\nSELECT l.id, r.name, b.title, l.loan_date\nFROM loans l\nJOIN readers r ON r.id = l.reader_id\nJOIN books b ON b.id = l.book_id\nORDER BY l.id;"
+    },
+    {
+     "type": "code",
+     "text": " id |     name      |   title   | loan_date\n----+---------------+-----------+------------\n  1 | Ана Колева    | Под игото | 2026-03-02\n  2 | Ана Колева    | Тютюн     | 2026-03-02\n  3 | Петър Илиев   | Под игото | 2026-03-05\n  4 | Ана Колева    | Бай Ганьо | 2026-03-09\n  5 | Мира Стоянова | Тютюн     | 2026-03-10\n(5 rows)"
+    },
+    {
+     "type": "text",
+     "text": "l, r и b са кратки имена на таблиците. Всеки JOIN намира реда, чието id съвпада с номера в loans. Получаваш пак 5 заемания. Сравни ги с loans_flat: нищо не липсва.\n\nСега идват индексите. Библиотеката често пита какво е взел даден читател. Освен това два реда в readers не бива да имат един и същ телефон."
+    },
+    {
+     "type": "code",
+     "text": "CREATE INDEX idx_loans_reader_id ON loans(reader_id);\nCREATE UNIQUE INDEX idx_readers_phone ON readers(phone);\n\nANALYZE loans;\nEXPLAIN SELECT * FROM loans WHERE reader_id = 1;"
+    },
+    {
+     "type": "code",
+     "text": "                      QUERY PLAN\n------------------------------------------------------\n Seq Scan on loans  (cost=... rows=3 width=16)\n   Filter: (reader_id = 1)\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Първите два реда създават индексите. ANALYZE обновява статистиката за таблицата. EXPLAIN показва плана, без да изпълнява заявката. На мястото на многоточието ще видиш числа.\n\nПланът е Seq Scan, въпреки че индексът съществува. Така трябва: пет реда се събират в една страница и е по-евтино тя да се прочете направо. При голяма таблица и малко съвпадения планирателят може да избере индекса. Опит: напиши \\d loans и намери idx_loans_reader_id в раздела Indexes."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: жанрове и рафтове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Библиотеката добавя жанр към всяка книга. Всеки жанр стои на определен рафт: романите са на рафт 3, а сатирата на рафт 5. Ако запишеш жанр и рафт при всяка книга, рафтът ще зависи от жанра, а жанрът от книгата. Това е транзитивна зависимост.\n\nЗадачата ти: направи таблица genres и нова таблица catalog с книгите. Вкарай трите книги. Покажи заглавие, жанр и рафт. После премести романите на рафт 7 с един UPDATE и добави индекс върху колоната за жанр. Опитай преди да погледнеш решението."
+    },
+    {
+     "type": "code",
+     "text": "DROP TABLE IF EXISTS catalog, genres;\n\nCREATE TABLE genres (\n    id INT PRIMARY KEY,\n    name VARCHAR(30) NOT NULL,\n    shelf INT NOT NULL\n);\nCREATE TABLE catalog (\n    id INT PRIMARY KEY,\n    title VARCHAR(100) NOT NULL,\n    genre_id INT NOT NULL REFERENCES genres(id)\n);\nINSERT INTO genres VALUES (1, 'роман', 3), (2, 'сатира', 5);\nINSERT INTO catalog VALUES\n(1, 'Под игото', 1), (2, 'Тютюн', 1), (3, 'Бай Ганьо', 2);\n\nUPDATE genres SET shelf = 7 WHERE id = 1;\nCREATE INDEX idx_catalog_genre_id ON catalog(genre_id);\n\nSELECT c.title, g.name, g.shelf\nFROM catalog c\nJOIN genres g ON g.id = c.genre_id\nORDER BY c.id;"
+    },
+    {
+     "type": "code",
+     "text": "   title   |  name  | shelf\n-----------+--------+-------\n Под игото | роман  |     7\n Тютюн     | роман  |     7\n Бай Ганьо | сатира |     5\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Решението ред по ред: genres пази всеки жанр и неговия рафт веднъж. В catalog остава само genre_id. Затова първо се пълни genres, а после catalog. UPDATE връща UPDATE 1, защото променя един ред, но новият рафт се вижда при двата романа. Индексът върху genre_id би помогнал при търсене на книги по жанр в голям каталог."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко реда променя UPDATE и колко книги „се преместват“?",
+       "a": "Променя един ред в genres. Двата романа сочат към него, затова и двата показват рафт 7."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни грешките нарочно и прочети съобщенията. Първо: заемане за читател, който не съществува."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO loans VALUES (6, 9, 1, '2026-03-12');\n\nERROR:  insert or update on table \"loans\" violates foreign key\nconstraint \"loans_reader_id_fkey\"\nDETAIL:  Key (reader_id)=(9) is not present in table \"readers\"."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави читателя в readers или напиши правилното id. Чуждият ключ те пази от заемане без собственик.\n\nВторо: телефон, който вече е зает."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO readers VALUES (4, 'Иво Петров', '0888111222');\n\nERROR:  duplicate key value violates unique constraint\n\"idx_readers_phone\"\nDETAIL:  Key (phone)=(0888111222) already exists."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери номера със SELECT * FROM readers WHERE phone = '0888111222'; и въведи верния. Ако двама читатели наистина ползват общ телефон, уникалният индекс не е подходящ и го махаш с DROP INDEX idx_readers_phone;\n\nТрето: търсиш стара колона в новата таблица."
+    },
+    {
+     "type": "code",
+     "text": "SELECT reader_name FROM loans;\n\nERROR:  column \"reader_name\" does not exist"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: името вече е в readers. Вземи го с JOIN по reader_id.\n\nЧетвърто: ако грешка възникне след BEGIN, следващите заявки връщат „current transaction is aborted“. Напиши ROLLBACK; и продължи."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не можеш да изтриеш читателя с id 1?",
+       "a": "Редове в loans сочат към него. PostgreSQL отказва изтриването, за да не останат заемания без читател."
+      },
+      {
+       "q": "Защо EXPLAIN показва Seq Scan, след като индексът е създаден?",
+       "a": "Таблицата е много малка. Планирателят преценява, че прочитането ѝ цялата е по-евтино."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути. Таблицата appointments_flat пази: patient_name, patient_phone, doctor_name, doctor_room, visit_date. Всеки лекар има един кабинет. Създай таблиците patients, doctors и appointments с ключове. Добави поне 2 пациенти, 2 лекари и 3 прегледа, като един пациент има два прегледа. Покажи с JOIN всички колони от плоския вид. Добави индекс върху appointments(doctor_id). Смени кабинета на един лекар с един UPDATE и провери резултата."
+}

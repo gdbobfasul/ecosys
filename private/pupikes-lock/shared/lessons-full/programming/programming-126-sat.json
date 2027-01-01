@@ -1,0 +1,308 @@
+{
+ "id": "programming-126-sat",
+ "slides": [
+  {
+   "title": "Библиотека: какво ще построим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка база за библиотека. Накрая ще имаш три справки: кой читател коя книга държи в момента, колко пъти е вземал книга всеки читател и кои книги са свободни.\nОтвори psql и пиши командите една по една. Чети, пиши, сравнявай изхода. Имаш около 25 минути."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "JOIN … ON: събира редове от две таблици по условие, обикновено външен ключ = основен ключ.",
+      "INNER JOIN (или само JOIN): остават само редовете със съвпадение.",
+      "LEFT JOIN: остават всички редове отляво. Където няма съвпадение, колоните отдясно са NULL.",
+      "Условието за свързване стои в ON. Филтърът за готовия резултат стои в WHERE.",
+      "NULL се проверява с IS NULL, а не с = NULL."
+     ]
+    },
+    {
+     "type": "image",
+     "id": "programming-125-library-card",
+     "search": "Library card",
+     "caption": "Читателска карта. Всяко заемане свързва един читател с една книга."
+    },
+    {
+     "type": "text",
+     "text": "Таблиците са три. readers пази читателите. books пази книгите. loans пази заеманията: кой, коя книга, кога я е взел и кога я е върнал.\nЕдин читател може да вземе много книги. Една книга може да мине през много читатели. Затова връзката минава през loans."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "loans (заемания)",
+     "items": [
+      {
+       "title": "reader_id",
+       "text": "Сочи към readers.id"
+      },
+      {
+       "title": "book_id",
+       "text": "Сочи към books.id"
+      },
+      {
+       "title": "taken_on",
+       "text": "Дата на вземане"
+      },
+      {
+       "title": "returned_on",
+       "text": "Дата на връщане. NULL значи, че книгата още е навън."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Първо направи отделна база, за да не пипаш старите си таблици. Командата \\c те прехвърля в нея. Командата \\pset кара psql да изписва NULL като дума. Без нея мястото остава празно."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE library_practice;\n\\c library_practice\n\\pset null 'NULL'"
+    },
+    {
+     "type": "text",
+     "text": "Ако в Windows терминал кирилицата дава грешка за кодиране или излиза с грешни знаци, напиши тези два реда и продължи."
+    },
+    {
+     "type": "code",
+     "text": "\\! chcp 1251\n\\encoding WIN1251"
+    }
+   ]
+  },
+  {
+   "title": "Таблиците и данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши трите таблици. Редът е важен: loans сочи към другите две, затова се създава последна."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE readers (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL\n);\n\nCREATE TABLE books (\n  id SERIAL PRIMARY KEY,\n  title TEXT NOT NULL\n);\n\nCREATE TABLE loans (\n  id SERIAL PRIMARY KEY,\n  reader_id INTEGER NOT NULL REFERENCES readers(id),\n  book_id INTEGER NOT NULL REFERENCES books(id),\n  taken_on DATE NOT NULL,\n  returned_on DATE\n);"
+    },
+    {
+     "type": "text",
+     "text": "SERIAL дава номерата 1, 2, 3 автоматично. REFERENCES е външният ключ: базата не приема заемане за читател или книга, които не съществуват. returned_on няма NOT NULL, защото книга навън още няма дата на връщане."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO readers (name) VALUES\n  ('Ани'), ('Борис'), ('Вера'), ('Георги');\n\nINSERT INTO books (title) VALUES\n  ('Под игото'), ('Тютюн'),\n  ('Железният светилник'), ('Време разделно');\n\nINSERT INTO loans (reader_id, book_id, taken_on, returned_on) VALUES\n  (1, 1, '2026-11-02', '2026-11-20'),\n  (1, 2, '2026-12-01', NULL),\n  (2, 1, '2026-12-05', NULL),\n  (3, 3, '2026-12-10', '2026-12-18');"
+    },
+    {
+     "type": "text",
+     "text": "Датите се пишат в кавички във вида година-месец-ден. Провери какво има в loans."
+    },
+    {
+     "type": "code",
+     "text": "SELECT * FROM loans ORDER BY id;"
+    },
+    {
+     "type": "code",
+     "text": " id | reader_id | book_id |  taken_on  | returned_on\n----+-----------+---------+------------+-------------\n  1 |         1 |       1 | 2026-11-02 | 2026-11-20\n  2 |         1 |       2 | 2026-12-01 | NULL\n  3 |         2 |       1 | 2026-12-05 | NULL\n  4 |         3 |       3 | 2026-12-10 | 2026-12-18\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Тук виждаш само номера. За човек в библиотеката те не значат нищо. Имената и заглавията ще дойдат с JOIN. Забележи и две неща: Георги (номер 4) няма нито едно заемане, а книга номер 4 не е вземана."
+    }
+   ]
+  },
+  {
+   "title": "Кой какво държи в момента",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Изграждай заявката на стъпки. Пускай я след всяка стъпка. Така, ако нещо се счупи, знаеш кой ред го е счупил.\nСтъпка 1: добави имената на читателите."
+    },
+    {
+     "type": "code",
+     "text": "SELECT r.name, l.book_id, l.taken_on\nFROM loans l\nJOIN readers r ON r.id = l.reader_id\nORDER BY l.taken_on;"
+    },
+    {
+     "type": "code",
+     "text": " name  | book_id |  taken_on\n-------+---------+------------\n Ани   |       1 | 2026-11-02\n Ани   |       2 | 2026-12-01\n Борис |       1 | 2026-12-05\n Вера  |       3 | 2026-12-10\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nSELECT изброява колоните. Префиксът r. или l. казва от коя таблица е колоната.\nFROM loans l тръгва от заеманията и им дава кратко име l.\nJOIN readers r ON r.id = l.reader_id намира за всяко заемане читателя с този номер.\nORDER BY l.taken_on подрежда от най-старата дата към най-новата.\nСтъпка 2: вместо номера на книгата покажи заглавието. Трябва още един JOIN със собствено ON. Добави и WHERE за книгите, които не са върнати."
+    },
+    {
+     "type": "code",
+     "text": "SELECT r.name, b.title, l.taken_on\nFROM loans l\nJOIN readers r ON r.id = l.reader_id\nJOIN books b ON b.id = l.book_id\nWHERE l.returned_on IS NULL\nORDER BY l.taken_on;"
+    },
+    {
+     "type": "code",
+     "text": " name  |   title   |  taken_on\n-------+-----------+------------\n Ани   | Тютюн     | 2026-12-01\n Борис | Под игото | 2026-12-05\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "JOIN books b ON b.id = l.book_id добавя заглавието. WHERE l.returned_on IS NULL оставя само отворените заемания. Двете върнати книги отпадат.\nОпит: махни реда с WHERE и пусни пак. Редовете трябва да са 4. После го върни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо тук е достатъчен INNER JOIN?",
+       "a": "Всяко заемане има читател и книга: reader_id и book_id са NOT NULL и са външни ключове. Няма заемане без съвпадение."
+      },
+      {
+       "q": "Защо Георги не е в резултата?",
+       "a": "Заявката тръгва от loans, а там няма ред с неговия номер."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Колко заемания има всеки читател",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега библиотеката иска списък на всички читатели с броя на заеманията. Всички, включително тези с нула. Затова тръгваш от readers и ползваш LEFT JOIN."
+    },
+    {
+     "type": "code",
+     "text": "SELECT r.name, COUNT(l.id) AS loans_count\nFROM readers r\nLEFT JOIN loans l ON l.reader_id = r.id\nGROUP BY r.id, r.name\nORDER BY loans_count DESC, r.name;"
+    },
+    {
+     "type": "code",
+     "text": " name   | loans_count\n--------+-------------\n Ани    |           2\n Борис  |           1\n Вера   |           1\n Георги |           0\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nCOUNT(l.id) брои само редовете, в които l.id не е NULL. За Георги това са нула реда.\nLEFT JOIN loans l пази всеки читател, дори без заемане.\nGROUP BY r.id, r.name прави по една група на читател. Номерът е в групата, защото двама читатели може да имат еднакво име.\nORDER BY loans_count DESC, r.name слага най-активните първи. При равен брой подрежда по име.\nОпит: смени COUNT(l.id) с COUNT(*). Георги получава 1, защото COUNT(*) брои и реда с NULL. Върни COUNT(l.id)."
+    },
+    {
+     "type": "text",
+     "text": "Твой ред. Направи същата справка за книгите: заглавие и колко пъти е вземана всяка, включително нула пъти. Кръсти колоната times_taken. Напиши заявката, преди да погледнеш решението под нея."
+    },
+    {
+     "type": "code",
+     "text": "SELECT b.title, COUNT(l.id) AS times_taken\nFROM books b\nLEFT JOIN loans l ON l.book_id = b.id\nGROUP BY b.id, b.title\nORDER BY times_taken DESC, b.title;"
+    },
+    {
+     "type": "code",
+     "text": "        title        | times_taken\n---------------------+-------------\n Под игото           |           2\n Железният светилник |           1\n Тютюн               |           1\n Време разделно      |           0\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Смениха се три неща: лявата таблица е books, връзката е l.book_id = b.id и групата е по книга. COUNT(l.id) остава."
+    }
+   ]
+  },
+  {
+   "title": "Свободните книги",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Последна промяна, пак твоя: кои книги са на рафта сега? Свободна е книга, която няма отворено заемане. Подсказка: свържи books само с отворените заемания и вземи книгите без съвпадение."
+    },
+    {
+     "type": "code",
+     "text": "SELECT b.title\nFROM books b\nLEFT JOIN loans l\n  ON l.book_id = b.id AND l.returned_on IS NULL\nWHERE l.id IS NULL\nORDER BY b.title;"
+    },
+    {
+     "type": "code",
+     "text": "        title\n---------------------\n Време разделно\n Железният светилник\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nON има две условия: същата книга И заемането е отворено.\n„Под игото“ има старо върнато заемане и едно отворено. Отвореното съвпада, затова l.id не е NULL и книгата отпада.\n„Железният светилник“ има само върнато заемане. То не минава условието в ON, така че колоните от loans са NULL.\nWHERE l.id IS NULL оставя точно книгите без отворено заемане."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Всички книги",
+       "text": "FROM books b"
+      },
+      {
+       "title": "Лепим отворените заемания",
+       "text": "LEFT JOIN … ON … AND l.returned_on IS NULL"
+      },
+      {
+       "title": "Търсим празните",
+       "text": "WHERE l.id IS NULL"
+      },
+      {
+       "title": "Подреждаме",
+       "text": "ORDER BY b.title"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: премести l.returned_on IS NULL от ON в WHERE, така: WHERE l.id IS NULL AND l.returned_on IS NULL. Резултатът става само „Време разделно“. Без условието в ON върнатите заемания също се лепят и „Железният светилник“ изчезва."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в WHERE проверяваме l.id, а не l.returned_on?",
+       "a": "l.id е основен ключ и в истински ред от loans никога не е NULL. Значи NULL тук показва само липса на съвпадение. returned_on може да е NULL и в истински ред."
+      },
+      {
+       "q": "Какво определя ON в тази заявка?",
+       "a": "Кои заемания се лепят към книгата. Книгата остава в резултата и когато никое заемане не отговаря, защото JOIN-ът е LEFT."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни всяка от грешните заявки нарочно. Като познаваш съобщението, оправянето става бързо.\nПърва грешка: колона без префикс."
+    },
+    {
+     "type": "code",
+     "text": "SELECT id, name\nFROM loans l\nJOIN readers r ON r.id = l.reader_id;\n\nERROR:  column reference \"id\" is ambiguous"
+    },
+    {
+     "type": "text",
+     "text": "И loans, и readers имат id. Напиши l.id или r.id.\nВтора грешка: липсва ON."
+    },
+    {
+     "type": "code",
+     "text": "SELECT r.name, l.taken_on\nFROM loans l\nJOIN readers r;\n\nERROR:  syntax error at or near \";\""
+    },
+    {
+     "type": "text",
+     "text": "PostgreSQL чака ON, а стига до края. Добави ON r.id = l.reader_id.\nТрета грешка: име на таблица, след като има кратко име."
+    },
+    {
+     "type": "code",
+     "text": "SELECT readers.name\nFROM loans l\nJOIN readers r ON r.id = l.reader_id;\n\nERROR:  invalid reference to FROM-clause entry for table \"readers\""
+    },
+    {
+     "type": "text",
+     "text": "След FROM … readers r таблицата в тази заявка се казва r. Пиши r.name.\nЧетвърта грешка е най-опасната, защото няма съобщение."
+    },
+    {
+     "type": "code",
+     "text": "SELECT r.name, l.taken_on\nFROM loans l\nJOIN readers r ON r.id = l.book_id\nORDER BY l.taken_on;"
+    },
+    {
+     "type": "text",
+     "text": "Тук номерът на читател се сравнява с номер на книга. Заявката тръгва, но за 2026-12-05 показва Ани вместо Борис. Провери всяко ON: reader_id отива към readers.id, book_id отива към books.id. Сравни и един-два реда с данните на ръка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Справка с LEFT JOIN показва по-малко читатели от очакваното. Какво проверяваш?",
+       "a": "Дали в WHERE има условие за колона от дясната таблица. То маха редовете с NULL. Ако условието е част от свързването, мястото му е в ON."
+      },
+      {
+       "q": "Читател без заемания излиза с брой 1. Защо?",
+       "a": "Ползван е COUNT(*), който брои и реда с NULL. Трябва COUNT(l.id)."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В базата library_practice добави читател „Дана“ и запиши, че на 2026-12-28 взема „Време разделно“ и още не е върнала книгата. После изведи ВСИЧКИ читатели с броя книги, които държат в момента (колона books_now), подредени по име. Сложи условието за невърнати книги в ON. Очакван резултат: Ани 1, Борис 1, Вера 0, Георги 0, Дана 1."
+}

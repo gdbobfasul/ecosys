@@ -63,7 +63,7 @@
     },
     {
      "type": "code",
-     "text": "-- Текуща цена в каталога (products)\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Ноутбук | 1200.00\n\n-- Запис в историята (order_items)\nSELECT product_id, qty, unit_price FROM order_items WHERE order_id = 9001;\n-- Резултат: 1 | 1 | 1500.00\n\n-- Изчисление на платената сума (използва unit_price)\nSELECT qty * unit_price AS paid_total FROM order_items WHERE order_id = 9001;\n-- Резултат: 1500.00\n\n-- Грешно изчисление (ако използваш текущата цена от products)\n-- 1 * 1200.00 = 1200.00 (разлика от 300 лева)",
+     "text": "-- Текуща цена в каталога (products)\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Лаптоп | 1200.00\n\n-- Запис в историята (order_items)\nSELECT product_id, qty, unit_price FROM order_items WHERE order_id = 9001;\n-- Резултат: 1 | 1 | 1500.00\n\n-- Изчисление на платената сума (използва unit_price)\nSELECT qty * unit_price AS paid_total FROM order_items WHERE order_id = 9001;\n-- Резултат: 1500.00\n\n-- Грешно изчисление (ако използваш текущата цена от products)\n-- 1 * 1200.00 = 1200.00 (разлика от 300 лева)",
      "more": 2
     },
     {
@@ -332,7 +332,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "В предишните уроци видяхме как се дефинират отделни таблици. Сега ще ги свържем в една цялостна структура за каталога на магазина. Ние ще създадем две таблици: categories и products. Категориите са групите, в които влизат продуктите (напр. „Електроника“, „Храна“). Продуктите са конкретните артикули (напр. „Ноутбук Lenovo“, „Ябълка“).\n\nЗащо ги деляме на две отделни таблици? Ако сложим името на категорията като текст във всяка ред от products, ще имаме дублиране. Ако искаме да преименуваме „Електроника“ на „Дигитални устройства“, трябва да променим текста в хиляди редове. Ако е отделна таблица, променяме само един запис в categories. Това е принципът на нормализацията, който вече изучихме."
+     "text": "В предишните уроци видяхме как се дефинират отделни таблици. Сега ще ги свържем в една цялостна структура за каталога на магазина. Ние ще създадем две таблици: categories и products. Категориите са групите, в които влизат продуктите (напр. „Електроника“, „Храна“). Продуктите са конкретните артикули (напр. „Лаптоп Lenovo“, „Ябълка“).\n\nЗащо ги деляме на две отделни таблици? Ако сложим името на категорията като текст във всяка ред от products, ще имаме дублиране. Ако искаме да преименуваме „Електроника“ на „Дигитални устройства“, трябва да променим текста в хиляди редове. Ако е отделна таблица, променяме само един запис в categories. Това е принципът на нормализацията, който вече изучихме."
     },
     {
      "type": "text",
@@ -509,11 +509,11 @@
     },
     {
      "type": "text",
-     "text": "Нека разгледаме конкретен пример. Имаме продукт с id 1, име 'Ноутбук' и текуща цена 1500.00. Клиентът поръчва 2 броя днес. В order_items вписваме product_id 1, qty 2 и unit_price 1500.00. Общата сума за тази позиция е 3000.00. След седмица магазинът прави промоция и сменя цената в products на 1200.00. Ако не бяхме записали unit_price в order_items, сега бихме изчислили 2 * 1200 = 2400. Но клиентът е платил 3000. Разликата от 600 лева би изчезнала от отчетите ни, ако разчитаме само на текущата цена."
+     "text": "Нека разгледаме конкретен пример. Имаме продукт с id 1, име 'Лаптоп' и текуща цена 1500.00. Клиентът поръчва 2 броя днес. В order_items вписваме product_id 1, qty 2 и unit_price 1500.00. Общата сума за тази позиция е 3000.00. След седмица магазинът прави промоция и сменя цената в products на 1200.00. Ако не бяхме записали unit_price в order_items, сега бихме изчислили 2 * 1200 = 2400. Но клиентът е платил 3000. Разликата от 600 лева би изчезнала от отчетите ни, ако разчитаме само на текущата цена."
     },
     {
      "type": "code",
-     "text": "-- Текуща цена в products\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Ноутбук | 1200.00 (след промяна)\n\n-- Запис в order_items от преди промяната\nSELECT product_id, qty, unit_price FROM order_items WHERE id = 5;\n-- Резултат: 1 | 2 | 1500.00\n\n-- Коректно изчисление на стойността на поръчката\nSELECT qty * unit_price AS total FROM order_items WHERE id = 5;\n-- Резултат: 3000.00"
+     "text": "-- Текуща цена в products\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Лаптоп | 1200.00 (след промяна)\n\n-- Запис в order_items от преди промяната\nSELECT product_id, qty, unit_price FROM order_items WHERE id = 5;\n-- Резултат: 1 | 2 | 1500.00\n\n-- Коректно изчисление на стойността на поръчката\nSELECT qty * unit_price AS total FROM order_items WHERE id = 5;\n-- Резултат: 3000.00"
     },
     {
      "type": "text",
@@ -535,7 +535,7 @@
     },
     {
      "type": "code",
-     "text": "-- Текуща цена в products\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Ноутбук | 1200.00 (след промяна)\n\n-- Запис в order_items от преди промяната\nSELECT product_id, qty, price FROM order_items WHERE order_id = 100 AND product_id = 1;\n-- Резултат: 1 | 2 | 1500.00\n\n-- Грешен изчисление (JOIN с products)\nSELECT p.name, oi.qty * p.price AS wrong_total\nFROM order_items oi\nJOIN products p ON oi.product_id = p.id\nWHERE oi.order_id = 100 AND oi.product_id = 1;\n-- Резултат: Ноутбук | 2400.00 (грешно)\n\n-- Верен изчисление (само от order_items)\nSELECT qty * price AS correct_total\nFROM order_items\nWHERE order_id = 100 AND product_id = 1;\n-- Резултат: 3000.00 (верно)",
+     "text": "-- Текуща цена в products\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Лаптоп | 1200.00 (след промяна)\n\n-- Запис в order_items от преди промяната\nSELECT product_id, qty, price FROM order_items WHERE order_id = 100 AND product_id = 1;\n-- Резултат: 1 | 2 | 1500.00\n\n-- Грешен изчисление (JOIN с products)\nSELECT p.name, oi.qty * p.price AS wrong_total\nFROM order_items oi\nJOIN products p ON oi.product_id = p.id\nWHERE oi.order_id = 100 AND oi.product_id = 1;\n-- Резултат: Лаптоп | 2400.00 (грешно)\n\n-- Верен изчисление (само от order_items)\nSELECT qty * price AS correct_total\nFROM order_items\nWHERE order_id = 100 AND product_id = 1;\n-- Резултат: 3000.00 (верно)",
      "more": 2
     },
     {

@@ -1,0 +1,226 @@
+{
+ "id": "programming-130-sat",
+ "slides": [
+  {
+   "title": "Склад на клуба: припомняне и подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма за склада на клуба. Тя показва техниката и записва кой брой се взема. Накрая добавяш своя функция. Отдели около 25 минути и пиши кода на компютъра, докато четеш."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "psycopg.connect(...) отваря връзка с базата.",
+      "cur.execute(sql, стойности) изпълнява заявка. Стойностите отиват на мястото на %s.",
+      "fetchone() дава един ред или None. fetchall() дава списък с редове.",
+      "conn.commit() записва промените. conn.rollback() ги отказва."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Една важна поправка за with. В psycopg 3, ако блокът with на връзката завърши без грешка, промените се записват автоматично. Ако излезе с изключение, те се отменят. И в двата случая връзката се затваря. Затова забравен commit() губи данни при връзка без with, която затваряш с close(). Днес пак пишем commit(), за да се вижда къде е записът.\nСъздай папка за проекта и файл setup.py. Той прави таблицата club_parts. Внимание: ако вече имаш таблица с точно това име, тя се изтрива."
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nwith psycopg.connect(\"dbname=school user=postgres\") as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"DROP TABLE IF EXISTS club_parts\")\n        cur.execute(\"\"\"\n            CREATE TABLE club_parts (\n                id SERIAL PRIMARY KEY,\n                name TEXT NOT NULL,\n                qty INTEGER NOT NULL CHECK (qty >= 0)\n            )\n        \"\"\")\n        cur.executemany(\n            \"INSERT INTO club_parts (name, qty) VALUES (%s, %s)\",\n            [(\"Мишка\", 5), (\"Клавиатура\", 3), (\"HDMI кабел\", 8)]\n        )\n    conn.commit()\n\nprint(\"Таблицата е създадена.\")"
+    },
+    {
+     "type": "text",
+     "text": "Пусни го с python setup.py. На екрана излиза: Таблицата е създадена.\nРед по ред: DROP TABLE IF EXISTS маха старата таблица, ако я има. CREATE TABLE прави нова. CHECK (qty >= 0) не позволява отрицателна наличност. executemany изпълнява една и съща заявка за всяка двойка в списъка. commit() записва всичко.\nАко сървърът иска парола, добави в низа за връзка password=твоята_парола. Направи го във всеки файл."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: показваме наличностите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай нов файл sklad.py. Първо пишем само четенето. Малки стъпки значат лесно откриване на грешки."
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nDB = \"dbname=school user=postgres\"\n\ndef show_parts():\n    with psycopg.connect(DB) as conn:\n        with conn.cursor() as cur:\n            cur.execute(\"SELECT id, name, qty FROM club_parts ORDER BY id\")\n            for part_id, name, qty in cur.fetchall():\n                print(f\"{part_id}. {name}: {qty} бр.\")\n\nshow_parts()"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nDB пази низа за връзка на едно място. Ако смениш базата, поправяш един ред.\ndef show_parts() е функция. Всяко извикване отваря връзка, чете и я затваря.\nORDER BY id държи реда постоянен. Без него PostgreSQL не обещава подредба, особено след UPDATE.\nfor part_id, name, qty разопакова всеки кортеж в три променливи. Имената следват реда на колоните в SELECT.\nПоследният ред извиква функцията. Без него програмата не печата нищо."
+    },
+    {
+     "type": "code",
+     "text": "1. Мишка: 5 бр.\n2. Клавиатура: 3 бр.\n3. HDMI кабел: 8 бр."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени ORDER BY id с ORDER BY qty DESC и пусни пак. Първи трябва да е HDMI кабелът, после мишката, накрая клавиатурата. След опита върни ORDER BY id."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо id и name не се слагат в SQL с %s?",
+       "a": "%s е за стойности, например число или текст за търсене. Имената на колони и таблици са част от самата заявка. Тук те са постоянни и ги пишеш директно."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: вземане от склада",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега искаме да вземаме бройки. Преди UPDATE проверяваме дали артикулът съществува и дали има достатъчно."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Вход",
+       "text": "Номер на артикул и брой"
+      },
+      {
+       "title": "SELECT",
+       "text": "Има ли такъв артикул и колко са наличните"
+      },
+      {
+       "title": "Проверка",
+       "text": "Достатъчно ли са бройките"
+      },
+      {
+       "title": "UPDATE",
+       "text": "Намаляваме наличността"
+      },
+      {
+       "title": "commit",
+       "text": "Промяната се записва"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Изтрий последния ред show_parts() и добави под функцията този код:"
+    },
+    {
+     "type": "code",
+     "text": "def take_part(part_id, count):\n    if count <= 0:\n        print(\"Броят трябва да е над 0.\")\n        return\n    with psycopg.connect(DB) as conn:\n        with conn.cursor() as cur:\n            cur.execute(\"SELECT name, qty FROM club_parts WHERE id = %s\", (part_id,))\n            row = cur.fetchone()\n            if row is None:\n                print(\"Няма артикул с такъв номер.\")\n                return\n            name, qty = row\n            if count > qty:\n                print(f\"Няма достатъчно. Налични: {qty}.\")\n                return\n            cur.execute(\"UPDATE club_parts SET qty = qty - %s WHERE id = %s\",\n                        (count, part_id))\n        conn.commit()\n    print(f\"Взети: {count} бр. от {name}\")"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървият if спира нула и отрицателни числа. Иначе „вземане“ на -2 би увеличило склада.\n(part_id,) е кортеж с един елемент. Запетаята е задължителна.\nfetchone() връща None, ако няма ред с това id.\nname, qty = row разделя реда на две променливи.\nreturn излиза от функцията. Блоковете with пак затварят курсора и връзката.\nqty = qty - %s смята новата стойност в самата база.\nСъобщението за успех е след commit(). Така то излиза, след като записът вече е направен."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: меню и пробно пускане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остава менюто. Добави го най-долу в sklad.py, без отстъп:"
+    },
+    {
+     "type": "code",
+     "text": "while True:\n    print()\n    show_parts()\n    choice = input(\"1 = вземи, 0 = край: \")\n    if choice == \"0\":\n        break\n    elif choice == \"1\":\n        try:\n            part_id = int(input(\"Номер: \"))\n            count = int(input(\"Брой: \"))\n            take_part(part_id, count)\n        except ValueError:\n            print(\"Въведи цяло число.\")\n        except psycopg.Error as e:\n            print(f\"Грешка в базата: {e}\")\n    else:\n        print(\"Няма такъв избор.\")"
+    },
+    {
+     "type": "text",
+     "text": "while True повтаря менюто, докато break не го спре. input() винаги връща текст, затова choice се сравнява с \"1\" в кавички. int() прави число. Ако напишеш „две“, идва ValueError и програмата продължава. psycopg.Error хваща грешките от базата при вземането.\nПусни програмата. Вземи 2 клавиатури, после опитай да вземеш още 5."
+    },
+    {
+     "type": "code",
+     "text": "1. Мишка: 5 бр.\n2. Клавиатура: 3 бр.\n3. HDMI кабел: 8 бр.\n1 = вземи, 0 = край: 1\nНомер: 2\nБрой: 2\nВзети: 2 бр. от Клавиатура\n\n1. Мишка: 5 бр.\n2. Клавиатура: 1 бр.\n3. HDMI кабел: 8 бр.\n1 = вземи, 0 = край: 1\nНомер: 2\nБрой: 5\nНяма достатъчно. Налични: 1."
+    },
+    {
+     "type": "text",
+     "text": "Излез с 0 и пусни пак. Клавиатурите са още 1. Данните живеят в базата и остават след края на програмата.\nОпитай и номер 99. Трябва да видиш: Няма артикул с такъв номер."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо show_parts() е вътре в цикъла?",
+       "a": "За да виждаш новите наличности след всяка операция. Функцията чете наново от базата."
+      },
+      {
+       "q": "Какво става, ако въведеш брой -3?",
+       "a": "int() го приема, но take_part спира още на първия if и печата, че броят трябва да е над 0. Базата не се променя."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: зареждане на склада",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави избор 2 = зареди. Програмата пита за номер и брой и увеличава наличността. Изискванията:\nБроят трябва да е над 0.\nАко няма такъв номер, излиза съобщение.\nПромяната се записва.\nПробвай без готовия код. Подсказка: функцията прилича на take_part, но няма проверка за достатъчна наличност. След това сравни с решението."
+    },
+    {
+     "type": "code",
+     "text": "def add_stock(part_id, count):\n    if count <= 0:\n        print(\"Броят трябва да е над 0.\")\n        return\n    with psycopg.connect(DB) as conn:\n        with conn.cursor() as cur:\n            cur.execute(\"SELECT name FROM club_parts WHERE id = %s\", (part_id,))\n            row = cur.fetchone()\n            if row is None:\n                print(\"Няма артикул с такъв номер.\")\n                return\n            cur.execute(\"UPDATE club_parts SET qty = qty + %s WHERE id = %s\",\n                        (count, part_id))\n        conn.commit()\n    print(f\"Заредени: {count} бр. към {row[0]}\")"
+    },
+    {
+     "type": "text",
+     "text": "Сложи функцията над цикъла while. Python трябва да я е прочел, преди да я извикаш. После замени менюто с това:"
+    },
+    {
+     "type": "code",
+     "text": "while True:\n    print()\n    show_parts()\n    choice = input(\"1 = вземи, 2 = зареди, 0 = край: \")\n    if choice == \"0\":\n        break\n    elif choice == \"1\" or choice == \"2\":\n        try:\n            part_id = int(input(\"Номер: \"))\n            count = int(input(\"Брой: \"))\n            if choice == \"1\":\n                take_part(part_id, count)\n            else:\n                add_stock(part_id, count)\n        except ValueError:\n            print(\"Въведи цяло число.\")\n        except psycopg.Error as e:\n            print(f\"Грешка в базата: {e}\")\n    else:\n        print(\"Няма такъв избор.\")"
+    },
+    {
+     "type": "text",
+     "text": "Двата избора питат за едни и същи неща. Затова input() е написан веднъж. Вътрешният if решава коя функция да се извика. row[0] е първата и единствена колона от реда, тоест името.\nПроверка: ако клавиатурите са 1 и заредиш 10, списъкът трябва да покаже 11."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва запетая. Ако напишеш (part_id) вместо (part_id,), Python вижда просто число."
+    },
+    {
+     "type": "code",
+     "text": "TypeError: query parameters should be a sequence or a mapping, got int"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: (part_id,). Това е TypeError, а не psycopg.Error, затова нашият except не го хваща и програмата спира.\nГрешка 2: два пъти %s, но една стойност, например само (count,) при UPDATE."
+    },
+    {
+     "type": "code",
+     "text": "psycopg.ProgrammingError: the query has 2 placeholders but 1 parameters were passed"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: подай (count, part_id), в същия ред като %s в заявката.\nГрешка 3: relation \"club_parts\" does not exist. Таблицата липсва в базата, към която се свързваш. Пусни setup.py и провери dbname.\nГрешка 4: връзка без with, затворена без commit(). Съобщение няма, но промяната изчезва. Опитай с нов файл test.py:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nconn = psycopg.connect(\"dbname=school user=postgres\")\ncur = conn.cursor()\ncur.execute(\"UPDATE club_parts SET qty = 100 WHERE id = 1\")\nconn.close()\nprint(\"Край.\")"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Край.“, но в sklad.py мишките не са 100. Поправка: добави conn.commit() преди conn.close() или използвай with."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо CHECK (qty >= 0) е полезен, щом take_part вече проверява?",
+       "a": "Проверката в Python пази само тази програма. CHECK пази таблицата от всяка програма и от ръчни заявки в psql."
+      },
+      {
+       "q": "Кога блокът with на връзката отменя промените?",
+       "a": "Когато от него излезе изключение. При нормален край psycopg 3 ги записва."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в sklad.py избор 3 = нов артикул. Програмата пита за име и начален брой и прави INSERT с %s. Не приемай празно име и отрицателен брой. Хвани ValueError, ако броят не е число. Провери, че новият артикул се вижда в списъка и след повторно пускане."
+}

@@ -1,0 +1,157 @@
+{
+ "id": "programming-124-sun",
+ "slides": [
+  {
+   "title": "Игрите в клуба: задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът записва всяка изиграна игра: кой играе, на какво, в кой ден, колко минути и каква оценка дава (от 1 до 5). Някои не дават оценка. Там стои NULL.\nСъздай таблицата и добави данните. Всички задачи ползват нея."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE game_sessions (\n    player  TEXT,\n    game    TEXT,\n    weekday TEXT,\n    minutes INTEGER,\n    rating  INTEGER\n);\n\nINSERT INTO game_sessions VALUES\n('Ani',   'chess', 'Mon', 30, 5),\n('Boris', 'chess', 'Mon', 45, 4),\n('Ani',   'go',    'Tue', 60, NULL),\n('Vera',  'chess', 'Tue', 20, 3),\n('Boris', 'uno',   'Tue', 15, 5),\n('Ani',   'uno',   'Wed', 10, 4),\n('Vera',  'go',    'Wed', 50, 4),\n('Ani',   'chess', 'Wed', 40, NULL),\n('Boris', 'uno',   'Thu', 25, 2),\n('Vera',  'uno',   'Thu', 15, NULL);"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза CREATE TABLE и INSERT 0 10. В INSERT няма списък с колони, затова стойностите са точно в реда, в който са създадени колоните.\n\nЗадача 1. Колко пъти е играна всяка игра? Подреди по име на играта.\nПодсказка: групата е играта, а броиш редове.\n\nЗадача 2. Колко общо минути има всеки играч? Най-много минути да са отгоре. При равен брой подреди по име.\nПодсказка: ORDER BY приема две колони, разделени със запетая.\n\nЗадача 3. За всяка игра покажи най-кратката и най-дългата партия.\nПодсказка: MIN и MAX върху една и съща колона.\n\nНапиши и трите заявки, после отвори решенията."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "SELECT game, COUNT(*) AS sessions\nFROM game_sessions\nGROUP BY game\nORDER BY game;\n\n game  | sessions\n-------+----------\n chess |        4\n go    |        2\n uno   |        4\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "GROUP BY game прави три групи. COUNT(*) брои редовете във всяка. Проверка: 4 + 2 + 4 = 10.\n\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "SELECT player, SUM(minutes) AS total_minutes\nFROM game_sessions\nGROUP BY player\nORDER BY total_minutes DESC, player;\n\n player | total_minutes\n--------+---------------\n Ani    |           140\n Boris  |            85\n Vera   |            85\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "SUM(minutes) събира минутите на всеки играч. Boris и Vera са с по 85, затова втората колона в ORDER BY решава кой е пръв. В ORDER BY името total_minutes работи.\n\nЗадача 3"
+    },
+    {
+     "type": "code",
+     "text": "SELECT game,\n       MIN(minutes) AS shortest,\n       MAX(minutes) AS longest\nFROM game_sessions\nGROUP BY game\nORDER BY game;\n\n game  | shortest | longest\n-------+----------+---------\n chess |       20 |      45\n go    |       50 |      60\n uno   |       10 |      25\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Двете функции гледат една и съща група, но вземат различна стойност от нея.\nМалък опит: в задача 3 смени game с player на двете места в SELECT и GROUP BY, както и в ORDER BY. Най-дългата партия на Ani трябва да е 60."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: NULL, WHERE и HAVING",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. За всяка игра покажи колко са всички партии и колко от тях имат оценка.\nПодсказка: COUNT(*) и COUNT(колона) броят различни неща.\n\nЗадача 5. Кои играчи имат поне 2 партии, по-дълги от 20 минути? Покажи и колко са тези партии. Най-многото да е отгоре.\nПодсказка: дължината е условие за ред. Броят е условие за група.\n\nЗадача 6. Каква е средната оценка на всяка игра? Остави само игрите с поне 2 дадени оценки. Най-високата средна да е отгоре.\nПодсказка: в HAVING може да стои функция, която не броиш с COUNT(*).\n\nЗадача 7. За всяка двойка играч и игра събери минутите, без партиите от четвъртък (Thu). Остави двойките с поне 40 минути. Най-много минути да са отгоре.\nПодсказка: GROUP BY приема две колони. „Поне 40“ включва и 40."
+    },
+    {
+     "type": "text",
+     "text": "Преди да отвориш решенията, опитай да познаеш на ръка резултата от задача 5. Внимавай с партията от точно 20 минути."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "SELECT game, COUNT(*) AS all_sessions, COUNT(rating) AS rated\nFROM game_sessions\nGROUP BY game\nORDER BY game;\n\n game  | all_sessions | rated\n-------+--------------+-------\n chess |            4 |     3\n go    |            2 |     1\n uno   |            4 |     3\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "COUNT(rating) прескача редовете с NULL.\n\nЗадача 5"
+    },
+    {
+     "type": "code",
+     "text": "SELECT player, COUNT(*) AS long_sessions\nFROM game_sessions\nWHERE minutes > 20\nGROUP BY player\nHAVING COUNT(*) >= 2\nORDER BY long_sessions DESC;\n\n player | long_sessions\n--------+---------------\n Ani    |             3\n Boris  |             2\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "WHERE оставя само дългите партии. Vera има една (50 минути), защото 20 не е по-голямо от 20. HAVING маха групата на Vera.\n\nЗадача 6"
+    },
+    {
+     "type": "code",
+     "text": "SELECT game, AVG(rating) AS avg_rating\nFROM game_sessions\nGROUP BY game\nHAVING COUNT(rating) >= 2\nORDER BY avg_rating DESC;\n\n game  |     avg_rating\n-------+--------------------\n chess | 4.0000000000000000\n uno   | 3.6666666666666667\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "AVG дели само на броя на дадените оценки. go има една оценка и отпада. Дългата дробна част е нормална: така PostgreSQL показва средно на цели числа.\n\nЗадача 7"
+    },
+    {
+     "type": "code",
+     "text": "SELECT player, game, SUM(minutes) AS total_minutes\nFROM game_sessions\nWHERE weekday <> 'Thu'\nGROUP BY player, game\nHAVING SUM(minutes) >= 40\nORDER BY total_minutes DESC;\n\n player | game  | total_minutes\n--------+-------+---------------\n Ani    | chess |            70\n Ani    | go    |            60\n Vera   | go    |            50\n Boris  | chess |            45\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Групата е двойката играч и игра. Без WHERE щеше да има пети ред: Boris и uno с 15 + 25 = 40 минути.\nТипична грешка тук е GROUP BY player, без game. Съобщението е: column \"game_sessions.game\" must appear in the GROUP BY clause or be used in an aggregate function. Оправя се с GROUP BY player, game."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: групи, броене, филтри",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Всяка колона в SELECT извън агрегатна функция я пиши и в GROUP BY.",
+      "Условие за отделен ред: WHERE.",
+      "Условие за сбор, брой или средно на група: HAVING.",
+      "COUNT(*) брои редове, COUNT(колона) брои стойностите, които не са NULL."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко реда връща SELECT weekday, COUNT(*) FROM game_sessions GROUP BY weekday?",
+       "a": "4 реда: Mon, Tue, Wed и Thu. Броевете са 2, 3, 3 и 2."
+      },
+      {
+       "q": "Колко е COUNT(rating) за играча Ani?",
+       "a": "2. Ani има 4 партии, но в две от тях оценката е NULL."
+      },
+      {
+       "q": "Защо WHERE COUNT(*) >= 2 дава грешка?",
+       "a": "WHERE проверява редовете преди групирането. Тогава още няма групи, които да се броят."
+      },
+      {
+       "q": "Групите са по game. Работи ли HAVING minutes > 20?",
+       "a": "Не. minutes не е в GROUP BY и не е в агрегатна функция. Условие за отделен ред се пише в WHERE."
+      },
+      {
+       "q": "Какво е по-различно при GROUP BY player, game спрямо GROUP BY player?",
+       "a": "Групите стават по-дребни: по една за всяка двойка играч и игра, която я има в данните. Затова редовете в резултата обикновено са повече."
+      },
+      {
+       "q": "Има ли ред за Boris и go с 0 минути?",
+       "a": "Не. GROUP BY прави групи само от съществуващи редове, а Boris няма партия на go."
+      },
+      {
+       "q": "Може ли ORDER BY да ползва име, дадено с AS?",
+       "a": "Да. ORDER BY се изпълнява след SELECT. В HAVING на PostgreSQL това име не може да се ползва."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "С таблицата game_sessions направи отчет по дни: за всеки ден покажи броя на партиите, общите минути и най-дългата партия. Не брой партиите под 15 минути. Остави само дните с поне 2 такива партии и поне 80 общи минути. Подреди по общите минути от най-големия. Преди да пуснеш заявката, сметни на ръка кои дни очакваш и после сравни."
+}

@@ -1,0 +1,219 @@
+{
+ "id": "programming-126-sun",
+ "slides": [
+  {
+   "title": "Спортен клуб: подготовка на данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Чакат те 8 задачи върху нова база за спортен клуб. Вървят от лесна към трудна. Първо пиши свое решение, после гледай готовото. Отдели около 25 минути.\nТаблиците са три. coaches са треньорите. teams са отборите, всеки с най-много един треньор. players са състезателите, всеки в най-много един отбор. Тук няма свързваща таблица: външният ключ стои направо в teams и players."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE sport_practice;\n\\c sport_practice\n\\pset null 'NULL'\n\nCREATE TABLE coaches (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE teams (\n  id SERIAL PRIMARY KEY,\n  sport TEXT NOT NULL,\n  coach_id INTEGER REFERENCES coaches(id)\n);\nCREATE TABLE players (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL,\n  age INTEGER NOT NULL,\n  team_id INTEGER REFERENCES teams(id)\n);"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO coaches (name) VALUES\n  ('Димова'), ('Илиев'), ('Колева');\n\nINSERT INTO teams (sport, coach_id) VALUES\n  ('Волейбол', 1), ('Баскетбол', 2),\n  ('Тенис на маса', 1), ('Шах', NULL);\n\nINSERT INTO players (name, age, team_id) VALUES\n  ('Мила', 12, 1), ('Ники', 14, 1),\n  ('Оля', 13, 2), ('Пламен', 15, 2),\n  ('Румен', 11, 2), ('Сия', 12, NULL),\n  ('Тони', 16, 4);"
+    },
+    {
+     "type": "text",
+     "text": "coach_id и team_id могат да са NULL. Шахът още няма треньор, а Сия още няма отбор. Тези празни места са важни за задачите."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Таблица",
+      "Колони",
+      "Връзка"
+     ],
+     "rows": [
+      [
+       "coaches",
+       "id, name",
+       "няма"
+      ],
+      [
+       "teams",
+       "id, sport, coach_id",
+       "coach_id → coaches.id"
+      ],
+      [
+       "players",
+       "id, name, age, team_id",
+       "team_id → teams.id"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–4: свързване и липси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Изведи всеки състезател, който има отбор, и спорта на отбора. Подреди по име на състезателя.\nПодсказка: две таблици и INNER JOIN. Коя колона в players сочи към teams?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Изведи всички отбори и името на треньора им. Отбор без треньор също трябва да се вижда. Подреди по номера на отбора.\nПодсказка: коя таблица не бива да губи редове? Сложи я отляво."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Изведи треньорите, които нямат нито един отбор.\nПодсказка: LEFT JOIN от coaches и после проверка за NULL."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Изведи състезателите, които тренират при Димова, заедно със спорта. Подреди по име.\nПодсказка: пътят е players → teams → coaches. Трябват два JOIN-а и един WHERE."
+    },
+    {
+     "type": "text",
+     "text": "Преди да продължиш, пусни своите заявки. Преброй редовете и помисли дали броят има смисъл: имаш 7 състезатели, 4 отбора и 3 треньори."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Тръгваш от players и лепиш отбора по team_id. Сия има NULL в team_id, няма съвпадение и отпада. Редовете са 6."
+    },
+    {
+     "type": "code",
+     "text": "SELECT p.name, t.sport\nFROM players p\nJOIN teams t ON t.id = p.team_id\nORDER BY p.name;\n\n  name  |   sport\n--------+-----------\n Мила   | Волейбол\n Ники   | Волейбол\n Оля    | Баскетбол\n Пламен | Баскетбол\n Румен  | Баскетбол\n Тони   | Шах\n(6 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. teams е отляво, затова и четирите отбора остават. Шахът получава NULL за треньор. Димова се появява два пъти, защото води два отбора."
+    },
+    {
+     "type": "code",
+     "text": "SELECT t.sport, c.name\nFROM teams t\nLEFT JOIN coaches c ON c.id = t.coach_id\nORDER BY t.id;\n\n     sport     |  name\n---------------+--------\n Волейбол      | Димова\n Баскетбол     | Илиев\n Тенис на маса | Димова\n Шах           | NULL\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Сега coaches е отляво. За треньор без отбор колоните от teams са NULL. Проверяваш t.id, защото основният ключ не е NULL в истински ред."
+    },
+    {
+     "type": "code",
+     "text": "SELECT c.name\nFROM coaches c\nLEFT JOIN teams t ON t.coach_id = c.id\nWHERE t.id IS NULL;\n\n  name\n--------\n Колева\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "Решение 4. Първият JOIN намира отбора, вторият намира треньора на този отбор. WHERE оставя само Димова. Тенисът на маса е неин отбор, но в него няма състезатели, затова не се вижда."
+    },
+    {
+     "type": "code",
+     "text": "SELECT p.name, t.sport\nFROM players p\nJOIN teams t ON t.id = p.team_id\nJOIN coaches c ON c.id = t.coach_id\nWHERE c.name = 'Димова'\nORDER BY p.name;\n\n name |  sport\n------+----------\n Мила | Волейбол\n Ники | Волейбол\n(2 rows)"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–8: броене по групи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Изведи всеки спорт с броя състезатели, включително отборите с нула. Най-многобройният да е първи.\nПодсказка: LEFT JOIN от teams, GROUP BY и COUNT на колона от players."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. За отборите с поне 2 състезатели изведи спорта, броя, най-малката и най-голямата възраст. Подреди по брой, от най-голям към най-малък.\nПодсказка: MIN и MAX за възрастта, HAVING за условието върху групата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Изведи всеки треньор с общия брой състезатели във всичките му отбори. Треньор без състезатели трябва да има 0. Подреди по брой, от най-голям към най-малък.\nПодсказка: coaches → teams → players. И двата JOIN-а са LEFT."
+    },
+    {
+     "type": "text",
+     "text": "Задача 8. За всеки отбор изведи колко състезатели са на 13 или повече години. Всичките 4 отбора трябва да са в резултата. Подреди по номера на отбора.\nПодсказка: помисли къде да стои условието за възрастта. В WHERE или в ON?"
+    },
+    {
+     "type": "text",
+     "text": "За задача 8 пробвай и двата варианта. Сравни броя на редовете. Разликата показва какво прави всяко от двете места."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–8",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. LEFT JOIN пази празния отбор. COUNT(p.id) дава 0 за него."
+    },
+    {
+     "type": "code",
+     "text": "SELECT t.sport, COUNT(p.id) AS players_count\nFROM teams t\nLEFT JOIN players p ON p.team_id = t.id\nGROUP BY t.id, t.sport\nORDER BY players_count DESC;\n\n     sport     | players_count\n---------------+---------------\n Баскетбол     |             3\n Волейбол      |             2\n Шах           |             1\n Тенис на маса |             0\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Решение 6. Празните отбори не ни трябват, затова INNER JOIN стига. HAVING филтрира групите след броенето."
+    },
+    {
+     "type": "code",
+     "text": "SELECT t.sport, COUNT(p.id) AS players_count,\n  MIN(p.age) AS youngest, MAX(p.age) AS oldest\nFROM teams t\nJOIN players p ON p.team_id = t.id\nGROUP BY t.id, t.sport\nHAVING COUNT(p.id) >= 2\nORDER BY players_count DESC;\n\n   sport   | players_count | youngest | oldest\n-----------+---------------+----------+--------\n Баскетбол |             3 |       11 |     15\n Волейбол  |             2 |       12 |     14\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Решение 7. Групата е по треньор. Димова има двама от волейбола и нула от тениса, общо 2. Ако вторият JOIN е INNER, Колева изчезва, защото при този ред t.id е NULL и няма състезател за него."
+    },
+    {
+     "type": "code",
+     "text": "SELECT c.name, COUNT(p.id) AS players_count\nFROM coaches c\nLEFT JOIN teams t ON t.coach_id = c.id\nLEFT JOIN players p ON p.team_id = t.id\nGROUP BY c.id, c.name\nORDER BY players_count DESC;\n\n  name  | players_count\n--------+---------------\n Илиев  |             3\n Димова |             2\n Колева |             0\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Решение 8. Условието за възрастта е в ON. То решава кои състезатели се лепят, без да маха отбори. С WHERE p.age >= 13 тенисът на маса щеше да изчезне."
+    },
+    {
+     "type": "code",
+     "text": "SELECT t.sport, COUNT(p.id) AS older_count\nFROM teams t\nLEFT JOIN players p\n  ON p.team_id = t.id AND p.age >= 13\nGROUP BY t.id, t.sport\nORDER BY t.id;\n\n     sport     | older_count\n---------------+-------------\n Волейбол      |           1\n Баскетбол     |           2\n Тенис на маса |           0\n Шах           |           1\n(4 rows)"
+    }
+   ]
+  },
+  {
+   "title": "Провери какво остана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата със същата идея и я напиши отново, без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога избираш LEFT JOIN вместо INNER JOIN?",
+       "a": "Когато всички редове от едната таблица трябва да останат, дори без съвпадение. Тази таблица стои отляво."
+      },
+      {
+       "q": "Защо Сия липсва в задача 1?",
+       "a": "team_id при Сия е NULL. Условието t.id = p.team_id не е вярно за нито един отбор, а INNER JOIN маха реда."
+      },
+      {
+       "q": "Как намираш редовете без съвпадение?",
+       "a": "LEFT JOIN и WHERE по основния ключ на дясната таблица с IS NULL, например WHERE t.id IS NULL."
+      },
+      {
+       "q": "Каква е разликата между WHERE и HAVING?",
+       "a": "WHERE филтрира редове преди групирането. HAVING филтрира групите след него и може да ползва COUNT, MIN, MAX."
+      },
+      {
+       "q": "Защо броим с COUNT(p.id), а не с COUNT(*)?",
+       "a": "При отбор без състезатели LEFT JOIN дава един ред с NULL отдясно. COUNT(*) го брои като 1, а COUNT(p.id) дава 0."
+      },
+      {
+       "q": "Къде слагаш условие за дясната таблица при LEFT JOIN, ако всички леви редове трябва да останат?",
+       "a": "В ON, след AND. Условие като p.age >= 13 в WHERE маха редовете, в които p.age е NULL."
+      },
+      {
+       "q": "Защо групираме по t.id и t.sport, а не само по t.sport?",
+       "a": "Два отбора може да са по един и същ спорт. По номера те остават отделни групи."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В базата sport_practice изведи всички треньори с броя отбори, които водят (колона teams_count), включително треньорите без отбор. Подреди по брой от най-голям към най-малък. Очакван резултат: Димова 2, Илиев 1, Колева 0. После добави HAVING, така че да останат само треньорите с поне 2 отбора. Трябва да остане само Димова."
+}

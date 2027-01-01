@@ -1,0 +1,233 @@
+{
+ "id": "programming-124-sat",
+ "slides": [
+  {
+   "title": "Редове, групи и филтър за групите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "GROUP BY събира редовете с еднаква стойност в една група. Всяка група дава точно един ред в резултата. COUNT, SUM, AVG, MIN и MAX смятат поотделно за всяка група.\nWHERE избира редове преди групирането. HAVING избира групи след него."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "FROM",
+       "text": "Взема редовете от таблицата"
+      },
+      {
+       "title": "WHERE",
+       "text": "Маха ненужните редове"
+      },
+      {
+       "title": "GROUP BY",
+       "text": "Прави групите"
+      },
+      {
+       "title": "HAVING",
+       "text": "Маха ненужните групи"
+      },
+      {
+       "title": "SELECT",
+       "text": "Смята и показва колоните"
+      },
+      {
+       "title": "ORDER BY",
+       "text": "Подрежда резултата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега ще направиш отчет за снек бара на клуба: кой артикул колко пари носи. Накрая отчетът ще е във файл и ще го пускаш с една команда.\nОтвори psql и се свържи с базата, в която се упражняваш. Пиши редовете, докато четеш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Таблица има 200 реда и 4 различни артикула. Колко реда връща GROUP BY item?",
+       "a": "4 реда. Всеки различен артикул е една група, а всяка група дава един ред."
+      },
+      {
+       "q": "Искаш да махнеш продажбите от сряда, преди да сумираш. WHERE или HAVING?",
+       "a": "WHERE. Денят е стойност в отделния ред, затова редът може да отпадне още преди групирането."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Данните на снек бара",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо ти трябва таблица с продажби. Един ред е една продажба: кой ден, какъв артикул, колко броя и на каква единична цена в евро."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE snack_sales (\n    sale_day TEXT,\n    item     TEXT,\n    qty      INTEGER,\n    price    NUMERIC(5,2)\n);\n\nINSERT INTO snack_sales (sale_day, item, qty, price) VALUES\n('Mon', 'sandwich', 4, 2.50),\n('Mon', 'juice',    6, 1.20),\n('Mon', 'banana',   3, 0.60),\n('Tue', 'sandwich', 5, 2.50),\n('Tue', 'juice',    2, 1.20),\n('Tue', 'water',    8, 0.80),\n('Wed', 'sandwich', 3, 2.50),\n('Wed', 'water',    7, 0.80),\n('Wed', 'banana',   2, 0.60);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nCREATE TABLE snack_sales създава таблицата.\nsale_day и item са текст. qty е цяло число.\nNUMERIC(5,2) е число с 2 знака след точката. Подходящ тип за пари.\nINSERT добавя 9 реда с една команда. Редовете се делят със запетая, а накрая има точка и запетая.\nДанните са на латиница, за да няма проблеми с кирилицата в конзолата на Windows."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE\nINSERT 0 9"
+    },
+    {
+     "type": "text",
+     "text": "Това трябва да видиш на екрана. Числото 9 е броят на добавените редове.\nАко излезе ERROR:  relation \"snack_sales\" already exists, таблица с това име вече има. Ако е стара твоя проба и не ти трябва, изтрий я с DROP TABLE snack_sales; и пусни кода отново. DROP TABLE трие таблицата заедно с данните.\nМалък опит: напиши SELECT COUNT(*) FROM snack_sales; Очакваният отговор е 9."
+    }
+   ]
+  },
+  {
+   "title": "Отчет по артикул, стъпка по стъпка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 1: провери групите. Преди да смяташ пари, виж колко продажби има всеки артикул."
+    },
+    {
+     "type": "code",
+     "text": "SELECT item, COUNT(*) AS sales_count\nFROM snack_sales\nGROUP BY item\nORDER BY item;"
+    },
+    {
+     "type": "code",
+     "text": "   item   | sales_count\n----------+-------------\n banana   |           2\n juice    |           2\n sandwich |           3\n water    |           2\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "SELECT item, COUNT(*) иска името на артикула и броя редове в групата му.\nFROM snack_sales казва откъде са данните.\nGROUP BY item прави по една група за всеки артикул.\nORDER BY item подрежда по азбучен ред. Без ORDER BY редът на групите не е гарантиран.\nПроверка: 2 + 2 + 3 + 2 = 9. Нито една продажба не е изгубена.\n\nСтъпка 2: добави броя и оборота. Оборотът на един ред е qty * price. SUM(qty * price) първо умножава във всеки ред, после събира резултатите в групата."
+    },
+    {
+     "type": "code",
+     "text": "SELECT item,\n       SUM(qty) AS pieces,\n       SUM(qty * price) AS revenue\nFROM snack_sales\nGROUP BY item\nORDER BY revenue DESC;"
+    },
+    {
+     "type": "code",
+     "text": "   item   | pieces | revenue\n----------+--------+---------\n sandwich |     12 |   30.00\n water    |     15 |   12.00\n juice    |      8 |    9.60\n banana   |      5 |    3.00\n(4 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Водата е с най-много продадени броя, а сандвичът носи най-много пари. COUNT(*) брои продажбите, а SUM(qty) брои продадените неща. Това са различни числа.\nМалък опит: смени DESC с ASC. Бананът трябва да излезе най-отгоре."
+    }
+   ]
+  },
+  {
+   "title": "Само силните артикули, записани във файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 3: остави само артикулите с оборот над 5 евро. Оборотът е сбор за цяла група, затова условието отива в HAVING."
+    },
+    {
+     "type": "code",
+     "text": "SELECT item,\n       SUM(qty) AS pieces,\n       SUM(qty * price) AS revenue\nFROM snack_sales\nGROUP BY item\nHAVING SUM(qty * price) > 5\nORDER BY revenue DESC;"
+    },
+    {
+     "type": "code",
+     "text": "   item   | pieces | revenue\n----------+--------+---------\n sandwich |     12 |   30.00\n water    |     15 |   12.00\n juice    |      8 |    9.60\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "HAVING проверява всяка група. Бананът има 3.00 и отпада. В HAVING пишеш целия израз, защото PostgreSQL не приема там името revenue. В ORDER BY името работи.\nМалък опит: смени 5 с 10. Трябва да останат 2 реда.\n\nСтъпка 4: запази отчета, за да не го пишеш всеки път.\n1. Направи папка C:\\club.\n2. Отвори Notepad и постави заявката от стъпка 3.\n3. Запиши файла като C:\\club\\report.sql. В полето за тип избери All files, за да не стане report.sql.txt.\n4. В psql напиши командата отдолу."
+    },
+    {
+     "type": "code",
+     "text": "\\i C:/club/report.sql"
+    },
+    {
+     "type": "text",
+     "text": "\\i прочита файла и изпълнява командите в него. Това е команда на psql, затова накрая няма точка и запетая. В пътя ползвай наклонена черта /.\nНа екрана излиза същата таблица с 3 реда.\nМалък опит: добави във файла още една продажба преди заявката:\nINSERT INTO snack_sales VALUES ('Wed', 'banana', 10, 0.60);\nПусни файла веднъж. Бананът става 15 броя и 9.00 евро, значи влиза в отчета. После изтрий този ред от файла и махни пробната продажба:\nDELETE FROM snack_sales WHERE item = 'banana' AND qty = 10;\nТака следващите резултати ще съвпадат с твоите."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отчет по дни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени отчета. Искаме:\n1. по един ред за всеки ден, а не за всеки артикул;\n2. без бананите в сметката;\n3. брой продадени неща и оборот;\n4. само дните с оборот над 15 евро;\n5. най-силният ден да е най-отгоре.\nПодсказка: мисли кое условие е за ред и кое е за група. Опитай, преди да продължиш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение:"
+    },
+    {
+     "type": "code",
+     "text": "SELECT sale_day,\n       SUM(qty) AS pieces,\n       SUM(qty * price) AS revenue\nFROM snack_sales\nWHERE item <> 'banana'\nGROUP BY sale_day\nHAVING SUM(qty * price) > 15\nORDER BY revenue DESC;"
+    },
+    {
+     "type": "code",
+     "text": " sale_day | pieces | revenue\n----------+--------+---------\n Tue      |     15 |   21.30\n Mon      |     10 |   17.20\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "GROUP BY sale_day сменя групите: вече са дни.\nWHERE item <> 'banana' маха редовете с банани. Знакът <> значи „различно от“.\nHAVING маха срядата. Без бананите тя има 7.50 + 5.60 = 13.10 евро.\nORDER BY revenue DESC слага вторника пръв."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв е оборотът за понеделник, ако махнеш реда с WHERE?",
+       "a": "19.00 евро. Към 17.20 се добавят бананите: 3 * 0.60 = 1.80."
+      },
+      {
+       "q": "Може ли условието item <> 'banana' да отиде в HAVING в тази заявка?",
+       "a": "Не. Групите са по sale_day и в една група има различни артикули. item не е в GROUP BY, затова PostgreSQL връща грешка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Когато изскочи ERROR",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: сбор в WHERE."
+    },
+    {
+     "type": "code",
+     "text": "SELECT item, SUM(qty)\nFROM snack_sales\nWHERE SUM(qty) > 5\nGROUP BY item;\n\nERROR:  aggregate functions are not allowed in WHERE\nLINE 3: WHERE SUM(qty) > 5;\n              ^"
+    },
+    {
+     "type": "text",
+     "text": "Когато работи WHERE, групи още няма. Оправяне: махни реда WHERE и сложи HAVING SUM(qty) > 5 след GROUP BY.\n\nГрешка 2: колона, която не е нито в GROUP BY, нито в агрегатна функция."
+    },
+    {
+     "type": "code",
+     "text": "SELECT item, sale_day, SUM(qty) FROM snack_sales GROUP BY item;\n\nERROR:  column \"snack_sales.sale_day\" must appear in the GROUP BY\nclause or be used in an aggregate function"
+    },
+    {
+     "type": "text",
+     "text": "Сандвич е продаван в три дни и базата не може да избере един. Оправяне: махни sale_day или пиши GROUP BY item, sale_day.\n\nГрешка 3: име от SELECT в HAVING."
+    },
+    {
+     "type": "code",
+     "text": "SELECT item, SUM(qty) AS pieces\nFROM snack_sales\nGROUP BY item\nHAVING pieces > 5;\n\nERROR:  column \"pieces\" does not exist"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: HAVING SUM(qty) > 5.\n\nГрешка 4: забравена точка и запетая. Съобщение няма, но подканата от postgres=# става postgres-# и psql чака. Напиши ; и натисни Enter. Ако искаш да изчистиш недовършената заявка, напиши \\r."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В кой ред на заявката стои HAVING?",
+       "a": "След GROUP BY и преди ORDER BY."
+      },
+      {
+       "q": "Подканата показва postgres-# и нищо не излиза. Какво става?",
+       "a": "Командата не е завършена. Най-често липсва точка и запетая."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави три продажби за четвъртък (Thu) с артикули по твой избор. После запиши във файл C:\\club\\days.sql отчет, който показва за всеки ден броя на продажбите, общия брой продадени неща и оборота. Остави само дните с поне 20 продадени неща или с оборот над 15 евро (ползвай OR в HAVING). Подреди по оборот от най-големия. Пусни файла с \\i и провери на ръка сметката за четвъртък."
+}

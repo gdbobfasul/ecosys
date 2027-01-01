@@ -1,0 +1,66 @@
+{
+ "id": "programming-155",
+ "title": "Представяне на проектите",
+ "course": "programming",
+ "words": 999,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "How to Give Respectful and Constructive Code Review Feedback | Dr. Michaela Greiler",
+   "url": "https://michaelagreiler.com/respectful-constructive-code-review-feedback/",
+   "used": true
+  },
+  {
+   "title": "How to Give Constructive Code Review Feedback — English for IT",
+   "url": "https://coderslingo.com/blog/how-to-give-constructive-code-review-feedback/",
+   "used": true
+  },
+  {
+   "title": "Software deployment",
+   "url": "https://en.wikipedia.org/wiki/Software_deployment",
+   "used": false
+  },
+  {
+   "title": "How to Give Code Review Feedback Without Pushback in 2026",
+   "url": "https://codeant.ai/blogs/code-review-feedback",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "presentation-remote",
+   "caption": "Устройство за управление на презентацията, което позволява на студента да се движи свободно по сцената.",
+   "search": "Presentation remote",
+   "by": "User:Southgeist",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Frank_Schulenburg_giving_a_presentation_at_Wikimania_2011.jpg"
+  },
+  {
+   "id": "feedback-form",
+   "caption": "Дъска с хартия за записване на конкретни бележки и предложения от аудиторията.",
+   "search": "Clipboard",
+   "by": "LauraHale",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Getafe_v_Once_Wikinews_notes_09.JPG"
+  },
+  {
+   "id": "project-folder",
+   "caption": "Папка, съдържаща документацията и описанието на решението, което се представя.",
+   "search": "File folder",
+   "by": "allispossible.org.uk",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Manila_folder.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,254 @@
+{
+ "id": "programming-127-sat",
+ "slides": [
+  {
+   "title": "Преди да отвориш psql",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш каса на клубна лавка. Една продажба променя наличността на стоката, точките на купувача и дневника на продажбите. Трите промени трябва да станат заедно. Затова ще ги сложиш в транзакция.\nПърво си припомни четирите неща, които ще ти трябват."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "UPDATE променя стойности в съществуващи редове. WHERE избира кои редове.",
+      "DELETE маха цели редове. Без WHERE маха всички.",
+      "BEGIN отваря транзакция. COMMIT запазва промените. ROLLBACK ги отменя.",
+      "SAVEPOINT поставя отметка вътре в транзакцията. ROLLBACK TO SAVEPOINT връща само до нея."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Има едно правило, което лесно се обърква. Ако не напишеш BEGIN, PostgreSQL потвърждава всяка команда веднага. Това се нарича autocommit и в psql е включено по подразбиране. Такъв UPDATE не чака COMMIT и ROLLBACK не може да го върне.\nЗначи защитата започва с BEGIN. Напиши го преди промяната, а не след нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Изпълняваш UPDATE без BEGIN преди него, а после пишеш ROLLBACK. Връща ли се старата стойност?",
+       "a": "Не. Без BEGIN командата е потвърдена веднага. psql показва WARNING:  there is no transaction in progress и данните остават променени."
+      },
+      {
+       "q": "Какво означава UPDATE 0 под твоята команда?",
+       "a": "Нито един ред не отговаря на WHERE. Това не е грешка, затова трябва да гледаш числото."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Подреждаме лавката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори psql и направи отделна база. Така няма да пипаш други свои таблици. Командата \\c те прехвърля в новата база."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE club_shop;\n\\c club_shop"
+    },
+    {
+     "type": "text",
+     "text": "Сега копирай таблиците. DROP TABLE IF EXISTS трие таблиците, само ако вече ги има. С него можеш да започнеш отначало по всяко време. Първия път ще видиш редове NOTICE, че таблиците не съществуват. Това не е грешка."
+    },
+    {
+     "type": "code",
+     "text": "DROP TABLE IF EXISTS sales, members, snacks;\n\nCREATE TABLE snacks (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL,\n  price INTEGER NOT NULL,\n  stock INTEGER NOT NULL CHECK (stock >= 0)\n);\nCREATE TABLE members (\n  id SERIAL PRIMARY KEY,\n  name TEXT NOT NULL,\n  points INTEGER NOT NULL CHECK (points >= 0)\n);\nCREATE TABLE sales (\n  id SERIAL PRIMARY KEY,\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  snack_id INTEGER NOT NULL REFERENCES snacks(id),\n  qty INTEGER NOT NULL\n);"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO snacks (name, price, stock)\nVALUES ('Vafla', 3, 10), ('Sok', 5, 4), ('Yadki', 8, 2);\n\nINSERT INTO members (name, points)\nVALUES ('Ani', 20), ('Bobi', 9), ('Viki', 30);\n\nSELECT * FROM snacks ORDER BY id;"
+    },
+    {
+     "type": "code",
+     "text": " id | name  | price | stock\n----+-------+-------+-------\n  1 | Vafla |     3 |    10\n  2 | Sok   |     5 |     4\n  3 | Yadki |     8 |     2\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: SERIAL дава номерата 1, 2, 3 без да ги пишеш. CHECK (stock >= 0) не позволява отрицателна наличност. CHECK (points >= 0) пази точките от минус. REFERENCES не позволява продажба на несъществуващ човек или стока.\nИмената са на латиница, защото в конзолата на Windows кирилицата понякога създава проблеми с кодирането.\nОпит: изпълни SELECT * FROM members ORDER BY id; и провери, че Ani има 20 точки."
+    }
+   ]
+  },
+  {
+   "title": "Първа продажба като едно цяло",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ani (id 1) купува 2 сока (id 2). Цената на един сок е 5 точки, значи общо са 10. Първо погледни двата реда, които ще променяш."
+    },
+    {
+     "type": "code",
+     "text": "SELECT id, name, stock FROM snacks WHERE id = 2;\nSELECT id, name, points FROM members WHERE id = 1;"
+    },
+    {
+     "type": "text",
+     "text": "Виждаш Sok с наличност 4 и Ani с 20 точки. Условията улавят точно по един ред. Сега пиши командите една по една и гледай отговора след всяка."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nUPDATE snacks SET stock = stock - 2 WHERE id = 2;\nUPDATE members SET points = points - 10 WHERE id = 1;\nINSERT INTO sales (member_id, snack_id, qty) VALUES (1, 2, 2);"
+    },
+    {
+     "type": "code",
+     "text": "BEGIN\nUPDATE 1\nUPDATE 1\nINSERT 0 1"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nBEGIN отваря транзакцията. В новите версии на psql в подканата се появява звездичка: club_shop=*#.\nПървият UPDATE вади 2 от наличността. Пишеш stock - 2, за да сметне базата от текущата стойност.\nВторият UPDATE вади 10 точки от Ani.\nINSERT записва продажбата. В INSERT 0 1 последното число е броят добавени редове.\nПреди да потвърдиш, провери резултата."
+    },
+    {
+     "type": "code",
+     "text": "SELECT stock FROM snacks WHERE id = 2;      -- 2\nSELECT points FROM members WHERE id = 1;    -- 10\nCOMMIT;"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Проверка",
+       "text": "SELECT показва редовете преди промяната."
+      },
+      {
+       "title": "BEGIN",
+       "text": "Отваряш транзакция."
+      },
+      {
+       "title": "Три промени",
+       "text": "Наличност, точки, запис в sales."
+      },
+      {
+       "title": "Контрол",
+       "text": "Гледаш UPDATE 1, INSERT 0 1 и новите стойности."
+      },
+      {
+       "title": "COMMIT или ROLLBACK",
+       "text": "Всичко се запазва или всичко се отменя."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо продажбата е в транзакция, а не в три отделни команди?",
+       "a": "Ако някоя стъпка се провали, не трябва да остане половин продажба, например намалена наличност без платени точки. С транзакцията се запазват или трите промени, или нито една."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: покупка с добавка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега Bobi (id 2) има 9 точки. Иска един пакет ядки (id 3, цена 8). После решава да добави и вафла (id 1, цена 3).\nЗа двете не стигат точки: 8 + 3 = 11. Ядките трябва да останат купени, а вафлата да отпадне. Всичко това е в една транзакция.\nНапиши командите в psql, преди да отвориш решението."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Отвори транзакция с BEGIN.",
+      "Направи трите стъпки за ядките: наличност, точки, запис в sales.",
+      "Постави SAVEPOINT nuts_done;",
+      "Опитай стъпките за вафлата и прочети грешката.",
+      "Върни се до отметката и потвърди."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: проверката CHECK (points >= 0) ще спре плащането на вафлата. След грешка транзакцията не приема други команди. ROLLBACK TO SAVEPOINT я връща в работещо състояние. Обикновен ROLLBACK би махнал и ядките.\nПредвиди отсега: колко точки трябва да има Bobi накрая? Колко вафли трябва да са останали? Запиши си двете числа и после ги сравни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде трябва да стои SAVEPOINT: преди ядките или след тях?",
+       "a": "След тях. ROLLBACK TO SAVEPOINT отменя само направеното след отметката. Ако тя е преди ядките, ще изчезнат и те."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: ядките остават, вафлата отпада",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "BEGIN;\nUPDATE snacks SET stock = stock - 1 WHERE id = 3;\nUPDATE members SET points = points - 8 WHERE id = 2;\nINSERT INTO sales (member_id, snack_id, qty) VALUES (2, 3, 1);\n\nSAVEPOINT nuts_done;\n\nUPDATE snacks SET stock = stock - 1 WHERE id = 1;\nUPDATE members SET points = points - 3 WHERE id = 2;"
+    },
+    {
+     "type": "text",
+     "text": "Първите три команди са покупката на ядките. След тях Bobi има 1 точка. SAVEPOINT nuts_done отбелязва това състояние. Наличността на вафлите намалява успешно, но плащането дава грешка:"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  new row for relation \"members\" violates check\nconstraint \"members_points_check\"\nDETAIL:  Failing row contains (2, Bobi, -2)."
+    },
+    {
+     "type": "text",
+     "text": "Базата отказва, защото 1 - 3 = -2. Вафлата обаче вече е извадена от наличността в тази транзакция. Затова връщаш всичко след отметката."
+    },
+    {
+     "type": "code",
+     "text": "ROLLBACK TO SAVEPOINT nuts_done;\nCOMMIT;\n\nSELECT m.name, s.name AS snack, sa.qty\nFROM sales sa\nJOIN members m ON m.id = sa.member_id\nJOIN snacks s ON s.id = sa.snack_id\nORDER BY sa.id;"
+    },
+    {
+     "type": "code",
+     "text": " name | snack | qty\n------+-------+-----\n Ani  | Sok   |   2\n Bobi | Yadki |   1\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "ROLLBACK TO SAVEPOINT връща наличността на вафлите на 10. Ядките остават. COMMIT ги записва трайно. JOIN свързва номерата в sales с имената от другите две таблици.\nОпит: провери с SELECT, че Bobi има 1 точка, ядките са 1, а вафлите са 10."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво щеше да стане, ако вместо ROLLBACK TO SAVEPOINT nuts_done беше изпълнен само ROLLBACK?",
+       "a": "Щяха да се отменят всички промени след BEGIN, включително ядките. Bobi щеше пак да има 9 точки, а в sales нямаше да има ред за тази покупка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: продължаваш след грешка. Опитай следното. Второто име на колона е нарочно грешно."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nSELECT pointz FROM members;\nSELECT * FROM members;"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  column \"pointz\" does not exist\n...\nERROR:  current transaction is aborted, commands ignored\nuntil end of transaction block"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: напиши ROLLBACK; и започни отначало. Ако има отметка, може и ROLLBACK TO SAVEPOINT. Ако напишеш COMMIT в такава транзакция, psql отговаря с ROLLBACK и нищо не се запазва.\nГрешка 2: липсва WHERE. Тук си в транзакция, затова можеш да опиташ спокойно."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nUPDATE members SET points = 0;   -- UPDATE 3\nROLLBACK;\nSELECT name, points FROM members ORDER BY id;"
+    },
+    {
+     "type": "text",
+     "text": "Числото 3 показва, че са засегнати всички хора. Чакаш 1, виждаш 3: веднага ROLLBACK.\nГрешка 3: UPDATE 0. Например WHERE name = 'ani' не намира Ani, защото = различава малки и главни букви. Транзакцията продължава без грешка. Затова проверяваш числото преди COMMIT.\nГрешка 4: забравен COMMIT. Отвори втори прозорец с psql и се свържи с club_shop. В първия напиши BEGIN; и UPDATE members SET points = 99 WHERE id = 3; Във втория SELECT points FROM members WHERE id = 3; още показва 30. Напиши ROLLBACK; в първия."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо вторият прозорец не вижда стойността 99?",
+       "a": "Промяната не е потвърдена с COMMIT. Другите връзки виждат само потвърдените данни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Ani връща един от двата сока. В една транзакция: увеличи наличността на сока с 1, върни 5 точки на Ani и промени qty на продажбата с id 1 от 2 на 1. Първо изпълни всичко и завърши с ROLLBACK. Провери със SELECT, че нищо не се е променило. После повтори и завърши с COMMIT. Накрая сокът трябва да е 3, точките на Ani 15, а qty на продажба 1."
+}

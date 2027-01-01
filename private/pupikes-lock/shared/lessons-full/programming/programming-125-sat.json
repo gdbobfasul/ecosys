@@ -1,0 +1,270 @@
+{
+ "id": "programming-125-sat",
+ "slides": [
+  {
+   "title": "Ключовете накратко и задачата за практиката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първичният ключ (PRIMARY KEY) дава на всеки ред уникален номер. Външният ключ (FOREIGN KEY) е колона, която сочи към такъв номер в друга таблица.\nТаблицата с номерата е родителска. Таблицата, която сочи към нея, е дъщерна."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "REFERENCES readers(id) означава: стойността трябва да я има в readers.id.",
+      "Осиротен ред: сочи към номер, който не съществува.",
+      "Без външен ключ базата приема всяко число."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Днешната задача идва от практиката. Имаш малка библиотека. Таблиците вече са създадени, но без връзки между тях. Вътре са влезли грешни номера.\nЩе намериш грешните редове, ще ги оправиш и ще добавиш ключа върху таблица, в която вече има данни."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Таблици без ключове",
+       "text": "грешните номера минават"
+      },
+      {
+       "title": "Опит за ключ",
+       "text": "базата отказва и показва проблема"
+      },
+      {
+       "title": "Търсене",
+       "text": "SELECT и GROUP BY"
+      },
+      {
+       "title": "Поправка",
+       "text": "DELETE и нов INSERT"
+      },
+      {
+       "title": "Ключ и проверка",
+       "text": "грешните номера вече не минават"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори psql и пиши командите, докато четеш. Всяка SQL команда завършва с точка и запетая. Командите, които започват с \\, са на самия psql и нямат нужда от нея.\nДанните са с латински букви нарочно. Под Windows конзолата понякога предава кирилицата с грешна кодировка, а днес темата е друга."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: библиотека без връзки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи отделна база, за да не се смесят таблиците с предишни опити."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE libclub;\n\\c libclub\n\nCREATE TABLE readers (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(50) NOT NULL\n);\nCREATE TABLE books (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(100) NOT NULL\n);\nCREATE TABLE loans (\n  id SERIAL PRIMARY KEY,\n  reader_id INT NOT NULL,\n  book_id INT NOT NULL\n);\n\nINSERT INTO readers (name) VALUES ('Ani'), ('Bobi'), ('Viki');\nINSERT INTO books (title) VALUES\n  ('Pod igoto'), ('Tyutyun'), ('Zhelezniyat svetilnik');\nINSERT INTO loans (reader_id, book_id) VALUES\n  (1, 1), (2, 2), (9, 3), (1, 30);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nCREATE DATABASE прави нова празна база. \\c libclub те свързва с нея.\nreaders и books имат id SERIAL PRIMARY KEY. Номерата идват сами: 1, 2, 3.\nloans пази заеманията: кой читател коя книга е взел. reader_id и book_id са обикновени числа. Никъде няма REFERENCES.\nПоследният INSERT добавя четири заемания. Читател 9 не съществува. Книга 30 също."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE\nYou are now connected to database \"libclub\" as user \"postgres\".\nCREATE TABLE\nCREATE TABLE\nCREATE TABLE\nINSERT 0 3\nINSERT 0 3\nINSERT 0 4"
+    },
+    {
+     "type": "text",
+     "text": "Името на потребителя при теб може да е друго. Важното е INSERT 0 4: и четирите реда са приети. Числото накрая е броят на добавените редове.\nОпит: напиши SELECT * FROM loans ORDER BY id; и намери двата подозрителни реда с очи. При четири реда е лесно. При четири хиляди не е."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: опит за ключ и издирване на грешните редове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави връзката към читателите върху вече съществуващата таблица."
+    },
+    {
+     "type": "code",
+     "text": "ALTER TABLE loans\nADD CONSTRAINT fk_loans_reader\nFOREIGN KEY (reader_id) REFERENCES readers(id);"
+    },
+    {
+     "type": "text",
+     "text": "ALTER TABLE loans: променяме таблицата loans.\nADD CONSTRAINT fk_loans_reader: добавяме ограничение с име, което избираш ти.\nFOREIGN KEY (reader_id): това е колоната, която сочи.\nREFERENCES readers(id): това е целта."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  insert or update on table \"loans\" violates foreign key constraint \"fk_loans_reader\"\nDETAIL:  Key (reader_id)=(9) is not present in table \"readers\"."
+    },
+    {
+     "type": "text",
+     "text": "Базата проверява старите редове, преди да приеме ключа. Намерила е reader_id = 9 и не е добавила нищо.\nDETAIL показва една липсваща стойност. Може да има и други, затова виж цялата картина:"
+    },
+    {
+     "type": "code",
+     "text": "SELECT id FROM readers ORDER BY id;\n\nSELECT reader_id, COUNT(*) FROM loans\nGROUP BY reader_id\nORDER BY reader_id;"
+    },
+    {
+     "type": "code",
+     "text": " id\n----\n  1\n  2\n  3\n(3 rows)\n\n reader_id | count\n-----------+-------\n         1 |     2\n         2 |     1\n         9 |     1\n(3 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Първата заявка дава номерата, които съществуват. Втората дава номерата, които се използват, и по колко пъти.\nСравни двата списъка. 9 е в долния, а го няма в горния. Значи редовете с 9 са осиротени.\nОпит: изпълни SELECT * FROM loans WHERE reader_id = 9; Излиза един ред: id 3, reader_id 9, book_id 3."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: поправка, ключ и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Проверяваш в хартиения дневник: книга 3 всъщност е при Viki, читател номер 3. Махаш грешния ред и записваш верния."
+    },
+    {
+     "type": "code",
+     "text": "DELETE FROM loans WHERE reader_id = 9;\nINSERT INTO loans (reader_id, book_id) VALUES (3, 3);\n\nALTER TABLE loans\nADD CONSTRAINT fk_loans_reader\nFOREIGN KEY (reader_id) REFERENCES readers(id);"
+    },
+    {
+     "type": "code",
+     "text": "DELETE 1\nINSERT 0 1\nALTER TABLE"
+    },
+    {
+     "type": "text",
+     "text": "DELETE 1 значи, че е изтрит един ред. Внимавай винаги да има WHERE. Без него DELETE маха всички редове.\nНовият ред получава id 5. SERIAL не връща изтрития номер 3.\nALTER TABLE без грешка значи, че ключът вече е на място.\nСега провери дали пази. Първо опитай с несъществуващ читател, после изтрий читател с взета книга:"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO loans (reader_id, book_id) VALUES (8, 1);\n\nDELETE FROM readers WHERE id = 1;"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  insert or update on table \"loans\" violates foreign key constraint \"fk_loans_reader\"\nDETAIL:  Key (reader_id)=(8) is not present in table \"readers\".\n\nERROR:  update or delete on table \"readers\" violates foreign key constraint \"fk_loans_reader\" on table \"loans\"\nDETAIL:  Key (id)=(1) is still referenced from table \"loans\"."
+    },
+    {
+     "type": "text",
+     "text": "Двете грешки са добра новина. Първата пази дъщерната таблица от несъществуващ номер. Втората пази родителя, докато някой сочи към него.\nНе сме написали ON DELETE, затова важи поведението по подразбиране NO ACTION: изтриването се отказва.\nОпит: напиши \\d loans. Най-долу в раздела Foreign-key constraints стои fk_loans_reader."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: връзка към книгите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Колоната book_id още няма ключ. Направи същото за нея с една промяна: ако книга бъде изтрита от каталога, заеманията ѝ да се изтриват заедно с нея.\nСвърши го самостоятелно, преди да гледаш решението:\n1. Намери кой book_id не съществува.\n2. Изтрий грешния ред.\n3. Добави ключ с име fk_loans_book и нужното поведение.\n4. Изтрий книга номер 2 и виж какво остава в loans.\nПодсказка: поведението се пише след REFERENCES books(id)."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо търсенето:"
+    },
+    {
+     "type": "code",
+     "text": "SELECT id FROM books ORDER BY id;\nSELECT book_id, COUNT(*) FROM loans\nGROUP BY book_id ORDER BY book_id;"
+    },
+    {
+     "type": "text",
+     "text": "Книгите са 1, 2 и 3. В loans се срещат 1, 2, 3 и 30. Грешният номер е 30."
+    },
+    {
+     "type": "code",
+     "text": "DELETE FROM loans WHERE book_id = 30;\n\nALTER TABLE loans\nADD CONSTRAINT fk_loans_book\nFOREIGN KEY (book_id) REFERENCES books(id)\nON DELETE CASCADE;\n\nDELETE FROM books WHERE id = 2;\nSELECT * FROM loans ORDER BY id;"
+    },
+    {
+     "type": "code",
+     "text": "DELETE 1\nALTER TABLE\nDELETE 1\n id | reader_id | book_id\n----+-----------+---------\n  1 |         1 |       1\n  5 |         3 |       3\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "ON DELETE CASCADE казва: изтрие ли се книгата, махни и редовете, които сочат към нея. Затова заемането с id 2 е изчезнало.\nDELETE 1 отчита само изтритата книга. Каскадно изтритите редове не се броят там, затова проверяваш със SELECT.\nВ истинска библиотека историята често трябва да се пази. Тогава остави поведението по подразбиране."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Най-честата спънка: родителската колона няма PRIMARY KEY или UNIQUE. Пробвай нарочно:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE shelves (id INT, label VARCHAR(20));\n\nCREATE TABLE boxes (\n  id SERIAL PRIMARY KEY,\n  shelf_id INT REFERENCES shelves(id)\n);"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE\nERROR:  there is no unique constraint matching given keys for referenced table \"shelves\""
+    },
+    {
+     "type": "text",
+     "text": "Базата не може да е сигурна, че даден id сочи точно един рафт. Оправяш родителя и пускаш втората команда пак:"
+    },
+    {
+     "type": "code",
+     "text": "ALTER TABLE shelves\nADD CONSTRAINT shelves_pk PRIMARY KEY (id);\n\nCREATE TABLE boxes (\n  id SERIAL PRIMARY KEY,\n  shelf_id INT REFERENCES shelves(id)\n);"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Съобщение съдържа",
+      "Причина",
+      "Какво правиш"
+     ],
+     "rows": [
+      [
+       "is not present in table",
+       "номерът липсва в родителя",
+       "добави родителя или поправи номера"
+      ],
+      [
+       "is still referenced",
+       "има редове, които сочат към родителя",
+       "първо се погрижи за тях"
+      ],
+      [
+       "already exists",
+       "име или стойност се повтаря",
+       "виж кое се повтаря в съобщението"
+      ],
+      [
+       "does not exist",
+       "таблицата още я няма или името е сгрешено",
+       "създай първо родителя, провери буквите"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Още нещо: ако натиснеш Enter и вместо резултат виждаш libclub-# или libclub(#, командата не е завършена. Добави липсващата скоба или ; и натисни Enter."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо първият ALTER TABLE беше отхвърлен?",
+       "a": "В loans вече имаше ред с reader_id = 9, а такъв читател няма. Базата проверява и старите редове, преди да приеме ключ."
+      },
+      {
+       "q": "Как намери осиротените номера?",
+       "a": "Сравних номерата в readers с резултата от GROUP BY reader_id върху loans. Номер, който се използва, а го няма при родителя, е осиротен."
+      },
+      {
+       "q": "Какво прави ON DELETE CASCADE върху book_id?",
+       "a": "При изтриване на книга се изтриват и редовете в loans, които сочат към нея."
+      },
+      {
+       "q": "Защо новият ред в loans получи id 5, а не 3?",
+       "a": "SERIAL взима следващото число от своя брояч. Номерата на изтрити редове не се използват повторно автоматично."
+      },
+      {
+       "q": "Как се оправя грешката there is no unique constraint matching given keys?",
+       "a": "Добавяш PRIMARY KEY или UNIQUE на колоната в родителската таблица и после създаваш външния ключ."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В базата libclub създай таблица teams (id, name) с два отбора и таблица players (id, name, team_id INT) без външен ключ. Добави трима играчи, като един от тях е с team_id = 7. Опитай да добавиш ключ fk_players_team с ON DELETE SET NULL и прочети грешката. Намери грешния ред с GROUP BY, изтрий го и го запиши с верен отбор. Добави ключа, изтрий един отбор и провери със SELECT какво е станало с team_id на неговите играчи."
+}

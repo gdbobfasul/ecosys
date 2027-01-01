@@ -1,0 +1,179 @@
+{
+ "id": "programming-127-sun",
+ "slides": [
+  {
+   "title": "Клубните награди: подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът раздава награди срещу жетони. Имаш три таблици: играчи, награди и взети награди. Задачите са седем и вървят от лесна към трудна. Решавай ги подред, защото всяка продължава от данните след предишната.\nПусни кода в psql. Можеш да ползваш която и да е своя учебна база, в която няма важни таблици с тези имена. Първият ред ги трие, ако ги има."
+    },
+    {
+     "type": "code",
+     "text": "DROP TABLE IF EXISTS claims, players, prizes;\n\nCREATE TABLE players (\n  id SERIAL PRIMARY KEY,\n  nick TEXT NOT NULL,\n  coins INTEGER NOT NULL CHECK (coins >= 0),\n  status TEXT\n);\nCREATE TABLE prizes (\n  id SERIAL PRIMARY KEY,\n  title TEXT NOT NULL,\n  qty INTEGER NOT NULL CHECK (qty >= 0),\n  cost INTEGER NOT NULL\n);\nCREATE TABLE claims (\n  id SERIAL PRIMARY KEY,\n  player_id INTEGER NOT NULL REFERENCES players(id),\n  prize_id INTEGER NOT NULL REFERENCES prizes(id)\n);"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO players (nick, coins, status) VALUES\n  ('neo', 50, 'active'), ('mira', 20, 'active'),\n  ('kit', 0, NULL), ('zara', 75, 'pause'),\n  ('dido', 5, NULL);\n\nINSERT INTO prizes (title, qty, cost) VALUES\n  ('Sticker', 30, 5), ('Mouse pad', 3, 40),\n  ('Old poster', 0, 10);\n\nINSERT INTO claims (player_id, prize_id)\nVALUES (1, 1), (2, 1), (4, 2);"
+    },
+    {
+     "type": "text",
+     "text": "Колоната status няма NOT NULL, затова при kit и dido тя е празна (NULL). Провери началото със SELECT * FROM players ORDER BY id; Трябва да видиш пет реда."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–4: точни промени",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. mira печели мини турнир. Добави 15 жетона само на този ред.\nПодсказка: id на mira е 2. Смятай от текущата стойност.\n\nЗадача 2. Всички играчи със статус active получават по 10 жетона. Първо провери със SELECT кои са.\nПодсказка: едно условие по status стига. Очаквай повече от един ред.\n\nЗадача 3. Играчите без статус трябва да получат статус new.\nПодсказка: сравнение с = NULL не намира нищо. Има специален оператор.\n\nЗадача 4. Изтрий наградите, от които не е останала нито една бройка.\nПодсказка: гледай колоната qty. Първо SELECT, после DELETE със същото WHERE."
+    },
+    {
+     "type": "text",
+     "text": "За всяка задача запиши предварително колко реда трябва да бъдат засегнати. После сравни с числото, което psql показва след UPDATE или DELETE. Ако двете числа се различават, спри и провери условието.\nМалък опит: напиши SELECT * FROM players WHERE status = NULL; и виж колко реда връща. После замени = NULL с IS NULL и сравни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко реда очакваш да променят задачи 1, 2 и 3?",
+       "a": "Задача 1: един ред (mira). Задача 2: два реда (neo и mira). Задача 3: два реда (kit и dido)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "-- 1\nUPDATE players SET coins = coins + 15 WHERE id = 2;\n-- UPDATE 1\n\n-- 2\nSELECT nick, coins FROM players WHERE status = 'active';\nUPDATE players SET coins = coins + 10\nWHERE status = 'active';\n-- UPDATE 2"
+    },
+    {
+     "type": "text",
+     "text": "В 1 изразът coins + 15 прави 20 на 35. WHERE id = 2 избира един ред, защото id е първичен ключ.\nВ 2 условието е по статус, затова хваща neo и mira. neo става 60, mira става 45."
+    },
+    {
+     "type": "code",
+     "text": "-- 3\nUPDATE players SET status = 'new' WHERE status IS NULL;\n-- UPDATE 2\n\n-- 4\nSELECT * FROM prizes WHERE qty = 0;\nDELETE FROM prizes WHERE qty = 0;\n-- DELETE 1\n\nSELECT nick, coins, status FROM players ORDER BY id;"
+    },
+    {
+     "type": "code",
+     "text": " nick | coins | status\n------+-------+--------\n neo  |    60 | active\n mira |    45 | active\n kit  |     0 | new\n zara |    75 | pause\n dido |     5 | new\n(5 rows)"
+    },
+    {
+     "type": "text",
+     "text": "В 3 IS NULL намира празните стойности. С = NULL щеше да излезе UPDATE 0.\nВ 4 SELECT показва само Old poster. Никой ред в claims не сочи към него, затова изтриването минава.\nТези команди са без BEGIN, значи всяка е потвърдена веднага."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: повече от една стъпка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. zara напуска клуба. Изтрий този играч. Първо опитай направо с DELETE и прочети грешката. После реши проблема в транзакция.\nПодсказка: таблицата claims сочи към players. Кое трябва да изчезне първо?\n\nЗадача 6. neo взема Mouse pad (id 2, цена 40). В една транзакция извади жетоните, намали бройката и добави ред в claims. Накрая покажи наградите на neo с JOIN.\nПодсказка: три команди между BEGIN и COMMIT. id на neo е 1.\n\nЗадача 7. kit печели 25 жетона, а dido получава 5. Постави отметка след наградата на kit. После нарочно изпълни добавянето за dido без WHERE. Поправи грешката, без да губиш жетоните на kit.\nПодсказка: SAVEPOINT, после ROLLBACK TO SAVEPOINT. Гледай числото след UPDATE."
+    },
+    {
+     "type": "text",
+     "text": "При тези задачи работи бавно: една команда, после прочети отговора. COMMIT пишеш чак когато числата са такива, каквито очакваш.\nАко подканата показва удивителен знак (club=!#), транзакцията е в състояние на грешка. Напиши ROLLBACK или ROLLBACK TO SAVEPOINT."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В задача 7 колко реда ще засегне UPDATE без WHERE, ако zara вече липсва?",
+       "a": "Четири: neo, mira, kit и dido. psql ще покаже UPDATE 4, а очакваш UPDATE 1."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. DELETE FROM players WHERE id = 4; дава грешка:"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  update or delete on table \"players\" violates foreign\nkey constraint \"claims_player_id_fkey\" on table \"claims\"\nDETAIL:  Key (id)=(4) is still referenced from table \"claims\"."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nDELETE FROM claims WHERE player_id = 4;   -- DELETE 1\nDELETE FROM players WHERE id = 4;         -- DELETE 1\nCOMMIT;"
+    },
+    {
+     "type": "text",
+     "text": "Първо махаш редовете, които сочат към zara. После самия играч. Транзакцията гарантира, че няма да изчезнат само наградите.\n\nЗадача 6. neo има 60 жетона и след покупката остават 20. Бройките стават 2."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nUPDATE players SET coins = coins - 40 WHERE id = 1;\nUPDATE prizes SET qty = qty - 1 WHERE id = 2;\nINSERT INTO claims (player_id, prize_id) VALUES (1, 2);\nCOMMIT;\n\nSELECT p.nick, z.title\nFROM claims c\nJOIN players p ON p.id = c.player_id\nJOIN prizes z ON z.id = c.prize_id\nWHERE p.id = 1\nORDER BY c.id;"
+    },
+    {
+     "type": "code",
+     "text": " nick |   title\n------+-----------\n neo  | Sticker\n neo  | Mouse pad\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Отметката пази наградата на kit."
+    },
+    {
+     "type": "code",
+     "text": "BEGIN;\nUPDATE players SET coins = coins + 25 WHERE id = 3;\nSAVEPOINT kit_done;\nUPDATE players SET coins = coins + 5;      -- UPDATE 4\nROLLBACK TO SAVEPOINT kit_done;\nUPDATE players SET coins = coins + 5 WHERE id = 5;\nCOMMIT;\nSELECT nick, coins FROM players ORDER BY id;"
+    },
+    {
+     "type": "text",
+     "text": "ROLLBACK TO SAVEPOINT отменя само грешния UPDATE. След него пишеш верния. Накрая neo има 20, mira 45, kit 25, dido 10."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на промените и транзакциите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум, преди да отвориш всеки отговор. Ако някой въпрос те затрудни, пусни пример в psql вътре в BEGIN и завърши с ROLLBACK. Така можеш да опитваш, без да разваляш данните."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между UPDATE players SET status = NULL WHERE id = 3; и DELETE FROM players WHERE id = 3;?",
+       "a": "UPDATE оставя реда и изпразва само колоната status. DELETE маха целия ред."
+      },
+      {
+       "q": "Защо първо пускаш SELECT със същото WHERE?",
+       "a": "Виждаш точно кои редове ще засегне промяната. Ако са повече или по-малко от очакваното, поправяш условието, преди да има щета."
+      },
+      {
+       "q": "Изпълняваш DELETE FROM claims; след BEGIN. Можеш ли да върнеш редовете?",
+       "a": "Да, с ROLLBACK, докато не е изпълнен COMMIT."
+      },
+      {
+       "q": "Как се търсят редове, в които status не е празен?",
+       "a": "С WHERE status IS NOT NULL. Сравненията = NULL и <> NULL не връщат редове."
+      },
+      {
+       "q": "Какво пази CHECK (coins >= 0)?",
+       "a": "Не позволява жетоните да станат отрицателни. Команда, която би го направила, дава грешка и не променя нищо."
+      },
+      {
+       "q": "Какво отменя ROLLBACK TO SAVEPOINT a?",
+       "a": "Само промените след отметката a. Направеното преди нея остава в отворената транзакция и чака COMMIT или ROLLBACK."
+      },
+      {
+       "q": "След грешка в транзакция пишеш COMMIT, без да се върнеш до отметка. Какво се запазва?",
+       "a": "Нищо. PostgreSQL отменя транзакцията и psql отговаря с ROLLBACK."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "dido има 10 жетона и иска два стикера (id 1, цена 5). В една транзакция извади жетоните, намали бройката с 2 и добави два реда в claims. Първо завърши с ROLLBACK и провери, че нищо не е променено. После повтори и завърши с COMMIT. Накрая опитай в нова транзакция да извадиш още 5 жетона от dido, прочети грешката и напиши ROLLBACK. Очакван резултат: dido с 0 жетона, Sticker с qty 28."
+}

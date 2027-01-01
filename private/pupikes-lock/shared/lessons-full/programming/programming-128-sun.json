@@ -1,0 +1,225 @@
+{
+ "id": "programming-128-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: търсене, уникалност, разминаване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решавай в psql. Първо прочети условието и опитай. Подсказката е за момента, в който заседнеш. Решенията са на следващия екран. За всичко имаш около 25 минути.\n\nВсяка задача ползва свои таблици. Ако вече имаш таблица със същото име от предишен опит, изтрий я с DROP TABLE, след като провериш, че не ти трябва."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Филми по година\nСъздай таблицата от кода по-долу. Напиши заявка за филмите от 1999 г. Направи индекс, който подхожда на тази заявка, и виж плана.\nПодсказка: индексът е върху колоната от WHERE. Преди EXPLAIN пусни ANALYZE."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE movies (\n    id INT PRIMARY KEY,\n    title VARCHAR(100),\n    release_year INT\n);\nINSERT INTO movies VALUES\n(1, 'Тиха река', 1999), (2, 'Северен вятър', 2005),\n(3, 'Последен влак', 1999);"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Регистрационни номера\nДве коли не могат да имат един и същ номер. Накарай базата да пази това правило и после опитай да го нарушиш.\nПодсказка: нужен е специален вид индекс."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE cars (\n    id INT PRIMARY KEY,\n    plate VARCHAR(10),\n    model VARCHAR(30)\n);\nINSERT INTO cars VALUES (1, 'CB1234AB', 'комби');"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Два телефона за един човек\nВ спортна зала данните са в една таблица. Приеми, че едно име означава един човек. Намери кой има различни телефони и ги изравни към по-новия: 0881000009.\nПодсказка: GROUP BY по име и HAVING. Ако най-малкият и най-големият телефон в групата се различават, има разминаване."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE gym_flat (\n    id INT PRIMARY KEY,\n    member VARCHAR(30),\n    phone VARCHAR(20),\n    class_name VARCHAR(30)\n);\nINSERT INTO gym_flat VALUES\n(1, 'Ива', '0881000001', 'йога'),\n(2, 'Борис', '0881000002', 'бокс'),\n(3, 'Ива', '0881000009', 'плуване'),\n(4, 'Борис', '0881000002', 'йога');"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "CREATE INDEX idx_movies_year ON movies(release_year);\nANALYZE movies;\nSELECT title FROM movies WHERE release_year = 1999 ORDER BY id;\nEXPLAIN SELECT title FROM movies WHERE release_year = 1999;"
+    },
+    {
+     "type": "code",
+     "text": "    title\n--------------\n Тиха река\n Последен влак\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Индексът е върху release_year, защото по тази колона филтрираш. ORDER BY id задава реда на резултата. EXPLAIN ще покаже Seq Scan on movies: при три реда четенето на цялата таблица е най-евтино. Индексът е създаден правилно, просто още не е изгоден.\n\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "CREATE UNIQUE INDEX idx_cars_plate ON cars(plate);\nINSERT INTO cars VALUES (2, 'CB1234AB', 'седан');\n\nERROR:  duplicate key value violates unique constraint\n\"idx_cars_plate\"\nDETAIL:  Key (plate)=(CB1234AB) already exists."
+    },
+    {
+     "type": "text",
+     "text": "UNIQUE кара индекса да отказва повторения. Вторият ред има друго id, но същия номер, затова не влиза в таблицата. Тук грешката е желаният резултат. С различен номер, например CB5678CD, същият INSERT минава.\n\nЗадача 3"
+    },
+    {
+     "type": "code",
+     "text": "SELECT member, MIN(phone) AS phone_a, MAX(phone) AS phone_b\nFROM gym_flat\nGROUP BY member\nHAVING MIN(phone) <> MAX(phone);\n\nUPDATE gym_flat SET phone = '0881000009' WHERE member = 'Ива';"
+    },
+    {
+     "type": "code",
+     "text": " member |  phone_a   |  phone_b\n--------+------------+------------\n Ива    | 0881000001 | 0881000009\n(1 row)\n\nUPDATE 2"
+    },
+    {
+     "type": "text",
+     "text": "GROUP BY прави по една група за всяко име. MIN и MAX вземат крайните стойности на телефона в групата. HAVING оставя само групите, в които те се различават. UPDATE 2 означава, че са записани два реда на Ива. Пусни SELECT заявката пак: ще получиш 0 rows. Трайното решение е отделна таблица members, в която телефонът стои веднъж."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: ред на колони и разделяне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Автобусни курсове\nПриложението пуска често две заявки: „всички курсове от даден град“ и „курсовете от един град до друг“. Направи един индекс, който подхожда и за двете. Помисли дали той е добър и за търсене само по крайния град.\nПодсказка: редът на колоните в индекса има значение."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE trips (\n    id INT PRIMARY KEY,\n    from_city VARCHAR(30),\n    to_city VARCHAR(30),\n    departure TIME\n);\nINSERT INTO trips VALUES\n(1, 'София', 'Варна', '08:00'),\n(2, 'София', 'Бургас', '09:30'),\n(3, 'Русе', 'Варна', '10:15');"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Ветеринарен кабинет\nПородата определя вида животно. Раздели таблицата до 3NF и покажи с JOIN име, порода и вид.\nПодсказка: коя колона зависи от колона, която не е ключ? Направи за двете отделна таблица."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE pets_flat (\n    id INT PRIMARY KEY,\n    name VARCHAR(30),\n    breed VARCHAR(30),\n    species VARCHAR(20)\n);\nINSERT INTO pets_flat VALUES\n(1, 'Рекс', 'овчарка', 'куче'),\n(2, 'Мила', 'сиамска', 'котка'),\n(3, 'Арчи', 'овчарка', 'куче');"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Летни занимания\nЕдно дете ходи на няколко занимания и в едно занимание има няколко деца. Направи три таблици, така че едно дете да не може да се запише два пъти за едно и също. Покажи колко плаща всяко дете общо. Добави индекс, ако често търсиш децата по занимание.\nДанни: Нора ходи на шах (20) и рисуване (30). Калин ходи на шах и плуване (45).\nПодсказка: свързващата таблица има ключ от две колони. Помисли коя от тях е първа в него."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "CREATE INDEX idx_trips_from_to ON trips(from_city, to_city);\n\nSELECT * FROM trips WHERE from_city = 'София';\nSELECT * FROM trips\nWHERE from_city = 'София' AND to_city = 'Варна';"
+    },
+    {
+     "type": "text",
+     "text": "Първата заявка връща курсове 1 и 2, втората само курс 1. Индексът е подреден първо по from_city, после по to_city, затова помага и в двата случая. За WHERE to_city = 'Варна' този ред обикновено не е удобен. Ако такова търсене е често, направи отделен индекс върху to_city.\n\nЗадача 5"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE breeds (\n    id INT PRIMARY KEY, name VARCHAR(30), species VARCHAR(20)\n);\nCREATE TABLE pets (\n    id INT PRIMARY KEY, name VARCHAR(30),\n    breed_id INT REFERENCES breeds(id)\n);\nINSERT INTO breeds VALUES (1, 'овчарка', 'куче'), (2, 'сиамска', 'котка');\nINSERT INTO pets VALUES (1, 'Рекс', 1), (2, 'Мила', 2), (3, 'Арчи', 1);\n\nSELECT p.name, b.name AS breed, b.species\nFROM pets p JOIN breeds b ON b.id = p.breed_id\nORDER BY p.id;"
+    },
+    {
+     "type": "text",
+     "text": "Излизат три реда: Рекс, овчарка, куче; Мила, сиамска, котка; Арчи, овчарка, куче. Видът на овчарката вече е записан веднъж.\n\nЗадача 6"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE children (id INT PRIMARY KEY, name VARCHAR(30));\nCREATE TABLE activities (\n    id INT PRIMARY KEY, name VARCHAR(30), price NUMERIC(6,2)\n);\nCREATE TABLE signups (\n    child_id INT REFERENCES children(id),\n    activity_id INT REFERENCES activities(id),\n    PRIMARY KEY (child_id, activity_id)\n);\nINSERT INTO children VALUES (1, 'Нора'), (2, 'Калин');\nINSERT INTO activities VALUES\n(1, 'шах', 20), (2, 'рисуване', 30), (3, 'плуване', 45);\nINSERT INTO signups VALUES (1, 1), (1, 2), (2, 1), (2, 3);\nCREATE INDEX idx_signups_activity ON signups(activity_id);\n\nSELECT c.name, SUM(a.price) AS total\nFROM signups s\nJOIN children c ON c.id = s.child_id\nJOIN activities a ON a.id = s.activity_id\nGROUP BY c.id, c.name\nORDER BY c.id;"
+    },
+    {
+     "type": "code",
+     "text": " name  | total\n-------+-------\n Нора  | 50.00\n Калин | 65.00\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Съставният ключ спира повторното записване: INSERT INTO signups VALUES (1, 1); дава грешка duplicate key за signups_pkey. Неговият индекс започва с child_id, затова отделен индекс добавяш за activity_id. JOIN взема имената и цените, а SUM ги събира за всяко дете."
+    }
+   ]
+  },
+  {
+   "title": "Бърз преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговора. Ако нещо не излиза, върни се към задачата със същата идея и я пусни отново."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Нужда",
+      "Средство",
+      "Задача"
+     ],
+     "rows": [
+      [
+       "Търсене по колона",
+       "CREATE INDEX",
+       "1"
+      ],
+      [
+       "Без повторения",
+       "CREATE UNIQUE INDEX",
+       "2"
+      ],
+      [
+       "Откриване на разминаване",
+       "GROUP BY и HAVING",
+       "3"
+      ],
+      [
+       "Търсене по две колони",
+       "Съставен индекс",
+       "4"
+      ],
+      [
+       "Транзитивна зависимост",
+       "Отделна таблица",
+       "5"
+      ],
+      [
+       "Много към много",
+       "Свързваща таблица",
+       "6"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога индекс върху колона си струва?",
+       "a": "Когато таблицата е голяма, по колоната се търси или свързва често и ползата при четене надвишава цената при запис."
+      },
+      {
+       "q": "Какво прави UNIQUE индексът освен търсенето?",
+       "a": "Отказва втори ред със същата стойност в индексираните колони."
+      },
+      {
+       "q": "Индекс (from_city, to_city): за коя заявка е най-малко удобен?",
+       "a": "За търсене само по to_city, защото индексът е подреден първо по from_city."
+      },
+      {
+       "q": "Как разпознаваш транзитивна зависимост?",
+       "a": "Колона, която не е ключ, определя друга колона, която също не е ключ. Пример: породата определя вида."
+      },
+      {
+       "q": "Как се представя връзка „много към много“?",
+       "a": "С трета таблица, която пази чужди ключове към двете. Двойката от тях може да бъде първичен ключ."
+      },
+      {
+       "q": "Изпълнява ли EXPLAIN заявката?",
+       "a": "EXPLAIN показва само плана. EXPLAIN ANALYZE я изпълнява и показва реалните времена, затова внимавай с него при DELETE и UPDATE."
+      },
+      {
+       "q": "PostgreSQL създава ли сам индекс за чужд ключ?",
+       "a": "Не. Автоматичен индекс има за PRIMARY KEY и UNIQUE ограниченията. За чуждия ключ го създаваш ти, ако е нужен."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути. Таблицата playlist_flat пази: playlist_name, song_title, artist_name, artist_country. Един изпълнител има една държава, една песен има един изпълнител и може да е в няколко списъка. Направи таблиците artists, songs, playlists и playlist_songs с ключове, без песен да се повтаря в един списък. Добави 2 изпълнители, 3 песни и 2 списъка. Покажи с JOIN песните и изпълнителите в един списък и преброй песните във всеки списък с GROUP BY."
+}

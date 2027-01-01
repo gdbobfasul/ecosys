@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ How to Give Respectful and Constructive Code Review Feedback | Dr. Michaela Greiler  https://michaelagreiler.com/respectful-constructive-code-review-feedback/
++ How to Give Constructive Code Review Feedback — English for IT  https://coderslingo.com/blog/how-to-give-constructive-code-review-feedback/
+- Software deployment  https://en.wikipedia.org/wiki/Software_deployment
++ How to Give Code Review Feedback Without Pushback in 2026  https://codeant.ai/blogs/code-review-feedback
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

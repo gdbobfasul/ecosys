@@ -1,0 +1,208 @@
+{
+ "id": "programming-125-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: връзка, отказ и празна стойност",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Приготви чиста база и реши задачите в нея, една след друга. Първо пиши свой код, после гледай решението."
+    },
+    {
+     "type": "code",
+     "text": "CREATE DATABASE drills;\n\\c drills"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Изпълнители и песни.\nСъздай таблица artists (id, name) и таблица songs (id, title, artist_id). Всяка песен трябва да има изпълнител. Добави изпълнителите Mira и Niki. Mira има песните Rain и Sun, а Niki има Road. Накрая покажи колко песни има всеки artist_id.\nПодсказка: „трябва да има“ означава NOT NULL. За броенето ползвай COUNT(*) и GROUP BY."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Познай кое минава.\nСлед задача 1 предвиди какво става при всяка от трите команди. Запиши предположението си и чак тогава ги пусни."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO songs (title, artist_id) VALUES ('Wind', 5);\nINSERT INTO songs (title) VALUES ('Snow');\nDELETE FROM artists WHERE id = 2;"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: за всяка команда попитай кое правило засяга: външния ключ, NOT NULL или редовете, които сочат към родителя."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Треньорът напуска.\nСъздай coaches (id, name) и swimmers (id, name, coach_id). При изтриване на треньор плувците остават, но без треньор. Добави треньорите Petrov и Ilieva. Dani и Eli са при първия, Fil е при втория. Изтрий Petrov и намери имената на плувците без треньор.\nПодсказка: трябва ти ON DELETE SET NULL, а колоната coach_id не бива да е NOT NULL. Празната стойност се търси с IS NULL, а не с =."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "CREATE TABLE artists (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(50) NOT NULL\n);\nCREATE TABLE songs (\n  id SERIAL PRIMARY KEY,\n  title VARCHAR(100) NOT NULL,\n  artist_id INT NOT NULL REFERENCES artists(id)\n);\nINSERT INTO artists (name) VALUES ('Mira'), ('Niki');\nINSERT INTO songs (title, artist_id) VALUES\n  ('Rain', 1), ('Sun', 1), ('Road', 2);\nSELECT artist_id, COUNT(*) FROM songs\nGROUP BY artist_id ORDER BY artist_id;"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Първо се създава artists, защото songs сочи към нея. artist_id е INT, колкото и id на родителя. Резултатът: за artist_id 1 броят е 2, за artist_id 2 броят е 1."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  insert or update on table \"songs\" violates foreign key constraint \"songs_artist_id_fkey\"\nDETAIL:  Key (artist_id)=(5) is not present in table \"artists\".\n\nERROR:  null value in column \"artist_id\" of relation \"songs\" violates not-null constraint\nDETAIL:  Failing row contains (5, Snow, null).\n\nERROR:  update or delete on table \"artists\" violates foreign key constraint \"songs_artist_id_fkey\" on table \"songs\"\nDETAIL:  Key (id)=(2) is still referenced from table \"songs\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. И трите команди се отказват. Няма изпълнител 5. Песента Snow е без artist_id. Изпълнител 2 има песен.\nЗабележи числото 5 в Failing row. Неуспешният опит с Wind вече е изразходил номер 4 от брояча."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE coaches (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(50) NOT NULL\n);\nCREATE TABLE swimmers (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(50) NOT NULL,\n  coach_id INT REFERENCES coaches(id) ON DELETE SET NULL\n);\nINSERT INTO coaches (name) VALUES ('Petrov'), ('Ilieva');\nINSERT INTO swimmers (name, coach_id) VALUES\n  ('Dani', 1), ('Eli', 1), ('Fil', 2);\nDELETE FROM coaches WHERE id = 1;\nSELECT name FROM swimmers WHERE coach_id IS NULL ORDER BY name;"
+    },
+    {
+     "type": "code",
+     "text": " name\n------\n Dani\n Eli\n(2 rows)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Редовете на Dani и Eli остават, само coach_id им става NULL. Fil си е при треньор 2. Условието coach_id = NULL не би върнало нито един ред, затова се пише IS NULL."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: двойки, дърво и верига",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Актьори и филми.\nЕдин актьор може да участва в много филми, а един филм има много актьори. Създай actors, films и casting. Не позволявай една и съща двойка да се запише два пъти.\nАктьори: Ana, Boris, Vera. Филми: Tide, Comet. В Tide играят и тримата, а в Comet само Ana. Покажи филмите с повече от един актьор. После опитай да запишеш Ana в Tide още веднъж.\nПодсказка: UNIQUE върху две колони заедно. Условие върху брой се пише с HAVING."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Категории в магазин.\nЕдна таблица categories (id, name, parent_id). Tech е най-отгоре. Под нея са Phones и Laptops. Под Phones е Android. Преброй колко преки подкатегории има всяка родителска категория. После изтрий Phones. Ако базата откаже, намери правилния ред на изтриване.\nПодсказка: външният ключ сочи към същата таблица. Редовете без родител не бива да влизат в броенето."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Турнир, мачове, голове.\nТри таблици във верига: tournaments, matches (всеки мач е от един турнир) и goals (всеки гол е от един мач, с минута goal_minute). Изтриването на турнир трябва да маха мачовете му и головете в тях.\nДобави турнирите Spring и Autumn. Два мача са от Spring, един е от Autumn. Головете: мач 1 в минути 12 и 70, мач 2 в минута 33, мач 3 в минути 5 и 88.\nПреди да изтриеш Spring, предвиди колко гола ще останат.\nПодсказка: ON DELETE CASCADE трябва да стои и на двата външни ключа."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "tournaments",
+       "text": "родител"
+      },
+      {
+       "title": "matches",
+       "text": "сочи към турнир; родител на головете"
+      },
+      {
+       "title": "goals",
+       "text": "сочи към мач"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "CREATE TABLE actors (id SERIAL PRIMARY KEY, name VARCHAR(50));\nCREATE TABLE films (id SERIAL PRIMARY KEY, title VARCHAR(50));\nCREATE TABLE casting (\n  actor_id INT NOT NULL REFERENCES actors(id),\n  film_id INT NOT NULL REFERENCES films(id),\n  UNIQUE (actor_id, film_id)\n);\nINSERT INTO actors (name) VALUES ('Ana'), ('Boris'), ('Vera');\nINSERT INTO films (title) VALUES ('Tide'), ('Comet');\nINSERT INTO casting (actor_id, film_id) VALUES\n  (1, 1), (2, 1), (3, 1), (1, 2);\nSELECT film_id, COUNT(*) FROM casting\nGROUP BY film_id HAVING COUNT(*) > 1;\nINSERT INTO casting (actor_id, film_id) VALUES (1, 1);"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Заявката връща един ред: film_id 1 с брой 3. Последният INSERT дава duplicate key value violates unique constraint \"casting_actor_id_film_id_key\". Ana може да има други филми и Tide може да има други актьори. Забранена е само повторената двойка."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE categories (\n  id SERIAL PRIMARY KEY,\n  name VARCHAR(50) NOT NULL,\n  parent_id INT REFERENCES categories(id)\n);\nINSERT INTO categories (name, parent_id) VALUES ('Tech', NULL);\nINSERT INTO categories (name, parent_id) VALUES\n  ('Phones', 1), ('Laptops', 1), ('Android', 2);\nSELECT parent_id, COUNT(*) FROM categories\nWHERE parent_id IS NOT NULL\nGROUP BY parent_id ORDER BY parent_id;\nDELETE FROM categories WHERE id = 2;\nDELETE FROM categories WHERE id = 4;\nDELETE FROM categories WHERE id = 2;"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Броят е 2 за parent_id 1 и 1 за parent_id 2. Първият DELETE се отказва с is still referenced, защото Android сочи към Phones. След като махнеш Android, Phones се изтрива."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE tournaments (id SERIAL PRIMARY KEY, name VARCHAR(50));\nCREATE TABLE matches (\n  id SERIAL PRIMARY KEY,\n  tournament_id INT NOT NULL\n    REFERENCES tournaments(id) ON DELETE CASCADE\n);\nCREATE TABLE goals (\n  id SERIAL PRIMARY KEY,\n  match_id INT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,\n  goal_minute INT NOT NULL\n);\nINSERT INTO tournaments (name) VALUES ('Spring'), ('Autumn');\nINSERT INTO matches (tournament_id) VALUES (1), (1), (2);\nINSERT INTO goals (match_id, goal_minute) VALUES\n  (1, 12), (1, 70), (2, 33), (3, 5), (3, 88);\nDELETE FROM tournaments WHERE id = 1;\nSELECT COUNT(*) FROM goals;"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Остават 2 гола. Изтриването на Spring маха мачове 1 и 2, а това маха техните три гола. Каскадата минава по цялата верига. Ако на goals липсваше CASCADE, целият DELETE щеше да бъде отказан и нищо нямаше да се изтрие."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на ключовете и връзките",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Нужда",
+      "Как се записва"
+     ],
+     "rows": [
+      [
+       "връзката е задължителна",
+       "NOT NULL и REFERENCES"
+      ],
+      [
+       "двойката да не се повтаря",
+       "UNIQUE (a_id, b_id)"
+      ],
+      [
+       "децата да изчезват с родителя",
+       "ON DELETE CASCADE"
+      ],
+      [
+       "децата да остават без родител",
+       "ON DELETE SET NULL"
+      ],
+      [
+       "родителят да е защитен",
+       "без ON DELETE (NO ACTION)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отговори на глас или на хартия, после отвори отговорите. Ако някой въпрос те затрудни, върни се към задачата със същата идея и я напиши отново в нова база."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В коя таблица стои външният ключ при „един изпълнител, много песни“?",
+       "a": "В songs, тоест в таблицата от страната „много“. Всяка песен пази номера на един изпълнител."
+      },
+      {
+       "q": "Защо SET NULL не върви с колона NOT NULL?",
+       "a": "SET NULL трябва да запише празна стойност, а NOT NULL я забранява. Изтриването на родителя ще завърши с грешка."
+      },
+      {
+       "q": "Как се свързват актьори и филми?",
+       "a": "С трета таблица, която има по един външен ключ към всяка от двете. Един ред е едно участие."
+      },
+      {
+       "q": "Каква е разликата между UNIQUE (actor_id, film_id) и UNIQUE (actor_id)?",
+       "a": "Първото забранява само повторена двойка. Второто би позволило на всеки актьор само един ред, тоест най-много един филм."
+      },
+      {
+       "q": "Какво означава is still referenced?",
+       "a": "Опитваш да изтриеш родителски ред, към който още сочат други редове. Първо ги изтрий или избери друго поведение при изтриване."
+      },
+      {
+       "q": "В какъв ред се добавят данни в tournaments, matches и goals?",
+       "a": "Първо турнирите, после мачовете, накрая головете. Родителят трябва да съществува, преди нещо да сочи към него."
+      },
+      {
+       "q": "Може ли ред да сочи към друг ред в същата таблица?",
+       "a": "Да. Колоната parent_id има REFERENCES към id на същата таблица. Най-горният ред има NULL."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи база за ветеринарен кабинет: owners (собственици), pets (всеки любимец има задължително собственик) и visits (всяко посещение е за един любимец и има цена price). При изтриване на любимец посещенията му да се изтриват, а собственик с любимци да не може да бъде изтрит. Добави 2 собственици, 3 любимци и 5 посещения. С GROUP BY покажи общата цена по pet_id и с HAVING остави само любимците с повече от едно посещение. Накрая провери двете правила при изтриване."
+}

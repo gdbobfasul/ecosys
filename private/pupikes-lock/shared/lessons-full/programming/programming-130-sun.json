@@ -1,0 +1,229 @@
+{
+ "id": "programming-130-sun",
+ "slides": [
+  {
+   "title": "Турнир в клуба: подготовка на данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 7 задачи от лесна към трудна. Всички са за турнир по игри. Първо пусни файла turnir_setup.py. Той създава две таблици: играчи и резултати. Всеки резултат сочи към играч чрез player_id.\nВнимание: ако имаш таблици с имена club_players или club_results, те се изтриват."
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nwith psycopg.connect(\"dbname=school user=postgres\") as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"DROP TABLE IF EXISTS club_results\")\n        cur.execute(\"DROP TABLE IF EXISTS club_players\")\n        cur.execute(\"CREATE TABLE club_players (id SERIAL PRIMARY KEY, \"\n                    \"name TEXT NOT NULL UNIQUE, city TEXT NOT NULL)\")\n        cur.execute(\"CREATE TABLE club_results (id SERIAL PRIMARY KEY, \"\n                    \"player_id INTEGER NOT NULL REFERENCES club_players(id), \"\n                    \"points INTEGER NOT NULL CHECK (points >= 0))\")\n        cur.executemany(\n            \"INSERT INTO club_players (name, city) VALUES (%s, %s)\",\n            [(\"Ани\", \"Пловдив\"), (\"Боби\", \"Варна\"),\n             (\"Вики\", \"Пловдив\"), (\"Гошо\", \"Русе\")])\n        cur.executemany(\n            \"INSERT INTO club_results (player_id, points) VALUES (%s, %s)\",\n            [(1, 10), (1, 30), (2, 25), (2, 15), (2, 20), (3, 50)])\n    conn.commit()\nprint(\"Турнирът е зареден.\")"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Играч",
+      "id",
+      "Град",
+      "Точки от игрите"
+     ],
+     "rows": [
+      [
+       "Ани",
+       "1",
+       "Пловдив",
+       "10, 30"
+      ],
+      [
+       "Боби",
+       "2",
+       "Варна",
+       "25, 15, 20"
+      ],
+      [
+       "Вики",
+       "3",
+       "Пловдив",
+       "50"
+      ],
+      [
+       "Гошо",
+       "4",
+       "Русе",
+       "няма"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Очакван изход: Турнирът е зареден. Всяка задача реши в отделен файл, например z1.py. Първо прочети условието и опитай. Решенията са на следващия екран след задачите."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–4: търсене и обобщаване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Играчи от град\nПитай за град и изведи имената на играчите от него, подредени по азбучен ред. Ако няма такива, напиши „Няма играчи.“\nПодсказка: WHERE city = %s, ORDER BY name. Празен списък в if се брои за лъжа."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Турнирът в числа\nИзведи броя на всички резултати, общия сбор точки и най-високия резултат. Използвай една заявка.\nПодсказка: COUNT, SUM и MAX. Резултатът е един ред, затова стига fetchone()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Силни игри\nПитай за минимален брой точки. Изведи всеки резултат, който е поне толкова, с името на играча. Най-високите да са първи.\nПодсказка: JOIN по player_id = id, условие с >= и ORDER BY ... DESC."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Класиране с праг\nЗа всеки играч сметни общите точки. Покажи само играчите със сбор поне колкото въведено число, от най-голям към най-малък.\nПодсказка: GROUP BY по играч. Условието за сбора отива в HAVING, защото WHERE действа преди групирането."
+    },
+    {
+     "type": "text",
+     "text": "Пробни входове, с които да се провериш:\nЗадача 1: Пловдив, после София.\nЗадача 3: 25.\nЗадача 4: 45."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\ncity = input(\"Град: \")\nwith psycopg.connect(\"dbname=school user=postgres\") as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"SELECT name FROM club_players WHERE city = %s ORDER BY name\",\n                    (city,))\n        rows = cur.fetchall()\nif not rows:\n    print(\"Няма играчи.\")\nfor (name,) in rows:\n    print(name)"
+    },
+    {
+     "type": "text",
+     "text": "За Пловдив излизат Ани и Вики. За София излиза „Няма играчи.“ Записът (name,) разопакова ред с една колона. Търсенето различава малки и главни букви."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nwith psycopg.connect(\"dbname=school user=postgres\") as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"SELECT COUNT(*), SUM(points), MAX(points) FROM club_results\")\n        games, total, best = cur.fetchone()\nprint(f\"Игри: {games}, общо: {total}, рекорд: {best}\")"
+    },
+    {
+     "type": "text",
+     "text": "Излиза: Игри: 6, общо: 150, рекорд: 50. Агрегатните функции без GROUP BY връщат един ред.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nlimit = int(input(\"Минимум точки: \"))\nwith psycopg.connect(\"dbname=school user=postgres\") as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"SELECT p.name, r.points FROM club_results r \"\n                    \"JOIN club_players p ON r.player_id = p.id \"\n                    \"WHERE r.points >= %s ORDER BY r.points DESC\", (limit,))\n        for name, points in cur.fetchall():\n            print(f\"{name}: {points}\")"
+    },
+    {
+     "type": "text",
+     "text": "За 25 излиза: Вики: 50, Ани: 30, Боби: 25, всяко на отделен ред. r и p са кратки имена на таблиците. Внимавай за интервала в края на всяка част от низа. Без него думите се слепват и SQL се чупи.\nРешение 4:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nlimit = int(input(\"Минимален сбор: \"))\nwith psycopg.connect(\"dbname=school user=postgres\") as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"SELECT p.name, SUM(r.points) FROM club_players p \"\n                    \"JOIN club_results r ON r.player_id = p.id \"\n                    \"GROUP BY p.id, p.name HAVING SUM(r.points) >= %s \"\n                    \"ORDER BY SUM(r.points) DESC\", (limit,))\n        for name, total in cur.fetchall():\n            print(f\"{name}: {total}\")"
+    },
+    {
+     "type": "text",
+     "text": "За 45 излиза Боби: 60, после Вики: 50. Ани има 40 и не минава прага. Гошо няма резултати, затова JOIN изобщо не връща ред за Гошо."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: промени в турнира",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Нов резултат по име\nПитай за име на играч и точки. Намери id на играча и добави резултата. Ако няма такъв играч, напиши съобщение. Хвани нечислов вход и грешки от базата.\nПодсказка: първо SELECT id, после fetchone(). Ако върне None, няма такъв играч."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Отписване на играч\nПитай за име и изтрий играча заедно с резултатите му. Двете изтривания да са в една транзакция. Изведи колко резултата са изтрити.\nПодсказка: редът е важен. Външният ключ не позволява да изтриеш играч, към когото още сочат резултати. Преброй ги с COUNT преди DELETE."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Нов играч с първа игра\nПитай за име, град и точки. Добави играча и първия му резултат така, че или да се запишат и двата, или нито един. Заето име и отрицателни точки трябва да дават ясно съобщение.\nПодсказка: една връзка, два INSERT-а, един commit(). Новото id можеш да прочетеш със SELECT в същата транзакция. Заетото име дава psycopg.errors.UniqueViolation, а отрицателните точки дават psycopg.errors.CheckViolation."
+    },
+    {
+     "type": "text",
+     "text": "Пробни входове:\nЗадача 5: Гошо и 35.\nЗадача 6: Боби.\nЗадача 7: първо Ани, после Дани с -5 точки, накрая Дани с 45 точки. За град пиши по избор."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nname = input(\"Име: \")\ntry:\n    points = int(input(\"Точки: \"))\n    with psycopg.connect(\"dbname=school user=postgres\") as conn:\n        with conn.cursor() as cur:\n            cur.execute(\"SELECT id FROM club_players WHERE name = %s\", (name,))\n            row = cur.fetchone()\n            if row is None:\n                print(\"Няма такъв играч.\")\n            else:\n                cur.execute(\"INSERT INTO club_results (player_id, points) \"\n                            \"VALUES (%s, %s)\", (row[0], points))\n                conn.commit()\n                print(\"Резултатът е записан.\")\nexcept ValueError:\n    print(\"Точките трябва да са цяло число.\")\nexcept psycopg.Error as e:\n    print(f\"Грешка в базата: {e}\")"
+    },
+    {
+     "type": "text",
+     "text": "За Гошо и 35 излиза „Резултатът е записан.“ row[0] е id на играча. Отрицателни точки се спират от CHECK и отиват в последния except.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nname = input(\"Кой се отписва: \")\nwith psycopg.connect(\"dbname=school user=postgres\") as conn:\n    with conn.cursor() as cur:\n        cur.execute(\"SELECT id FROM club_players WHERE name = %s\", (name,))\n        row = cur.fetchone()\n        if row is None:\n            print(\"Няма такъв играч.\")\n        else:\n            cur.execute(\"SELECT COUNT(*) FROM club_results WHERE player_id = %s\", (row[0],))\n            count = cur.fetchone()[0]\n            cur.execute(\"DELETE FROM club_results WHERE player_id = %s\", (row[0],))\n            cur.execute(\"DELETE FROM club_players WHERE id = %s\", (row[0],))\n            conn.commit()\n            print(f\"Изтрит играч: {name}, резултати: {count}\")"
+    },
+    {
+     "type": "text",
+     "text": "За Боби излиза: Изтрит играч: Боби, резултати: 3. Първо изтриваме редовете, които сочат към играча. Ако вторият DELETE падне, with отменя и първия.\nРешение 7:"
+    },
+    {
+     "type": "code",
+     "text": "import psycopg\n\nname = input(\"Име: \")\ncity = input(\"Град: \")\ntry:\n    points = int(input(\"Точки: \"))\n    with psycopg.connect(\"dbname=school user=postgres\") as conn:\n        with conn.cursor() as cur:\n            cur.execute(\"INSERT INTO club_players (name, city) VALUES (%s, %s)\", (name, city))\n            cur.execute(\"SELECT id FROM club_players WHERE name = %s\", (name,))\n            player_id = cur.fetchone()[0]\n            cur.execute(\"INSERT INTO club_results (player_id, points) VALUES (%s, %s)\",\n                        (player_id, points))\n        conn.commit()\n    print(\"Играчът и резултатът са записани.\")\nexcept ValueError:\n    print(\"Точките трябва да са цяло число.\")\nexcept psycopg.errors.UniqueViolation:\n    print(\"Това име е заето.\")\nexcept psycopg.errors.CheckViolation:\n    print(\"Точките не може да са отрицателни.\")"
+    },
+    {
+     "type": "text",
+     "text": "Ани дава „Това име е заето.“ Дани с -5 дава съобщението за отрицателни точки. Играчът вече е вмъкнат в транзакцията, но грешката при втория INSERT отменя и него. Затова третият опит с Дани и 45 минава успешно. Номерата id може да прескачат след неуспешен опит. Това е нормално."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: заявки и транзакции от Python",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист. После отвори отговорите. Ако нещо не излиза, пусни пак съответната задача и смени входа."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как се подава една стойност на execute?",
+       "a": "Като кортеж с един елемент, например (name,). Без запетаята (name) е просто текст и psycopg дава TypeError."
+      },
+      {
+       "q": "Какво връща fetchone(), когато няма подходящ ред?",
+       "a": "Връща None. Провери за това, преди да вземаш row[0]. Иначе Python дава TypeError."
+      },
+      {
+       "q": "Каква е разликата между WHERE и HAVING?",
+       "a": "WHERE филтрира редовете преди групирането. HAVING филтрира готовите групи, например по SUM(points)."
+      },
+      {
+       "q": "Защо играч без резултати липсва в класирането от задача 4?",
+       "a": "JOIN връща само редовете, за които има съвпадение в двете таблици. За такъв играч няма ред в club_results."
+      },
+      {
+       "q": "Защо в задача 6 първо се трият резултатите?",
+       "a": "Колоната player_id е външен ключ към играчите. PostgreSQL не позволява да изтриеш играч, докато резултати сочат към този ред."
+      },
+      {
+       "q": "Защо в задача 7 има само един commit()?",
+       "a": "Така двата INSERT-а са една транзакция. Записват се заедно или се отменят заедно."
+      },
+      {
+       "q": "Какво става с незаписаните промени, ако в блока with възникне изключение?",
+       "a": "psycopg прави rollback и затваря връзката. После изключението стига до except, ако имаш такъв."
+      },
+      {
+       "q": "Защо не слагаме въведеното име в SQL с f-низ?",
+       "a": "Текстът може да промени самата заявка. Това е SQL injection. С %s стойността остава само данни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши z8.py: пита за име на играч и нов град и сменя града с UPDATE. Ако няма такъв играч, изведи съобщение и не променяй нищо. Използвай %s и commit(). След промяната изведи всички играчи с градовете им, подредени по име."
+}
