@@ -1,0 +1,44 @@
+{
+  "name": "pupikes-accounting",
+  "productName": "Pupikes-Accounting",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Счетоводство на клуба: плащания, поправки, бележки и отчети",
+  "main": "main.cjs",
+  "author": "DAI GROUP",
+  "build": {
+    "appId": "com.daigroup.pupikesaccounting",
+    "productName": "Pupikes-Accounting",
+    "electronVersion": "31.7.7",
+    "npmRebuild": false,
+    "icon": "icon.png",
+    "directories": {
+      "output": "release",
+      "buildResources": "."
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "books.cjs",
+      "door.cjs",
+      "engine/**/*",
+      "index.html",
+      "app.js",
+      "lang.js",
+      "items.js",
+      "icon.png",
+      "pupikes-updater/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "include": "pupikes-updater/setup.nsh"
+    }
+  }
+}

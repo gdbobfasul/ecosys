@@ -1,8 +1,8 @@
 // Version: 1.0253
-/* Скрийншотите от компютрите: само при администратора, skriinshoti/<код на компютъра>/<час>.jpg. */
+/* Скрийншотите от компютрите: само при администратора, skriinshoti/<код на компютъра>/<час>.jpg; ADMIN е компютърът на администратора. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const CODE = /^PK-[0-9A-F]{4}-[0-9A-F]{4}$/, NAME = /^\d{13}\.jpg$/, MAX = 4 * 1024 * 1024, LIMIT = 500, WEEK = 7 * 86400000;
+const CODE = /^(PK-[0-9A-F]{4}-[0-9A-F]{4}|ADMIN)$/, NAME = /^\d{13}\.jpg$/, MAX = 4 * 1024 * 1024, LIMIT = 500, WEEK = 7 * 86400000;
 class Shots {
   constructor(dir) { this.dir = dir; this.n = new Map(); }
   _of(code) { if (!CODE.test(code)) throw new Error('код'); return path.join(this.dir, code); }

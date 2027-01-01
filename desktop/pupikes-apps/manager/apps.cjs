@@ -16,7 +16,8 @@ const APPS = [
   { id: 'pupikes-authenticator', name: 'Pupikes-Authenticator', exe: 'Pupikes-Authenticator', icon: '🔐' },
   { id: 'pupikes-organizer', name: 'Pupikes-Organizer', exe: 'Pupikes-Organizer', icon: '🗂️' },
   { id: 'pupikes-chat', name: 'Pupikes-Chat', exe: 'Pupikes-Chat', icon: '💬' },
-  { id: 'pupikes-ai', name: 'Pupikes-AI', exe: 'Pupikes-AI', icon: '🤖' }
+  { id: 'pupikes-ai', name: 'Pupikes-AI', exe: 'Pupikes-AI', icon: '🤖' },
+  { id: 'pupikes-accounting', name: 'Pupikes-Accounting', exe: 'Pupikes-Accounting', icon: '📊', admin: true }   // admin: само на компютъра с Pupikes-Club-Manager-admin, там са данните
 ];
 
 const isFile = (p) => { try { return !!p && fs.statSync(p).isFile(); } catch { return false; } };
@@ -82,6 +83,9 @@ async function locate({ dirs, memo }) {
 const versions = (found, bundle) => Object.fromEntries(APPS.map((a) => { const f = found[a.id]; return [a.id, f.version || (f.exe && !f.installed && fileVersion(f.exe)) || (f.exe ? '' : fileVersion(path.join(bundle, a.exe + '.exe')))]; }));
 
 // Коя от другите програми „по избор“ вече е на компютъра: в залата е office, вкъщи е home, двете заедно не се слагат.
+// Програмите за този компютър; data = %APPDATA%. access.json го прави само програмата на администратора.
+const here = (data) => APPS.filter((a) => !a.admin || isFile(path.join(data, 'Pupikes-Lock', 'access.json')));
+
 const rival = (app, found) => (app.pick && !found[app.id].exe && APPS.find((a) => a.pick && a.id !== app.id && found[a.id].exe)) || null;
 
 // Без променливите на portable обвивката на самия Manager: иначе пуснатата програма би решила, че тя е Manager.
@@ -116,4 +120,4 @@ function launch(exe, args = []) {
     p.once('error', no); p.once('spawn', () => { p.unref(); ok(); });
   });
 }
-module.exports = { APPS, parseUninstall, installedExe, installedApp, fileVersion, versions, portableExe, locate, install, launch, cleanEnv, rival };
+module.exports = { APPS, parseUninstall, installedExe, installedApp, fileVersion, versions, portableExe, locate, install, launch, cleanEnv, rival, here };

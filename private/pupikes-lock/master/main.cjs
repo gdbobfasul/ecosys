@@ -11,7 +11,7 @@ const { cloud } = require('./cloud.cjs'), ENV = require('../shared/env-file.cjs'
 const { Shots } = require('./shots.cjs'), { Backup } = require('./backup.cjs'), PH = require('./phones.cjs'), NEW = require('./new-version.cjs');
 
 const PORT = 7711;
-let win = null, server = null, access = null, net = null;
+let win = null, server = null, access = null, net = null, work = null, pcFiles = null;
 // Паролите: D:\Pupikes\private\configs\.env (пътят се записва при билда; програмата е само за този компютър).
 const SECRETS = (!app.isPackaged && process.env.PL_SECRETS) || require('../package.json').clubSecrets || path.join(__dirname, '../../configs/.env');
 
@@ -24,7 +24,7 @@ const MEDIA = () => path.join(app.getPath('userData'), 'otgovori'), mediaFile = 
 const media = { put(id, k, v) { fs.mkdirSync(MEDIA(), { recursive: true }); fs.writeFileSync(mediaFile(id, k), v); }, get(id, k) { try { return fs.readFileSync(mediaFile(id, k), 'utf8'); } catch { return null; } } };
 app.on('will-quit', () => { if (server) { saveStore.now(); if (backup) backup.local(); } });     // последните данни за деня
 const shots = new Shots(path.join(app.getPath('userData'), 'skriinshoti'));
-let backup = null, fresh = null, own = null; const RELEASE = require('../package.json').clubRelease || null; if (RELEASE) process.env.PL_LESSONS = path.join(RELEASE, '../shared/lessons-full');
+let backup = null, fresh = null, own = null; const RELEASE = require('../package.json').clubRelease || null; if (RELEASE) { process.env.PL_LESSONS = path.join(RELEASE, '../shared/lessons-full'); process.env.PL_NOTES = path.join(RELEASE, '../../uroci-arhiv/sabrani'); process.env.PL_TEXTS = path.join(RELEASE, '../../uroci-arhiv/prevodi'); process.env.PL_FINAL = path.join(RELEASE, '../../uroci-arhiv/gotovi-uroci.json'); }
 
 const pushList = calm(sendList, 700);
 function sendList() { if (phones) phones.push('clients', () => server.list()); if (access.role && win && !win.isDestroyed()) win.webContents.send('clients', server.list()); }
@@ -58,7 +58,16 @@ get('get-latest', async () => {
   return { ok: Date.now() - latestAt < 120000, map: latest };
 }, true);
 get('pressed', (q, who) => require('./press-log.cjs')(app.getPath('userData'))(q, who), true);
-get('get-runs', () => server.runs.view(), true);
+get('get-runs', (q, who) => { const v = server.runs.view(), all = { ...v, courses: work ? work.courses() : [], pcs: v.pcs.map((p) => ({ ...p, work: work && work.view(p.code) })) }; return who.phone ? require('./commands.cjs').pack(all, q && q.rev) : all; }, true);
+get('work', async (q, who) => (!work ? { ok: false, error: 'busy' } : { give: () => work.give(q), stop: () => work.halt(q), take: () => work.take(q), files: async () => { if (who.phone) return { ok: false }; const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'] }); return work.attach(r.canceled ? [] : r.filePaths); }, open: async () => { const d = !who.phone && work.folder(q); if (d) await shell.openPath(d); return { ok: !!d }; }, count: () => { const p = work.pick(q); return { ok: true, n: p ? p.ids.length : 0 }; } }[q.do] || (() => ({ ok: false })))(), true);      // задачи за ИИ в залата
+// Файлове между папките на ИИ тук и на компютрите в залата: do = cfg | set | base | put | take | show | open
+get('files', async (q, who) => {
+  if (!pcFiles) return { ok: false, error: 'no-key' }; const f = { cfg: () => pcFiles.cfg(), disk: () => pcFiles.disk(q), set: () => pcFiles.set({ send: q.send, to: q.to, from: q.from, got: q.got, base: who.phone ? undefined : q.base }), put: () => pcFiles.put(q), take: () => pcFiles.take(q) }[q.do]; if (f) return f(); if (who.phone) return { ok: false };
+  const free = { copyCfg: () => pcFiles.copyCfg(), lsHere: () => pcFiles.lsHere(q), ls: () => pcFiles.ls(q), lsGot: () => pcFiles.lsGot(q), copyPut: () => pcFiles.copyPut(q), copyTake: () => pcFiles.copyTake(q) }[q.do]; if (free) return free();      // от папка до папка
+  if (q.do === 'pick') { const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'], defaultPath: String(q.here || '') || undefined }); return r.canceled ? { ok: false, canceled: true } : { ok: true, here: r.filePaths[0], win: pcFiles.hasWin(path.parse(r.filePaths[0]).root) }; }
+  if (q.do === 'base') { const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'], defaultPath: pcFiles.cfg().base || undefined }); return r.canceled ? { ok: false, canceled: true } : { ok: true, base: r.filePaths[0], win: pcFiles.hasWin(path.parse(r.filePaths[0]).root) }; }      // записва се с set, след предупреждението
+  const d = q.do === 'show' ? pcFiles.here(q.which) : q.do === 'open' ? pcFiles.folder(q) : ''; if (d) await shell.openPath(d); return { ok: !!d };
+}, true);
 // Скрийншотите: do = list | size | folder | get | save | del. Изтритият отива в кошчето на Windows.
 get('shots', async ({ do: what, code, name }, who) => {
   if (who.phone && (what === 'folder' || what === 'save')) return { ok: false };
@@ -106,7 +115,7 @@ let seen = []; get('backup', async (q, who) => {
   }
   return backup.state();
 }, true);
-const run = (p, role = access.role) => { if (!p || !allowed(role, p.action)) return { ok: false, error: 'denied' }; const r = server.cmd(p, role); return p.action === 'demo' && p.code === 'ADMIN' && r && r.ok && own ? { ...r, getting: own.missing() } : r; };
+const run = (p, role = access.role) => { if (!p || !allowed(role, p.action)) return { ok: false, error: 'denied' }; if (/^demo(List|Done)$/.test(p.action) && server.sitePics) return server.sitePics.fresh().then(() => server.cmd(p, role)); const r = server.cmd(p, role); return p.action === 'demo' && p.code === 'ADMIN' && r && r.ok && own ? { ...r, getting: own.missing() } : r; };
 // Телефонът: do = list | pair (QR кодове) | done | remove. Самият телефон няма достъп до тази точка.
 let phones = null, shared = null; const APK = 'Pupikes-Club-Manager-admin.apk', apkFile = path.join(__dirname, 'phone.apk');
 // „Инсталирай“: do = nvidia | find | details | link. Само търси; пускането е през 'ask' с action run.
@@ -169,7 +178,8 @@ async function machineCheck() {
 
 app.whenReady().then(async () => {
   if (!await machineCheck()) return;
-  access = new Access(path.join(app.getPath('userData'), 'access.json'), SECRETS);
+  access = new Access(SECRETS, path.join(app.getPath('userData'), 'access.json'));
+  const sitePics = new (require('./site-pics.cjs').SitePics)({ file: path.join(app.getPath('userData'), 'site-pics.json') }); sitePics.fresh();
   server = new LockServer({
     store: loadStore(), saveStore, media, shots, lessons: false, places: true, signKey: () => ENV.read(SECRETS, ENV.SIGN), runKey: () => ENV.read(SECRETS, ENV.RUN), siteAuth: () => { const p = ENV.read(SECRETS, 'APK_GATE_PASS'); return p ? Buffer.from((ENV.read(SECRETS, 'APK_GATE_USER') || 'pupikes') + ':' + p).toString('base64') : ''; },
     onChange: (kind, data) => {
@@ -177,12 +187,16 @@ app.whenReady().then(async () => {
       else if (kind === 'error' && win) win.webContents.send('server-error', data);
     },
   });
+  server.sitePics = sitePics;
   // Примерен урок на този компютър: Install-n-Learn се пуска чак при първия такъв урок; ако я няма, се тегля сама.
   server.onOwnLesson = (m, demo) => {
-    if (!own) { if (!demo) return; own = require('../client/learn.cjs')({ home: false, code: 'ADMIN', send: (x) => { if (x.type === 'lang') server.ownLang(x); return true; }, log: (t) => console.log(t), tell: () => {}, onResult: () => {} }); own.online(true); }
-    own.onMsg(m);
+    if (!own) { if (!demo) return; own = require('../client/learn.cjs')({ home: false, own: true, code: 'ADMIN', send: (x) => { if (x.type === 'lang') server.ownLang(x); return true; }, log: (t) => console.log(t), tell: () => {}, onResult: () => {} }); own.online(true); }
+    own.onMsg(m); if (demo && m.type === 'course-data') own.wake();
   };
   if (server.runs.key()) try { require('./own-run.cjs')({ server, dir: app.getPath('userData'), version: app.getVersion() }); } catch (e) { console.error('№1, команди:', e.message); }      // бутоните на №1
+  { const C = require('../shared/corrections.cjs'), dir = app.getPath('userData'); server.corrections = (l) => C.apply(l, C.load(dir)); }
+  if (server.runs.key()) try { work = new (require('./work.cjs').Work)({ server, root: path.join(path.dirname(SECRETS), '../..'), log: (t) => console.error(t) }); } catch (e) { console.error('задачи за ИИ:', e.message); }
+  if (server.runs.key()) try { pcFiles = new (require('./files.cjs').Files)({ server, dir: path.join(app.getPath('userData'), 'faylove'), base: ['X:\\II-temp', 'D:\\Pupikes-AI'].find((d) => fs.existsSync(d)) || '', diskOf: (c) => (work ? work.disk(c) : c.aiDisk || 'D:'), log: (t) => console.error(t) }); } catch (e) { console.error('файлове:', e.message); }
   try { server.start(PORT); } catch (e) { /* грешката идва и през onChange */ }
   announce({ computers: () => server.store.computers, onError: (e) => console.error('мрежа:', e.message) });   // клиентите сами намират този компютър
   phones = new PH.Phones({ file: path.join(app.getPath('userData'), 'phones.json'), url: HUB, access, log: (t) => console.error(t), call: (c, q, who) => (c === 'ask' || c === 'cmd' ? run(q, who.role) : answer(c, q, who)) });

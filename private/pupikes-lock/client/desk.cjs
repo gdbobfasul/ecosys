@@ -2,10 +2,10 @@
 /* Номерът и паролите на Pupikes-Desk от този компютър → при -admin, и пак при всяка промяна.
    Desk сам си ги прави при първото пускане и ги пази в pupikes-desk.json; тук файлът само се чете.
    Пътуват заключени с публичния ключ на клуба (CLUB_RUN_KEY): отваря ги само -admin, нито мрежата, нито сървърът.
-   Залата: винаги. Вкъщи: само след „Да“ на човека и за 24 часа; „⟳ нови пароли“ в Desk и край на срока спират достъпа. */
+   Залата: винаги. Вкъщи: само след „Да“ на човека и за 1 седмица; спирането на режима го спира веднага; „⟳ нови пароли“ в Desk и край на срока спират достъпа. */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const DAY = 24 * 3600000, NAME = 'pupikes-desk.json';
+const DAY = 24 * 3600000, WEEK = 7 * DAY, NAME = 'pupikes-desk.json';
 const files = () => [path.join(process.env.LOCALAPPDATA || '', 'Programs', 'pupikes-desk', NAME), path.join(process.env.APPDATA || '', 'Pupikes-Desk', NAME)];
 const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\ufeff/, '')); } catch { return null; } };
 const RSA = (key) => ({ key, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' });
@@ -37,7 +37,8 @@ module.exports = ({ home, code, pub, send, file, list = files(), log = () => {},
   }
   return {
     look, online: () => look(true), stop: () => { sent = null; },
-    async asked() { if (home) fs.writeFileSync(file, JSON.stringify({ until: now() + DAY })); else prepare(list); },
+    async asked() { if (home) fs.writeFileSync(file, JSON.stringify({ until: now() + WEEK })); else prepare(list); },
+    stop() { if (home && until()) { try { fs.writeFileSync(file, '{"until":0}'); } catch (e) { log('Desk, спиране: ' + e.message); } this.look(); } },
     /** Първото пускане си прави номера за секунди. */
     async wait(ms = 40000, step = 500) { for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, step))) if (look()) return true; return look(); },
   };

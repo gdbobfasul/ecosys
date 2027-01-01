@@ -4,9 +4,9 @@
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), RS = require('../shared/run-sign.cjs'), RUN = require('../client/run.cjs'), W = require('../client/watch.cjs');
 let n = 0, bad = 0; const test = async (t, f) => { try { await f(); n++; console.log('  ✓ ' + t); } catch (e) { bad++; console.log('  ✗ ' + t + ' — ' + e.stack); } };
 (async () => {
-  await test('трае 8 часа, спира сам и с бутона; рестартът не го удължава', () => {
-    let now = 1e12, v = 0; const seen = [], w = W({ get: () => v, set: (x) => { v = x; }, changed: (u) => seen.push(u), now: () => now }); assert.strictEqual(w.until(), 0); w.start(); const end = 1e12 + 8 * 3600000; assert.strictEqual(w.until(), end);
-    now += 3600000; w.resume(); assert.strictEqual(w.until(), end); w.stop(); assert.strictEqual(w.until(), 0); w.start(); now += 9 * 3600000; assert.strictEqual(w.until(), 0); w.resume(); assert.strictEqual(v, 0); now -= 9 * 3600000; v = now + 30 * 3600000; assert.strictEqual(w.until(), 0); assert.deepStrictEqual([seen[0], seen.at(-1)], [end, 0]); });
+  await test('трае 1 седмица, спира сам и с бутона; рестартът не го удължава', () => {
+    let now = 1e12, v = 0; const seen = [], w = W({ get: () => v, set: (x) => { v = x; }, changed: (u) => seen.push(u), now: () => now }); assert.strictEqual(w.until(), 0); w.start(); const end = 1e12 + 168 * 3600000; assert.strictEqual(w.until(), end);
+    now += 3600000; w.resume(); assert.strictEqual(w.until(), end); w.stop(); assert.strictEqual(w.until(), 0); w.start(); now += 169 * 3600000; assert.strictEqual(w.until(), 0); w.resume(); assert.strictEqual(v, 0); now -= 169 * 3600000; v = now + 200 * 3600000; assert.strictEqual(w.until(), 0); assert.deepStrictEqual([seen[0], seen.at(-1)], [end, 0]); });
   await test('обновяване и пускане на наши програми не питат никога; останалото — само в режима', () => { for (const [tool, a, b] of [['update', true, true], ['open', true, true], ['shot', false, true], ['desk', false, true], [undefined, false, true]]) assert.deepStrictEqual([W.free({ tool }, 0), W.free({ tool }, 5)], [a, b], tool); });
   await test('администраторска команда вкъщи: без режим пита Windows; в режима минава по разрешението, докато срокът му не изтече', async () => {
     const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }), KEY = pair.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'), PUB = pair.publicKey.export({ format: 'jwk' }), std = (s) => Buffer.from(s, 'base64url').toString('base64');

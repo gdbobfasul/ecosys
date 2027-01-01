@@ -1,14 +1,16 @@
-// Version: 1.0252
+// Version: 1.0253
 /* Обученията и инсталациите ги прави Pupikes-Install-n-Learn. Клиентската програма само го пуска, държи го пуснат и
    пренася съобщенията между него и програмата на администратора: Install-n-Learn ⇄ (само на този компютър) ⇄ клиентът ⇄ администраторът.
    Уроците идват разбъркани и подписани (shared/seal.cjs), клиентът не ги разчита. За работа без интернет ги пази шифровани с ключа на този
    Windows потребител (learn-courses.bin): копиран на друг компютър, файлът е безполезен.
    Клиентът само брои колко време е отворен урокът (learn-time.json) и го праща на администратора.
    Pupikes-Manager слага двете програми една до друга; ако Install-n-Learn липсва (дадена е само тази програма), след половин минута
-   се тегли от pupikes.app и се слага тихо (get-learn.cjs); уроците и инсталациите чакат него. */
+   се тегли от pupikes.app и се слага тихо (get-learn.cjs); уроците и инсталациите чакат него.
+   В залата затвореният Install-n-Learn се пуска пак сам. На домашен компютър и до -admin (own) остава затворен, докато човекът не го отвори
+   или не дойде нова инсталация или примерен урок. */
 'use strict';
 const { app, safeStorage } = require('electron');
-const { spawn } = require('child_process'), crypto = require('crypto'), fs = require('fs'), path = require('path'), WebSocket = require('ws');
+const { spawn, execFile } = require('child_process'), crypto = require('crypto'), fs = require('fs'), path = require('path'), WebSocket = require('ws');
 const EXE = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Programs/pupikes-install-n-learn/Pupikes-Install-n-Learn.exe') : '';
 const DOWN = new Set(['login-challenge', 'login-ok', 'login-fail', 'course-data', 'courses']), UP = new Set(['login', 'login-proof', 'logout', 'train-answer', 'task-result', 'lang']);
 
@@ -16,7 +18,9 @@ const getLearn = require('./get-learn.cjs'), auth = () => { try { return fs.read
 
 // Зает файл (EBUSY: точно се обновява или антивирусната го проверява) хвърля веднага, а не като събитие error.
 const launch = (exe, args, env, bad) => { try { const p = spawn(exe, args, { detached: true, stdio: 'ignore', cwd: path.dirname(exe), env }); p.on('error', bad); p.unref(); } catch (e) { bad(e); } };
-module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onResult, start }) {
+// Пуснат ли е Install-n-Learn (отворен от иконата или след обновяване): тогава трябва само да се свърже с нас.
+const isRunning = (cb) => execFile('tasklist', ['/FI', 'IMAGENAME eq ' + path.basename(EXE), '/NH', '/FO', 'CSV'], { windowsHide: true, timeout: 10000 }, (e, out) => cb(!e && String(out).includes('"Pupikes-Install-n-Learn')));
+module.exports = function learn({ home, own = false, running = isRunning, code, send, log, tell, t = (k) => k, onResult, start }) {
   let watching = 0;      // докога е режимът „Инсталация и наблюдение“: Install-n-Learn не пита преди инсталиране
   const token = crypto.randomBytes(18).toString('hex'); let ws = null, online = false, wantShow = false, busy = false, told = false, startedAt = 0, lesson = null, last = Date.now();
   const timeFile = path.join(app.getPath('userData'), 'learn-time.json'); let times = {}; try { times = JSON.parse(fs.readFileSync(timeFile, 'utf8')); } catch {}   // 'записване|ден' → { id, date, no, sec, sent }
@@ -31,7 +35,7 @@ module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onR
   const wss = new WebSocket.WebSocketServer({ host: '127.0.0.1', port: 0, verifyClient: (i) => i.req.url === '/' + token && !i.req.headers.origin });
   wss.on('error', (e) => log('Install-n-Learn: ' + e.message));
   wss.on('connection', (w) => {
-    if (ws) ws.close(); ws = w; told = false; log('Install-n-Learn е пуснат');
+    if (ws) ws.close(); ws = w; closed = 0; told = false; log('Install-n-Learn е пуснат');
     down({ type: 'club', home, code }); down({ type: 'watch', until: watching });
     // Install-n-Learn казва кой е влязъл („запомни ме“); на друг човек уроците на предишния не се дават.
     const begin = (who) => {
@@ -48,7 +52,7 @@ module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onR
       else if (m.type === 'train-answer' || m.type === 'task-result') { if (m.type === 'task-result') { jobs.delete(m.taskId); onResult(m); } out.push(m); flush(); }
       else if (UP.has(m.type)) send(m);
     });
-    w.on('close', () => { if (ws === w) { ws = null; busy = false; lesson = null; } }); w.on('error', () => {});
+    w.on('close', () => { if (ws === w) { ws = null; busy = false; lesson = null; if (home || own) closed = Date.now(); } }); w.on('error', () => {});
   });
   // Време за обучение: брои се, докато урокът е на екрана; сън или спрян часовник не се броят. Праща се общото за деня, затова изгубено съобщение не пречи.
   const report = () => { for (const t of Object.values(times)) if (online && t.sec !== t.sent && send({ type: 'train-time', id: t.id, date: t.date, no: t.no, sec: Math.round(t.sec) })) t.sent = t.sec; };
@@ -62,14 +66,16 @@ module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onR
     const env = { ...process.env }; for (const k of Object.keys(env)) if (/^(PORTABLE_EXECUTABLE_|ELECTRON_|NODE_OPTIONS$|PL_)/i.test(k)) delete env[k];
     launch(EXE, args, env, (e) => log('Install-n-Learn: ' + e.message)); return true;      // зает файл: keep() опитва пак след 25 секунди
   });
-  let goneAt = 0, saidAt = 0, getting = false, tryAt = 0;                            // липсва от кога; тегли ли се; кога е следващият опит
+  let goneAt = 0, saidAt = 0, getting = false, tryAt = 0, closed = 0;                            // липсва от кога; тегли ли се; кога е следващият опит
   function fetchIt() {
     if (getting || Date.now() < tryAt || Date.now() - goneAt < 30000) return; getting = true; log('тегля Pupikes-Install-n-Learn');   // половин минута: може Pupikes-Manager точно сега да я слага
     getLearn({ dir: app.getPath('userData'), auth: auth() }).then(() => { log('Pupikes-Install-n-Learn е сложена'); getting = false; goneAt = startedAt = 0; keep(); }, (e) => { log('Pupikes-Install-n-Learn: ' + e.message); getting = false; tryAt = Date.now() + 600000; failJobs(); });
   }
   function failJobs() { for (const id of jobs.keys()) { const r = { type: 'task-result', taskId: id, status: 'failed', log: 'няма Pupikes-Install-n-Learn (сложи го от Pupikes-Manager)' }; jobs.delete(id); onResult(r); out.push(r); } flush(); }
   function keep() {
-    if (ws || getting || !wss.address() || Date.now() - startedAt < 25000) return; startedAt = Date.now();
+    if (ws || getting || !wss.address() || Date.now() - startedAt < 25000) return;
+    if (closed) { if (Date.now() - closed > 10000) running((on) => { if (on && closed && !ws) { closed = 0; keep(); } }); return; }      // затворен от човека: не го пускаме, само се свързваме, ако пак е отворен
+    startedAt = Date.now();
     if (run(['--hidden', '--club=ws://127.0.0.1:' + wss.address().port + '/' + token])) return;
     if (!told) { told = true; log('Pupikes-Install-n-Learn липсва'); }
     goneAt = goneAt || Date.now(); if (wantShow && Date.now() - saidAt > 600000) { saidAt = Date.now(); tell(t('learn')); }
@@ -86,9 +92,10 @@ module.exports = function learn({ home, code, send, log, tell, t = (k) => k, onR
     // Курсистът влезе другаде ('other') или компютърът е освободен: Install-n-Learn излиза и не се вписва пак сама.
     loggedOut(why) { courses.clear(); owner = null; dirty = true; down({ type: 'login-fail', error: why || 'other' }); },
     online(on) { online = on; if (on) have(); down({ type: on ? 'welcome' : 'away' }); if (on) { flush(); setTimeout(report, 3000); } },
-    install(m) { jobs.set(m.id, m); down(m); if (!ws) { startedAt = 0; keep(); } },
+    install(m) { jobs.set(m.id, m); down(m); if (!ws) { closed = startedAt = 0; keep(); } },
+    wake() { if (closed) { closed = startedAt = 0; keep(); } },              // нов примерен урок
     watch(until) { watching = until; down({ type: 'watch', until }); },
-    open() { if (ws) down({ type: 'show' }); else { wantShow = true; startedAt = 0; keep(); } },
+    open() { if (ws) down({ type: 'show' }); else { wantShow = true; closed = startedAt = 0; keep(); } },
     busy: () => busy || jobs.size > 0,
     missing: () => !ws && !fs.existsSync(EXE)                                 // още я няма на компютъра: тегля се сама
   };

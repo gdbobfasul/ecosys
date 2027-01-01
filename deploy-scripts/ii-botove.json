@@ -1,0 +1,16 @@
+[
+ {
+  "name": "search-bot",
+  "from": "private/scraper-bot",
+  "files": ["task.py", "config.py", "content.py", "extract.py"],
+  "run": ["python", "task.py", "--job", "-"],
+  "about": "търси в интернет и чете страници. job: {\"searches\":[{\"source\":\"web\",\"q\":\"какво да търси\"}],\"urls\":[\"https://…\"],\"extract\":[\"text\"],\"max\":4,\"max_chars\":3000}. source: web, wikipedia, wikipedia:bg, wikibooks, wiktionary, mdn, stackoverflow, tatoeba, commons. extract: text, snippets, code, lists, images, links, sentences"
+ },
+ {
+  "name": "snimki-bot",
+  "from": "deploy-scripts",
+  "files": ["snimki-bot.mjs"],
+  "run": ["node", "snimki-bot.mjs"],
+  "about": "намира снимка със свободен лиценз и я записва при готовите файлове с автора ѝ. job: {\"id\":\"ime-na-latinica\",\"search\":\"обикновен предмет на английски\",\"caption\":\"какво трябва да се вижда\"}"
+ }
+]

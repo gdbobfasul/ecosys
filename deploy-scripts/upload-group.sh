@@ -19,6 +19,7 @@ for a in "$@"; do case "$a" in
     desk)            pc Pupikes-Desk; phone Pupikes-Desk ;;
     install-n-learn) setup Pupikes-Install-n-Learn ;;
     organizer)       pc Pupikes-Organizer ;;
+    accounting)      setup Pupikes-Accounting ;;
     authenticator)   pc Pupikes-Authenticator ;;
     chat)            pc Pupikes-Chat ;;
     ai)              pc Pupikes-AI ;;

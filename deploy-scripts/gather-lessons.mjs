@@ -7,16 +7,18 @@
 //   node deploy-scripts/gather-lessons.mjs X:\II-temp --check          само проверка: какво е готово и какво не става
 // За всеки урок: <папка>\<курс>\<урок>\ zapiski.md (записките), iztochnici.txt (откъде са), snimki\*.webp, danni.json (всичко за следващата стъпка).
 // Спреш ли го (Ctrl+C), същата команда продължава оттам. Текстът е само за факти: уроците се пишат с наши думи.
-import fs from 'node:fs'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { find, shrink } from './lesson-photo-lib.mjs'; import { writeLesson, fileOf } from './lesson-writer.mjs';
-const CLUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '../private/pupikes-lock'), PLAN = JSON.parse(fs.readFileSync(path.join(CLUB, 'shared/courses.json'), 'utf8')).courses;
+import fs from 'node:fs'; import { spawn } from 'node:child_process'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { find, shrink } from './lesson-photo-lib.mjs'; import { patient } from './lesson-ai-lib.mjs'; import { writeLesson, fileOf } from './lesson-writer.mjs';
+const CLUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '../private/pupikes-lock'), PLAN = JSON.parse(fs.readFileSync(process.env.UROCI_PLAN || path.join(CLUB, 'shared/courses.json'), 'utf8')).courses;
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1]; }, max = Number(opt('max', Infinity)), only = opt('only'), WRITE = args.includes('--write'); let model = opt('model', '');
-const ORDER = ['programming', 'programming_m3', 'programming_m6', 'english', 'italian', 'ai', 'typing_bg', 'typing', 'typing_en', 'bulgarian'];
+const ORDER = ['programming_m3', 'programming', 'programming_m6', 'ai', 'typing_bg', 'typing', 'typing_en', 'english', 'italian', 'bulgarian'];      // най-краткият курс пръв: той най-бързо става цял
 const OUT = args.find((a) => !a.startsWith('--') && !ORDER.includes(a)); if (!OUT) { console.log('Кажи папката: node deploy-scripts/gather-lessons.mjs X:\\II-temp'); process.exit(1); }
 const FULL = process.env.LESSONS_OUT || path.join(CLUB, 'shared/lessons-full');
 const want = ORDER.filter((k) => args.includes(k)), written = (k, l) => fs.existsSync(path.join(FULL, k, l.id + '.json'));
-const full = new Set(PLAN.flatMap((c) => c.lessons.filter((l) => written(c.key, l)).map((l) => l.title)));
-const every = (want.length ? want : ORDER).flatMap((k) => { const c = PLAN.find((x) => x.key === k); return c.lessons.filter((l) => l.type !== 'exam' && !written(k, l) && !(/^programming_/.test(k) && full.has(l.title))).map((l) => ({ c, l, dir: path.join(OUT, k, l.id) })); }), all = every.filter((j) => !only || j.l.id === only);
-const LANGS = ['english', 'italian', 'bulgarian'];      // езиците само се събират: местният ИИ си измисля правила, уроците им се пишат отделно
+const full = new Set(PLAN.filter((c) => c.key === 'programming').flatMap((c) => c.lessons.filter((l) => written(c.key, l)).map((l) => l.title)));
+// Уроците, дадени на другите компютри от -admin, тук се прескачат: двама ИИ не пишат един и същи урок
+const given = (id) => { try { return JSON.parse(fs.readFileSync(path.join(CLUB, '../uroci-arhiv/.rabota/razdadeni.json'), 'utf8')).ids.includes(id); } catch { return false; } };
+const every = (want.length ? want : ORDER).flatMap((k) => { const c = PLAN.find((x) => x.key === k); return c.lessons.filter((l) => l.type !== 'exam' && !written(k, l) && !(/^programming_/.test(k) && full.has(l.title))).map((l) => ({ c, l, dir: path.join(OUT, k, l.id) })); }), all = every.filter((j) => (!only || j.l.id === only) && !given(j.l.id));
+const LANGS = process.env.UROCI_EZICI ? [] : ['english', 'italian', 'bulgarian'];      // езиците само се събират: местният ИИ си измисля правила, уроците им се пишат отделно
 const data = (j) => { try { return JSON.parse(fs.readFileSync(path.join(j.dir, 'danni.json'), 'utf8')); } catch { return null; } };
 const wordsOf = (s) => (s.match(/[\p{L}\p{N}]+/gu) || []).length;
 
@@ -27,9 +29,9 @@ if (args.includes('--check')) {
   console.log(`\nДобри ${ok}, за преглед ${bad.length}, снимки ${pics}.`); bad.slice(0, 60).forEach((b) => console.log('! ' + b)); process.exit(0);
 }
 
-const API = 'http://127.0.0.1:11434/api/';
+const API = (process.env.OLLAMA_TEST || 'http://127.0.0.1:11434') + '/api/';
 async function ai(content, num_predict) {
-  const r = await fetch(API + 'chat', { method: 'POST', body: JSON.stringify({ model, stream: true, think: false, format: 'json', messages: [{ role: 'user', content }], options: { num_ctx: 32768, num_predict, temperature: 0.3 } }) }).catch(() => { throw Object.assign(new Error('Ollama не отговаря. Пусни я от менюто Start и повтори командата.'), { stop: true }); });
+  const r = await patient(API + 'chat', () => ({ method: 'POST', body: JSON.stringify({ model, stream: true, think: false, format: 'json', messages: [{ role: 'user', content }], options: { num_ctx: 32768, num_predict, temperature: 0.3 } }) })).catch(() => { throw Object.assign(new Error('Ollama не отговаря. Пусни я от менюто Start и повтори командата.'), { stop: true }); });
   if (!r.ok) throw Object.assign(new Error((await r.text()).slice(0, 200)), { stop: true });
   let out = '', buf = ''; const d = new TextDecoder(); for await (const b of r.body) { buf += d.decode(b, { stream: true }); const a = buf.split('\n'); buf = a.pop(); for (const l of a) if (l) { const j = JSON.parse(l); if (j.error) throw new Error(j.error); out += (j.message && j.message.content) || ''; } }
   return JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
@@ -37,7 +39,7 @@ async function ai(content, num_predict) {
 // Търси scraper-bot (task.py): подава му се какво, къде, какво да прескача и по какво да подбира. DOCS са предпочитани, не ограничение.
 const DOCS = ['developer.mozilla.org', 'docs.python.org', 'nodejs.org', 'react.dev', 'www.typescriptlang.org', 'www.postgresql.org', 'fastapi.tiangolo.com', 'docs.sqlalchemy.org', 'docs.docker.com', 'www.php.net', 'expressjs.com', 'getbootstrap.com', 'tailwindcss.com', 'kotlinlang.org', 'developer.android.com', 'dev.java', 'docs.oracle.com', 'docs.github.com', 'git-scm.com', 'playwright.dev', 'pandas.pydata.org', 'matplotlib.org', 'docs.pytest.org', 'redis.io', 'nginx.org', 'owasp.org', 'www.freepascal.org', 'scrumguides.org', 'alembic.sqlalchemy.org', 'junit.org', 'vite.dev', 'reactrouter.com', 'jwt.io', 'letsencrypt.org', 'www.freecodecamp.org', 'javascript.info', 'www.w3schools.com', 'realpython.com', 'www.digitalocean.com'];
 const LEARN = ['www.learnenglish.de', 'onlineitalianclub.com', 'www.typing.com'];
-const MAXT = 7000, BOT = path.join(CLUB, '../scraper-bot'), host = (u) => new URL(u).host.replace(/^www\./, '');
+const MAXT = 7000, BOT = process.env.UROCI_BOTOVE ? path.join(process.env.UROCI_BOTOVE, 'search-bot') : path.join(CLUB, '../scraper-bot'), host = (u) => new URL(u).host.replace(/^www\./, '');
 const search = (job) => new Promise((ok, no) => { const p = spawn('python', ['task.py', '--job', '-'], { cwd: BOT, windowsHide: true, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }); let out = '', err = ''; p.stdout.on('data', (b) => { out += b; }); p.stderr.on('data', (b) => { err += b; }); p.on('error', () => no(Object.assign(new Error('няма Python на този компютър'), { stop: true }))); p.on('close', () => { try { ok(JSON.parse(out)); } catch { no(new Error('търсачът: ' + err.trim().split('\n').pop().slice(0, 200))); } }); p.stdin.end(JSON.stringify(job)); });
 const TAT = { english: 'eng-bul', italian: 'ita-bul', bulgarian: 'bul-rus' }, OWN = { english: ['en', 'bg'], italian: ['it', 'en', 'bg'], bulgarian: ['bg', 'ru', 'en'] };
 // Задачата към търсача за един урок
@@ -119,10 +121,17 @@ for (const j of all) if (data(j) && !seen.has(j.l.title)) seen.set(j.l.title, j)
 // Урок от 3- или 6-месечния курс със същото заглавие като готов пълен: взима се той (за 3 месеца без допълнителния текст)
 if (WRITE) { const big = PLAN.find((c) => c.key === 'programming'); for (const k of ['programming_m3', 'programming_m6']) for (const l of PLAN.find((c) => c.key === k).lessons) { const twin = big.lessons.find((x) => x.title === l.title && written('programming', x)), to = fileOf({ c: { key: k }, l }); if (l.type === 'exam' || !twin || fs.existsSync(to)) continue; const x = JSON.parse(fs.readFileSync(path.join(FULL, 'programming', twin.id + '.json'), 'utf8')), slides = k === 'programming_m3' ? x.slides.map((s) => ({ ...s, blocks: s.blocks.filter((b) => !b.more) })) : x.slides; fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, JSON.stringify({ id: l.id, by: 'ii', slides, task: l.task || x.task }, null, 1) + '\n'); console.log(`= ${l.id} „${l.title}“ — взет от ${twin.id}`); } }
 const first = new Map(), again = new Set(); for (const j of every) for (const p of (data(j) || { photos: [] }).photos) { const k = j.c.key + p.page; if (first.has(k) && first.get(k) !== j.l.title) again.add(j); else first.set(k, j.l.title); }   // същата снимка в по-ранен урок: търсят се други
-const bare = (j) => { const d = data(j); return d && (again.has(j) || (!d.photos.length && !d.again)); }, jobs = all.filter((j) => (WRITE && !LANGS.includes(j.c.key)) || !data(j) || bare(j)).slice(0, max), t0 = Date.now(); let ok = 0, bad = 0;
+const bare = (j) => { const d = data(j); return d && (again.has(j) || (!d.photos.length && !d.again)); }, jobs = all.filter((j) => (WRITE && !LANGS.includes(j.c.key)) || !data(j) || bare(j)).slice(0, max), total = jobs.length, t0 = Date.now(); let ok = 0, bad = 0;
 console.log(`Модел: ${model}\nПапка: ${path.resolve(OUT)}\n${WRITE ? 'Уроци за събиране и писане' : 'Уроци за събиране'}: ${jobs.length} (готови са ${all.length - all.filter((j) => !data(j)).length} от ${all.length}). Спиране: Ctrl+C, после същата команда продължава.\n`);
-for (const j of jobs) {
-  const t = Date.now(); try { const d = data(j) && !bare(j) ? data(j) : await gather(j); let w = null; if (WRITE && !LANGS.includes(j.c.key)) { w = await writeLesson(model, j, (a, b) => { if (process.stdout.isTTY) process.stdout.write(`\r  ${j.l.id}: пиша страница ${a} от ${b}   `); }); if (process.stdout.isTTY) process.stdout.write('\r' + ' '.repeat(60) + '\r'); } ok++; if (!seen.has(j.l.title)) seen.set(j.l.title, j); const left = (Date.now() - t0) / (ok + bad) * (jobs.length - ok - bad) / 60000; console.log(`${d.why ? '!' : '√'} ${Math.floor(100 * (ok + bad) / jobs.length)}% ${j.l.id} „${j.l.title}“ — ${w ? `пълен урок: ${w.pages} страници, ${w.chars} знака` : 'записки ' + d.words + ' думи'}, ${d.photos.length} снимки${d.why ? ' (' + d.why + ')' : ''}, ${Math.round((Date.now() - t) / 1000)} сек · остават ~${left > 90 ? (left / 60).toFixed(1) + ' ч' : Math.ceil(left) + ' мин'}`); }
-  catch (e) { bad++; console.log(`× ${j.l.id} „${j.l.title}“: ${e.message}`); if (e.stop || /ENOSPC|EIO|ENOENT|EPERM|EROFS/.test(e.code || '')) { console.log('Спирам. Оправи горното и пусни същата команда, продължава оттук.'); process.exit(1); } }
+// Без дупки: написаният урок веднага се удължава, а който не стане, се опитва до 3 пъти; не стане ли и тогава, ИИ спира и не минава на следващия.
+// Недовършеният урок се пази по страници, така че новият опит продължава от последната добра.
+const longer = (j) => new Promise((ok) => { const p = spawn(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'expand-lessons.mjs'), '--only', j.l.id], { stdio: 'inherit' }); p.on('error', () => ok(1)); p.on('close', (c) => ok(c == null ? 1 : c)); });
+const tries = new Map();
+while (jobs.length) { const j = jobs.shift(); if (given(j.l.id)) continue;
+  const t = Date.now(); try { const d = data(j) && !bare(j) ? data(j) : await gather(j); let w = null; if (WRITE && !LANGS.includes(j.c.key)) { w = await writeLesson(model, j, (a, b) => { if (process.stdout.isTTY) process.stdout.write(`\r  ${j.l.id}: пиша страница ${a} от ${b}   `); else if (process.env.UROCI_BOTOVE) console.log(`${j.l.id}: пиша страница ${a} от ${b}`); }); if (process.stdout.isTTY) process.stdout.write('\r' + ' '.repeat(60) + '\r'); } ok++; if (!seen.has(j.l.title)) seen.set(j.l.title, j); const left = (Date.now() - t0) / (ok + bad) * jobs.length / 60000; console.log(`${d.why ? '!' : '√'} ${Math.floor(100 * (ok + bad) / total)}% ${j.l.id} „${j.l.title}“ — ${w ? `пълен урок: ${w.pages} страници, ${w.chars} знака` : 'записки ' + d.words + ' думи'}, ${d.photos.length} снимки${d.why ? ' (' + d.why + ')' : ''}, ${Math.round((Date.now() - t) / 1000)} сек · остават ~${left > 90 ? (left / 60).toFixed(1) + ' ч' : Math.ceil(left) + ' мин'}`);
+    if (w && await longer(j)) { console.log('Спирам: удължаването не мина. Пусни същата команда, продължава оттук.'); process.exit(1); } }
+  catch (e) { console.log(`× ${j.l.id} „${j.l.title}“: ${e.message}`); if (e.stop || /ENOSPC|EIO|ENOENT|EPERM|EROFS/.test(e.code || '')) { console.log('Спирам. Оправи горното и пусни същата команда, продължава оттук.'); process.exit(1); }
+    const n = (tries.get(j) || 0) + 1; tries.set(j, n); if (n < 3) { console.log('  Пробвам пак същия урок.'); jobs.unshift(j); continue; }
+    if (WRITE && !LANGS.includes(j.c.key)) { console.log(`Спирам на ${j.l.id} след 3 опита, за да не остане дупка. Пусни същата команда за нов опит.`); process.exit(1); } bad++; }
 }
 console.log(`\nГотово: събрани ${ok}, не станаха ${bad}. Пусни пак същата команда за неуспешните, или с --check за отчет.`);

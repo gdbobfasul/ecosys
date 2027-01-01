@@ -11,7 +11,7 @@ app.setPath('appData', dir); app.setPath('userData', path.join(dir, 'Pupikes-Loc
 
 const ENV = (() => { try { return fs.readFileSync(path.join(__dirname, '../../configs/.env'), 'utf8'); } catch { return ''; } })(), pass = (k, d) => ((ENV.match(new RegExp('^' + k + '=(.*)$', 'm')) || [])[1] || '').trim() || d;
 const ADMIN = pass('CLUB_ADMIN_PASS', '111111'), MOD = pass('CLUB_MOD_PASS', '222222');   // истинските са само в .env, не в git
-new (require('../shared/access.cjs').Access)(path.join(dir, 'Pupikes-Lock', 'access.json')).set({ admin: ADMIN, mod: MOD });
+if (!pass('CLUB_ADMIN_PASS')) { process.env.PL_SECRETS = path.join(dir, '.env'); fs.writeFileSync(process.env.PL_SECRETS, `CLUB_ADMIN_PASS=${ADMIN}\nCLUB_MOD_PASS=${MOD}\n`); }      // без истински .env: пробни пароли
 const M = require('../shared/model.cjs'), T = require('../shared/trainings.cjs'); require('../shared/lan.cjs').announce = () => {};   // пробата не се обажда на истински компютри
 const { LockServer } = require('../master/server.cjs'), WebSocket = require('ws');
 const PORT = 7791, H = 3600 * 1000, P = LockServer.prototype, realStart = P.start;

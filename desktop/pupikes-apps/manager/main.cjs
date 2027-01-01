@@ -44,7 +44,7 @@ else {
   // Инсталаторът на Manager слага всичките без клубните (те са по избор, с бутона); тук се слагат само при portable или ако нещо е прекъснало инсталацията.
   const installAll = async () => {
     const f = await find(), d = memo().done;
-    for (const a of A.APPS) { if (a.pick) continue; if (f[a.id].installed) { if (!d[a.id]) remember('done', a.id, true); } else if (!d[a.id] && !busy.has(a.id)) setup(a).catch(() => {}); }
+    for (const a of A.here(app.getPath('appData'))) { if (a.pick) continue; if (f[a.id].installed) { if (!d[a.id]) remember('done', a.id, true); } else if (!d[a.id] && !busy.has(a.id)) setup(a).catch(() => {}); }
   };
 
   const bag = () => path.join(process.resourcesPath, 'bundle');
@@ -52,7 +52,7 @@ else {
   ipcMain.handle('apps', async () => {
     const f = await find(), v = A.versions(f, bag());
     if (app.isPackaged && process.env.PUPIKES_NO_AUTOINSTALL !== '1') installAll();
-    return { lang: app.getLocale(), version: app.getVersion(), apps: A.APPS.map((a) => ({ id: a.id, name: a.name, icon: a.icon, pick: a.pick, version: v[a.id], ready: !!f[a.id].exe, installed: f[a.id].installed })) };
+    return { lang: app.getLocale(), version: app.getVersion(), apps: A.here(app.getPath('appData')).map((a) => ({ id: a.id, name: a.name, icon: a.icon, pick: a.pick, version: v[a.id], ready: !!f[a.id].exe, installed: f[a.id].installed })) };
   });
   ipcMain.handle('open-app', async (_e, id) => {
     const a = A.APPS.find((x) => x.id === id);

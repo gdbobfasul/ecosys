@@ -1,18 +1,31 @@
 // Version: 1.0253
 // Общото на скриптовете, с които местният ИИ пише уроци (expand-lessons.mjs, write-from-notes.mjs): питане, проверка и поправка на блоковете.
-import fs from 'node:fs'; import { spawn } from 'node:child_process';
+import fs from 'node:fs'; import * as mod from 'node:module'; import { spawn } from 'node:child_process';
 export const str = (x) => typeof x === 'string' && x.trim().length > 0;
 export const SKIP = new Set(['type', 'id', 'src', 'kind', 'search', 'unit', 'more']);
 export const size = (x) => (typeof x === 'string' ? x.length : Array.isArray(x) ? x.reduce((s, v) => s + size(v), 0) : x && typeof x === 'object' ? Object.entries(x).reduce((s, [k, v]) => s + (SKIP.has(k) ? 0 : size(v)), 0) : 0);
+const OLLAMA = process.env.OLLAMA_TEST || 'http://127.0.0.1:11434';
+// Заета видеокарта не е спряла Ollama: ако програмата е жива, заявката се праща пак (до 12 пъти), вместо ИИ да спре посред нощ
+export async function patient(url, make) {
+  for (let i = 0; ; i++) try { return await fetch(url, make()); } catch (e) {
+    let up = false; for (let k = 0; k < 6 && !up; k++) { up = await fetch(new URL('/api/tags', url), { signal: AbortSignal.timeout(5000) }).then((x) => x.ok, () => false); if (!up) await new Promise((ok) => setTimeout(ok, Number(process.env.OLLAMA_WAIT || 10000))); }
+    if (!up || i >= 12) throw e; console.log('  Ollama е заета, изчаквам я и пробвам пак.');
+  }
+}
 export async function ai(model, content, num_predict, temperature) {
-  const r = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', signal: AbortSignal.timeout(15 * 60000), body: JSON.stringify({ model, stream: true, think: false, format: 'json', messages: [{ role: 'user', content }], options: { num_ctx: 32768, num_predict, temperature } }) }).catch(() => { throw Object.assign(new Error('Ollama не отговаря. Пусни я от менюто Start и повтори командата.'), { stop: true }); });
+  const r = await patient(OLLAMA + '/api/chat', () => ({ method: 'POST', signal: AbortSignal.timeout(15 * 60000), body: JSON.stringify({ model, stream: true, think: false, format: 'json', messages: [{ role: 'user', content }], options: { num_ctx: 32768, num_predict, temperature } }) })).catch(() => { throw Object.assign(new Error('Ollama не отговаря. Пусни я от менюто Start и повтори командата.'), { stop: true }); });
   if (!r.ok) throw Object.assign(new Error((await r.text()).slice(0, 200)), { stop: true });
   let out = '', buf = ''; const d = new TextDecoder(); for await (const b of r.body) { buf += d.decode(b, { stream: true }); const a = buf.split('\n'); buf = a.pop(); for (const l of a) if (l) { const j = JSON.parse(l); if (j.error) throw new Error(j.error); out += (j.message && j.message.content) || ''; } }
   return JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
 }
 const run = (cmd, a, text) => new Promise((ok) => { const p = spawn(cmd, a, { windowsHide: true, stdio: ['pipe', 'ignore', 'ignore'] }); p.on('error', () => ok(null)); p.on('close', (c) => ok(c)); p.stdin.on('error', () => {}); p.stdin.end(text); });
+const jsOk = async (t) => (await run(process.execPath, ['--check', '--input-type=module', '-'], t)) !== 1;
+// TypeScript и JSX не са грешен JavaScript. Типовете се махат и се проверява останалото; където Node не може (в Pupikes-AI), примерът остава за редактора.
+const TS = /:\s*(?:string|number|boolean|void|any|unknown|never|[A-Z]\w*)(?:\[\])?\s*[=;,)|{}\n]|^\s*(?:export\s+)?(?:interface|type|enum)\s+\w+|\bas\s+(?:const|[A-Za-z]+)|\w<[A-Za-z]+(?:\[\])?>\s*\(/m, JSX = /<\/[A-Za-z][\w.]*>|<[A-Za-z][^<>]*\/>|<>/;
+const tsOk = async (t) => { if (!mod.stripTypeScriptTypes) return true; try { return await jsOk(mod.stripTypeScriptTypes(t)); } catch (e) { return e.code === 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'; } };
+const webOk = async (b) => (b.lang === 'js' && (await jsOk(b.text))) || (JSX.test(b.text) ? true : b.lang === 'ts' || TS.test(b.text) ? tsOk(b.text) : false);
 // Само чете кода за грешки в писането; не го изпълнява
-const codeOk = async (b) => (b.lang === 'python' ? (await run('python', ['-I', '-c', 'import sys,ast; ast.parse(sys.stdin.buffer.read().decode("utf-8"))'], b.text)) !== 1 : b.lang === 'js' ? (await run(process.execPath, ['--check', '--input-type=module', '-'], b.text)) !== 1 : true);
+const codeOk = async (b) => (b.lang === 'python' ? (await run('python', ['-I', '-c', 'import sys,ast; ast.parse(sys.stdin.buffer.read().decode("utf-8"))'], b.text)) !== 1 : ['js', 'ts', 'jsx', 'tsx'].includes(b.lang) ? webOk(b) : true);
 const EMPTY = /маги[яч]|същността|силата на|представи си|мисли си за това|ловушк|универсалн|не [„"]?мисли|безпрекословно|няма трет/i;      // общи приказки
 const grams = (t) => { const w = (t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []), s = new Set(); for (let i = 0; i + 4 <= w.length; i++) s.add(w.slice(i, i + 4).join(' ')); return s; };
 const same = (t, G) => { const a = [...grams(t)]; return a.length < 6 ? 0 : a.filter((x) => G.has(x)).length / a.length; };
@@ -60,3 +73,19 @@ ${JSON.stringify(blocks.map((b, i) => ({ n: i + 1, ...b })))}
   const bad = r.facts.filter((f) => f && f.ok === false && Number(f.n)), no = new Set(bad.map((f) => Number(f.n)));
   return { out: blocks.filter((_b, i) => !no.has(i + 1)), why: bad.map((f) => `„${f.claim}“ не е вярно: ${f.check}`).join('; ').slice(0, 400) };
 }
+
+// Текст, останал без примера си: проверката е махнала кода, а изречението „В горния пример…“ или „…следния код:“ стои. had = приетото досега за страницата.
+const EX = '(?:пример|код|откъс|програма|функция|команда)\\p{L}*', UP = new RegExp('(?:горн(?:ия|ият|ата|ото|ите)|предишн(?:ия|ият|ата|ите))\\s+' + EX + '|' + EX + '\\s+(?:по-)?горе(?!\\p{L})', 'iu'), DOWN = new RegExp('(?:следн(?:ия|ият|ата|ото|ите)|долн(?:ия|ият|ата|ите)|този)\\s+' + EX + '[^.\\n]*:\\s*(?:\\n|$)|' + EX + '\\s+(?:по-)?долу(?!\\p{L})', 'iu');
+const shows = (b) => !!b && ['code', 'diagram', 'image'].includes(b.type), says = (b) => (b.type === 'text' ? b.text : b.type === 'bullets' ? b.items.join('\n') : '');
+export function orphans(had, out) {
+  const keep = []; let why = '';
+  out.forEach((b, k) => {
+    const t = says(b), next = out[k + 1], up = UP.exec(t), down = DOWN.exec(t) || (b.type === 'text' && /:\s*$/.test(t) && [t.trim().split('\n').pop().slice(-60)]), miss = (up && ![...had, ...keep].some((x) => x.type === 'code') && up[0]) || (down && !shows(next) && !(next && next.type === 'bullets') && down[0]);
+    if (miss) why = `текстът сочи към пример, който го няма („${miss.trim().slice(0, 60)}“): дай първо целия код в блок code, после го обяснявай`; else keep.push(b);
+  }); return { out: keep, why };
+}
+
+// Проверено с TypeScript 7.1 и Node 26: местният ИИ помни по-стари версии
+export const hints = (title) => (/typescript/i.test(title) ? `
+ВЕРНИ ФАКТИ ЗА TYPESCRIPT (по-нови са от това, което помниш): кодът се слага в блок code с lang ts. „node hello.ts“ тръгва направо (Node 22.18 и по-нов): типовете се махат, но НЕ се проверяват; проверява ги само „tsc“. В папка с tsconfig.json се пише само „tsc“, без име на файл. При грешка в типовете tsc пак прави .js файла, освен с „noEmitOnError“: true. Строгата проверка (strict) е включена по начало. target „ES5“ вече го няма. Не измисляй текст на съобщение за грешка: не си ли сигурен, опиши грешката с думи.
+` : '');

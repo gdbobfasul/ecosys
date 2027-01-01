@@ -1,15 +1,15 @@
 {
  "programming": {
   "file": "lesson-pics-programming.pack",
-  "size": 2780809,
-  "sha256": "af73fb71870ae8d805c7a4931d090c4bd1a8e82930253637dda69a9d2245b0cd",
-  "count": 158
+  "size": 18818935,
+  "sha256": "c997eb22b245a322f759699a7538259a932f24aa5b2b52e89e4d4d92602756b9",
+  "count": 408
  },
  "english": {
   "file": "lesson-pics-english.pack",
-  "size": 213964,
-  "sha256": "1d7ecfb278f41f5e5101075599355582129b297c0f18178a3b14aeff1642f3d1",
-  "count": 27
+  "size": 1356727,
+  "sha256": "8a47dc05c77cfe604100dfb0add7f8de8fb5ee9579d4211f1e2eaa591bde0d86",
+  "count": 153
  },
  "italian": {
   "file": "lesson-pics-italian.pack",

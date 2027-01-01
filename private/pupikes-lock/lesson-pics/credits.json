@@ -4,6 +4,16 @@
   "lic": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Dual_currency_cash_machines_in_Jersey.jpg"
  },
+ "ballot-box": {
+  "by": "Tohaomg",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%80%D0%B5%D0%BD%D0%BE%D1%81%D0%BD%D0%B0_%D0%B2%D0%B8%D0%B1%D0%BE%D1%80%D1%87%D0%B0_%D1%83%D1%80%D0%BD%D0%B0_%D0%B2_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96.jpg"
+ },
+ "big-ben": {
+  "by": "Christian David",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg"
+ },
  "blueprint": {
   "by": "Adrian Michael",
   "lic": "CC BY-SA 3.0",
@@ -74,7 +84,22 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-angry-face": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-ant": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-antenna-bars": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-artist": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -89,12 +114,22 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-baby": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-back-arrow": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-backpack": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-baguette-bread": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -129,6 +164,11 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-bed": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-beverage-box": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
@@ -139,12 +179,22 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-birthday-cake": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-blossom": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-books": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-boy": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -165,6 +215,11 @@
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-bug": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-building-construction": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -229,7 +284,17 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-child": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-chocolate-bar": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-cityscape-at-dusk": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -249,6 +314,11 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-cold-face": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-compass": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
@@ -259,12 +329,42 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-construction-worker": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-convenience-store": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-cook": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-cow": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-crescent-moon": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-croissant": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-cross-mark": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-crying-face": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -304,6 +404,11 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-egg": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-electric-plug": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
@@ -319,7 +424,32 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-euro-banknote": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-ewe": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-eye": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-face-with-thermometer": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-factory": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-fallen-leaf": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -330,6 +460,11 @@
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-file-folder": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-firefighter": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -364,12 +499,42 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-full-moon": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-game-die": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-gear": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-girl": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-glasses": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-globe-showing-americas": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-globe-showing-asia-australia": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-globe-showing-europe-africa": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -385,6 +550,11 @@
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-grapes": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-grinning-face-with-big-eyes": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -409,12 +579,27 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-health-worker": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-honeybee": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-hospital": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-hot-beverage": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-hot-face": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -455,6 +640,11 @@
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-keyboard": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-kimono": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -524,6 +714,16 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-man": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-mechanic": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-memo": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
@@ -539,7 +739,27 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-money-bag": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-motor-boat": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-mount-fuji": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-mouse": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-mouth": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -549,7 +769,17 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-name-badge": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-nesting-dolls": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-neutral-face": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -565,6 +795,11 @@
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-nose": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-notebook": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -589,12 +824,27 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-old-man": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-old-woman": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-open-book": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-open-file-folder": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-owl": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -614,6 +864,16 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-passport-control": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-pen": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-pencil": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
@@ -624,7 +884,27 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-pilot": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-pizza": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-police-officer": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-post-office": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-potato": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -669,7 +949,22 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-ring": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-rose": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-sari": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-school": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -694,7 +989,32 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-ship": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-shopping-cart": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-singer": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-slightly-smiling-face": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-smiling-face-with-smiling-eyes": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-snowflake": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -714,6 +1034,11 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-statue-of-liberty": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-stop-sign": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
@@ -729,6 +1054,11 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-student": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-studio-microphone": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
@@ -739,7 +1069,32 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-sunrise": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-sushi": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-taco": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-taxi": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-teacher": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-teacup-without-handle": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -764,7 +1119,32 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-thinking-face": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-tired-face": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-tokyo-tower": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-tomato": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-toolbox": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-tooth": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -804,12 +1184,37 @@
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-waving-hand": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-whale": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-wind-face": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
+ "f-window": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
  "f-wolf": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-woman": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-womans-hat": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -825,6 +1230,11 @@
   "page": "https://github.com/microsoft/fluentui-emoji"
  },
  "f-x-ray": {
+  "by": "Microsoft Fluent Emoji",
+  "lic": "MIT",
+  "page": "https://github.com/microsoft/fluentui-emoji"
+ },
+ "f-yawning-face": {
   "by": "Microsoft Fluent Emoji",
   "lic": "MIT",
   "page": "https://github.com/microsoft/fluentui-emoji"
@@ -848,6 +1258,11 @@
   "by": "FritzchensFritz",
   "lic": "CC0",
   "page": "https://www.flickr.com/photos/130561288@N04/53157139504"
+ },
+ "great-wall-china": {
+  "by": "Jakub Hałun",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:20090529_Great_Wall_8185.jpg"
  },
  "hdd": {
   "by": "Mk2010",
@@ -874,10 +1289,1265 @@
   "lic": "CC0",
   "page": "https://www.flickr.com/photos/186981135@N08/53161965807"
  },
+ "name-tag": {
+  "by": "Nick Gray from New York City, USA",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Caitlin%27s_name_badge_(2722635443).jpg"
+ },
  "office-chair": {
   "by": "Cobracs999",
   "lic": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:S%C3%A6de.jpg"
+ },
+ "osh-city": {
+  "by": "Sludge G",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Osh,_Kyrgyz_flag._Sept_2002_(3507795981).jpg"
+ },
+ "paper-receipt": {
+  "by": "Anton-kurt at German Wikipedia ( Original text: Anton-kurt 22:44, 4. Nov. 2007 (",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:2007.08.15.Kassazettel.WienerWasser.JPG"
+ },
+ "piggy-bank": {
+  "by": "Unknown photographer",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tudor_money_pot_green,_used_in_late_medieval_Britain.jpg"
+ },
+ "programming-093-laptop-monitor": {
+  "by": "Arnaud 25",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Alienware.JPG"
+ },
+ "programming-093-smartphone-screen": {
+  "by": "Senado Federal",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Livraria_do_Senado_(22622160063).jpg"
+ },
+ "programming-094-folding-table": {
+  "by": "TurnedOut",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Folding_table.jpg"
+ },
+ "programming-094-grid-paper": {
+  "by": "Semicircle2012",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Probability_Graph_Paper_Template-landscape.png"
+ },
+ "programming-094-interlocking-bricks": {
+  "by": "Signalhead at English Wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Relay_room.jpg"
+ },
+ "programming-095-bootstrap-vs-tailwind": {
+  "by": "Francis Flinch",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Soldatenmesser_08-2.JPG"
+ },
+ "programming-095-hover-state": {
+  "by": "Unisouth",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Modern_British_LED_Traffic_Light.jpg"
+ },
+ "programming-095-responsive-grid": {
+  "by": "Ischa1",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg"
+ },
+ "programming-095-tailwind-utility-classes": {
+  "by": "Christian Ursilva from København, Danmark",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lego_%26_Lego_Duplo_by_Christian_Ursilva.jpg"
+ },
+ "programming-096-high-contrast-text": {
+  "by": "Martinvl",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:M27_DLS.JPG"
+ },
+ "programming-096-keyboard-focus": {
+  "by": "Me (User:Ysangkok). Artwork made by NCR, because they made the keyboard.",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Keyboard_keys_with_light.jpg"
+ },
+ "programming-097-seal": {
+  "by": "Marc Baronnet",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Baronnet-signet-ring.JPG"
+ },
+ "programming-097-sticky-note": {
+  "by": "DangApricot (Erik Breedon)",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:PostItNotePad.JPG"
+ },
+ "programming-097-whiteboard": {
+  "by": "BrokenSphere",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+ },
+ "programming-098-abacus": {
+  "by": "Pearson Scott Foresman",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Abacus_(PSF).png"
+ },
+ "programming-098-color-coded-balls": {
+  "by": "RCraig09",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:20190103_Bowling_ball_sizes.png"
+ },
+ "programming-099-carousel": {
+  "by": "Smallbones",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:All_Hallows_White_Horses.JPG"
+ },
+ "programming-099-forklift": {
+  "by": "Ingolfson",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Canterbury%27s_Dedicated_Container_Lift.jpg"
+ },
+ "programming-099-thermostat": {
+  "by": "Flickr user midnightcomm",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Honeywell_round_thermostat.jpg"
+ },
+ "programming-100-coffee-machine": {
+  "by": "photograph by Hans Chr. R. , derivative work by Saibo",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Moka_Express_sideview.png"
+ },
+ "programming-100-timer": {
+  "by": "Carnby",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Egg_timer_digital.jpg"
+ },
+ "programming-100-traffic-light": {
+  "by": "Stomatapoll",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HK_Causeway_Bay_tram_traffic_lights_Aug-2017.jpg"
+ },
+ "programming-101-calculator": {
+  "by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:CalculatorFractions-5550x.jpg"
+ },
+ "programming-101-grocery-bag": {
+  "by": "Nick Saltmarsh",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Food_waste_in_a_blue_waste_container.jpg"
+ },
+ "programming-101-shopping-cart": {
+  "by": "Sandstein",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Diamond_Chair_-_Harry_Bertoia,_MNAM.jpg"
+ },
+ "programming-102-filing-cabinet": {
+  "by": "TheLivingRoominKenmore",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+ },
+ "programming-102-keychain": {
+  "by": "Sergei S. Scurfield",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Keychain.jpg"
+ },
+ "programming-102-passport": {
+  "by": "Swapnil1101",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Indian_Emergency_Certificate_2020.jpg"
+ },
+ "programming-103-business-card": {
+  "by": "Besserwisser123",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Huge_collection_in_books.jpg"
+ },
+ "programming-103-coffee-cup": {
+  "by": "Coffeecupgals",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:12ozLatte.jpg"
+ },
+ "programming-103-menu-board": {
+  "by": "Solomon203",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kyomachi_No.8_Caf%C3%A9_welcome_blackboard_20190406.jpg"
+ },
+ "programming-104-checklist": {
+  "by": "Artaxerxes",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Construction_checklist_sign_Our_Community_Place_Harrisonburg_VA_March_2008.jpg"
+ },
+ "programming-104-hinge": {
+  "by": "Sindala",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamburgerpaumelle.JPG"
+ },
+ "programming-104-ruler": {
+  "by": "Ejay",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Steel_ruler_closeup.jpg"
+ },
+ "programming-105-branch": {
+  "by": "Bubblenymph (developed by Trougnouf )",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Leafless_branches_and_cloudy_sky_North_of_%C3%89tangs_Chabots_in_Auderghem,_Belgium_(DSCF2576).jpg"
+ },
+ "programming-105-file-folder": {
+  "by": "blinry",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Manila_Folders.jpg"
+ },
+ "programming-105-library-shelf": {
+  "by": "Skwanem",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HK_Wan_Chai_Library_Inside_Bookcase_a.jpg"
+ },
+ "programming-106-label-sticker": {
+  "by": "Prettwd",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:USDA_Organic_milk_cap_label.jpg"
+ },
+ "programming-106-photo-frame": {
+  "by": "Europeana staff photographer",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Louis_Sav%C3%A8s_en_uniforme_avec_la_croix_de_guerre.jpg"
+ },
+ "programming-107-doorbell": {
+  "by": "Derzsi Elekes Andor",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lak%C3%A1scseng%C5%91_-_Andr%C3%A1ssy_%C3%BAt_94_sz%C3%A1m_II._emelet_2_ajt%C3%B3sz%C3%A1m_(1).JPG"
+ },
+ "programming-107-keychain": {
+  "by": "Mateusz Adamowski , taken with Canon EOS.",
+  "lic": "CC BY-SA 1.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RSA-SecurID-Tokens.jpg"
+ },
+ "programming-107-thermostat": {
+  "by": "Affemitwaffe",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Heizkoerperventil2008.JPG"
+ },
+ "programming-108-postbox": {
+  "by": "Rootology",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mailbox_US_in_the_shade.jpg"
+ },
+ "programming-108-stamp": {
+  "by": "Bureau of Engraving and Printing ; Imaging by Gwillhickers",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Perforations_US1940_issues-2c.jpg"
+ },
+ "programming-109-assembling-line": {
+  "by": "Brian Snelson",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Final_assembly_3.jpg"
+ },
+ "programming-109-cardboard-box": {
+  "by": "ArnoldReinhold",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Box.agr.jpg"
+ },
+ "programming-110-diary": {
+  "by": "Rodrigo Galindez",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Diary_of_a_Young_Girl_at_the_Anne_Frank_Zentrum.jpg"
+ },
+ "programming-110-envelope": {
+  "by": "No machine-readable author provided. JuMiNi~commonswiki assumed (based on copyri",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:DIN_lang_-_Letter_Window.JPG"
+ },
+ "programming-110-sticky-note": {
+  "by": "DangApricot (Erik Breedon)",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:PostItNotePad.JPG"
+ },
+ "programming-111-hourglass": {
+  "by": "Thamizhpparithi Maari",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sand_Clock.jpg"
+ },
+ "programming-112-envelope": {
+  "by": "Kjartanisk",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Backside_of_envelope_stamped_1841.jpg"
+ },
+ "programming-112-post-office": {
+  "by": "My another account",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Corsham_Post_Office.JPG"
+ },
+ "programming-113-conveyor-belt": {
+  "by": "Paolo Monti",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Paolo_Monti_-_Servizio_fotografico_(Taranto,_1964)_-_BEIC_6328731.jpg"
+ },
+ "programming-113-traffic-cone": {
+  "by": "Norman Rogers",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Cones.jpg"
+ },
+ "programming-113-waiting-room-bench": {
+  "by": "User:Mattes",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:UDT-Waiting_room.JPG"
+ },
+ "programming-114-flashlight": {
+  "by": "Mrmariokartguy",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Flashlight_clear.JPG"
+ },
+ "programming-114-magnifying-glass": {
+  "by": "Francis Flinch",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:BelOMO_10%C3%97_achromatic_triplet_loupe_2.jpg"
+ },
+ "programming-114-screwdriver": {
+  "by": "Smial",
+  "lic": "CC BY-SA 2.0 de",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnetschraubendreher_IMGP1940.jpg"
+ },
+ "programming-115-ballpoint-pen": {
+  "by": "Species Rufus",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Disassembled_Reassembled_Ystudio_Classic_Revolve_Brassing_Black_Ballpoint_Pen_20261030_1a.jpg"
+ },
+ "programming-115-clipboard": {
+  "by": "Evan-amos",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+ },
+ "programming-115-eraser": {
+  "by": "en:User:Prosavage2600",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pencil_Eraser.jpg"
+ },
+ "programming-115-paperclip": {
+  "by": "Abc10",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Paper_clip_holder_-_Paperiliitinteline.jpg"
+ },
+ "programming-116-drawer": {
+  "by": "Dr. Marcus Gossler",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Schlagwortkatalog.jpg"
+ },
+ "programming-116-sieve": {
+  "by": "Landon Heredia",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Chef_sifting_flour.jpg"
+ },
+ "programming-116-water-bottle": {
+  "by": "Amraepowell",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Multi-use_water_bottle.JPG"
+ },
+ "programming-117-barometer": {
+  "by": "",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Modern_Aneroid_Barometer.jpg"
+ },
+ "programming-117-umbrella": {
+  "by": "Anagoria",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:-0325_Etruskische_Trinkschale_aus_Chiusi_Altes_Museum_anagoria.JPG"
+ },
+ "programming-117-weather-vane": {
+  "by": "Betterave55",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Girouette-Gibet-Creue-Meuse-2.png"
+ },
+ "programming-118-intercom": {
+  "by": "Scottgilman ( talk ) ( Uploads )",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Telex_intercom_system.jpg"
+ },
+ "programming-118-sorting-machine": {
+  "by": "Ronald Charles Blackmore",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:7263_Canterbury_Agricultural_College_farm.jpg"
+ },
+ "programming-118-turnstile": {
+  "by": "User:ArnoldReinhold",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Turnstiles_in_Alewife_station,_August_2005.jpg"
+ },
+ "programming-119-library-card": {
+  "by": "Solomon203",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:ROC_National_Central_Library_membership_card_20050531_face.jpg"
+ },
+ "programming-119-parking-ticket": {
+  "by": "Ildar Sagdejev ( Specious )",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2009-02-26_Red_Hummer_with_parking_citation.jpg"
+ },
+ "programming-120-card-catalog": {
+  "by": "rochelle hartman from somewhere in the midwest",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Library_Of_Congress_Card_Catalog.jpg"
+ },
+ "programming-120-grid-paper": {
+  "by": "Bill Ward",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Two_styles_of_graph_paper_(5843580902).jpg"
+ },
+ "programming-120-ledger-book": {
+  "by": "Photo: Andreas Praefcke",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Hauptbuch_Hochstetter_vor_1828.jpg"
+ },
+ "programming-121-index-card-box": {
+  "by": "Ricardo from Manchester, UK",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2010_Manchester_UK_4467481691.jpg"
+ },
+ "programming-121-stamp-collection": {
+  "by": "US Post Office",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Benjamin_Franklin_2-Big-Bens_1918_Issue.jpg"
+ },
+ "programming-122-bookshelf": {
+  "by": "Tore Sætre",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B8yesteretts_hus_1._avdeling_rettsal_(145842).jpg"
+ },
+ "programming-122-filter": {
+  "by": "Evan-Amos",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Coffee-filter.jpg"
+ },
+ "programming-122-stamps": {
+  "by": "U.S. Post Office -- Bureau of Engraving and Printing",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Champion_of_Liberty_series,_1957-1961.jpg"
+ },
+ "programming-123-scale": {
+  "by": "Hawobo",
+  "lic": "CC BY-SA 3.0 de",
+  "page": "https://commons.wikimedia.org/wiki/File:Alte_Dezimalwaage.JPG"
+ },
+ "programming-123-thermometer": {
+  "by": "Anonimski",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mercury_Thermometer.jpg"
+ },
+ "programming-124-bottle-cap": {
+  "by": "Basilicofresco",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Plastic_screw_caps.jpg"
+ },
+ "programming-124-post-it": {
+  "by": "Sandra Fauconnier",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Structured_Data_on_Commons_data_modelling_session_at_the_Wikimania_2019_Hackathon_-_post_it_notes_02.jpg"
+ },
+ "programming-124-sorting-hat": {
+  "by": "Hogwarts Legacy official YouTube channel",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Talking_Wizard_Hat_of_Harry_Potter_world_choosing_the_best-fitting_house_of_magic_school_(Hogwarts_Legacy).jpg"
+ },
+ "programming-125-card-catalog": {
+  "by": "Karl Thomas Moore",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yale_VI.JPG"
+ },
+ "programming-125-library-card": {
+  "by": "David Rees (1943—), Environmental Protection Agency",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Librarian_at_the_card_files_at_a_senior_high_school_in_New_Ulm,_Minnesota.jpg"
+ },
+ "programming-125-parking-ticket": {
+  "by": "293.xx.xxx.xx",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:ParkingViolationSticker.jpg"
+ },
+ "programming-126-bridge": {
+  "by": "Siyuwj",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Anji_Bridge,_Zhao_County,_2020-09-06_05.jpg"
+ },
+ "programming-126-puzzle": {
+  "by": "Scouten",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jigsaw_puzzle_01_by_Scouten.jpg"
+ },
+ "programming-126-zipper": {
+  "by": "Peter Southwood",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Plastic_watertight_drysuit_zipper_closed_teeth_detail_P8110024.jpg"
+ },
+ "programming-127-bank-vault-door": {
+  "by": "Renaud d'Avout",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Immeuble_du_Cr%C3%A9dit_Lyonnais_(si%C3%A8ge).jpg"
+ },
+ "programming-127-safety-pin": {
+  "by": "Haragayato",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Safety_Pin.jpg"
+ },
+ "programming-128-book-index": {
+  "by": "User Michiel1972 on nl.wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Atlas_-_book.jpg"
+ },
+ "programming-128-phone-book": {
+  "by": "ProjectManhattan",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Singapore_Yellow_Pages_2.jpg"
+ },
+ "programming-128-stamp-collection": {
+  "by": "177777",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:German_Empire_page_from_a_stamp_album.jpg"
+ },
+ "programming-129-filing-cabinet": {
+  "by": "Pptudela at English Wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+ },
+ "programming-129-index-card": {
+  "by": "buffalolibrary",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lhfhospitalsstatehospital001.jpg"
+ },
+ "programming-129-string-ties": {
+  "by": "LarryStevens",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Tommy_Singer_2.jpg"
+ },
+ "programming-130-data-center": {
+  "by": "Robert.Harker",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cabinet_Asile.jpg"
+ },
+ "programming-130-database-server": {
+  "by": "Eclipse55",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Datove_centrum_TCP.jpg"
+ },
+ "programming-130-network-cable": {
+  "by": "ShakataGaNai",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Network_switches.jpg"
+ },
+ "programming-131-restaurant-kitchen": {
+  "by": "RadioFan ( talk )",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Julie_child_kitchen.jpg"
+ },
+ "programming-131-telephone-switchboard": {
+  "by": "U.S. Air Force photo",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Offutt_Air_Force_Base_operator.jpg"
+ },
+ "programming-131-warehouse-shelving": {
+  "by": "Photo: Andreas Praefcke",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Automatisches_Kleinteilelager.jpg"
+ },
+ "programming-132-address-book": {
+  "by": "Unknown author Unknown author or not provided",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Address_Book_of_Watergate_Burglar_Bernard_Barker,_Discovered_in_a_Room_at_the_Watergate_Hotel,_June_18,_1972_-_NARA_-_304966.jpg"
+ },
+ "programming-132-filter-funnel": {
+  "by": "Donovan Govan.",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kitchen_Funnel.jpg"
+ },
+ "programming-132-library-shelf": {
+  "by": "Photo: Andreas Praefcke",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Firestone_Library_Princeton_mobile_aisle_shelving.jpg"
+ },
+ "programming-133-customs-stamp": {
+  "by": "",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chopstick.JPG"
+ },
+ "programming-133-passport": {
+  "by": "ukhomeoffice",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Manufacturing_passports_of_the_United_Kingdom.jpg"
+ },
+ "programming-134-filing-cabinet": {
+  "by": "Unknown author Unknown author",
+  "lic": "CC BY-SA 3.0 de",
+  "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-P109966,_Berlin,_Arbeitsamt_Sonnenallee,_Registratur.jpg"
+ },
+ "programming-134-index-card-box": {
+  "by": "Pete Birkinshaw from Manchester, UK",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Old_kardex_file_cabinet.jpg"
+ },
+ "programming-134-whiteboard-eraser": {
+  "by": "信州りんご",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E9%BB%92%E6%9D%BF%E3%82%92%E3%81%B2%E3%81%A3%E3%81%8B%E3%81%8F.jpg"
+ },
+ "programming-135-blueprint": {
+  "by": "Joy Oil Co Ltd",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+ },
+ "programming-135-library-card-catalog": {
+  "by": "No machine-readable author provided. Ragesoss assumed (based on copyright claims",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Yale_card_catalog.jpg"
+ },
+ "programming-135-translation-book": {
+  "by": "Unknown author Unknown author",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Rosetta_Stone_BW.jpeg"
+ },
+ "programming-136-blueprint": {
+  "by": "U.S. Navy Bureau of Ships",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:John_C._Butler-class_destroyer_escort_outboard_profile,_29_September_1944_(20737474).JPG"
+ },
+ "programming-136-funnel": {
+  "by": "Photographed by User:Bullenwächter / Andreas Franzkowiak, Halstenbek",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Roman_Kitchen_Funnel_Saalburg.jpg"
+ },
+ "programming-136-ledger": {
+  "by": "Mallory",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Lakota_Dead_at_Battle_of_Little_Bighorn.jpg"
+ },
+ "programming-136-zipper": {
+  "by": "Woodbine9",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Coil_plastic_and_metal_zippers.jpg"
+ },
+ "programming-137-pencil": {
+  "by": "Evan-Amos",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Number-2-pencil.jpg"
+ },
+ "programming-137-stamp": {
+  "by": "Piotr VaGla Waglowski, http://www.vagla.pl",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Censored_stamp.jpg"
+ },
+ "programming-137-trash-can": {
+  "by": "",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bin.JPG"
+ },
+ "programming-138-empty-shelf": {
+  "by": "Craig Conley from Durham, NC, US",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rainbow_Bookshelf.jpg"
+ },
+ "programming-138-security-gate": {
+  "by": "Fabtron",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Q-Lane_Space_Saver_Turnstiles.jpg"
+ },
+ "programming-139-padlock": {
+  "by": "Togaboy ( talk ) ( Uploads )",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Bilock.JPG"
+ },
+ "programming-139-safe": {
+  "by": "Techarrow",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Caja_fuerte_antigua.jpg"
+ },
+ "programming-139-shredder": {
+  "by": "High Plains Drifter at English Wikipedia .",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Paper_Shredder.jpg"
+ },
+ "programming-140-key-card": {
+  "by": "Wolfgangus Mozart",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Rumsd%C3%B6rr,_Rica_Talk_Hotel.jpg"
+ },
+ "programming-140-passport-stamp": {
+  "by": "",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Italian_passport_1872.jpg"
+ },
+ "programming-141-door-key": {
+  "by": "Clemensmarabu",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chinese_lock.JPG"
+ },
+ "programming-141-security-badge": {
+  "by": "Btamevi",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Security_bag_tape_showing_voiding_when_removed.jpg"
+ },
+ "programming-142-checklist": {
+  "by": "Balon Greyjoy",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:20180328_Pam_Melroy_Astronaut_Book_Udvar-Hazy.jpg"
+ },
+ "programming-142-instruction-manual": {
+  "by": "Manualise",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Installatiehandleiding_rollend_hekwerk_installatie.jpg"
+ },
+ "programming-142-quality-control-stamp": {
+  "by": "GodeNehler",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:MEK_II-394.jpg"
+ },
+ "programming-143-access-control": {
+  "by": "Loftcwyouth",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HK_Chai_Wan_Open_Day_%E9%9D%92%E5%B9%B4%E5%BB%A3%E5%A0%B4_Youth_Square_Y-Loft_%E6%97%85%E8%88%8D_Hotel_room_card.JPG"
+ },
+ "programming-143-booking-log": {
+  "by": "",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Maffet_Ledger-_Drawing_MET_DP318424.jpg"
+ },
+ "programming-143-laundry-machine": {
+  "by": "BrokenSphere",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:GE_2_Speed_Commercial_Washers.JPG"
+ },
+ "programming-143-time-slot": {
+  "by": "The weaver 13:06, 5. Aug 2004 (CEST)",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sanduhren.jpg"
+ },
+ "programming-144-border-checkpoint": {
+  "by": "warrenski",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:EU_Swiss_border_post.jpg"
+ },
+ "programming-144-mail-sorter": {
+  "by": "Atomic Taco",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:USPS_New_Package_Sorter_-_51414854573.jpg"
+ },
+ "programming-144-visitor-badge": {
+  "by": "Robbie Sproule from Montreal, Canada",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Private_factory_guard.jpg"
+ },
+ "programming-145-clipboard": {
+  "by": "Shawn from Airdrie, Canada",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nav_Log_(4869722785).jpg"
+ },
+ "programming-145-envelope": {
+  "by": "Post Office Savings Bank (UK)",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Blythe_House_Envelope-making_machines_1930s.JPG"
+ },
+ "programming-145-mailbox": {
+  "by": "MamaGeek at English Wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:IceStorm08.jpg"
+ },
+ "programming-146-ticket-stub": {
+  "by": "",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:CeBIT_Home_1998_student_day_ticket_(back).JPG"
+ },
+ "programming-147-blueprint": {
+  "by": "Adrian Michael",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Waldhaus_Gasterntal_Plan5.JPG"
+ },
+ "programming-147-sticky-notes": {
+  "by": "Roland zh",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%27Occupy_Paradeplatz%27_in_Z%C3%BCrich_2011-10-22_14-52-16.JPG"
+ },
+ "programming-147-whiteboard": {
+  "by": "BrokenSphere",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+ },
+ "programming-148-filter": {
+  "by": "Elke Wetzig ( Elya )",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kaffeefilter.jpg"
+ },
+ "programming-148-water-pipe": {
+  "by": "Park taeho",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:-31_waterpipe.jpg"
+ },
+ "programming-149-clipboard": {
+  "by": "User:Mattes",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Klemmbretter.3.jpg"
+ },
+ "programming-149-door-handle": {
+  "by": "Kathryn Apland",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Door_Handle.JPG"
+ },
+ "programming-149-traffic-light": {
+  "by": "わいはま",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+ },
+ "programming-150-apartment-building": {
+  "by": "Kimhs5400",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Apartmentgwangmyeong.jpg"
+ },
+ "programming-150-post-box": {
+  "by": "Doris Antony , Berlin",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Budapest_postbox.jpg"
+ },
+ "programming-151-fuse-box": {
+  "by": "The original uploader was Where at English Wikipedia .",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:EEUU(GE)BreakerpanelInnards.jpg"
+ },
+ "programming-151-power-outlet": {
+  "by": "Fredquint",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Australian_Dual_Socket_Outlet.jpg"
+ },
+ "programming-151-thermostat": {
+  "by": "Mottsarah",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:PECO_T8532-002.png"
+ },
+ "programming-152-mailbox": {
+  "by": "Cathaysblue",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:A_bank_of_wall_mounted_post_boxes.jpg"
+ },
+ "programming-152-postman": {
+  "by": "Unknown author Unknown author",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Provincia_de_Buenos_Aires_-_Cartero_en_1920.jpg"
+ },
+ "programming-152-security-badge": {
+  "by": "Errant . Original uploader was ErrantX at en.wikipedia",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Mobiles.JPG"
+ },
+ "programming-153-post-office": {
+  "by": "Mtaylor848",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Otley_Post_Office.jpg"
+ },
+ "programming-153-postman": {
+  "by": "Rosarinagazo",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Estatua_El_Cartero.jpg"
+ },
+ "programming-154-firewall-brick": {
+  "by": "Bruno Pedrozo",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Firewall.png"
+ },
+ "programming-154-mail-sorter": {
+  "by": "Hannu Lindroos / Helsingin Sanomat",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Posti-Finland-assorting-1972.jpg"
+ },
+ "programming-157-blueprint": {
+  "by": "Adrian Michael",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Waldhaus_Gasterntal_Plan5.JPG"
+ },
+ "programming-157-mold": {
+  "by": "Rama",
+  "lic": "CC BY-SA 2.0 fr",
+  "page": "https://commons.wikimedia.org/wiki/File:Bronze_Age_spear_tip_mould_IMG_5123.jpg"
+ },
+ "programming-157-passport": {
+  "by": "ukhomeoffice",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Manufacturing_passports_of_the_United_Kingdom.jpg"
+ },
+ "programming-158-filing-cabinet": {
+  "by": "TheLivingRoominKenmore",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+ },
+ "programming-158-traffic-light": {
+  "by": "わいはま",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+ },
+ "programming_m3-014-abacus": {
+  "by": "",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Kugleramme.jpg"
+ },
+ "programming_m3-014-blueprint": {
+  "by": "Joy Oil Co Ltd",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+ },
+ "programming_m3-014-typewriter": {
+  "by": "Anonimski",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:1920s_Underwood_SE_layout.JPG"
+ },
+ "programming_m3-015-digital-scale": {
+  "by": "Leandro Maranghetti Lourenço / IQ-UNESP de Araraquara (São Paulo-Brasil)",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Balance-NaCl-1mol.jpg"
+ },
+ "programming_m3-015-labeled-boxes": {
+  "by": "Infrogmation of New Orleans",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bywater_Bakery_New_Orleans_Jan_2019_King_Cake_Boxes.jpg"
+ },
+ "programming_m3-015-toggle-switch": {
+  "by": "Gazebo",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:General-Electric-silent-T-rated-light-switch.jpg"
+ },
+ "programming_m3-016-door": {
+  "by": "Patrick Janicek (marsupilami92 on Flickr )",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Armoiries_de_lIrlande_%C3%A0_lambassade_dIrlande_%C3%A0_Paris.jpg"
+ },
+ "programming_m3-016-mailbox": {
+  "by": "Rootology",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mailbox_US_in_the_shade.jpg"
+ },
+ "programming_m3-016-megaphone": {
+  "by": "Nathaniel Sullivan",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HPIM0145_megaphone.jpg"
+ },
+ "programming_m3-017-clock-face": {
+  "by": "Alvesgaspar",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Greenwich_clock_1-manipulated.jpg"
+ },
+ "programming_m3-017-pizza-slices": {
+  "by": "igorovsyannykov",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"
+ },
+ "programming_m3-018-sorting-machine": {
+  "by": "Ronald Charles Blackmore",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:7268_Canterbury_Agricultural_College_farm.jpg"
+ },
+ "programming_m3-018-traffic-light": {
+  "by": "わいはま",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+ },
+ "programming_m3-019-escalator": {
+  "by": "Tim-desser",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Escalator_Under_Repair_-_Dallas,_TX.jpg"
+ },
+ "programming_m3-019-staircase": {
+  "by": "User:Intheknow214",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:102_University_Ave--Palo_Alto,_CA-Designed_by_Joseph_Bellomo_Architects_2014-05-20_21-12.jpg"
+ },
+ "programming_m3-020-fountain-pen": {
+  "by": "Thirteen Of Clubs",
+  "lic": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lamy_2000_fountain_pen,_EF_semi_hooded_nib.jpg"
+ },
+ "programming_m3-020-hourglass": {
+  "by": "Thamizhpparithi Maari",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sand_Clock.jpg"
+ },
+ "programming_m3-020-turnstile": {
+  "by": "User:ArnoldReinhold",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Turnstiles_in_Alewife_station,_August_2005.jpg"
+ },
+ "programming_m3-021-library-shelf": {
+  "by": "Skwanem",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HK_Wan_Chai_Library_Inside_Bookcase_a.jpg"
+ },
+ "programming_m3-021-parking-meter": {
+  "by": "Marlith",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:ParkingMeter.JPG"
+ },
+ "programming_m3-021-shoe-rack": {
+  "by": "BKMzastavka",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Photo_Bate%C5%BEo_Ka_Mikilu.JPG"
+ },
+ "programming_m3-022-elevator": {
+  "by": "Photo: Andreas Praefcke",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:BMF_Paternoster.jpg"
+ },
+ "programming_m3-022-thermostat": {
+  "by": "Flickr user midnightcomm",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Honeywell_round_thermostat.jpg"
+ },
+ "programming_m3-022-vending-machine": {
+  "by": "Sgroey",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Beer_vending_machines_at_an_onsen_in_Japan.jpg"
+ },
+ "programming_m3-023-bead-string": {
+  "by": "",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Melon_Bead_Necklace_MET_DP112378.jpg"
+ },
+ "programming_m3-023-measuring-tape": {
+  "by": "Evan-Amos",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Measuring-tape.jpg"
+ },
+ "programming_m3-023-scissors": {
+  "by": "Doggerelblogger",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Embroidery_scissors2022.jpg"
+ },
+ "programming_m3-023-zipper": {
+  "by": "Woodbine9",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Coil_plastic_and_metal_zippers.jpg"
+ },
+ "programming_m3-024-business-card": {
+  "by": "Unknown author Unknown author",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Eug%C3%A8ne_ChigotBusinesscard.jpg"
+ },
+ "programming_m3-024-file-folder": {
+  "by": "allispossible.org.uk",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Manila_folder.jpg"
+ },
+ "programming_m3-024-id-card": {
+  "by": "Government of Vietnam",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:C%C4%83n_c%C6%B0%E1%BB%9Bc_c%C3%B4ng_d%C3%A2n_g%E1%BA%AFn_ch%C3%ADp_m%E1%BA%B7t_tr%C6%B0%E1%BB%9Bc.jpg"
+ },
+ "programming_m3-024-passport": {
+  "by": "FurkanYalcin3",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ottoman-russian-empire-passport.jpg"
+ },
+ "programming_m3-025-deck-of-cards": {
+  "by": "Ron Maijen",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:AcetoFive.JPG"
+ },
+ "programming_m3-025-paper-envelope": {
+  "by": "",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Envelope_-_Boonville_Address-002.jpg"
+ },
+ "programming_m3-025-wooden-drawer": {
+  "by": "Dr. Marcus Gossler",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Schlagwortkatalog.jpg"
+ },
+ "programming_m3-026-calculator": {
+  "by": "Morn",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Braun_4856_solar_card_calculator,_2.jpg"
+ },
+ "programming_m3-026-clipboard": {
+  "by": "Evan-amos",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+ },
+ "programming_m3-026-notebook": {
+  "by": "L.Marie",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Notebooks.jpg"
+ },
+ "programming_m3-026-pencil": {
+  "by": "Evan-Amos",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Number-2-pencil.jpg"
+ },
+ "programming_m3-027-kitchen-stove": {
+  "by": "Victorgrigas",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cast_Iron_Wood_Stove.JPG"
+ },
+ "programming_m3-027-recipe-card": {
+  "by": "Fotograf Susanna Widjeskog, Borgå Museum",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Runebergsbakelse_i_Fredrika_Runeberg_receptbok,_1850-talet.jpg"
+ },
+ "programming_m3-027-restaurant-pass": {
+  "by": "Another Believer",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Portland,_Oregon_in_May_2025_-_048.jpg"
+ },
+ "programming_m3-028-color-coded-cards": {
+  "by": "Pete Birkinshaw from Manchester, UK",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Old_kardex_file_cabinet.jpg"
+ },
+ "programming_m3-028-label-maker": {
+  "by": "Multicherry",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Brother_P-Touch_65_Label_Maker_Top.jpg"
+ },
+ "programming_m3-028-labeled-jar": {
+  "by": "Grorp",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mason_jar_array.jpg"
+ },
+ "programming_m3-029-security-badge": {
+  "by": "Errant . Original uploader was ErrantX at en.wikipedia",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Mobiles.JPG"
+ },
+ "programming_m3-029-ticket-machine": {
+  "by": "Maksym Kozlenko",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Opal_card_Top_up_machine_at_Engadine_train_station.jpg"
+ },
+ "programming_m3-029-turnstile": {
+  "by": "Fabtron",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Q-Lane_Space_Saver_Turnstiles.jpg"
+ },
+ "programming_m3-030-conveyor-belt": {
+  "by": "NipponBill",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sushi_conyeyor_chain_3.jpg"
+ },
+ "programming_m3-030-gearbox": {
+  "by": "A7N8X",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cambio_H.jpg"
+ },
+ "programming_m3-030-rotary-dial": {
+  "by": "R Sull / Dhscommtech at English Wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rotarydial.JPG"
+ },
+ "programming_m3-031-mixer": {
+  "by": "Your Best Digs",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:White_KitchenAid_mixer_(KSM150PSWH).jpg"
+ },
+ "programming_m3-031-stamp": {
+  "by": "Piotr VaGla Waglowski, http://www.vagla.pl",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Censored_stamp.jpg"
+ },
+ "programming_m3-031-stapler": {
+  "by": "DifrancoBarnes",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Black_Stapler_2024.jpg"
+ },
+ "programming_m3-032-bookshelf": {
+  "by": "Frank Schulenburg",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Blick_in_den_Heyne-Lesesaal_der_Nieders%C3%A4chsischen_Staats-_und_Universit%C3%A4tsbibliothek,_September_2022.jpg"
+ },
+ "programming_m3-032-filing-cabinet": {
+  "by": "Pptudela at English Wikipedia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+ },
+ "programming_m3-032-postcard": {
+  "by": "german postal service",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Feldpost-Correspondenzkarte.jpg"
+ },
+ "programming_m3-033-calendar": {
+  "by": "",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mechanische_muurkalender_van_het_merk_Star_-_INDUS_V09604.JPG"
+ },
+ "programming_m3-033-ruler": {
+  "by": "Geof",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Diverse%C2%B7Ma%C3%9Fst%C3%A4be,15.365.jpg"
+ },
+ "programming_m3-033-scissors": {
+  "by": "Doggerelblogger",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Detatchable_kitchen.jpg"
+ },
+ "programming_m3-034-letter": {
+  "by": "Christian Friedrich Gessner",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Typesetters_Sorting_Case.jpg"
+ },
+ "programming_m3-034-postal-envelope": {
+  "by": "Kjartanisk",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Frontside_of_envelope_from_1841.jpg"
+ },
+ "programming_m3-034-postal-stamp": {
+  "by": "Bureau of Engraving and Printing ; Imaging by Gwillhickers",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Perforations_US1940_issues-2c.jpg"
+ },
+ "programming_m3-034-public-mailbox": {
+  "by": "Anthony Inswasty",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mailbox_in_Jacksonville,_Florida.jpg"
+ },
+ "programming_m3-035-quality-control": {
+  "by": "Eugen Nosko",
+  "lic": "CC BY-SA 3.0 de",
+  "page": "https://commons.wikimedia.org/wiki/File:Fotothek_df_n-04_0000019.jpg"
+ },
+ "programming_m3-035-security-gate": {
+  "by": "Estormiz",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Oulu_University_Hospital_20210124_01.jpg"
+ },
+ "programming_m3-035-water-filter": {
+  "by": "melvil",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WATER_PURIFIER.jpg"
+ },
+ "programming_m3-036-paperclip": {
+  "by": "Hawyih",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Wanzijia.jpg"
+ },
+ "programming_m3-036-stamp": {
+  "by": "GodeNehler",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:MEK_II-394.jpg"
+ },
+ "programming_m3-036-sticky-note": {
+  "by": "Bladner32",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Drawing_of_a_Post-It_Note_on_Post-It_Note.jpg"
+ },
+ "programming_m3-037-bookshelf": {
+  "by": "Tore Sætre",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:H%C3%B8yesteretts_hus_1._avdeling_rettsal_(145842).jpg"
+ },
+ "programming_m3-037-filing-cabinet": {
+  "by": "TheLivingRoominKenmore",
+  "lic": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+ },
+ "programming_m3-037-recipe-card": {
+  "by": "",
+  "lic": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Nimmatnama-i_Nasiruddin-Shahi_283.jpg"
+ },
+ "programming_m3-037-stapler": {
+  "by": "Alex Fuerst",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:StaplerDHS.JPG"
+ },
+ "programming_m3-038-wax-seal": {
+  "by": "Ealdgyth",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Britishmuseuminchaffreyabbeyseal.jpg"
  },
  "psu": {
   "by": "Victor Korniyenko",

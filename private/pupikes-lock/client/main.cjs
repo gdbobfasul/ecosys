@@ -45,7 +45,7 @@ function genCode() { const b = crypto.randomBytes(5).toString('hex').toUpperCase
 
 let ws = null, seq = null, session = null, timer = null, reconnectT = null;
 let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount = 0;
-let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null, programs = null, desk = null, watch = null, watchWin = null;
+let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null, programs = null, desk = null, watch = null, watchWin = null, work = null;
 
 /* ---------- връзка с мастера ---------- */
 let curUrl = null;
@@ -115,7 +115,7 @@ function onMsg(m) {
       if (m.reason === 'reinstall') { asking = false; foreign('reinstall', (text) => { contactText = null; safeSend({ type: 'contact', text }); }); } break;
     case 'welcome':
       if (learn) learn.online(true); if (m.guest) break;            // клубът още не познава този домашен компютър: чака вход на курсист или кода му
-      runs.online(); shots.online(true); programs.report(); desk.online(); safeSend({ type: 'run-ready', run: canRun() });      // мостът пази старото hello: режимът вкъщи се казва наново
+      runs.online(); shots.online(true); programs.report(); if (work) work.online(); desk.online(); safeSend({ type: 'run-ready', run: canRun() });      // мостът пази старото hello: режимът вкъщи се казва наново
       if (curUrl !== RELAY && !cfg.masterUrl) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(T(HOME ? 'linkHome' : 'linkOffice')); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
@@ -303,23 +303,24 @@ async function sayRunning() {
 }
 async function allowRuns() { const ok = await runs.setup(); tell(T(ok ? 'allowOk' : 'allowNo')); safeSend({ type: 'run-ready', run: canRun() }); }
 const canRun = () => ({ ...runs.can(), ...(watch && { watch: watch.until() }) });
-/* Домашен компютър: режим „Инсталация и наблюдение“ (watch.cjs). Предлага се при пускане и от иконата; „Да“ на Windows е веднъж, за целия срок. */
+/* Домашен компютър: разрешение за команди, инсталации, скрийншоти и Desk („Инсталация и наблюдение“, watch.cjs). Иска се веднъж, при пускане
+   след инсталиране, и важи 1 седмица; „Да“ на Windows също е веднъж. Докато важи, нищо не пита. Изтече ли, пак един въпрос за следващата седмица. */
 let offering = false;
 async function offerWatch(byHand) {
   if (!HOME || offering || watch.until() || (!byHand && cfg.watchNever)) return; offering = true;
   try {
     const r = await say('watchMenu', ['watchWhat', 'watchEnd', 'watchWin'], ['watchYes', 'watchNo', ...(byHand ? [] : ['watchNever'])]);
-    if (r === '2') { cfg.watchNever = true; saveCfg(); } if (r !== '0') return;
+    if (r === '2') { cfg.watchNever = true; saveCfg(); } if (r !== '0') return; delete cfg.watchNever;
     const until = watch.start(); if (app.isPackaged && !DEV) await runs.setup(until).catch(() => {});
     if (!watch.until()) return; safeSend({ type: 'run-ready', run: canRun() });
   } finally { offering = false; }
 }
 function drawWatch() {
   if (!watchWin || watchWin.isDestroyed()) return; const d = new Date(watch.until()), z = (n) => String(n).padStart(2, '0');
-  watchWin.webContents.send('watch-text', { lang: lang(), text: T('watchBar', { time: z(d.getHours()) + ':' + z(d.getMinutes()) }), stop: T('watchStop') });
+  watchWin.webContents.send('watch-text', { lang: lang(), text: T('watchBar', { time: z(d.getDate()) + '.' + z(d.getMonth() + 1) + '. ' + z(d.getHours()) + ':' + z(d.getMinutes()) }), stop: T('watchStop') });
 }
 function watchChanged(until) {
-  if (learn) learn.watch(until); if (runs) safeSend({ type: 'run-ready', run: canRun() }); if (trayMenu) trayMenu();
+  if (learn) learn.watch(until); if (desk && !until) desk.stop(); if (runs) safeSend({ type: 'run-ready', run: canRun() }); if (trayMenu) trayMenu();
   if (!until) { const w = watchWin; watchWin = null; if (w && !w.isDestroyed()) w.destroy(); return; }
   if (watchWin) return drawWatch(); const a = screen.getPrimaryDisplay().workArea, width = Math.min(620, a.width);
   const w = watchWin = new BrowserWindow({ x: a.x + Math.round((a.width - width) / 2), y: a.y, width, height: 44, frame: false, resizable: false, minimizable: false, maximizable: false, skipTaskbar: true, alwaysOnTop: true, show: false, backgroundColor: '#8c2f39', webPreferences: { preload: path.join(__dirname, 'watch-preload.cjs'), contextIsolation: true, sandbox: true } });
@@ -390,9 +391,11 @@ else {
     const K = require('../shared/club-key.json').run;
     programs = require('./programs.cjs')({ dir: app.getPath('userData'), send: safeSend, log, self: { exe: 'Pupikes-Club-Client-' + (HOME ? 'home' : 'office'), version: app.getVersion(), update: updateSelf } }); setInterval(() => programs.report(), 30 * 60000);
     desk = require('./desk.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, file: path.join(app.getPath('userData'), 'desk.json'), log }); setInterval(() => desk.look(), 10000);
-    runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: { ...require('./tools.cjs')({ dir: app.getPath('userData'), log, link: desk, home: HOME }), update: programs.update, open: programs.open, shot: async () => { await new Promise((r) => setTimeout(r, 700)); const x = await shots.asked(); return { code: x === 'ok' ? 0 : 1, log: x }; } },      // 700 мс: въпросът вкъщи да се скрие преди снимката
+    if (!HOME) work = require('./work.cjs')({ dir: app.getPath('userData'), send: safeSend, log, ensure: programs.ensure });      // задачи за ИИ: само в залата
+    runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: { ...require('./tools.cjs')({ dir: app.getPath('userData'), log, link: desk, home: HOME }), update: programs.update, open: programs.open, ai: require('./ai.cjs')({ ensure: programs.ensure, log }), ...(work && { work: work.tool, files: require('./files.cjs')() }), shot: async () => { await new Promise((r) => setTimeout(r, 700)); const x = await shots.asked(); return { code: x === 'ok' ? 0 : 1, log: x }; } },      // 700 мс: въпросът вкъщи да се скрие преди снимката
       trusted: () => watch.until() > 0,
-      confirm: async (j) => { const free = require('./watch.cjs').free(j, watch.until()); if (free) { if (j.tool !== 'shot') tell(j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : '⚙ ' + j.title); return true; } let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : j.tool === 'shot' ? T('shotAsk') : j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.inst ? T('instAsk', { name: String(j.inst.name), from: String(j.inst.from), lic: String(j.inst.lic || '—') }) + '\n\n' + j.script : j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
+      confirm: async (j) => { const F = require('./watch.cjs').free; if (!F(j, watch.until()) && !cfg.watchNever) { if (offering) return null; await offerWatch(); if (!watch.until() && !cfg.watchNever) return false; }      // един въпрос за цялата седмица, а не за всяка команда
+        const free = F(j, watch.until()); if (free) { if (j.tool !== 'shot') tell(j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : '⚙ ' + j.title); return true; } let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : j.tool === 'shot' ? T('shotAsk') : j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.inst ? T('instAsk', { name: String(j.inst.name), from: String(j.inst.from), lic: String(j.inst.lic || '—') }) + '\n\n' + j.script : j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
     createTray();
     // Скрийншот: само по натискане на клавишите; докато екранът е заключен, не снима.
     shots = require('./shot.cjs')({ code: cfg.code, send: safeSend, tell, log, t: T, locked: () => lockWins.length > 0 });

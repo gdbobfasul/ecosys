@@ -4,6 +4,7 @@
 |---|---|---|
 | `manager` | Pupikes-Manager | Страница с бутони. Носи останалите осем в себе си: един инсталатор слага всичко, без интернет (`manager/bundle.cjs`). Клубните Client-office и Client-home не се слагат сами: човекът натиска бутона на едната. |
 | `authenticator` | Pupikes-Authenticator | Същото приложение като на телефона; екранът идва от `rustore/authenticator`. |
+| `accounting` | Pupikes-Accounting | Счетоводство на клуба: данните са от `-admin`, поправки, бележки, снимки, отчети в PDF. |
 | `organizer` | Pupikes-Organizer | Еднакви и подобни файлове: преглед, местене, връщане. |
 | `chat` | Pupikes-Chat | Прозорец към чата. |
 | `install-n-learn` | Pupikes-Install-n-Learn | Прави обученията и инсталациите за клуба. Не работи сам: пуска го Client-office или Client-home, а уроците и подписите идват от админската (виж `private/pupikes-lock/docs/SPEC.md`, 1.0.21). Папка `operator/` (стария преподавател) не влиза в билда. |

@@ -8,11 +8,11 @@
 //   node deploy-scripts/expand-lessons.mjs --check           докъде е стигнало и колко знака са страниците
 //   node deploy-scripts/expand-lessons.mjs --only programming-001      само един урок
 //   node deploy-scripts/expand-lessons.mjs --undo --only programming-001     маха добавеното
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ai, clean, facts, review, size, str } from './lesson-ai-lib.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ai, clean, facts, hints, orphans, review, size, str } from './lesson-ai-lib.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), CLUB = path.join(ROOT, 'private/pupikes-lock'), DIR = process.env.LESSONS_OUT || path.join(CLUB, 'shared/lessons-full');
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf('--' + n); return i < 0 ? d : args.splice(i, 2)[1]; };
 const model = opt('model', 'huihui_ai/Qwen3.8-abliterated:27b'), only = opt('only'), max = Number(opt('max', Infinity)), check = args.includes('--check'), undo = args.includes('--undo');
-const PLAN = JSON.parse(fs.readFileSync(path.join(CLUB, 'shared/courses.json'), 'utf8')).courses;
+const PLAN = JSON.parse(fs.readFileSync(process.env.UROCI_PLAN || path.join(CLUB, 'shared/courses.json'), 'utf8')).courses;
 const load = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const save = (f, x) => { fs.writeFileSync(f + '.tmp', JSON.stringify(x, null, 1) + '\n'); for (let i = 0; ; i++) try { fs.renameSync(f + '.tmp', f); return; } catch (e) { if (i > 20) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } };      // -admin може точно тогава да го чете
 const want = (s) => Math.max(500, Math.round(size(old(s)) / 100) * 50);      // колко знака да се добавят: половината от досегашните
@@ -21,7 +21,7 @@ const old = (s) => s.blocks.filter((b) => !b.more), added = (s) => s.blocks.some
 const jobs = [];
 for (const c of PLAN) { if (c.key === 'programming_m3' || c.key === 'ai' || c.key.startsWith('typing') || ['english', 'italian', 'bulgarian'].includes(c.key)) continue;      // езиците не: местният ИИ си измисля правила за произношение и граматика
   const d = path.join(DIR, c.key); if (!fs.existsSync(d)) continue;
-  for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.json'))) { const id = n.slice(0, -5), part = /-(sat|sun)$/.exec(id), l = c.lessons.find((x) => x.id === id.replace(/-(sat|sun)$/, '')); if (only && id !== only) continue;
+  for (const n of fs.readdirSync(d).filter((x) => x.endsWith('.json'))) { const id = n.slice(0, -5), part = /-(sat|sun)$/.exec(id), l = c.lessons.find((x) => x.id === id.replace(/-(sat|sun)$/, '')); if (only && id !== only) continue; if (part && l && l.n > 92) continue;      // уикендите след урок 92 са писани направо цели, не се удължават
     const f = path.join(d, n), x = load(f); const len = x.slides.reduce((s, y) => s + size(old(y)), 0); jobs.push({ c, id, f, len, part: part ? part[1] : l ? '' : 'own', title: l ? l.title : id, left: x.slides.filter((s) => !done2(s)).length, all: x.slides.length }); } }
 // първо уроците под 20 000 знака, после останалите делнични подред, накрая уикендите
 jobs.sort((a, b) => Number(!!a.part) - Number(!!b.part) || Number(!a.part && a.len >= 20000) - Number(!b.part && b.len >= 20000) || PLAN.indexOf(a.c) - PLAN.indexOf(b.c) || a.id.localeCompare(b.id, 'en', { numeric: true }));
@@ -37,7 +37,7 @@ const lang = (c) => (c.key === 'bulgarian' ? 'руски' : 'български'
 const head = (j, x) => { const i = j.c.lessons.findIndex((l) => j.id.startsWith(l.id)); return `Ти си опитен преподавател. Курс за начинаещи: „${j.c.title}“. Урок: „${j.title}“${j.part ? ' (упражнения за уикенда)' : ''}.
 Вече учено: ${i > 0 ? j.c.lessons.slice(Math.max(0, i - 14), i).map((l) => l.title).join('; ') : 'нищо, това е началото'}.
 РЕДЪТ НА ТЕМИТЕ В КУРСА Е ТВЪРД. Това се учи ПО-КЪСНО и тук не се въвежда, не се ползва и не се споменава като познато: ${i >= 0 ? j.c.lessons.slice(i + 1, i + 60).filter((l) => l.type !== 'exam').map((l) => l.title).join('; ') : ''}.
-
+${hints(j.title)}
 ЦЕЛИЯТ УРОК:
 ${JSON.stringify(x.slides.map((s, n) => ({ page: n + 1, title: s.title, blocks: old(s) })))}
 `; };
@@ -48,15 +48,15 @@ const askMore = (j, x, n, why, got, need, extra) => `${head(j, x)}
 а) нов решен пример стъпка по стъпка: дадено, какво се прави, какво излиза и защо;
 б) грешка, която начинаещите правят тук: как изглежда, какво се вижда на екрана, как се оправя;
 в) малък опит за 2–3 минути: какво да се промени, какво трябва да излезе;
-г) подробност, която страницата само споменава: как точно работи, кога се ползва и кога не.
+г) подробност, казана само с една дума: как точно работи, кога се ползва и кога не.
 ДОБРЕ: „Билетът е 200 сома, а до 12 години е 100. Мира е на 12. При age < 12 условието е False и касата иска 200. Смени знака на <= и пусни пак: сега излиза 100. Затова провери първо точно граничното число.“
 ЗЛЕ: „Компютърът не мисли, той просто смята. Представи си ключалка. Това е силата на логиката.“ Така не пиши: никакви сравнения с врати, ключове и магия, никакви изречения, които казват същото с други думи, никакви изводи колко е важно.
-Правила: ${lang(j.c)} език, на „ти“, къси ясни изречения на чист и правилен език, както говори учител, без руски и измислени думи, без указване на пол. Само верни неща: не си ли сигурен в число, име, меню или команда, не го пиши. Без общи приказки, без увод, без „не само…, но и“. Не давай отговора на задача, чието решение е на друга страница, и не разказвай темата на друга страница: пиши само за тази. Ползвай само вече ученото и този урок.
+Правила: ${lang(j.c)} език, на „ти“, къси ясни изречения на чист и правилен език, както говори учител, без руски и измислени думи, без указване на пол. Само верни неща: не си ли сигурен в число, име, меню или команда, не го пиши. Не говори за самата страница или урока („Страницата споменава…“, „както видя на страница 5“) и не номерирай опитите: пиши направо по темата. Обръщай се само на „ти“ (не „вие“, не „ученикът“). „Сменям част“ се пише с „сменям“, не „смятам“. Без общи приказки, без увод, без „не само…, но и“. Не давай отговора на задача, чието решение е на друга страница, и не разказвай темата на друга страница: пиши само за тази. Ползвай само вече ученото и този урок.
 ${used(x, n) ? 'Така започват добавките на другите страници, НЕ започвай със същото и не повтаряй мисълта им: ' + used(x, n) + '\n' : ''}${got.length ? 'Това вече е прието за страницата, напиши РАЗЛИЧНО от него: ' + JSON.stringify(got) + '\n' : ''}${extra ? 'По темата на страницата вече няма много за казване. Най-добре добави блок check с 2–4 НОВИ примерни задачи по тази страница (условие с конкретни данни, което курсистът решава сам) и пълен верен отговор с обяснение към всяка; провери сметките два пъти. Само ако и задачи няма какво да се дадат, може ЕДНА нова близка подтема към урока, около 1000 знака, обяснена от начало до край; първият абзац започва с нейното име. Тя само допълва ТОЗИ урок: да се разбира с вече ученото, да я няма на другите страници и да не е от темите за по-късно. Сложи името ѝ и в полето "topic".\n' : ''}${x.slides.slice(0, n).some(added) ? 'Вече добавено на другите страници (не повтаряй примерите): ' + x.slides.slice(0, n).flatMap((s) => s.blocks.filter((b) => b.more && b.type === 'text').map((b) => b.text.slice(0, 110).replace(/\n/g, ' '))).slice(-8).join(' | ') + '\n' : ''}Мислиш ли, че някоя тема в курса трябва да се премести или смени, НЕ го прави, а го напиши с едно изречение в полето "note"; иначе го остави празно.
 Отговори само с JSON: {"blocks":[…],"topic":"","note":""}, от 2 до 4 блока, поне един text с 2–4 абзаца. Блокове:
 {"type":"text","text":"абзаци, разделени с \\n"}
 {"type":"bullets","items":["…"]}
-{"type":"code","lang":"python|js|html|css|sql|shell|text","text":"цял малък пример, който тръгва така, както е написан; до 15 реда"}  — само ако урокът е за код; какво излиза на екрана сложи в отделен code с lang text
+{"type":"code","lang":"python|js|ts|html|css|sql|shell|text","text":"цял малък пример, който тръгва така, както е написан; до 15 реда"}  — само ако урокът е за код; какво излиза на екрана сложи в отделен code с lang text
 {"type":"diagram","kind":"table","head":["…"],"rows":[["…"]]}  — до 4 колони
 {"type":"check","items":[{"q":"нов въпрос","a":"отговор с обяснение"}]}  — най-много 1 въпрос${extra ? ' (или 2–4 задачи, виж горе)' : ''}${why ? '\nПРЕДИШНИЯТ ОПИТ НЕ СТАНА: ' + why + '. Поправи точно това.' : ''}`;
 const askCheck = (j, x, n, add) => `${head(j, x)}
@@ -83,10 +83,10 @@ async function page(j, x, n) {
     if (!r.out.length) { why = r.why || 'няма нито един верен блок'; continue; }
     let v; try { v = await ai(model, askCheck(j, x, n, r.out), 900, 0); } catch (e) { if (e.stop) throw e; continue; } if (!Array.isArray(v.bad)) continue;
     let F; try { F = await facts(model, review(r.out, v, j.c.key)); } catch (e) { if (e.stop) throw e; continue; }
-    const good = F.out;
+    const O = orphans([...old(x.slides[n]), ...got], F.out), good = O.out;
     const room = need + 1000 - size(got); let sum = 0; got.push(...good.filter((b) => (sum += size(b)) <= Math.max(room, 1000)));
     if (i >= 2 && r.topic && good.length) tell(j, n, 'добавена подтема: ' + r.topic);
-    why = [F.why, ...v.bad.map((b) => b && b.why)].filter(str).join('; ').slice(0, 300) || 'текстът още е къс';
+    why = [O.why, F.why, r.why, ...v.bad.map((b) => b && b.why)].filter(str).join('; ').slice(0, 300) || 'текстът още е къс';
   }
   return size(got) >= need * 0.8 && got.some((b) => b.type === 'text' || b.type === 'check') ? got : null;
 }

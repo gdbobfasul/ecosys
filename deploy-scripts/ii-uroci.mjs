@@ -11,7 +11,8 @@ if (!out || out.startsWith('--')) { console.log('Кажи папката за м
 const STEPS = [
   ['Удължавам готовите уроци', 'expand-lessons.mjs', []],
   ['Събирам материал и пиша следващите уроци целите', 'gather-lessons.mjs', [out, '--write']],
-  ['Удължавам новите уроци', 'expand-lessons.mjs', []]
+  ['Удължавам новите уроци', 'expand-lessons.mjs', []],
+  ['Превеждам уроците на руски', 'prevod-ii.mjs', [out]]
 ];
 // Два ИИ наведнъж биха писали в едни и същи файлове → вторият не тръгва
 if (!step && !check && process.platform === 'win32') {
@@ -28,7 +29,7 @@ function mouse(mode) {
   const ps = `$k=Add-Type -PassThru -Name K -Namespace P -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetStdHandle(int n); [DllImport("kernel32.dll")] public static extern bool GetConsoleMode(IntPtr h, out uint m); [DllImport("kernel32.dll")] public static extern bool SetConsoleMode(IntPtr h, uint m);'; $h=$k::GetStdHandle(-10); $m=[uint32]0; if($k::GetConsoleMode($h,[ref]$m)){ $n=${mode == null ? '($m -band 0xFFFFFFBF) -bor 0x80' : mode}; [void]$k::SetConsoleMode($h,[uint32]$n); $m }`;
   const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { stdio: ['inherit', 'pipe', 'ignore'], encoding: 'utf8', timeout: 20000 }), m = Number(String(r.stdout).trim()); return m > 0 ? m : null;
 }
-if (check) { await run(path.join(HERE, 'expand-lessons.mjs'), ['--check']); process.exit(await run(path.join(HERE, 'gather-lessons.mjs'), [out, '--check'])); }
+if (check) { await run(path.join(HERE, 'expand-lessons.mjs'), ['--check']); await run(path.join(HERE, 'gather-lessons.mjs'), [out, '--check']); console.log('Преводи:'); process.exit(await run(path.join(HERE, 'prevod-ii.mjs'), [out, '--check'])); }
 const was = step ? null : mouse(); if (was != null) process.on('exit', () => mouse(was));
 process.on('SIGINT', () => {});      // Ctrl+C спира работещата стъпка, а тя спира и тази команда
 if (step >= STEPS.length) { console.log('\nВсичко е готово.'); process.exit(0); }

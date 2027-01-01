@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Version: 1.0253 -->
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+<title>Pupikes-Accounting</title>
+<style>
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  body{margin:0;padding:20px 24px 72px;background:#f7f1e8;color:#3d2a1c;font:15px/1.45 'Segoe UI',system-ui,sans-serif}
+  h1{margin:0;font-size:24px;color:#6b4226} h2{margin:0 0 8px;font-size:16px;color:#6b4226}
+  button,input,select,textarea{font:inherit;color:inherit} input,select,textarea{padding:7px 10px;border:1px solid #c9ab8a;border-radius:8px;background:#fffdf9;max-width:100%}
+  button{padding:7px 14px;border:1px solid #a8713f;border-radius:8px;background:#fffdf9;color:#6b4226;cursor:pointer} button:hover{background:#fff} button.main{background:#8a5527;border-color:#8a5527;color:#fff;font-weight:600} button.main:hover{background:#744519} button.bad{color:#a32a1c;border-color:#c9776c} button.small{padding:2px 9px;font-size:14px} button.on{background:#ecdcc6;font-weight:600}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a8713f;outline-offset:2px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px} .bar label{display:flex;gap:6px;align-items:center} .grow{flex:1}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:18px} .card{background:#fffdf9;border:1px solid #e2d1ba;border-radius:12px;padding:12px 14px} .card .list{max-height:190px;overflow:auto} .line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #f0e5d6} .line b,.num{white-space:nowrap;font-variant-numeric:tabular-nums} .big{font-size:28px;font-weight:700}
+  table{width:100%;border-collapse:collapse;background:#fffdf9;border:1px solid #e2d1ba} th,td{text-align:start;padding:7px 9px;border-bottom:1px solid #eee0cd;vertical-align:top} th{background:#f0e3d1;font-size:14px} td.num,th.num{text-align:end} .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .muted{color:#755f4d;font-size:13px} .chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;background:#ecdcc6} .chip.check{background:#f6d9a8} .chip.paid{background:#cfe6c4} .n{margin-top:4px;font-size:14px;overflow-wrap:anywhere} #err{color:#a32a1c;font-weight:600;min-height:1.4em} .wrap{overflow-x:auto}
+  dialog{border:1px solid #c9ab8a;border-radius:14px;background:#f7f1e8;color:inherit;padding:20px;width:min(460px,94vw)} dialog.pic{width:auto;max-width:94vw} dialog img{display:block;max-width:86vw;max-height:76vh} dialog::backdrop{background:#3d2a1c88} dialog label{display:block;margin-bottom:10px} dialog label input,dialog label select,dialog textarea{display:block;width:100%;margin-top:3px} .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+  #door{max-width:360px;margin:12vh auto 0;display:grid;gap:12px}
+</style>
+</head>
+<body>
+<div class="bar"><h1 id="title"></h1><span id="role" class="chip" hidden></span><span class="grow"></span><select id="lang" aria-label="Language"></select><button id="out" hidden></button></div>
+<form id="door"><label><span id="lPass"></span><input id="pass" type="password" autocomplete="off" style="display:block;width:100%"></label><button class="main" id="enter"></button><div id="err" role="alert"></div></form>
+<main id="main" hidden>
+  <div class="bar"><span id="quick" class="acts"></span><label><span id="lFrom"></span><input type="date" id="from"></label><label><span id="lTo"></span><input type="date" id="to"></label><select id="item"></select><input id="search" type="search"></div>
+  <div class="bar"><button class="main" id="add"></button><button id="pdf"></button></div>
+  <div class="cards" id="cards"></div><div class="wrap" id="list"></div>
+</main>
+<dialog id="dlg"></dialog>
+<script src="lang.js"></script><script src="items.js"></script><script src="app.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ const MIN = 2300, file = (k, l) => path.join(DIR, k, l.id + '.json'), todoOf = (
 const NOTE = {
   programming: 'Курс по програмиране за начинаещи. Кодът трябва да е верен и да тръгва така, както е написан: пълен пример, после обяснение ред по ред, после какво излиза на екрана. Показвай и типична грешка, съобщението ѝ и как се оправя. Давай малки опити, които курсистът прави на компютъра, докато чете.',
   ai: 'Курс по използване на изкуствен интелект. Давай истински примерни заявки и отговори, сравнявай слаба и добра заявка, казвай къде ИИ греши и как се проверява. Не измисляй функции на програми.',
-  english: 'Курс по АНГЛИЙСКИ за хора, които говорят български. Обясненията са на български, учебният материал е на английски. Всеки урок: думи с картинки, произношение в [скоби], граматика с таблица, диалог с превод, текст за четене с въпроси, чести грешки, фрази за всеки ден.',
+  english: 'Курс по АНГЛИЙСКИ за хора, които говорят български. Обясненията са на български, учебният материал е на английски. Всеки урок: думи с картинки, произношение в [скоби] след всяка нова дума и фраза, ЕДНАКВО във всички уроци: британски изговор, двоеточие за дълга гласна, ˈ пред ударената сричка, знаците æ θ ð ʃ ŋ w, без главни букви: teacher [ˈти:чъ], think [θиŋк], computer [къмˈпю:тъ], we [wи:]; граматика с таблица, диалог с превод, текст за четене с въпроси, чести грешки, фрази за всеки ден.',
   italian: 'Курс по ИТАЛИАНСКИ за хора, които говорят български. Обясненията са на български, учебният материал е на италиански. Всеки урок: думи с картинки, произношение в [скоби], граматика с таблица, диалог с превод, текст за четене с въпроси, чести грешки, фрази за всеки ден.',
   bulgarian: 'Курс по БЪЛГАРСКИ за хора, които говорят руски. ВСИЧКИ обяснения, заглавия и въпроси са на РУСКИ, учебният материал е на български. Всеки урок: думи с картинки, прочитане, граматика с таблица, диалог с превод на руски, текст за четене с въпроси, разлики с руския, чести грешки.',
   typing: 'Курс по бързо писане на клавиатура. Обяснявай кой пръст кой клавиш натиска, стойка, ритъм, чести грешки, и давай много редове за упражнение (в блок code) на подредбата, за която е курсът: typing_bg = българска БДС, typing = руска ЙЦУКЕН, typing_en = английска QWERTY. Редовете за упражнение да са само с букви, които вече са учени.'
@@ -170,13 +170,13 @@ const want = args.includes('all') ? ORDER : args.filter((a) => ORDER.includes(a)
 if (!want.length) { for (const k of ORDER) { const c = byKey(k); console.log(k.padEnd(16), done(c) + '/' + todoOf(c).length); } process.exit(0); }
 // Кои уроци влизат в уикенди: гледат се началата за следващите две години (останалите ги покриват готовите занятия от плана)
 function weekJobs(k) {
-  const c = byKey(k), used = new Set(), y = new Date().getFullYear();
-  for (const yy of [y, y + 1, y + 2]) for (const s of CRS.quarterlyStarts(yy)) for (const e of CRS.calendar(k, CRS.PERIODS[k].at(-1), s, []).entries) if (e.kind === 'weekend') for (const n of e.lesson.sources || []) used.add(n);
+  const c = byKey(k), [base, period] = k.match(/^programming_(m\d+)$/) ? k.split('_') : [k, CRS.PERIODS[k].at(-1)], used = new Set(), y = new Date().getFullYear();
+  for (const yy of [y, y + 1, y + 2]) for (const s of CRS.quarterlyStarts(yy)) for (const e of CRS.calendar(base, period, s, []).entries) if (e.kind === 'weekend') for (const n of e.lesson.sources || []) used.add(n);
   const own = Object.entries(c.weekendLessons || {}).flatMap(([m, a]) => a.map((l, i) => ({ id: `${k}-w${m}-${i + 1}`, title: l.title, own: { l, m: Number(m), i } }))).filter((l) => c.lessons.some((x) => x.n <= week && x.month === l.own.m));
   return own.filter((l) => !fs.existsSync(path.join(DIR, k, l.id + '.json'))).concat(todoOf(c).filter((l) => l.n <= week && used.has(l.n) && !fs.existsSync(path.join(DIR, k, l.id + '-sun.json')))).filter((l) => !only || l.id === only).map((l) => [c, l]);
 }
-const jobs = (week ? want.flatMap(weekJobs) : want.flatMap((k) => { const c = byKey(k); return todoOf(c).filter((l) => (only ? l.id === only : !fs.existsSync(file(k, l)))).map((l) => [c, l]); })).slice(0, max), total = jobs.length, t0 = Date.now(); let n = 0, bad = 0, stop = '';
-console.log(`Уроци за писане: ${total}`);
+const all = (week ? want.flatMap(weekJobs) : want.flatMap((k) => { const c = byKey(k); return todoOf(c).filter((l) => (only ? l.id === only : !fs.existsSync(file(k, l)))).map((l) => [c, l]); })), jobs = all.slice(0, max), total = jobs.length, t0 = Date.now(); let n = 0, bad = 0, stop = '';
+console.log(`Уроци за писане: ${total}${total < all.length ? " от " + all.length : ""}`);
 await Promise.all(Array.from({ length: PAR }, async () => {
   while (jobs.length && !stop) { const [c, l] = jobs.shift(); try { const r = await write(c, l); n++; const left = (Date.now() - t0) / (n + bad) * (total - n - bad) / 60000; console.log(`✓ ${Math.round(100 * (n + bad) / total)}% ${l.id} „${l.title}“ — ${r.words} думи${r.tries > 1 ? ', опит ' + r.tries : ''} · остават ~${left > 90 ? (left / 60).toFixed(1) + ' ч' : Math.ceil(left) + ' мин'}`); }
     catch (e) { if (/limit|credit|auth|login|ENOENT|overloaded/i.test(e.message)) stop = e.message; else { bad++; console.log(`✗ ${l.id}: ${e.message}`); } } }

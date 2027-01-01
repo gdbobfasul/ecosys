@@ -10,6 +10,7 @@ const { WebSocketServer } = require('ws');
 let LAN = null; try { LAN = require('../shared/lan.cjs'); } catch { LAN = { newPair: () => undefined }; }   // няма го в Pupikes-Install-n-Learn
 const M =require('../shared/model.cjs');
 const CRS = require('../shared/courses.cjs');
+const NOTES = require('./notes.cjs');
 const TR = require('../shared/trainings.cjs');
 const LOGIN = require('../shared/login.cjs');
 const EXR = require('../shared/exercises.cjs'), LL = require('../shared/lesson-langs.cjs'), GRADE = require('../shared/grade.cjs');
@@ -221,6 +222,7 @@ class LockServer {
         l.online = true; l.status = STATUS(m.status); l.remainingSec = SEC(m.remainingSec); if (m.host) l.host = String(m.host).slice(0, 80); if (m.disks) l.disks = DISKS(m.disks); l.ws = ws;
         this.live.set(code, l); this.onChange('list'); if (this._places) this.runs.deliver(code);
       } else if (m.type === 'run-result' && code && this._places) { this.runs.result(code, m);
+      } else if (m.type === 'ai-work' && code && this._places) { if (this.onWork) this.onWork(code, m);
       } else if (m.type === 'programs' && code && this._places) this._takeProgs(code, m);
       else if (m.type === 'desk' && code && this._places) { this._takeDesk(code, m);
       } else if (m.type === 'run-ready' && code) { const l = this.live.get(code); if (l) { l.run = CANRUN(m.run); this.onChange('list'); if (this._places) this.runs.deliver(code); }
@@ -376,9 +378,22 @@ class LockServer {
   _demoCourse(course, period, lang, slot, id) {
     const all = CRS.PERIODS[course] || [], p = all.includes(period) ? period : all.slice(-1)[0]; if (!p) return null;
     const g = { id, course, period: p, start: CRS.nextStart(), from: '00:00', to: '23:59', go: true }, e = { id, name: '', course, period: p, place: 'club', slot, group: id, groupStart: CRS.dateKey(new Date()), endTs: null };
-    return TR.courseData({ groups: [g], enrollments: [e], holidays: this.store.holidays }, e, LL.data(lang));
+    const d = TR.courseData({ groups: [g], enrollments: [e], holidays: this.store.holidays }, e, LL.data(lang)); if (!d) return d;
+    // Урок, който още не е написан: показва събраното от ИИ (само тук, не при курсистите)
+    const key = CRS.contentKey(course, p), dir = process.env.PL_NOTES; if (dir) d.course = { ...d.course, lessons: d.course.lessons.map((l) => { const n = l.full || !l.id ? null : NOTES.notes(dir, key, l.id); return n ? { ...l, title: '📝 ' + l.title, slides: n.slides } : l; }) };
+    return d;
   }
-  demoList({ course, period, lang }) { const d = this._demoCourse(String(course || ''), period, LL.CODES.includes(lang) ? lang : 'bg', 1, 1); return d ? { ok: true, list: d.group.entries.map((x) => { const l = x.kind === 'core' ? d.course.lessons[x.i] : x.lesson; return { no: x.no, title: l.title, full: !!l.full }; }) } : { ok: false, error: 'bad-enrollment' }; }
+  // Отметки на курсовете: 1 = всеки ден в него (уроци, съботи, недели, изпити) е написан докрай, със снимките; 2 = всеки ден е и проверен. Един ден без отметка = курсът е без отметка.
+  demoDone() { return { ok: true, marks: Object.fromEntries(Object.entries(CRS.PERIODS).flatMap(([course, all]) => all.map((period) => [course, period])).map(([course, period]) => { const r = this.demoList({ course, period, lang: 'bg' }); return [course + '|' + period, r.ok && r.list.length ? Math.min(...r.list.map((x) => x.mark)) : 0]; }).filter((x) => x[1])) }; }
+  demoList({ course, period, lang }) { const d = this._demoCourse(String(course || ''), period, LL.CODES.includes(lang) ? lang : 'bg', 1, 1); if (!d) return { ok: false, error: 'bad-enrollment' };
+    // mark 1 = написан докрай: целият текст (в дългите курсове и удължен) и всички снимки. mark 2 = освен това прочетен и поправен изцяло: списъкът е в private/uroci-arhiv/gotovi-uroci.json. Събота/неделя е готова, щом са готови частите ѝ към всички уроци от седмицата.
+    let ok = new Set(); try { ok = new Set(JSON.parse(require('fs').readFileSync(process.env.PL_FINAL, 'utf8'))); } catch {}
+    const byNo = new Map(d.course.lessons.map((l) => [l.n, l])), end = { practice: '-sat', review: '-sun' };
+    const week = (l) => (l.sources || []).map((n) => byNo.get(n)).filter((y) => y && y.type !== 'exam');
+    const seen = (l) => !!this.sitePics && this.sitePics.all(String(course), l.slides || []);      // и всички снимки вече да могат да се изтеглят
+    const final = (x, l) => seen(l) && (l.type === 'exam' ? ok.has(l.id) : !!l.full) && (x.kind === 'core' ? ok.has(l.id) : ok.has(l.id) || !!end[l.type] && week(l).length > 0 && week(l).every((y) => ok.has(y.id + end[l.type])));
+    const long = /^programming(_m6)?$/.test(CRS.contentKey(course, d.group.period)), whole = (x, l) => seen(l) && (l.type === 'exam' || (!!l.full && (!long || x.kind !== 'core' || l.slides.filter((s) => !s.blocks.some((b) => b.more)).length <= 1)));
+    return { ok: true, list: d.group.entries.map((x) => { const l = x.kind === 'core' ? d.course.lessons[x.i] : x.lesson; return { no: x.no, title: l.title, full: !!l.full, mark: final(x, l) ? 2 : whole(x, l) ? 1 : 0 }; }) }; }
   _sendDemo(code, lang, fresh) {
     const { id, course, period, no } = fresh || this.live.get(code).demo, c = this.store.computers[code], l = this.live.get(code), sign = this._signKey(), today = CRS.dateKey(new Date());
     if (!c || c.kind !== 'office' || !CRS.PERIODS[course]) return { ok: false, error: 'not-office' };
@@ -418,7 +433,7 @@ class LockServer {
     const x = c && c.kind === 'office' && this._taken(c.slot, from, from + h * M.HOUR_MS, user); return x ? { ok: false, error: 'taken', at: x.fromTs, name: x.name, course: x.course || null } : null;
   }
   // „Инсталирай“: докъде е последното инсталиране, какво има на компютъра и какво е търсено за него
-  _instState(code) { const c = this.store.computers[code], p = this.runs.lastOf(code, 'pcinfo'); return c ? { ok: true, last: this.runs.instOf(code), hw: c.hw ? c.hw.at : 0, rev: !!(c.hw && /^H\|rev\|2/m.test(c.hw.log)), cr: (this.runs.crashText(code) || {}).at || 0, read: p && { s: p.s, at: p.at }, finds: c.finds || [] } : { ok: false, error: 'no-such-computer' }; }
+  _instState(code) { const c = this.store.computers[code], p = this.runs.lastOf(code, 'pcinfo'); return c ? { ok: true, last: this.runs.instOf(code), good: this.runs.lastGood(), hw: c.hw ? c.hw.at : 0, rev: !!(c.hw && /^H\|rev\|2/m.test(c.hw.log)), cr: (this.runs.crashText(code) || {}).at || 0, read: p && { s: p.s, at: p.at }, finds: c.finds || [] } : { ok: false, error: 'no-such-computer' }; }
   quickOf(code) { const c = this.store.computers[code], cr = c && this.runs.crashText(code); return c && c.hw ? require('./quick.cjs').quick(c.hw.log, cr ? cr.log : '') : null; }
   // Последните 40 търсения остават при компютъра; повторено търсене отива най-отгоре
   _instFind(code, x) {
@@ -426,10 +441,10 @@ class LockServer {
     const f = { kind: x.kind, at: Date.now() }; for (const [k, n] of [['q', 200], ['id', 120], ['title', 120], ['k', 20], ['x', 160]]) if (s(x[k], n)) f[k] = s(x[k], n);
     const same = (a) => JSON.stringify([a.kind, a.q, a.id, a.kind === 'nvidia' ? '' : a.k]); c.finds = [f, ...(c.finds || []).filter((a) => same(a) !== same(f))].slice(0, 40); this.saveStore(); return { ok: true };
   }
-  _takeProgs(code, m) { const c = this.store.computers[code]; if (c && Array.isArray(m.list)) { c.progs = m.list.slice(0, 100).filter((x) => x && typeof x.exe === 'string' && PROG.test(x.exe)).map((x) => ({ exe: x.exe, v: VER(x.v) })); this.saveStore(); this.runs.deskWin(code); this.onChange('list'); } }
+  _takeProgs(code, m) { const c = this.store.computers[code]; if (c && Array.isArray(m.list)) { c.progs = m.list.slice(0, 100).filter((x) => x && typeof x.exe === 'string' && PROG.test(x.exe)).map((x) => ({ exe: x.exe, v: VER(x.v) })); this.saveStore(); this.runs.firewall(code); this.runs.deskWin(code); this.onChange('list'); } }
   // Данните за Pupikes-Desk: пазят се заключени, както са дошли
   _takeDesk(code, m) {
-      const c = this.store.computers[code]; if (!c) return; if (m.box === null) { if (!c.desk) return; delete c.desk; } else if (typeof m.box === 'string' && m.box.length < 4000 && /^[\w+/=.]+$/.test(m.box)) c.desk = { box: m.box, at: Date.now(), ...(c.kind === 'home' && { until: Math.min(Number(m.until) || 0, Date.now() + 25 * 3600000) }) }; else return;
+      const c = this.store.computers[code]; if (!c) return; if (m.box === null) { if (!c.desk) return; delete c.desk; } else if (typeof m.box === 'string' && m.box.length < 4000 && /^[\w+/=.]+$/.test(m.box)) c.desk = { box: m.box, at: Date.now(), ...(c.kind === 'home' && { until: Math.min(Number(m.until) || 0, Date.now() + 169 * 3600000) }) }; else return;
       this.saveStore(); this.onChange('list');
   }
   // Командите за №1 ги върши самата -admin (master/own-run.cjs); отговорите ѝ идват тук.
@@ -711,15 +726,15 @@ class LockServer {
 
   // Счетоводен отчет: общо + по пера + по дни/месеци/години (само предплатено, Р5).
   accounting() {
-    this._postRooms();
+    this._postRooms(); const fixed = this.corrections ? { ...this.store, ledger: this.corrections(this.store.ledger || []) } : this.store;      // с поправките от Pupikes-Accounting
     return {
       roomsPending: M.roomsPending(this.store),
       extra: (this.store.extra || []).slice(-50).reverse(),
-      total: M.report(this.store).total,
-      byItem: M.report(this.store).byItem,
-      byDay: M.reportByPeriod(this.store, 'day'),
-      byMonth: M.reportByPeriod(this.store, 'month'),
-      byYear: M.reportByPeriod(this.store, 'year'),
+      total: M.report(fixed).total,
+      byItem: M.report(fixed).byItem,
+      byDay: M.reportByPeriod(fixed, 'day'),
+      byMonth: M.reportByPeriod(fixed, 'month'),
+      byYear: M.reportByPeriod(fixed, 'year'),
     };
   }
 
@@ -861,7 +876,7 @@ class LockServer {
     // ── Обучения (само в Pupikes-Install-n-Learn) ──
     if (action === 'trainOptions') return { ok: true, options: TR.options(S, payload.course), time: CRS.courseTime(payload.course), known: !!LOGIN.find(S.students, payload.user), pass: LOGIN.suggest() };
     if ((action === 'setGroup' && !this._mine(payload.id)) || (['switchToHome', 'reassignEnroll', 'removeEnroll'].includes(action) && !this._mine(id))) return { ok: false, error: 'foreign' };
-    if (action === 'demo') return this._demo(code, payload || {}); if (action === 'demoList') return this.demoList(payload || {});
+    if (action === 'demo') return this._demo(code, payload || {}); if (action === 'demoList') return this.demoList(payload || {}); if (action === 'demoDone') return this.demoDone();
     if (action === 'enroll') { const r = TR.enroll(S, { name, ...payload }, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'setGroup') { const r = TR.setGroup(S, payload, this._hall()); return r.ok ? this._afterTraining(r, r.group.id) : r; }
     if (action === 'switchToHome') { const r = TR.toHome(S, id, payload && payload.code); return r.ok ? this._afterTraining(r, r.enrollment.group) : r; }
@@ -869,12 +884,14 @@ class LockServer {
     if (action === 'removeEnroll') { const r = TR.remove(S, id, this._places); if (!r.ok) return r; this._toStudent(r.enrollment, { type: 'enroll-remove', id: r.enrollment.id }); return this._afterTraining(r, r.enrollment.group); }
     if (action === 'open') return by === 'admin' ? this.runs.open({ ...payload, code }) : { ok: false, error: 'denied' };
     if (action === 'crash') return by !== 'admin' ? { ok: false, error: 'denied' } : payload && payload.read ? { ok: true, last: this.runs.crashText(code) } : this.runs.crash({ code });
+    if (action === 'hasApp') { const app = String((payload || {}).app || '').trim(); return app.length < 2 ? { ok: false, error: 'empty' } : !(this.live.get(code) || {}).online ? { ok: false, error: 'offline' } : this.runs.send({ codes: [code] }, require('./has-app.cjs')(app)); }      // пита компютъра има ли такава програма
     if (action === 'pcinfo') return by === 'admin' ? this.runs.pcinfo({ code }) : { ok: false, error: 'denied' };
     if (action === 'instFind') return by === 'admin' ? this._instFind(code, payload) : { ok: false, error: 'denied' };
+    if (action === 'good') { if (by !== 'admin') return { ok: false, error: 'denied' }; const r = require('./good.cjs').act(this.store, payload || {}); if (r.ok && ['save', 'drop', 'back'].includes((payload || {}).do)) this.saveStore(); return r; }      // „Добри команди“
     if (action === 'instState') return by === 'admin' ? this._instState(code) : { ok: false, error: 'denied' };
     if (action === 'shot') return by === 'admin' ? this.runs.shot({ code }) : { ok: false, error: 'denied' };
     if (action === 'programs' || action === 'update') { if (by !== 'admin') return { ok: false, error: 'denied' }; if (action === 'update') return this.runs.update({ ...payload, code }); this._send(code, { type: 'programs-ask' }); return { ok: true }; }
-    if (action === 'run' || action === 'runAgain' || action === 'runStop' || action === 'runDrop' || action === 'runClear') { if (by !== 'admin') return { ok: false, error: 'denied' }; return this.runs[{ run: 'send', runAgain: 'again', runStop: 'stop', runDrop: 'drop', runClear: 'clear' }[action]](payload || {}); }
+    if (action === 'run' || action === 'runAgain' || action === 'runStop' || action === 'runDrop' || action === 'runDropMany' || action === 'runClear') { if (by !== 'admin') return { ok: false, error: 'denied' }; return this.runs[{ run: 'send', runAgain: 'again', runStop: 'stop', runDrop: 'drop', runDropMany: 'dropMany', runClear: 'clear' }[action]](payload || {}); }
     if (action === 'freeHome') return S.computers[code] && S.computers[code].kind === 'home' ? this._freeHome(code, 'admin') : { ok: false, error: 'no-such-computer' };
     if (action === 'newPassword') {
       if (!LOGIN.find(S.students, payload.user) || String(payload.pass || '').trim().length < 6) return { ok: false, error: 'bad-login' };
@@ -945,7 +962,7 @@ class LockServer {
       const c = this._codeForTask(r.task); if (c) this._approved(c, r.task);
       this.onChange('list'); return r;
     }
-    if (action === 'finishTask') { const r = M.setTaskStatus(S, id, 'done'); this.saveStore(); this.onChange('list'); return r; }   // настройката я върши човек
+    if (action === 'finishTask') { const r = M.setTaskStatus(S, id, 'done'); if (!r.ok) return r; this.saveStore(); const c = this._codeForTask(r.task); if (c) this._send(c, { type: 'task-rejected', id: r.task.id }); this.onChange('list'); return r; }   // настройката я върши човек; компютърът научава, че е свършила, и пак се заключва
     if (action === 'rejectTask') {
       const r = M.setTaskStatus(S, id, 'rejected'); if (!r.ok) return r; this.saveStore();
       const c = this._codeForTask(r.task); if (c) this._send(c, { type: 'task-rejected', id: r.task.id });

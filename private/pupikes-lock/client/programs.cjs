@@ -37,13 +37,24 @@ module.exports = ({ self, dir, send, log = () => {}, read = readWindows, get = r
     if (on && now.dir) await open(path.join(now.dir, now.exe + '.exe')).catch((e) => log(exe + ' не се пусна пак: ' + e.message));
     return 'OK: ' + exe + ' ' + now.v;
   }
+  // „Пусни Pupikes програма“ от Команди: няма ли я тук, първо се слага от сайта. Клиентските програми не минават оттук.
+  async function bring(exe, auth, note) {
+    if (/^Pupikes-Club-/.test(exe)) return null; const r = await fetchImpl(SITE + 'updates.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const site = (await r.json()).windows || {}, id = Object.keys(site).find((k) => site[k].setup && site[k].setup.file === exe + '-Setup.exe'); if (!id) throw new Error('няма я на сайта');
+    log('слагам ' + exe); await get({ dir, id, auth, note }); await report(); return (await list()).find((x) => x.exe === exe);
+  }
+  /** Програмата, готова за работа: слага я, ако я няма, и я обновява, ако е по-стара от min. → { exe, v, dir } */
+  async function ensure(exe, min, auth, note) {
+    let p = (await list()).find((x) => x.exe === exe); if (p && newer(min, p.v)) p = null; if (!p) p = await bring(exe, auth, note);
+    if (!p) throw new Error('не се инсталира'); if (newer(min, p.v)) throw new Error('на сайта е още ' + p.v + ', трябва ' + min); return p;
+  }
   return {
-    report,
+    report, ensure,
     /** Командата „Пусни“ от -admin: отваря инсталирана програма на този екран. */
-    async open(_auth, job) {
+    async open(auth, job, note) {
       const out = []; let bad = 0;
       try { const all = await list(); for (const exe of (Array.isArray(job && job.apps) ? job.apps : []).filter((x) => EXE.test(x))) try {
-        const p = all.find((x) => x.exe === exe); if (!p) throw new Error('не е инсталирана'); await open(exe === self.exe ? self.path || process.execPath : path.join(p.dir, exe + '.exe')); out.push('OK: ' + exe + ' ' + p.v);
+        let p = all.find((x) => x.exe === exe); if (!p && job.bring) p = await bring(exe, auth, note); if (!p) throw new Error('не е инсталирана'); await open(exe === self.exe ? self.path || process.execPath : path.join(p.dir, exe + '.exe')); out.push('OK: ' + exe + ' ' + p.v);
       } catch (e) { bad++; out.push('ERROR: ' + exe + ': ' + e.message); } } catch (e) { return { code: 1, log: 'ERROR: ' + e.message }; }
       return { code: bad || !out.length ? 1 : 0, log: out.join('\n') };
     },

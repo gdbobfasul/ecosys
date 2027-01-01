@@ -57,7 +57,8 @@ function spec(key) {
     out: pick(['admin', 'center', 'moderator', 'owner', 'tech'].map((r) => `apk/other/site/Pupikes-Dom-${r}-release.apk`), exe('Pupikes-Dom-Center')) };
   if (kind === 'app') { const n = { 'private/pupikes-sendto': 'PupikesSendTo', 'private/pupikes-desk': 'Pupikes-Desk' }[id]; if (n) return { in: [id, 'app-shared/club-guard', ...pick(APK, PC)], text: envs(GUARD), out: pick([`apk/other/site/${n}-android-release.apk`], exe(n === 'PupikesSendTo' ? 'Pupikes-SendTo' : n)) }; }
   if (kind === 'exe') {
-    const all = ['ai', 'authenticator', 'chat', 'install-n-learn', 'organizer'], more = {
+    const all = ['accounting', 'ai', 'authenticator', 'chat', 'install-n-learn', 'organizer'], more = {
+      accounting: ['corrections.cjs', 'env-file.cjs'].map((f) => 'private/pupikes-lock/shared/' + f),
       authenticator: ['rustore/authenticator'], tools: ['rustore/services-toolkit'], 'install-n-learn': [...LEARN, 'private/migrate-bot/app-install.mjs'],
       manager: [...all.map((n) => DP + n), 'private/pupikes-lock', 'private/pupikes-desk', 'private/pupikes-sendto', 'app-shared/club-guard', 'rustore/authenticator', 'private/migrate-bot/app-install.mjs']
     };

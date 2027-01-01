@@ -1,6 +1,6 @@
 // Version: 1.0252
-/* Командите на администратора на този компютър. Вкъщи: човекът вижда командата и казва „Да“, после пита и Windows. В залата: без въпроси,
-   чрез задача на Windows с администраторски права (run/runner.ps1), разрешена веднъж. Една по една; резултатът чака, докато клубът го приеме. */
+/* Командите на администратора на този компютър. Вкъщи и в залата: без въпроси, чрез задача на Windows с администраторски права
+   (run/runner.ps1), разрешена веднъж при инсталирането. Вкъщи важи 1 седмица (watch.cjs), после се иска пак веднъж. Една по една; резултатът чака, докато клубът го приеме. */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), { spawn } = require('child_process'), RS = require('../shared/run-sign.cjs');
 const HERE = path.join(__dirname, 'run'), TASK = 'PupikesClubRunner', LIMIT = 120, SYS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32'), PS = path.join(SYS, 'WindowsPowerShell', 'v1.0', 'powershell.exe');
@@ -65,7 +65,7 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, truste
     try {
       for (let job; (job = Object.keys(st.todo)[0]);) {
         const m = st.todo[job], again = st.going === job, r = RS.open(pub, code, m), office = !home;
-        if (again && r.job && r.job.tool === 'update' && !((st.more = st.more || {})[job] >= 2)) st.more = { [job]: (st.more[job] || 0) + 1 };      // обновяването е безопасно да продължи: вече сменените програми се прескачат
+        if (again && r.job && ['update', 'ai', 'work', 'files'].includes(r.job.tool) && !((st.more = st.more || {})[job] >= 2)) st.more = { [job]: (st.more[job] || 0) + 1 };      // обновяването е безопасно да продължи: вече сменените програми се прескачат, а моделът на ИИ се сваля оттам, докъдето е стигнал
         else if (again && !(office && r.job && r.job.as === 'admin')) { finish(job, verdict(LOST)); continue; }        // програмата е спряла по средата: не се пуска втори път сама
         if (r.error && !again) { finish(job, { state: 'fail', code: 1, log: { sign: 'BAD SIGNATURE', other: 'OTHER COMPUTER', clock: 'CLOCK' }[r.error] }); continue; }
         if (home) { const yes = await confirm(r.job); if (yes === null) return void setTimeout(work, 60000).unref(); if (!yes) { finish(job, { state: 'refused', log: '' }); continue; } }      // null: в момента е отворен друг въпрос

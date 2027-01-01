@@ -52,11 +52,11 @@ function ps(script, vars = {}, timeout = 60000) {
 async function probe() {
   const o = JSON.parse(await ps(`
     $g=@(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0*' -ErrorAction SilentlyContinue | Where-Object { $_.DriverDesc -match 'NVIDIA|AMD|Radeon' -and $_.'HardwareInformation.qwMemorySize' } | ForEach-Object { @{ name=$_.DriverDesc; bytes=[int64]$_.'HardwareInformation.qwMemorySize' } })
-    $d=@(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object { $_.FreeSpace } | ForEach-Object { @{ drive=$_.DeviceID; free=[int64]$_.FreeSpace } })
+    $d=@(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object { $_.FreeSpace } | ForEach-Object { @{ drive=$_.DeviceID; free=[int64]$_.FreeSpace; label=[string]$_.VolumeName; win=[bool](Test-Path ($_.DeviceID + '\Windows\System32')) } })
     ConvertTo-Json -Compress -Depth 4 @{ gpu=$g; disks=$d }`));
   const gpu = o.gpu.sort((a, b) => b.bytes - a.bytes)[0];
   return { ram: os.totalmem() / 2 ** 30, vram: gpu ? gpu.bytes / 2 ** 30 : 0, gpu: gpu ? gpu.name : '', build: Number(os.release().split('.')[2]) || 0,
-    disks: o.disks.map((x) => ({ drive: x.drive.toUpperCase(), freeGB: x.free / GB })).sort((a, b) => (a.drive < b.drive ? -1 : 1)) };
+    disks: o.disks.map((x) => ({ drive: x.drive.toUpperCase(), freeGB: x.free / GB, label: String(x.label || '').trim(), win: !!x.win })).sort((a, b) => (a.drive < b.drive ? -1 : 1)) };
 }
 const quick = (pc, m) => pc.vram >= m.vram || (m.ram !== undefined && pc.ram >= m.ram);
 const forUse = (use) => MODELS.filter((m) => m.use.split(' ').includes(use));

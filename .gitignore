@@ -242,6 +242,7 @@ desktop/pupikes-apps/manager-phone/www/
 desktop/pupikes-apps/manager-phone/bag/
 desktop/pupikes-apps/manager-phone/release/
 desktop/pupikes-apps/install-n-learn/engine/
+desktop/pupikes-apps/accounting/engine/
 desktop/pupikes-apps/manager/bundle/
 desktop/pupikes-apps/manager/bundle.nsh
 # сървърът за синхронизиране: само номера и отпечатъци, но не са за git

@@ -20,7 +20,7 @@
 #   sendto   само SendTo (.exe + APK)
 #   desk     само Desk (.exe + APK)
 #   dom      само Pupikes Дом (5 роли: APK + .exe)
-#   apps     само изброените в BAC_APPS: club authenticator organizer chat install-n-learn ai tools manager manager-phone
+#   apps     само изброените в BAC_APPS: club authenticator organizer chat install-n-learn ai accounting tools manager manager-phone
 #
 # Допълнителни env:
 #   KCY_BUILD_VARIANT   debug | release | both   (за магазинните; дефолт debug)
@@ -80,7 +80,7 @@ eta_plan() {
     [ "$DO_SENDTO" = 1 ] && printf 'app:private/pupikes-sendto:%s\t90\n' "$PRIV_ONLY"
     [ "$DO_DESK" = 1 ] && printf 'app:private/pupikes-desk:%s\t90\n' "$PRIV_ONLY"
     [ "$DO_MPHONE" = 1 ] && [ "$PRIV_ONLY" != exe ] && printf 'app:manager-phone\t60\n'
-    if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != apk ]; then printf 'app:club\t60\n'; [ "$SCOPE" = apps ] || printf 'app:club-portable\t45\nexe:install-n-learn:portable\t30\nexe:manager:portable\t60\n'; for _n in authenticator organizer chat install-n-learn ai tools manager; do printf 'exe:%s\t60\n' "$_n"; done; fi
+    if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != apk ]; then printf 'app:club\t60\n'; [ "$SCOPE" = apps ] || printf 'app:club-portable\t45\nexe:install-n-learn:portable\t30\nexe:manager:portable\t60\n'; for _n in authenticator organizer chat install-n-learn ai accounting tools manager; do printf 'exe:%s\t60\n' "$_n"; done; fi
     [ "$DO_DOM" = 1 ] && printf 'app:dom:%s\t300\n' "$PRIV_ONLY"
 }
 eta_start 97 < <(eta_plan)
@@ -191,10 +191,11 @@ if [ "$DO_APPS" = 1 ] && [ "$PRIV_ONLY" != "apk" ]; then
         fi
         # Програмите: готовите от предишното пускане се прескачат. Manager носи всички → зависи от кода на всички.
         _todo=()
-        for _n in authenticator organizer chat install-n-learn ai tools manager; do
+        for _n in authenticator organizer chat install-n-learn ai accounting tools manager; do
             wanted "$_n" || { eta_skip "exe:$_n"; continue; }
             case "$_n" in
                 authenticator)   _src=(rustore/authenticator) ;;
+                accounting)      _src=(private/pupikes-lock/shared) ;;
                 install-n-learn) _src=(private/pupikes-lock private/migrate-bot/app-install.mjs) ;;
                 tools)           _src=(rustore/services-toolkit) ;;
                 manager)         _src=(desktop/pupikes-apps private/pupikes-lock private/pupikes-desk private/pupikes-sendto rustore/authenticator) ;;

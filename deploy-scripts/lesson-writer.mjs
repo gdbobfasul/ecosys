@@ -1,7 +1,7 @@
 // Version: 1.0253
 // Пише пълен урок от събрания материал (gather-lessons.mjs --write): първо план на страниците, после всяка страница поотделно,
 // с проверка и с долна граница на знаците. Темите и редът им са от courses.json; скриптът не ги мести.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ai, clean, facts, review, size, str } from './lesson-ai-lib.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { ai, clean, facts, hints, orphans, review, size, str } from './lesson-ai-lib.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), CLUB = path.join(ROOT, 'private/pupikes-lock'), PICS = process.env.LESSONS_OUT ? path.join(process.env.LESSONS_OUT, 'pics') : path.join(CLUB, 'lesson-pics');
 const FULL = process.env.LESSONS_OUT || path.join(CLUB, 'shared/lessons-full'), PART = process.env.LESSONS_OUT ? path.join(process.env.LESSONS_OUT, '.pisane') : path.join(ROOT, 'private/uroci-arhiv/.rabota/pisane'), NOTES = path.join(process.env.LESSONS_OUT || path.join(ROOT, 'private/uroci-arhiv'), 'belezhki-ot-ii.txt');
 const isLang = (k) => ['english', 'italian', 'bulgarian'].includes(k), small = (k) => k === 'programming_m3' || k === 'ai' || k.startsWith('typing');
@@ -20,6 +20,7 @@ ${j.c.key === 'bulgarian' ? 'Курсистите говорят руски: В�
 КРАТКИЯТ ПЛАН на урока (всичко от него влиза):
 ${JSON.stringify({ slides: l.slides, task: l.task }).slice(0, 5000)}
 
+${hints(l.title + ' ' + (l.monthTitle || ''))}
 ЗАПИСКИ, събрани от няколко места (фактите взимай оттук, но може да има грешки, проверявай):
 ${notes.slice(0, 16000)}
 ${photos.length ? '\nСНИМКИ: ' + photos.map((p) => p.id + ' = ' + p.caption).join(' | ') : ''}
@@ -40,7 +41,7 @@ ${n === P.length - 1 ? 'Това е преговорът: най-важното 
 ${got.length ? 'Това вече е прието за страницата, продължи след него и НЕ го повтаряй: ' + JSON.stringify(got) + '\n' : ''}${extra ? 'Ако по темата няма какво повече да се каже, добави check с 2–4 нови примерни задачи с конкретни данни и пълни отговори с обяснение.\n' : ''}Отговори само с JSON: {"blocks":[…]}. Блокове:
 {"type":"text","text":"абзаци, разделени с \\n"}
 {"type":"bullets","items":["…"]}
-${isLang(j.c.key) ? '{"type":"code","lang":"text","text":"думи, фрази и диалози, по един на ред: чуждо [произношение] — превод"}' : '{"type":"code","lang":"python|js|html|css|sql|shell|text","text":"цял пример, който тръгва така, както е написан; до 20 реда"}  — какво излиза на екрана сложи в отделен code с lang text'}
+${isLang(j.c.key) ? '{"type":"code","lang":"text","text":"думи, фрази и диалози, по един на ред: чуждо [произношение] — превод"}' : '{"type":"code","lang":"python|js|ts|html|css|sql|shell|text","text":"цял пример, който тръгва така, както е написан; до 20 реда"}  — какво излиза на екрана сложи в отделен code с lang text'}
 {"type":"diagram","kind":"flow","items":[{"title":"…","text":"…"}]}  — стъпки (3–7); kind може да е и "layers" (пластове) или "hub" с "center" (едно нещо и частите му)
 {"type":"diagram","kind":"table","head":["…"],"rows":[["…"]]}  — до 4 колони
 {"type":"check","items":[{"q":"въпрос или задача","a":"отговор с обяснение"}]}${why ? '\nПРЕДИШНИЯТ ОПИТ НЕ СТАНА: ' + why + '. Поправи точно това.' : ''}`;
@@ -60,8 +61,9 @@ async function page(model, j, H, P, n, slides) {
     if (!r.out.length) { why = r.why || 'няма нито един верен блок'; continue; }
     let v; try { v = await ai(model, askCheck(H, P[n].title, r.out), 1100, 0); } catch (e) { if (e.stop) throw e; continue; } if (!Array.isArray(v.bad)) continue;
     let F; try { F = await facts(model, review(r.out, v, j.c.key)); } catch (e) { if (e.stop) throw e; continue; }
+    const O = orphans(got, F.out); F.out = O.out;      // примерът е паднал → пада и текстът за него
     let sum = size(got); const first = !got.length; got.push(...F.out.filter((b, k) => { const z = size(b); if (sum + z > min + 1400 && !(first && !k)) return false; sum += z; return true; }));
-    why = [F.why, ...v.bad.map((b) => b && b.why)].filter(str).join('; ').slice(0, 300) || 'текстът още е къс';
+    why = [O.why, F.why, r.why, ...v.bad.map((b) => b && b.why)].filter(str).join('; ').slice(0, 300) || 'текстът още е къс';
   }
   if (size(got) < min * 0.8) throw new Error(`страница ${n + 1} „${P[n].title}“ остана къса (${size(got)} знака): ${why}`);
   const t = got.findIndex((b) => b.type === 'text'); if (t > 0) got.unshift(...got.splice(t, 1));      // страницата започва с обяснение, не с гол код

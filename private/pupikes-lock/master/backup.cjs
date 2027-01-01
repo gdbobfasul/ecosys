@@ -6,7 +6,8 @@
    Пазят се последните 30 дни и по едно копие от месец за година назад. Данни с по-малко записи не заместват по-пълно копие от същия ден. */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
-const ROOT = 'Pupikes-Club-Backup', FILE = /^(clients|rezervatsii-bron|schetovodstvo-zaetost)(\.f\d+)?\.json$/, DAY = /^\d{4}-\d\d-\d\d(-\d+)?$/, HOUR = 3600e3;
+const KEEP = ['otgovori', 'schetovodstvo-snimki'];      // рисунките и записите на курсистите, снимките на плащания: само новите
+const ROOT = 'Pupikes-Club-Backup', FILE = /^(clients|rezervatsii-bron|schetovodstvo-zaetost|schetovodstvo-popravki)(\.f\d+)?\.json$/, DAY = /^\d{4}-\d\d-\d\d(-\d+)?$/, HOUR = 3600e3;
 const day = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const keyOf = (sign) => crypto.createHmac('sha256', sign).update('club-backup').digest();
 function seal(sign, files) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', keyOf(sign), iv), x = Buffer.concat([c.update(zlib.gzipSync(JSON.stringify(files))), c.final()]); return Buffer.concat([Buffer.from('PKB1'), iv, c.getAuthTag(), x]); }
@@ -46,7 +47,7 @@ class Backup {
       const to = path.join(root, name), tmp = path.join(root, '.new'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
       for (const [n, t] of Object.entries(files)) { fs.writeFileSync(path.join(tmp, n), t); if (sha(fs.readFileSync(path.join(tmp, n))) !== sha(t)) throw new Error('verify'); }
       fs.rmSync(to, { recursive: true, force: true }); fs.renameSync(tmp, to);                       // старото си отива чак когато новото е проверено
-      this._answers(path.join(this.dir, 'otgovori'), path.join(root, 'otgovori'));
+      for (const d of KEEP) this._answers(path.join(this.dir, d), path.join(root, d));
       for (const n of prune(fs.readdirSync(root))) fs.rmSync(path.join(root, n), { recursive: true, force: true });
       this.cfg.local = { ts: at, path: to, sum: sha(JSON.stringify(files)) }; this._keep(); return { ok: true, name, path: to };
     } catch (e) { this.cfg.local = { ...(this.cfg.local || {}), error: String(e.code || e.message), errorTs: at }; this._keep(); return { ok: false, error: 'disk' }; }
@@ -91,7 +92,7 @@ class Backup {
     const now = this.files(), old = path.join(this.dir, 'predi-vrashtane-' + this.now()); fs.mkdirSync(old); for (const n of Object.keys(now)) fs.copyFileSync(path.join(this.dir, n), path.join(old, n));   // сегашните се пазят
     for (const [n, t] of Object.entries(files)) { fs.writeFileSync(path.join(this.dir, n + '.tmp'), t); fs.renameSync(path.join(this.dir, n + '.tmp'), path.join(this.dir, n)); }
     for (const n of fs.readdirSync(this.dir)) if ((FILE.test(n) && !files[n]) || FILE.test(n.replace(/\.bak$/, '')) && n.endsWith('.bak')) fs.rmSync(path.join(this.dir, n));
-    if (c.from === 'local') this._answers(path.join(path.dirname(c.path), 'otgovori'), path.join(this.dir, 'otgovori')); return { ok: true, old };
+    if (c.from === 'local') for (const d of KEEP) this._answers(path.join(path.dirname(c.path), d), path.join(this.dir, d)); return { ok: true, old };
   }
 }
 module.exports = { Backup, seal, open, prune, count, day };

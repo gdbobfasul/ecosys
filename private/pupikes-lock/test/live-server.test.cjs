@@ -140,6 +140,11 @@ const ok = (n, c) => { if (c) { passed++; console.log('  ✓ ' + n); } else { fa
   msgs.length = 0; server.cmd({ action: 'removeEnroll', id: server.store.enrollments[0].id }); await until(() => msgs.some(m => m.type === 'enroll-remove')); ok('премахнат → курсът изчезва при него', msgs.some(m => m.type === 'enroll-remove'));
   for (let i = 0; i < 5; i++) await login('g2', 'грешна'); ok('след 5 грешки този потребител чака', await login('g2', 'тайна-2') === 'wait'); ok('другите могат да влязат', await login('g3', 'тайна-3') === 'ok');
 
+  { // настройка в залата: екранът е отключен само докато тя тече; приключи ли я администраторът, компютърът пак се заключва
+    const slot = server.store.computers[CODE].slot, a = new AgentLogic(CODE); a.setAssign('office', slot); const r = server.cmd({ action: 'task', code: null, slot, taskKind: 'maintenance', payload: { app: 'proba' } }); const t = await r; await until(() => msgs.some((m) => m.type === 'task' && m.task.id === t.task.id));
+    a.upsertTask(msgs.find((m) => m.type === 'task' && m.task.id === t.task.id).task); ok('докато тече настройка, залата не се заключва', a.shouldLock() === false); ok('-admin вижда задачата', server.list().find((c) => c.code === CODE).tasks.some((x) => x.id === t.task.id && x.kind === 'maintenance'));
+    server.cmd({ action: 'finishTask', id: t.task.id }); await until(() => msgs.some((m) => m.type === 'task-rejected' && m.id === t.task.id)); a.setTaskStatus(t.task.id, 'rejected'); ok('приключената настройка връща заключването', a.shouldLock() === true); }
+
   ws.close(); server.stop();
   console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==\n`);
   process.exit(failed ? 1 : 0);

@@ -37,9 +37,19 @@ const A = 'PK-AAAA-0001', H = 'PK-CCCC-0003';
   await test('поискан от администратора: заключен екран → LOCKED; човекът вижда кой го е направил', async () => {
     let lock = true, sent = null; const said = [], x = require('../client/shot.cjs')({ code: A, send: (m) => { sent = m; return true; }, tell: (k) => said.push(k), log() {}, locked: () => lock, capture: async () => jpg() }); x.online(true);
     assert.strictEqual(await x.asked(), 'LOCKED'); assert(!sent); lock = false; assert.strictEqual(await x.asked(), 'ok'); x.onMsg({ type: 'shot-ok', id: sent.id, ok: true }); assert.deepStrictEqual(said, ['shotBy']); });
+  await test('снимката от компютъра на администратора се пази като другите', () => {
+    assert(shots.put('ADMIN', { data: jpg().toString('base64') })); assert.strictEqual(shots.count('ADMIN'), 1); assert(shots.size() > 900); assert.throws(() => shots.list('ADMIN2') && shots.put('ADMIN2', { data: jpg().toString('base64') })); });
+  await test('след изтриване прозорецът остава отворен: следващата снимка, новопристигналата и накрая надпис, че няма', async () => {
+    const el = {}, $ = (k) => el[k] = el[k] || { style: {}, focus() {}, removeAttribute(a) { delete this[a]; } }; let disk = ['3', '2', '1'].map((n) => n.repeat(13) + '.jpg');
+    const api = { shots: async (q) => q.do === 'list' ? [...disk] : q.do === 'get' ? 'data:' + q.name : q.do === 'size' ? 0 : q.do === 'del' ? (disk = disk.filter((x) => x !== q.name), { ok: true }) : null };
+    const src = fs.readFileSync(path.join(__dirname, '../master/renderer/app.js'), 'utf8'), f = src.slice(src.indexOf('async function openShots(c) {'), src.indexOf('function trainCmd(c) {')), wait = () => new Promise((r) => setTimeout(r, 20));
+    await new Function('$', 'window', 'document', 'T', 'takeShot', f + '; return openShots')($, { api }, { addEventListener() {}, removeEventListener() {} }, (k) => k, () => {})({ code: A, kind: 'office', slot: 2, online: true }); await wait();
+    const del = async () => { await el['#shDel'].onclick(); await wait(); }, open = () => el['#shots'].style.display === 'flex';
+    assert(el['#shImg'].src.includes('3333')); await del(); assert(open() && el['#shImg'].src.includes('2222')); disk.unshift('4'.repeat(13) + '.jpg'); await del(); assert(open() && el['#shImg'].src.includes('4444')); await del(); assert(el['#shImg'].src.includes('1111'));
+    await del(); assert(open()); assert.strictEqual(el['#shMsg'].textContent, 'shNone'); assert(!el['#shImg'].src && el['#shDel'].disabled && el['#shSave'].disabled); await el['#shDel'].onclick(); el['#shClose'].onclick(); assert(!open()); });
   await test('надписите ги има на 15-те езика; гледа само администраторът', () => {
     const r = {}; new Function('window', 'document', 'navigator', 'localStorage', fs.readFileSync(path.join(__dirname, '../master/renderer/i18n.js'), 'utf8'))(r, {}, {}, {}); assert.strictEqual(r.PLI18N.LANGS.length, 15);
-    for (const [l] of r.PLI18N.LANGS) for (const k of ['shOpen', 'shSave', 'shDel', 'shClose', 'shSaved', 'shBad', 'shFolder', 'shTake', 'shNoAns', 'shNo', 'shLock', 'shBad2', 'waOn']) { const v = r.PLI18N.tr(l, k); assert(v && v !== k, l + ' ' + k); if (l !== 'en' && k !== 'shX') assert.notStrictEqual(v, r.PLI18N.tr('en', k), l + ' ' + k); }
+    for (const [l] of r.PLI18N.LANGS) for (const k of ['shOpen', 'shSave', 'shDel', 'shClose', 'shSaved', 'shBad', 'shFolder', 'shTake', 'shNoAns', 'shNo', 'shLock', 'shBad2', 'shNone', 'waOn']) { const v = r.PLI18N.tr(l, k); assert(v && v !== k, l + ' ' + k); if (l !== 'en' && k !== 'shX') assert.notStrictEqual(v, r.PLI18N.tr('en', k), l + ' ' + k); }
     assert(/get\('shots',[\s\S]*?\n\}, true\);/.test(fs.readFileSync(path.join(__dirname, '../master/main.cjs'), 'utf8'))); });
   ws.close(); srv.stop(); fs.rmSync(T, { recursive: true, force: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
 })();

@@ -9,11 +9,11 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const HERE = __dirname, ROOT = path.join(HERE, '../..');
-const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'ai', 'tools', 'manager'];   // Manager е последен: носи всички останали в себе си
+const ALL = ['authenticator', 'organizer', 'chat', 'install-n-learn', 'ai', 'accounting', 'tools', 'manager'];   // Manager е последен: носи всички останали в себе си
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));
-const SETUP_ONLY = ['install-n-learn', 'manager'], PORT = args.includes('--portable'), PORT_DIR = path.join(ROOT, 'private/pupikes-lock/release');
-const names = PORT ? SETUP_ONLY.filter((n) => !only.length || only.includes(n)) : only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];
+const SETUP_ONLY = ['install-n-learn', 'accounting', 'manager'], PORT = args.includes('--portable'), PORT_DIR = path.join(ROOT, 'private/pupikes-lock/release');
+const names = PORT ? SETUP_ONLY.filter((n) => n !== 'accounting').filter((n) => !only.length || only.includes(n)) : only.length ? ALL.filter((n) => only.includes(n)) : ALL, built = [];
 for (const n of only) if (!ALL.includes(n)) { console.error('✗ непозната програма: ' + n + ' (има: ' + ALL.join(', ') + ')'); process.exit(1); }
 const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit' });
 const npm = (cwd, a) => execFileSync('npm ' + a, { cwd, stdio: 'inherit', shell: true });
@@ -27,6 +27,11 @@ function fromPhone(from, name) {
 }
 // Какво се взема от другаде в проекта (копията не са в git, не ги редактирай).
 const PREPARE = {
+  accounting() {                                                   // поправките са същите като в -admin
+    const to = path.join(HERE, 'accounting/engine'); fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(to);
+    for (const f of ['corrections.cjs', 'env-file.cjs']) fs.copyFileSync(path.join(ROOT, 'private/pupikes-lock/shared', f), path.join(to, f));
+    fs.writeFileSync(path.join(to, 'env-path.json'), JSON.stringify(path.join(ROOT, 'private/configs/.env')));      // само къде е .env; паролите ги няма в програмата
+  },
   authenticator: () => fromPhone('rustore/authenticator', 'authenticator'),   // същите приложения като на телефона
   tools() {
     fromPhone('rustore/services-toolkit', 'tools');
@@ -36,7 +41,7 @@ const PREPARE = {
   'install-n-learn'() {                                            // общите правила за групи, графици и цени живеят при клуба
     const club = path.join(ROOT, 'private/pupikes-lock'), to = path.join(HERE, 'install-n-learn/engine');
     fs.rmSync(to, { recursive: true, force: true });
-    for (const f of ['shared/model.cjs', 'shared/courses.cjs', 'shared/trainings.cjs', 'shared/login.cjs', 'shared/guard.cjs', 'shared/run-sign.cjs', 'shared/seal.cjs', 'shared/grade.cjs', 'shared/exercises.cjs', 'shared/typing-texts.cjs', 'shared/lesson-langs.cjs', 'shared/lesson-templates.cjs', 'shared/club-key.json', 'shared/courses.json', 'shared/ai-install-bridge.cjs', 'shared/ai-launcher.cjs', 'master/server.cjs', 'master/commands.cjs', 'master/desk-service.cjs', 'master/crash-log.cjs', 'master/install.cjs', 'master/quick.cjs', 'client/desk.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
+    for (const f of ['shared/model.cjs', 'shared/courses.cjs', 'shared/trainings.cjs', 'shared/login.cjs', 'shared/guard.cjs', 'shared/run-sign.cjs', 'shared/seal.cjs', 'shared/grade.cjs', 'shared/exercises.cjs', 'shared/typing-texts.cjs', 'shared/lesson-langs.cjs', 'shared/lesson-templates.cjs', 'shared/club-key.json', 'shared/courses.json', 'shared/ai-install-bridge.cjs', 'shared/ai-launcher.cjs', 'master/server.cjs', 'master/commands.cjs', 'master/desk-service.cjs', 'master/crash-log.cjs', 'master/install.cjs', 'master/quick.cjs', 'master/notes.cjs', 'master/has-app.cjs', 'master/firewall.cjs', 'master/study.cjs', 'shared/lan.cjs', 'client/desk.cjs', 'master/renderer/app.js', 'master/renderer/i18n.js', 'master/renderer/style.css', 'client/renderer/i18n.js']) {
       fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true });
       fs.copyFileSync(path.join(club, f), path.join(to, f));
     }
@@ -56,7 +61,7 @@ for (const n of names) {
     if (PREPARE[n]) PREPARE[n]();
     if (args.includes('--prepare')) continue;
     if (PORT) {                                              // кодът и чантата на Manager са от току-що готовия Setup
-      if (n === 'manager' && !(fs.existsSync(path.join(HERE, 'manager/bundle')) && fs.readdirSync(path.join(HERE, 'manager/bundle')).filter((f) => f.endsWith('.exe')).length === 9)) require('./manager/bundle.cjs')(built);
+      if (n === 'manager' && !(fs.existsSync(path.join(HERE, 'manager/bundle')) && fs.readdirSync(path.join(HERE, 'manager/bundle')).filter((f) => f.endsWith('.exe')).length === 10)) require('./manager/bundle.cjs')(built);
       const r = spawnSync(process.execPath, [path.join(HERE, 'node_modules/electron-builder/cli.js'), '--projectDir', path.join(HERE, n), '--win', 'portable', ...NAMED(pub)], { cwd: HERE, encoding: 'utf8' });
       if (r.status !== 0) throw new Error((r.stdout + r.stderr).split('\n').filter((l) => /⨯|rror/.test(l)).slice(0, 5).join('\n') || 'electron-builder ' + r.status);
       const v = JSON.parse(fs.readFileSync(path.join(HERE, n, 'package.json'), 'utf8')).version;

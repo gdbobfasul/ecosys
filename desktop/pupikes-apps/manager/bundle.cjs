@@ -1,5 +1,5 @@
 // Version: 1.0252
-// Чантата на Pupikes-Manager: деветте програми в един инсталатор, без никакво теглене после.
+// Чантата на Pupikes-Manager: десетте програми в един инсталатор, без никакво теглене после.
 // Всички ползват един и същ Electron, затова в manager/bundle/ влизат малки инсталатори само със собствената част на
 // всяка програма; двигателя си взимат от инсталирания до тях Manager. Иначе те са истински: същите папка, ярлик,
 // деинсталиране и собствен автоматичен ъпдейт като при обикновения инсталатор.
@@ -10,9 +10,9 @@ const crypto = require('crypto');
 const { execFileSync, spawnSync } = require('child_process');
 const HERE = path.join(__dirname, '..'), ROOT = path.join(HERE, '../..'), OUT = path.join(__dirname, 'bundle');
 const EB = path.join(HERE, 'node_modules/electron-builder/cli.js');
-const APPS = [   // [папка, подпапка на ъпдейтъра]; редът е като бутоните
+const APPS = [   // [папка, подпапка на ъпдейтъра, admin = слага се само където е програмата на администратора]; редът е като бутоните
   ['private/pupikes-lock/release/office', 'club'], ['private/pupikes-lock/release/home', 'club'], ['desktop/pupikes-apps/install-n-learn'], ['private/pupikes-desk', 'electron/pupikes-updater'], ['private/pupikes-sendto', 'electron/pupikes-updater'],
-  ['desktop/pupikes-apps/authenticator'], ['desktop/pupikes-apps/organizer'], ['desktop/pupikes-apps/chat'], ['desktop/pupikes-apps/ai']
+  ['desktop/pupikes-apps/authenticator'], ['desktop/pupikes-apps/organizer'], ['desktop/pupikes-apps/chat'], ['desktop/pupikes-apps/ai'], ['desktop/pupikes-apps/accounting', 'pupikes-updater', 'admin']
 ];
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 function eb(dir, args) {
@@ -62,7 +62,7 @@ module.exports = function bundle(built) {
   for (const m of ['resedit', 'pe-library']) for (const f of ['package.json', 'dist', 'LICENSE']) if (fs.existsSync(path.join(W, 'node_modules', m, f))) fs.cpSync(path.join(W, 'node_modules', m, f), path.join(wn, 'node_modules', m, f), { recursive: true, filter: (x) => !/\.(d\.ts|map)$/.test(x) });
   const tmp = path.join(__dirname, 'release/slim'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   let same = '', nsh = '!define PL_OWN\n!include "' + path.join(ROOT, 'app-shared/installer/setup.nsh') + '"\n!macro customInstall\n  Push $0\n  Push $1\n  Push $2\n  FileOpen $2 "$INSTDIR\\resources\\bundle\\install.log" w\n';
-  for (const [rel, upd] of APPS) {
+  for (const [rel, upd, who] of APPS) {
     const dir = path.join(ROOT, rel);
     if (upd === 'club') {                                    // двете клиентски програми на клуба; админската не се носи
       if (rel.endsWith('/office')) {
@@ -94,6 +94,7 @@ module.exports = function bundle(built) {
     // Антивирусът понякога държи току-що записан файл и инсталаторът се проваля → до 5 опита; резултатът е в install.log
     if (upd === 'club') continue;                            // office или home: човекът избира с бутона в Manager
     const l = p.name.replace(/\W/g, '_');
+    if (who === 'admin') nsh += `  IfFileExists "$APPDATA\\Pupikes-Lock\\access.json" 0 done_${l}\n`;
     nsh += `  IfFileExists "$LOCALAPPDATA\\Programs\\${p.name}\\${exe}" done_${l}
   StrCpy $1 0
   try_${l}:
