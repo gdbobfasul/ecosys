@@ -1,0 +1,58 @@
+{
+ "id": "programming-159",
+ "title": "Интерфейси и типове на обекти",
+ "course": "programming",
+ "words": 841,
+ "why": "",
+ "sources": [
+  {
+   "title": "TypeScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/TypeScript",
+   "used": true
+  },
+  {
+   "title": "TypeScript Interface vs Type: Best Practices and Key Differences",
+   "url": "https://www.netguru.com/blog/typescript-interface-vs-type",
+   "used": true
+  },
+  {
+   "title": "How to Extend one or Multiple Interfaces in TypeScript | bobbyhadz",
+   "url": "https://bobbyhadz.com/blog/typescript-extend-multiple-interfaces",
+   "used": true
+  },
+  {
+   "title": "TypeScript Extend Interface",
+   "url": "https://www.typescripttutorial.net/typescript-tutorial/typescript-extend-interface/",
+   "used": true
+  },
+  {
+   "title": "How to Extend an Interface from a class in TypeScript ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/typescript/how-to-extend-an-interface-from-a-class-in-typescript/",
+   "used": false
+  },
+  {
+   "title": "Types vs. interfaces in TypeScript - LogRocket Blog",
+   "url": "https://blog.logrocket.com/types-vs-interfaces-typescript/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "passport",
+   "caption": "Паспорт с определени полета за лични данни, които не могат да липсват, подобно на задължителните свойства в интерфейс.",
+   "search": "Passport",
+   "by": "National Immigration Agency, Republic of China",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:ROC_National_Without_Registration_Passport_Datapage.jpg"
+  },
+  {
+   "id": "form",
+   "caption": "Печатен формуляр с празни полета за попълване, илюстриращ структурата на данни, която трябва да бъде попълнена по определени правила.",
+   "search": "Form (document)",
+   "by": "User:Mattes",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mantelb%C3%B6gen.JPG"
+  }
+ ],
+ "sentences": []
+}

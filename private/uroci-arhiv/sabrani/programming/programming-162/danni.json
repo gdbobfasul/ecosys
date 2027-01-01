@@ -1,0 +1,66 @@
+{
+ "id": "programming-162",
+ "title": "TypeScript в браузъра",
+ "course": "programming",
+ "words": 871,
+ "why": "",
+ "sources": [
+  {
+   "title": "Document: querySelector() method - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector",
+   "used": true
+  },
+  {
+   "title": "Document Object Model",
+   "url": "https://en.wikipedia.org/wiki/Document_Object_Model",
+   "used": true
+  },
+  {
+   "title": "Use Non-Null Assertion (!) in TypeScript - Complete Guide",
+   "url": "https://pythonguides.com/typescript-non-null-assertion-operator/",
+   "used": true
+  },
+  {
+   "title": "TypeScript: Documentation - DOM Manipulation",
+   "url": "https://www.typescriptlang.org/docs/handbook/dom-manipulation.html",
+   "used": true
+  },
+  {
+   "title": "TypeScript Non-null Assertion Operator (Postfix !) Type - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/typescript/typescript-non-null-assertion-operator-postfix-type/",
+   "used": true
+  },
+  {
+   "title": "TypeScript",
+   "url": "https://en.wikipedia.org/wiki/TypeScript",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "label-maker",
+   "caption": "Етикетирка, която добавя ясна идентификация върху предмети, подобно на това как TypeScript добавя ясни типове върху данни.",
+   "search": "Label maker",
+   "by": "Multicherry",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brother_P-Touch_65_Label_Maker_Rear.jpg"
+  },
+  {
+   "id": "file-folder",
+   "caption": "Папка за документи, която групира и организира информация, като аналог на структурите и интерфейсите в кода.",
+   "search": "File folder",
+   "by": "Jin Zan",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Yellow_folder.JPG"
+  },
+  {
+   "id": "stencil",
+   "caption": "Шаблон за рисуване, който гарантира точна форма, подобно на как типите гарантират правилната структура на обектите.",
+   "search": "Stencil",
+   "by": "Unknown author Unknown author",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Kata-gami-_Bamboo_Leaves_-_Google_Art_Project.jpg"
+  }
+ ],
+ "sentences": []
+}

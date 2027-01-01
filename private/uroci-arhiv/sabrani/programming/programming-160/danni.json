@@ -1,0 +1,58 @@
+{
+ "id": "programming-160",
+ "title": "Функции с типове и generics",
+ "course": "programming",
+ "words": 1120,
+ "why": "",
+ "sources": [
+  {
+   "title": "How TypeScript Generics Work – Explained with Examples",
+   "url": "https://www.freecodecamp.org/news/how-typescript-generics-work/",
+   "used": true
+  },
+  {
+   "title": "TypeScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/TypeScript",
+   "used": false
+  },
+  {
+   "title": "TypeScript Generics Explained Simply with Examples | CodeBegun",
+   "url": "https://www.codebegun.com/learn/typescript/generics",
+   "used": true
+  },
+  {
+   "title": "TypeScript: Documentation - Generics",
+   "url": "https://www.typescriptlang.org/docs/handbook/2/generics",
+   "used": true
+  },
+  {
+   "title": "TypeScript: What's the Difference Between Generic Type (T) and `any`? Examples, Array Handling & Performance Comparison — xjavascript.com",
+   "url": "https://www.xjavascript.com/blog/what-are-the-difference-between-generic-type-t-vs-any-in-typescript/",
+   "used": true
+  },
+  {
+   "title": "Difference Between Any and Generics in Typescript",
+   "url": "https://www.javaguides.net/2023/12/difference-between-any-and-generics-in-typescript.html",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "envelope",
+   "caption": "Плик, който приема различни съдържания, но има фиксиран размер и форма, подобно на типизирана функция.",
+   "search": "Envelope",
+   "by": "Pkgx",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Opening_paperboard_mailer.jpg"
+  },
+  {
+   "id": "mold",
+   "caption": "Матрица за отливане, която създава обекти от различни материали, но с една и съща структура, като generics.",
+   "search": "Mold (manufacturing)",
+   "by": "Rama",
+   "lic": "CC BY-SA 2.0 fr",
+   "page": "https://commons.wikimedia.org/wiki/File:Bronze_Age_spear_tip_mould_IMG_5123.jpg"
+  }
+ ],
+ "sentences": []
+}

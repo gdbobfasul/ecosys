@@ -1,0 +1,66 @@
+{
+ "id": "programming-164",
+ "title": "Филтри, сортиране и търсене в API",
+ "course": "programming",
+ "words": 1013,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": false
+  },
+  {
+   "title": "REST API Design: Filtering, Sorting, and Pagination | Moesif Blog",
+   "url": "https://www.moesif.com/blog/technical/api-design/REST-API-Design-Filtering-Sorting-and-Pagination/",
+   "used": true
+  },
+  {
+   "title": "REST API Filtering & Sorting Examples and Best Practices | Ammune.ai",
+   "url": "https://www.ammune.ai/blog/rest-api-filtering-sorting-example-best-practices",
+   "used": true
+  },
+  {
+   "title": "How to Implement Filtering and Sorting in REST APIs",
+   "url": "https://oneuptime.com/blog/post/2026-01-26-rest-api-filtering-sorting/view",
+   "used": true
+  },
+  {
+   "title": "Optional query parameters in FastAPI",
+   "url": "https://stackoverflow.com/questions/71268169/optional-query-parameters-in-fastapi",
+   "used": true
+  },
+  {
+   "title": "Safe (HTTP Methods) - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "coffee-sieve",
+   "caption": "Кафеен филтър, който отделя твърдите частици от течността, аналогично на филтрирането на данни.",
+   "search": "Coffee filter",
+   "by": "Unknown author Unknown author",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Filtre-pour-une-tasse-cafe.jpg"
+  },
+  {
+   "id": "file-folder",
+   "caption": "Файлова папка с етикети, илюстрираща категоризирането и сортирането на документи.",
+   "search": "File folder",
+   "by": "Ufim",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Punched_pockets.jpg"
+  },
+  {
+   "id": "magnifying-glass",
+   "caption": "Увеличително стъклото, което символизира търсенето на конкретни детайли в голям обем информация.",
+   "search": "Magnifying glass",
+   "by": "U.S. Navy photo by Airman Maebel Tinoko.",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:US_Navy_030903-N-2143T-001_Aviation_Structural_Mechanic_Airman_John_Watkins_uses_a_magnifying_glass_to_check_for_defects.jpg"
+  }
+ ],
+ "sentences": []
+}

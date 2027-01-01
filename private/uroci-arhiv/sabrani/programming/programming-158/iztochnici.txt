@@ -1,0 +1,6 @@
++ TypeScript: Handbook - Unions and Intersection Types  https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html
++ TypeScript - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/TypeScript
++ Typescript - why to use "unknown" instead of "any" - DEV Community  https://dev.to/arikaturika/typescript-why-to-use-unknown-instead-of-any-41i8
++ TypeScript Union and Intersection Types Explained — xjavascript.com  https://www.xjavascript.com/typescript-tutorials/typescript-union-and-intersection-types-explained/
+- TypeScript  https://en.wikipedia.org/wiki/TypeScript
++ TypeScript: Why Prefer unknown Over any? - DEV Community  https://dev.to/sudhir_yadav/typescript-why-prefer-unknown-over-any-18cc

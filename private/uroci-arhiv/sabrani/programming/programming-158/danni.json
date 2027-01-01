@@ -1,0 +1,50 @@
+{
+ "id": "programming-158",
+ "title": "Типове в TypeScript",
+ "course": "programming",
+ "words": 936,
+ "why": "",
+ "sources": [
+  {
+   "title": "TypeScript: Handbook - Unions and Intersection Types",
+   "url": "https://www.typescriptlang.org/docs/handbook/unions-and-intersections.html",
+   "used": true
+  },
+  {
+   "title": "TypeScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/TypeScript",
+   "used": true
+  },
+  {
+   "title": "Typescript - why to use \"unknown\" instead of \"any\" - DEV Community",
+   "url": "https://dev.to/arikaturika/typescript-why-to-use-unknown-instead-of-any-41i8",
+   "used": true
+  },
+  {
+   "title": "TypeScript Union and Intersection Types Explained — xjavascript.com",
+   "url": "https://www.xjavascript.com/typescript-tutorials/typescript-union-and-intersection-types-explained/",
+   "used": true
+  },
+  {
+   "title": "TypeScript",
+   "url": "https://en.wikipedia.org/wiki/TypeScript",
+   "used": false
+  },
+  {
+   "title": "TypeScript: Why Prefer unknown Over any? - DEV Community",
+   "url": "https://dev.to/sudhir_yadav/typescript-why-prefer-unknown-over-any-18cc",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "sorting-tray",
+   "caption": "Сортировъчен лот с отделения за различни предмети, илюстриращ как union type позволява само определени стойности в дадена променлива.",
+   "search": "Sorting tray",
+   "by": "DMahalko , Dale Mahalko, Gilman, WI, USA -- Email: dmahalko@gmail.com",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:McDonalds_Molded_Pulp_Drink_Tray_Top.jpg"
+  }
+ ],
+ "sentences": []
+}

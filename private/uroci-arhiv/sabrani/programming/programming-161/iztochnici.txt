@@ -1,0 +1,6 @@
++ Building for Production | Vite  https://vite.dev/guide/build
++ JavaScript modules - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
++ What is Vite? Dev server, builds, and deployment - Vercel  https://vercel.com/i/how-vite-works
++ Node.js  https://en.wikipedia.org/wiki/Node.js
++ Node.js  https://bg.wikipedia.org/wiki/Node.js
++ JavaScript Guide - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide

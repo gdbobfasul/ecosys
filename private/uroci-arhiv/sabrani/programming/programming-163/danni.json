@@ -1,0 +1,66 @@
+{
+ "id": "programming-163",
+ "title": "Дизайн на API: версии и пагинация",
+ "course": "programming",
+ "words": 1308,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "API pagination best practices: page, offset, and cursor",
+   "url": "https://www.speakeasy.com/api-design/pagination",
+   "used": true
+  },
+  {
+   "title": "Differences between API Versioning and Backward Compatibility in System Design - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/system-design/differences-between-api-versioning-and-backward-compatibility-in-system-design/",
+   "used": true
+  },
+  {
+   "title": "API Pagination Best Practices: Cursor & Keyset | Knit",
+   "url": "https://getknit.dev/blog/api-pagination-best-practices/",
+   "used": true
+  },
+  {
+   "title": "Потребителски интерфейс",
+   "url": "https://bg.wikipedia.org/wiki/%D0%9F%D0%BE%D1%82%D1%80%D0%B5%D0%B1%D0%B8%D1%82%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81",
+   "used": false
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "library-shelf",
+   "caption": "Полицата с подредени книги илустрира как данните се разделят на управляеми части (страници), за да не се претоварва системата.",
+   "search": "Library",
+   "by": "Gary Todd",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Library_of_Ashurbanipal.jpg"
+  },
+  {
+   "id": "page-number",
+   "caption": "Номерът на страницата в книгата показва позицията в последователността, аналогично на параметъра page в API заявката.",
+   "search": "Page number",
+   "by": "Amf548 at en.wikipedia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:MSP430_part_number_large.png"
+  },
+  {
+   "id": "table-of-contents",
+   "caption": "Съдържанието на книгата действа като метаданни (total, pages), които позволяват на потребителя да знае общия обем на информацията.",
+   "search": "Table of contents",
+   "by": "Barton, Frank Townend",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:The_cat_BHL23732089.jpg"
+  }
+ ],
+ "sentences": []
+}

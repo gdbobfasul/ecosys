@@ -1,0 +1,6 @@
++ Document: querySelector() method - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
++ Document Object Model  https://en.wikipedia.org/wiki/Document_Object_Model
++ Use Non-Null Assertion (!) in TypeScript - Complete Guide  https://pythonguides.com/typescript-non-null-assertion-operator/
++ TypeScript: Documentation - DOM Manipulation  https://www.typescriptlang.org/docs/handbook/dom-manipulation.html
++ TypeScript Non-null Assertion Operator (Postfix !) Type - GeeksforGeeks  https://www.geeksforgeeks.org/typescript/typescript-non-null-assertion-operator-postfix-type/
++ TypeScript  https://en.wikipedia.org/wiki/TypeScript

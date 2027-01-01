@@ -1,0 +1,6 @@
++ TypeScript - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/TypeScript
++ TypeScript Interface vs Type: Best Practices and Key Differences  https://www.netguru.com/blog/typescript-interface-vs-type
++ How to Extend one or Multiple Interfaces in TypeScript | bobbyhadz  https://bobbyhadz.com/blog/typescript-extend-multiple-interfaces
++ TypeScript Extend Interface  https://www.typescripttutorial.net/typescript-tutorial/typescript-extend-interface/
+- How to Extend an Interface from a class in TypeScript ? - GeeksforGeeks  https://www.geeksforgeeks.org/typescript/how-to-extend-an-interface-from-a-class-in-typescript/
++ Types vs. interfaces in TypeScript - LogRocket Blog  https://blog.logrocket.com/types-vs-interfaces-typescript/

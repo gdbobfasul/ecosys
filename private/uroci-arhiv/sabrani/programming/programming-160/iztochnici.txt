@@ -1,0 +1,6 @@
++ How TypeScript Generics Work – Explained with Examples  https://www.freecodecamp.org/news/how-typescript-generics-work/
+- TypeScript - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/TypeScript
++ TypeScript Generics Explained Simply with Examples | CodeBegun  https://www.codebegun.com/learn/typescript/generics
++ TypeScript: Documentation - Generics  https://www.typescriptlang.org/docs/handbook/2/generics
++ TypeScript: What's the Difference Between Generic Type (T) and `any`? Examples, Array Handling & Performance Comparison — xjavascript.com  https://www.xjavascript.com/blog/what-are-the-difference-between-generic-type-t-vs-any-in-typescript/
++ Difference Between Any and Generics in Typescript  https://www.javaguides.net/2023/12/difference-between-any-and-generics-in-typescript.html

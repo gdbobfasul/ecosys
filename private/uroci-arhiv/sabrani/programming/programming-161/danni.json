@@ -1,0 +1,58 @@
+{
+ "id": "programming-161",
+ "title": "Модули, npm и проект с Vite",
+ "course": "programming",
+ "words": 1064,
+ "why": "",
+ "sources": [
+  {
+   "title": "Building for Production | Vite",
+   "url": "https://vite.dev/guide/build",
+   "used": true
+  },
+  {
+   "title": "JavaScript modules - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules",
+   "used": true
+  },
+  {
+   "title": "What is Vite? Dev server, builds, and deployment - Vercel",
+   "url": "https://vercel.com/i/how-vite-works",
+   "used": true
+  },
+  {
+   "title": "Node.js",
+   "url": "https://en.wikipedia.org/wiki/Node.js",
+   "used": true
+  },
+  {
+   "title": "Node.js",
+   "url": "https://bg.wikipedia.org/wiki/Node.js",
+   "used": true
+  },
+  {
+   "title": "JavaScript Guide - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "shipping-container",
+   "caption": "Стандартен контейнер, който символизира модула като самостоятелна единица за пренос на данни.",
+   "search": "Shipping container",
+   "by": "Creativity103",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cardboard_Boxes_and_their_History.jpg"
+  },
+  {
+   "id": "postal-stamp",
+   "caption": "Пощенска марка, която служи като метаданни или версия за конкретна поща (зависимост).",
+   "search": "Postal stamp",
+   "by": "Bureau of Engraving and Printing; Imaging by Gwillhickers",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:US_stamp_1918_24c_Curtiss_Jenny_-C3.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ API pagination best practices: page, offset, and cursor  https://www.speakeasy.com/api-design/pagination
++ Differences between API Versioning and Backward Compatibility in System Design - GeeksforGeeks  https://www.geeksforgeeks.org/system-design/differences-between-api-versioning-and-backward-compatibility-in-system-design/
++ API Pagination Best Practices: Cursor & Keyset | Knit  https://getknit.dev/blog/api-pagination-best-practices/
+- Потребителски интерфейс  https://bg.wikipedia.org/wiki/%D0%9F%D0%BE%D1%82%D1%80%D0%B5%D0%B1%D0%B8%D1%82%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications
