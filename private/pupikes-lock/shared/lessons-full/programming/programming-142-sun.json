@@ -1,0 +1,206 @@
+{
+ "id": "programming-142-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: отговори, проверки и описание",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес пишеш малки приложения и тестове за тях. За всяка задача направи отделна папка. В задачи 1–6 приложението и тестовете са в един файл: test_z1.py, test_z2.py и така нататък. Така pytest ги намира и не ти трябва main.py. Пускаш с python -m pytest -q в папката на задачата.\nПърво опитай без решението. То е на следващия екран. Ако тест падне, прочети реда с assert: там пише какво си получил или получила и какво очакваш."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Информация за залата.\nНаправи GET /room, който връща {\"name\": \"Зала 3\", \"seats\": 12}. Напиши тест за кода и за целия отговор.\nПодсказка: можеш да сравниш r.json() направо с речник чрез ==."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Лице на квадрат.\nGET /area?side=4 трябва да връща {\"area\": 16}. Параметърът side е цяло число и е задължителен. Тествай три случая: вярна заявка, side=abc и заявка без side.\nПодсказка: параметър без стойност по подразбиране е задължителен. FastAPI сам отказва грешния тип с 422."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Растения в клуба.\nPOST /plants приема JSON с name (поне 2 знака) и water_days (поне 1) и връща кода 201 и същите данни. Тествай успех и water_days равно на 0.\nПодсказка: ползвай Field с min_length и ge. При 422 списъкът detail казва в loc кое поле е проблемът."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Тест на самата документация.\nGET /movies има незадължителен параметър year със стойност по подразбиране 2000 и връща празен списък. Напиши тест, който проверява, че в документацията има параметър year и че той не е задължителен.\nПодсказка: /docs чете описанието от адреса /openapi.json. Отвори го в браузъра и проследи ключовете paths, /movies, get, parameters."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "# test_z1.py\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\napp = FastAPI()\n\n@app.get(\"/room\")\ndef room():\n    return {\"name\": \"Зала 3\", \"seats\": 12}\n\ndef test_room():\n    r = TestClient(app).get(\"/room\")\n    assert r.status_code == 200\n    assert r.json() == {\"name\": \"Зала 3\", \"seats\": 12}"
+    },
+    {
+     "type": "text",
+     "text": "Сравнението на целия речник хваща липсващ ключ, излишен ключ и грешна стойност. Изходът е 1 passed. Опит: смени 12 на 13 само в приложението и прочети как pytest показва разликата."
+    },
+    {
+     "type": "code",
+     "text": "# test_z2.py\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\napp = FastAPI()\nclient = TestClient(app)\n\n@app.get(\"/area\")\ndef area(side: int):\n    return {\"area\": side * side}\n\ndef test_area():\n    assert client.get(\"/area?side=4\").json() == {\"area\": 16}\n\ndef test_bad_side():\n    assert client.get(\"/area?side=abc\").status_code == 422\n\ndef test_no_side():\n    assert client.get(\"/area\").status_code == 422"
+    },
+    {
+     "type": "text",
+     "text": "side: int казва и какъв е типът, и че параметърът трябва да присъства. При 422 твоята функция не се изпълнява. Изходът е 3 passed."
+    },
+    {
+     "type": "code",
+     "text": "# test_z3.py\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\napp = FastAPI()\nclient = TestClient(app)\n\nclass Plant(BaseModel):\n    name: str = Field(min_length=2)\n    water_days: int = Field(ge=1)\n\n@app.post(\"/plants\", status_code=201)\ndef add_plant(plant: Plant):\n    return plant\n\ndef test_ok():\n    data = {\"name\": \"Алое\", \"water_days\": 7}\n    r = client.post(\"/plants\", json=data)\n    assert r.status_code == 201 and r.json() == data\n\ndef test_zero_days():\n    r = client.post(\"/plants\", json={\"name\": \"Алое\", \"water_days\": 0})\n    assert r.status_code == 422\n    assert r.json()[\"detail\"][0][\"loc\"] == [\"body\", \"water_days\"]"
+    },
+    {
+     "type": "text",
+     "text": "status_code=201 сменя кода при успех. ge значи по-голямо или равно. loc показва, че проблемът е в тялото, в полето water_days. Изходът е 2 passed."
+    },
+    {
+     "type": "code",
+     "text": "# test_z4.py\nfrom fastapi import FastAPI\nfrom fastapi.testclient import TestClient\napp = FastAPI()\n\n@app.get(\"/movies\")\ndef movies(year: int = 2000):\n    return []\n\ndef test_docs_show_year():\n    spec = TestClient(app).get(\"/openapi.json\").json()\n    param = spec[\"paths\"][\"/movies\"][\"get\"][\"parameters\"][0]\n    assert param[\"name\"] == \"year\"\n    assert param[\"required\"] is False"
+    },
+    {
+     "type": "text",
+     "text": "/openapi.json е обикновен JSON, затова се тества като всеки отговор. paths съдържа адресите, после идва методът, после списъкът с параметри. Параметърът със стойност по подразбиране е незадължителен. Изходът е 1 passed."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: изтриване, защита и база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук тестовете имат по няколко стъпки или подменят част от приложението. Преди да пишеш, изброй на лист какви кодове очакваш и в какъв ред."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Изтриване на бележка.\nВ паметта има речник notes с една бележка: {1: \"Купи маркери\"}. DELETE /notes/{note_id} я изтрива и връща 204. Ако бележката липсва, връща 404 с detail \"Note not found\". Напиши един тест, който изтрива бележка 1 и после опитва пак.\nПодсказка: кодът 204 значи отговор без тяло. Не викай r.json() за него. r.content трябва да е b\"\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Защитен шкаф.\nGET /locker връща {\"items\": 3} само при токен club-token. Без токен или с грешен токен кодът е 401. Тествай трите случая.\nПодсказка: ползвай OAuth2PasswordBearer и Depends. Токенът се праща в заглавка Authorization със стойност Bearer, интервал и самия токен. В истинско приложение проверяваш JWT. Тук токенът е постоянен низ, за да се съсредоточиш върху теста. Такава проверка не пази истински данни."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Книги в база данни.\nРаздели кода на db.py (връзка, модел Book, get_db), main.py (POST /books с параметър title и код 201, GET /books/{book_id} с 404) и test_main.py. Тестовете трябва да ползват временна SQLite база в паметта, а не файла club.db. Провери добавяне с четене и това, че всеки тест започва с празна база.\nПодсказка: app.dependency_overrides заменя get_db. За базата в паметта ползвай StaticPool и check_same_thread False. Във fixture създай таблиците преди yield и ги изтрий след него. За тази задача инсталирай и sqlalchemy: pip install sqlalchemy."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "# test_z5.py\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\napp = FastAPI()\nnotes = {1: \"Купи маркери\"}\n\n@app.delete(\"/notes/{note_id}\", status_code=204)\ndef delete_note(note_id: int):\n    if note_id not in notes:\n        raise HTTPException(status_code=404, detail=\"Note not found\")\n    del notes[note_id]\n\ndef test_delete_twice():\n    client = TestClient(app)\n    first = client.delete(\"/notes/1\")\n    assert first.status_code == 204 and first.content == b\"\"\n    second = client.delete(\"/notes/1\")\n    assert second.status_code == 404\n    assert second.json() == {\"detail\": \"Note not found\"}"
+    },
+    {
+     "type": "text",
+     "text": "Второто изтриване доказва, че първото наистина е махнало бележката. Функцията не връща нищо, защото 204 няма тяло. Изходът е 1 passed."
+    },
+    {
+     "type": "code",
+     "text": "# test_z6.py\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\nfrom fastapi.testclient import TestClient\napp = FastAPI()\nclient = TestClient(app)\noauth2 = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n@app.get(\"/locker\")\ndef locker(token: str = Depends(oauth2)):\n    if token != \"club-token\":\n        raise HTTPException(status_code=401, detail=\"Bad token\")\n    return {\"items\": 3}\n\ndef test_no_token():\n    assert client.get(\"/locker\").status_code == 401\n\ndef test_tokens():\n    bad = client.get(\"/locker\", headers={\"Authorization\": \"Bearer x\"})\n    good = client.get(\"/locker\", headers={\"Authorization\": \"Bearer club-token\"})\n    assert bad.status_code == 401\n    assert good.json() == {\"items\": 3}"
+    },
+    {
+     "type": "text",
+     "text": "OAuth2PasswordBearer взема токена от заглавката. Ако я няма, сам дава 401. Грешния токен отхвърля твоята проверка. Изходът е 2 passed. Типична грешка: заглавка без думата Bearer. Тогава и верният токен дава 401."
+    },
+    {
+     "type": "code",
+     "text": "# db.py\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker\nengine = create_engine(\"sqlite:///club.db\")\nSessionLocal = sessionmaker(bind=engine)\nclass Base(DeclarativeBase):\n    pass\nclass Book(Base):\n    __tablename__ = \"books\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\ndef get_db():\n    with SessionLocal() as db:\n        yield db"
+    },
+    {
+     "type": "code",
+     "text": "# main.py\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom sqlalchemy.orm import Session\nfrom db import Book, get_db\napp = FastAPI()\n\n@app.post(\"/books\", status_code=201)\ndef add_book(title: str, db: Session = Depends(get_db)):\n    book = Book(title=title)\n    db.add(book)\n    db.commit()\n    return {\"id\": book.id, \"title\": book.title}\n\n@app.get(\"/books/{book_id}\")\ndef get_book(book_id: int, db: Session = Depends(get_db)):\n    book = db.get(Book, book_id)\n    if book is None:\n        raise HTTPException(status_code=404, detail=\"Book not found\")\n    return {\"id\": book.id, \"title\": book.title}"
+    },
+    {
+     "type": "code",
+     "text": "# test_main.py\nimport pytest\nfrom fastapi.testclient import TestClient\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom sqlalchemy.pool import StaticPool\nfrom db import Base, get_db\nfrom main import app\nengine = create_engine(\"sqlite://\", poolclass=StaticPool,\n                       connect_args={\"check_same_thread\": False})\nTestSession = sessionmaker(bind=engine)\ndef fake_db():\n    with TestSession() as db:\n        yield db\n@pytest.fixture\ndef client():\n    Base.metadata.create_all(engine)\n    app.dependency_overrides[get_db] = fake_db\n    yield TestClient(app)\n    app.dependency_overrides.clear()\n    Base.metadata.drop_all(engine)"
+    },
+    {
+     "type": "code",
+     "text": "# продължение на test_main.py\ndef test_add_and_read(client):\n    r = client.post(\"/books\", params={\"title\": \"Под игото\"})\n    assert r.status_code == 201\n    assert client.get(\"/books/1\").json() == {\"id\": 1, \"title\": \"Под игото\"}\n\ndef test_starts_empty(client):\n    assert client.get(\"/books/1\").status_code == 404"
+    },
+    {
+     "type": "text",
+     "text": "sqlite:// е база в паметта. StaticPool държи една връзка, затова всички сесии виждат едни и същи таблици. Замяната кара ендпойнтите да получават тестова сесия. След теста таблиците се трият. Изходът е 2 passed. Тук title е параметър в заявката, затова тестът ползва params, а не json. Тестовете не отварят връзка към club.db. За да ползваш приложението извън тестовете, таблицата в него трябва да се създаде с миграция от Alembic."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: какво провери с тестовете",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мина през седем вида проверки: точен отговор, грешен параметър, грешно тяло, документация, изтриване, защитен адрес и база данни. Редът на работа е един и същ: подготвяш състоянието, пращаш заявка, проверяваш кода и тялото.\nОпит за край: избери едно решение и нарочно развали приложението, например махни проверка или смени ключ. Пусни тестовете. Ако пак минават, добави assert, който хваща промяната."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Код",
+      "Кога го видя"
+     ],
+     "rows": [
+      [
+       "200",
+       "Успешно четене"
+      ],
+      [
+       "201",
+       "Добавено растение или книга"
+      ],
+      [
+       "204",
+       "Изтрита бележка, без тяло"
+      ],
+      [
+       "401",
+       "Липсващ или грешен токен"
+      ],
+      [
+       "404",
+       "Няма такава бележка или книга"
+      ],
+      [
+       "422",
+       "Грешен или липсващ параметър и поле"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога в заявката на теста ползваш json и кога params?",
+       "a": "json праща тяло, което отговаря на Pydantic модел. params добавя параметри към адреса, например title в задача 7."
+      },
+      {
+       "q": "Защо след изтриване с код 204 не викаш r.json()?",
+       "a": "Отговорът няма тяло, така че няма JSON за четене. r.json() би дал грешка."
+      },
+      {
+       "q": "Как тестваш, че един параметър е незадължителен в документацията?",
+       "a": "Четеш /openapi.json, намираш параметъра под paths и проверяваш, че required е False."
+      },
+      {
+       "q": "Какво прави app.dependency_overrides[get_db] = fake_db?",
+       "a": "Кара FastAPI да извиква fake_db навсякъде, където ендпойнт зависи от get_db. Кодът в main.py не се променя."
+      },
+      {
+       "q": "Защо чистиш dependency_overrides след теста?",
+       "a": "app е общ обект. Ако замяната остане, други тестове ще я получат, без да я очакват."
+      },
+      {
+       "q": "Тестът очаква 201, а идва 200. Къде търсиш причината?",
+       "a": "В декоратора. Без status_code=201 успешният отговор е 200."
+      },
+      {
+       "q": "Защо тестът в задача 5 изтрива два пъти?",
+       "a": "Първата заявка проверява успеха. Втората доказва, че бележката вече липсва, и проверява отказа 404."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл test_events.py с приложение и тестове. POST /events приема JSON с title (поне 3 знака) и seats (от 1 до 30, с Field ge и le) и връща кода 201. Напиши три теста: успешно създаване, seats равно на 31 (очакваш 422) и липсващ title (очакваш 422). Пусни python -m pytest -q test_events.py. Трябва да видиш 3 passed."
+}

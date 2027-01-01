@@ -1,0 +1,314 @@
+{
+ "id": "programming-137-sat",
+ "slides": [
+  {
+   "title": "Две свързани таблици в едно API",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CRUD с една таблица вече ти е познат. Сега правиш API с две таблици, които са свързани: плейлисти и песни. Всяка песен принадлежи на точно един плейлист. Един плейлист може да има много песни.\nТова се среща постоянно: поръчки и артикули, класове и ученици, албуми и снимки. Ключовете и JOIN ги знаеш от базите данни. Тук ги ползваш от Python, през ORM."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "db.add(obj) слага нов обект в сесията. Записът в базата става при db.commit().",
+      "db.refresh(obj) зарежда обекта отново от базата, заедно с генерирания id.",
+      "db.get(Model, id) търси по първичен ключ и връща обект или None.",
+      "db.query(Model).filter(...).all() връща списък, а .first() връща един обект или None.",
+      "Depends(get_db) дава на всяка заявка нова сесия и я затваря накрая."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Таблица",
+      "Колони",
+      "Връзка"
+     ],
+     "rows": [
+      [
+       "playlist",
+       "id, title",
+       "има много песни"
+      ],
+      [
+       "song",
+       "id, title, seconds, playlist_id",
+       "playlist_id сочи към playlist.id"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Колоната playlist_id е външен ключ (foreign key). Базата не приема песен, чийто playlist_id не съществува в таблицата playlist. Така няма „сираци“: песни без плейлист.\nНакрая API-то ще прави пет неща: създава плейлист, добавя песен в него, показва песните му, показва всички песни с името на плейлиста и трие празен плейлист."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В коя от двете таблици стои външният ключ и защо?",
+       "a": "В song. Всяка песен сочи към един плейлист, затова пази неговото id. Плейлистът не може да побере много id-та в една колона."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Базата и моделите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Трябват ти Python 3.10 или по-нов и работещ PostgreSQL. Отвори терминал в нова папка. Инсталирай пакетите и създай празна база. psql ще поиска паролата на потребителя postgres."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn sqlmodel psycopg2-binary\npsql -U postgres -h localhost -c \"CREATE DATABASE music_db;\""
+    },
+    {
+     "type": "text",
+     "text": "При успех psql отговаря с CREATE DATABASE. Сега създай файл playlists.py и напиши първата част. В DATABASE_URL думата postgres след двоеточието е паролата. Смени я с твоята."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Depends, HTTPException\nfrom sqlmodel import SQLModel, Field, Session, create_engine\n\nDATABASE_URL = \"postgresql://postgres:postgres@localhost:5432/music_db\"\nengine = create_engine(DATABASE_URL, echo=True)\n\nclass Playlist(SQLModel, table=True):\n    id: int | None = Field(default=None, primary_key=True)\n    title: str\n\nclass Song(SQLModel, table=True):\n    id: int | None = Field(default=None, primary_key=True)\n    title: str\n    seconds: int\n    playlist_id: int = Field(foreign_key=\"playlist.id\")\n\nclass PlaylistIn(SQLModel):\n    title: str\n\nclass SongIn(SQLModel):\n    title: str\n    seconds: int"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда внасят нужното от FastAPI и SQLModel.\nengine управлява връзките с базата. echo=True печата всеки SQL в терминала.\nPlaylist и Song имат table=True, значи са истински таблици. Името на таблицата е името на класа с малки букви.\nforeign_key=\"playlist.id\" се пише като таблица.колона. Затова playlist е с малка буква.\nPlaylistIn и SongIn са само за входа. В тях няма id, защото го дава базата. В SongIn няма и playlist_id: ще го вземем от адреса."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо SongIn не съдържа playlist_id?",
+       "a": "Плейлистът вече е посочен в пътя /playlists/{playlist_id}/songs. Ако го приемаш и в тялото, двете стойности може да си противоречат."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Създаване на плейлист и песни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави под моделите сесията, приложението и първия endpoint."
+    },
+    {
+     "type": "code",
+     "text": "def get_db():\n    with Session(engine) as session:\n        yield session\n\nSQLModel.metadata.create_all(engine)\napp = FastAPI()\n\n@app.post(\"/playlists\", status_code=201)\ndef add_playlist(data: PlaylistIn, db: Session = Depends(get_db)):\n    playlist = Playlist(**data.model_dump())\n    db.add(playlist)\n    db.commit()\n    db.refresh(playlist)\n    return playlist"
+    },
+    {
+     "type": "text",
+     "text": "get_db отваря сесия, подава я с yield и with я затваря след заявката.\ncreate_all създава таблиците, които липсват. Стои след моделите, за да ги познава.\nmodel_dump() прави речник от входа, а ** го разпъва в аргументи: Playlist(title=...).\nСледват трите познати стъпки: add, commit, refresh.\nСега добави endpoint за песен."
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/playlists/{playlist_id}/songs\", status_code=201)\ndef add_song(playlist_id: int, data: SongIn, db: Session = Depends(get_db)):\n    if db.get(Playlist, playlist_id) is None:\n        raise HTTPException(status_code=404, detail=\"Playlist not found\")\n    song = Song(**data.model_dump(), playlist_id=playlist_id)\n    db.add(song)\n    db.commit()\n    db.refresh(song)\n    return song"
+    },
+    {
+     "type": "text",
+     "text": "Новото тук е проверката на „родителя“. Преди да създадеш песен, търсиш плейлиста. Ако го няма, връщаш ясен 404.\nplaylist_id=playlist_id закача песента за плейлиста от адреса.\nПусни сървъра и отвори http://127.0.0.1:8000/docs. В терминала трябва да има CREATE TABLE за двете таблици."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn playlists:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Опит: с Try it out създай плейлист с тяло {\"title\": \"Тренировка\"}. После два пъти извикай add_song с playlist_id 1 и телата по-долу."
+    },
+    {
+     "type": "code",
+     "text": "{\"title\": \"Старт\", \"seconds\": 180}\n{\"title\": \"Финал\", \"seconds\": 240}\n\nОтговор за първата песен (201):\n{\"id\": 1, \"title\": \"Старт\", \"seconds\": 180, \"playlist_id\": 1}"
+    },
+    {
+     "type": "text",
+     "text": "Редът на ключовете в отговора при теб може да е различен. Това не е грешка.\nОще един опит: прати песен към playlist_id 99. Получаваш 404 и {\"detail\": \"Playlist not found\"}."
+    }
+   ]
+  },
+  {
+   "title": "Четене на песните и JOIN",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо искаш песните на един плейлист. Добави в края на файла:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/playlists/{playlist_id}/songs\")\ndef playlist_songs(playlist_id: int, db: Session = Depends(get_db)):\n    if db.get(Playlist, playlist_id) is None:\n        raise HTTPException(status_code=404, detail=\"Playlist not found\")\n    query = db.query(Song).filter(Song.playlist_id == playlist_id)\n    return query.order_by(Song.id).all()"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за плейлиста пак е важна. Без нея несъществуващ плейлист и празен плейлист дават един и същ отговор: [].\nfilter оставя само песните с този playlist_id. Това е WHERE в SQL.\norder_by(Song.id) пази реда еднакъв при всяка заявка.\nquery само описва заявката. SQL тръгва чак при .all()."
+    },
+    {
+     "type": "code",
+     "text": "GET /playlists/1/songs  ->  200\n[\n  {\"id\": 1, \"title\": \"Старт\", \"seconds\": 180, \"playlist_id\": 1},\n  {\"id\": 2, \"title\": \"Финал\", \"seconds\": 240, \"playlist_id\": 1}\n]"
+    },
+    {
+     "type": "text",
+     "text": "Числото 1 в playlist_id не говори нищо на човек. Искаш името на плейлиста до всяка песен. Това е работа за JOIN."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/songs\")\ndef all_songs(db: Session = Depends(get_db)):\n    rows = (\n        db.query(Song, Playlist)\n        .join(Playlist, Song.playlist_id == Playlist.id)\n        .order_by(Song.id)\n        .all()\n    )\n    return [{\"song\": s.title, \"playlist\": p.title} for s, p in rows]"
+    },
+    {
+     "type": "text",
+     "text": "query(Song, Playlist) иска по два обекта на ред.\njoin казва по кое условие се сдвояват: playlist_id на песента е равно на id на плейлиста.\nВсеки ред в rows е двойка. Цикълът я разделя на s и p и прави речник с двете имена."
+    },
+    {
+     "type": "code",
+     "text": "GET /songs  ->  200\n[\n  {\"song\": \"Старт\", \"playlist\": \"Тренировка\"},\n  {\"song\": \"Финал\", \"playlist\": \"Тренировка\"}\n]"
+    },
+    {
+     "type": "text",
+     "text": "Опит: извикай /songs и намери в терминала реда с JOIN playlist ON. Това е SQL, който ORM написа вместо теб."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "GET /songs"
+      },
+      {
+       "title": "Сесия",
+       "text": "get_db я отваря"
+      },
+      {
+       "title": "SQL",
+       "text": "SELECT с JOIN"
+      },
+      {
+       "title": "Двойки",
+       "text": "(Song, Playlist)"
+      },
+      {
+       "title": "JSON",
+       "text": "име на песен и плейлист"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: триене на плейлист",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега добави DELETE /playlists/{playlist_id} по тези правила:\nАко плейлистът не съществува, върни 404.\nАко в него има поне една песен, върни 400 с текст Playlist is not empty.\nАко е празен, изтрий го и върни {\"ok\": true}.\nПодсказка: за да разбереш дали има песни, не ти трябват всички. Стига първата.\nОпитай 5 минути, преди да гледаш решението отдолу."
+    },
+    {
+     "type": "code",
+     "text": "# Тук напиши твоя вариант, после сравни"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Има ли плейлист?",
+       "text": "не: 404"
+      },
+      {
+       "title": "Има ли песни?",
+       "text": "да: 400"
+      },
+      {
+       "title": "Изтриване",
+       "text": "delete и commit"
+      },
+      {
+       "title": "Отговор",
+       "text": "ok: true"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение:"
+    },
+    {
+     "type": "code",
+     "text": "@app.delete(\"/playlists/{playlist_id}\")\ndef delete_playlist(playlist_id: int, db: Session = Depends(get_db)):\n    playlist = db.get(Playlist, playlist_id)\n    if playlist is None:\n        raise HTTPException(status_code=404, detail=\"Playlist not found\")\n    song = db.query(Song).filter(Song.playlist_id == playlist_id).first()\n    if song is not None:\n        raise HTTPException(status_code=400, detail=\"Playlist is not empty\")\n    db.delete(playlist)\n    db.commit()\n    return {\"ok\": True}"
+    },
+    {
+     "type": "text",
+     "text": "db.get намира плейлиста. Без него няма какво да триеш.\n.first() връща една песен или None. Ако върне песен, спираш с 400.\ndb.delete отбелязва обекта за триене, а commit го изпълнява.\nПроверка: създай втори плейлист с име Празен. Той получава id 2, ако следваш стъпките на чиста база."
+    },
+    {
+     "type": "code",
+     "text": "DELETE /playlists/1  ->  400 {\"detail\": \"Playlist is not empty\"}\nDELETE /playlists/2  ->  200 {\"ok\": true}\nDELETE /playlists/2  ->  404 {\"detail\": \"Playlist not found\"}"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверката за песни е преди db.delete?",
+       "a": "За да върнеш разбираем отговор. Без нея базата отказва триенето заради външния ключ и клиентът получава 500."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: външен ключ. Опит: махни временно двата реда с проверката в add_song и прати песен към плейлист 99. Клиентът получава 500 Internal Server Error. В терминала има това:"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.IntegrityError: (psycopg2.errors.ForeignKeyViolation)\ninsert or update on table \"song\" violates foreign key constraint\n\"song_playlist_id_fkey\"\nDETAIL:  Key (playlist_id)=(99) is not present in table \"playlist\"."
+    },
+    {
+     "type": "text",
+     "text": "Базата пази данните, но съобщението не стига до клиента. Оправяне: върни проверката с 404.\nГрешка 2: ново поле в модела. Опит: добави в Song реда rating: int | None = None и извикай GET /songs."
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedColumn)\ncolumn song.rating does not exist"
+    },
+    {
+     "type": "text",
+     "text": "create_all създава липсващи таблици. Не променя вече създадените. В истински проект правиш миграция с Alembic. Тук махни реда и всичко тръгва пак.\nГрешка 3: грешен тип на входа. Прати {\"title\": \"Х\", \"seconds\": \"три\"}. Отговорът е 422. В него loc сочи към body и seconds, а msg е:"
+    },
+    {
+     "type": "code",
+     "text": "Input should be a valid integer, unable to parse string as an integer"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: прати число без кавички.\nГрешка 4: връзката с базата. Тези две съобщения излизат още при старта, защото create_all се свързва веднага."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "FATAL: database \"music_db\" does not exist: създай базата с CREATE DATABASE music_db;",
+      "FATAL: password authentication failed for user \"postgres\": поправи паролата в DATABASE_URL."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Добавяш поле в модел и получаваш column ... does not exist. Защо рестартът не помага?",
+       "a": "create_all пропуска таблиците, които вече съществуват. Колоната се добавя с миграция."
+      },
+      {
+       "q": "Къде търсиш причината при отговор 500?",
+       "a": "В терминала на uvicorn. Там е пълният traceback. Започни от последните редове и търси името на грешката."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави DELETE /songs/{song_id}: 404 с текст Song not found, ако песента липсва, иначе я изтрий и върни {\"ok\": true}. Изтрий всички песни от плейлист 1, после изтрий самия плейлист. Накрая провери с GET /playlists/1/songs, че отговорът е 404."
+}

@@ -1,0 +1,215 @@
+{
+ "id": "programming-141-sun",
+ "slides": [
+  {
+   "title": "Клуб със събития: задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правиш API за клуб. Има три роли: member (член), trainer (треньор) и admin. Входът вече го знаеш, затова тук токените се печатат от малък скрипт. Спри стария сървър с Ctrl+C, направи нова папка и създай двата файла."
+    },
+    {
+     "type": "code",
+     "text": "# club.py\nimport jwt\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\nfrom pydantic import BaseModel, Field\n\nSECRET_KEY = \"klubna-taina-za-uprazhneniya-2027-abc\"\nALGORITHM = \"HS256\"\n\napp = FastAPI()\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"login\")\n\ndef get_current_user(token: str = Depends(oauth2_scheme)):\n    try:\n        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    except jwt.InvalidTokenError:\n        raise HTTPException(status_code=401, detail=\"Невалиден токен\")"
+    },
+    {
+     "type": "code",
+     "text": "# make_tokens.py\nfrom datetime import datetime, timedelta, timezone\nimport jwt\nfrom club import SECRET_KEY, ALGORITHM\n\npeople = {\"mira\": \"member\", \"coach\": \"trainer\",\n          \"petya\": \"trainer\", \"boss\": \"admin\"}\n\nfor name, role in people.items():\n    exp = datetime.now(timezone.utc) + timedelta(hours=2)\n    data = {\"sub\": name, \"role\": role, \"exp\": exp}\n    print(name, jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM))"
+    },
+    {
+     "type": "text",
+     "text": "Изпълни python make_tokens.py и запази токените в променливи: $MIRA, $COACH, $PETYA, $BOSS. После пусни python -m uvicorn club:app --reload. Всеки нов код добавяй най-долу в club.py, освен ако задачата казва друго."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. GET /profile връща името и ролята от токена.\nПодсказка: нужна е само зависимостта get_current_user.\nЗадача 2. GET /schedule връща графика {\"monday\": \"17:00\", \"friday\": \"18:30\"}. Достъп имат trainer и admin.\nПодсказка: нова зависимост require_staff и операторът not in.\nЗадача 3. Изтеклият токен да дава съобщение „Токенът е изтекъл“.\nПодсказка: ExpiredSignatureError се хваща преди InvalidTokenError.\nЗадача 4. POST /events създава събитие с title и seats (брой места, по-голям от 0). Право имат trainer и admin. Полето trainer идва от токена. Отговорът е 201.\nПодсказка: Field(gt=0) и status_code=201 в декоратора."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4: профил, роли, срок",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Payload-ът вече съдържа всичко нужно, затова не търсиш никъде другаде."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/profile\")\ndef profile(user: dict = Depends(get_current_user)):\n    return {\"name\": user[\"sub\"], \"role\": user[\"role\"]}"
+    },
+    {
+     "type": "text",
+     "text": "С $MIRA отговорът е {\"name\":\"mira\",\"role\":\"member\"}.\nРешение 2. Зависимостта пропуска две роли. user.get връща None при липсваща роля, а None не е в списъка, така че пак следва 403."
+    },
+    {
+     "type": "code",
+     "text": "def require_staff(user: dict = Depends(get_current_user)):\n    if user.get(\"role\") not in (\"trainer\", \"admin\"):\n        raise HTTPException(status_code=403, detail=\"Само за треньори\")\n    return user\n\n@app.get(\"/schedule\")\ndef schedule(user: dict = Depends(require_staff)):\n    return {\"monday\": \"17:00\", \"friday\": \"18:30\"}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Замени старата get_current_user на същото място. Не пиши втора функция най-долу: маршрутите над нея ще продължат да ползват старата."
+    },
+    {
+     "type": "code",
+     "text": "def get_current_user(token: str = Depends(oauth2_scheme)):\n    try:\n        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    except jwt.ExpiredSignatureError:\n        raise HTTPException(status_code=401, detail=\"Токенът е изтекъл\")\n    except jwt.InvalidTokenError:\n        raise HTTPException(status_code=401, detail=\"Невалиден токен\")"
+    },
+    {
+     "type": "text",
+     "text": "За проба копирай make_tokens.py като old_token.py, остави един токен и сложи exp = datetime.now(timezone.utc) - timedelta(minutes=1). Заявка към /profile с него дава 401 и новото съобщение.\nРешение 4. Клиентът изпраща само заглавие и места. Кой води събитието решава сървърът според токена."
+    },
+    {
+     "type": "code",
+     "text": "events = {}\n\nclass EventData(BaseModel):\n    title: str\n    seats: int = Field(gt=0)\n\n@app.post(\"/events\", status_code=201)\ndef create_event(data: EventData, user: dict = Depends(require_staff)):\n    event_id = len(events) + 1\n    events[event_id] = {\"id\": event_id, \"title\": data.title,\n                        \"seats\": data.seats, \"trainer\": user[\"sub\"],\n                        \"participants\": []}\n    return events[event_id]"
+    },
+    {
+     "type": "text",
+     "text": "len(events) + 1 върши работа тук, защото събития не се трият. Направи event.json със съдържание {\"title\": \"Шах\", \"seats\": 1} и пусни заявката:"
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -X POST http://127.0.0.1:8000/events -H \"Authorization: Bearer $COACH\" -H \"Content-Type: application/json\" -d \"@event.json\""
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 201 Created\n{\"id\":1,\"title\":\"Шах\",\"seats\":1,\"trainer\":\"coach\",\"participants\":[]}"
+    }
+   ]
+  },
+  {
+   "title": "По-трудните: задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. POST /events/{event_id}/join записва текущия потребител за събитие. Всеки с валиден токен може да се запише. Несъществуващо събитие дава 404. Второ записване на същото име дава 409. Пълно събитие също дава 409. Двата случая с 409 да имат различни съобщения.\nПодсказка: participants е списък. Провери с in и сравни len със seats. Помисли коя проверка е първа.\nЗадача 6. GET /events/{event_id}/participants връща списъка със записаните. Виждат го само треньорът на точно това събитие и admin. Друг треньор получава 403.\nПодсказка: ролята trainer не стига. Сравни event[\"trainer\"] със sub. Търсенето на събитие с 404 ти трябва за втори път, затова го изнеси във функция.\nЗадача 7. POST /users/{name}/block, достъпен само за admin, блокира потребител. След това старият токен на блокирания спира да работи за всички защитени маршрути и дава 403. Администраторът не може да блокира себе си (400).\nПодсказка: множество blocked = set(). Проверката е на едно място, през което минават всички защитени маршрути."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Код",
+      "Кога го връщаш тук"
+     ],
+     "rows": [
+      [
+       "400",
+       "Заявка, която няма смисъл: admin блокира себе си"
+      ],
+      [
+       "401",
+       "Липсващ, невалиден или изтекъл токен"
+      ],
+      [
+       "403",
+       "Известен потребител без право"
+      ],
+      [
+       "404",
+       "Няма такова събитие"
+      ],
+      [
+       "409",
+       "Конфликт с текущото състояние: вече записано име или няма места"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Преди да гледаш решенията, напиши за всяка задача поне една заявка, която трябва да успее, и една, която трябва да бъде отказана. Проверка, която пробваш само с admin, не доказва нищо за останалите."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7: записване и блокиране",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решения 5 и 6. Функцията find_event не е зависимост. Тя е обикновена функция, която спестява повторение."
+    },
+    {
+     "type": "code",
+     "text": "def find_event(event_id: int):\n    event = events.get(event_id)\n    if event is None:\n        raise HTTPException(status_code=404, detail=\"Няма такова събитие\")\n    return event\n\n@app.post(\"/events/{event_id}/join\")\ndef join_event(event_id: int, user: dict = Depends(get_current_user)):\n    event = find_event(event_id)\n    if user[\"sub\"] in event[\"participants\"]:\n        raise HTTPException(status_code=409, detail=\"Записването вече е направено\")\n    if len(event[\"participants\"]) >= event[\"seats\"]:\n        raise HTTPException(status_code=409, detail=\"Няма свободни места\")\n    event[\"participants\"].append(user[\"sub\"])\n    return {\"joined\": event_id}\n\n@app.get(\"/events/{event_id}/participants\")\ndef participants(event_id: int, user: dict = Depends(get_current_user)):\n    event = find_event(event_id)\n    if event[\"trainer\"] != user[\"sub\"] and user.get(\"role\") != \"admin\":\n        raise HTTPException(status_code=403, detail=\"Не водиш това събитие\")\n    return event[\"participants\"]"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за повторно записване е преди тази за местата. Така записаният в пълно събитие получава точното съобщение.\nСъбитията са в паметта и изчезват при всеки запис на club.py. Затова първо пусни пак POST /events с $COACH. После запиши $MIRA: {\"joined\":1}. Повторно: 409. С $PETYA също 409, защото мястото е едно. Списъкът с $COACH дава [\"mira\"], а с $PETYA дава 403."
+    },
+    {
+     "type": "text",
+     "text": "Решение 7. Първо замени get_current_user на мястото ѝ и сложи blocked = set() точно над нея."
+    },
+    {
+     "type": "code",
+     "text": "blocked = set()\n\ndef get_current_user(token: str = Depends(oauth2_scheme)):\n    try:\n        user = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    except jwt.ExpiredSignatureError:\n        raise HTTPException(status_code=401, detail=\"Токенът е изтекъл\")\n    except jwt.InvalidTokenError:\n        raise HTTPException(status_code=401, detail=\"Невалиден токен\")\n    if user[\"sub\"] in blocked:\n        raise HTTPException(status_code=403, detail=\"Профилът е блокиран\")\n    return user"
+    },
+    {
+     "type": "text",
+     "text": "После добави най-долу:"
+    },
+    {
+     "type": "code",
+     "text": "def require_admin(user: dict = Depends(get_current_user)):\n    if user.get(\"role\") != \"admin\":\n        raise HTTPException(status_code=403, detail=\"Само за администратор\")\n    return user\n\n@app.post(\"/users/{name}/block\")\ndef block_user(name: str, admin: dict = Depends(require_admin)):\n    if name == admin[\"sub\"]:\n        raise HTTPException(status_code=400, detail=\"Не можеш да блокираш себе си\")\n    blocked.add(name)\n    return {\"blocked\": name}"
+    },
+    {
+     "type": "text",
+     "text": "Токенът на блокирания още е подписан вярно и не е изтекъл. Сървърът обаче пази свой списък и го проверява при всяка заявка. Опит: блокирай mira с $BOSS и после извикай /profile с $MIRA. Очакваш 403."
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -X POST http://127.0.0.1:8000/users/mira/block -H \"Authorization: Bearer $BOSS\""
+    }
+   ]
+  },
+  {
+   "title": "Проверка на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини през въпросите, без да гледаш кода. Първо кажи отговора на глас, после отвори решението. Ако някъде се колебаеш, пусни съответната заявка и виж какво връща сървърът."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Зависимост без запис: get_current_user отговаря на въпроса „кой пита“.",
+      "Зависимост с роля: require_staff и require_admin отговарят на въпроса „с каква роля“.",
+      "Проверка в маршрута: собственост и състояние, например водещ на събитие или свободни места.",
+      "Всичко, което решава права, идва от токена или от данни на сървъра, не от тялото на заявката."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо trainer в EventData би бил проблем?",
+       "a": "Клиентът щеше да избира сам стойността и можеше да запише събитие на чуждо име. Затова водещият идва от sub в токена."
+      },
+      {
+       "q": "Какво става, ако InvalidTokenError стои преди ExpiredSignatureError?",
+       "a": "ExpiredSignatureError е подвид на InvalidTokenError, така че първият блок ще го хване. Кодът пак е 401, но съобщението за изтекъл токен никога няма да се покаже."
+      },
+      {
+       "q": "petya е trainer. Защо получава 403 за участниците в събитие на coach?",
+       "a": "Ролята е правилна, но събитието се води от друго име. Проверката сравнява event[\"trainer\"] със sub."
+      },
+      {
+       "q": "mira изпраща POST /events с валидно тяло. Какъв е кодът?",
+       "a": "403. Токенът е валиден, но ролята member не е в списъка на require_staff."
+      },
+      {
+       "q": "Защо новата get_current_user трябва да замени старата на същото място?",
+       "a": "Depends(get_current_user) взема функцията в момента, в който се дефинира маршрутът или зависимостта. Функция със същото име, написана по-надолу, не сменя вече дефинираните."
+      },
+      {
+       "q": "Защо блокирането действа веднага, а смяната на роля в базата не действа върху стар токен?",
+       "a": "Списъкът blocked се проверява на сървъра при всяка заявка. Ролята в require_staff и require_admin се чете от токена, записана при издаването му."
+      },
+      {
+       "q": "Какво става с блокираните след рестарт на сървъра?",
+       "a": "Множеството blocked е в паметта и се изпразва. За трайно блокиране информацията трябва да е в базата данни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави DELETE /events/{event_id}/join, с който текущият потребител се отписва от събитие. Несъществуващо събитие дава 404. Ако името не е в списъка, върни 409 с ясно съобщение. След отписване мястото се освобождава. Провери с едно място: записва се $MIRA, $PETYA получава 409, $MIRA се отписва и тогава $PETYA успява."
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-167",
+ "title": "Фонови задачи",
+ "course": "programming",
+ "words": 987,
+ "why": "",
+ "sources": [
+  {
+   "title": "Background Tasks API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Background_Tasks_API",
+   "used": false
+  },
+  {
+   "title": "FastAPI, add long tasks to buffer and process them one by one, while maintaining server responsiveness",
+   "url": "https://stackoverflow.com/questions/68542054/fastapi-add-long-tasks-to-buffer-and-process-them-one-by-one-while-maintaining",
+   "used": true
+  },
+  {
+   "title": "Asynchronous I/O",
+   "url": "https://en.wikipedia.org/wiki/Asynchronous_I/O",
+   "used": false
+  },
+  {
+   "title": "Background tasks with hosted services in ASP.NET Core | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-11.0",
+   "used": true
+  },
+  {
+   "title": "FastAPI Background Tasks: BackgroundTasks vs Celery vs ARQ · OneEnv",
+   "url": "https://blog.oneenv.io/articles/fastapi-background-tasks-backgroundtasks-vs-celery-vs-arq",
+   "used": true
+  },
+  {
+   "title": "Asynchronous JavaScript - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "conveyor-belt",
+   "caption": "Лента, която превозва товари, докато работниците изпълняват други задачи, символизирайки паралелната обработка.",
+   "search": "Conveyor belt",
+   "by": "HH58",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Heimat-_und_Braunkohlemuseum_Steinberg_am_See_-_F%C3%B6rderbandger%C3%BCst_BBI.jpg"
+  },
+  {
+   "id": "printing-press",
+   "caption": "Машина, която печата документи в фонов режим, докато операторът подготвя следната партида.",
+   "search": "Printing press",
+   "by": "Bubo",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Iserlohn-Druckpresse1-Bubo.JPG"
+  },
+  {
+   "id": "post-office",
+   "caption": "Място, където писмата се обработват и изпращат, без да спират работата на служителите, приемащи нови.",
+   "search": "Post office",
+   "by": "P199",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Postal_facility_interior.JPG"
+  }
+ ],
+ "sentences": []
+}

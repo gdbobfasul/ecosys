@@ -1,0 +1,6 @@
+- Background Tasks API - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Background_Tasks_API
++ FastAPI, add long tasks to buffer and process them one by one, while maintaining server responsiveness  https://stackoverflow.com/questions/68542054/fastapi-add-long-tasks-to-buffer-and-process-them-one-by-one-while-maintaining
+- Asynchronous I/O  https://en.wikipedia.org/wiki/Asynchronous_I/O
++ Background tasks with hosted services in ASP.NET Core | Microsoft Learn  https://learn.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-11.0
++ FastAPI Background Tasks: BackgroundTasks vs Celery vs ARQ · OneEnv  https://blog.oneenv.io/articles/fastapi-background-tasks-backgroundtasks-vs-celery-vs-arq
+- Asynchronous JavaScript - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS

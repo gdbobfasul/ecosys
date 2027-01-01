@@ -1,0 +1,188 @@
+{
+ "id": "programming-144-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: адреси, настройка, preflight",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Темата е малка библиотека. Спри сървърите от предишния проект с Ctrl+C. Направи нова папка library, а в нея празна папка page. Опитай всяка задача, преди да отвориш решението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (лесна). Страницата е на http://localhost:3000. Кои от тези адреси са със същия origin?\nа) http://localhost:3000/books?page=2\nб) https://localhost:3000\nв) http://127.0.0.1:3000\nг) http://localhost:3001\nОтделно: еднакъв ли е origin-ът на https://example.com и https://example.com:443?\nПодсказка: гледай само протокол, хост и порт. Всеки протокол има порт по подразбиране."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. В library/library.py направи GET /books с незадължителен параметър author. Книгите са Dune (Herbert) и Emma (Austen). Само страницата на http://localhost:3000 да има достъп, и то само с GET. Провери заглавката с curl.exe.\nПодсказка: параметър със стойност по подразбиране None идва от частта след въпросителния знак."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Кои заявки към друг origin предизвикват preflight?\nа) GET без допълнителни заглавки\nб) POST с Content-Type: application/json\nв) DELETE\nг) GET със заглавка Authorization\nд) POST с тяло new URLSearchParams({ title: 'Dune' })\nПодсказка: „прости“ са GET, HEAD и POST без специални заглавки. При Content-Type простите стойности са три, и JSON не е сред тях."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Със същия origin е само а). Пътят и параметрите не участват. При б) е различен протоколът, при в) хостът, при г) портът. https://example.com и https://example.com:443 са еднакви, защото 443 е портът по подразбиране за https.\nМожеш да провериш в конзолата на браузъра:"
+    },
+    {
+     "type": "code",
+     "text": "new URL('https://example.com:443/a').origin\n// 'https://example.com'\nnew URL('http://localhost:3000/books?page=2').origin\n// 'http://localhost:3000'"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Файлът library.py:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=['http://localhost:3000'],\n    allow_methods=['GET'],\n)\n\nbooks = [\n    {'title': 'Dune', 'author': 'Herbert'},\n    {'title': 'Emma', 'author': 'Austen'},\n]\n\n@app.get('/books')\ndef list_books(author: str | None = None):\n    if author is None:\n        return books\n    return [b for b in books if b['author'] == author]"
+    },
+    {
+     "type": "code",
+     "text": "uvicorn library:app --reload\n\n# във втори терминал\ncurl.exe -i -H \"Origin: http://localhost:3000\" \"http://localhost:8000/books?author=Austen\""
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 200 OK\n...\ncontent-type: application/json\naccess-control-allow-origin: http://localhost:3000\nvary: Origin\n\n[{\"title\":\"Emma\",\"author\":\"Austen\"}]"
+    },
+    {
+     "type": "text",
+     "text": "Без author връща и двете книги. allow_headers не е нужен, защото засега страницата не праща специални заглавки.\nЗадача 3. Preflight има при б), в) и г). При а) и д) няма. URLSearchParams се праща като application/x-www-form-urlencoded, а това е проста стойност. Липсата на preflight не значи, че отговорът може да се чете. Заглавката Access-Control-Allow-Origin пак е нужна."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: проверки и скрити грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Изпрати ръчно preflight с curl.exe: попитай дали страницата на порт 3000 може да прави DELETE на /books. Какъв е отговорът? Промени настройката така, че да е разрешено, и провери пак.\nПодсказка: методът е OPTIONS. Трябват заглавките Origin и Access-Control-Request-Method."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Добави защитен маршрут GET /me. Приема Bearer токен demo-token (учебен заместител на истински JWT) и връща потребител maria. Извикай го от конзолата на страница на порт 3000. Ще се появи CORS грешка. Намери причината.\nЗа страницата пусни в папка page:"
+    },
+    {
+     "type": "code",
+     "text": "python -m http.server 3000"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:3000, натисни F12 и избери Console.\nПодсказка: коя нова заглавка праща заявката и разрешена ли е?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Напиши в конзолата функция apiGet(path). Тя връща данните при успех. При HTTP грешка връща текст със статуса. Когато няма достъпен отговор, връща друг текст. Пробвай я с /books, с /nothing и при спрян сървър.\nПодсказка: try/catch хваща едното, response.ok другото."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7 (трудна). Добави този маршрут в library.py:"
+    },
+    {
+     "type": "code",
+     "text": "ratings = {'dune': [5, 4, 5], 'emma': []}\n\n@app.get('/books/{slug}/rating')\ndef rating(slug: str):\n    marks = ratings[slug]\n    return {'average': round(sum(marks) / len(marks), 2)}"
+    },
+    {
+     "type": "text",
+     "text": "За dune работи. За emma конзолата говори за CORS, а настройката е вярна. Обясни защо и поправи маршрута. Помисли и за непозната книга.\nПодсказка: отвори терминала на uvicorn."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Командата (на един ред):"
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -X OPTIONS http://localhost:8000/books -H \"Origin: http://localhost:3000\" -H \"Access-Control-Request-Method: DELETE\""
+    },
+    {
+     "type": "text",
+     "text": "Отговорът е 400 Bad Request с текст Disallowed CORS method. Смени реда на allow_methods=['GET', 'DELETE'], запази и пусни пак. Сега е 200 OK с текст OK, а в access-control-allow-methods са GET и DELETE. Това разрешава само въпроса. Маршрут за DELETE /books няма, така че истинска заявка би върнала 405.\nЗадача 5. Добави най-отдолу в library.py:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, HTTPException\nfrom fastapi.security import HTTPBearer, HTTPAuthorizationCredentials\n\nsecurity = HTTPBearer()\n\n@app.get('/me')\ndef me(cred: HTTPAuthorizationCredentials = Depends(security)):\n    if cred.credentials != 'demo-token':\n        raise HTTPException(status_code=401, detail='Невалиден токен')\n    return {'username': 'maria'}"
+    },
+    {
+     "type": "code",
+     "text": "const r = await fetch('http://localhost:8000/me',\n  { headers: { Authorization: 'Bearer demo-token' } });\nawait r.json();"
+    },
+    {
+     "type": "text",
+     "text": "Първо preflight заявката връща 400 (Disallowed CORS headers). Добави в add_middleware реда allow_headers=['Authorization'], и конзолата показва {username: 'maria'}.\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "async function apiGet(path) {\n  let response;\n  try {\n    response = await fetch('http://localhost:8000' + path);\n  } catch {\n    return 'Няма достъпен отговор: спрян сървър или CORS';\n  }\n  if (!response.ok) return `HTTP грешка ${response.status}`;\n  return await response.json();\n}\n\nawait apiGet('/books');"
+    },
+    {
+     "type": "text",
+     "text": "/books връща масив с двете книги. /nothing връща „HTTP грешка 404“. При спрян сървър идва текстът от catch.\nЗадача 7. За emma има деление на нула, а за непозната книга KeyError. И двете са необработени грешки. Отговорът 500 излиза без CORS заглавки и браузърът го скрива. Поправка:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get('/books/{slug}/rating')\ndef rating(slug: str):\n    if slug not in ratings:\n        raise HTTPException(status_code=404, detail='Няма такава книга')\n    marks = ratings[slug]\n    if not marks:\n        return {'average': None}\n    return {'average': round(sum(marks) / len(marks), 2)}"
+    },
+    {
+     "type": "text",
+     "text": "Сега apiGet('/books/dune/rating') дава average 4.67, а за emma average е null. За непозната книга идва „HTTP грешка 404“. HTTPException е обработена грешка, затова отговорът ѝ получава CORS заглавките."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после провери. Ако някой отговор куца, повтори съответната задача с curl.exe или в конзолата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кои три неща определят един origin?",
+       "a": "Протоколът, хостът и портът. Пътят и параметрите не участват."
+      },
+      {
+       "q": "Къде се дава разрешението за четене на отговора: в страницата или в сървъра?",
+       "a": "В сървъра, чрез заглавката Access-Control-Allow-Origin. В FastAPI я добавя CORSMiddleware."
+      },
+      {
+       "q": "curl.exe показва данните, а страницата не. Възможно ли е?",
+       "a": "Да. CORS се прилага от браузъра. curl не прави тази проверка."
+      },
+      {
+       "q": "Какво пита браузърът с preflight заявката?",
+       "a": "Дали този origin може да използва дадения метод и дадените заглавки. Заявката е с метод OPTIONS."
+      },
+      {
+       "q": "OPTIONS връща 400. Кои три настройки проверяваш?",
+       "a": "allow_origins, allow_methods и allow_headers. Текстът на отговора казва кое е отказано: origin, method или headers."
+      },
+      {
+       "q": "Защо GET с Authorization има preflight?",
+       "a": "Authorization не е сред простите заглавки. Затова браузърът първо пита за разрешение."
+      },
+      {
+       "q": "Как различаваш HTTP грешка от липса на достъпен отговор в JavaScript?",
+       "a": "При HTTP грешка fetch връща отговор с response.ok false. При спрян сървър или CORS отказ fetch хвърля грешка и тя отива в catch."
+      },
+      {
+       "q": "Настройката е вярна, но конзолата показва CORS и 500. Каква е вероятната причина?",
+       "a": "Необработена грешка в Python кода. Виж traceback-а в терминала на uvicorn."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави POST /books в library.py с Pydantic модел (title и author, всяко поне 1 символ) и status_code=201. От конзолата на страницата на порт 3000 изпрати нова книга с fetch и Content-Type: application/json. Настрой allow_methods и allow_headers така, че заявката да мине. После провери с GET /books, че книгата е в списъка."
+}

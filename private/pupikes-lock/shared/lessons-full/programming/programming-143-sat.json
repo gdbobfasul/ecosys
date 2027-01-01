@@ -1,0 +1,229 @@
+{
+ "id": "programming-143-sat",
+ "slides": [
+  {
+   "title": "Два пъти един и същ час",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече имаш API за перални с POST /bookings. Преди запис кодът пита базата дали часът е свободен. Ако е зает, връща 409 Conflict. Ако е свободен, записва.\nМежду въпроса и записа минава малко време. Две заявки могат да попитат почти едновременно. И двете получават отговор „свободно“ и двете записват. Това се нарича race condition.\nРешението е правилото да стои и в самата база. Тя приема първия запис и отказва втория, независимо колко бързо идват заявките. Днес правиш точно това и превръщаш отказа на базата в ясен отговор 409."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "422: данните не минават Pydantic модела, например hour е 25.",
+      "404: търсеният запис не съществува.",
+      "409: данните са верни, но се сблъскват с вече записаното.",
+      "commit(): записва промените в базата.",
+      "rollback(): отменя неуспешната транзакция и връща сесията в работно състояние."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова празна папка, например slots. Всички файлове днес отиват в нея. Отвори терминал в папката и инсталирай пакетите. FastAPI и SQLAlchemy ги познаваш. uvicorn пуска сървъра, а httpx е нужен на TestClient, с който ще пращаш заявки от Python."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn sqlalchemy httpx"
+    },
+    {
+     "type": "text",
+     "text": "За да остане кодът къс, днес няма таблица за машините и няма вход с токен. Кой е потребителят ще се подава в адреса като as_user. Това е само за упражнението, защото така всеки може да се представи за всеки. В истинския проект на това място стои get_current_user, а проверката за несъществуваща машина (404) остава."
+    }
+   ]
+  },
+  {
+   "title": "Правило вътре в базата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правилото е: за една машина, в един ден и в един час има най-много една резервация. В SQLAlchemy това се пише с UniqueConstraint. То гледа трите колони заедно. Машина 1 може да има много резервации, час 10 също може да се повтаря. Забранено е само повторението на цялата тройка.\nСъздай файл db.py:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import Column, Date, Integer, UniqueConstraint, create_engine\nfrom sqlalchemy.orm import declarative_base, sessionmaker\n\nengine = create_engine(\n    \"sqlite:///washing.db\",\n    connect_args={\"check_same_thread\": False},\n)\nSessionLocal = sessionmaker(bind=engine)\nBase = declarative_base()\n\nclass Booking(Base):\n    __tablename__ = \"bookings\"\n    id = Column(Integer, primary_key=True)\n    machine_id = Column(Integer, nullable=False)\n    day = Column(Date, nullable=False)\n    hour = Column(Integer, nullable=False)\n    user_id = Column(Integer, nullable=False)\n    __table_args__ = (\n        UniqueConstraint(\"machine_id\", \"day\", \"hour\", name=\"uq_slot\"),\n    )"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: engine сочи към файла washing.db в папката. check_same_thread=False позволява на SQLite да работи с FastAPI, който може да ползва различни нишки. SessionLocal създава сесии. Booking описва таблицата. nullable=False значи, че колоната не може да остане празна. __table_args__ е кортеж, затова след UniqueConstraint има запетая.\nСега провери правилото без никакъв API. Създай try_db.py:"
+    },
+    {
+     "type": "code",
+     "text": "from datetime import date\nfrom sqlalchemy.exc import IntegrityError\nfrom db import Base, Booking, SessionLocal, engine\n\nBase.metadata.drop_all(engine)\nBase.metadata.create_all(engine)\n\nwith SessionLocal() as db:\n    db.add(Booking(machine_id=1, day=date(2027, 1, 9), hour=10, user_id=1))\n    db.commit()\n    db.add(Booking(machine_id=1, day=date(2027, 1, 9), hour=10, user_id=2))\n    try:\n        db.commit()\n    except IntegrityError as error:\n        db.rollback()\n        print(error.orig)\n    print(db.query(Booking).count())"
+    },
+    {
+     "type": "code",
+     "text": "> python try_db.py\nUNIQUE constraint failed: bookings.machine_id, bookings.day, bookings.hour\n1"
+    },
+    {
+     "type": "text",
+     "text": "drop_all изтрива таблиците, а create_all ги създава наново. Така всяко пускане започва на чисто. Прави го само с учебна база, защото данните изчезват.\nПървият commit минава. Вторият предизвиква IntegrityError. error.orig е съобщението от самата SQLite и изброява колоните, които се повтарят. Накрая в таблицата има 1 запис.\nМалък опит: смени часа на втората резервация на 11 и пусни пак. Съобщението изчезва и се отпечатва 2. После върни 10."
+    }
+   ]
+  },
+  {
+   "title": "Отказът на базата става 409",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Базата вече пази правилото. Клиентът обаче трябва да получи разбираем отговор, а не срив на сървъра. Затова в endpoint-а опитваш да запишеш и хващаш IntegrityError.\nСъздай main.py и напиши първата половина:"
+    },
+    {
+     "type": "code",
+     "text": "from datetime import date\n\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy.exc import IntegrityError\nfrom sqlalchemy.orm import Session\n\nfrom db import Base, Booking, SessionLocal, engine\n\nBase.metadata.create_all(engine)\napp = FastAPI()\n\nclass BookingCreate(BaseModel):\n    machine_id: int = Field(gt=0)\n    day: date\n    hour: int = Field(ge=0, le=23)\n\ndef get_db():\n    with SessionLocal() as db:\n        yield db\n\ndef current_user_id(as_user: int = 1) -> int:\n    return as_user"
+    },
+    {
+     "type": "text",
+     "text": "BookingCreate проверява формата: положителен номер на машина, истинска дата, час от 0 до 23. Полето за датата се казва day, за да не се бърка с типа date.\nget_db дава сесия на заявката и я затваря след нея. current_user_id чете as_user от адреса. Ако липсва, потребителят е 1.\nПод този код, в същия файл, добави:"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/bookings\", status_code=201)\ndef create_booking(\n    data: BookingCreate,\n    db: Session = Depends(get_db),\n    user_id: int = Depends(current_user_id),\n):\n    booking = Booking(\n        machine_id=data.machine_id,\n        day=data.day,\n        hour=data.hour,\n        user_id=user_id,\n    )\n    db.add(booking)\n    try:\n        db.commit()\n    except IntegrityError:\n        db.rollback()\n        raise HTTPException(status_code=409, detail=\"Часът е зает\")\n    return {\"id\": booking.id, \"user_id\": booking.user_id}"
+    },
+    {
+     "type": "text",
+     "text": "status_code=201 е кодът при успех: нещо е създадено. db.add само подготвя записа. Проверката на правилото става при commit, затова точно той е в try.\nТук няма предварително търсене дали часът е свободен. Записваш направо и базата решава. Между проверка и запис вече няма пролука.\nСлед успешен commit базата е дала id и то се връща на клиента."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "POST /bookings с машина, ден и час"
+      },
+      {
+       "title": "Pydantic",
+       "text": "Грешен формат дава 422"
+      },
+      {
+       "title": "commit",
+       "text": "Базата проверява uq_slot"
+      },
+      {
+       "title": "Свободен час",
+       "text": "Записът остава, отговор 201"
+      },
+      {
+       "title": "Зает час",
+       "text": "IntegrityError, rollback, отговор 409"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пускане и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще пратиш две еднакви резервации от двама потребители. TestClient вика приложението направо от Python, без да пускаш сървър. Създай run_api.py:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi.testclient import TestClient\nfrom db import Base, engine\nfrom main import app\n\nBase.metadata.drop_all(engine)\nBase.metadata.create_all(engine)\nclient = TestClient(app)\n\nslot = {\"machine_id\": 1, \"day\": \"2027-01-09\", \"hour\": 10}\n\nfirst = client.post(\"/bookings?as_user=1\", json=slot)\nprint(first.status_code, first.json())\n\nsecond = client.post(\"/bookings?as_user=2\", json=slot)\nprint(second.status_code, second.json())"
+    },
+    {
+     "type": "code",
+     "text": "> python run_api.py\n201 {'id': 1, 'user_id': 1}\n409 {'detail': 'Часът е зает'}"
+    },
+    {
+     "type": "text",
+     "text": "slot е речник, който json= превръща в тяло на заявката. Датата е низ във формат година-месец-ден и Pydantic я прави на обект date.\nПървата заявка създава запис с id 1. Втората иска същата машина, ден и час, затова получава 409.\nСега пусни и истинския сървър:"
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://127.0.0.1:8000/docs. Избери POST /bookings, натисни Try it out, въведи данните и натисни Execute.\nОпити, които да направиш:\n1. Прати машина 1, ден 2027-01-09, час 11. Очакваш 201.\n2. Натисни Execute още веднъж. Очакваш 409.\n3. Смени само machine_id на 2. Очакваш 201.\n4. Прати час 24. Очакваш 422, а в detail пише, че стойността трябва да е най-много 23.\nСпри сървъра с Ctrl+C."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: една пералня на човек",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ново правило: един потребител не може да държи две машини в един и същ ден и час. Направи три неща сам, преди да четеш решението:\n1. Добави второ ограничение в db.py.\n2. Направи така, че съобщението да казва кое правило е нарушено: „Вече имаш резервация в този час“ или „Часът е зает“.\n3. Добави трета заявка в run_api.py: потребител 1, машина 2, същият ден и час.\nПодсказка: ограничението гледа колоните user_id, day и hour. Текстът в error.orig изброява колоните, които се повтарят."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо в db.py замени __table_args__ с този вариант:"
+    },
+    {
+     "type": "code",
+     "text": "    __table_args__ = (\n        UniqueConstraint(\"machine_id\", \"day\", \"hour\", name=\"uq_slot\"),\n        UniqueConstraint(\"user_id\", \"day\", \"hour\", name=\"uq_user_hour\"),\n    )"
+    },
+    {
+     "type": "text",
+     "text": "После в main.py замени целия except блок:"
+    },
+    {
+     "type": "code",
+     "text": "    except IntegrityError as error:\n        db.rollback()\n        if \"bookings.user_id\" in str(error.orig):\n            detail = \"Вече имаш резервация в този час\"\n        else:\n            detail = \"Часът е зает\"\n        raise HTTPException(status_code=409, detail=detail)"
+    },
+    {
+     "type": "text",
+     "text": "Накрая добави в края на run_api.py:"
+    },
+    {
+     "type": "code",
+     "text": "other = {\"machine_id\": 2, \"day\": \"2027-01-09\", \"hour\": 10}\nthird = client.post(\"/bookings?as_user=1\", json=other)\nprint(third.status_code, third.json())"
+    },
+    {
+     "type": "code",
+     "text": "> python run_api.py\n201 {'id': 1, 'user_id': 1}\n409 {'detail': 'Часът е зает'}\n409 {'detail': 'Вече имаш резервация в този час'}"
+    },
+    {
+     "type": "text",
+     "text": "Машина 2 е свободна, но потребител 1 вече пере в 10 часа. Затова отказът идва от второто ограничение. Проверката на текста разчита на съобщението на SQLite. Друга база пише съобщенията си по друг начин."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не работи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва rollback. Сложи # пред db.rollback() в try_db.py и пусни файла. Съобщението за UNIQUE се отпечатва, но следващото търсене спира с грешка:"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.PendingRollbackError: This Session's transaction\nhas been rolled back due to a previous exception during flush.\n..."
+    },
+    {
+     "type": "text",
+     "text": "След неуспешен запис сесията чака rollback и не приема нови заявки. Махни # и всичко тръгва пак.\nГрешка 2: ограничението е добавено, но не действа. create_all създава само липсващите таблици. Той не променя таблица, която вече съществува. Ако washing.db е със старата схема, дубликатите продължават да минават. В упражнението спри сървъра, изтрий washing.db и пусни пак. В проект с истински данни промяната се прави с миграция в Alembic. Ако в таблицата вече има дубликати, първо трябва да ги оправиш.\nГрешка 3: няма try около commit. В Swagger виждаш 500 Internal Server Error, а в терминала IntegrityError. TestClient пък спира скрипта със същото изключение. Оправя се с try, rollback и 409."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверката в Python не стига, за да няма двойни резервации?",
+       "a": "Две заявки могат да проверят почти едновременно, преди някоя да е записала. И двете виждат свободен час. Ограничението в базата отказва втория запис."
+      },
+      {
+       "q": "Може ли машина 1 да има резервации в 10 и в 11 часа на един ден?",
+       "a": "Да. uq_slot забранява само повторение на трите стойности заедно: машина, ден и час. Тук часът е различен."
+      },
+      {
+       "q": "Защо try обгражда db.commit(), а не db.add()?",
+       "a": "add само добавя обекта в сесията. Записът отива в базата при commit и тогава се проверява ограничението."
+      },
+      {
+       "q": "Добавяш UniqueConstraint, а дубликати още минават. Каква е вероятната причина?",
+       "a": "Таблицата вече съществува и create_all не я променя. Нужна е миграция, а при учебна база може да изтриеш файла."
+      },
+      {
+       "q": "Какъв код връщаш при зает час и какъв при час 30?",
+       "a": "409 при зает час, защото данните са верни, но има конфликт. 422 при час 30, защото не минава Pydantic модела."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В main.py добави GET /bookings с параметър day от тип date. Маршрутът връща резервациите за деня, подредени по час и после по машина. За всяка върни machine_id и hour, без user_id. Подсказка: filter, order_by с две колони, all и списък от речници. Провери с TestClient: направи резервации за 12 и за 9 часа и виж дали 9 излиза първа. Провери и ден без резервации: очакваш 200 и празен списък."
+}

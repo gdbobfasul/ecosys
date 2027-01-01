@@ -1,0 +1,233 @@
+{
+ "id": "programming-141-sat",
+ "slides": [
+  {
+   "title": "Чия е тази бележка?",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече можеш да пазиш маршрут с токен и с роля. Остава един въпрос, който ролята не решава. Двама обикновени потребители имат еднаква роля user. Може ли единият да изтрие бележката на другия?\nАко проверяваш само токена, отговорът е „да“. Трябва и проверка за собственост: чий е конкретният запис.\nДнес правиш малко API за бележки. Всеки вижда само своите. Всеки трие само своите. Администраторът може да трие всички."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Токенът идва в заглавието Authorization: Bearer <токен>.",
+      "get_current_user декодира токена и връща payload: sub, role, exp.",
+      "401: няма токен, токенът е невалиден или изтекъл.",
+      "403: знаем кой е потребителят, но действието не е позволено.",
+      "404: такъв запис няма."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Токен",
+       "text": "Валиден ли е? Ако не: 401."
+      },
+      {
+       "title": "Запис",
+       "text": "Има ли бележка с този номер? Ако не: 404."
+      },
+      {
+       "title": "Собственост",
+       "text": "Моя ли е бележката или съм admin? Ако не: 403."
+      },
+      {
+       "title": "Действие",
+       "text": "Бележката се трие: 200."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Редът има значение. Първо разбираш кой пита. После намираш записа. Чак тогава можеш да сравниш собственика с потребителя, защото собственикът е записан в самия запис.\nЗатова проверката за собственост стои вътре в маршрута, след търсенето. Зависимост като require_admin гледа само токена и не знае нищо за бележката."
+    },
+    {
+     "type": "text",
+     "text": "Подготовка (2 минути). Направи нова папка, отвори я в редактора и инсталирай трите пакета в терминала."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn pyjwt"
+    }
+   ]
+  },
+  {
+   "title": "Сървърът: данни и вход",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл main.py. Следващите три блока с код отиват в него един под друг. Данните са в речници, за да се съсредоточиш върху проверките.\nПаролите тук са в чист вид само за опита. В истински проект пазиш хеш, както при регистрацията."
+    },
+    {
+     "type": "code",
+     "text": "from datetime import datetime, timedelta, timezone\n\nimport jwt\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\nfrom pydantic import BaseModel\n\nSECRET_KEY = \"uchebna-taina-s-pone-32-simvola-123\"\nALGORITHM = \"HS256\"\n\napp = FastAPI()\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"login\")\n\nusers = {\n    \"ani\": {\"password\": \"ani123\", \"role\": \"user\"},\n    \"boris\": {\"password\": \"boris123\", \"role\": \"user\"},\n    \"admin\": {\"password\": \"admin123\", \"role\": \"admin\"},\n}\nnotes = {\n    1: {\"id\": 1, \"owner\": \"ani\", \"text\": \"Купи мляко\"},\n    2: {\"id\": 2, \"owner\": \"boris\", \"text\": \"Върни книгата\"},\n    3: {\"id\": 3, \"owner\": \"ani\", \"text\": \"Полей цветята\"},\n}"
+    },
+    {
+     "type": "code",
+     "text": "class LoginData(BaseModel):\n    username: str\n    password: str\n\n@app.post(\"/login\")\ndef login(data: LoginData):\n    user = users.get(data.username)\n    if user is None or user[\"password\"] != data.password:\n        raise HTTPException(status_code=401, detail=\"Грешно име или парола\")\n    payload = {\n        \"sub\": data.username,\n        \"role\": user[\"role\"],\n        \"exp\": datetime.now(timezone.utc) + timedelta(minutes=30),\n    }\n    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n    return {\"access_token\": token, \"token_type\": \"bearer\"}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nSECRET_KEY е ключът за подписа. Дълъг е поне 32 знака, колкото е добре да бъде за HS256.\nВсяка бележка има поле owner. Без него няма как да знаеш чия е.\nusers.get връща None, ако няма такова име. Условието с or спира и при непознато име, и при грешна парола. Съобщението е едно и също, за да не издаваш кои имена съществуват.\nВ payload слагаш sub (кой), role (каква роля) и exp (до кога). Тук токенът важи 30 минути."
+    }
+   ]
+  },
+  {
+   "title": "Сървърът: своите бележки",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "def get_current_user(token: str = Depends(oauth2_scheme)):\n    try:\n        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    except jwt.InvalidTokenError:\n        raise HTTPException(status_code=401, detail=\"Невалиден токен\")\n\n@app.get(\"/notes\")\ndef list_notes(user: dict = Depends(get_current_user)):\n    return [n for n in notes.values() if n[\"owner\"] == user[\"sub\"]]\n\n@app.delete(\"/notes/{note_id}\")\ndef delete_note(note_id: int, user: dict = Depends(get_current_user)):\n    note = notes.get(note_id)\n    if note is None:\n        raise HTTPException(status_code=404, detail=\"Няма такава бележка\")\n    if note[\"owner\"] != user[\"sub\"] and user.get(\"role\") != \"admin\":\n        raise HTTPException(status_code=403, detail=\"Бележката не е твоя\")\n    del notes[note_id]\n    return {\"deleted\": note_id}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\njwt.decode проверява подписа и срока. Изтеклият токен също попада в InvalidTokenError, защото ExpiredSignatureError е негов подвид.\nlist_notes минава през всички бележки и оставя тези, чийто owner е равен на sub от токена. Името идва от подписания токен, а не от адреса. Клиентът не може да го подмени.\nnotes.get(note_id) връща бележката или None. При None спираш с 404.\nУсловието за 403 се чете така: бележката не е моя И не съм admin. Трябва да са верни и двете, за да откажеш.\ndel се изпълнява чак когато всички проверки са минати."
+    },
+    {
+     "type": "text",
+     "text": "Стартирай сървъра в терминала, от папката с файла:"
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "На екрана трябва да видиш ред с адреса http://127.0.0.1:8000 и накрая Application startup complete. Остави този терминал отворен. За заявките отвори втори."
+    }
+   ]
+  },
+  {
+   "title": "Проба с два потребителя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори http://127.0.0.1:8000/docs. Избери POST /login, натисни Try it out, въведи тялото и натисни Execute. Копирай стойността на access_token без кавичките."
+    },
+    {
+     "type": "code",
+     "text": "{\"username\": \"ani\", \"password\": \"ani123\"}"
+    },
+    {
+     "type": "text",
+     "text": "Във втория терминал (PowerShell) запази токена в променлива. Така не го поставяш всеки път. В Linux и macOS редът е A=\"...\" без интервали и пишеш curl вместо curl.exe."
+    },
+    {
+     "type": "code",
+     "text": "$A = \"тук-постави-токена-на-ani\"\n\ncurl.exe -i http://127.0.0.1:8000/notes -H \"Authorization: Bearer $A\"\ncurl.exe -i -X DELETE http://127.0.0.1:8000/notes/2 -H \"Authorization: Bearer $A\"\ncurl.exe -i -X DELETE http://127.0.0.1:8000/notes/1 -H \"Authorization: Bearer $A\"\ncurl.exe -i -X DELETE http://127.0.0.1:8000/notes/1 -H \"Authorization: Bearer $A\""
+    },
+    {
+     "type": "text",
+     "text": "Изпълни редовете един по един. Ключът -i показва и статус кода. Ето важните редове от четирите отговора (другите заглавия са пропуснати):"
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 200 OK\n[{\"id\":1,\"owner\":\"ani\",\"text\":\"Купи мляко\"},{\"id\":3,\"owner\":\"ani\",\"text\":\"Полей цветята\"}]\n\nHTTP/1.1 403 Forbidden\n{\"detail\":\"Бележката не е твоя\"}\n\nHTTP/1.1 200 OK\n{\"deleted\":1}\n\nHTTP/1.1 404 Not Found\n{\"detail\":\"Няма такава бележка\"}"
+    },
+    {
+     "type": "text",
+     "text": "Ако кирилицата излиза като странни знаци, изпълни chcp 65001 и повтори заявката.\nЗащо така: бележка 2 е на boris, затова 403. Бележка 1 е на ani, затова се трие. При втория опит вече я няма, затова 404.\nМалък опит: вземи токен за admin, запази го в $M и изтрий бележка 2. Очакваш {\"deleted\":2}.\nОще един: пусни GET /notes без -H. Очакваш 401 и {\"detail\":\"Not authenticated\"}. Този отговор идва от OAuth2PasswordBearer, преди да стигне до твоя код."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: редактиране на бележка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави PUT /notes/{note_id}, който сменя текста на бележка. Правилото е по-строго от триенето: редактира само собственикът. Администраторът получава 403 за чужда бележка.\nОпитай 7 минути, преди да погледнеш решението. Подсказка: трябва ти Pydantic модел с поле text и същите две проверки, но условието за 403 е по-кратко."
+    },
+    {
+     "type": "code",
+     "text": "class NoteData(BaseModel):\n    text: str\n\n@app.put(\"/notes/{note_id}\")\ndef update_note(note_id: int, data: NoteData,\n                user: dict = Depends(get_current_user)):\n    note = notes.get(note_id)\n    if note is None:\n        raise HTTPException(status_code=404, detail=\"Няма такава бележка\")\n    if note[\"owner\"] != user[\"sub\"]:\n        raise HTTPException(status_code=403, detail=\"Бележката не е твоя\")\n    note[\"text\"] = data.text\n    return note"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение: FastAPI взема note_id от пътя, data от тялото и user от токена. Условието няма проверка за роля, затова admin не прави изключение. Полето owner не е в модела NoteData. Така никой не може да прехвърли бележка на друго име през тази заявка.\nЗа пробата направи файл body.json в същата папка и го запази като UTF-8:"
+    },
+    {
+     "type": "code",
+     "text": "{\"text\": \"Купи хляб\"}"
+    },
+    {
+     "type": "text",
+     "text": "След записа на main.py сървърът се рестартира и изтритите бележки се връщат, защото са в паметта. Токенът още важи, защото ключът е същият."
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -X PUT http://127.0.0.1:8000/notes/1 -H \"Authorization: Bearer $A\" -H \"Content-Type: application/json\" -d \"@body.json\""
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 200 OK\n{\"id\":1,\"owner\":\"ani\",\"text\":\"Купи хляб\"}"
+    },
+    {
+     "type": "text",
+     "text": "Смени 1 с 2 в адреса и пусни пак. Очакваш 403. Пробвай и с токена на admin за бележка 1: пак 403."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: сравняваш собственика с целия payload."
+    },
+    {
+     "type": "code",
+     "text": "if note[\"owner\"] != user:          # грешно\nif note[\"owner\"] != user[\"sub\"]:   # вярно"
+    },
+    {
+     "type": "text",
+     "text": "Тук няма съобщение за грешка, затова е коварна. Текст и речник никога не са равни. В update_note дори собственикът получава 403. Оправяне: сравнявай с user[\"sub\"].\nГрешка 2: пропускаш проверката за None. При заявка за несъществуваща бележка клиентът получава 500 Internal Server Error, а в терминала на сървъра виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: 'NoneType' object is not subscriptable"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: проверката if note is None с 404 стои преди всяко note[...].\nГрешка 3: търсиш ключ, който не е в токена, например user[\"username\"]. Отново получаваш 500, а в терминала:"
+    },
+    {
+     "type": "code",
+     "text": "KeyError: 'username'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: виж какво слагаш в payload при login. Тук ключът е sub.\nГрешка 4: ModuleNotFoundError: No module named 'jwt'. Оправяне: pip install pyjwt. Името на пакета за инсталиране и името за import са различни.\nПри всеки отговор 500 гледай терминала на сървъра. Последният ред на съобщението казва какво се е счупило."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверката за собственост не е в require_admin?",
+       "a": "require_admin гледа само токена. Собственикът е записан в бележката, а тя се намира вътре в маршрута по note_id."
+      },
+      {
+       "q": "ani трие бележка на boris. Какъв е кодът и защо?",
+       "a": "403. Токенът е валиден и бележката съществува, но не е на ani и ролята не е admin."
+      },
+      {
+       "q": "Защо list_notes взема името от токена, а не от параметър като ?owner=boris?",
+       "a": "Параметрите в адреса ги избира клиентът. Токенът е подписан от сървъра и промяна в него проваля проверката."
+      },
+      {
+       "q": "Какво ще стане, ако в delete_note смениш and с or?",
+       "a": "Ще отказваш, ако поне едно е вярно. Потребител user няма да може да изтрие и своя бележка, а admin няма да може да изтрие чужда."
+      },
+      {
+       "q": "Защо след запис на main.py изтритите бележки се появяват пак?",
+       "a": "--reload стартира програмата наново, а речникът notes се създава отначало. Данни в паметта не се пазят."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави GET /notes/{note_id}, който връща една бележка. Право да я вижда имат собственикът и admin. Несъществуваща бележка дава 404, чужда дава 403, заявка без токен дава 401. Провери и четирите случая (200, 401, 403, 404) с curl.exe и запиши кой токен и кой номер използваш за всеки."
+}

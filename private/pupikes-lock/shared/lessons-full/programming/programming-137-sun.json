@@ -1,0 +1,253 @@
+{
+ "id": "programming-137-sun",
+ "slides": [
+  {
+   "title": "Стартов файл: клуб за настолни игри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правиш API за игрите в един клуб. Всяка игра има име, най-голям брой играчи и белег дали е свободна. Шестте задачи надграждат един и същ файл.\nПърво създай нова база. После създай games.py с двата блока по-долу. Смени паролата в DATABASE_URL с твоята."
+    },
+    {
+     "type": "code",
+     "text": "psql -U postgres -h localhost -c \"CREATE DATABASE games_db;\""
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Depends, HTTPException\nfrom sqlmodel import SQLModel, Field, Session, create_engine\n\nDATABASE_URL = \"postgresql://postgres:postgres@localhost:5432/games_db\"\nengine = create_engine(DATABASE_URL)\n\nclass Game(SQLModel, table=True):\n    id: int | None = Field(default=None, primary_key=True)\n    title: str\n    players: int\n    available: bool = True\n\nclass GameIn(SQLModel):\n    title: str\n    players: int"
+    },
+    {
+     "type": "code",
+     "text": "SQLModel.metadata.create_all(engine)\napp = FastAPI()\n\ndef get_db():\n    with Session(engine) as session:\n        yield session\n\nwith Session(engine) as db:\n    if db.query(Game).first() is None:\n        db.add(Game(title=\"Шах\", players=2))\n        db.add(Game(title=\"Домино\", players=4))\n        db.add(Game(title=\"Уно\", players=10, available=False))\n        db.commit()"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: Game е таблицата, а GameIn е входът без id и available. Новата игра винаги е свободна.\nБлокът with в края слага три начални игри, но само ако таблицата е празна. Така рестартът не ги дублира.\nНа чиста база игрите получават id 1, 2 и 3.\nПусни uvicorn games:app --reload и отвори http://127.0.0.1:8000/docs. Още няма endpoint-и, затова списъкът е празен. Това е нормално.\nНовите endpoint-и добавяй в края на файла."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–3: филтър, брой, без дубликати",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Игри за компания\nНаправи GET /games с параметър players в заявката. Връща игрите, които побират поне толкова души, подредени по id. Без параметър връща всички.\nПроверка: /games?players=4 дава Домино и Уно.\nПодсказка: стойност по подразбиране 1 и филтър с >=."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Колко са свободни\nНаправи GET /games/stats. Връща речник с два ключа: total за всички игри и available за свободните.\nПроверка на началните данни: total е 3, available е 2.\nПодсказка: две заявки с .all() и len() върху всяка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Без повторени имена\nНаправи POST /games със статус 201. Ако вече има игра със същото име, върни 400 с текст Game already exists.\nПроверка: {\"title\": \"Шах\", \"players\": 2} дава 400. {\"title\": \"Морски шах\", \"players\": 2} дава 201.\nПодсказка: преди add потърси по title и вземи .first()."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Задача",
+      "Метод и път",
+      "Ново умение"
+     ],
+     "rows": [
+      [
+       "1",
+       "GET /games",
+       "параметър в заявка + филтър"
+      ],
+      [
+       "2",
+       "GET /games/stats",
+       "обобщение вместо списък"
+      ],
+      [
+       "3",
+       "POST /games",
+       "правило преди запис"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Работи по една задача. След всяка запази файла, изчакай сървъра да се презареди и пробвай в /docs. Чак после гледай решенията."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/games\")\ndef list_games(players: int = 1, db: Session = Depends(get_db)):\n    query = db.query(Game).filter(Game.players >= players)\n    return query.order_by(Game.id).all()"
+    },
+    {
+     "type": "text",
+     "text": "players не е в пътя, затова FastAPI го търси след въпросителния знак. Типът int отхвърля текст с 422. Стойността 1 пропуска всяка игра с поне един играч. filter става WHERE players >= стойността. .all() връща списък, който може и да е празен."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/games/stats\")\ndef game_stats(db: Session = Depends(get_db)):\n    games = db.query(Game).all()\n    free = db.query(Game).filter(Game.available == True).all()\n    return {\"total\": len(games), \"available\": len(free)}"
+    },
+    {
+     "type": "text",
+     "text": "Първата заявка взема всичко, втората само свободните. len брои елементите. Връщаш обикновен речник, а FastAPI го прави на JSON. За малка таблица това стига. При много редове е по-добре да брои самата база."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/games\", status_code=201)\ndef add_game(data: GameIn, db: Session = Depends(get_db)):\n    found = db.query(Game).filter(Game.title == data.title).first()\n    if found is not None:\n        raise HTTPException(status_code=400, detail=\"Game already exists\")\n    game = Game(**data.model_dump())\n    db.add(game)\n    db.commit()\n    db.refresh(game)\n    return game"
+    },
+    {
+     "type": "text",
+     "text": "Търсиш първата игра със същото име. Ако има, raise спира функцията и нищо не се записва. Иначе следват add, commit и refresh.\nСравнението е точно: „шах“ и „Шах“ са различни имена.\nGET /games и POST /games имат един и същ път, но различен метод. Затова не си пречат."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: правила и транзакции",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Триене само на свободна игра\nНаправи DELETE /games/{game_id} със статус 204 и без тяло в отговора. Липсваща игра дава 404. Заета игра дава 400 с текст Game is borrowed.\nПроверка: id 3 (Уно) дава 400. Играта от задача 3 дава 204, а втори опит дава 404.\nПодсказка: status_code=204 в декоратора и никакъв return с данни."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Много игри наведнъж, всичко или нищо\nНаправи POST /games/bulk, който приема списък от игри. Ако някоя има players под 1, върни 400 и не записвай нито една. Иначе върни колко са добавени. Тук не проверявай за повторени имена.\nПроверка: списък с една добра и една с players 0 не променя total в /games/stats.\nПодсказка: параметър от тип list[GameIn] и само един commit след цикъла."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Кой взе играта\nДобави таблица Loan с id, game_id (външен ключ) и member. Направи POST /games/{game_id}/loans с тяло {\"member\": \"Алекс\"}. Той записва заема и прави играта заета, в една транзакция. Липсваща игра дава 404, а заета дава 400.\nПроверка: първи заем на id 1 дава 201, втори дава 400.\nПодсказка: класовете Loan и LoanIn трябва да са над реда с create_all. Иначе таблицата няма да се създаде."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Търсене",
+       "text": "играта по id"
+      },
+      {
+       "title": "Проверки",
+       "text": "404 или 400"
+      },
+      {
+       "title": "Промени",
+       "text": "available = False и нов Loan"
+      },
+      {
+       "title": "Един commit",
+       "text": "двете се записват заедно"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "@app.delete(\"/games/{game_id}\", status_code=204)\ndef delete_game(game_id: int, db: Session = Depends(get_db)):\n    game = db.get(Game, game_id)\n    if game is None:\n        raise HTTPException(status_code=404, detail=\"Game not found\")\n    if not game.available:\n        raise HTTPException(status_code=400, detail=\"Game is borrowed\")\n    db.delete(game)\n    db.commit()"
+    },
+    {
+     "type": "text",
+     "text": "Двете проверки са преди триенето. Редът им е важен: ако game е None, game.available дава AttributeError. Функцията не връща нищо, както изисква 204."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/games/bulk\", status_code=201)\ndef add_many(items: list[GameIn], db: Session = Depends(get_db)):\n    for item in items:\n        if item.players < 1:\n            raise HTTPException(status_code=400, detail=\"Invalid players\")\n        db.add(Game(**item.model_dump()))\n    db.commit()\n    return {\"added\": len(items)}"
+    },
+    {
+     "type": "text",
+     "text": "list[GameIn] казва на FastAPI да чака JSON масив. Всяка добра игра влиза в сесията. При лоша raise прекъсва преди commit и сесията се затваря без запис. Ако преместиш commit в цикъла, част от игрите остават в базата."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 6. Първият блок стои над create_all, вторият е в края:"
+    },
+    {
+     "type": "code",
+     "text": "class Loan(SQLModel, table=True):\n    id: int | None = Field(default=None, primary_key=True)\n    game_id: int = Field(foreign_key=\"game.id\")\n    member: str\n\nclass LoanIn(SQLModel):\n    member: str"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/games/{game_id}/loans\", status_code=201)\ndef borrow(game_id: int, data: LoanIn, db: Session = Depends(get_db)):\n    game = db.get(Game, game_id)\n    if game is None:\n        raise HTTPException(status_code=404, detail=\"Game not found\")\n    if not game.available:\n        raise HTTPException(status_code=400, detail=\"Game is borrowed\")\n    game.available = False\n    loan = Loan(game_id=game_id, member=data.member)\n    db.add(loan)\n    db.commit()\n    db.refresh(loan)\n    return loan"
+    },
+    {
+     "type": "text",
+     "text": "game вече е в сесията, затова промяната на available се следи без add. Заемът е нов обект и иска add. Един commit записва и двете. Ако той се провали, не остава нито заета игра без заем, нито заем без заета игра."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас, после отвори отговорите. Ако някой въпрос те затрудни, върни се към задачата и пробвай пак в /docs."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Провери правилото, преди да промениш данни.",
+      "Един commit за промени, които вървят заедно.",
+      "404 значи, че нещо липсва. 400 значи, че заявката нарушава правило."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв е адресът за игри за поне 6 души и къде стои числото?",
+       "a": "GET /games?players=6. Числото е параметър в заявката, след въпросителния знак."
+      },
+      {
+       "q": "Защо в задача 3 търсиш с .first(), а не с db.get?",
+       "a": "db.get търси по първичен ключ. Тук търсиш по title, затова трябва query с filter."
+      },
+      {
+       "q": "Какво връща DELETE при успех в задача 4?",
+       "a": "Статус 204 и празно тяло."
+      },
+      {
+       "q": "Защо в задача 5 лоша игра на второ място не оставя първата в базата?",
+       "a": "Първата е само в сесията. commit не се изпълнява, защото raise прекъсва функцията преди него."
+      },
+      {
+       "q": "Защо за game.available = False не трябва db.add?",
+       "a": "Обектът е взет с db.get от същата сесия и тя следи промените по него."
+      },
+      {
+       "q": "Добавяш класа Loan под create_all и таблицата липсва. Защо?",
+       "a": "Когато create_all се изпълнява, класът още не е дефиниран и не е в списъка с таблици. Премести го по-нагоре."
+      },
+      {
+       "q": "Каква грешка дава базата за заем с game_id, който не съществува?",
+       "a": "ForeignKeyViolation, увита в IntegrityError. Проверката с 404 не допуска да се стигне дотам."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи POST /games/{game_id}/return: липсваща игра дава 404, свободна игра дава 400, а заета става свободна и отговорът е самата игра (не забравяй refresh). Провери с /games/stats. После върни игра, която има запис в loan, опитай DELETE върху нея и прочети грешката в терминала. Добави проверка, която в този случай връща 400 с текст Game has history."
+}

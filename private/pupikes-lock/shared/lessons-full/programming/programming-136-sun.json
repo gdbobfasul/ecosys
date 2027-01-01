@@ -1,0 +1,265 @@
+{
+ "id": "programming-136-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: пекарна от нулата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук строиш нов проект: база за малка пекарна. Направи нова папка bakery, извън game_club. Всяка задача продължава предишната, затова ги решавай по ред. Първо опитай, после виж решението на следващия екран. Идентификаторите на миграциите при теб ще са различни."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Първата таблица.\nНаправи модел Product с таблица products: id (ключ) и name (задължителен текст до 80 знака). Настрой Alembic с база bakery.db. Създай миграция create products, приложи я и провери версията.\nПодсказка: пипаш три файла: models.py, alembic.ini и migrations/env.py."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Цена.\nДобави незадължителна колона price_cents (цяло число, цената в евроцентове). Направи и приложи миграция. Покажи веригата от миграции.\nПодсказка: за веригата има отделна команда."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Назад и напред.\nПреди да пуснеш командите, напиши на лист: коя колона ще изчезне след alembic downgrade -1 и коя миграция ще покаже alembic current. После провери и върни базата на последната версия.\nПодсказка: downgrade -1 отменя само най-новата приложена миграция."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Първо командите, после models.py:"
+    },
+    {
+     "type": "code",
+     "text": "mkdir bakery\ncd bakery\nalembic init migrations"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass Product(Base):\n    __tablename__ = 'products'\n\n    id = Column(Integer, primary_key=True)\n    name = Column(String(80), nullable=False)"
+    },
+    {
+     "type": "code",
+     "text": "# в alembic.ini\nsqlalchemy.url = sqlite:///bakery.db\n\n# в migrations/env.py, на мястото на target_metadata = None\nfrom models import Base\ntarget_metadata = Base.metadata"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"create products\"\nalembic upgrade head\nalembic current"
+    },
+    {
+     "type": "text",
+     "text": "Последната команда показва идентификатора на миграцията и (head). Това значи, че базата е на най-новата версия.\nЗадача 2. Добави в класа реда и пусни командите:"
+    },
+    {
+     "type": "code",
+     "text": "    price_cents = Column(Integer, nullable=True)"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"add price\"\nalembic upgrade head\nalembic history"
+    },
+    {
+     "type": "text",
+     "text": "history показва два реда. Горният е add price с (head). Долният е create products и започва от <base>.\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "alembic downgrade -1\nalembic current\nalembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "Изчезва price_cents. current показва идентификатора на create products, вече без (head), защото има по-нова миграция, която не е приложена. Таблицата products остава. upgrade head връща колоната."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4 и 5: задължително поле и втора таблица",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо сложи два продукта в базата. Създай seed.py и го пусни веднъж:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom models import Product\n\nengine = create_engine('sqlite:///bakery.db')\n\nwith Session(engine) as session:\n    session.add(Product(name='Баница', price_cents=150))\n    session.add(Product(name='Кифла', price_cents=90))\n    session.commit()\n\nprint('Готово')"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Категория.\nДобави задължителна колона category (текст до 30 знака). Първо нарочно я направи само с nullable=False и опитай upgrade. Прочети грешката. После поправи така, че старите продукти да получат категория other.\nПодсказка: поправката е на две места, в модела и във вече създадения файл на миграцията. Нова миграция не ти трябва."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Поръчки.\nДобави модел Order с таблица orders: id, product_id (външен ключ към products.id, задължителен) и quantity (задължително цяло число). Приложи миграцията и запиши поръчка за 3 броя от продукт 1.\nПодсказка: внеси ForeignKey от sqlalchemy. Нова таблица е празна, затова задължителните колони не пречат."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4 и 5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Първият опит:"
+    },
+    {
+     "type": "code",
+     "text": "# в класа Product\n    category = Column(String(30), nullable=False)"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"add category\"\nalembic upgrade head"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.OperationalError: (sqlite3.OperationalError)\nCannot add a NOT NULL column with default value NULL"
+    },
+    {
+     "type": "text",
+     "text": "Базата отказва, защото не знае какво да сложи в новата колона на старите редове. Версията не се е сменила. Поправи модела и реда в новия файл от versions:"
+    },
+    {
+     "type": "code",
+     "text": "# models.py\n    category = Column(String(30), nullable=False, server_default='other')\n\n# файлът add category, в upgrade()\n    op.add_column('products', sa.Column('category', sa.String(length=30),\n                  server_default='other', nullable=False))"
+    },
+    {
+     "type": "code",
+     "text": "alembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "Сега минава и двата продукта са с категория other.\nЗадача 5. Смени първия ред на models.py и добави класа най-долу:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import Column, Integer, String, ForeignKey\n\nclass Order(Base):\n    __tablename__ = 'orders'\n\n    id = Column(Integer, primary_key=True)\n    product_id = Column(Integer, ForeignKey('products.id'), nullable=False)\n    quantity = Column(Integer, nullable=False)"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"create orders\"\nalembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "Създай add_order.py и го пусни веднъж:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom models import Order\n\nengine = create_engine('sqlite:///bakery.db')\n\nwith Session(engine) as session:\n    session.add(Order(product_id=1, quantity=3))\n    session.commit()\n\nprint('Поръчката е записана')"
+    },
+    {
+     "type": "text",
+     "text": "В миграцията има create_table с ForeignKeyConstraint, а downgrade() съдържа drop_table('orders')."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 6 и 7: преименуване и пренос на данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези две задачи са по-трудни. При тях черновата от autogenerate не стига и трябва да пишеш в миграцията."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Ново име на колона.\nПреименувай name на title в модела, без да губиш имената на продуктите. Генерирай миграция, но не я прилагай веднага. Прочети какво предлага Alembic и го поправи.\nПодсказка: Alembic вижда една липсваща и една нова колона. Нужна ти е една операция: op.alter_column с параметър new_column_name. Напиши и обратната посока в downgrade()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Етикет за витрината.\nДобави незадължителна колона label (текст до 120 знака). Самата миграция трябва да я попълни за старите продукти във вида: Баница (other). После покажи етикетите с Python.\nПодсказка: след op.add_column можеш да изпълниш SQL заявка UPDATE с op.execute. В SQL текст се слепва с ||."
+    },
+    {
+     "type": "text",
+     "text": "Преди да гледаш решенията, провери сам: alembic current показва ли (head) след всяка задача? Ако не показва, нещо не е приложено."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 6 и 7 и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 6. В модела смени name на title и генерирай:"
+    },
+    {
+     "type": "code",
+     "text": "    title = Column(String(80), nullable=False)"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"rename name to title\""
+    },
+    {
+     "type": "text",
+     "text": "Черновата съдържа add_column за title и drop_column за name. Така имената биха се изгубили, а в SQLite добавянето дори ще спре заради NOT NULL. Замени двете функции:"
+    },
+    {
+     "type": "code",
+     "text": "def upgrade() -> None:\n    op.alter_column('products', 'name', new_column_name='title')\n\ndef downgrade() -> None:\n    op.alter_column('products', 'title', new_column_name='name')"
+    },
+    {
+     "type": "code",
+     "text": "alembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "Колоната само сменя името си, стойностите остават. Файлът seed.py вече ползва старото име name, затова не го пускай пак без поправка.\nЗадача 7. Добави в модела и генерирай:"
+    },
+    {
+     "type": "code",
+     "text": "    label = Column(String(120), nullable=True)"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"add label\""
+    },
+    {
+     "type": "text",
+     "text": "В upgrade() добави втория ред, след add_column:"
+    },
+    {
+     "type": "code",
+     "text": "def upgrade() -> None:\n    op.add_column('products', sa.Column('label', sa.String(length=120), nullable=True))\n    op.execute(\"UPDATE products SET label = title || ' (' || category || ')'\")"
+    },
+    {
+     "type": "text",
+     "text": "Приложи с alembic upgrade head. Запиши това като labels.py и го пусни:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import Session\nfrom models import Product\n\nengine = create_engine('sqlite:///bakery.db')\n\nwith Session(engine) as session:\n    for p in session.scalars(select(Product).order_by(Product.id)):\n        print(p.label)"
+    },
+    {
+     "type": "code",
+     "text": "Баница (other)\nКифла (other)"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави autogenerate, когато преименуваш поле в модела?",
+       "a": "Предлага нова колона и триене на старата. Трябва да го замениш с alter_column и new_column_name, за да запазиш данните."
+      },
+      {
+       "q": "Защо задължителна колона в таблица с редове иска server_default?",
+       "a": "Старите редове трябва да получат стойност. Без нея базата няма какво да сложи."
+      },
+      {
+       "q": "Кога се ползва op.execute в миграция?",
+       "a": "Когато освен структурата трябва да промениш и данни, например да попълниш нова колона с UPDATE."
+      },
+      {
+       "q": "Какво означава, ако current показва идентификатор без (head)?",
+       "a": "Има по-нови миграции, които не са приложени. Пусни alembic upgrade head."
+      },
+      {
+       "q": "Какво губиш при downgrade на миграцията create orders?",
+       "a": "Цялата таблица orders заедно с поръчките в нея."
+      },
+      {
+       "q": "Етикетът обновява ли се сам, ако после смениш title?",
+       "a": "Не. UPDATE се изпълни веднъж, при прилагането на миграцията."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В проекта bakery добави в таблицата orders задължителна колона status (текст до 20 знака). Старите поръчки трябва да получат стойност new. Създай миграцията, прегледай я, приложи я и с кратък Python скрипт изпечатай id, quantity и status на всяка поръчка. Накрая пусни alembic history и намери миграцията с (head)."
+}

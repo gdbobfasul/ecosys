@@ -1,0 +1,264 @@
+{
+ "id": "programming-142-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш: заемане на настолни игри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко най-важното, което ти трябва днес. FastAPI сам прави документацията от кода: отваряш /docs и пробваш заявките в браузъра. TestClient праща заявки към приложението, без да пускаш сървър. pytest намира функциите, чието име започва с test_, и ги изпълнява. assert проверява едно твърдение. Ако то не е вярно, тестът пада.\nДобрият тест проверява две неща: статусния код и съдържанието на отговора."
+    },
+    {
+     "type": "text",
+     "text": "Новото днес е тест на правило. Досега често проверяваше дали нещо се създава или чете. Сега отговорът зависи от това какво се е случило преди. Клубът дава настолни игри назаем. Свободна игра може да се вземе. Заета игра не може да се вземе втори път. Липсваща игра дава грешка.\nЗа такова правило всеки тест трябва да започва от едно и също начално състояние. Иначе един тест разваля следващия. Ще го постигнеш с fixture: функция, която подготвя нещата преди теста."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Заявка за заемане",
+      "Очакван код",
+      "Смисъл"
+     ],
+     "rows": [
+      [
+       "Свободна игра",
+       "200",
+       "Заемането успява"
+      ],
+      [
+       "Заета игра",
+       "409",
+       "Конфликт със сегашното състояние"
+      ],
+      [
+       "Няма такава игра",
+       "404",
+       "Ресурсът липсва"
+      ],
+      [
+       "Без име в тялото",
+       "422",
+       "Данните не минават проверката"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи си нова празна папка, например games. Отвори терминал в нея и инсталирай нужното с командата отдолу. Ако работиш с виртуална среда, първо я активирай. Пакетът httpx е нужен на TestClient."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn pytest httpx"
+    }
+   ]
+  },
+  {
+   "title": "Сървърът с правилото за заемане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл main.py и препиши кода. Пиши го на ръка, така се запомня по-добре. Внимавай с отстъпите: по 4 интервала."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\napp = FastAPI()\ngames = {}\nclass Loan(BaseModel):\n    name: str\ndef reset_games():\n    games.clear()\n    games[1] = {\"id\": 1, \"title\": \"Шах\", \"borrower\": None}\nreset_games()\n\n@app.get(\"/games/{game_id}\")\ndef get_game(game_id: int):\n    if game_id not in games:\n        raise HTTPException(status_code=404, detail=\"Game not found\")\n    return games[game_id]\n\n@app.post(\"/games/{game_id}/loan\")\ndef loan_game(game_id: int, loan: Loan):\n    \"\"\"Заема игра, ако е свободна.\"\"\"\n    game = get_game(game_id)\n    if game[\"borrower\"] is not None:\n        raise HTTPException(status_code=409, detail=\"Game already taken\")\n    game[\"borrower\"] = loan.name\n    return game"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда внасят FastAPI, HTTPException за грешките и BaseModel за модела.\napp е приложението. games е речник в паметта: ключът е номерът на играта.\nLoan описва тялото на заявката. Трябва да има поле name от тип низ.\nreset_games изчиства речника и слага началната игра. borrower със стойност None значи, че никой не я е взел.\nreset_games() се извиква веднъж, за да има данни при пускане.\nget_game връща игра или дава 404. loan_game я извиква като обикновена функция, така проверката за 404 е на едно място.\nАко borrower не е None, играта е заета и идва 409. Иначе записваме името и връщаме играта.\nТекстът в тройни кавички се показва като описание в /docs."
+    },
+    {
+     "type": "text",
+     "text": "Опит на компютъра. Пусни сървъра с командата отдолу и отвори http://127.0.0.1:8000/docs. Разгъни POST /games/{game_id}/loan. Натисни Try it out, напиши 1 за game_id и {\"name\": \"Мими\"} за тяло. Натисни Execute. Виждаш код 200. Натисни Execute още веднъж. Сега кодът е 409. Смени game_id на 99 и виж 404. Накрая спри сървъра с Ctrl+C."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload\n\n# Тяло на отговора при първото Execute:\n{\"id\": 1, \"title\": \"Шах\", \"borrower\": \"Мими\"}\n\n# Тяло на отговора при второто Execute:\n{\"detail\": \"Game already taken\"}"
+    }
+   ]
+  },
+  {
+   "title": "Три теста, които пазят правилото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ръчната проверка в /docs е полезна, но трябва да я повтаряш след всяка промяна. Сега ще я запишеш като код. В същата папка създай test_main.py."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\nfrom fastapi.testclient import TestClient\nfrom main import app, reset_games\n\n@pytest.fixture\ndef client():\n    reset_games()\n    return TestClient(app)\n\ndef test_loan_free_game(client):\n    r = client.post(\"/games/1/loan\", json={\"name\": \"Мими\"})\n    assert r.status_code == 200\n    assert r.json() == {\"id\": 1, \"title\": \"Шах\", \"borrower\": \"Мими\"}\n\ndef test_loan_taken_game(client):\n    client.post(\"/games/1/loan\", json={\"name\": \"Мими\"})\n    r = client.post(\"/games/1/loan\", json={\"name\": \"Боби\"})\n    assert r.status_code == 409\n    assert r.json() == {\"detail\": \"Game already taken\"}\n\ndef test_loan_missing_game(client):\n    r = client.post(\"/games/99/loan\", json={\"name\": \"Мими\"})\n    assert r.status_code == 404"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nВнасяме pytest, TestClient и две неща от main.py: приложението и функцията за начално състояние.\n@pytest.fixture прави функцията client помощник за тестовете. Когато тест има параметър с име client, pytest извиква помощника и подава резултата.\nreset_games() връща игрите в началото преди всеки такъв тест.\nПървият тест проверява успешното заемане и целия отговор.\nВторият първо заема играта, това е подготовката. После опитва пак и очаква отказ.\nТретият пита за игра, която липсва."
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest -q\n\n...                                                   [100%]\n3 passed in 0.40s"
+    },
+    {
+     "type": "text",
+     "text": "Всяка точка е един минал тест. Времето при теб ще е различно. Може да видиш и предупреждения (warnings). Важен е редът с passed.\nОпит: добави в края на файла функция test_loan_free_again(client) със същото тяло като на първия тест. Пусни тестовете: стават 4 passed. Сега сложи # пред реда reset_games() във fixture и пусни пак. Новият тест пада с assert 409 == 200, защото играта е останала заета от по-ранен тест. Махни #, изтрий добавения тест и провери, че пак са 3 passed."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Подготовка",
+       "text": "fixture връща игрите в начално състояние"
+      },
+      {
+       "title": "Действие",
+       "text": "тестът праща заявка"
+      },
+      {
+       "title": "Проверка",
+       "text": "assert за код и за тяло"
+      },
+      {
+       "title": "Следващ тест",
+       "text": "всичко започва отначало"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: връщане на игра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Заетата игра трябва да може да се върне. Направи го без да гледаш решението на следващия екран. Имаш около 7 минути."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Добави в main.py ендпойнт POST /games/{game_id}/return.",
+      "Ако играта е заета: направи borrower на None и върни играта с код 200.",
+      "Ако играта е свободна: дай 409 с detail \"Game is not taken\".",
+      "Ако играта липсва: 404.",
+      "Добави в test_main.py два теста: за успешно връщане и за връщане на свободна игра."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказки:\nДумата return е запазена в Python. Тя може да е в адреса, но функцията трябва да се казва другояче, например return_game.\nЗа 404 не пиши нова проверка. Вече имаш get_game.\nЗаявката за връщане няма тяло, затова в теста не подаваш json.\nЗа да върнеш игра в тест, първо трябва да я заемеш в същия тест.\nПроверка за None се пише с is None."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо тестът за връщане трябва първо сам да заеме играта?",
+       "a": "Защото fixture връща играта свободна преди всеки тест. Тестът не бива да разчита, че друг тест вече я е заел."
+      },
+      {
+       "q": "Защо втори опит за заемане дава 409, а не 404?",
+       "a": "Играта съществува, затова 404 не е вярно. Заявката обаче е в конфликт със сегашното ѝ състояние, а това описва 409."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: връщането и неговите тестове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави този код в края на main.py."
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/games/{game_id}/return\")\ndef return_game(game_id: int):\n    game = get_game(game_id)\n    if game[\"borrower\"] is None:\n        raise HTTPException(status_code=409, detail=\"Game is not taken\")\n    game[\"borrower\"] = None\n    return game"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nДекораторът свързва адреса с POST заявка.\nget_game взема играта или спира заявката с 404.\nАко borrower е None, няма какво да се връща и идва 409.\nИначе освобождаваме играта и я връщаме като отговор.\nСега добави двата теста в края на test_main.py."
+    },
+    {
+     "type": "code",
+     "text": "def test_return_taken_game(client):\n    client.post(\"/games/1/loan\", json={\"name\": \"Мими\"})\n    r = client.post(\"/games/1/return\")\n    assert r.status_code == 200\n    assert r.json()[\"borrower\"] is None\n\ndef test_return_free_game(client):\n    r = client.post(\"/games/1/return\")\n    assert r.status_code == 409\n    assert r.json() == {\"detail\": \"Game is not taken\"}"
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest -q\n\n.....                                                 [100%]\n5 passed in 0.45s"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: първият тест минава през целия път, заемане и после връщане. Вторият проверява отказа. В JSON стойността None се изпраща като null, а r.json() я превръща обратно в None.\nОпит: изтрий реда game[\"borrower\"] = None в return_game и пусни тестовете. test_return_taken_game пада, защото в отговора още стои Мими. Върни реда. Така виждаш, че тестът наистина пази правилото. Накрая пусни сървъра и намери новия адрес в /docs. Не си писал и не си писала отделно описание за него: появява се от кода."
+    }
+   ]
+  },
+  {
+   "title": "Когато тестът не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Най-честата грешка с fixture: забравен параметър. Пишеш def test_x(): вместо def test_x(client):. Тогава името client сочи самата fixture функция, а не TestClient."
+    },
+    {
+     "type": "code",
+     "text": "def test_broken():          # липсва параметър client\n    r = client.post(\"/games/1/return\")\n\n# Грешка (името преди object зависи от версията на pytest):\nAttributeError: '...' object has no attribute 'post'\n\n# Поправка:\ndef test_broken(client):\n    r = client.post(\"/games/1/return\")"
+    },
+    {
+     "type": "text",
+     "text": "Втора грешка: заемане без тяло. client.post(\"/games/1/loan\") без json дава 422, защото моделът Loan е задължителен. pytest показва assert 422 == 200. Поправката е да добавиш json={\"name\": \"Мими\"}. Когато не разбираш защо идва 422, сложи print(r.json()) преди assert и пусни python -m pytest -q. При паднал тест pytest показва и отпечатаното. В detail пише кое поле липсва."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Поправка"
+     ],
+     "rows": [
+      [
+       "ImportError: cannot import name 'reset_games'",
+       "Функцията липсва в main.py или името е различно",
+       "Сравни имената в двата файла"
+      ],
+      [
+       "ModuleNotFoundError: No module named 'main'",
+       "Пускаш от друга папка или файлът има друго име",
+       "Влез в папката с main.py"
+      ],
+      [
+       "no tests ran",
+       "Името на файла или функцията не започва с test_",
+       "Преименувай"
+      ],
+      [
+       "assert 405 == 200",
+       "Грешен HTTP метод",
+       "Сравни с декоратора"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави fixture функцията client тук?",
+       "a": "Връща игрите в начално състояние и дава нов TestClient на всеки тест, който има параметър client."
+      },
+      {
+       "q": "Защо проверяваме тялото, а не само кода 409?",
+       "a": "Два различни отказа могат да имат еднакъв код. detail показва, че отказът е по очакваната причина."
+      },
+      {
+       "q": "Кога ще получиш 422 при заемане?",
+       "a": "Когато тялото липсва или в него няма поле name от тип низ. Тогава функцията loan_game не се изпълнява."
+      },
+      {
+       "q": "Рестартира ли се паметта между тестовете без reset_games?",
+       "a": "Не. Тестовете в едно пускане ползват един и същ речник games, докато нещо не го изчисти."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в main.py ендпойнт GET /free-games, който връща списък само със свободните игри (тези с borrower None). Напиши в test_main.py тест с fixture client: в началото списъкът има 1 игра; заеми игра 1 и провери, че списъкът вече е []. Пусни python -m pytest -q и отвори /docs, за да видиш новия адрес. Подсказка: обходи games.values() с цикъл или list comprehension."
+}

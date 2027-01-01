@@ -1,0 +1,210 @@
+{
+ "id": "programming-143-sun",
+ "slides": [
+  {
+   "title": "Репетиционни зали: задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Един клуб дава зали за репетиции. Ще напишеш малки части от системата им. Всяка задача е отделен файл и се пуска с python и името му. Не ти трябват файловете с пералните.\nОпитай всяка задача сам, преди да отвориш решението. Ако заседнеш за повече от няколко минути, прочети подсказката още веднъж и отпечатай междинните стойности с print."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: свободни часове (task1.py)\nНапиши функция free_hours(taken, start, end). taken е списък със заети часове. Функцията връща списък със свободните часове от start до end, като end не се включва.\nПри free_hours([10, 11, 15], 9, 13) очакваш [9, 12].\nПодсказка: range(start, end) дава часовете един по един. Провери всеки с not in."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: модел за заявка (task2.py)\nНаправи Pydantic модел SlotRequest с три цели числа: room_id (по-голямо от 0), start_hour (от 9 до 20) и hours (от 1 до 3). Създай една вярна заявка и я отпечатай. После опитай с hours=5, хвани грешката и отпечатай кое поле е грешно и защо.\nПодсказка: грешката е ValidationError, а error.errors() връща списък от речници с ключове loc и msg."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: припокриване (task3.py)\nРепетициите траят по няколко часа. Напиши overlaps(start_a, len_a, start_b, len_b), която връща True, ако двата интервала имат общо време. Репетиция от 10 за 2 часа свършва в 12. Друга, която започва в 12, не ѝ пречи.\nПодсказка: два интервала се припокриват, когато всеки започва преди края на другия."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Първа",
+      "Втора",
+      "Общо време"
+     ],
+     "rows": [
+      [
+       "10–12",
+       "11–12",
+       "да"
+      ],
+      [
+       "10–12",
+       "12–13",
+       "не"
+      ],
+      [
+       "14–15",
+       "13–16",
+       "да"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: часове, модел, припокриване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "def free_hours(taken, start, end):\n    result = []\n    for hour in range(start, end):\n        if hour not in taken:\n            result.append(hour)\n    return result\n\nprint(free_hours([10, 11, 15], 9, 13))\nprint(free_hours([], 9, 12))"
+    },
+    {
+     "type": "code",
+     "text": "[9, 12]\n[9, 10, 11]"
+    },
+    {
+     "type": "text",
+     "text": "result започва празен. Цикълът минава през 9, 10, 11 и 12. Часовете 10 и 11 са в taken и се прескачат. Заетият час 15 е извън интервала и не влияе. return стои извън цикъла. Ако го сложиш вътре, функцията спира още при първия час.\nРешение 2:"
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field, ValidationError\n\nclass SlotRequest(BaseModel):\n    room_id: int = Field(gt=0)\n    start_hour: int = Field(ge=9, le=20)\n    hours: int = Field(ge=1, le=3)\n\nprint(SlotRequest(room_id=1, start_hour=10, hours=2))\n\ntry:\n    SlotRequest(room_id=1, start_hour=10, hours=5)\nexcept ValidationError as error:\n    first = error.errors()[0]\n    print(first[\"loc\"], first[\"msg\"])"
+    },
+    {
+     "type": "code",
+     "text": "room_id=1 start_hour=10 hours=2\n('hours',) Input should be less than or equal to 3"
+    },
+    {
+     "type": "text",
+     "text": "Field задава границите: gt е „по-голямо от“, ge е „поне“, le е „най-много“. loc сочи полето, а msg обяснява нарушената граница. Без try програмата щеше да спре с ValidationError.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "def overlaps(start_a, len_a, start_b, len_b):\n    end_a = start_a + len_a\n    end_b = start_b + len_b\n    return start_a < end_b and start_b < end_a\n\nprint(overlaps(10, 2, 11, 1))\nprint(overlaps(10, 2, 12, 1))\nprint(overlaps(14, 1, 13, 3))"
+    },
+    {
+     "type": "code",
+     "text": "True\nFalse\nTrue"
+    },
+    {
+     "type": "text",
+     "text": "Първо смяташ края на всеки интервал. Във втория пример 12 < 12 не е вярно, затова резултатът е False. Ако напишеш <=, залепените една за друга репетиции ще се броят за конфликт."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: API и база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: филтър за залите (task4.py)\nДаден е списък с три зали: „Малка“ с 3 места, „Голяма“ с 8 и „Средна“ с 5. Всяка има id: 1, 2 и 3. Направи GET /rooms с параметър min_seats, който по подразбиране е 0 и не може да е отрицателен. Връща само залите с поне толкова места.\nПровери с TestClient стойностите 6 и -1.\nПодсказка: Query(0, ge=0) задава стойност по подразбиране и долна граница."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: запазване без конфликти (task5.py)\nНаправи POST /slots, който приема модела от задача 2 и пази заявките в списък в паметта. Ако в същата зала има припокриваща се репетиция, върни 409. Иначе я добави и върни 201.\nПрати три заявки за зала 1, всяка по 2 часа, с начало 10, 11 и 12. Преди да пуснеш кода, запиши на лист какви кодове очакваш.\nПодсказка: обходи списъка с for и приложи условието от задача 3. Не забравяй да сравниш и залата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: дневен лимит (task6.py)\nЕдин човек може да има най-много 3 часа репетиции на ден. Направи SQLAlchemy модел Slot с колони id, user_id, day и hours. Напиши can_book(db, user_id, day, hours), която връща True, ако новите часове се събират в лимита.\nЗапиши 2 часа за потребител 1 на 2027-01-10. После провери: още 1 час за потребител 1, още 2 часа за потребител 1 и 3 часа за потребител 2.\nПодсказка: вземи записите с filter и all, после събери полето hours. Адресът sqlite:// без име на файл дава база в паметта."
+    },
+    {
+     "type": "text",
+     "text": "Задачи 4 и 5 ползват TestClient, така че не ти трябва пуснат сървър. Задача 6 е чист Python със SQLAlchemy, без FastAPI."
+    }
+   ]
+  },
+  {
+   "title": "Решения: залите, конфликтите, лимитът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Query\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nrooms = [\n    {\"id\": 1, \"name\": \"Малка\", \"seats\": 3},\n    {\"id\": 2, \"name\": \"Голяма\", \"seats\": 8},\n    {\"id\": 3, \"name\": \"Средна\", \"seats\": 5},\n]\n\n@app.get(\"/rooms\")\ndef list_rooms(min_seats: int = Query(0, ge=0)):\n    return [room for room in rooms if room[\"seats\"] >= min_seats]\n\nclient = TestClient(app)\nprint(client.get(\"/rooms?min_seats=6\").json())\nprint(client.get(\"/rooms?min_seats=-1\").status_code)"
+    },
+    {
+     "type": "code",
+     "text": "[{'id': 2, 'name': 'Голяма', 'seats': 8}]\n422"
+    },
+    {
+     "type": "text",
+     "text": "Списъкът в return взима само подходящите зали. При -1 FastAPI отказва заявката още преди функцията.\nРешение 5:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\nclass SlotRequest(BaseModel):\n    room_id: int = Field(gt=0)\n    start_hour: int = Field(ge=9, le=20)\n    hours: int = Field(ge=1, le=3)\n\napp = FastAPI()\nslots = []\n\n@app.post(\"/slots\", status_code=201)\ndef create_slot(new: SlotRequest):\n    for old in slots:\n        same_room = old.room_id == new.room_id\n        a = new.start_hour < old.start_hour + old.hours\n        b = old.start_hour < new.start_hour + new.hours\n        if same_room and a and b:\n            raise HTTPException(status_code=409, detail=\"Залата е заета\")\n    slots.append(new)\n    return new"
+    },
+    {
+     "type": "code",
+     "text": "# продължение на task5.py\nclient = TestClient(app)\nfor start in (10, 11, 12):\n    body = {\"room_id\": 1, \"start_hour\": start, \"hours\": 2}\n    print(start, client.post(\"/slots\", json=body).status_code)\n\n# на екрана:\n# 10 201\n# 11 409\n# 12 201"
+    },
+    {
+     "type": "text",
+     "text": "Репетицията от 11 влиза в тази от 10 до 12. Отказаната не се добавя, защото raise прекъсва функцията. Затова 12 се сравнява само с първата. Списъкът в паметта се изпразва при всяко пускане.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "from datetime import date\nfrom sqlalchemy import Column, Date, Integer, create_engine\nfrom sqlalchemy.orm import Session, declarative_base\n\nBase = declarative_base()\n\nclass Slot(Base):\n    __tablename__ = \"slots\"\n    id = Column(Integer, primary_key=True)\n    user_id = Column(Integer)\n    day = Column(Date)\n    hours = Column(Integer)\n\ndef can_book(db, user_id, day, hours):\n    rows = db.query(Slot).filter(Slot.user_id == user_id, Slot.day == day).all()\n    return sum(row.hours for row in rows) + hours <= 3"
+    },
+    {
+     "type": "code",
+     "text": "# продължение на task6.py\nengine = create_engine(\"sqlite://\")\nBase.metadata.create_all(engine)\nday = date(2027, 1, 10)\nwith Session(engine) as db:\n    db.add(Slot(user_id=1, day=day, hours=2))\n    db.commit()\n    print(can_book(db, 1, day, 1))\n    print(can_book(db, 1, day, 2))\n    print(can_book(db, 2, day, 3))"
+    },
+    {
+     "type": "code",
+     "text": "True\nFalse\nTrue"
+    },
+    {
+     "type": "text",
+     "text": "2 + 1 е точно 3 и минава. 2 + 2 е 4 и не минава. Потребител 2 няма записи, sum на празно дава 0.\nЧеста грешка е sum(rows). Тя спира с TypeError: unsupported operand type(s) for +: 'int' and 'Slot'. sum трябва да получи числа, затова взимаш row.hours от всеки запис."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към съответната задача, промени една стойност и пусни кода отново."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща free_hours([9], 9, 10)?",
+       "a": "Празен списък. Единственият час в интервала е 9, а той е зает. 10 не се включва."
+      },
+      {
+       "q": "Припокриват ли се репетиция от 15 за 2 часа и репетиция от 17 за 1 час?",
+       "a": "Не. Първата свършва в 17, когато започва втората. Условието 17 < 17 не е вярно."
+      },
+      {
+       "q": "Какъв код връща POST /slots от задача 5 при hours=0?",
+       "a": "422. Полето изисква поне 1, затова Pydantic отхвърля заявката и функцията не се изпълнява."
+      },
+      {
+       "q": "Защо min_seats=-1 дава 422, а min_seats=100 дава 200?",
+       "a": "-1 нарушава ограничението ge=0. 100 е позволена стойност, просто няма такава зала и отговорът е празен списък."
+      },
+      {
+       "q": "Какво става със списъка slots, когато рестартираш сървъра?",
+       "a": "Изпразва се, защото е само в паметта. За да останат записите, трябва база данни."
+      },
+      {
+       "q": "Защо can_book филтрира и по user_id, и по day?",
+       "a": "Лимитът е за един човек за един ден. Без user_id ще се броят чужди часове, а без day ще се броят часове от други дни."
+      },
+      {
+       "q": "Защо 409 е подходящ код за заета зала?",
+       "a": "Заявката е с верен формат, но се сблъсква с вече записана репетиция. Това е конфликт."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Към task5.py добави GET /rooms/{room_id}/free-hours, който връща свободните часове на залата от 9 до 23 (23 не се включва). Репетиция с начало 10 и 2 часа заема часовете 10 и 11. Подсказка: събери заетите часове от slots за тази зала с два вложени for цикъла или с range, после използвай идеята от задача 1. Провери: след репетиция в зала 1 от 10 за 2 часа часовете 10 и 11 липсват за зала 1, а за зала 2 са свободни."
+}

@@ -1,0 +1,176 @@
+{
+ "id": "programming-138-sun",
+ "slides": [
+  {
+   "title": "Три задачи за загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделен файл: t1.py, t2.py и така нататък. Пускаш го с uvicorn t1:app --reload (сменяш номера) и пробваш на http://127.0.0.1:8000/docs. Спираш сървъра с Ctrl+C.\nПърво пиши, после гледай решението. Преди всяка проба познай какъв код ще получиш. Решенията са на следващия екран. За трите задачи отдели около 8 минути."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Книга по номер\nИмаш речник books = {1: \"Под игото\", 2: \"Тютюн\"}. Направи GET /books/{book_id}. Ако книгата я има, върни id и title. Ако липсва, върни 404 с „Няма такава книга“.\nПодсказка: провери с not in, преди да четеш от речника."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Нов продукт\nНаправи POST /products с модел Product: name с поне 2 знака, price по-голяма от 0, stock цяло число от 0 нагоре. Ако stock липсва, да е 0. Пази продуктите в списък. При успех върни 201 и продукта.\nПодсказка: в Field има gt за „по-голямо“ и ge за „по-голямо или равно“. Стойност по подразбиране се задава с default."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Свободно потребителско име\nНаправи POST /users с поле username от поне 3 знака. Ако името вече е заето, върни 409. Главни и малки букви да не се различават: Neo и NEO са едно и също име.\nПодсказка: превърни името с lower(), преди да го търсиш и записваш."
+    }
+   ]
+  },
+  {
+   "title": "Решения: книга, продукт, име",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nbooks = {1: \"Под игото\", 2: \"Тютюн\"}\n\n@app.get(\"/books/{book_id}\")\ndef get_book(book_id: int):\n    if book_id not in books:\n        raise HTTPException(status_code=404, detail=\"Няма такава книга\")\n    return {\"id\": book_id, \"title\": books[book_id]}"
+    },
+    {
+     "type": "text",
+     "text": "/books/2 дава 200 и {\"id\":2,\"title\":\"Тютюн\"}. /books/9 дава 404. /books/abc дава 422, защото book_id е int. Тази проверка не я пишеш ти.\nОпит: махни if-а и поискай книга 9. Получаваш 500, а в терминала пише KeyError: 9. Върни проверката."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nproducts = []\n\nclass Product(BaseModel):\n    name: str = Field(min_length=2)\n    price: float = Field(gt=0)\n    stock: int = Field(default=0, ge=0)\n\n@app.post(\"/products\", status_code=201)\ndef add_product(product: Product):\n    products.append(product)\n    return product"
+    },
+    {
+     "type": "text",
+     "text": "{\"name\":\"Мишка\",\"price\":15} дава 201 и {\"name\":\"Мишка\",\"price\":15.0,\"stock\":0}. При price 0 получаваш 422 с „Input should be greater than 0“.\nОпит: прати price като \"15\" в кавички. Минава, защото Pydantic превръща текст с число в число. С \"петнайсет\" получаваш 422."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nusers = []\n\nclass User(BaseModel):\n    username: str = Field(min_length=3)\n\n@app.post(\"/users\", status_code=201)\ndef register(user: User):\n    name = user.username.lower()\n    if name in users:\n        raise HTTPException(status_code=409, detail=\"Името е заето\")\n    users.append(name)\n    return {\"username\": name}"
+    },
+    {
+     "type": "text",
+     "text": "Neo дава 201 и neo. После NEO дава 409. Името ab дава 422, защото е под 3 знака. Записваш и сравняваш в един и същ вид, затова регистърът не пречи."
+    }
+   ]
+  },
+  {
+   "title": "Три задачи с повече проверки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук една заявка може да бъде отказана по различни причини. Първо помисли за реда на проверките: има ли го записът, позволено ли е действието, чак после промяна. Отдели около 12 минути."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Ново име на отбор\nИмаш teams = {1: \"Лисици\", 2: \"Вълци\"}. Направи PUT /teams/{team_id} с тяло {\"name\": \"…\"} (поне 2 знака). Липсващ отбор дава 404. Име, което вече е на друг отбор, дава 409. Записване на собственото име на отбора трябва да минава.\nПодсказка: обхождай teams.items() и прескачай отбора със същия номер."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Взимане от склад\nИмаш items = {1: {\"name\": \"Кабел\", \"count\": 5}}. Направи POST /items/{item_id}/take с тяло {\"quantity\": 3}. Количеството е цяло число над 0. Липсващ артикул дава 404. Ако искат повече от наличното, върни 409 и кажи колко има. Иначе намали count и върни артикула.\nПодсказка: сравни quantity с count, преди да извадиш."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Награда срещу точки\nИмаш points = {\"ani\": 30}. Направи POST /rewards/{username}. Наградата струва 50 точки. Непознато име дава 404. При недостиг на точки вдигни твое изключение NotEnoughPoints. Обработчик да го превръща в 409 с тип application/problem+json и полета type, title, detail, instance.\nПодсказка: class NotEnoughPoints(Exception) и @app.exception_handler(NotEnoughPoints)."
+    }
+   ]
+  },
+  {
+   "title": "Решения: отбор, склад, награда",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nteams = {1: \"Лисици\", 2: \"Вълци\"}\n\nclass TeamName(BaseModel):\n    name: str = Field(min_length=2)\n\n@app.put(\"/teams/{team_id}\")\ndef rename_team(team_id: int, data: TeamName):\n    if team_id not in teams:\n        raise HTTPException(status_code=404, detail=\"Няма такъв отбор\")\n    for other_id, other_name in teams.items():\n        if other_id != team_id and other_name == data.name:\n            raise HTTPException(status_code=409, detail=\"Името е заето\")\n    teams[team_id] = data.name\n    return {\"id\": team_id, \"name\": data.name}"
+    },
+    {
+     "type": "text",
+     "text": "За отбор 1 името „Вълци“ дава 409, а „Лисици“ дава 200. Номер 7 дава 404.\nОпит: махни other_id != team_id. Сега „Лисици“ за отбор 1 дава 409, защото отборът се сблъсква със себе си. Това е честа грешка при PUT."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nitems = {1: {\"name\": \"Кабел\", \"count\": 5}}\n\nclass Take(BaseModel):\n    quantity: int = Field(gt=0)\n\n@app.post(\"/items/{item_id}/take\")\ndef take_item(item_id: int, data: Take):\n    if item_id not in items:\n        raise HTTPException(status_code=404, detail=\"Няма такъв артикул\")\n    item = items[item_id]\n    if data.quantity > item[\"count\"]:\n        msg = f\"Наличният брой е {item['count']}\"\n        raise HTTPException(status_code=409, detail=msg)\n    item[\"count\"] -= data.quantity\n    return item"
+    },
+    {
+     "type": "text",
+     "text": "Първо взимане на 3 връща count 2. Второ дава 409 с „Наличният брой е 2“. Стойност -4 дава 422.\nОпит: махни Field(gt=0) и прати -4. Складът се увеличава. Затова границите в модела са важни."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6: двата блока са един файл."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException, Request\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\npoints = {\"ani\": 30}\n\nclass NotEnoughPoints(Exception):\n    def __init__(self, have):\n        self.have = have\n\n@app.exception_handler(NotEnoughPoints)\nasync def points_handler(request: Request, exc: NotEnoughPoints):\n    body = {\"type\": \"https://example.com/problems/not-enough-points\",\n            \"title\": \"Недостатъчно точки\",\n            \"detail\": f\"Точки: {exc.have}, нужни: 50\",\n            \"instance\": request.url.path}\n    return JSONResponse(status_code=409, content=body,\n                        media_type=\"application/problem+json\")"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/rewards/{username}\")\ndef claim_reward(username: str):\n    if username not in points:\n        raise HTTPException(status_code=404, detail=\"Няма такъв потребител\")\n    if points[username] < 50:\n        raise NotEnoughPoints(points[username])\n    points[username] -= 50\n    return {\"left\": points[username]}"
+    },
+    {
+     "type": "text",
+     "text": "За ani получаваш 409 с четирите полета, а instance е /rewards/ani. Маршрутът само казва какво се е случило. Как изглежда отговорът решава обработчикът.\nОпит: смени точките на 120. Първите две заявки връщат 70 и 20, третата дава 409."
+    }
+   ]
+  },
+  {
+   "title": "Провери наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговаряй на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата идея и направи опита от нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между gt=0 и ge=0?",
+       "a": "gt=0 приема само числа над 0. ge=0 приема и самата нула. Затова price е с gt, а stock е с ge."
+      },
+      {
+       "q": "GET /books/abc и GET /books/9 дават различни кодове. Кои и защо?",
+       "a": "abc не е цяло число, затова е 422 и функцията не се изпълнява. 9 е валидно число, но такава книга липсва, затова кодът ти връща 404."
+      },
+      {
+       "q": "В какъв ред проверяваш при взимане от склад?",
+       "a": "Първо дали артикулът съществува (404), после дали наличността стига (409), накрая променяш. Обратният ред чете от липсващ запис и дава 500."
+      },
+      {
+       "q": "Защо при PUT за ново име прескачаш записа, който променяш?",
+       "a": "Неговото сегашно име не е конфликт. Без прескачане повторно записване на същото име дава 409."
+      },
+      {
+       "q": "Какво получава клиентът, ако напишеш return вместо raise пред HTTPException?",
+       "a": "Код за успех, а грешката стои само като данни в тялото. Клиент, който гледа кода, смята, че заявката е минала."
+      },
+      {
+       "q": "Кога си струва твой клас изключение?",
+       "a": "Когато искаш една грешка да има собствен формат или се вдига на няколко места. Форматът се описва веднъж, в обработчика."
+      },
+      {
+       "q": "Къде се проверява дали име е заето: в Pydantic модела с Field или в маршрута?",
+       "a": "В маршрута. Field проверява самата стойност, например дължината. Дали е заета зависи от вече записаните данни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи POST /shows/{show_id}/seats за кино. Имаш shows = {1: []}, където списъкът пази заетите места. Тялото е {\"seat\": 12}, а мястото е от 1 до 50. Липсваща прожекция дава 404, заето място дава 409, а успехът дава 201. Провери и четирите случая: 201, 404, 409 и 422."
+}

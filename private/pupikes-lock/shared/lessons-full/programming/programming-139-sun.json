@@ -1,0 +1,157 @@
+{
+ "id": "programming-139-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: проверка и устройство на хеша",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделен .py файл. Пакетите са същите: passlib, bcrypt==4.0.1 и SQLAlchemy. Ако ги нямаш, изпълни командата отдолу."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install sqlalchemy \"passlib[bcrypt]\" \"bcrypt==4.0.1\""
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: код за шкафче\nШкафче в спортна зала се отваря с код 4821. Запази само хеша му. После провери два опита: 1234 и 4821. Изведи резултата за всеки.\nПодсказка: кодът трябва да е низ, в кавички. verify връща True или False.\n\nЗадача 2: разглобяване на хеш\nХеширай думата mandarina. Раздели хеша по знака $. Изведи версията, work factor, дължината на последната част и дължината на целия хеш. Преди да пуснеш кода, запиши какви числа очакваш.\nПодсказка: split(\"$\") дава списък, чийто първи елемент е празен низ.\n\nЗадача 3: три опита\nНапиши функция try_login(attempts), която получава списък с опити. Гледа най-много първите три. Ако някой е верен, връща „Вход на опит N“, иначе „Отказан достъп“. Вярната парола е sinyo-kuche.\nПодсказка: enumerate(attempts, start=1) дава и номера на опита."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "from passlib.context import CryptContext\n\npwd = CryptContext(schemes=[\"bcrypt\"])\nstored = pwd.hash(\"4821\")\n\nfor attempt in [\"1234\", \"4821\"]:\n    print(attempt, pwd.verify(attempt, stored))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 1234 False и 4821 True. Кратък код от 4 цифри има само 10 000 възможности. Бавният хеш не стига, за да го опази при изтекла база, затова такива системи ограничават и броя опити.\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "from passlib.context import CryptContext\n\npwd = CryptContext(schemes=[\"bcrypt\"])\nhashed = pwd.hash(\"mandarina\")\nparts = hashed.split(\"$\")\n\nprint(\"Версия:\", parts[1])\nprint(\"Work factor:\", parts[2])\nprint(\"Последна част:\", len(parts[3]))\nprint(\"Целият хеш:\", len(hashed))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 2b, 12, 53 и 60. Последната част съдържа 22 знака сол и 31 знака резултат, без разделител между тях.\nЗадача 3"
+    },
+    {
+     "type": "code",
+     "text": "from passlib.context import CryptContext\n\npwd = CryptContext(schemes=[\"bcrypt\"])\nstored = pwd.hash(\"sinyo-kuche\")\n\ndef try_login(attempts):\n    for number, attempt in enumerate(attempts[:3], start=1):\n        if pwd.verify(attempt, stored):\n            return f\"Вход на опит {number}\"\n    return \"Отказан достъп\"\n\nprint(try_login([\"kuche\", \"sinyo-kuche\"]))\nprint(try_login([\"a\", \"b\", \"c\", \"sinyo-kuche\"]))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Вход на опит 2“ и „Отказан достъп“. Срезът attempts[:3] взема само първите три, затова четвъртият опит изобщо не се проверява."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: време, байтове и база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: колко струва work factor\nЗасечи колко време отнема едно хеширане при work factor 8, 10 и 12. Изведи по един ред за всяка стойност. Колко пъти приблизително расте времето от ред на ред?\nПодсказка: настройката е bcrypt__rounds (с две долни черти). За мерене ползвай time.perf_counter(). Направи едно хеширане преди засичането, защото първото извикване зарежда библиотеката.\n\nЗадача 5: границата от 72 байта\nbcrypt гледа само първите 72 байта. Напиши функция fits(password), която връща True, ако паролата се побира. Провери с 72 латински букви a, с 36 и с 37 кирилски букви а.\nПодсказка: len(низ) брои знаци. Байтовете се броят след encode(\"utf-8\").\n\nЗадача 6: регистър в паметта\nПази потребителите в речник имейл → хеш. Напиши register(email, password) и check(email, password). Главни букви и интервали в краищата на имейла не трябва да имат значение. Повторна регистрация връща False.\nПодсказка: strip() и lower() върху имейла и в двете функции.\n\nЗадача 7: спасяване на стара таблица\nВ таблица members колоната secret е смесена: някои стойности са чист текст, други вече са bcrypt хешове. Хеширай само чистия текст и изведи колко реда са променени. Запиши всичко с един commit.\nПодсказка: хешовете от passlib с bcrypt започват с $2b$. Не хеширай хеш втори път."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "import time\nfrom passlib.context import CryptContext\n\nfor rounds in [8, 10, 12]:\n    pwd = CryptContext(schemes=[\"bcrypt\"], bcrypt__rounds=rounds)\n    pwd.hash(\"zagryavka\")\n    start = time.perf_counter()\n    pwd.hash(\"proba12345\")\n    seconds = time.perf_counter() - start\n    print(rounds, f\"{seconds:.3f} s\")"
+    },
+    {
+     "type": "text",
+     "text": "Времената зависят от компютъра. Всяка следваща стойност е с 2 по-голяма, затова времето расте около 4 пъти: всяка единица го удвоява. Малки отклонения са нормални.\nЗадача 5"
+    },
+    {
+     "type": "code",
+     "text": "def fits(password):\n    return len(password.encode(\"utf-8\")) <= 72\n\nprint(fits(\"a\" * 72))   # латинско a\nprint(fits(\"а\" * 36))   # кирилско а\nprint(fits(\"а\" * 37))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза True, True, False. Кирилска буква заема 2 байта в UTF-8, така че 37 букви са 74 байта. Затова max_length=72 в Pydantic не стига за кирилица: той брои знаци.\nЗадача 6"
+    },
+    {
+     "type": "code",
+     "text": "from passlib.context import CryptContext\n\npwd = CryptContext(schemes=[\"bcrypt\"])\nusers = {}\n\ndef register(email, password):\n    email = email.strip().lower()\n    if email in users:\n        return False\n    users[email] = pwd.hash(password)\n    return True\n\ndef check(email, password):\n    stored = users.get(email.strip().lower())\n    return stored is not None and pwd.verify(password, stored)\n\nprint(register(\"Ivo@Example.com\", \"planina77\"))\nprint(register(\"ivo@example.com \", \"druga-parola\"))\nprint(check(\"IVO@example.com\", \"planina77\"))\nprint(check(\"nyama@example.com\", \"planina77\"))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза True, False, True, False. Паролата не я променяме с lower(): в нея главните букви имат значение."
+    }
+   ]
+  },
+  {
+   "title": "Решение 7: хеширане на стари записи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Запиши двата блока един след друг в един файл. Първият прави пробна база в паметта с три реда."
+    },
+    {
+     "type": "code",
+     "text": "from passlib.context import CryptContext\nfrom sqlalchemy import Column, Integer, String, create_engine\nfrom sqlalchemy.orm import Session, declarative_base\n\nBase = declarative_base()\npwd = CryptContext(schemes=[\"bcrypt\"])\n\nclass Member(Base):\n    __tablename__ = \"members\"\n    id = Column(Integer, primary_key=True)\n    name = Column(String(50), nullable=False)\n    secret = Column(String(255), nullable=False)\n\nengine = create_engine(\"sqlite://\")\nBase.metadata.create_all(engine)\nwith Session(engine) as db:\n    db.add_all([Member(name=\"Мира\", secret=\"kotka2024\"),\n                Member(name=\"Боби\", secret=pwd.hash(\"raketa55\")),\n                Member(name=\"Деси\", secret=\"more-i-pyasak\")])\n    db.commit()"
+    },
+    {
+     "type": "code",
+     "text": "with Session(engine) as db:\n    changed = 0\n    for member in db.query(Member).all():\n        if not member.secret.startswith(\"$2b$\"):\n            member.secret = pwd.hash(member.secret)\n            changed += 1\n    db.commit()\n    print(\"Хеширани:\", changed)\n    mira = db.query(Member).filter(Member.name == \"Мира\").first()\n    print(pwd.verify(\"kotka2024\", mira.secret))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Хеширани: 2“ и True. Хората влизат със същите пароли, а в таблицата вече няма чист текст. Един commit след цикъла означава една транзакция: или се записват всички промени, или нито една.\nТипична грешка: без проверката startswith хешът на Боби се хешира втори път. Тогава verify(\"raketa55\", ...) връща False и няма съобщение за грешка. Опитай: махни if, изравни отстъпа и провери паролата на Боби.\nВ истинска база първо се прави резервно копие, защото чистият текст не може да се върне от хеша."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Две шкафчета имат код 4821. Еднакви ли са хешовете им?",
+       "a": "Не. Всяко hash() слага нова случайна сол. verify с 4821 дава True и за двата."
+      },
+      {
+       "q": "Какво означава 12 в $2b$12$?",
+       "a": "Това е work factor: 2 на степен 12, тоест 4096 повторения на бавната вътрешна стъпка."
+      },
+      {
+       "q": "С колко по-бавен е work factor 13 от 10?",
+       "a": "Около 8 пъти: три увеличения с по 1, всяко удвоява времето."
+      },
+      {
+       "q": "Парола от 40 кирилски букви побира ли се в bcrypt?",
+       "a": "Не. Това са 80 байта, а границата е 72. С bcrypt 4.0.1 и passlib излишните байтове се пренебрегват без съобщение."
+      },
+      {
+       "q": "Защо check връща False за непознат имейл, без да гърми?",
+       "a": "users.get връща None, а изразът stored is not None and ... спира преди verify."
+      },
+      {
+       "q": "Защо при спасяването на таблицата проверяваме $2b$?",
+       "a": "За да не хешираме хеш. Иначе истинската парола спира да минава verify."
+      },
+      {
+       "q": "Можем ли от хешовете в members да извлечем старите пароли?",
+       "a": "Не директно. Хеширането е еднопосочно; остава само проверка на предположения с verify."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши функция problems(email, password), която връща списък с проблемите на паролата: по-къса от 8 знака; по-дълга от 72 байта; съдържа частта от имейла преди @ (без значение от главни и малки букви). Ако списъкът е празен, изведи bcrypt хеша. Пробвай с поне четири различни пароли, включително една на кирилица."
+}

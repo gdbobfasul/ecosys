@@ -1,0 +1,275 @@
+{
+ "id": "programming-144-sat",
+ "slides": [
+  {
+   "title": "Списък със задачи: сървърът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко: origin е протокол + хост + порт. Страницата на http://localhost:5500 и API-то на http://localhost:8000 са с различен origin. Браузърът дава отговора на JavaScript кода, когато сървърът го разреши със заглавки. Разрешението се настройва в backend-а с CORSMiddleware.\nСега ще направиш малко приложение за задачи. От страницата ще четеш, добавяш и триеш. Така ще видиш CORS при три различни метода."
+    },
+    {
+     "type": "text",
+     "text": "Направи папка tasks, а в нея папка web. Крайният вид е такъв:"
+    },
+    {
+     "type": "code",
+     "text": "tasks/\n  main.py\n  web/\n    index.html\n    app.js"
+    },
+    {
+     "type": "text",
+     "text": "В tasks създай main.py. Първата половина настройва приложението и CORS:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=['http://localhost:5500', 'http://127.0.0.1:5500'],\n    allow_methods=['GET', 'POST', 'DELETE'],\n    allow_headers=['Content-Type'],\n)\n\nclass TaskIn(BaseModel):\n    title: str = Field(min_length=1, max_length=50)\n\ntasks = []\nnext_id = 1"
+    },
+    {
+     "type": "text",
+     "text": "Под нея, в същия файл, добави трите маршрута:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get('/tasks')\ndef list_tasks():\n    return tasks\n\n@app.post('/tasks', status_code=201)\ndef add_task(data: TaskIn):\n    global next_id\n    task = {'id': next_id, 'title': data.title, 'done': False}\n    tasks.append(task)\n    next_id += 1\n    return task\n\n@app.delete('/tasks/{task_id}', status_code=204)\ndef delete_task(task_id: int):\n    for task in tasks:\n        if task['id'] == task_id:\n            tasks.remove(task)\n            return\n    raise HTTPException(status_code=404, detail='Няма такава задача')"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "allow_origins: от кои страници се приемат заявки.",
+      "allow_methods: кои методи са разрешени. Изброени са трите, които ползваш сега.",
+      "allow_headers: кои заглавки може да праща страницата.",
+      "Field(min_length=1, max_length=50): празно или твърде дълго заглавие връща 422.",
+      "tasks и next_id: данните са в паметта. При рестарт на сървъра изчезват.",
+      "status_code=204: изтрито е успешно и отговорът няма тяло."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: в папка tasks пусни сървъра и отвори http://localhost:8000/tasks в браузъра."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза [] (празен списък). Тук няма CORS проверка, защото отваряш адреса директно. Не го чете скрипт от друга страница."
+    }
+   ]
+  },
+  {
+   "title": "Страницата: форма и списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папка web създай index.html. Той съдържа форма, място за съобщения и празен списък."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang='bg'>\n<head>\n  <meta charset='UTF-8'>\n  <title>Задачи</title>\n</head>\n<body>\n  <form id='form'>\n    <input id='title' placeholder='Нова задача'>\n    <button>Добави</button>\n  </form>\n  <p id='msg'></p>\n  <ul id='list'></ul>\n  <script src='app.js'></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "До него създай app.js. Първата част взима задачите и прави по един ред за всяка:"
+    },
+    {
+     "type": "code",
+     "text": "const API = 'http://localhost:8000';\nconst list = document.getElementById('list');\nconst msg = document.getElementById('msg');\nconst input = document.getElementById('title');\n\nasync function load() {\n  const response = await fetch(`${API}/tasks`);\n  const tasks = await response.json();\n  list.innerHTML = '';\n  tasks.forEach(addRow);\n}\n\nfunction addRow(task) {\n  const li = document.createElement('li');\n  li.textContent = task.title + ' ';\n  const del = document.createElement('button');\n  del.textContent = 'Изтрий';\n  del.onclick = () => removeTask(task.id);\n  li.appendChild(del);\n  list.appendChild(li);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Под нея добави изпращането и изтриването:"
+    },
+    {
+     "type": "code",
+     "text": "document.getElementById('form').addEventListener('submit', async (event) => {\n  event.preventDefault();\n  const response = await fetch(`${API}/tasks`, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({ title: input.value })\n  });\n  if (!response.ok) {\n    msg.textContent = `Грешка ${response.status}`;\n    return;\n  }\n  msg.textContent = '';\n  input.value = '';\n  load();\n});\n\nasync function removeTask(id) {\n  await fetch(`${API}/tasks/${id}`, { method: 'DELETE' });\n  load();\n}\n\nload().catch(() => { msg.textContent = 'Няма връзка със сървъра'; });"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "event.preventDefault() спира презареждането на страницата при изпращане на формата.",
+      "headers казва на сървъра, че тялото е JSON.",
+      "JSON.stringify превръща обекта в текст.",
+      "response.ok е true при статус от 200 до 299. fetch не хвърля грешка при 422 или 404, затова проверяваш.",
+      "textContent показва заглавието като обикновен текст, дори да съдържа HTML тагове.",
+      "load() след промяна взима списъка наново от сървъра."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пускане и наблюдение на заявките",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Трябват два терминала. Сървърът вече върви в първия. Във втория влез в папка web и пусни статичен сървър на порт 5500:"
+    },
+    {
+     "type": "code",
+     "text": "cd web\npython -m http.server 5500"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:5500. Натисни F12 и избери Network. Напиши „Купи хляб“ и натисни „Добави“. Редът се появява в списъка с бутон „Изтрий“. После го изтрий.\nВ терминала на uvicorn излиза подобно (числата след 127.0.0.1 са различни при всеки):"
+    },
+    {
+     "type": "code",
+     "text": "\"GET /tasks HTTP/1.1\" 200 OK\n\"OPTIONS /tasks HTTP/1.1\" 200 OK\n\"POST /tasks HTTP/1.1\" 201 Created\n\"GET /tasks HTTP/1.1\" 200 OK\n\"OPTIONS /tasks/1 HTTP/1.1\" 200 OK\n\"DELETE /tasks/1 HTTP/1.1\" 204 No Content\n\"GET /tasks HTTP/1.1\" 200 OK"
+    },
+    {
+     "type": "text",
+     "text": "Редовете с OPTIONS са preflight заявки. Браузърът пита преди POST с JSON и преди DELETE. Ти не ги пишеш в кода. CORSMiddleware им отговаря вместо твоите функции.\nАко при следващ опит OPTIONS липсва, браузърът помни разрешението (тук до 10 минути). Отметни Disable cache в Network."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клик „Изтрий“",
+       "text": "JavaScript извиква fetch с DELETE"
+      },
+      {
+       "title": "Preflight",
+       "text": "Браузърът праща OPTIONS с Origin и метода"
+      },
+      {
+       "title": "Разрешение",
+       "text": "Middleware проверява origin и метод, връща 200"
+      },
+      {
+       "title": "Истинска заявка",
+       "text": "DELETE стига до delete_task и връща 204"
+      },
+      {
+       "title": "Обновяване",
+       "text": "load() взима новия списък"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: натисни „Добави“ с празно поле. Под формата излиза „Грешка 422“. CORS е наред, затова скриптът чете статуса. Грешката идва от проверката в TaskIn.\nОпит: виж заглавките без браузър. В PowerShell пиши curl.exe, а не curl."
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -H \"Origin: http://localhost:5500\" http://localhost:8000/tasks"
+    },
+    {
+     "type": "text",
+     "text": "Сред заглавките има access-control-allow-origin: http://localhost:5500. Смени порта в командата на 9999 и пусни пак. Статусът остава 200, но тази заглавка изчезва. curl показва данните, защото не е браузър и не прилага CORS."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо преди DELETE има OPTIONS заявка?",
+       "a": "DELETE не е „прост“ метод. Браузърът първо пита дали този origin има право да го използва."
+      },
+      {
+       "q": "Защо при празно заглавие виждаш „Грешка 422“, а не CORS грешка?",
+       "a": "Origin-ът е разрешен и отговорът 422 носи CORS заглавката. JavaScript може да прочете статуса."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бутон „Готово“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави бутон „Готово“ до всяка задача. При клик задачата става done и се показва зачертана.\nНаправи го, преди да четеш решението:\n1. В main.py добави маршрут PUT /tasks/{task_id}/done.\n2. В app.js добави бутона и функция markDone.\n3. Пробвай и виж какво пише в конзолата.\nПодсказка: приличай на delete_task. Зачертаването е li.style.textDecoration = 'line-through'."
+    },
+    {
+     "type": "text",
+     "text": "Решение за сървъра, в края на main.py:"
+    },
+    {
+     "type": "code",
+     "text": "@app.put('/tasks/{task_id}/done')\ndef mark_done(task_id: int):\n    for task in tasks:\n        if task['id'] == task_id:\n            task['done'] = True\n            return task\n    raise HTTPException(status_code=404, detail='Няма такава задача')"
+    },
+    {
+     "type": "text",
+     "text": "Решение за app.js. Замени старата addRow и добави markDone:"
+    },
+    {
+     "type": "code",
+     "text": "function addRow(task) {\n  const li = document.createElement('li');\n  li.textContent = task.title + ' ';\n  if (task.done) li.style.textDecoration = 'line-through';\n  const ok = document.createElement('button');\n  ok.textContent = 'Готово';\n  ok.onclick = () => markDone(task.id);\n  const del = document.createElement('button');\n  del.textContent = 'Изтрий';\n  del.onclick = () => removeTask(task.id);\n  li.append(ok, del);\n  list.appendChild(li);\n}\n\nasync function markDone(id) {\n  await fetch(`${API}/tasks/${id}/done`, { method: 'PUT' });\n  load();\n}"
+    },
+    {
+     "type": "text",
+     "text": "Презареди с Ctrl+F5, добави задача (рестартът е изчистил списъка) и натисни „Готово“. Нищо не се зачертава. В конзолата на Chrome пише:"
+    },
+    {
+     "type": "code",
+     "text": "Access to fetch at 'http://localhost:8000/tasks/1/done' from origin\n'http://localhost:5500' has been blocked by CORS policy: Response to\npreflight request doesn't pass access control check: It does not have\nHTTP ok status."
+    },
+    {
+     "type": "text",
+     "text": "А в терминала: \"OPTIONS /tasks/1/done HTTP/1.1\" 400 Bad Request.\nПричината: PUT липсва в allow_methods. Middleware-ът отказва още на preflight и mark_done изобщо не се изпълнява. Поправи реда в main.py:"
+    },
+    {
+     "type": "code",
+     "text": "    allow_methods=['GET', 'POST', 'PUT', 'DELETE'],"
+    },
+    {
+     "type": "text",
+     "text": "Запази, добави нова задача и натисни „Готово“. Сега в терминала има 200 за OPTIONS и 200 за PUT, а задачата е зачертана."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: наклонена черта в края на origin."
+    },
+    {
+     "type": "code",
+     "text": "allow_origins=['http://localhost:5500/']   # грешно\nallow_origins=['http://localhost:5500']    # вярно"
+    },
+    {
+     "type": "text",
+     "text": "Origin заглавката няма / накрая, а сравнението е буква по буква. В конзолата пише: No 'Access-Control-Allow-Origin' header is present on the requested resource. Махни чертата.\nГрешка 2: сървърът се срива, а конзолата говори за CORS. Опит: сложи временно този ред като първи в list_tasks и презареди страницата."
+    },
+    {
+     "type": "code",
+     "text": "    print(1 / 0)"
+    },
+    {
+     "type": "text",
+     "text": "Конзолата показва CORS съобщение и статус 500. Страницата пише „Няма връзка със сървъра“. Истинската причина е в терминала на uvicorn: ZeroDivisionError: division by zero. При необработена грешка отговорът 500 не получава CORS заглавки. Затова при CORS съобщение първо гледай терминала. Махни реда след опита."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "net::ERR_CONNECTION_REFUSED: сървърът на порт 8000 не върви. Пусни uvicorn.",
+      "Адресът в браузъра започва с file:// : Origin е null. Отвори http://localhost:5500.",
+      "Промените в app.js не се виждат: презареди с Ctrl+F5.",
+      "Error loading ASGI app: uvicorn е пуснат извън папка tasks.",
+      "OSError за зает порт при http.server: друга програма ползва 5500. Спри я. Ако смениш порта, смени и allow_origins."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Конзолата показва CORS грешка и статус 500. Къде гледаш първо?",
+       "a": "В терминала на uvicorn. Там е traceback-ът на истинската грешка."
+      },
+      {
+       "q": "Добавяш маршрут с метод PATCH. Какво още трябва да промениш, за да го вика страницата?",
+       "a": "Да добавиш 'PATCH' в allow_methods. Иначе preflight заявката връща 400."
+      },
+      {
+       "q": "Защо fetch не отива в catch при отговор 404?",
+       "a": "fetch отхвърля promise-а, когато няма достъпен отговор. При 404 отговор има, затова проверяваш response.ok."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон „Изтрий всички“. В main.py направи маршрут DELETE /tasks със status_code=204, който изпълнява tasks.clear(). В index.html добави бутона, а в app.js извикай маршрута и после load(). Провери в терминала, че има OPTIONS и DELETE. Помисли защо този път не пипаш allow_methods."
+}

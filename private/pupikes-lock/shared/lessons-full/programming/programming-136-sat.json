@@ -1,0 +1,309 @@
+{
+ "id": "programming-136-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш: база за клуб с настолни игри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко, за припомняне. Моделът в Python описва как искаш да изглежда таблицата. Базата пази как изглежда тя в момента. Миграцията е файл, който води базата от старото състояние към новото. Само промяна в модела не променя нищо в базата.\nДнес правиш малък проект от нула: клуб, който пази списък с настолни игри. Първо създаваш таблицата с миграция. После записваш игри в нея. Накрая добавяш нова колона и проверяваш, че старите редове са си на мястото.\nПолзваме SQLite, защото базата е един файл и не ти трябва пуснат сървър. Командите на Alembic са същите и за PostgreSQL. Сменя се адресът на базата, а там ти трябва и празна база, която вече съществува."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Модел",
+       "text": "Променяш класа в models.py"
+      },
+      {
+       "title": "revision",
+       "text": "Alembic сравнява модела с базата и пише файл"
+      },
+      {
+       "title": "Преглед",
+       "text": "Четеш upgrade() и downgrade()"
+      },
+      {
+       "title": "upgrade",
+       "text": "Промяната влиза в базата"
+      },
+      {
+       "title": "Проверка",
+       "text": "Пускаш програмата и гледаш данните"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "alembic revision --autogenerate -m \"…\" : създава файл с промяна, базата още е същата",
+      "alembic upgrade head : прилага всичко, което още не е приложено",
+      "alembic downgrade -1 : връща една стъпка назад",
+      "alembic current : показва на коя версия е базата",
+      "alembic history : показва веригата от миграции"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Работи в терминала и дръж файловете в редактора. След всяка стъпка сравнявай екрана си с това, което е показано. Идентификаторите на миграциите при теб ще са други. Това е нормално."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: проектът и връзката с базата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай нова празна папка и инсталирай двете библиотеки. Всички следващи команди пускаш от тази папка."
+    },
+    {
+     "type": "code",
+     "text": "mkdir game_club\ncd game_club\npip install sqlalchemy alembic"
+    },
+    {
+     "type": "text",
+     "text": "В папката създай файл models.py и го запази в кодиране UTF-8:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass Game(Base):\n    __tablename__ = 'games'\n\n    id = Column(Integer, primary_key=True)\n    title = Column(String(100), nullable=False)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда внасят нужното от SQLAlchemy.\nBase е общият родител на моделите. В Base.metadata се събира описанието на всички таблици.\n__tablename__ е името на таблицата в базата.\nid е първичният ключ. title е задължителен текст."
+    },
+    {
+     "type": "code",
+     "text": "alembic init migrations"
+    },
+    {
+     "type": "text",
+     "text": "Командата създава файла alembic.ini и папка migrations. Обърни внимание: alembic.ini стои в папката на проекта, до migrations, а вътре в migrations са env.py и versions.\nОтвори alembic.ini, намери реда, който започва със sqlalchemy.url, и го замени:"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.url = sqlite:///club.db"
+    },
+    {
+     "type": "text",
+     "text": "После отвори migrations/env.py. Намери реда target_metadata = None и го замени с тези два реда:"
+    },
+    {
+     "type": "code",
+     "text": "from models import Base\ntarget_metadata = Base.metadata"
+    },
+    {
+     "type": "text",
+     "text": "Защо: alembic.ini казва коя е базата. env.py казва какво трябва да има в нея. Без втората настройка Alembic няма с какво да сравнява.\nОпит: пусни alembic current. Виждаш само редове с INFO и никакъв идентификатор, защото още няма приложена миграция."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: първа таблица и първи данни",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"create games\"\nalembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "Сред изхода търси тези два реда. Първият идва от revision, вторият от upgrade:"
+    },
+    {
+     "type": "code",
+     "text": "... Detected added table 'games'\n... Running upgrade  -> 3f1a9c2b7d10, create games"
+    },
+    {
+     "type": "text",
+     "text": "Отвори новия файл в migrations/versions. Главното в него изглежда така:"
+    },
+    {
+     "type": "code",
+     "text": "def upgrade() -> None:\n    op.create_table('games',\n        sa.Column('id', sa.Integer(), nullable=False),\n        sa.Column('title', sa.String(length=100), nullable=False),\n        sa.PrimaryKeyConstraint('id')\n    )\n\ndef downgrade() -> None:\n    op.drop_table('games')"
+    },
+    {
+     "type": "text",
+     "text": "upgrade() създава таблицата с двете колони и ключа. downgrade() прави обратното и я трие.\nСега създай файл add_games.py и го пусни с python add_games.py:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom models import Game\n\nengine = create_engine('sqlite:///club.db')\n\nwith Session(engine) as session:\n    session.add(Game(title='Шах'))\n    session.add(Game(title='Домино'))\n    session.commit()\n\nprint('Записани са 2 игри')"
+    },
+    {
+     "type": "text",
+     "text": "create_engine отваря същия файл, който е записан в alembic.ini. session.add подготвя редовете, а commit ги записва. На екрана излиза: Записани са 2 игри. Пусни файла само веднъж, иначе игрите ще се повторят."
+    },
+    {
+     "type": "text",
+     "text": "Създай и show.py, с който ще гледаш данните:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine, select\nfrom sqlalchemy.orm import Session\nfrom models import Game\n\nengine = create_engine('sqlite:///club.db')\n\nwith Session(engine) as session:\n    for game in session.scalars(select(Game).order_by(Game.id)):\n        print(game.id, game.title)"
+    },
+    {
+     "type": "code",
+     "text": "1 Шах\n2 Домино"
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: нова колона без загуба на данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът иска да знае минималния брой играчи. В models.py добави под title този ред, със същия отстъп:"
+    },
+    {
+     "type": "code",
+     "text": "    min_players = Column(Integer, nullable=True)"
+    },
+    {
+     "type": "text",
+     "text": "В show.py смени последния ред, за да печата и новото поле:"
+    },
+    {
+     "type": "code",
+     "text": "        print(game.id, game.title, game.min_players)"
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни python show.py сега, преди миграцията. Ще получиш дълъг изход. Важен е редът към края:"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.OperationalError: (sqlite3.OperationalError)\nno such column: games.min_players"
+    },
+    {
+     "type": "text",
+     "text": "Това е най-честата грешка. Моделът вече иска колоната, а базата я няма. Оправя се с миграция:"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"add min_players\"\nalembic upgrade head\npython show.py"
+    },
+    {
+     "type": "code",
+     "text": "... Detected added column 'games.min_players'\n... Running upgrade 3f1a9c2b7d10 -> 8b2c4d6e9f01, add min_players\n1 Шах None\n2 Домино None"
+    },
+    {
+     "type": "text",
+     "text": "Игрите са запазени. Старите редове получиха празна стойност, която Python показва като None. Затова колоната е nullable=True: за тези редове още няма какво да се запише.\nСега попълни стойност. Създай set_players.py и го пусни:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import Session\nfrom models import Game\n\nengine = create_engine('sqlite:///club.db')\n\nwith Session(engine) as session:\n    game = session.get(Game, 1)\n    game.min_players = 2\n    session.commit()"
+    },
+    {
+     "type": "text",
+     "text": "session.get взима реда с ключ 1. Присвояваш стойността и с commit я записваш. Сега python show.py дава:"
+    },
+    {
+     "type": "code",
+     "text": "1 Шах 2\n2 Домино None"
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни alembic downgrade -1, после alembic upgrade head и накрая show.py. При Шах вече пише None. downgrade изтри колоната заедно с числото в нея. upgrade върна колоната, но не и данните. Пусни отново set_players.py."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: свободна ли е играта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът дава игри назаем. Добави колона available от тип Boolean. Тя трябва да е задължителна, а всички стари игри да се водят свободни. Направи миграция, приложи я и покажи новото поле с show.py.\nПодсказка: стара игра не може да остане без стойност в задължителна колона. Базата трябва да знае какво да сложи сама. За това служи server_default.\nОпитай самостоятелно и чак тогава чети надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. В models.py разшири внасянето и добави колоната:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import Column, Integer, String, Boolean\n\n# вътре в класа Game, под min_players:\n    available = Column(Boolean, nullable=False, server_default='1')"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"add available\"\nalembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "В новия файл трябва да има този ред в upgrade():"
+    },
+    {
+     "type": "code",
+     "text": "op.add_column('games', sa.Column('available', sa.Boolean(),\n              server_default='1', nullable=False))"
+    },
+    {
+     "type": "text",
+     "text": "В show.py смени print и пусни файла:"
+    },
+    {
+     "type": "code",
+     "text": "        print(game.id, game.title, game.min_players, game.available)"
+    },
+    {
+     "type": "code",
+     "text": "1 Шах 2 True\n2 Домино None True"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: server_default='1' е стойност по подразбиране в самата база. При добавянето на колоната старите редове получават 1, а SQLAlchemy го чете като True.\nОпит: пусни alembic history. Виждаш три реда, най-новата миграция е най-отгоре и до нея пише (head). Най-долната започва от <base>, тоест от празна база."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първа грешка: искаш нова миграция, а базата изостава. Опит: пусни alembic downgrade -1 и веднага след това alembic revision --autogenerate -m \"test\"."
+    },
+    {
+     "type": "code",
+     "text": "FAILED: Target database is not up to date."
+    },
+    {
+     "type": "text",
+     "text": "Alembic сравнява модела с базата, затова базата първо трябва да е на последната версия. Оправяне: alembic upgrade head.\nВтора грешка: в env.py е останало target_metadata = None."
+    },
+    {
+     "type": "code",
+     "text": "FAILED: Can't proceed with --autogenerate option; environment\nscript ... does not provide a MetaData object ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави двата реда from models import Base и target_metadata = Base.metadata.\nТрета грешка: миграцията излиза празна, само с pass в upgrade(). Провери дали models.py е записан и дали промяната наистина липсва в базата. Изтрий празния файл, преди да го приложиш.\nЧетвърта грешка: no such column. Миграцията е създадена, но не е приложена, или изобщо не е създадена. Виж alembic current и alembic history. Ако current не показва (head), пусни upgrade."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Добавяш поле в модела и рестартираш програмата. Появява ли се колоната в базата?",
+       "a": "Не. Базата се променя, когато миграцията се приложи с alembic upgrade head."
+      },
+      {
+       "q": "Защо available има server_default, а min_players няма?",
+       "a": "available е задължителна и старите редове трябва да получат стойност. min_players допуска празно, затова старите редове остават с NULL."
+      },
+      {
+       "q": "Какво става с числата в min_players, ако върнеш миграцията, която добавя колоната?",
+       "a": "Колоната се трие заедно с тях. Ново upgrade създава празна колона."
+      },
+      {
+       "q": "Защо четеш файла на миграцията, преди да го приложиш?",
+       "a": "autogenerate прави чернова. Тя може да е празна, да пропусне нещо или да трие колона с нужни данни."
+      },
+      {
+       "q": "Къде е записано коя база да се промени?",
+       "a": "В реда sqlalchemy.url на alembic.ini. Той трябва да сочи същата база, която ползва програмата."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В проекта game_club добави в модела Game незадължителна колона year (година на издаване, Integer). Създай миграция, прегледай я и я приложи. Запиши година за една игра и я покажи с show.py. После пусни alembic downgrade -1 и alembic upgrade head и обясни с едно изречение какво стана със записаната година."
+}

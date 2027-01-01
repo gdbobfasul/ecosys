@@ -1,0 +1,219 @@
+{
+ "id": "programming-139-sat",
+ "slides": [
+  {
+   "title": "Смяна на парола: какво строим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще добавиш към едно малко API нещо, което има почти всеки сайт: смяна на паролата. Потребителят праща имейл, стара парола и нова парола. Сървърът проверява старата и чак тогава записва хеш на новата.\nТрите неща, които ти трябват от регистрацията:\nВ базата стои само хеш, никога самата парола.\npwd.hash(парола) прави нов хеш с нова случайна сол.\npwd.verify(парола, хеш) връща True или False."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "имейл, стара и нова парола"
+      },
+      {
+       "title": "Търсене",
+       "text": "намираме потребителя по имейл"
+      },
+      {
+       "title": "Проверка",
+       "text": "verify на старата парола"
+      },
+      {
+       "title": "Нов хеш",
+       "text": "hash на новата парола"
+      },
+      {
+       "title": "Запис",
+       "text": "commit в базата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова празна папка password_change и отвори терминал в нея. Инсталирай пакетите с командата отдолу. Обърни внимание на bcrypt==4.0.1. Последната версия на passlib (1.7.4) е стара и не работи с bcrypt 5. Затова заключваме версия, с която двете се разбират."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install fastapi uvicorn sqlalchemy \"pydantic[email]\" \"passlib[bcrypt]\" \"bcrypt==4.0.1\""
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди да продължиш: напиши командата отдолу. Тя трябва да изведе 4.0.1. Ако виждаш друго число, инсталацията е отишла в друг Python или не е минала."
+    },
+    {
+     "type": "code",
+     "text": "python -c \"import bcrypt; print(bcrypt.__version__)\""
+    }
+   ]
+  },
+  {
+   "title": "Базата и таблицата: файл db.py",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ползваме SQLite, за да няма нужда от отделен сървър за база. Създай файл db.py и препиши кода."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import Column, Integer, String, create_engine\nfrom sqlalchemy.orm import declarative_base, sessionmaker\n\nengine = create_engine(\"sqlite:///./users.db\",\n                       connect_args={\"check_same_thread\": False})\nSessionLocal = sessionmaker(bind=engine)\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    email = Column(String(255), unique=True, nullable=False)\n    password_hash = Column(String(255), nullable=False)\n\nBase.metadata.create_all(engine)\n\ndef get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда внасят нужното от SQLAlchemy.\ncreate_engine сочи към файла users.db в текущата папка. check_same_thread=False позволява връзката на SQLite да се ползва от различни нишки, а FastAPI прави точно това.\nSessionLocal е „фабрика“ за сесии. Всяка заявка получава своя сесия.\nКласът User описва таблицата users. unique=True не допуска два реда с един имейл.\ncreate_all създава таблицата, ако още я няма. Ако вече я има, не я пипа.\nget_db дава сесия на маршрута и я затваря накрая, дори при грешка."
+    },
+    {
+     "type": "text",
+     "text": "Опитай веднага: пусни командата отдолу. На екрана не излиза нищо, и това е добре. В папката се появява файл users.db."
+    },
+    {
+     "type": "code",
+     "text": "python -c \"import db\""
+    }
+   ]
+  },
+  {
+   "title": "Двата маршрута: файл main.py",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо ни трябва регистрация, за да има чия парола да сменяме. Създай main.py с този код."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, FastAPI, HTTPException\nfrom passlib.context import CryptContext\nfrom pydantic import BaseModel, EmailStr, Field\nfrom sqlalchemy.orm import Session\nfrom db import User, get_db\n\napp = FastAPI()\npwd = CryptContext(schemes=[\"bcrypt\"])\n\nclass RegisterIn(BaseModel):\n    email: EmailStr\n    password: str = Field(min_length=8, max_length=72)\n\n@app.post(\"/register\", status_code=201)\ndef register(data: RegisterIn, db: Session = Depends(get_db)):\n    if db.query(User).filter(User.email == data.email).first():\n        raise HTTPException(400, \"Имейлът вече е регистриран\")\n    user = User(email=data.email, password_hash=pwd.hash(data.password))\n    db.add(user)\n    db.commit()\n    return {\"id\": user.id, \"email\": user.email}"
+    },
+    {
+     "type": "text",
+     "text": "Сега добави новата част най-отдолу в същия файл."
+    },
+    {
+     "type": "code",
+     "text": "class ChangeIn(BaseModel):\n    email: EmailStr\n    old_password: str\n    new_password: str = Field(min_length=8, max_length=72)\n\n@app.put(\"/password\")\ndef change_password(data: ChangeIn, db: Session = Depends(get_db)):\n    user = db.query(User).filter(User.email == data.email).first()\n    if user is None or not pwd.verify(data.old_password, user.password_hash):\n        raise HTTPException(401, \"Грешен имейл или парола\")\n    user.password_hash = pwd.hash(data.new_password)\n    db.commit()\n    return {\"message\": \"Паролата е сменена\"}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред за смяната:\nChangeIn описва трите полета в заявката. Дължина проверяваме само за новата парола, защото старата така или иначе минава през verify.\nPUT се ползва, защото променяме нещо, което вече съществува.\nquery ... first() връща потребителя или None.\nАко user е None, дясната страна на or не се изпълнява. Така не търсим password_hash в None.\nЕдно и също съобщение за двата случая не издава кое е грешно.\nПрисвояваме новия хеш на user.password_hash. SQLAlchemy следи обекта и при commit изпраща UPDATE."
+    }
+   ]
+  },
+  {
+   "title": "Пускане и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стартирай сървъра от папката password_change."
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "В терминала излиза ред, който съдържа Uvicorn running on http://127.0.0.1:8000. Отвори в браузъра http://127.0.0.1:8000/docs. Там за всеки маршрут има бутон Try it out и после Execute.\nСтъпка 1: в POST /register въведи тялото отдолу."
+    },
+    {
+     "type": "code",
+     "text": "{\"email\": \"ani@example.com\", \"password\": \"zelena-gora\"}"
+    },
+    {
+     "type": "text",
+     "text": "Отговорът е с код 201 и тяло {\"id\": 1, \"email\": \"ani@example.com\"} (при празна база).\nСтъпка 2: в PUT /password пробвай с грешна стара парола."
+    },
+    {
+     "type": "code",
+     "text": "{\"email\": \"ani@example.com\", \"old_password\": \"greshna\",\n \"new_password\": \"cherveno-more\"}"
+    },
+    {
+     "type": "text",
+     "text": "Получаваш 401 и {\"detail\": \"Грешен имейл или парола\"}.\nСтъпка 3: смени greshna със zelena-gora и натисни Execute. Получаваш 200 и {\"message\": \"Паролата е сменена\"}.\nСтъпка 4: изпълни същата заявка още веднъж. Сега излиза 401, защото старата парола вече не важи.\nНакрая виж какво стои в базата. Създай check_db.py, отвори втори терминал в папката и го пусни с python check_db.py."
+    },
+    {
+     "type": "code",
+     "text": "from db import SessionLocal, User\n\nwith SessionLocal() as db:\n    for u in db.query(User).all():\n        print(u.id, u.email, u.password_hash)"
+    },
+    {
+     "type": "code",
+     "text": "1 ani@example.com $2b$12$... (общо 60 знака, при теб са различни)"
+    },
+    {
+     "type": "text",
+     "text": "Опит: запиши си последните пет знака на хеша. Смени паролата още веднъж и пусни check_db.py отново. Краят на хеша е друг, а id и имейлът са същите."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: без повторение на старата парола",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега API-то приема „смяна“, при която новата парола е същата като старата. Промени change_password така, че в този случай да връща код 400 и съобщение „Новата парола е същата като старата“.\nПодсказка: помисли къде да стои проверката. Преди или след verify на старата парола?\nОпитай 5 минути и чак тогава виж решението."
+    },
+    {
+     "type": "code",
+     "text": "@app.put(\"/password\")\ndef change_password(data: ChangeIn, db: Session = Depends(get_db)):\n    user = db.query(User).filter(User.email == data.email).first()\n    if user is None or not pwd.verify(data.old_password, user.password_hash):\n        raise HTTPException(401, \"Грешен имейл или парола\")\n    if data.new_password == data.old_password:\n        raise HTTPException(400, \"Новата парола е същата като старата\")\n    user.password_hash = pwd.hash(data.new_password)\n    db.commit()\n    return {\"message\": \"Паролата е сменена\"}"
+    },
+    {
+     "type": "text",
+     "text": "Защо проверката е след verify: първо се уверяваме, че заявката идва от някой, който знае паролата. След verify знаем, че old_password е вярната, затова е достатъчно да сравним двата обикновени низа с ==. Тук не сравняваме хешове.\nПровери с два опита. Еднакви стара и нова (вярна стара) дават 400. Различни дават 200."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо се обърка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: инсталиран е bcrypt 5. Още при първото hash() заявката връща 500, а в терминала накрая пише:"
+    },
+    {
+     "type": "code",
+     "text": "ValueError: password cannot be longer than 72 bytes, truncate manually\nif necessary (e.g. my_password[:72])"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението подвежда, защото паролата ти е кратка. Грешката идва от вътрешна проверка на passlib. Оправяне: спри сървъра, изпълни python -m pip install \"bcrypt==4.0.1\" и пусни пак.\nГрешка 2: разменени аргументи, pwd.verify(user.password_hash, data.old_password). В терминала излиза:"
+    },
+    {
+     "type": "code",
+     "text": "passlib.exc.UnknownHashError: hash could not be identified"
+    },
+    {
+     "type": "text",
+     "text": "Редът е: първо паролата, после хешът.\nГрешка 3: сравняваш pwd.hash(data.old_password) == user.password_hash. Няма съобщение за грешка, но и вярната парола дава 401. Причината е новата сол. Ползвай verify.\nГрешка 4: липсва db.commit(). Отговорът е 200, но старата парола продължава да важи. При затваряне на сесията незаписаната промяна се отменя.\nОпит: сложи # пред db.commit() в change_password, смени паролата и пусни check_db.py. Хешът е същият. После върни реда."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо искаме старата парола при смяна?",
+       "a": "За да не може някой, който знае само имейла, да сложи своя парола и да вземе акаунта."
+      },
+      {
+       "q": "Защо не пишем db.add(user) при смяната?",
+       "a": "Обектът идва от заявка в същата сесия и тя вече го следи. При commit SQLAlchemy праща UPDATE за променената колона."
+      },
+      {
+       "q": "Какво връща API-то, ако новата парола е „abc“?",
+       "a": "422. Pydantic спира заявката заради min_length=8, преди функцията да се изпълни."
+      },
+      {
+       "q": "Как разбираш от базата, че паролата е сменена?",
+       "a": "Хешът в password_hash е различен. Самата парола не се вижда никъде."
+      },
+      {
+       "q": "Защо след успешна смяна същата заявка дава 401?",
+       "a": "old_password в нея е предишната парола, а записаният хеш вече е на новата."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в main.py маршрут POST /account/delete с полета email и password. При грешен имейл или парола връщай 401. При вярна парола изтрий потребителя с db.delete(user) и db.commit() и върни съобщение. Провери в /docs с акаунт за проба, после пусни check_db.py: редът трябва да липсва."
+}

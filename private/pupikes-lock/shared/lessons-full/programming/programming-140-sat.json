@@ -1,0 +1,315 @@
+{
+ "id": "programming-140-sat",
+ "slides": [
+  {
+   "title": "Какво строим: лични бележки с вход",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко: при вход сървърът проверява паролата и издава токен. След това клиентът праща токена с всяка заявка в заглавката Authorization: Bearer <токен>. Сървърът проверява подписа и срока и така разбира кой пита.\nТокенът е подписан, но не е шифрован. Всеки, който го има, може да прочете данните вътре. Затова там не се слагат пароли."
+    },
+    {
+     "type": "text",
+     "text": "Сега ще използваш токена за нещо ново: всеки потребител ще има свои бележки. Двама души пращат една и съща заявка GET /notes, а получават различни отговори. Разликата идва само от токена.\nВажното правило: името на собственика се взема от проверения токен. Не го приемаме от тялото на заявката, защото там клиентът може да напише чуждо име."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Вход",
+       "text": "POST /login с име и парола"
+      },
+      {
+       "title": "Токен",
+       "text": "Сървърът подписва sub и exp и връща токена"
+      },
+      {
+       "title": "Заявка",
+       "text": "Клиентът праща /notes с Bearer токен"
+      },
+      {
+       "title": "Проверка",
+       "text": "get_current_user вади името от токена"
+      },
+      {
+       "title": "Филтър",
+       "text": "Връщат се само бележките с този собственик"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи нова папка, отвори терминал в нея и включи виртуална среда. После инсталирай трите пакета. Кавичките пазят квадратните скоби от тълкуване в терминала. Добавката argon2 е нужна, за да работи хеширането на паролите.\nТрябва ти Python 3.11 или по-нов, защото кодът ползва datetime.UTC."
+    },
+    {
+     "type": "code",
+     "text": "pip install \"fastapi[standard]\" pyjwt \"pwdlib[argon2]\""
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: напиши в терминала командата по-долу. Тя показва версията на PyJWT. Ако видиш число като 2.x.x, библиотеката е на мястото си."
+    },
+    {
+     "type": "code",
+     "text": "python -c \"import jwt; print(jwt.__version__)\""
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо собственикът на бележка се взема от токена, а не от JSON тялото?",
+       "a": "Тялото се пише от клиента и в него може да стои чуждо име. Токенът е подписан от сървъра и клиентът не може да смени sub, без подписът да стане невалиден."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Първи файл: потребители и проверка на токена",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Кодът е в два файла. Така всеки е кратък и знаеш къде какво стои. Създай auth.py и препиши това:"
+    },
+    {
+     "type": "code",
+     "text": "import datetime\nimport jwt\nfrom fastapi import Depends, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\nfrom pwdlib import PasswordHash\n\nSECRET_KEY = \"uchebni-celi-smeni-me-0123456789abcdef\"\nhasher = PasswordHash.recommended()\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"/login\")\nusers = {\"mira\": hasher.hash(\"planina-2027\"), \"niko\": hasher.hash(\"reka-2027\")}\n\ndef create_token(username: str):\n    expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)\n    return jwt.encode({\"sub\": username, \"exp\": expire}, SECRET_KEY, algorithm=\"HS256\")\n\ndef get_current_user(token: str = Depends(oauth2_scheme)):\n    error = HTTPException(status_code=401, detail=\"Invalid token\",\n                          headers={\"WWW-Authenticate\": \"Bearer\"})\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[\"HS256\"])\n    except jwt.InvalidTokenError:\n        raise error\n    if payload.get(\"sub\") not in users:\n        raise error\n    return payload[\"sub\"]"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПетте import реда взимат инструментите: време, JWT, зависимости и грешки от FastAPI, четене на Bearer токен и хеширане.\nSECRET_KEY е ключът за подпис. Той е написан в кода само за упражнението. В истински проект идва от променлива на средата.\nhasher прави и проверява хешове. oauth2_scheme вади токена от заглавката.\nusers е речник: име → хеш на паролата. Чистите пароли стоят тук само защото това е учебен пример.\ncreate_token слага в токена кой си (sub) и докога важи (exp, 30 минути)."
+    },
+    {
+     "type": "text",
+     "text": "get_current_user е пазачът. Първо подготвя грешка 401. После опитва да декодира токена. Лош подпис, изтекъл срок или развален текст водят до InvalidTokenError и отговорът е 401.\nСлед това проверява дали такъв потребител още съществува. Валиден токен за изтрит потребител не трябва да отваря нищо. Накрая функцията връща само името."
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни командата по-долу. Тя зарежда файла, създава токен и го отпечатва. Ще видиш дълъг текст с две точки. Началото е eyJ, а останалото е различно при теб, защото зависи от часа."
+    },
+    {
+     "type": "code",
+     "text": "python -c \"from auth import create_token; print(create_token('mira'))\""
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Токенът е с верен подпис, но потребителят вече е махнат от users. Какво връща пазачът?",
+       "a": "401. Подписът и срокът са наред, но проверката payload.get(\"sub\") not in users спира заявката."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Втори файл: вход и лични бележки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега създай main.py в същата папка. Препиши двата блока един след друг в този файл."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Depends, HTTPException\nfrom pydantic import BaseModel\nfrom auth import users, hasher, create_token, get_current_user\n\napp = FastAPI()\nnotes = []\nlast_id = 0\n\nclass LoginIn(BaseModel):\n    username: str\n    password: str\n\nclass NoteIn(BaseModel):\n    text: str\n\n@app.post(\"/login\")\ndef login(data: LoginIn):\n    saved = users.get(data.username)\n    if saved is None or not hasher.verify(data.password, saved):\n        raise HTTPException(status_code=401, detail=\"Wrong name or password\")\n    return {\"access_token\": create_token(data.username), \"token_type\": \"bearer\"}"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/notes\", status_code=201)\ndef add_note(note: NoteIn, user: str = Depends(get_current_user)):\n    global last_id\n    last_id += 1\n    new_note = {\"id\": last_id, \"owner\": user, \"text\": note.text}\n    notes.append(new_note)\n    return new_note\n\n@app.get(\"/notes\")\ndef my_notes(user: str = Depends(get_current_user)):\n    return [n for n in notes if n[\"owner\"] == user]"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nnotes е списък в паметта, а last_id брои издадените номера.\nLoginIn и NoteIn описват какво очакваме в тялото.\nlogin търси хеша по име. Ако няма такова име или паролата не съвпада, отговорът е един и същ, за да не издаваме кои имена съществуват.\nВ add_note редът Depends(get_current_user) пуска пазача преди функцията. Стойността user идва от токена.\nmy_notes връща само записите, чийто owner е равен на user."
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра. После отвори втори терминал за заявките. Командите са за bash: Linux, macOS или Git Bash под Windows. В PowerShell кавичките се държат различно."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload"
+    },
+    {
+     "type": "code",
+     "text": "curl -X POST http://127.0.0.1:8000/login -H \"Content-Type: application/json\" -d '{\"username\":\"mira\",\"password\":\"planina-2027\"}'\n\nTOKEN=\"постави-тук-access_token\"\n\ncurl -X POST http://127.0.0.1:8000/notes -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" -d '{\"text\":\"kupi baterii\"}'\n\ncurl http://127.0.0.1:8000/notes -H \"Authorization: Bearer $TOKEN\""
+    },
+    {
+     "type": "text",
+     "text": "Какво излиза след трите заявки:"
+    },
+    {
+     "type": "code",
+     "text": "{\"access_token\":\"eyJ...\",\"token_type\":\"bearer\"}\n{\"id\":1,\"owner\":\"mira\",\"text\":\"kupi baterii\"}\n[{\"id\":1,\"owner\":\"mira\",\"text\":\"kupi baterii\"}]"
+    },
+    {
+     "type": "text",
+     "text": "Опит: влез като niko с парола reka-2027, сложи новия токен в TOKEN и пусни само GET заявката. Излиза [] , защото този потребител още няма бележки.\nВтори опит: смени една буква в средата на третата част на токена. Отговорът става {\"detail\":\"Invalid token\"}."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сървърът се рестартира. Какво става с токена и с бележките?",
+       "a": "Токенът продължава да важи до exp, защото ключът е същият и сървърът не пази сесии. Бележките изчезват, защото са в паметта."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: изтриване на бележка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави DELETE /notes/{note_id} в края на main.py. Изискванията:\nЗаявката работи само с валиден токен.\nПотребителят трие само своя бележка. При успех отговорът е със статус 204 и без тяло.\nАко бележката не съществува или е чужда, отговорът е 404 с detail „Note not found“.\nОпитай първо без да гледаш решението. Отдели около 7 минути."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: мини с for през notes. Търси запис, при който съвпадат едновременно id и owner. Ако го намериш, махни го с notes.remove и излез с return. Ако цикълът свърши, хвърли грешката."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Ситуация",
+      "Статус",
+      "Кой отговаря"
+     ],
+     "rows": [
+      [
+       "Няма заглавка Authorization",
+       "401",
+       "oauth2_scheme"
+      ],
+      [
+       "Лош или изтекъл токен",
+       "401",
+       "get_current_user"
+      ],
+      [
+       "Чужда или липсваща бележка",
+       "404",
+       "твоят код"
+      ],
+      [
+       "Своя бележка",
+       "204",
+       "твоят код"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Проверка на работата ти: с флага -i curl показва и статуса. Направи бележка като mira, после опитай да я изтриеш с токена на niko. Накрая я изтрий с токена на mira."
+    },
+    {
+     "type": "code",
+     "text": "curl -i -X DELETE http://127.0.0.1:8000/notes/1 -H \"Authorization: Bearer $TOKEN\""
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо за чужда бележка връщаме 404, а не отделен отговор „не е твоя“?",
+       "a": "Отделен отговор би издал, че бележка с този номер съществува. С 404 чуждият запис изглежда точно като липсващ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: триене само на свое",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави този блок в края на main.py и запази файла. Сървърът с --reload ще се презареди, а бележките ще се изчистят. Създай бележка наново, преди да пробваш."
+    },
+    {
+     "type": "code",
+     "text": "@app.delete(\"/notes/{note_id}\", status_code=204)\ndef delete_note(note_id: int, user: str = Depends(get_current_user)):\n    for note in notes:\n        if note[\"id\"] == note_id and note[\"owner\"] == user:\n            notes.remove(note)\n            return\n    raise HTTPException(status_code=404, detail=\"Note not found\")"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nДекораторът казва: метод DELETE, номерът е част от пътя, успехът е 204.\nnote_id: int кара FastAPI да превърне текста от пътя в число. При /notes/abc отговорът е 422.\nuser идва от пазача, както в другите две функции.\nУсловието с and пази чуждите записи. Без втората половина всеки вписан потребител би трил всичко.\nreturn спира функцията веднага след триенето, затова не обхождаме списъка по-нататък.\nraise се изпълнява само когато няма съвпадение."
+    },
+    {
+     "type": "text",
+     "text": "Какво излиза при чужд токен и после при твоя:"
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 404 Not Found\n...\n{\"detail\":\"Note not found\"}\n\nHTTP/1.1 204 No Content\n..."
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни същата DELETE заявка втори път с токена на собственика. Получаваш 404, защото бележката вече я няма.\nВтори опит: временно махни and note[\"owner\"] == user. Влез като niko и изтрий бележка на mira. Ще стане. Точно тази дупка затваря проверката. Върни реда обратно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое спира потребител без токен да стигне до цикъла?",
+       "a": "Depends(get_current_user). oauth2_scheme връща 401 „Not authenticated“ още преди тялото на delete_note да се изпълни."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Инсталиран е pwdlib без argon2. Сървърът не тръгва:"
+    },
+    {
+     "type": "code",
+     "text": "pwdlib.exceptions.HasherNotAvailable: ... pip install pwdlib[argon2]\n\n# Оправяне:\npip install \"pwdlib[argon2]\""
+    },
+    {
+     "type": "text",
+     "text": "2. Файлът ти се казва jwt.py. Тогава import jwt взима твоя файл вместо библиотеката:"
+    },
+    {
+     "type": "code",
+     "text": "AttributeError: ... 'jwt' has no attribute 'encode'"
+    },
+    {
+     "type": "text",
+     "text": "Преименувай файла, например на token_test.py.\n3. В sub има число. Новите версии на PyJWT (от 2.10) създават токена, но при проверка го отхвърлят. Пробвай:"
+    },
+    {
+     "type": "code",
+     "text": "import jwt\n\nkey = \"uchebni-celi-smeni-me-0123456789abcdef\"\ntoken = jwt.encode({\"sub\": 7}, key, algorithm=\"HS256\")\njwt.decode(token, key, algorithms=[\"HS256\"])"
+    },
+    {
+     "type": "code",
+     "text": "jwt.exceptions.InvalidSubjectError: Subject must be a string"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: пиши \"sub\": str(7). В сървъра тази грешка изглежда само като 401, затова се търси трудно.\n4. Липсва algorithms при decode. PyJWT 2.x не приема всички алгоритми по подразбиране, а спира с грешка:"
+    },
+    {
+     "type": "code",
+     "text": "jwt.exceptions.DecodeError: It is required that you pass in a value for the \"algorithms\" argument when calling decode()."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави algorithms=[\"HS256\"].\n5. Получаваш „Not authenticated“: заглавката липсва или пред токена няма думата Bearer. Получаваш „Invalid token“: заглавката е стигнала, но токенът е изтекъл, непълен или подписан с друг ключ.\n6. Бутонът Authorize в /docs не работи с този вход. Той праща име и парола като форма, а нашият /login чака JSON. Затова тестваме с curl.\n7. Номер от len(notes) + 1 се повтаря след триене. Затова кодът пази отделен брояч last_id."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш 500 при /login и в терминала пише UnknownHashError. Къде да погледнеш?",
+       "a": "Реда с verify. Редът на аргументите е verify(паролата, хеша). Ако са разменени, чистата парола се чете като хеш и не може да бъде разпозната."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави PUT /notes/{note_id} в main.py. Тялото е NoteIn. Потребителят сменя текста само на своя бележка и получава обновения запис. За чужда или липсваща бележка върни 404. Провери с два токена: mira редактира успешно, а niko получава 404."
+}

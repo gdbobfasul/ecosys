@@ -1,0 +1,192 @@
+{
+ "id": "programming-140-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: токени в обикновени скриптове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Темата е спортна зала с членски карти. Първите четири задачи са без сървър: пишеш .py файл и го пускаш с python. Решавай по ред и пускай кода след всяка промяна. Решенията са на следващия екран.\nВъв всички задачи ползвай този ключ:"
+    },
+    {
+     "type": "code",
+     "text": "KEY = \"trenirovka-uchebni-kliuch-0123456789abcd\""
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Карта за 10 минути\nСъздай токен със sub „card-17“, валиден 10 минути. Отпечатай от колко части се състои. После го декодирай и отпечатай данните.\nПодсказка: текстът се реже с token.split(\".\")."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Колко време остава\nНапиши функция minutes_left(token), която връща оставащите минути, закръглени до цяло число. Пробвай с токен за 45 минути.\nПодсказка: exp е брой секунди. Текущият момент в същата мярка е datetime.datetime.now(datetime.UTC).timestamp()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Четири отговора на входа\nНапиши функция check(token), която връща една от думите: „валиден“, „изтекъл“, „чужд подпис“ или „счупен“. Направи по един пример за всеки случай.\nПодсказка: изтекъл токен се получава с timedelta(minutes=-1). Конкретните except блокове стоят преди общия."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Без срок не се влиза\nТокен без exp минава през jwt.decode без грешка. Напиши strict_decode(token), която отказва такъв токен с ValueError.\nПодсказка: след декодирането провери дали ключът \"exp\" е в речника."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4 с обяснения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "import datetime\nimport jwt\n\nKEY = \"trenirovka-uchebni-kliuch-0123456789abcd\"\nexp = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=10)\ntoken = jwt.encode({\"sub\": \"card-17\", \"exp\": exp}, KEY, algorithm=\"HS256\")\n\nprint(len(token.split(\".\")))\nprint(jwt.decode(token, KEY, algorithms=[\"HS256\"]))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 3 и после речник като {'sub': 'card-17', 'exp': 1798800000}. Числото при теб е друго. Трите части са заглавка, данни и подпис. Подадохме datetime, а обратно получаваме цяло число, защото PyJWT го превръща.\nРешение 2:"
+    },
+    {
+     "type": "code",
+     "text": "import datetime\nimport jwt\n\nKEY = \"trenirovka-uchebni-kliuch-0123456789abcd\"\n\ndef minutes_left(token):\n    payload = jwt.decode(token, KEY, algorithms=[\"HS256\"])\n    now = datetime.datetime.now(datetime.UTC).timestamp()\n    return round((payload[\"exp\"] - now) / 60)\n\nexp = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=45)\nprint(minutes_left(jwt.encode({\"exp\": exp}, KEY, algorithm=\"HS256\")))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 45. Разликата exp - now е в секунди, затова делим на 60. С int вместо round щеше да излезе 44, защото част от секундата вече е минала.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "import datetime\nimport jwt\n\nKEY = \"trenirovka-uchebni-kliuch-0123456789abcd\"\n\ndef make(minutes, key=KEY):\n    exp = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=minutes)\n    return jwt.encode({\"sub\": \"card-17\", \"exp\": exp}, key, algorithm=\"HS256\")\n\ndef check(token):\n    try:\n        jwt.decode(token, KEY, algorithms=[\"HS256\"])\n    except jwt.ExpiredSignatureError:\n        return \"изтекъл\"\n    except jwt.InvalidSignatureError:\n        return \"чужд подпис\"\n    except jwt.InvalidTokenError:\n        return \"счупен\"\n    return \"валиден\"\n\nfor t in [make(5), make(-1), make(5, \"drug-kliuch-za-proba-0123456789abcdef\"), \"abc\"]:\n    print(check(t))"
+    },
+    {
+     "type": "text",
+     "text": "Излизат четири реда: валиден, изтекъл, чужд подпис, счупен. InvalidTokenError е общият клас. Ако е първи, ще улови всичко и другите блокове никога няма да се изпълнят.\nРешение 4:"
+    },
+    {
+     "type": "code",
+     "text": "import jwt\n\nKEY = \"trenirovka-uchebni-kliuch-0123456789abcd\"\n\ndef strict_decode(token):\n    payload = jwt.decode(token, KEY, algorithms=[\"HS256\"])\n    if \"exp\" not in payload:\n        raise ValueError(\"липсва exp\")\n    return payload\n\ntry:\n    strict_decode(jwt.encode({\"sub\": \"card-17\"}, KEY, algorithm=\"HS256\"))\nexcept ValueError as e:\n    print(\"отхвърлен:\", e)"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „отхвърлен: липсва exp“. Подписът е верен, но правилото на нашата зала иска срок. Проверката идва след decode, за да гледаме само данни с потвърден подпис."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: защитени адреси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези задачи са със сървър. Първо направи общ файл gym_auth.py. Той създава токени и проверява подаден токен. Всяка задача ще го внася."
+    },
+    {
+     "type": "code",
+     "text": "import datetime\nimport jwt\nfrom fastapi import Depends, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\n\nKEY = \"trenirovka-uchebni-kliuch-0123456789abcd\"\nscheme = OAuth2PasswordBearer(tokenUrl=\"/login\")\n\ndef make_token(data: dict):\n    exp = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)\n    return jwt.encode({**data, \"exp\": exp}, KEY, algorithm=\"HS256\")\n\ndef current_payload(token: str = Depends(scheme)):\n    try:\n        return jwt.decode(token, KEY, algorithms=[\"HS256\"])\n    except jwt.InvalidTokenError:\n        raise HTTPException(status_code=401, detail=\"Invalid token\",\n                            headers={\"WWW-Authenticate\": \"Bearer\"})"
+    },
+    {
+     "type": "text",
+     "text": "Редът {**data, \"exp\": exp} прави нов речник: всичко от data плюс срока. Функцията current_payload връща целия проверен речник, а не само sub.\nВ задачи 5 и 6 отпечатвай токените с print в самия файл. Така ги копираш от терминала на сървъра. Това е удобство само за упражнение."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Кое е шкафчето\nНаправи GET /locker. Токенът носи поле locker. Върни {\"locker\": номера}. Ако токенът е валиден, но полето липсва, върни 403 с detail „No locker“. Статус 403 значи: знаем кой си, но нямаш право на това.\nПодсказка: ползвай payload.get(\"locker\")."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Само администраторът отменя тренировка\nИмаш речник classes = {1: \"yoga\", 2: \"box\"}. Направи DELETE /classes/{class_id}. Само токен с role „admin“ може да трие. Обикновен член получава 403, липсваща тренировка дава 404, а успехът е 204.\nПодсказка: първо провери ролята, после дали номерът съществува."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Смяна на парола\nНаправи POST /login и защитен POST /password. Второто приема old_password и new_password (поне 8 знака). При грешна стара парола върни 400. При успех запиши новия хеш и върни 204.\nПодсказка: Field(min_length=8) в Pydantic модела прави проверката за дължина вместо теб."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7 с обяснения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5, файл task5.py. Пуска се с uvicorn task5:app --reload."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Depends, HTTPException\nfrom gym_auth import make_token, current_payload\n\napp = FastAPI()\nprint(\"със шкафче:\", make_token({\"sub\": \"card-17\", \"locker\": 42}))\nprint(\"без шкафче:\", make_token({\"sub\": \"card-18\"}))\n\n@app.get(\"/locker\")\ndef locker(payload: dict = Depends(current_payload)):\n    number = payload.get(\"locker\")\n    if number is None:\n        raise HTTPException(status_code=403, detail=\"No locker\")\n    return {\"locker\": number}"
+    },
+    {
+     "type": "code",
+     "text": "curl http://127.0.0.1:8000/locker -H \"Authorization: Bearer ТУК-ТОКЕНА\"\n\n{\"locker\":42}\n{\"detail\":\"No locker\"}"
+    },
+    {
+     "type": "text",
+     "text": "Двата отговора са за двата токена. Номерът идва от подписаните данни, затова клиентът не може да си избере чуждо шкафче.\nРешение 6, файл task6.py:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Depends, HTTPException\nfrom gym_auth import make_token, current_payload\n\napp = FastAPI()\nclasses = {1: \"yoga\", 2: \"box\"}\nprint(\"admin:\", make_token({\"sub\": \"boss\", \"role\": \"admin\"}))\nprint(\"member:\", make_token({\"sub\": \"card-17\", \"role\": \"member\"}))\n\n@app.delete(\"/classes/{class_id}\", status_code=204)\ndef cancel(class_id: int, payload: dict = Depends(current_payload)):\n    if payload.get(\"role\") != \"admin\":\n        raise HTTPException(status_code=403, detail=\"Admins only\")\n    if class_id not in classes:\n        raise HTTPException(status_code=404, detail=\"No such class\")\n    del classes[class_id]"
+    },
+    {
+     "type": "text",
+     "text": "Проверявай с curl -i -X DELETE http://127.0.0.1:8000/classes/1 и Bearer заглавката. С токена на член излиза 403. С токена на admin излиза 204, а при повторение 404. Ролята е проверена първа, за да не научава обикновен член кои номера съществуват.\nРешение 7, файл task7.py. Препиши двата блока един след друг."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Depends, HTTPException\nfrom pydantic import BaseModel, Field\nfrom pwdlib import PasswordHash\nfrom gym_auth import make_token, current_payload\n\napp = FastAPI()\nhasher = PasswordHash.recommended()\nusers = {\"card-17\": hasher.hash(\"staraparola1\")}\n\nclass LoginIn(BaseModel):\n    username: str\n    password: str\n\nclass PasswordIn(BaseModel):\n    old_password: str\n    new_password: str = Field(min_length=8)"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/login\")\ndef login(data: LoginIn):\n    saved = users.get(data.username)\n    if saved is None or not hasher.verify(data.password, saved):\n        raise HTTPException(status_code=401, detail=\"Wrong name or password\")\n    token = make_token({\"sub\": data.username})\n    return {\"access_token\": token, \"token_type\": \"bearer\"}\n\n@app.post(\"/password\", status_code=204)\ndef change(data: PasswordIn, payload: dict = Depends(current_payload)):\n    name = payload.get(\"sub\")\n    if name not in users:\n        raise HTTPException(status_code=401, detail=\"Unknown user\")\n    if not hasher.verify(data.old_password, users[name]):\n        raise HTTPException(status_code=400, detail=\"Wrong old password\")\n    users[name] = hasher.hash(data.new_password)"
+    },
+    {
+     "type": "code",
+     "text": "curl -X POST http://127.0.0.1:8000/login -H \"Content-Type: application/json\" -d '{\"username\":\"card-17\",\"password\":\"staraparola1\"}'\n\ncurl -i -X POST http://127.0.0.1:8000/password -H \"Authorization: Bearer ТУК-ТОКЕНА\" -H \"Content-Type: application/json\" -d '{\"old_password\":\"staraparola1\",\"new_password\":\"novaparola2\"}'"
+    },
+    {
+     "type": "text",
+     "text": "Втората заявка връща 204. След това вход със старата парола дава 401, а с новата минава. Кратка нова парола дава 422, преди функцията да се изпълни.\nОпит: след смяната прати пак заявка със стария токен. Той още минава проверката, защото важи до exp и сървърът не пази списък с издадени токени. Затова сроковете се държат кратки."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери какво остана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо на глас или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към съответната задача и я пусни пак с една променена стойност."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой може да прочете данните в един JWT?",
+       "a": "Всеки, който има токена. Данните са само кодирани с Base64URL. Подписът пази от промяна, а не от четене."
+      },
+      {
+       "q": "Каква е разликата между 401 и 403 в задачите за залата?",
+       "a": "401 значи, че няма валиден токен и не знаем кой пита. 403 значи, че знаем кой пита, но той няма право на действието."
+      },
+      {
+       "q": "Защо except jwt.ExpiredSignatureError стои преди except jwt.InvalidTokenError?",
+       "a": "Първото е подклас на второто. Ако общият клас е отпред, той ще улови и изтеклите токени."
+      },
+      {
+       "q": "Токен без exp с верен подпис: приема ли го jwt.decode с настройките от задачите?",
+       "a": "Да. Срок се проверява само ако го има. Затова при издаване винаги слагай exp, а при нужда проверявай, че съществува."
+      },
+      {
+       "q": "Защо в /password искаме старата парола, след като има токен?",
+       "a": "Токенът може да е откраднат. Без старата парола крадецът не може да смени паролата и да заключи собственика отвън."
+      },
+      {
+       "q": "Какво не се случва с вече издадените токени след смяна на паролата в задача 7?",
+       "a": "Не се обезсилват. Проверката гледа подписа и срока, а паролата не участва в тях."
+      },
+      {
+       "q": "Какво става с всички токени, ако смениш KEY и рестартираш сървъра?",
+       "a": "Стават невалидни, защото подписът им вече не съвпада. Всички трябва да влязат отново."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в task7.py защитен GET /whoami. Той връща {\"card\": стойността на sub, \"minutes_left\": оставащите минути като цяло число}. Провери с нов вход, че минутите са 30. После прати заявка без токен и с развален токен и сравни двете съобщения."
+}
