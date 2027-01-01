@@ -316,11 +316,11 @@
     },
     {
      "type": "code",
-     "text": "SyntaxError: Failed to execute 'json' on 'Response': Unexpected end of JSON input"
+     "text": "SyntaxError: Unexpected end of input"
     },
     {
      "type": "text",
-     "text": "Поправка: при статус 204 не чети тялото като JSON.\nГрешка 4: сгрешено id. Ако в HTML пише btnPost, а в JavaScript #btnpost, излиза:"
+     "text": "Според версията на браузъра текстът може да е малко по-дълъг. Поправка: при статус 204 не чети тялото като JSON.\nГрешка 4: сгрешено id. Ако в HTML пише btnPost, а в JavaScript #btnpost, излиза:"
     },
     {
      "type": "code",

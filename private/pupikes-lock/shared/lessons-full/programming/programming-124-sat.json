@@ -191,7 +191,7 @@
     },
     {
      "type": "code",
-     "text": "SELECT item, SUM(qty)\nFROM snack_sales\nWHERE SUM(qty) > 5\nGROUP BY item;\n\nERROR:  aggregate functions are not allowed in WHERE\nLINE 3: WHERE SUM(qty) > 5;\n              ^"
+     "text": "SELECT item, SUM(qty)\nFROM snack_sales\nWHERE SUM(qty) > 5\nGROUP BY item;\n\nERROR:  aggregate functions are not allowed in WHERE\nLINE 3: WHERE SUM(qty) > 5\n              ^"
     },
     {
      "type": "text",

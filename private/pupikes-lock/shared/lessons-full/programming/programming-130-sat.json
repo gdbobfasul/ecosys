@@ -184,11 +184,11 @@
     },
     {
      "type": "code",
-     "text": "TypeError: query parameters should be a sequence or a mapping, got int"
+     "text": "TypeError: object of type 'int' has no len()"
     },
     {
      "type": "text",
-     "text": "Поправка: (part_id,). Това е TypeError, а не psycopg.Error, затова нашият except не го хваща и програмата спира.\nГрешка 2: два пъти %s, но една стойност, например само (count,) при UPDATE."
+     "text": "Според версията на psycopg текстът може да е друг, но видът пак е TypeError. Поправка: (part_id,). Това е TypeError, а не psycopg.Error, затова нашият except не го хваща и програмата спира.\nГрешка 2: два пъти %s, но една стойност, например само (count,) при UPDATE."
     },
     {
      "type": "code",
