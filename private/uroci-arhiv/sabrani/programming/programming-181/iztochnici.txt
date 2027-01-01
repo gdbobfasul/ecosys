@@ -1,0 +1,6 @@
++ SQL Injection | OWASP Foundation  https://community.owasp.org/attacks/SQL_Injection
++ Cross-site scripting  https://en.wikipedia.org/wiki/Cross-site_scripting
++ Mitigating XSS attacks in React applications - Stack Overflow  https://stackoverflow.com/collectives/articles/75138459/mitigating-xss-attacks-in-react-applications
++ 03-injection | OWASP Cornucopia Taxonomy  https://cornucopia.owasp.org/taxonomy/owasp-top-10/03-injection
++ OWASP Top 10 Explained: SQL Injection  https://dzone.com/articles/owasp-top-10-explained-3-sql-injection
+- Cross-site request forgery  https://en.wikipedia.org/wiki/Cross-site_request_forgery

@@ -1,0 +1,6 @@
++ HTTP authentication - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication
++ JWT Vulnerabilities Guide 2026 - 15+ Security Exploits Explained | JWTAuditor  https://jwtauditor.com/docs/jwt-vulnerabilities-guide.html
+- token  https://en.wiktionary.org/wiki/token
++ JWT attacks | Web Security Academy  https://portswigger.net/web-security/jwt
++ REACT - Check authentication before render APP  https://stackoverflow.com/questions/61008916/react-check-authentication-before-render-app
+- Challenge-response authentication - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Challenge

@@ -1,0 +1,66 @@
+{
+ "id": "programming-179",
+ "title": "Вход в React и защитени страници",
+ "course": "programming",
+ "words": 1235,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP authentication - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication",
+   "used": true
+  },
+  {
+   "title": "JWT Vulnerabilities Guide 2026 - 15+ Security Exploits Explained | JWTAuditor",
+   "url": "https://jwtauditor.com/docs/jwt-vulnerabilities-guide.html",
+   "used": true
+  },
+  {
+   "title": "token",
+   "url": "https://en.wiktionary.org/wiki/token",
+   "used": false
+  },
+  {
+   "title": "JWT attacks | Web Security Academy",
+   "url": "https://portswigger.net/web-security/jwt",
+   "used": true
+  },
+  {
+   "title": "REACT - Check authentication before render APP",
+   "url": "https://stackoverflow.com/questions/61008916/react-check-authentication-before-render-app",
+   "used": true
+  },
+  {
+   "title": "Challenge-response authentication - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Challenge",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "turnstile",
+   "caption": "Механична преграда, която пропуска само тези с валиден талон, подобно на защитен маршрут.",
+   "search": "Turnstile",
+   "by": "Estormiz",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Oulu_University_Hospital_20210124_01.jpg"
+  },
+  {
+   "id": "security-gate",
+   "caption": "Входна врата, която проверява идентичността преди да пусне човек в стаята.",
+   "search": "Security gate",
+   "by": "Ildar Sagdejev ( Specious )",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2008-10-04_Security_guard_at_Beer_Fest.jpg"
+  },
+  {
+   "id": "turnstile-token",
+   "caption": "Монета или талон, който служи като доказателство за право на достъп.",
+   "search": "Token (currency)",
+   "by": "Raymangold22",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:8228_ring_in.JPG"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
++ Introduction - OWASP Top 10:2021  https://top10.owasp.org/2021/id/0x00_2021-introduction/
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ React.js Security Best Practices in 2026: React Security  https://relevant.software/blog/react-js-security-guide/
++ OWASP Top 10:2021  https://owasp.org/Top10/2021
++ A01 Broken Access Control - OWASP Top 10:2021  https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/index.html
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

@@ -1,0 +1,66 @@
+{
+ "id": "programming-178",
+ "title": "React Router",
+ "course": "programming",
+ "words": 1153,
+ "why": "",
+ "sources": [
+  {
+   "title": "Working with the History API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API",
+   "used": true
+  },
+  {
+   "title": "Quick Start | React Router",
+   "url": "https://reactrouter.com/tutorials/quickstart",
+   "used": true
+  },
+  {
+   "title": "React Router",
+   "url": "https://www.w3schools.com/react/react_router.asp",
+   "used": true
+  },
+  {
+   "title": "How to implement client-side routing in React? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/reactjs/how-to-implement-client-side-routing-in-react/",
+   "used": true
+  },
+  {
+   "title": "Understanding Client-Side Routing - React Router 101 - DEV Community",
+   "url": "https://dev.to/alexmercedcoder/understanding-client-side-routing-react-router-101-3kb8",
+   "used": true
+  },
+  {
+   "title": "React Router Tutorial - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/reactjs/react-router-tutorial/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "road-sign",
+   "caption": "Пътен знак, който показва посока, аналогично на дефинирането на маршрути в приложението.",
+   "search": "Road sign",
+   "by": "Holger Uwe Schmitt",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:R%C3%B6ttingen_an_der_Romantischen_Stra%C3%9Fe.jpg"
+  },
+  {
+   "id": "fork-in-road",
+   "caption": "Разклона на пътя символизира избора между различни страници или компоненти.",
+   "search": "Fork in the road",
+   "by": "Viktor Vasnetsov",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Victor_Vasnetsov_-_Knight_at_the_Crossroads_-_Google_Art_Project.jpg"
+  },
+  {
+   "id": "signpost",
+   "caption": "Показващ знак, който насочва потребителя към конкретна секция, подобно на Link компонента.",
+   "search": "Signpost",
+   "by": "Ned Hartley",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Keep_Moving_Change_Lanes_Later.jpg"
+  }
+ ],
+ "sentences": []
+}

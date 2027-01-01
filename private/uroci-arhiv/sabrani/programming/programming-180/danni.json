@@ -1,0 +1,74 @@
+{
+ "id": "programming-180",
+ "title": "Сигурност: OWASP Top 10",
+ "course": "programming",
+ "words": 1178,
+ "why": "",
+ "sources": [
+  {
+   "title": "Introduction - OWASP Top 10:2021",
+   "url": "https://top10.owasp.org/2021/id/0x00_2021-introduction/",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "React.js Security Best Practices in 2026: React Security",
+   "url": "https://relevant.software/blog/react-js-security-guide/",
+   "used": true
+  },
+  {
+   "title": "OWASP Top 10:2021",
+   "url": "https://owasp.org/Top10/2021",
+   "used": true
+  },
+  {
+   "title": "A01 Broken Access Control - OWASP Top 10:2021",
+   "url": "https://top10.owasp.org/2021/A01_2021-Broken_Access_Control/index.html",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "door-lock",
+   "caption": "Механична ключалка на врата, която символизира контрола на достъпа и предотвратяването на нежелани посетители.",
+   "search": "Door lock",
+   "by": "Unknown author Unknown author",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_1994.92_Door_with_Lock_(2).jpg"
+  },
+  {
+   "id": "security-camera",
+   "caption": "Видеонаблюдателна камера, която илюстрира постоянния мониторинг и проследяване на дейността в системата.",
+   "search": "Security camera",
+   "by": "Myotus",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PTZ_(Pan_Tilt_Zoom)_security_camera.jpg"
+  },
+  {
+   "id": "fire-extinguisher",
+   "caption": "Пожарогасител, който метафорично представя бързото реагиране и гасенето на „огня“ от уязвимости.",
+   "search": "Fire extinguisher",
+   "by": "Firetech117",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:10lb._CO2_Fire_Extinguisher.jpg"
+  },
+  {
+   "id": "safety-helmet",
+   "caption": "Зашитен каска, която показва необходимостта от превантивни мерки и защита преди да настъпи инцидент.",
+   "search": "Safety helmet",
+   "by": "kallerna",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Open-face_helmet.JPG"
+  }
+ ],
+ "sentences": []
+}

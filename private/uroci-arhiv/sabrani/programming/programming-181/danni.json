@@ -1,0 +1,66 @@
+{
+ "id": "programming-181",
+ "title": "SQL injection и XSS",
+ "course": "programming",
+ "words": 878,
+ "why": "",
+ "sources": [
+  {
+   "title": "SQL Injection | OWASP Foundation",
+   "url": "https://community.owasp.org/attacks/SQL_Injection",
+   "used": true
+  },
+  {
+   "title": "Cross-site scripting",
+   "url": "https://en.wikipedia.org/wiki/Cross-site_scripting",
+   "used": true
+  },
+  {
+   "title": "Mitigating XSS attacks in React applications - Stack Overflow",
+   "url": "https://stackoverflow.com/collectives/articles/75138459/mitigating-xss-attacks-in-react-applications",
+   "used": true
+  },
+  {
+   "title": "03-injection | OWASP Cornucopia Taxonomy",
+   "url": "https://cornucopia.owasp.org/taxonomy/owasp-top-10/03-injection",
+   "used": true
+  },
+  {
+   "title": "OWASP Top 10 Explained: SQL Injection",
+   "url": "https://dzone.com/articles/owasp-top-10-explained-3-sql-injection",
+   "used": true
+  },
+  {
+   "title": "Cross-site request forgery",
+   "url": "https://en.wikipedia.org/wiki/Cross-site_request_forgery",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "padlock",
+   "caption": "Механична катинара, символизираща защитата на данните от неоторизиран достъп.",
+   "search": "Padlock",
+   "by": "wdwd",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Padlock_4_combination.JPG"
+  },
+  {
+   "id": "stencil",
+   "caption": "Шаблон за изрязване, илюстриращ как структурата на запитването се запазва, докато данните се вписват в нея.",
+   "search": "Stencil",
+   "by": "Gpkp",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Electronica,_Bangalore_International_Exhibition_Centre_(2025)_245.jpg"
+  },
+  {
+   "id": "mask",
+   "caption": "Медицинска маска, която филтрира вредните частици, подобно на това как React филтрира опасния код.",
+   "search": "Surgical mask",
+   "by": "NurseTogether",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Surgical_face_mask.jpg"
+  }
+ ],
+ "sentences": []
+}
