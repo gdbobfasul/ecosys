@@ -1,0 +1,264 @@
+{
+ "id": "programming-162-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: текст, отметка и падащ списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нов проект за упражненията. За всяка задача сменяш две неща: съдържанието на <body> в index.html и целия src/main.ts. Редът <script type=\"module\" src=\"/src/main.ts\"></script> трябва винаги да е в края на body. Първо опитай самостоятелно, после виж решенията на следващия екран."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest uprazhnenia -- --template vanilla-ts\ncd uprazhnenia\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Брояч на знаци.\nИмаш поле за бележка (<textarea id=\"note\">) и абзац <p id=\"info\">. Лимитът е 50 знака. Абзацът показва „Остават: 50“ още при зареждане и се обновява при писане. Когато остатъкът стане отрицателен, текстът е червен."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: типът е HTMLTextAreaElement.",
+      "Дължината на текста е note.value.length.",
+      "Изнеси обновяването във функция и я извикай веднъж в началото."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Тъмен режим.\nИмаш отметка <input id=\"dark\" type=\"checkbox\">. Когато е сложена, фонът на страницата е тъмен, а текстът е бял. Когато я махнеш, фонът е бял, а текстът е черен."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: отметката пази true или false в checked.",
+      "Слушай събитието \"change\".",
+      "Страницата е document.body."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Градуси.\nИмаш число <input id=\"deg\" type=\"number\">, падащ списък <select id=\"mode\"> с две възможности (от °C към °F и обратно) и абзац <p id=\"result\">. Резултатът се обновява при писане и при смяна на посоката. Показвай един знак след точката. При празно поле пиши „Въведи градуси“."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: типът на списъка е HTMLSelectElement.",
+      "F = C × 9 / 5 + 32, а C = (F − 32) × 5 / 9.",
+      "Избраната възможност четеш от mode.value."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. HTML в body и кодът в main.ts:"
+    },
+    {
+     "type": "code",
+     "text": "<textarea id=\"note\"></textarea>\n<p id=\"info\"></p>\n<script type=\"module\" src=\"/src/main.ts\"></script>"
+    },
+    {
+     "type": "code",
+     "text": "const note = document.querySelector<HTMLTextAreaElement>(\"#note\")!;\nconst info = document.querySelector<HTMLParagraphElement>(\"#info\")!;\nconst limit = 50;\n\nfunction update(): void {\n  const rest = limit - note.value.length;\n  info.textContent = `Остават: ${rest}`;\n  info.style.color = rest < 0 ? \"red\" : \"black\";\n}\n\nnote.addEventListener(\"input\", update);\nupdate();"
+    },
+    {
+     "type": "text",
+     "text": "update подаваш без скоби: така браузърът я вика при всяко писане. Последният ред я пуска веднъж, за да се види „Остават: 50“. При 53 знака ще видиш червено „Остават: -3“.\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "<label><input id=\"dark\" type=\"checkbox\" /> Тъмен режим</label>\n<script type=\"module\" src=\"/src/main.ts\"></script>"
+    },
+    {
+     "type": "code",
+     "text": "const dark = document.querySelector<HTMLInputElement>(\"#dark\")!;\n\ndark.addEventListener(\"change\", () => {\n  document.body.style.backgroundColor = dark.checked ? \"#222\" : \"white\";\n  document.body.style.color = dark.checked ? \"white\" : \"black\";\n});"
+    },
+    {
+     "type": "text",
+     "text": "checked е boolean. Тернарният оператор избира цвят според него. Стиловете от шаблона вече не се зареждат, защото новият main.ts не внася style.css.\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "<input id=\"deg\" type=\"number\" />\n<select id=\"mode\">\n  <option value=\"cf\">°C към °F</option>\n  <option value=\"fc\">°F към °C</option>\n</select>\n<p id=\"result\"></p>\n<script type=\"module\" src=\"/src/main.ts\"></script>"
+    },
+    {
+     "type": "code",
+     "text": "const deg = document.querySelector<HTMLInputElement>(\"#deg\")!;\nconst mode = document.querySelector<HTMLSelectElement>(\"#mode\")!;\nconst result = document.querySelector<HTMLParagraphElement>(\"#result\")!;\n\nfunction convert(): void {\n  if (deg.value === \"\") {\n    result.textContent = \"Въведи градуси\";\n    return;\n  }\n  const value = Number(deg.value);\n  const toF = mode.value === \"cf\";\n  const answer = toF ? (value * 9) / 5 + 32 : ((value - 32) * 5) / 9;\n  result.textContent = `${answer.toFixed(1)} ${toF ? \"°F\" : \"°C\"}`;\n}\n\ndeg.addEventListener(\"input\", convert);\nmode.addEventListener(\"change\", convert);\nconvert();"
+    },
+    {
+     "type": "text",
+     "text": "Проверяваш за празно поле преди Number(), защото Number(\"\") е 0 и ще излезе резултат за 0 градуса. При 100 и „°C към °F“ виждаш „212.0 °F“. Смени посоката и ще видиш „37.8 °C“."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: списък, таймер и своя функция",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи са по-трудни. Пиши на малки стъпки и след всяка гледай страницата и конзолата.\nЗадача 4: Свършени задачи.\nИмаш три отметки с клас task, бутон <button id=\"all\"> и абзац <p id=\"info\">. Абзацът показва „Готови: 1 от 3“ според броя на отметнатите. Бутонът „Отметни всички“ слага и трите отметки и обновява брояча."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: ползвай querySelectorAll<HTMLInputElement>(\".task\").",
+      "Array.from и filter дават само отметнатите.",
+      "Когато кодът сменя checked, събитието \"change\" не се случва."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Брояч на секунди.\nИмаш <p id=\"out\">0</p> и два бутона: „Старт“ и „Стоп“. След „Старт“ числото расте с 1 всяка секунда. „Стоп“ го спира, а нов „Старт“ продължава от същото число. Двойно натискане на „Старт“ не трябва да ускорява брояча."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: window.setInterval връща число, с което после спираш таймера с clearInterval.",
+      "Пази го в променлива от тип number | undefined.",
+      "Ако в нея вече има число, таймерът работи."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Цветна кутия и помощна функция.\nНапиши функция must<T>(selector), която връща елемента, а ако го няма, хвърля грешка с ясно съобщение. С нея вземи <div id=\"box\">. Добави два бутона с клас color и атрибут data-color. Клик върху бутон оцветява кутията в неговия цвят."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: сигнатурата е function must<T extends Element>(selector: string): T.",
+      "T extends Element значи, че T трябва да е вид елемент.",
+      "Стойността на data-color четеш от button.dataset.color. Тя е string | undefined."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4."
+    },
+    {
+     "type": "code",
+     "text": "<label><input class=\"task\" type=\"checkbox\" /> Вода</label>\n<label><input class=\"task\" type=\"checkbox\" /> Четене</label>\n<label><input class=\"task\" type=\"checkbox\" /> Разходка</label>\n<button id=\"all\">Отметни всички</button>\n<p id=\"info\"></p>\n<script type=\"module\" src=\"/src/main.ts\"></script>"
+    },
+    {
+     "type": "code",
+     "text": "const boxes = document.querySelectorAll<HTMLInputElement>(\".task\");\nconst allButton = document.querySelector<HTMLButtonElement>(\"#all\")!;\nconst info = document.querySelector<HTMLParagraphElement>(\"#info\")!;\n\nfunction count(): void {\n  const done = Array.from(boxes).filter((box) => box.checked).length;\n  info.textContent = `Готови: ${done} от ${boxes.length}`;\n}\n\nboxes.forEach((box) => box.addEventListener(\"change\", count));\nallButton.addEventListener(\"click\", () => {\n  boxes.forEach((box) => {\n    box.checked = true;\n  });\n  count();\n});\ncount();"
+    },
+    {
+     "type": "text",
+     "text": "Всяка отметка получава свой слушател. След бутона викаш count() ръчно, защото промяна от кода не пуска \"change\".\nЗадача 5."
+    },
+    {
+     "type": "code",
+     "text": "<p id=\"out\">0</p>\n<button id=\"start\">Старт</button>\n<button id=\"stop\">Стоп</button>\n<script type=\"module\" src=\"/src/main.ts\"></script>"
+    },
+    {
+     "type": "code",
+     "text": "const out = document.querySelector<HTMLParagraphElement>(\"#out\")!;\nconst startButton = document.querySelector<HTMLButtonElement>(\"#start\")!;\nconst stopButton = document.querySelector<HTMLButtonElement>(\"#stop\")!;\nlet seconds = 0;\nlet timerId: number | undefined;\n\nstartButton.addEventListener(\"click\", () => {\n  if (timerId !== undefined) return;\n  timerId = window.setInterval(() => {\n    seconds++;\n    out.textContent = String(seconds);\n  }, 1000);\n});\n\nstopButton.addEventListener(\"click\", () => {\n  clearInterval(timerId);\n  timerId = undefined;\n});"
+    },
+    {
+     "type": "text",
+     "text": "Проверката в началото пази от втори таймер. След „Стоп“ връщаш undefined, за да може „Старт“ да тръгне пак. String() превръща числото в текст, защото textContent очаква текст.\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "<div id=\"box\" style=\"width: 100px; height: 100px; border: 1px solid\"></div>\n<button class=\"color\" data-color=\"tomato\">Червено</button>\n<button class=\"color\" data-color=\"gold\">Жълто</button>\n<script type=\"module\" src=\"/src/main.ts\"></script>"
+    },
+    {
+     "type": "code",
+     "text": "function must<T extends Element>(selector: string): T {\n  const element = document.querySelector<T>(selector);\n  if (element === null) {\n    throw new Error(`Липсва елемент: ${selector}`);\n  }\n  return element;\n}\n\nconst box = must<HTMLDivElement>(\"#box\");\nconst buttons = document.querySelectorAll<HTMLButtonElement>(\".color\");\n\nbuttons.forEach((button) => {\n  button.addEventListener(\"click\", () => {\n    const color = button.dataset.color;\n    if (color !== undefined) {\n      box.style.backgroundColor = color;\n    }\n  });\n});"
+    },
+    {
+     "type": "text",
+     "text": "След if в must типът вече е T, без null, затова не ти трябва !. Опитай: смени id=\"box\" на id=\"kutiya\". В конзолата ще видиш Uncaught Error: Липсва елемент: #box. Това съобщение казва направо кой селектор да провериш."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: елементи, събития и типове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо на глас или на лист. После отвори отговора и сравни. Ако някой въпрос те затрудни, върни се към задачата с него и смени нещо в кода, за да видиш какво става."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво искаш",
+      "Тип",
+      "Свойство",
+      "Събитие"
+     ],
+     "rows": [
+      [
+       "Текст на няколко реда",
+       "HTMLTextAreaElement",
+       "value",
+       "input"
+      ],
+      [
+       "Отметка",
+       "HTMLInputElement",
+       "checked",
+       "change"
+      ],
+      [
+       "Падащ списък",
+       "HTMLSelectElement",
+       "value",
+       "change"
+      ],
+      [
+       "Бутон",
+       "HTMLButtonElement",
+       "dataset, textContent",
+       "click"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое свойство показва дали отметка е сложена?",
+       "a": "checked. То е true или false. value на отметката не казва дали е сложена."
+      },
+      {
+       "q": "Защо проверяваш за празен текст, преди да извикаш Number()?",
+       "a": "Защото Number(\"\") е 0. Празно поле ще се сметне като нула, без да има въведено число."
+      },
+      {
+       "q": "Какъв тип връща querySelectorAll<HTMLInputElement>(\".task\") и какво става, ако няма такива елементи?",
+       "a": "Връща NodeListOf<HTMLInputElement>. При липса на съвпадения списъкът е празен, с length 0. Не е null."
+      },
+      {
+       "q": "Защо timerId е number | undefined?",
+       "a": "Преди „Старт“ и след „Стоп“ няма работещ таймер, това е undefined. Докато таймерът върви, там стои неговият номер."
+      },
+      {
+       "q": "Защо след must<HTMLDivElement>(\"#box\") не пишеш !?",
+       "a": "Функцията връща T, без null. Случаят с липсващ елемент вече е обработен с throw."
+      },
+      {
+       "q": "must<HTMLInputElement>(\"#box\") ще хване ли, че #box е div?",
+       "a": "Не. Функцията проверява само дали има елемент. Типът в < > е твое твърдение и трябва да отговаря на тага."
+      },
+      {
+       "q": "Защо dataset.color се проверява за undefined?",
+       "a": "Някой бутон може да няма атрибут data-color. TypeScript затова дава тип string | undefined."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи делител на сметка. Имаш две числови полета (сума и брой хора) и абзац за резултата. При писане в което и да е поле показвай „По X.XX € на човек“. Ако сумата е 0 или по-малко, или хората са по-малко от 1 или не са цяло число (Number.isInteger), покажи „Провери данните“. Използвай функцията must<T> от задача 6. Проверка: 30 € и 4 души дават „По 7.50 € на човек“."
+}

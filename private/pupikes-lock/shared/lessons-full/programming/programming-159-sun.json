@@ -1,0 +1,209 @@
+{
+ "id": "programming-159-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: полета, функции и масиви",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш около 25 минути. Всяка задача е в отделен файл: t1.ts, t2.ts и така нататък. Работи в папка, в която вече има инсталиран TypeScript. Компилираш и пускаш така, като сменяш номера:"
+    },
+    {
+     "type": "code",
+     "text": "npx tsc --strict --noEmitOnError t1.ts\nnode t1.js"
+    },
+    {
+     "type": "text",
+     "text": "Опитай всяка задача, преди да отвориш решенията на следващия екран. Ако заседнеш, прочети подсказката и съобщението на tsc."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Домашен любимец\nНаправи интерфейс Pet с полета nick (текст), kind (текст) и age (число). Създай един любимец и отпечатай изречение, например: Рекс е куче на 3 г.\nПодсказка: ползвай низ с обратни апострофи и ${...}."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Филми\nНаправи интерфейс Movie с title, minutes и година year по избор. Напиши функция movieInfo, която връща текст. Ако има година, тя се показва в скоби. Провери с един филм с година и един без.\nПодсказка: сравни m.year с undefined."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Телефонен указател\nНаправи интерфейс Friend с readonly id, nick и phone. Смени телефона на един човек и отпечатай новия номер. После опитай да смениш id и прочети грешката.\nПодсказка: телефонът е текст, защото започва с 0."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Класиране\nНаправи интерфейс Player с nick и points. Напиши функция best, която приема масив от играчи и връща този с най-много точки. Приеми, че масивът има поне един играч.\nПодсказка: започни с първия играч и го сменяй, когато срещнеш по-добър."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "interface Pet {\n  nick: string;\n  kind: string;\n  age: number;\n}\nconst rex: Pet = { nick: \"Рекс\", kind: \"куче\", age: 3 };\nconsole.log(`${rex.nick} е ${rex.kind} на ${rex.age} г.`);"
+    },
+    {
+     "type": "text",
+     "text": "И трите полета са задължителни, затова обектът rex ги попълва всичките. На екрана излиза: Рекс е куче на 3 г."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2"
+    },
+    {
+     "type": "code",
+     "text": "interface Movie {\n  title: string;\n  minutes: number;\n  year?: number;\n}\nfunction movieInfo(m: Movie): string {\n  if (m.year !== undefined) {\n    return `${m.title} (${m.year}), ${m.minutes} мин`;\n  }\n  return `${m.title}, ${m.minutes} мин`;\n}\nconsole.log(movieInfo({ title: \"Полет\", minutes: 95, year: 2020 }));\nconsole.log(movieInfo({ title: \"Река\", minutes: 80 }));"
+    },
+    {
+     "type": "text",
+     "text": "Функцията има два пътя: с година и без година. Излиза: Полет (2020), 95 мин и на нов ред Река, 80 мин."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3"
+    },
+    {
+     "type": "code",
+     "text": "interface Friend {\n  readonly id: number;\n  nick: string;\n  phone: string;\n}\nconst ani: Friend = { id: 1, nick: \"Ани\", phone: \"0888 111 222\" };\nani.phone = \"0899 333 444\";\nconsole.log(`${ani.nick}: ${ani.phone}`);\n// ani.id = 2;  // махни // и ще видиш грешка TS2540"
+    },
+    {
+     "type": "text",
+     "text": "const пази самата променлива ani да не получи друг обект. Полетата на обекта пак могат да се менят, освен readonly. Излиза: Ани: 0899 333 444."
+    },
+    {
+     "type": "text",
+     "text": "Решение 4"
+    },
+    {
+     "type": "code",
+     "text": "interface Player {\n  nick: string;\n  points: number;\n}\nfunction best(list: Player[]): Player {\n  let winner = list[0];\n  for (const p of list) {\n    if (p.points > winner.points) winner = p;\n  }\n  return winner;\n}\nconst players: Player[] = [\n  { nick: \"Боби\", points: 40 },\n  { nick: \"Вики\", points: 75 },\n  { nick: \"Гери\", points: 60 },\n];\nconst w = best(players);\nconsole.log(`${w.nick}: ${w.points} т.`);"
+    },
+    {
+     "type": "text",
+     "text": "winner пази най-добрия засега. Функцията връща целия обект, затова после имаш и името, и точките. Излиза: Вики: 75 т."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: комбиниране на типове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи събират по няколко идеи. Първо напиши интерфейсите и компилирай. После добави функцията и обектите. Така всяка грешка се появява близо до мястото, където я правиш."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Превозни средства\nНаправи интерфейс Vehicle с brand (текст) и maxSpeed (число). Направи Scooter, който го наследява и добавя battery (процент като число). Напиши функция speedInfo, която приема Vehicle. Подай ѝ тротинетка. Отпечатай и батерията.\nПодсказка: обект с повече полета може да се подаде там, където се чака базовият тип."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Два вида съобщения\nSMS има phone и body. Имейлът има address и subject. И двата имат поле kind, което е точно \"sms\" или точно \"mail\". Направи type Msg, който е единият или другият, и функция send, която отпечатва различен ред за всеки вид.\nПодсказка: в интерфейса можеш да напишеш kind: \"sms\"; като тип. После провери m.kind с if."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Списък със задачи\nНаправи интерфейс Todo с id, title и done (boolean). Новата задача идва без id, затова направи тип NewTodo с Omit. Напиши функция addTodo, която приема списъка и новите данни, дава следващия номер, добавя задачата и я връща. Накрая отпечатай колко задачи са незавършени.\nПодсказка: { id: 1, ...data } създава обект с id и всички полета от data. Незавършените се намират с filter."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да пишеш задача 7: кои полета има Omit<Todo, \"id\">?",
+       "a": "title и done. Omit взима всички полета на Todo без изброеното id."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5"
+    },
+    {
+     "type": "code",
+     "text": "interface Vehicle {\n  brand: string;\n  maxSpeed: number;\n}\ninterface Scooter extends Vehicle {\n  battery: number;\n}\nfunction speedInfo(v: Vehicle): string {\n  return `${v.brand}: до ${v.maxSpeed} км/ч`;\n}\nconst s: Scooter = { brand: \"Вихър\", maxSpeed: 25, battery: 80 };\nconsole.log(speedInfo(s));\nconsole.log(`Батерия: ${s.battery}%`);"
+    },
+    {
+     "type": "text",
+     "text": "speedInfo иска само brand и maxSpeed. Тротинетката ги има, затова се приема. Вътре във функцията v.battery би било грешка, защото типът Vehicle няма такова поле. Излиза: Вихър: до 25 км/ч и после Батерия: 80%."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6"
+    },
+    {
+     "type": "code",
+     "text": "interface Sms {\n  kind: \"sms\";\n  phone: string;\n  body: string;\n}\ninterface Mail {\n  kind: \"mail\";\n  address: string;\n  subject: string;\n}\ntype Msg = Sms | Mail;\nfunction send(m: Msg) {\n  if (m.kind === \"sms\") {\n    console.log(`SMS до ${m.phone}: ${m.body}`);\n  } else {\n    console.log(`Имейл до ${m.address}: ${m.subject}`);\n  }\n}\nsend({ kind: \"sms\", phone: \"0888 000 111\", body: \"Идвам\" });\nsend({ kind: \"mail\", address: \"club@example.com\", subject: \"План\" });"
+    },
+    {
+     "type": "text",
+     "text": "След проверката на kind TypeScript знае кой от двата обекта държиш. В първия клон има phone, а във втория има address. Излиза: SMS до 0888 000 111: Идвам и после Имейл до club@example.com: План."
+    },
+    {
+     "type": "text",
+     "text": "Решение 7"
+    },
+    {
+     "type": "code",
+     "text": "interface Todo {\n  id: number;\n  title: string;\n  done: boolean;\n}\ntype NewTodo = Omit<Todo, \"id\">;\n\nfunction addTodo(list: Todo[], data: NewTodo): Todo {\n  const item: Todo = { id: list.length + 1, ...data };\n  list.push(item);\n  return item;\n}\n\nconst todos: Todo[] = [];\naddTodo(todos, { title: \"Чета\", done: true });\nconst last = addTodo(todos, { title: \"Пиша код\", done: false });\nconst left = todos.filter((t) => !t.done).length;\nconsole.log(`Нова: ${last.id}. ${last.title}`);\nconsole.log(`Остават: ${left}`);"
+    },
+    {
+     "type": "text",
+     "text": "Номерът е дължината на списъка плюс 1. Това стига тук, защото не триеш задачи. filter оставя тези с done равно на false. Излиза: Нова: 2. Пиша код и после Остават: 1."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери се",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата със същата идея и я промени на компютъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога слагаш ? след името на поле?",
+       "a": "Когато полето може да липсва, например година на филм, която не знаеш. Преди да ползваш стойността, провери дали не е undefined."
+      },
+      {
+       "q": "Какво пази readonly и кога действа?",
+       "a": "Не ти дава да присвоиш нова стойност на полето след създаването на обекта. Проверява се при компилиране. В получения JavaScript тази дума я няма."
+      },
+      {
+       "q": "Имаш interface B extends A. Можеш ли да подадеш B на функция, която чака A?",
+       "a": "Да. B има всички полета на A. Обратното не става, ако B добавя задължителни полета, защото в A те липсват."
+      },
+      {
+       "q": "Защо Msg е направен с type, а не с interface?",
+       "a": "Защото е избор между два типа: Sms | Mail. Такова обединение се записва с type. interface описва формата на един обект."
+      },
+      {
+       "q": "Какво прави Omit<Todo, \"id\">?",
+       "a": "Дава тип с всички полета на Todo без id. Самият интерфейс Todo остава непроменен."
+      },
+      {
+       "q": "Какво означава Player[]?",
+       "a": "Масив, в който всеки елемент е Player. Ако на един елемент му липсва points, tsc показва грешка за него."
+      },
+      {
+       "q": "Защо пускаш tsc преди node?",
+       "a": "tsc проверява типовете и превежда кода. node изпълнява JavaScript и не проверява дали обектите отговарят на интерфейсите."
+      },
+      {
+       "q": "Ако добавиш задължително поле level в Player, какво ще стане със стария масив?",
+       "a": "tsc ще даде грешка за всеки обект без level. Така виждаш всички места, които трябва да допълниш."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Рафт с настолни игри. Направи интерфейс Game с readonly id, title и free (boolean). Направи BoardGame, който наследява Game и добавя maxPlayers (число). Създай масив с поне 3 игри. Напиши функция, която приема масива и брой хора и отпечатва заглавията на свободните игри, които стигат за толкова души. Провери с 2 и с 5 души. Компилирай с --strict и --noEmitOnError."
+}

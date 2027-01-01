@@ -1,0 +1,221 @@
+{
+ "id": "programming-161-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: първи износ и внос",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще решаваш шест задачи в един нов проект. Подредени са от лесна към трудна. Първо направи проекта:"
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest practice -- --template vanilla-ts\ncd practice\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Отвори адреса от терминала и натисни F12. Резултатите ще гледаш в раздела Console. За всяка задача правиш нови файлове в src и заменяш цялото съдържание на main.ts. Старите файлове могат да останат.\nЗадача 1: термометър.\nНаправи файл temperature.ts с функция toFahrenheit, която приема градуси по Целзий и връща градуси по Фаренхайт. Формулата е c * 9 / 5 + 32. В main.ts внеси функцията и изпечатай резултата за 0, 25 и 100.\nОчакван изход: 32, 77 и 212, всяко на нов ред.\nПодсказка: пред function трябва да стои една дума, без която другият файл не вижда функцията. Пътят започва с ./\nЗадача 2: три скрити грешки.\nПрепиши двата файла точно така. В тях има три грешки. Намери ги и ги поправи, докато в конзолата излезе ЗДРАВЕЙ!"
+    },
+    {
+     "type": "code",
+     "text": "// src/text.ts\nfunction shout(text: string): string {\n  return text.toUpperCase() + '!';\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/main.ts\nimport { Shout } from 'text';\n\nconsole.log(Shout('здравей'));"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: гледай какво се изнася, откъде се внася и как точно е изписано името. Главните и малките букви имат значение. Поправяй по една грешка и всеки път чети новото съобщение."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1 и 2",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1."
+    },
+    {
+     "type": "code",
+     "text": "// src/temperature.ts\nexport function toFahrenheit(c: number): number {\n  return (c * 9) / 5 + 32;\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/main.ts\nimport { toFahrenheit } from './temperature';\n\nconsole.log(toFahrenheit(0));\nconsole.log(toFahrenheit(25));\nconsole.log(toFahrenheit(100));"
+    },
+    {
+     "type": "code",
+     "text": "32\n77\n212"
+    },
+    {
+     "type": "text",
+     "text": "export прави функцията достъпна навън. Фигурните скоби в import съдържат точното име на изнесеното. Разширението .ts не пишем в пътя. Сметката живее в temperature.ts, а main.ts само я ползва.\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "// src/text.ts\nexport function shout(text: string): string {\n  return text.toUpperCase() + '!';\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/main.ts\nimport { shout } from './text';\n\nconsole.log(shout('здравей'));"
+    },
+    {
+     "type": "code",
+     "text": "ЗДРАВЕЙ!"
+    },
+    {
+     "type": "text",
+     "text": "Първа грешка: пътят 'text' без ./ кара Vite да търси пакет с име text в node_modules. Такъв няма, затова получаваш Failed to resolve import.\nВтора грешка: липсва export пред shout, така че модулът не дава нищо навън.\nТрета грешка: Shout и shout са различни имена. Браузърът казва, че модулът не предлага износ с име Shout.\nМалък опит: върни само липсващия export грешка и пусни npx tsc --noEmit. Сравни съобщението с това в браузъра. tsc казва, че shout е деклариран в модула, но не е изнесен."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: скрито състояние и generics",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3: билети на опашка.\nНаправи tickets.ts. В него пази номера на последния раздаден билет в променлива, която не се изнася. Изнеси две функции:\ntakeNumber увеличава номера с 1 и го връща.\ngetLast връща последния номер, без да го променя.\nВ main.ts вземи три билета и изпечатай всеки. После изпечатай последния номер.\nОчакван изход:"
+    },
+    {
+     "type": "code",
+     "text": "Билет 1\nБилет 2\nБилет 3\nПоследен номер: 3"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: променливата се обявява с let извън функциите, на най-горно ниво във файла. Тя пази стойността си между извикванията.\nЗадача 4: помощници за всякакви списъци.\nНаправи list.ts с две generic функции:\nlastItem<T> връща последния елемент на масив или undefined, ако масивът е празен.\ncountWhere<T> приема масив и функция проверка и връща колко елемента я изпълняват.\nВ main.ts извикай:\nlastItem с [4, 9, 2]\nlastItem с ['пн', 'вт']\nlastItem с []\ncountWhere с [5, 12, 18] и проверка „по-голямо от 10“\nОчакван изход:"
+    },
+    {
+     "type": "code",
+     "text": "2\nвт\nundefined\n2"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: типът на проверката е (item: T) => boolean. Последният индекс на масив е length - 1. За броенето помага filter."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 3 и 4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3."
+    },
+    {
+     "type": "code",
+     "text": "// src/tickets.ts\nlet last = 0;\n\nexport function takeNumber(): number {\n  last += 1;\n  return last;\n}\n\nexport function getLast(): number {\n  return last;\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/main.ts\nimport { getLast, takeNumber } from './tickets';\n\nconsole.log(`Билет ${takeNumber()}`);\nconsole.log(`Билет ${takeNumber()}`);\nconsole.log(`Билет ${takeNumber()}`);\nconsole.log(`Последен номер: ${getLast()}`);"
+    },
+    {
+     "type": "text",
+     "text": "last няма export, затова main.ts не може да я достигне и да прескочи номер. Единственият начин за промяна е takeNumber. Презареди страницата: броенето започва пак от 1, защото паметта на страницата се изчиства.\nЗадача 4."
+    },
+    {
+     "type": "code",
+     "text": "// src/list.ts\nexport function lastItem<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\n\nexport function countWhere<T>(items: T[], test: (item: T) => boolean): number {\n  return items.filter(test).length;\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/main.ts\nimport { countWhere, lastItem } from './list';\n\nconsole.log(lastItem([4, 9, 2]));\nconsole.log(lastItem(['пн', 'вт']));\nconsole.log(lastItem([]));\nconsole.log(countWhere([5, 12, 18], (n) => n > 10));"
+    },
+    {
+     "type": "text",
+     "text": "T е мястото на типа, който се разбира от аргумента. При числа T е number, при текстове е string. При празен масив индексът е -1, там няма елемент и резултатът е undefined. Затова връщаният тип е T | undefined.\nfilter оставя елементите, за които test връща true, а length ги брои. Числата 12 и 18 минават проверката."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: библиотека и купони",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: рафт с книги, в три файла.\nbook.ts изнася интерфейс Book с полета title (текст), pages (число) и read (true или false).\nlibrary.ts изнася две функции: unreadTitles връща заглавията на непрочетените книги, а pagesLeft връща общия брой страници в тях.\nmain.ts пази масив с три книги и печата двата резултата. Книгите са: „Морски карти“, 120 страници, прочетена; „Тихата гора“, 200 страници, непрочетена; „Звезден дневник“, 150 страници, непрочетена.\nОчакван изход:"
+    },
+    {
+     "type": "code",
+     "text": "За четене: Тихата гора, Звезден дневник\nОстават страници: 350"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: типът се внася с import type. Ползвай filter, после map за заглавията и reduce за сбора. Вторият аргумент на reduce е началната стойност 0.\nЗадача 6: купони с пакет от npm.\nПакетът nanoid прави случайни низове. Спри сървъра с Ctrl+C, инсталирай пакета и пусни сървъра пак:"
+    },
+    {
+     "type": "code",
+     "text": "npm install nanoid\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Направи coupons.ts с функция createCoupon(percent: number): string. Тя връща текст от вида SALE10-, следван от 8 случайни знака. В main.ts направи купони за 10 и за 20 процента и ги изпечатай. После провери типовете, направи build и пусни preview.\nПодсказка: функцията от пакета се внася с import { nanoid } from 'nanoid'. Пътят е без ./, защото това е пакет, а не твой файл. nanoid(8) връща 8 знака."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5 и 6 и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5."
+    },
+    {
+     "type": "code",
+     "text": "// src/book.ts\nexport interface Book {\n  title: string;\n  pages: number;\n  read: boolean;\n}\n\n// src/library.ts\nimport type { Book } from './book';\n\nexport function unreadTitles(books: Book[]): string[] {\n  return books.filter((b) => !b.read).map((b) => b.title);\n}\n\nexport function pagesLeft(books: Book[]): number {\n  return books.filter((b) => !b.read).reduce((sum, b) => sum + b.pages, 0);\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/main.ts\nimport type { Book } from './book';\nimport { pagesLeft, unreadTitles } from './library';\n\nconst books: Book[] = [\n  { title: 'Морски карти', pages: 120, read: true },\n  { title: 'Тихата гора', pages: 200, read: false },\n  { title: 'Звезден дневник', pages: 150, read: false },\n];\n\nconsole.log(`За четене: ${unreadTitles(books).join(', ')}`);\nconsole.log(`Остават страници: ${pagesLeft(books)}`);"
+    },
+    {
+     "type": "text",
+     "text": "!b.read избира непрочетените. map взима само заглавията, а reduce събира 200 и 150. Типът Book живее на едно място и двата файла го споделят.\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "// src/coupons.ts\nimport { nanoid } from 'nanoid';\n\nexport function createCoupon(percent: number): string {\n  return `SALE${percent}-${nanoid(8)}`;\n}\n\n// src/main.ts\nimport { createCoupon } from './coupons';\n\nconsole.log(createCoupon(10));\nconsole.log(createCoupon(20));"
+    },
+    {
+     "type": "code",
+     "text": "npx tsc --noEmit\nnpm run build\nnpm run preview"
+    },
+    {
+     "type": "text",
+     "text": "В конзолата излизат два реда, които започват със SALE10- и SALE20-. Краят е различен при всяко презареждане. tsc не печата нищо, когато типовете са наред. build прави папката dist, а preview я показва, обикновено на http://localhost:4173/. В package.json nanoid стои в dependencies, защото кодът му работи в браузъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога пътят в import започва с ./ и кога не?",
+       "a": "С ./ внасяш твой файл спрямо текущата папка. Без ./, например 'nanoid', внасяш пакет, инсталиран в node_modules."
+      },
+      {
+       "q": "Какво вижда друг файл от променлива без export?",
+       "a": "Нищо. Тя остава в обхвата на модула. Достъпът до нея минава само през функциите, които модулът изнася."
+      },
+      {
+       "q": "Може ли main.ts да присвои нова стойност на внесено име?",
+       "a": "Не. Внесеното име е само за четене в импортиращия файл. Промяната става в модула, който го изнася, например чрез функция."
+      },
+      {
+       "q": "Защо nanoid е в dependencies, а vite е в devDependencies?",
+       "a": "Кодът на nanoid се изпълнява в приложението. Vite е инструмент за разработка и изграждане."
+      },
+      {
+       "q": "Vite зарежда страницата без грешки. Значи ли това, че типовете са верни?",
+       "a": "Не. Vite маха типовете, без да ги проверява. Проверката е npx tsc --noEmit или редакторът."
+      },
+      {
+       "q": "Промени файл в src, а preview показва старото. Защо?",
+       "a": "preview дава файловете от dist. Пусни пак npm run build, а по време на разработка ползвай npm run dev."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути: в проекта practice направи src/cart.ts с интерфейс Item (name, price, quantity) и функция total(items: Item[]): number, която връща общата сума. В main.ts внеси типа с import type и функцията, направи масив с три артикула, сметни на ръка очакваната сума и изпечатай резултата с toFixed(2). Добави и проверка с празен масив, който трябва да даде 0.00. Накрая пусни npx tsc --noEmit."
+}

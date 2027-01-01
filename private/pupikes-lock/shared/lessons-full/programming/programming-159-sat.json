@@ -1,0 +1,276 @@
+{
+ "id": "programming-159-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш: сметка за поръчка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма за пицария. Тя пази ястията, приема поръчка и смята сметката. Работиш на компютъра около 25 минути и пускаш кода на всяка стъпка.\nПърво си припомни най-важното за интерфейсите. Това са правилата, на които ще се опираш."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "interface описва формата на обект: имената на полетата и типовете им.",
+      "Поле без ? е задължително. Поле с ? може да липсва и тогава стойността му е undefined.",
+      "readonly поле получава стойност при създаването и после TypeScript не ти дава да я смениш.",
+      "extends прави нов интерфейс, който има всички полета на стария плюс свои.",
+      "Типът на поле може да бъде друг интерфейс. Така един обект съдържа друг."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Пишеш order.ts",
+       "text": "Кодът с типовете."
+      },
+      {
+       "title": "tsc проверява",
+       "text": "Сравнява обектите с интерфейсите."
+      },
+      {
+       "title": "Получаваш order.js",
+       "text": "Обикновен JavaScript без типове."
+      },
+      {
+       "title": "node го пуска",
+       "text": "Виждаш резултата в терминала."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и подготви нова папка. Напиши командите една по една. Третата създава package.json, а четвъртата инсталира TypeScript само в тази папка."
+    },
+    {
+     "type": "code",
+     "text": "mkdir pizza\ncd pizza\nnpm init -y\nnpm install --save-dev typescript\nnpx tsc --version"
+    },
+    {
+     "type": "text",
+     "text": "Последната команда показва ред, който започва с Version, и номер. Номерът зависи от това кога инсталираш. Щом го виждаш, всичко е наред. Отвори папката pizza в редактора и създай файл order.ts."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пускаш node върху order.js, след като пишеш в order.ts?",
+       "a": "tsc проверява типовете и превежда order.ts в order.js. Така първо минаваш през проверката и после изпълняваш получения JavaScript."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пиши и пусни: първата сметка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Препиши целия код в order.ts. Пиши на ръка, без копиране. Така ще усетиш кога редакторът ти подсказва имената на полетата."
+    },
+    {
+     "type": "code",
+     "text": "interface Dish {\n  readonly id: number;\n  title: string;\n  price: number;\n}\n\ninterface OrderLine {\n  dish: Dish;\n  count: number;\n}\n\nconst pizza: Dish = { id: 1, title: \"Пица\", price: 12 };\nconst salad: Dish = { id: 2, title: \"Салата\", price: 7 };\nconst order: OrderLine[] = [\n  { dish: pizza, count: 2 },\n  { dish: salad, count: 1 },\n];\n\nlet total = 0;\nfor (const line of order) {\n  const sum = line.dish.price * line.count;\n  console.log(`${line.dish.title} x ${line.count} = ${sum} €`);\n  total += sum;\n}\nconsole.log(`Общо: ${total} €`);"
+    },
+    {
+     "type": "text",
+     "text": "Запази файла. Компилирай и пусни:"
+    },
+    {
+     "type": "code",
+     "text": "npx tsc --strict --noEmitOnError order.ts\nnode order.js"
+    },
+    {
+     "type": "text",
+     "text": "--strict включва строгите проверки. --noEmitOnError казва на tsc да не записва .js файл, ако има грешка. Без тази настройка tsc показва грешката, но все пак създава order.js.\nАко всичко е вярно, първата команда не пише нищо. Втората показва:"
+    },
+    {
+     "type": "code",
+     "text": "Пица x 2 = 24 €\nСалата x 1 = 7 €\nОбщо: 31 €"
+    }
+   ]
+  },
+  {
+   "title": "Ред по ред и три опита",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Редове 1–5: Dish е едно ястие. id е readonly, защото номерът на ястието трябва да си остане същият. title е текст, price е число.",
+      "Редове 7–10: OrderLine е един ред от поръчката. Полето dish е цял обект от тип Dish, а count е броят.",
+      "Редове 12–13: двете ястия. Всяко има точно трите полета на Dish.",
+      "Редове 14–17: order е масив от редове. OrderLine[] значи, че всеки елемент се проверява като OrderLine.",
+      "Ред 19: total започва от 0. Обявен е с let, защото се променя.",
+      "Ред 20: цикълът for...of взима редовете един по един и ги нарича line.",
+      "Ред 21: line.dish.price влиза първо в ястието, после взима цената. Умножаваш по броя.",
+      "Редове 22–23: отпечатваш реда и добавяш сумата към общата.",
+      "Ред 25: след цикъла отпечатваш крайната сметка."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега счупи програмата нарочно. След всеки опит компилирай, прочети грешката и върни кода, както беше."
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: на ред 12 смени price: 12 с price: \"12\". Ще видиш:"
+    },
+    {
+     "type": "code",
+     "text": "order.ts:12:45 - error TS2322: Type 'string' is not assignable\nto type 'number'."
+    },
+    {
+     "type": "text",
+     "text": "Числата 12:45 са ред 12, позиция 45. Съобщението казва, че даваш текст там, където се чака число. Махни кавичките.\nОпит 2: на ред 16 напиши cont вместо count. Грешката е:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2561: Object literal may only specify known properties,\nbut 'cont' does not exist in type 'OrderLine'.\nDid you mean to write 'count'?"
+    },
+    {
+     "type": "text",
+     "text": "TypeScript не познава поле cont и ти предлага правилното име. Поправи буквите.\nОпит 3: добави най-долу pizza.id = 5; и компилирай."
+    },
+    {
+     "type": "code",
+     "text": "error TS2540: Cannot assign to 'id' because it is a read-only property."
+    },
+    {
+     "type": "text",
+     "text": "Това е защитата от readonly. Изтрий добавения ред."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Можеш ли да напишеш pizza.price = 13; в тази програма?",
+       "a": "Да. Полето price не е readonly, затова може да се променя. Новата стойност трябва да е число."
+      },
+      {
+       "q": "Защо в OrderLine пазиш целия обект dish, а не само името му?",
+       "a": "Защото за сметката трябват и името, и цената. През line.dish стигаш до всички полета на ястието и TypeScript знае типовете им."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: доставка до адрес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пицарията вече носи поръчки до вкъщи. Промени програмата самостоятелно, преди да погледнеш решението.\n1. Направи интерфейс Order с полета client (текст), lines (масив от OrderLine) и адрес address по избор.\n2. Направи функция orderTotal, която приема Order и връща сумата като число.\n3. Ако има адрес, добави 3 € за доставка.\n4. Отпечатай сметката на един клиент на маса и на един с адрес.\nПодсказка: проверката if (o.address !== undefined) казва дали има адрес."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Редове 1–13 остават същите. Изтрий всичко от ред 14 надолу и напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "interface Order {\n  client: string;\n  lines: OrderLine[];\n  address?: string;\n}\n\nfunction orderTotal(o: Order): number {\n  let total = 0;\n  for (const line of o.lines) {\n    total += line.dish.price * line.count;\n  }\n  if (o.address !== undefined) total += 3;\n  return total;\n}\n\nconst lines: OrderLine[] = [\n  { dish: pizza, count: 2 },\n  { dish: salad, count: 1 },\n];\nconst atTable: Order = { client: \"Алекс\", lines: lines };\nconst toHome: Order = { client: \"Мими\", lines: lines, address: \"ул. Роза 5\" };\nconsole.log(`${atTable.client}: ${orderTotal(atTable)} €`);\nconsole.log(`${toHome.client}: ${orderTotal(toHome)} €`);"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение: Order събира клиента и редовете в един обект. Знакът ? позволява поръчка без адрес. Записът : number след скобите казва какво връща функцията. Двете поръчки ползват един и същ масив lines, затова разликата между тях идва само от доставката."
+    },
+    {
+     "type": "code",
+     "text": "Алекс: 31 €\nМими: 34 €"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще стане, ако махнеш ? от address?",
+       "a": "Полето става задължително. Обектът atTable няма адрес и tsc ще съобщи, че свойството address липсва."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: ползваш поле по избор без проверка. Опитай да добавиш този ред най-долу:"
+    },
+    {
+     "type": "code",
+     "text": "console.log(atTable.address.length);"
+    },
+    {
+     "type": "code",
+     "text": "error TS18048: 'atTable.address' is possibly 'undefined'."
+    },
+    {
+     "type": "text",
+     "text": "Клиентът на маса няма адрес, а от undefined не можеш да прочетеш length. Оправи го с проверка:"
+    },
+    {
+     "type": "code",
+     "text": "if (atTable.address !== undefined) {\n  console.log(atTable.address.length);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: пропускаш поле. Ред като { dish: salad } дава:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2741: Property 'count' is missing in type '{ dish: Dish; }'\nbut required in type 'OrderLine'."
+    },
+    {
+     "type": "text",
+     "text": "Прочети кое поле липсва и в кой тип. После добави count с число."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Виждаш",
+      "Причина",
+      "Оправяне"
+     ],
+     "rows": [
+      [
+       "Стар резултат",
+       "Не си компилирал наново",
+       "Запази, пусни tsc, после node"
+      ],
+      [
+       "Cannot find module ... order.js",
+       "Няма order.js или си в друга папка",
+       "Влез в pizza и компилирай"
+      ],
+      [
+       "Cannot redeclare block-scoped variable в редактора",
+       "Отворени са и order.ts, и order.js",
+       "Затвори order.js"
+      ],
+      [
+       "Програмата тръгва въпреки грешен тип",
+       "Пуснат е .ts направо с node",
+       "Провери първо с tsc"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Последният ред в таблицата е важен. Новите версии на Node могат да изпълнят .ts файл направо, но само махат типовете, без да ги проверяват. Проверката прави tsc."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "tsc показа грешка, а ти си с --noEmitOnError. Какво ще изпълни node order.js след това?",
+       "a": "Стария order.js от последното успешно компилиране, ако има такъв. Новият файл не се записва, докато грешката стои."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Разшири order.ts. Направи интерфейс Drink, който наследява Dish и добавя поле ml (число). Създай напитка „Айрян“ с id 3, цена 2 и ml 300. Добави 3 броя от нея в масива lines. Отпечатай новите сметки за двамата клиенти и провери на ръка: 37 € на маса и 40 € с доставка. Накрая махни ml от напитката, прочети грешката и я оправи."
+}

@@ -205,7 +205,7 @@
     },
     {
      "type": "code",
-     "text": "curl -i -X POST http://127.0.0.1:8080/api/notices \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"\"}'\n\n# Първи ред на отговора:\nHTTP/1.1 422 Unprocessable Entity"
+     "text": "curl -i -X POST http://127.0.0.1:8080/api/notices \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"\"}'\n\n# Първи ред на отговора:\nHTTP/1.1 422 Unprocessable Entity\n# (в по-новите версии на Python: 422 Unprocessable Content)"
     },
     {
      "type": "check",
@@ -283,7 +283,7 @@
     },
     {
      "type": "text",
-     "text": "Когато приключиш за деня и с задачата за самостоятелна работа, прибери тестовия сайт. Не оставяй отворено табло, в което всеки може да пише."
+     "text": "Когато приключиш за деня и със задачата за самостоятелна работа, прибери тестовия сайт. Не оставяй отворено табло, в което всеки може да пише."
     },
     {
      "type": "code",

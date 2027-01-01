@@ -1,0 +1,290 @@
+{
+ "id": "programming-162-sat",
+ "slides": [
+  {
+   "title": "Типове и DOM: какво ти трябва днес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко приложение за разходи. Пишеш име и сума, натискаш бутон, редът се появява в списък, а общата сума се смята веднага. Приложението ползва форма, масив, интерфейс и нови елементи, създадени с TypeScript. Отдели около 25 минути и пиши кода на ръка. Така по-лесно ще забележиш къде редакторът те спира."
+    },
+    {
+     "type": "text",
+     "text": "Кратко припомняне. Браузърът изпълнява JavaScript, а типовете се махат преди това. querySelector с селектор по id връща Element или null. С <HTMLInputElement> казваш какъв точно е елементът. Знакът ! казва на TypeScript, че елементът не е null. Той не проверява нищо, докато страницата работи.\nОще нещо важно: npm run dev с Vite пуска кода и когато в него има грешки в типовете. Тези грешки виждаш като червени черти в редактора. Получаваш ги и в терминала, когато пуснеш npm run build."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Таг",
+      "Тип",
+      "Какво ще ползваш днес"
+     ],
+     "rows": [
+      [
+       "<form>",
+       "HTMLFormElement",
+       "reset()"
+      ],
+      [
+       "<input>",
+       "HTMLInputElement",
+       "value, focus()"
+      ],
+      [
+       "<p>",
+       "HTMLParagraphElement",
+       "textContent"
+      ],
+      [
+       "<ul>",
+       "HTMLUListElement",
+       "appendChild()"
+      ],
+      [
+       "<button>",
+       "HTMLButtonElement",
+       "type, textContent"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди проекта. Отвори която и да е страница, натисни F12 и избери Console. Напиши редовете един по един и натискай Enter. Това е чист JavaScript, затова в конзолата няма типове."
+    },
+    {
+     "type": "code",
+     "text": "document.querySelector(\"#nyama-takav\")   // null\nNumber(\"\")                              // 0\nNumber(\"abc\")                           // NaN\n(2).toFixed(2)                          // '2.00'"
+    },
+    {
+     "type": "text",
+     "text": "Запомни тези четири резултата. Липсващ елемент дава null. Празен текст става 0. Текст, който не е число, става NaN. toFixed(2) връща текст с два знака след точката."
+    }
+   ]
+  },
+  {
+   "title": "Нов проект и HTML за разходите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 1. Отвори терминал в папката, в която държиш проектите си. Напиши командите една по една. Ако инсталаторът те попита дали да инсталира и стартира веднага, избери No и продължи с командите отдолу."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest razhodi -- --template vanilla-ts\ncd razhodi\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред създава папка razhodi с готов TypeScript проект. cd влиза в нея. npm install сваля пакетите. npm run dev пуска локален сървър. В терминала ще видиш адрес, обикновено http://localhost:5173/. Отвори го в браузъра.\nСтъпка 2. Отвори папката в редактора. Изтрий всичко в index.html и постави кода отдолу."
+    },
+    {
+     "type": "code",
+     "text": "<!doctype html>\n<html lang=\"bg\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Разходи</title>\n  </head>\n  <body>\n    <h1>Моите разходи</h1>\n    <form id=\"form\">\n      <input id=\"name\" placeholder=\"За какво\" />\n      <input id=\"amount\" type=\"number\" step=\"0.01\" placeholder=\"Сума\" />\n      <button type=\"submit\">Добави</button>\n    </form>\n    <p id=\"message\"></p>\n    <ul id=\"list\"></ul>\n    <p>Общо: <strong id=\"total\">0.00</strong> €</p>\n    <script type=\"module\" src=\"/src/main.ts\"></script>\n  </body>\n</html>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "form събира двете полета и бутона. Enter в поле също изпраща формата.",
+      "step=\"0.01\" позволява суми със стотинки (евроцентове).",
+      "message е празен абзац за съобщения при грешно попълване.",
+      "list е празен списък. Редовете в него ще ги създава TypeScript.",
+      "total показва сбора.",
+      "script зарежда src/main.ts. Vite го превежда до JavaScript."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: изтрий всичко в src/main.ts, запази и виж страницата. Трябва да има заглавие, две полета, бутон и ред „Общо: 0.00 €“. Напиши нещо и натисни „Добави“. Страницата се презарежда и полетата се изчистват. Това е обичайното поведение на формата. След малко ще го спреш."
+    }
+   ]
+  },
+  {
+   "title": "Кодът на приложението за разходи",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Изпращане",
+       "text": "Натискаш „Добави“ или Enter"
+      },
+      {
+       "title": "Четене",
+       "text": "Взимаш името и сумата от полетата"
+      },
+      {
+       "title": "Проверка",
+       "text": "Празно име или сума до 0 спират дотук"
+      },
+      {
+       "title": "Записване",
+       "text": "Новият разход влиза в масива"
+      },
+      {
+       "title": "Показване",
+       "text": "render() рисува списъка и сбора"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. Постави в src/main.ts първата част: интерфейса, елементите и празния масив."
+    },
+    {
+     "type": "code",
+     "text": "interface Expense {\n  name: string;\n  amount: number;\n}\n\nconst form = document.querySelector<HTMLFormElement>(\"#form\")!;\nconst nameInput = document.querySelector<HTMLInputElement>(\"#name\")!;\nconst amountInput = document.querySelector<HTMLInputElement>(\"#amount\")!;\nconst message = document.querySelector<HTMLParagraphElement>(\"#message\")!;\nconst list = document.querySelector<HTMLUListElement>(\"#list\")!;\nconst total = document.querySelector<HTMLElement>(\"#total\")!;\n\nconst expenses: Expense[] = [];"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 4. Под тези редове добави втората част."
+    },
+    {
+     "type": "code",
+     "text": "function render(): void {\n  list.textContent = \"\";\n  let sum = 0;\n  for (const expense of expenses) {\n    const li = document.createElement(\"li\");\n    li.textContent = `${expense.name}: ${expense.amount.toFixed(2)} €`;\n    list.appendChild(li);\n    sum += expense.amount;\n  }\n  total.textContent = sum.toFixed(2);\n}\n\nform.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  const name = nameInput.value.trim();\n  const amount = Number(amountInput.value);\n  if (name === \"\" || amount <= 0) {\n    message.textContent = \"Попълни име и сума над 0.\";\n    return;\n  }\n  message.textContent = \"\";\n  expenses.push({ name, amount });\n  render();\n  form.reset();\n  nameInput.focus();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 5. Запази и опитай. Добави „Хляб“ със сума 1.50, после „Билет“ със сума 1. Ако полето за сума не приема точка, напиши запетая. На екрана трябва да видиш:"
+    },
+    {
+     "type": "code",
+     "text": "• Хляб: 1.50 €\n• Билет: 1.00 €\nОбщо: 2.50 €"
+    },
+    {
+     "type": "text",
+     "text": "Сега натисни „Добави“ при празни полета. Ще се появи „Попълни име и сума над 0.“ и списъкът остава същият."
+    }
+   ]
+  },
+  {
+   "title": "Ред по ред: какво прави всяка част",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "interface Expense описва един разход: name е текст, amount е число.",
+      "const form, nameInput и другите пазят връзка към елементите. Типът в < > дава достъп до техните свойства и методи.",
+      "HTMLElement стига за total, защото ползваш само textContent.",
+      "const expenses: Expense[] = [] е празен масив, който приема само разходи. const пази самия масив, а push пак може да добавя в него.",
+      "function render(): void рисува екрана по масива. void значи, че функцията не връща стойност.",
+      "list.textContent = \"\" изтрива старите редове. Без него всяко добавяне ще повтаря целия списък.",
+      "for...of минава през разходите един по един.",
+      "createElement(\"li\") създава нов ред, а appendChild го слага в списъка.",
+      "sum += expense.amount събира сумите. total.textContent показва сбора."
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "submit се случва при изпращане на формата.",
+      "event.preventDefault() спира презареждането на страницата.",
+      "trim() маха интервалите в началото и в края. Име само от интервали става празен текст.",
+      "Number(amountInput.value) превръща текста в число. Празно поле дава 0.",
+      "if с return спира функцията при лоши данни.",
+      "{ name, amount } е кратък запис на { name: name, amount: amount }.",
+      "form.reset() изчиства полетата, а focus() връща курсора в първото."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Основната идея: данните стоят в масива, а екранът се рисува от тях. Когато искаш промяна, първо променяш масива и после викаш render(). Така списъкът и сборът винаги си съвпадат."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит 1. Сложи коментар пред list.textContent = \"\"; и добави два разхода. Първият ще се появи два пъти. Сборът остава верен, защото sum започва от 0 при всяко рисуване. Махни коментара.\nМалък опит 2. Задръж мишката върху li в редактора. Ще видиш тип HTMLLIElement. TypeScript го познава по низа \"li\" и няма нужда да го пишеш."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бутон за изтриване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени приложението самостоятелно. До всеки разход трябва да има бутон „Изтрий“. Когато го натиснеш, редът изчезва и сборът намалява. Отдели 7–8 минути, преди да погледнеш решението.\nПодсказки:\n1. Замени for...of с expenses.forEach((expense, index) => { ... }). Така имаш и номера на разхода в масива.\n2. Създай бутон с createElement(\"button\") и го сложи в li.\n3. При клик махни един елемент с expenses.splice(index, 1) и извикай render()."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Замени само функцията render(). Другият код остава същият."
+    },
+    {
+     "type": "code",
+     "text": "function render(): void {\n  list.textContent = \"\";\n  let sum = 0;\n  expenses.forEach((expense, index) => {\n    const li = document.createElement(\"li\");\n    li.textContent = `${expense.name}: ${expense.amount.toFixed(2)} € `;\n\n    const removeButton = document.createElement(\"button\");\n    removeButton.type = \"button\";\n    removeButton.textContent = \"Изтрий\";\n    removeButton.addEventListener(\"click\", () => {\n      expenses.splice(index, 1);\n      render();\n    });\n\n    li.appendChild(removeButton);\n    list.appendChild(li);\n    sum += expense.amount;\n  });\n  total.textContent = sum.toFixed(2);\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първо задаваш textContent на li, после добавяш бутона. В обратен ред textContent ще изтрие бутона.",
+      "type = \"button\" казва, че бутонът не изпраща форма.",
+      "Всеки бутон помни своя index.",
+      "splice(index, 1) маха точно един елемент от това място.",
+      "render() рисува наново, затова номерата на останалите редове пак са верни."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "• Хляб: 1.50 € [Изтрий]\n• Билет: 1.00 € [Изтрий]\nОбщо: 2.50 €\n\nслед „Изтрий“ при Хляб:\n• Билет: 1.00 € [Изтрий]\nОбщо: 1.00 €"
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и как се оправят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва типът в < >. Изтрий <HTMLInputElement> от реда за nameInput. Редакторът подчертава value и пише:"
+    },
+    {
+     "type": "code",
+     "text": "Property 'value' does not exist on type 'Element'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни <HTMLInputElement>.\nГрешка 2: текст на мястото на число. Замени push реда с expenses.push({ name, amount: amountInput.value }); Редакторът пише:"
+    },
+    {
+     "type": "code",
+     "text": "Type 'string' is not assignable to type 'number'."
+    },
+    {
+     "type": "text",
+     "text": "Ако въпреки това пробваш в браузъра, конзолата показва TypeError: expense.amount.toFixed is not a function. Оправяне: подай amount, който вече е минал през Number().\nГрешка 3: id в HTML не съвпада с кода. Смени id=\"form\" на id=\"forma\". Редакторът мълчи, а конзолата (F12) показва:"
+    },
+    {
+     "type": "code",
+     "text": "Uncaught TypeError: Cannot read properties of null\n(reading 'addEventListener')"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: изравни id в HTML и селектора в кода.\nГрешка 4: липсва event.preventDefault(). Редът се мярва и страницата се презарежда. Масивът започва отначало празен. Оправяне: върни реда в началото на функцията за submit.\nСлед всеки опит върни кода както беше. Накрая спри сървъра с Ctrl+C и пусни npm run build. Ако няма грешки в типовете, проектът се изгражда в папка dist."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо render() първо изпразва списъка?",
+       "a": "Защото рисува всички разходи от масива наново. Без изпразване старите редове остават и се повтарят."
+      },
+      {
+       "q": "Какво връща Number(\"\") и защо празна сума не влиза в списъка?",
+       "a": "Връща 0. Условието amount <= 0 е вярно и функцията спира с return."
+      },
+      {
+       "q": "Защо редакторът не открива грешно id?",
+       "a": "TypeScript не сравнява селектора с HTML файла. Знакът ! му казва да приеме, че елементът съществува."
+      },
+      {
+       "q": "npm run dev работи. Значи ли това, че няма грешки в типовете?",
+       "a": "Не. Vite превежда кода, без да проверява типовете. Гледай редактора или пусни npm run build."
+      },
+      {
+       "q": "Какво прави expenses.splice(index, 1)?",
+       "a": "Маха един елемент от масива, започвайки от позиция index. Промяната се вижда след render()."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към приложението за разходи поле за лимит: <input id=\"limit\" type=\"number\" value=\"20\">. Когато сборът е по-голям от лимита, числото в total да стане червено, иначе да е черно. Цветът да се обновява при добавяне, при изтриване и при промяна на лимита. Подсказка: задай total.style.color в края на render() и добави слушател за \"input\" върху полето за лимит, който вика render()."
+}

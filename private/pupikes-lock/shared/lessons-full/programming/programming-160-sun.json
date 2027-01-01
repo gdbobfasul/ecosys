@@ -1,0 +1,206 @@
+{
+ "id": "programming-160-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: условия и подсказки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка, инсталирай TypeScript в нея и създай файл drills.ts. Пиши задачите една под друга в него. Компилираш и пускаш така:"
+    },
+    {
+     "type": "code",
+     "text": "mkdir drills\ncd drills\nnpm init -y\nnpm install -D typescript\nnpx tsc drills.ts --strict --target es2020 --noEmitOnError\nnode drills.js"
+    },
+    {
+     "type": "text",
+     "text": "Последните две команди повтаряш след всяка задача. Имената на функциите са различни, за да не се сблъскват в един файл. Първо опитай, после гледай решението.\nЗадача 1: повторение.\nНапиши repeatValue, която приема стойност и брой и връща масив с тази стойност, повторена толкова пъти. Извикване с \"ха\" и 3 дава три пъти \"ха\". При брой 0 резултатът е празен масив.\nПодсказка: масивът е от тип T[]. Напълни го с цикъл for."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: колко пъти се среща.\nНапиши countMatches, която приема масив и търсена стойност и връща колко пъти тя се среща. За [5, 3, 5, 5] и 5 отговорът е 3.\nПодсказка: двата параметъра ползват един и същ T. Върнатият тип не зависи от T."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: по-дългото от две.\nНапиши longer, която приема две неща с поле length и връща по-дългото. Трябва да работи с текстове и с масиви, но не и с числа. При равна дължина върни първото.\nПодсказка: ограничи T с extends и обект, който има length от тип number."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: една колона от таблица.\nНапиши pluck, която приема масив от обекти и име на поле и връща масив само със стойностите на това поле. От списък с домашни любимци трябва да можеш да вземеш всички имена или всички години.\nПодсказка: нужни са два тип-параметъра, T и K. Върнатият тип е T[K][]."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–4: решения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1."
+    },
+    {
+     "type": "code",
+     "text": "function repeatValue<T>(value: T, times: number): T[] {\n  const result: T[] = [];\n  for (let i = 0; i < times; i++) {\n    result.push(value);\n  }\n  return result;\n}\n\nconsole.log(repeatValue(\"ха\", 3)); // [ 'ха', 'ха', 'ха' ]\nconsole.log(repeatValue(7, 0));    // []"
+    },
+    {
+     "type": "text",
+     "text": "T идва от първия аргумент. За \"ха\" резултатът е string[]. Цикълът се върти times пъти, а при 0 не се изпълнява нито веднъж.\nРешение 2."
+    },
+    {
+     "type": "code",
+     "text": "function countMatches<T>(items: T[], wanted: T): number {\n  return items.filter((x) => x === wanted).length;\n}\n\nconsole.log(countMatches([5, 3, 5, 5], 5));          // 3\nconsole.log(countMatches([\"да\", \"не\"], \"може\"));     // 0"
+    },
+    {
+     "type": "text",
+     "text": "filter оставя равните елементи, а length ги брои. Опитай countMatches([1, 2], \"1\"). Получаваш грешка TS2345: Argument of type 'string' is not assignable to parameter of type 'number'. Оправяш я, като подадеш числото 1.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "function longer<T extends { length: number }>(a: T, b: T): T {\n  return b.length > a.length ? b : a;\n}\n\nconsole.log(longer(\"кон\", \"камила\"));      // камила\nconsole.log(longer([1, 2, 3], [4, 5]));    // [ 1, 2, 3 ]"
+    },
+    {
+     "type": "text",
+     "text": "Ограничението гарантира, че a.length и b.length съществуват. b печели само ако е строго по-дълго, затова при равенство се връща a. Извикването longer(10, 100) не се компилира, защото числата нямат length.\nРешение 4."
+    },
+    {
+     "type": "code",
+     "text": "interface Pet {\n  nick: string;\n  years: number;\n}\n\nfunction pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {\n  return items.map((x) => x[key]);\n}\n\nconst pets: Pet[] = [\n  { nick: \"Рекс\", years: 3 },\n  { nick: \"Мурка\", years: 5 },\n];\n\nconsole.log(pluck(pets, \"nick\"));  // [ 'Рекс', 'Мурка' ]\nconsole.log(pluck(pets, \"years\")); // [ 3, 5 ]"
+    },
+    {
+     "type": "text",
+     "text": "map прави нов масив със стойността на избраното поле. За \"nick\" типът е string[], а за \"years\" е number[]. Опит: pluck(pets, \"color\") дава грешка, защото в Pet няма такова поле."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: условия и подсказки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: безопасно вземане по позиция.\nНаправи generic интерфейс Lookup<T> с поле found (boolean) и незадължително поле value от тип T. Напиши safeAt, която приема масив и цяло число за позиция. Ако позицията е извън масива, връща само found: false. Иначе връща found: true и елемента.\nПодсказка: незадължително поле се пише с въпросителна, value?: T. Провери и за отрицателна позиция."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: купчина.\nНаправи клас Pile<T>, който работи като купчина чинии: последно сложеното се взема първо. Методи: push слага елемент, pop маха и връща горния, size казва колко са. Изпробвай го с имена на посетени страници.\nПодсказка: пази скрит масив T[]. Масивите вече имат методи push и pop. Помисли какво връща pop при празна купчина."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: подреждане по поле.\nНапиши sortedBy, която приема масив от обекти и име на поле и връща нов масив, подреден възходящо по това поле. Оригиналът трябва да остане непроменен. Изпробвай с бегачи и техните секунди.\nПодсказка: sort променя масива, върху който го извикаш. Затова първо направи копие с [...items]. Функцията за сравнение връща отрицателно число, положително число или 0."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Задача",
+      "Тип-параметри",
+      "Връща"
+     ],
+     "rows": [
+      [
+       "safeAt",
+       "T",
+       "Lookup<T>"
+      ],
+      [
+       "Pile",
+       "T за целия клас",
+       "pop: T | undefined"
+      ],
+      [
+       "sortedBy",
+       "T и K",
+       "T[]"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Преди да пишеш тялото на функция, напиши само сигнатурата: имена на параметрите, типове и върнат тип. Когато тя е вярна, тялото обикновено е кратко."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: решения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5."
+    },
+    {
+     "type": "code",
+     "text": "interface Lookup<T> {\n  found: boolean;\n  value?: T;\n}\n\nfunction safeAt<T>(items: T[], index: number): Lookup<T> {\n  if (index < 0 || index >= items.length) {\n    return { found: false };\n  }\n  return { found: true, value: items[index] };\n}\n\nconsole.log(safeAt([\"a\", \"b\"], 1)); // { found: true, value: 'b' }\nconsole.log(safeAt([10], 5));       // { found: false }"
+    },
+    {
+     "type": "text",
+     "text": "Позициите започват от 0, затова последната е items.length - 1. Полето found ти казва дали има стойност. Това помага, когато самият масив съдържа undefined.\nРешение 6."
+    },
+    {
+     "type": "code",
+     "text": "class Pile<T> {\n  private parts: T[] = [];\n\n  push(item: T): void {\n    this.parts.push(item);\n  }\n\n  pop(): T | undefined {\n    return this.parts.pop();\n  }\n\n  size(): number {\n    return this.parts.length;\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "const pages = new Pile<string>();\npages.push(\"начало\");\npages.push(\"новини\");\nconsole.log(pages.pop());  // новини\nconsole.log(pages.size()); // 1\nconsole.log(pages.pop());  // начало\nconsole.log(pages.pop());  // undefined"
+    },
+    {
+     "type": "text",
+     "text": "new Pile<string>() фиксира T като string, така че pages.push(5) не се компилира. Празен масив връща undefined при pop, затова върнатият тип е T | undefined.\nРешение 7."
+    },
+    {
+     "type": "code",
+     "text": "function sortedBy<T, K extends keyof T>(items: T[], key: K): T[] {\n  return [...items].sort((a, b) => {\n    if (a[key] < b[key]) return -1;\n    if (a[key] > b[key]) return 1;\n    return 0;\n  });\n}\n\nconst runners = [\n  { runner: \"Ани\", seconds: 15 },\n  { runner: \"Боби\", seconds: 12 },\n  { runner: \"Вики\", seconds: 18 },\n];\n\nconsole.log(sortedBy(runners, \"seconds\").map((r) => r.runner));\nconsole.log(runners.map((r) => r.runner));"
+    },
+    {
+     "type": "code",
+     "text": "[ 'Боби', 'Ани', 'Вики' ]\n[ 'Ани', 'Боби', 'Вики' ]"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред е подреденото копие, а вторият показва, че оригиналът е същият. Тук не пишеш интерфейс: TypeScript извежда типа на елементите от самия масив."
+    }
+   ]
+  },
+  {
+   "title": "Преговор след задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мина през функции, интерфейс и клас с тип-параметри. Общото между тях е връзката между типовете: каквото влиза, определя какво излиза. Отговори първо на глас или на лист, после отвори отговора.\nЗа всяка грешна догадка направи кратък опит в drills.ts. Напиши реда, компилирай и прочети съобщението."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв е типът на repeatValue(true, 2)?",
+       "a": "boolean[]. T се извежда от първия аргумент, а функцията връща T[]."
+      },
+      {
+       "q": "Защо longer приема масиви, но не и числа?",
+       "a": "Ограничението изисква поле length от тип number. Масивите и текстовете го имат, а числата нямат."
+      },
+      {
+       "q": "Каква е разликата между keyof T и T[K]?",
+       "a": "keyof T са имената на полетата на T. T[K] е типът на стойността в полето с име K."
+      },
+      {
+       "q": "Защо pop в Pile връща T | undefined?",
+       "a": "Купчината може да е празна. Тогава няма елемент за връщане и резултатът е undefined."
+      },
+      {
+       "q": "Защо в sortedBy копираш масива преди sort?",
+       "a": "sort подрежда на място, тоест променя масива, върху който е извикан. С копието оригиналът остава същият."
+      },
+      {
+       "q": "Може ли да провериш по време на изпълнение кой тип е T?",
+       "a": "Не. Тип-параметрите ги няма в JavaScript файла. Можеш да провериш конкретна стойност, например с typeof value."
+      },
+      {
+       "q": "Кога една функция няма нужда от generic?",
+       "a": "Когато типът не свързва нищо, например функция, която приема number и връща string. Там конкретните типове са по-ясни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи generic клас Line<T> за опашка от чакащи: първият дошъл се обслужва първи. Методи: join(item: T), който добавя накрая; next(): T | undefined, който маха и връща първия; waiting(), който връща броя. Изпробвай го с три имена, извикай next четири пъти и отпечатай всеки резултат. Подсказка: методът shift на масивите маха първия елемент."
+}

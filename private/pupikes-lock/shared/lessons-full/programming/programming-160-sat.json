@@ -1,0 +1,330 @@
+{
+ "id": "programming-160-sat",
+ "slides": [
+  {
+   "title": "Рафт, който приема различни неща",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма за клубна библиотека. В нея има един generic клас Shelf<T>, тоест „рафт“. Той пази елементи, добавя нови, намира по номер и маха. Пишеш класа веднъж, а после го ползваш за книги и за игри.\nЗащо не два отделни класа? Защото добавянето и търсенето са еднакви и за двете. Различни са само данните."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "<T> е тип-параметър: мястото, на което идва конкретният тип.",
+      "T extends HasId значи: приема се всеки тип, който има поне нужните полета.",
+      "keyof T са имената на полетата на T.",
+      "T[K] е типът на полето с име K.",
+      "Типовете се проверяват при компилация. В JavaScript файла ги няма."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и направи нова папка за проекта. Командите се пишат една по една. Последната инсталира TypeScript само в тази папка."
+    },
+    {
+     "type": "code",
+     "text": "mkdir shelf\ncd shelf\nnpm init -y\nnpm install -D typescript"
+    },
+    {
+     "type": "text",
+     "text": "После създай файл library.ts в папката. Всеки път ще го компилираш и пускаш с двете команди по-долу. Първата прави library.js, а втората го изпълнява."
+    },
+    {
+     "type": "code",
+     "text": "npx tsc library.ts --strict --target es2020 --noEmitOnError\nnode library.js"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "library.ts",
+       "text": "Пишеш код с типове"
+      },
+      {
+       "title": "tsc",
+       "text": "Проверява типовете"
+      },
+      {
+       "title": "library.js",
+       "text": "Обикновен JavaScript без типове"
+      },
+      {
+       "title": "node",
+       "text": "Изпълнява и печата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Флагът --noEmitOnError е важен. Без него tsc показва грешките, но пак записва .js файл. Тогава лесно пускаш код, който не минава проверката."
+    }
+   ]
+  },
+  {
+   "title": "Първа версия: добавяне и списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши в library.ts първия блок. Той описва данните и самия клас."
+    },
+    {
+     "type": "code",
+     "text": "interface HasId {\n  id: number;\n}\n\ninterface Book extends HasId {\n  title: string;\n  author: string;\n}\n\nclass Shelf<T extends HasId> {\n  private items: T[] = [];\n\n  add(item: T): boolean {\n    if (this.items.some((x) => x.id === item.id)) {\n      return false;\n    }\n    this.items.push(item);\n    return true;\n  }\n\n  all(): T[] {\n    return [...this.items];\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Под класа добави кода, който го ползва."
+    },
+    {
+     "type": "code",
+     "text": "const books = new Shelf<Book>();\nconsole.log(books.add({ id: 1, title: \"Под игото\", author: \"Иван Вазов\" }));\nconsole.log(books.add({ id: 2, title: \"Тютюн\", author: \"Димитър Димов\" }));\nconsole.log(books.add({ id: 1, title: \"Бай Ганьо\", author: \"Алеко Константинов\" }));\nconsole.log(books.all().length);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ninterface HasId казва кое е минимално нужно: числово поле id.\nBook extends HasId взема id и добавя title и author.\nclass Shelf<T extends HasId> приема само типове с id. Затова вътре можеш да пишеш x.id.\nprivate items: T[] = [] е скритият списък. Отначало е празен.\nadd първо пита чрез some дали вече има такъв номер. Ако има, връща false и не добавя нищо.\nall връща копие на списъка с [...this.items]. Така никой отвън не може да добави елемент и да заобиколи проверката в add.\nnew Shelf<Book>() прави рафт за книги. От този момент T е Book."
+    },
+    {
+     "type": "text",
+     "text": "Компилирай и пусни. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "true\ntrue\nfalse\n2"
+    },
+    {
+     "type": "text",
+     "text": "Третата книга има id 1, а този номер е зает. Затова излиза false и книгите остават две.\nМалък опит: смени номера на третата книга на 3 и пусни пак. Трябва да видиш true и 3. После върни номера на 1."
+    }
+   ]
+  },
+  {
+   "title": "Търсене и махане по номер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега рафтът трябва да намира и да маха. Добави тези два метода вътре в класа, след all и преди последната затваряща скоба на класа."
+    },
+    {
+     "type": "code",
+     "text": "  findById(id: number): T | undefined {\n    return this.items.find((x) => x.id === id);\n  }\n\n  remove(id: number): boolean {\n    const before = this.items.length;\n    this.items = this.items.filter((x) => x.id !== id);\n    return this.items.length < before;\n  }"
+    },
+    {
+     "type": "text",
+     "text": "Най-долу във файла, след старите редове, добави:"
+    },
+    {
+     "type": "code",
+     "text": "const found = books.findById(2);\nif (found !== undefined) {\n  console.log(found.title);\n}\nconsole.log(books.remove(1));\nconsole.log(books.remove(99));\nconsole.log(books.all().map((b) => b.title));"
+    },
+    {
+     "type": "text",
+     "text": "След старите четири реда сега излиза още:"
+    },
+    {
+     "type": "code",
+     "text": "Тютюн\ntrue\nfalse\n[ 'Тютюн' ]"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nfindById връща T | undefined, защото може да няма такъв номер.\nif (found !== undefined) стеснява типа. Вътре в блока found е Book и има title.\nremove запомня колко са елементите, после с filter оставя всички с друг номер.\nАко списъкът е станал по-къс, нещо е махнато и връщаш true.\nremove(99) не намира нищо и връща false.\nmap взема само заглавията, за да е кратък изходът."
+    },
+    {
+     "type": "text",
+     "text": "Типична грешка: ползваш резултата, без да провериш. Добави временно този ред най-долу и компилирай."
+    },
+    {
+     "type": "code",
+     "text": "console.log(books.findById(2).title);"
+    },
+    {
+     "type": "code",
+     "text": "error TS2532: Object is possibly 'undefined'."
+    },
+    {
+     "type": "text",
+     "text": "Компилаторът не знае дали книга 2 съществува по време на изпълнение. Оправяш го с проверката if, както по-горе. Има и кратък запис books.findById(2)?.title, който дава undefined, ако книгата липсва. След опита изтрий грешния ред."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: търсене по всяко поле",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Досега търсиш само по id. Промени програмата така, че да търси по кое да е поле: по автор, по заглавие, по брой играчи.\nНужни са две неща.\nПърво: метод findBy в класа Shelf. Приема име на поле и стойност, а връща всички съвпадения.\nВторо: нов тип Game с полета title (текст) и players (число), плюс поле id. Направи рафт за игри с три игри."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка 1: методът има свой тип-параметър K extends keyof T.",
+      "Подсказка 2: типът на търсената стойност е T[K].",
+      "Подсказка 3: за всички съвпадения ползвай filter, а не find.",
+      "Подсказка 4: Game трябва да разширява HasId, иначе рафтът няма да го приеме."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Очакван резултат за игрите Шах (2 играчи), Табла (2 играчи) и Белот (4 играчи), когато търсиш players равно на 2:"
+    },
+    {
+     "type": "code",
+     "text": "[ 'Шах', 'Табла' ]"
+    },
+    {
+     "type": "text",
+     "text": "Отдели няколко минути и опитай, преди да обърнеш на следващия екран. Ако tsc покаже грешка, прочети я докрай: в нея пише кой тип е получен и кой се очаква."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо типът на стойността е T[K], а не string?",
+       "a": "Различните полета имат различни типове. За players T[K] е number, а за title е string. Така компилаторът не ти позволява да търсиш брой играчи с текст."
+      },
+      {
+       "q": "Защо findBy връща T[], а не T | undefined?",
+       "a": "Може да има няколко съвпадения. Ако няма нито едно, filter връща празен масив, така че отделна стойност undefined не е нужна."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: findBy и рафт за игри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави метода вътре в класа Shelf, след remove."
+    },
+    {
+     "type": "code",
+     "text": "  findBy<K extends keyof T>(key: K, value: T[K]): T[] {\n    return this.items.filter((x) => x[key] === value);\n  }"
+    },
+    {
+     "type": "text",
+     "text": "Най-долу във файла добави новия тип и кода за игрите."
+    },
+    {
+     "type": "code",
+     "text": "interface Game extends HasId {\n  title: string;\n  players: number;\n}\n\nconst games = new Shelf<Game>();\ngames.add({ id: 1, title: \"Шах\", players: 2 });\ngames.add({ id: 2, title: \"Табла\", players: 2 });\ngames.add({ id: 3, title: \"Белот\", players: 4 });\n\nconsole.log(games.findBy(\"players\", 2).map((g) => g.title));\nconsole.log(books.findBy(\"author\", \"Димитър Димов\").length);"
+    },
+    {
+     "type": "text",
+     "text": "Новите два реда на екрана са:"
+    },
+    {
+     "type": "code",
+     "text": "[ 'Шах', 'Табла' ]\n1"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nK extends keyof T позволява само истински имена на полета. За Game това са id, title и players.\nvalue: T[K] връзва стойността с избраното поле.\nx[key] чете това поле от всеки елемент, а filter оставя съвпаденията.\ngames е нов рафт. Има свой списък и не се смесва с books.\nКнигата на Димов е още на рафта, затова броят е 1."
+    },
+    {
+     "type": "text",
+     "text": "Два опита с нарочна грешка. Добавяй по един ред, компилирай и после го изтрий."
+    },
+    {
+     "type": "code",
+     "text": "games.findBy(\"players\", \"2\");\ngames.findBy(\"year\", 2);"
+    },
+    {
+     "type": "text",
+     "text": "За първия ред съобщението е:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2345: Argument of type 'string' is not assignable\nto parameter of type 'number'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяш го, като подадеш числото 2 без кавички. При втория ред грешката казва, че \"year\" не е сред ключовете на Game. Там или поправяш името на полето, или добавяш такова поле в интерфейса."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Shelf<T>",
+     "items": [
+      {
+       "title": "add",
+       "text": "Добавя, ако номерът е свободен"
+      },
+      {
+       "title": "all",
+       "text": "Връща копие на списъка"
+      },
+      {
+       "title": "findById",
+       "text": "Един елемент или undefined"
+      },
+      {
+       "title": "remove",
+       "text": "Маха по номер"
+      },
+      {
+       "title": "findBy",
+       "text": "Всички съвпадения по поле"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Грешка 1: пропуснато ограничение. Ако напишеш class Shelf<T> без extends HasId, редът с x.id спира компилацията:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2339: Property 'id' does not exist on type 'T'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни T extends HasId.\nГрешка 2: тип без id. Редът new Shelf<string>() дава:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2344: Type 'string' does not satisfy\nthe constraint 'HasId'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: сложи на рафта обекти с числово поле id.\nГрешка 3: достъп до скрито поле. Редът books.items дава:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2341: Property 'items' is private and only\naccessible within class 'Shelf<T>'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: ползвай books.all().\nГрешка 4: пренебрегнат резултат от add. При зает номер програмата не спира и не пише нищо. Елементът просто не е добавен. Проверявай върнатата стойност, когато е важно.\nГрешка 5: пускаш node без ново компилиране. Тогава се изпълнява старият library.js. След всяка промяна пускай първо tsc."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави T extends HasId в класа Shelf?",
+       "a": "Позволява само типове с числово поле id. Благодарение на това методите могат да четат x.id."
+      },
+      {
+       "q": "Защо all връща копие, а не самия масив items?",
+       "a": "Ако върне самия масив, кодът отвън може да добави елемент с push и да заобиколи проверката за повторен номер."
+      },
+      {
+       "q": "Какъв е типът на books.findById(5)?",
+       "a": "Book | undefined. Преди да четеш title, трябва да провериш резултата или да ползваш ?. за достъпа."
+      },
+      {
+       "q": "Защо books.add не приема обект от тип Game?",
+       "a": "books е Shelf<Book>, значи add очаква Book. В Game липсва полето author, затова компилаторът дава грешка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в класа Shelf<T> метод replace(item: T): boolean. Ако на рафта има елемент със същото id, методът го заменя с новия и връща true. Ако няма, не променя нищо и връща false. Изпробвай го с игра, на която сменяш броя играчи, и с номер, който не съществува. Отпечатай и двата резултата и списъка след тях. Подсказка: findIndex връща -1, когато не намери нищо."
+}
