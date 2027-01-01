@@ -1,0 +1,180 @@
+{
+ "id": "programming-153-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: портове и тайни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работиш по ново приложение: каталог на малка библиотека. Backend-ът е с FastAPI и ще слуша на порт 9000. Реши всяка задача на компютъра, преди да видиш решението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Кой порт е проблем?\nПолучаваш този изход от ss -tln на сървъра. Порт 80 е на nginx, 9000 е на backend-а, а 5432 е на PostgreSQL. Базата е на същия сървър. Кой ред трябва да се поправи и как?"
+    },
+    {
+     "type": "code",
+     "text": "LISTEN 0 2048 127.0.0.1:9000 0.0.0.0:*\nLISTEN 0 244  0.0.0.0:5432   0.0.0.0:*\nLISTEN 0 511  0.0.0.0:80     0.0.0.0:*"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: гледай четвъртата колона. 0.0.0.0 значи всички IPv4 интерфейси. Кой порт трябва да е публичен?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Тайните извън Git\nПриложението чете DB_URL, SECRET_KEY и TOKEN_MINUTES. Напиши .gitignore и .env.example. После намери команда, с която да провериш, че Git пренебрегва .env.\nПодсказка: командата започва с git check."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Всички липсващи наведнъж\nНапиши функция missing(env), която връща списък с имената на липсващите или празните настройки от задача 2. Изпробвай я с речник, в който има DB_URL, SECRET_KEY е празен, а TOKEN_MINUTES го няма.\nПодсказка: env.get(name) връща None за липсващ ключ. None и празният низ са „неистина“."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Проблемът е 5432: базата слуша на всички интерфейси. Порт 80 трябва да е публичен, а 9000 правилно е само локален. Дали отвън се стига до базата, зависи и от защитната стена, но тя трябва да е само втора преграда.\nВ postgresql.conf задай следния ред, рестартирай и провери:"
+    },
+    {
+     "type": "code",
+     "text": "listen_addresses = 'localhost'\n\nsudo systemctl restart postgresql\nss -tln | grep 5432"
+    },
+    {
+     "type": "text",
+     "text": "Сега в изхода трябва да виждаш 127.0.0.1:5432. Може да има и ред за [::1]:5432, който е локалният адрес по IPv6.\nРешение 2. Това са двата файла:"
+    },
+    {
+     "type": "code",
+     "text": "# файл .gitignore\n.env\nvenv/\n__pycache__/\n\n# файл .env.example\nDB_URL=\nSECRET_KEY=\nTOKEN_MINUTES=30"
+    },
+    {
+     "type": "code",
+     "text": "git check-ignore .env\n\n.env"
+    },
+    {
+     "type": "text",
+     "text": "Ако командата отпечата .env, файлът се пренебрегва. Ако не отпечата нищо, провери .gitignore. Ако .env вече е в Git, махни го от следените файлове с git rm --cached .env и направи commit. Старите стойности остават в историята, затова смени тайните.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "REQUIRED = [\"DB_URL\", \"SECRET_KEY\", \"TOKEN_MINUTES\"]\n\ndef missing(env):\n    return [name for name in REQUIRED if not env.get(name)]\n\ntest_env = {\"DB_URL\": \"sqlite:///books.db\", \"SECRET_KEY\": \"\"}\nprint(missing(test_env))"
+    },
+    {
+     "type": "code",
+     "text": "['SECRET_KEY', 'TOKEN_MINUTES']"
+    },
+    {
+     "type": "text",
+     "text": "Списъкът минава през трите имена и пази тези без стойност. В приложението викаш missing(os.environ), след import os. Ако списъкът не е празен, спираш с грешка. Така виждаш всички пропуски наведнъж."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: nginx, услуга и обновяване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. nginx за библиотеката\nДомейнът е biblioteka.example.com. Файловете на frontend-а са в /var/www/biblioteka. Във FastAPI маршрутите са без префикс, например @app.get(\"/books\"). Frontend-ът обаче вика /api/books. Напиши server блока за порт 80.\nПодсказка: помисли дали proxy_pass трябва да завършва с наклонена черта."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Услуга с настройки от файл\nПроектът е в /home/deploy/biblioteka, виртуалната среда е venv, а приложението е app в main.py. Потребителят е deploy. Напиши файла /etc/systemd/system/biblioteka.service. Настройките да идват от .env в папката на проекта. Услугата да се пуска отново при срив. Напиши и командите за включване.\nПодсказка: в секция [Service] има ред EnvironmentFile=."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Обновяване с един скрипт\nНапиши update.sh, който на сървъра:\n1. влиза в папката на проекта;\n2. изтегля новия код;\n3. инсталира зависимостите;\n4. рестартира услугата;\n5. проверява http://127.0.0.1:9000/books;\n6. печата „Готово“ само ако всичко е минало успешно.\nПодсказка: редът set -e спира скрипта при неуспешна команда. Опцията -f кара curl да върне грешка при код 400 или по-голям."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди решенията: направи файл proba.sh с редовете set -e, false и echo \"стигнах\". Пусни го с bash proba.sh на сървъра. Не се отпечатва нищо, защото false завършва неуспешно и скриптът спира."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "server {\n    listen 80;\n    server_name biblioteka.example.com;\n    root /var/www/biblioteka;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ /index.html;\n    }\n\n    location /api/ {\n        proxy_pass http://127.0.0.1:9000/;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Чертата след 9000 заменя /api/ с /. Така /api/books стига до приложението като /books. Провери с sudo nginx -t и после презареди nginx.\nРешение 5:"
+    },
+    {
+     "type": "code",
+     "text": "[Unit]\nDescription=Biblioteka API\nAfter=network.target\n\n[Service]\nUser=deploy\nWorkingDirectory=/home/deploy/biblioteka\nEnvironmentFile=/home/deploy/biblioteka/.env\nExecStart=/home/deploy/biblioteka/venv/bin/uvicorn main:app --host 127.0.0.1 --port 9000\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl daemon-reload\nsudo systemctl enable --now biblioteka\nsystemctl status biblioteka"
+    },
+    {
+     "type": "text",
+     "text": "enable --now включва услугата при стартиране на сървъра и я пуска веднага. Защити тайните с chmod 600 .env.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "#!/bin/bash\nset -e\ncd /home/deploy/biblioteka\ngit pull\nvenv/bin/pip install -r requirements.txt\nsudo systemctl restart biblioteka\nsleep 3\ncurl -f http://127.0.0.1:9000/books\necho\necho \"Готово\""
+    },
+    {
+     "type": "text",
+     "text": "sleep 3 дава време на приложението да тръгне. Ако то е бавно, увеличи числото. curl отпечатва отговора, а празният echo минава на нов ред. Пускаш скрипта с bash update.sh като потребителя deploy, който трябва да има право да ползва sudo."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери какво помниш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някъде се запънеш, върни се към задачата и я направи отново без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между 127.0.0.1 и 0.0.0.0, когато приложение слуша на тях?",
+       "a": "На 127.0.0.1 приема връзки само от същата машина. На 0.0.0.0 приема връзки през всички IPv4 интерфейси, включително публичния, ако защитната стена ги пропуска."
+      },
+      {
+       "q": "Кога пускаш sudo systemctl daemon-reload?",
+       "a": "След като създадеш или промениш unit файл. После рестартираш услугата, за да заработи новата настройка."
+      },
+      {
+       "q": "Промени само .env. Трябва ли нещо друго?",
+       "a": "Да, рестартирай услугата. Променливите от EnvironmentFile се подават при стартиране на процеса."
+      },
+      {
+       "q": "При location /api/ и proxy_pass http://127.0.0.1:9000 без черта какъв път получава backend-ът за /api/books?",
+       "a": "Получава /api/books. Без път след порта nginx запазва адреса от заявката."
+      },
+      {
+       "q": "Защо първо пускаш sudo nginx -t, а после reload?",
+       "a": "Проверката показва грешките в конфигурацията и реда им. Така поправяш, преди да приложиш промяната."
+      },
+      {
+       "q": "Какво прави set -e в скрипта за обновяване?",
+       "a": "Спира скрипта при неуспешна команда. Така „Готово“ не се печата, ако изтеглянето, инсталацията или проверката се провалят."
+      },
+      {
+       "q": "Услугата не тръгва. Къде гледаш причината?",
+       "a": "В journalctl -u biblioteka -n 30. Там са последните 30 реда за услугата, включително грешките от Python."
+      },
+      {
+       "q": "Защо махането на .env с git rm --cached не стига, ако вече е качен?",
+       "a": "Файлът остава в старите commit-и. Тайните трябва да се сменят."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в README на своя проект раздел „Обновяване на сървъра“. Напиши по ред командите: изтегляне на кода, инсталиране на зависимостите, build и копиране на frontend-а, ако има промени по него, рестартиране на услугата и проверка с curl. Сложи истинските имена на папките и услугата, но без пароли и ключове. После изпълни стъпките точно както са записани и поправи всяка, която не тръгва."
+}

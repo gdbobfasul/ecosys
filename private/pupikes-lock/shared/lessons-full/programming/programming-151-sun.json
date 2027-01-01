@@ -1,0 +1,249 @@
+{
+ "id": "programming-151-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: команда и развален файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всички задачи са в една папка с обща виртуална среда. Потребителят в примерите е maria. Замени го с резултата от whoami."
+    },
+    {
+     "type": "code",
+     "text": "mkdir -p /home/maria/lab\ncd /home/maria/lab\npython3 -m venv .venv\n.venv/bin/pip install fastapi uvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Забележи: тук средата се казва .venv, с точка отпред. ls я показва само с ls -a.\nЗадача 1 (загрявка). Запиши този код във файл server.py:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napi = FastAPI()\n\n\n@api.get(\"/books\")\ndef books():\n    return [\"Под игото\", \"Тютюн\"]"
+    },
+    {
+     "type": "text",
+     "text": "Напиши реда ExecStart, който пуска това приложение с пълен път, само локално, на порт 8020. После пробвай командата в терминала.\nПодсказка: записът преди и след двоеточието е име на файл и име на променлива. Тук променливата не се казва app.\nЗадача 2. В този файл има три грешки. Намери ги, без да го пускаш."
+    },
+    {
+     "type": "code",
+     "text": "[Unit]\nDescription=Books API\nAfter=network.target\n\n[Service]\nUser=maria\nWorkingDirectory=/home/maria/lab\nExecStart=.venv/bin/uvicorn server:api --host 127.0.0.1 --port 8020\nRestart=allways\n\n[Install]\nWantedBy=multi-user"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: провери един по един пътя, стойността за рестарт и името на целта."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1 и 2: пътища и точни думи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "ExecStart=/home/maria/lab/.venv/bin/uvicorn server:api --host 127.0.0.1 --port 8020"
+    },
+    {
+     "type": "text",
+     "text": "server е файлът server.py без разширението. api е променливата, в която е FastAPI(). Пробата в терминала е без ExecStart= отпред:"
+    },
+    {
+     "type": "code",
+     "text": "cd /home/maria/lab\n/home/maria/lab/.venv/bin/uvicorn server:api --host 127.0.0.1 --port 8020\n# в друг терминал:\ncurl http://127.0.0.1:8020/books"
+    },
+    {
+     "type": "code",
+     "text": "[\"Под игото\",\"Тютюн\"]"
+    },
+    {
+     "type": "text",
+     "text": "Спри сървъра с Ctrl+C.\nРешение 2. Поправеният файл /etc/systemd/system/books.service:"
+    },
+    {
+     "type": "code",
+     "text": "[Unit]\nDescription=Books API\nAfter=network.target\n\n[Service]\nUser=maria\nWorkingDirectory=/home/maria/lab\nExecStart=/home/maria/lab/.venv/bin/uvicorn server:api --host 127.0.0.1 --port 8020\nRestart=always\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    {
+     "type": "text",
+     "text": "Първа грешка: .venv/bin/uvicorn е относителен път. systemd отказва такъв ExecStart и услугата не тръгва. WorkingDirectory не помага за това.\nВтора грешка: allways е с две букви l. systemd не разпознава стойността, записва предупреждение и пропуска реда. Услугата тръгва, но без автоматичен рестарт. Такава грешка лесно остава скрита.\nТрета грешка: целта се казва multi-user.target, с окончанието.\nПусни услугата и провери:"
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl daemon-reload\nsudo systemctl enable --now books\nsystemctl show books -p Restart\ncurl http://127.0.0.1:8020/books"
+    },
+    {
+     "type": "code",
+     "text": "Restart=always\n[\"Под игото\",\"Тютюн\"]"
+    },
+    {
+     "type": "text",
+     "text": "Командата show -p Restart ти казва какво systemd наистина е разбрал. Вярвай на нея, а не на това, което ти се струва, че пише във файла."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: изгубен print и тих край",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3. Запиши orders.py в /home/maria/lab:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/order/{item}\")\ndef order(item: str):\n    print(\"ORDER:\", item)\n    return {\"ordered\": item}"
+    },
+    {
+     "type": "text",
+     "text": "Направи услуга orders на порт 8030. Използвай books.service за образец. После извикай:"
+    },
+    {
+     "type": "code",
+     "text": "curl http://127.0.0.1:8030/order/tea\nsudo journalctl -u orders -n 20 --no-pager"
+    },
+    {
+     "type": "text",
+     "text": "В лога виждаш реда за заявката GET /order/tea, но ORDER: tea го няма. Направи така, че да се появява веднага.\nПодсказка: когато изходът не е терминал, Python събира текста от print в буфер. Функцията print има параметър, който изпразва буфера веднага.\nЗадача 4. В orders.service смени Restart=always с Restart=on-failure. Приложи промяната. После изпробвай два случая:\nа) kill с номера на процеса, без -9;\nб) kill -9 с номера на процеса.\nПреди всяка проба запиши предположение: ще се върне ли услугата? Между двете проби я пусни, ако е спряна.\nПодсказка: обикновеният kill изпраща SIGTERM. Това е учтива молба за спиране и uvicorn я изпълнява. SIGKILL не може да бъде обработен. Номера вземаш с systemctl show orders -p MainPID."
+    }
+   ]
+  },
+  {
+   "title": "Решения 3 и 4: буфер и сигнали",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 3. Сменя се само един ред в orders.py:"
+    },
+    {
+     "type": "code",
+     "text": "    print(\"ORDER:\", item, flush=True)"
+    },
+    {
+     "type": "text",
+     "text": "Услугата /etc/systemd/system/orders.service:"
+    },
+    {
+     "type": "code",
+     "text": "[Unit]\nDescription=Orders API\nAfter=network.target\n\n[Service]\nUser=maria\nWorkingDirectory=/home/maria/lab\nExecStart=/home/maria/lab/.venv/bin/uvicorn orders:app --host 127.0.0.1 --port 8030\nRestart=always\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl daemon-reload\nsudo systemctl enable orders\nsudo systemctl restart orders\ncurl http://127.0.0.1:8030/order/tea\nsudo journalctl -u orders -n 20 --no-pager | grep ORDER"
+    },
+    {
+     "type": "code",
+     "text": "... uvicorn[3120]: ORDER: tea"
+    },
+    {
+     "type": "text",
+     "text": "flush=True праща текста веднага към журнала. Без него редът чака в буфера. Ако процесът бъде убит с kill -9, чакащият текст се губи. grep оставя само редовете, в които има ORDER.\nАко curl отговори с грешка (7) веднага след restart, изчакай секунда и опитай пак.\nРешение 4. Смени реда, после sudo systemctl daemon-reload и sudo systemctl restart orders.\nСлучай а):"
+    },
+    {
+     "type": "code",
+     "text": "systemctl show orders -p MainPID\nsudo kill 3188\nsleep 2\nsystemctl is-active orders"
+    },
+    {
+     "type": "code",
+     "text": "MainPID=3188\ninactive"
+    },
+    {
+     "type": "text",
+     "text": "Услугата не се връща. За on-failure спирането след SIGTERM е чисто, тоест не е провал.\nСлучай б): пусни я със sudo systemctl start orders, вземи новия номер и изпълни kill -9. След 2 секунди is-active показва active. SIGKILL е провал и on-failure рестартира.\nНакрая върни Restart=always и приложи промяната. С always услугата се връща и в двата случая."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: грешка, срив, две беди",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Направи fragile.py с три маршрута: /pid връща номера на процеса, /error дели на нула, /die спира целия процес. Пусни го като услуга fragile на порт 8040 с Restart=always и RestartSec=3. Извикай /pid, после /error, после пак /pid. Накрая извикай /die и /pid. Обясни кога номерът се сменя и защо.\nПодсказка: функцията os._exit(1) прекратява процеса веднага с код 1. Ползвай я само за учебни опити.\nЗадача 6. Първо заеми порт 8050 в отделен терминал и остави командата да работи:"
+    },
+    {
+     "type": "code",
+     "text": "python3 -m http.server 8050 --bind 127.0.0.1"
+    },
+    {
+     "type": "text",
+     "text": "После създай /etc/systemd/system/gate.service точно така:"
+    },
+    {
+     "type": "code",
+     "text": "[Unit]\nDescription=Gate API\nAfter=network.target\n\n[Service]\nUser=maria\nWorkingDirectory=/home/maria/lab\nExecStart=/home/maria/lab/.venv/bin/uvicorn servre:api --host 127.0.0.1 --port 8050\nRestart=always\nRestartSec=3\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl daemon-reload\nsudo systemctl start gate\nsudo journalctl -u gate -n 20 --no-pager"
+    },
+    {
+     "type": "text",
+     "text": "Услугата трябва да показва списъка с книги от server.py. Има две пречки, които излизат една след друга. Намери ги само по лога и по командата ss. Не спирай http.server: приемаме, че е чужда програма, която трябва да остане.\nПодсказка: поправи първата грешка и прочети лога отново. Новото съобщение е различно."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5 и 6 и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Файлът fragile.py:"
+    },
+    {
+     "type": "code",
+     "text": "import os\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/pid\")\ndef pid():\n    return {\"pid\": os.getpid()}\n\n\n@app.get(\"/error\")\ndef error():\n    return {\"result\": 1 / 0}\n\n\n@app.get(\"/die\")\ndef die():\n    os._exit(1)"
+    },
+    {
+     "type": "text",
+     "text": "Услугата е като orders.service с три разлики: ExecStart сочи fragile:app и порт 8040, има ред RestartSec=3, а Description е Fragile API. Пусни я с daemon-reload и enable --now fragile.\n/error връща Internal Server Error (код 500), а PID остава същият. FastAPI приложението и uvicorn продължават да работят, в лога има Traceback със ZeroDivisionError.\n/die дава curl: (52) Empty reply from server. В лога пише status=1/FAILURE и след 3 секунди /pid връща нов номер.\nРешение 6. Първото съобщение е Could not import module \"servre\". Поправи servre на server, после daemon-reload и restart. Второто съобщение завършва с address already in use."
+    },
+    {
+     "type": "code",
+     "text": "sudo ss -tlnp | grep 8050\n# вижда се python3: портът е на http.server\n# в gate.service смени --port 8050 с --port 8051\nsudo systemctl daemon-reload\nsudo systemctl restart gate\ncurl http://127.0.0.1:8051/books"
+    },
+    {
+     "type": "text",
+     "text": "Отговорът е списъкът с двете книги. Накрая спри http.server с Ctrl+C и махни учебните услуги:"
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl disable --now books orders fragile\nsudo systemctl stop gate"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво значи server:api в ExecStart?",
+       "a": "Файл server.py и променлива api в него, която държи FastAPI приложението."
+      },
+      {
+       "q": "Защо print може да не се вижда веднага в journalctl?",
+       "a": "Изходът на услугата не е терминал и Python го буферира. print(..., flush=True) го праща веднага."
+      },
+      {
+       "q": "Услуга с Restart=on-failure спира след обикновен kill. Защо не се връща?",
+       "a": "Обикновеният kill праща SIGTERM. systemd приема такова спиране за чисто, а on-failure рестартира само след провал."
+      },
+      {
+       "q": "Маршрут връща 500. Рестартирал ли се е процесът?",
+       "a": "Обикновено не. Изключение в маршрут се превръща в отговор 500 и процесът продължава. Провери с MainPID или NRestarts."
+      },
+      {
+       "q": "Как намираш коя програма държи даден порт?",
+       "a": "С sudo ss -tlnp | grep и номера на порта. В края на реда са името и PID на процеса."
+      },
+      {
+       "q": "Кога е нужен daemon-reload и кога стига restart?",
+       "a": "daemon-reload трябва след промяна в .service файл, последван от restart. При промяна само в Python кода стига restart."
+      },
+      {
+       "q": "Как проверяваш каква политика за рестарт е разбрал systemd?",
+       "a": "С systemctl show име -p Restart. Ако пише Restart=no, а във файла има друго, провери правописа и дали е минал daemon-reload."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи услуга clock на порт 8060 от файл clock.py в папката lab. Маршрутът /now връща текущия час с time.strftime(\"%H:%M:%S\") и отпечатва в лога ред, който започва с NOW и се вижда веднага. Настрой Restart=always и RestartSec=4. Докажи с curl и journalctl, че услугата работи, после убий процеса с kill -9 и покажи, че NRestarts е станал 1. Накрая я спри и изключи с disable --now."
+}

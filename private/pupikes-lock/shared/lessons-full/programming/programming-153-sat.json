@@ -1,0 +1,290 @@
+{
+ "id": "programming-153-sat",
+ "slides": [
+  {
+   "title": "Проверка на публикувания сайт с една команда",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сайтът ти е на сървъра. След всяка промяна обаче трябва да провериш дали още работи. Да отваряш страниците една по една е бавно и лесно пропускаш нещо.\nДнес правиш малка програма proverka.py. Даваш ѝ адрес, а тя пита няколко страници и казва кои са наред."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "proverka.py",
+       "text": "Праща заявка, както браузърът"
+      },
+      {
+       "title": "nginx",
+       "text": "Приема я на порт 80 или 443"
+      },
+      {
+       "title": "Файлове или API",
+       "text": "Връща файл или препраща към uvicorn на 127.0.0.1"
+      },
+      {
+       "title": "Статус код",
+       "text": "200, 404, 502 и други"
+      },
+      {
+       "title": "OK или FAIL",
+       "text": "Програмата сравнява и печата"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "200: заявката е успешна.",
+      "404: на този адрес няма нищо.",
+      "502: nginx работи, но не получава годен отговор от backend-а.",
+      "Никакъв код: до HTTP отговор изобщо не се стига. Сървърът е спрян, портът е затворен, адресът е грешен или има проблем със сертификата."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: отвори своя публикуван сайт, натисни F12 и избери Network. Презареди страницата. Намери колоната Status и виж какви кодове има. Точно тези числа ще чете програмата ти."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сайтът се отваря, но заявките към /api връщат 502. Коя част проверяваш първо?",
+       "a": "Backend услугата. nginx очевидно работи, щом отговаря. Провери със systemctl status дали uvicorn работи и дали портът съвпада с този в proxy_pass."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: малък сайт за упражнение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо ти трябва нещо, което да проверяваш. За да не пипаш сървъра, пусни малък сайт на своя компютър. Направи нова папка, а в нея файл mini_site.py."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.responses import HTMLResponse\n\napp = FastAPI()\n\nPAGE = \"<h1>Моят сайт</h1>\"\n\n@app.get(\"/api/health\")\ndef health():\n    return {\"status\": \"ok\"}\n\n@app.get(\"/{path:path}\", response_class=HTMLResponse)\ndef page(path: str):\n    return PAGE"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда внасят FastAPI и отговор от тип HTML.\napp = FastAPI() създава приложението.\nPAGE е цялата ни „начална страница“.\n/api/health връща JSON. С него се вижда дали backend-ът е жив.\n/{path:path} хваща всеки друг адрес и връща същата страница. Това прилича на try_files $uri $uri/ /index.html в nginx.\nРедът има значение: /api/health е описан първи, затова печели пред общия маршрут."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn\npython -m uvicorn mini_site:app --port 8000"
+    },
+    {
+     "type": "text",
+     "text": "Накрая в терминала трябва да видиш този ред:"
+    },
+    {
+     "type": "code",
+     "text": "INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: отвори в браузъра http://127.0.0.1:8000/profile, а после http://127.0.0.1:8000/api/health. Първият адрес показва заглавието „Моят сайт“. Вторият показва JSON със status и ok. Остави сървъра да работи."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: програмата за проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В същата папка направи файл proverka.py. Ползва само стандартната библиотека на Python, затова не инсталираш нищо."
+    },
+    {
+     "type": "code",
+     "text": "import sys\nimport urllib.error\nimport urllib.request\n\ndef status(url):\n    try:\n        with urllib.request.urlopen(url, timeout=5) as response:\n            return response.status\n    except urllib.error.HTTPError as error:\n        return error.code\n    except OSError:\n        return None"
+    },
+    {
+     "type": "text",
+     "text": "Добави под функцията и втората част:"
+    },
+    {
+     "type": "code",
+     "text": "base = sys.argv[1].rstrip(\"/\")\nchecks = [\n    (\"Начална страница\", \"/\"),\n    (\"Вътрешна страница\", \"/profile\"),\n    (\"API здраве\", \"/api/health\"),\n]\n\nfailed = 0\nfor name, path in checks:\n    code = status(base + path)\n    if code == 200:\n        print(f\"OK    {name}: {code}\")\n    else:\n        print(f\"FAIL  {name}: {code}\")\n        failed += 1\n\nprint(f\"Проблеми: {failed}\")\nsys.exit(1 if failed else 0)"
+    },
+    {
+     "type": "text",
+     "text": "Отвори втори терминал в същата папка. В първия сървърът продължава да работи."
+    },
+    {
+     "type": "code",
+     "text": "python proverka.py http://127.0.0.1:8000"
+    },
+    {
+     "type": "code",
+     "text": "OK    Начална страница: 200\nOK    Вътрешна страница: 200\nOK    API здраве: 200\nПроблеми: 0"
+    }
+   ]
+  },
+  {
+   "title": "Какво прави всеки ред",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "import sys: дава достъп до думите от командния ред и до sys.exit.",
+      "urllib.request: праща HTTP заявки. urllib.error съдържа грешките им.",
+      "def status(url): връща статус кода за един адрес.",
+      "urlopen(url, timeout=5): праща GET заявка. Ако 5 секунди няма отговор, спира да чака.",
+      "with: затваря връзката, след като прочетем кода.",
+      "HTTPError: сървърът отговаря с код за грешка, например 404 или 502. Кодът е в error.code.",
+      "OSError: няма HTTP отговор. Например връзката е отказана или времето изтича. Връщаме None.",
+      "sys.argv[1]: първата дума след името на файла, тоест адресът.",
+      "rstrip(\"/\"): маха наклонената черта в края, за да не стане двойна.",
+      "checks: списък от двойки с име и път.",
+      "failed: брои неуспешните проверки.",
+      "sys.exit: код 0 значи успех, а 1 значи проблем. Други скриптове могат да четат този код."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Редът на двата except е важен. HTTPError е частен случай на OSError. Ако сложиш OSError отгоре, той ще хване и 404, а ти ще видиш None вместо числото."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: спри сървъра с Ctrl+C и пусни проверката пак. На Windows всяка заявка може да се забави няколко секунди."
+    },
+    {
+     "type": "code",
+     "text": "FAIL  Начална страница: None\nFAIL  Вътрешна страница: None\nFAIL  API здраве: None\nПроблеми: 3"
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра отново. После опитай и с адреса на своя сайт, например python proverka.py https://example.com, като смениш example.com със своя домейн. Ако проектът ти няма /profile или /api/health, сложи в checks свои адреси."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при спрян сървър виждаш None, а не 502?",
+       "a": "502 се изпраща от посредник, например nginx. Тук посредник няма: никой не слуша на порт 8000, връзката се отказва и HTTP отговор липсва."
+      },
+      {
+       "q": "Защо задаваме timeout=5?",
+       "a": "За да не чака програмата много дълго, когато сървърът не отговаря. Така получаваш резултат и можеш да действаш."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: очакван код за всяка проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добра проверка гледа и дали грешките са верни. Несъществуващ API адрес, например /api/nyama, трябва да връща 404.\nПромени proverka.py така, че всяка проверка да има и очакван код. Добави /api/nyama с очакван код 404. Опитай без да гледаш надолу.\nПодсказка: тройки вместо двойки и сравнение с expected."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Смени списъка и цикъла:"
+    },
+    {
+     "type": "code",
+     "text": "checks = [\n    (\"Начална страница\", \"/\", 200),\n    (\"Вътрешна страница\", \"/profile\", 200),\n    (\"API здраве\", \"/api/health\", 200),\n    (\"Липсващ API адрес\", \"/api/nyama\", 404),\n]\n\nfailed = 0\nfor name, path, expected in checks:\n    code = status(base + path)\n    if code == expected:\n        print(f\"OK    {name}: {code}\")\n    else:\n        print(f\"FAIL  {name}: {code}, очакван {expected}\")\n        failed += 1"
+    },
+    {
+     "type": "code",
+     "text": "OK    Начална страница: 200\nOK    Вътрешна страница: 200\nOK    API здраве: 200\nFAIL  Липсващ API адрес: 200, очакван 404\nПроблеми: 1"
+    },
+    {
+     "type": "text",
+     "text": "Програмата намери истински проблем. Общият маршрут връща страницата и за грешни API адреси. Frontend-ът би чакал JSON, а ще получи HTML.\nПоправи mini_site.py: смени първия ред и функцията page."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\n\n# ... останалото остава същото ...\n\n@app.get(\"/{path:path}\", response_class=HTMLResponse)\ndef page(path: str):\n    if path.startswith(\"api/\"):\n        raise HTTPException(status_code=404)\n    return PAGE"
+    },
+    {
+     "type": "text",
+     "text": "Спри сървъра с Ctrl+C и го пусни пак, за да зареди новия код. Сега четвъртият ред е OK с код 404, а проблемите са 0."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: пускаш програмата без адрес."
+    },
+    {
+     "type": "code",
+     "text": "python proverka.py\n\nIndexError: list index out of range"
+    },
+    {
+     "type": "text",
+     "text": "В sys.argv има само името на файла, затова елемент с номер 1 липсва. Добави тази проверка преди реда с base:"
+    },
+    {
+     "type": "code",
+     "text": "if len(sys.argv) != 2:\n    print(\"Употреба: python proverka.py АДРЕС\")\n    sys.exit(2)"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: пишеш адреса без http:// или https://."
+    },
+    {
+     "type": "code",
+     "text": "python proverka.py example.com\n\nValueError: unknown url type: 'example.com/'"
+    },
+    {
+     "type": "text",
+     "text": "urlopen не знае по кой протокол да се свърже. Напиши целия адрес: https://example.com.\nМалък опит: предизвикай и двете грешки и прочети последния ред на съобщението."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Виждаш",
+      "Вероятна причина",
+      "Провери"
+     ],
+     "rows": [
+      [
+       "502 на /api/health",
+       "backend-ът е спрян или портът е друг",
+       "systemctl status и proxy_pass"
+      ],
+      [
+       "404 на /profile",
+       "липсва try_files",
+       "конфигурацията на nginx"
+      ],
+      [
+       "404 на /api/health",
+       "грешен маршрут или черта в proxy_pass",
+       "пътищата в кода"
+      ],
+      [
+       "None навсякъде",
+       "сървър, домейн, порт или сертификат",
+       "nginx, DNS, ufw, certbot"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Проверката за /profile дава 404, а за / дава 200. Какво поправяш?",
+       "a": "Добавяш try_files $uri $uri/ /index.html; в location / на nginx. После пускаш sudo nginx -t и sudo systemctl reload nginx."
+      },
+      {
+       "q": "Защо проверяваме и адрес, който трябва да върне 404?",
+       "a": "За да хванем случая, в който сайтът връща 200 за всичко. Тогава грешките остават скрити и успешният код не доказва нищо."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Сложи в checks на proverka.py две свои страници, адреса за здраве на твоето API и един несъществуващ API адрес. Пусни програмата срещу своя публикуван сайт. После на своя сървър спри услугата със sudo systemctl stop myapp (сложи нейното име) и пусни проверката пак. Запиши кои редове стават FAIL и с какъв код. Накрая пусни услугата със sudo systemctl start myapp и провери, че проблемите са 0."
+}

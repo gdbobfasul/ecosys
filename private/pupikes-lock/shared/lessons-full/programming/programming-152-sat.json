@@ -1,0 +1,309 @@
+{
+ "id": "programming-152-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш и какво да помниш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малко табло с обяви за клуба. Страницата е обикновен HTML файл. Обявите идват от FastAPI. nginx стои отпред и дава и двете на един адрес.\nТаблото е отделен сайт на порт 8080. Backend-ът му слуша на порт 8001. Така не пипаш сайта, който вече имаш на портове 80 и 443.\nТрябват ти VPS с инсталирани nginx и uv и потребител със sudo. Отвори два SSH терминала към сървъра. В първия ще пишеш команди. Във втория ще върви uvicorn."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "location хваща заявките по началото на пътя, например /api/.",
+      "proxy_pass с наклонник накрая маха префикса: /api/notices стига до FastAPI като /notices.",
+      "root сочи папката със статичните файлове.",
+      "sudo nginx -t проверява конфигурацията, преди да я заредиш.",
+      "sudo systemctl reload nginx зарежда новата конфигурация, без да спира сървъра.",
+      "Backend-ът слуша на 127.0.0.1, за да не се вижда отвън."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Браузър",
+       "text": "Отваря http://IP_НА_СЪРВЪРА:8080"
+      },
+      {
+       "title": "nginx :8080",
+       "text": "За / дава index.html от /var/www/board"
+      },
+      {
+       "title": "JavaScript",
+       "text": "Прави fetch към /api/notices"
+      },
+      {
+       "title": "nginx",
+       "text": "Маха /api/ и препраща към порт 8001"
+      },
+      {
+       "title": "FastAPI",
+       "text": "Връща обявите като JSON"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди старта. Провери дали двата порта са свободни. Ако командата не изведе нищо, можеш да продължиш. Ако изведе ред, портът е зает. Тогава избери друг номер и го сменяй навсякъде по-нататък."
+    },
+    {
+     "type": "code",
+     "text": "sudo ss -tlnp | grep -E ':(8001|8080)\\b'"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо страницата може да вика /api/notices, без да настройваш CORS?",
+       "a": "Страницата и API-то идват от един и същ адрес и порт (8080). За браузъра това е един произход (origin), затова CORS не е нужен."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Backend с обявите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В първия терминал създай проекта и добави двата пакета. После отвори main.py. Ако uv вече е сложил примерен код вътре, изтрий го целия."
+    },
+    {
+     "type": "code",
+     "text": "mkdir ~/board\ncd ~/board\nuv init\nuv add fastapi uvicorn\nnano main.py"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI()\n\nnotices = [\"Турнир по шах в петък\", \"Залата отваря в 10:00\"]\n\n\n@app.get(\"/notices\")\ndef list_notices():\n    return {\"items\": notices}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "from fastapi import FastAPI: внасяш класа на приложението.",
+      "app = FastAPI(): създаваш приложението. uvicorn ще търси точно името app.",
+      "notices = […]: обикновен списък в паметта. При рестарт се връща в началния си вид.",
+      "@app.get(\"/notices\"): маршрутът е без /api, защото nginx ще махне префикса.",
+      "return {\"items\": notices}: FastAPI превръща речника в JSON."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега отиди във втория терминал и пусни сървъра. Не затваряй този прозорец."
+    },
+    {
+     "type": "code",
+     "text": "cd ~/board\nuv run uvicorn main:app --host 127.0.0.1 --port 8001"
+    },
+    {
+     "type": "text",
+     "text": "Сред редовете трябва да видиш Uvicorn running on http://127.0.0.1:8001. В първия терминал провери backend-а директно, още без nginx:"
+    },
+    {
+     "type": "code",
+     "text": "curl -s http://127.0.0.1:8001/notices\n\n# На екрана:\n{\"items\":[\"Турнир по шах в петък\",\"Залата отваря в 10:00\"]}"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: поискай http://127.0.0.1:8001/api/notices. Ще получиш {\"detail\":\"Not Found\"}. Запомни този отговор. Той идва от FastAPI и означава, че приложението работи, но няма такъв маршрут."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверяваш backend-а, преди да настроиш nginx?",
+       "a": "Така знаеш, че тази част работи. Ако после нещо се счупи през порт 8080, търсиш проблема в nginx, а не в Python кода."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Страницата и nginx отпред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи папка за страницата и отвори нов файл. Папката е в /var/www, защото nginx (потребител www-data) често няма достъп до домашната ти папка."
+    },
+    {
+     "type": "code",
+     "text": "sudo mkdir -p /var/www/board\nsudo nano /var/www/board/index.html"
+    },
+    {
+     "type": "code",
+     "text": "<!doctype html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Табло</title>\n</head>\n<body>\n  <h1>Табло с обяви</h1>\n  <ul id=\"list\"></ul>\n  <script>\n    async function load() {\n      const res = await fetch(\"/api/notices\");\n      const data = await res.json();\n      const list = document.querySelector(\"#list\");\n      list.innerHTML = \"\";\n      for (const text of data.items) {\n        const li = document.createElement(\"li\");\n        li.textContent = text;\n        list.appendChild(li);\n      }\n    }\n    load();\n  </script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "fetch(\"/api/notices\") е относителен адрес. Браузърът сам добавя адреса и порта на страницата. list.innerHTML = \"\" изчиства списъка, за да няма повторения. textContent показва обявата като чист текст, дори някой да напише в нея HTML.\nСега отвори конфигурацията с sudo nano /etc/nginx/sites-available/board и напиши:"
+    },
+    {
+     "type": "code",
+     "text": "server {\n    listen 8080;\n    root /var/www/board;\n    index index.html;\n\n    location /api/ {\n        proxy_pass http://127.0.0.1:8001/;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "listen 8080: този сайт отговаря само на порт 8080.",
+      "root и index: за адрес / nginx връща /var/www/board/index.html.",
+      "location /api/: всичко с това начало отива към backend-а.",
+      "proxy_pass …8001/: наклонникът накрая маха /api/.",
+      "Четирите proxy_set_header предават кой пита и по какъв протокол."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "sudo ln -s /etc/nginx/sites-available/board /etc/nginx/sites-enabled/\nsudo nginx -t\nsudo systemctl reload nginx\nsudo ufw allow 8080/tcp\ncurl -s http://127.0.0.1:8080/api/notices"
+    },
+    {
+     "type": "text",
+     "text": "nginx -t трябва да завърши с test is successful. curl връща същия JSON като преди, този път през nginx. Отвори в браузъра http://IP_НА_СЪРВЪРА:8080. Виждаш заглавието и двете обяви. Погледни и втория терминал: там има ред с GET /notices и 200."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой файл дава nginx за адрес / и кой отговаря за /api/notices?",
+       "a": "За / nginx чете /var/www/board/index.html от диска. За /api/notices препраща заявката към uvicorn на порт 8001, който получава пътя /notices."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: добавяне на обява",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени таблото така, че от страницата да се добавя обява. Опитай първо без да гледаш решението.\nТрябват ти три неща: маршрут POST /notices, който приема {\"text\": \"…\"}; форма с поле и бутон; fetch с метод POST. Празен текст не трябва да се приема. Въпрос за мислене: налага ли се да променяш nginx?\nРешение за main.py:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nnotices = [\"Турнир по шах в петък\", \"Залата отваря в 10:00\"]\n\n\nclass Notice(BaseModel):\n    text: str = Field(min_length=1, max_length=100)\n\n\n@app.get(\"/notices\")\ndef list_notices():\n    return {\"items\": notices}\n\n\n@app.post(\"/notices\", status_code=201)\ndef add_notice(notice: Notice):\n    notices.append(notice.text)\n    return {\"items\": notices}"
+    },
+    {
+     "type": "text",
+     "text": "Notice описва какво очакваш в тялото на заявката. Field пази дължината: от 1 до 100 знака. status_code=201 означава, че е създадено нещо ново.\nВ index.html сложи формата веднага под реда с ul:"
+    },
+    {
+     "type": "code",
+     "text": "<form id=\"form\">\n  <input id=\"text\" maxlength=\"100\" required>\n  <button>Добави</button>\n</form>"
+    },
+    {
+     "type": "text",
+     "text": "После добави този код вътре в script, след реда load();"
+    },
+    {
+     "type": "code",
+     "text": "document.querySelector(\"#form\").addEventListener(\"submit\", async (event) => {\n  event.preventDefault();\n  const input = document.querySelector(\"#text\");\n  const res = await fetch(\"/api/notices\", {\n    method: \"POST\",\n    headers: {\"Content-Type\": \"application/json\"},\n    body: JSON.stringify({text: input.value})\n  });\n  if (res.ok) {\n    input.value = \"\";\n    load();\n  }\n});"
+    },
+    {
+     "type": "text",
+     "text": "preventDefault спира презареждането на страницата. JSON.stringify прави обекта на текст. При успех полето се изчиства и списъкът се зарежда наново.\nВъв втория терминал спри uvicorn с Ctrl+C и го пусни пак със същата команда. nginx остава същият: location /api/ препраща и GET, и POST. Презареди страницата, напиши обява и натисни бутона. Тя се появява най-долу."
+    },
+    {
+     "type": "code",
+     "text": "curl -i -X POST http://127.0.0.1:8080/api/notices \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"\"}'\n\n# Първи ред на отговора:\nHTTP/1.1 422 Unprocessable Entity"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Добавяш обява, после рестартираш uvicorn. Къде е обявата?",
+       "a": "Няма я. Списъкът е само в паметта на процеса и при старт се създава наново. За трайно пазене трябва база данни."
+      },
+      {
+       "q": "Защо след промяна в index.html не правиш reload на nginx?",
+       "a": "nginx чете статичния файл от диска при заявка. Reload е нужен, когато променяш конфигурацията на nginx."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук ще счупиш таблото нарочно. Така ще разпознаваш грешките, когато се появят без покана.\nГрешка 1: 502 Bad Gateway. Спри uvicorn с Ctrl+C и презареди страницата. Самата страница се вижда, но списъкът е празен. Провери с curl и виж дневника на nginx:"
+    },
+    {
+     "type": "code",
+     "text": "curl -i http://127.0.0.1:8080/api/notices\n# HTTP/1.1 502 Bad Gateway\n\nsudo tail -n 3 /var/log/nginx/error.log\n# ... connect() failed (111: Connection refused)\n#     while connecting to upstream ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: пусни uvicorn отново. Ако той върви, сравни порта му с порта в proxy_pass.\nГрешка 2: липсваща точка и запетая. Махни ; след root /var/www/board и пусни проверката:"
+    },
+    {
+     "type": "code",
+     "text": "sudo nginx -t\n\n# nginx: [emerg] invalid number of arguments in \"root\" directive\n#        in /etc/nginx/sites-enabled/board:4\n# nginx: configuration file /etc/nginx/nginx.conf test failed"
+    },
+    {
+     "type": "text",
+     "text": "Числото накрая е ред, близо до грешката. Тук nginx е прочел и следващия ред като част от root. Гледай посочения ред и този над него. Върни ; и провери пак.\nГрешка 3: {\"detail\":\"Not Found\"}. Махни наклонника след 8001, направи nginx -t и reload. FastAPI вече получава /api/notices, а такъв маршрут няма. Върни наклонника и направи reload."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Вероятна причина",
+      "Какво правиш"
+     ],
+     "rows": [
+      [
+       "502 Bad Gateway",
+       "uvicorn е спрян или портът е друг",
+       "Пускаш го, сверяваш порта"
+      ],
+      [
+       "{\"detail\":\"Not Found\"}",
+       "Пътят към FastAPI е грешен",
+       "Проверяваш наклонника и маршрута"
+      ],
+      [
+       "403 Forbidden",
+       "www-data няма права",
+       "chmod 755 за папка, 644 за файл"
+      ],
+      [
+       "Браузърът чака дълго",
+       "Порт 8080 е затворен",
+       "ufw и защитната стена на доставчика"
+      ],
+      [
+       "Стара страница",
+       "Кеш в браузъра",
+       "Ctrl+F5"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Когато приключиш за деня и с задачата за самостоятелна работа, прибери тестовия сайт. Не оставяй отворено табло, в което всеки може да пише."
+    },
+    {
+     "type": "code",
+     "text": "sudo rm /etc/nginx/sites-enabled/board\nsudo nginx -t\nsudo systemctl reload nginx\nsudo ufw delete allow 8080/tcp"
+    },
+    {
+     "type": "text",
+     "text": "Първата команда трие само връзката в sites-enabled. Файлът в sites-available остава и можеш да включиш сайта пак. Спри и uvicorn с Ctrl+C."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш 502. В кой файл ще прочетеш причината?",
+       "a": "В /var/log/nginx/error.log. Ред с Connection refused показва, че на посочения порт никой не слуша."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Преди да прибереш сайта, добави маршрут GET /notices/count, който връща {\"count\": брой на обявите}. Покажи на страницата под заглавието реда „Обяви: N“ и го обновявай след всяко добавяне. Провери маршрута с curl през порт 8080. Помисли защо не се налага да пипаш nginx. Упътване: добави елемент p с id и го попълвай във функцията load."
+}

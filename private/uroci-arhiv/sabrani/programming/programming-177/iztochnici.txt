@@ -1,0 +1,6 @@
+- BackgroundFetchManager: fetch() method - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/BackgroundFetchManager/fetch
++ React (software)  https://en.wikipedia.org/wiki/React_%28software%29
++ Handling API Errors & Loading States in React (Clean UX Approach) - DEV Community  https://dev.to/addwebsolutionpvtltd/handling-api-errors-loading-states-in-react-clean-ux-approach-54o7
++ Loading, Empty, Error, and Success States in React | Geek Workbench  https://geekworkbench.com/blog/technical/loading-and-error-states/
+- How to fetch data and store in React Context API?  https://stackoverflow.com/questions/65877884/how-to-fetch-data-and-store-in-react-context-api
++ 'await' has no effect on the type of this expression  https://stackoverflow.com/questions/60368017/await-has-no-effect-on-the-type-of-this-expression

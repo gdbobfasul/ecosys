@@ -1,0 +1,272 @@
+{
+ "id": "programming-154-sat",
+ "slides": [
+  {
+   "title": "Какво ти трябва, преди да започнеш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко API за клуб с настолни игри. Членовете вземат игри, а програмата показва кой колко игри държи. В него се срещат SQL, FastAPI, HTTP методите и проверката за грешки. Отдели около 25 минути и пиши кода на компютъра, докато четеш.\nНяколко неща, които ще ползваш веднага:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "GET чете данни и не ги променя. POST тук създава нов запис. DELETE изтрива.",
+      "LEFT JOIN пази всеки ред от лявата таблица, дори без съвпадение в дясната. INNER JOIN връща само съвпаденията.",
+      "Въпросителните ? в SQL подават стойностите отделно от заявката. Така пазиш базата от SQL injection.",
+      "Кодовете: 200 успех, 201 създадено, 404 няма такова нещо, 409 конфликт, 422 невалидни данни."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка и виртуална среда. Отвори терминал и напиши командите една по една. Редът за активиране е различен според системата, затова избери своя."
+    },
+    {
+     "type": "code",
+     "text": "mkdir klub\ncd klub\npython -m venv venv\n\n# Windows (PowerShell):\nvenv\\Scripts\\activate\n# Linux и macOS:\nsource venv/bin/activate\n\npython -m pip install fastapi uvicorn requests"
+    },
+    {
+     "type": "text",
+     "text": "След активирането пред реда в терминала се появява (venv). Това значи, че пакетите отиват в тази папка и не пречат на други проекти. fastapi описва адресите, uvicorn пуска сървъра, а requests изпраща заявки от Python. Модулът sqlite3 идва с Python и не се инсталира. SQLite пази цялата база в един файл, затова не ти трябва отделен сървър за нея."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "client.py",
+       "text": "Изпраща HTTP заявка с requests."
+      },
+      {
+       "title": "uvicorn",
+       "text": "Приема заявката на порт 8000."
+      },
+      {
+       "title": "FastAPI",
+       "text": "Избира функцията и проверява данните."
+      },
+      {
+       "title": "SQLite",
+       "text": "Изпълнява SQL върху файла club.db."
+      },
+      {
+       "title": "Отговор",
+       "text": "Код за състоянието и JSON обратно към клиента."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Базата и отчетът с LEFT JOIN",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започни от данните. Създай файл db.py. Той прави две таблици: members за членовете и loans за взетите игри. Запази файловете с кодиране UTF-8, защото имената са на кирилица."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\ndef connect():\n    con = sqlite3.connect('club.db')\n    con.row_factory = sqlite3.Row\n    con.execute('PRAGMA foreign_keys = ON')\n    return con\n\ndef reset():\n    con = connect()\n    con.executescript(\"\"\"\n    DROP TABLE IF EXISTS loans;\n    DROP TABLE IF EXISTS members;\n    CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\n    CREATE TABLE loans (id INTEGER PRIMARY KEY,\n        member_id INTEGER NOT NULL REFERENCES members(id),\n        game TEXT NOT NULL UNIQUE);\n    INSERT INTO members VALUES (1, 'Ани'), (2, 'Боби'), (3, 'Вики');\n    INSERT INTO loans (member_id, game)\n        VALUES (1, 'Шах'), (1, 'Домино'), (2, 'Дама');\n    \"\"\")\n    con.close()\n\nif __name__ == '__main__':\n    reset()"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: connect() отваря файла club.db и го създава, ако го няма. row_factory позволява да четеш колоните по име, например row['name']. SQLite проверява външните ключове само след PRAGMA foreign_keys = ON. UNIQUE върху game не позволява една игра да е заета два пъти. reset() трие таблиците и ги пълни отначало. Първо се трие loans, защото тя сочи към members. Последните два реда пускат reset() само когато стартираш самия файл.\nСега създай report.py."
+    },
+    {
+     "type": "code",
+     "text": "from db import connect\n\ncon = connect()\nrows = con.execute(\"\"\"\n    SELECT m.name, COUNT(l.id) AS games\n    FROM members m\n    LEFT JOIN loans l ON l.member_id = m.id\n    GROUP BY m.id, m.name\n    ORDER BY m.id\n\"\"\")\nfor row in rows:\n    print(row['name'], row['games'])\ncon.close()"
+    },
+    {
+     "type": "code",
+     "text": "python db.py\npython report.py\n\nАни 2\nБоби 1\nВики 0"
+    },
+    {
+     "type": "text",
+     "text": "GROUP BY събира редовете на всеки член в една група. COUNT(l.id) брои само стойностите, които не са NULL. Вики няма заемане, затова l.id е NULL и броят е 0.\nОпит 1: смени COUNT(l.id) с COUNT(*). Вики получава 1, защото COUNT(*) брои и реда с NULL.\nОпит 2: върни COUNT(l.id) и смени LEFT JOIN с JOIN. Вики изчезва от отчета. Накрая върни LEFT JOIN."
+    }
+   ]
+  },
+  {
+   "title": "API: отчет и ново заемане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отчетът работи. Сега го направи достъпен по HTTP и добави възможност за вземане на игра. Създай app.py с първата част."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\nfrom db import connect\n\napp = FastAPI()\n\nclass Loan(BaseModel):\n    member_id: int\n    game: str\n\n@app.get('/report')\ndef report():\n    con = connect()\n    rows = con.execute(\n        'SELECT m.name, COUNT(l.id) AS games FROM members m '\n        'LEFT JOIN loans l ON l.member_id = m.id '\n        'GROUP BY m.id, m.name ORDER BY m.id'\n    ).fetchall()\n    con.close()\n    return [dict(row) for row in rows]"
+    },
+    {
+     "type": "text",
+     "text": "Loan описва какво трябва да има в тялото на заявката: число member_id и текст game. Функцията report() отваря връзка, взема всички редове с fetchall() и затваря връзката. dict(row) превръща всеки ред в речник, а FastAPI го връща като JSON. Заявката е същата като в report.py, разделена на три низа. Обърни внимание на интервала в края на всеки низ, иначе думите се слепват.\nДобави отдолу втората част в същия файл."
+    },
+    {
+     "type": "code",
+     "text": "@app.post('/loans', status_code=201)\ndef add_loan(loan: Loan):\n    con = connect()\n    try:\n        member = con.execute(\n            'SELECT id FROM members WHERE id = ?', (loan.member_id,)\n        ).fetchone()\n        if member is None:\n            raise HTTPException(404, 'Няма такъв член')\n        cur = con.execute(\n            'INSERT INTO loans (member_id, game) VALUES (?, ?)',\n            (loan.member_id, loan.game))\n        con.commit()\n        return {'id': cur.lastrowid}\n    except sqlite3.IntegrityError:\n        raise HTTPException(409, 'Играта вече е заета')\n    finally:\n        con.close()"
+    },
+    {
+     "type": "text",
+     "text": "status_code=201 казва, че при успех е създаден нов запис. Първо проверяваш дали членът съществува. fetchone() връща None, когато няма ред, и тогава отговорът е 404. Записът (loan.member_id,) е tuple с един елемент, затова има запетая.\nСлед това INSERT добавя заемането, а commit() го записва трайно. cur.lastrowid е id на новия ред. Ако играта вече е в таблицата, UNIQUE хвърля IntegrityError и ти връщаш 409. Блокът finally затваря връзката и при успех, и при грешка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо вземането на игра е POST, а не GET?",
+       "a": "Защото променя данните: добавя ред в loans. GET е за четене. Браузърът и други програми може да повторят GET заявка, без да очакват промяна."
+      },
+      {
+       "q": "Какво пази UNIQUE върху колоната game?",
+       "a": "Базата отказва втори ред със същото име на игра. Правилото важи дори когато две заявки пристигнат почти едновременно."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пускане и проверка на целия път",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни сървъра в първия терминал. Остави го да работи."
+    },
+    {
+     "type": "code",
+     "text": "python db.py\npython -m uvicorn app:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "app:app означава: от файла app.py вземи обекта app. Параметърът --reload рестартира сървъра, когато запишеш промяна. Той е удобен, докато разработваш, а на публичен сървър не го слагаш.\nОтвори http://127.0.0.1:8000/docs в браузъра. Там виждаш двата адреса и можеш да ги пробваш с бутона Try it out.\nСега отвори втори терминал в папката klub, активирай venv и създай client.py."
+    },
+    {
+     "type": "code",
+     "text": "import requests\n\nURL = 'http://127.0.0.1:8000'\n\ndef show(r):\n    print(r.status_code, r.json())\n\ndef take(member_id, game):\n    data = {'member_id': member_id, 'game': game}\n    show(requests.post(URL + '/loans', json=data))\n\nshow(requests.get(URL + '/report'))\ntake(3, 'Белот')\ntake(2, 'Шах')\ntake(9, 'Лото')\nshow(requests.get(URL + '/report'))"
+    },
+    {
+     "type": "code",
+     "text": "python client.py\n\n200 [{'name': 'Ани', 'games': 2}, {'name': 'Боби', 'games': 1}, {'name': 'Вики', 'games': 0}]\n201 {'id': 4}\n409 {'detail': 'Играта вече е заета'}\n404 {'detail': 'Няма такъв член'}\n200 [{'name': 'Ани', 'games': 2}, {'name': 'Боби', 'games': 1}, {'name': 'Вики', 'games': 1}]"
+    },
+    {
+     "type": "text",
+     "text": "show() печата кода и тялото на отговора. Параметърът json= превръща речника в JSON и слага правилния хедър Content-Type.\nПървият ред е отчетът в началото. Вторият показва, че Белот е записан с id 4, защото вече има три заемания. Третият отказва Шах, понеже играта е при Ани. Четвъртият отказва член с номер 9. Последният отчет показва, че Вики вече държи една игра.\nОпит: пусни client.py още веднъж, без да пипаш базата. Белот този път връща 409. Данните са във файла и остават между заявките. За чисто начало изпълни python db.py. Сървърът може да продължи да работи."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след рестарт на сървъра заеманията не изчезват?",
+       "a": "Записани са във файла club.db с commit(). Паметта на процеса се изчиства при рестарт, а файлът остава."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: връщане на игра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Членът връща играта и записът трябва да изчезне. Добави в app.py адрес DELETE /loans/{loan_id}. Опитай, преди да погледнеш решението отдолу.\nУсловия:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "При успех връща 200 и {'returned': номер на заемането}.",
+      "Ако няма такова заемане, връща 404.",
+      "Стойността се подава с ?, не се слепва в SQL низа.",
+      "Промяната се записва с commit()."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: след DELETE свойството cur.rowcount казва колко реда са изтрити.\nРешение:"
+    },
+    {
+     "type": "code",
+     "text": "@app.delete('/loans/{loan_id}')\ndef return_game(loan_id: int):\n    con = connect()\n    cur = con.execute('DELETE FROM loans WHERE id = ?', (loan_id,))\n    deleted = cur.rowcount\n    con.commit()\n    con.close()\n    if deleted == 0:\n        raise HTTPException(404, 'Няма такова заемане')\n    return {'returned': loan_id}"
+    },
+    {
+     "type": "text",
+     "text": "{loan_id} в адреса и параметърът loan_id във функцията носят едно и също име. Така FastAPI ги свързва и проверява, че стойността е цяло число. DELETE без съвпадение не е грешка за базата: изтрива нула реда. Затова проверяваш rowcount и сам избираш отговора.\nЗа проверка замени последните редове в client.py (от първия show надолу) с тези, изпълни python db.py и после пусни клиента."
+    },
+    {
+     "type": "code",
+     "text": "show(requests.delete(URL + '/loans/1'))\nshow(requests.delete(URL + '/loans/1'))\ntake(2, 'Шах')\nshow(requests.get(URL + '/report'))"
+    },
+    {
+     "type": "code",
+     "text": "200 {'returned': 1}\n404 {'detail': 'Няма такова заемане'}\n201 {'id': 4}\n200 [{'name': 'Ани', 'games': 1}, {'name': 'Боби', 'games': 2}, {'name': 'Вики', 'games': 0}]"
+    },
+    {
+     "type": "text",
+     "text": "Второто изтриване връща 404, но данните са същите като след първото. Затова DELETE е идемпотентен: повторението не добавя нова промяна, макар че кодът на отговора е различен. След връщането Шах е свободен и Боби го взема."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки се срещат най-често. Предизвикай поне две от тях нарочно, за да ги разпознаваш после."
+    },
+    {
+     "type": "code",
+     "text": "requests.exceptions.ConnectionError: HTTPConnectionPool(\nhost='127.0.0.1', port=8000): Max retries exceeded with url: /report"
+    },
+    {
+     "type": "text",
+     "text": "Сървърът не работи или е на друг порт. Провери първия терминал и пусни uvicorn отново."
+    },
+    {
+     "type": "code",
+     "text": "sqlite3.OperationalError: no such table: members"
+    },
+    {
+     "type": "text",
+     "text": "Базата е празна. Изпълни python db.py от папката klub. Тази грешка излиза в терминала на сървъра, а клиентът получава код 500. Тялото тогава не е JSON и r.json() също дава грешка. Затова първо гледай терминала на сървъра."
+    },
+    {
+     "type": "code",
+     "text": "422 {'detail': [{'type': 'missing', 'loc': ['body'],\n'msg': 'Field required', 'input': None}]}"
+    },
+    {
+     "type": "text",
+     "text": "Сървърът чака JSON тяло, а не го получава. Опит: в client.py смени json=data с params=data. Данните отиват в адреса и получаваш 422. Върни json=data."
+    },
+    {
+     "type": "code",
+     "text": "sqlite3.ProgrammingError: parameters are of unsupported type"
+    },
+    {
+     "type": "text",
+     "text": "Написано е (loan_id) вместо (loan_id,). Без запетая това е просто число в скоби, а не tuple. Добави запетаята."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "POST връща 201, а отчетът не се променя: липсва con.commit(). Съобщение за грешка няма.",
+      "ModuleNotFoundError: No module named 'fastapi': venv не е активирана или пакетът не е инсталиран в нея.",
+      "404 {'detail': 'Not Found'}: грешно изписан адрес. Сравни го с декоратора и с /docs.",
+      "405 {'detail': 'Method Not Allowed'}: адресът съществува, но с друг метод."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Клиентът получава 500. Къде търсиш причината?",
+       "a": "В терминала на uvicorn. Там стои пълният traceback, а последният му ред казва вида на грешката."
+      },
+      {
+       "q": "По какво различаваш твоето 404 от 404 за грешен адрес?",
+       "a": "По полето detail. Твоят код връща например „Няма такова заемане“, а за непознат адрес FastAPI връща „Not Found“."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в app.py адрес GET /members/{member_id}/games. Той връща списък с имената на игрите на този член, например [\"Домино\", \"Шах\"], подредени по азбучен ред. За Вики връща празен списък []. За несъществуващ член връща 404. Изпълни python db.py и провери с номера 1, 3 и 9."
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-177",
+ "title": "Данни от API в React",
+ "course": "programming",
+ "words": 993,
+ "why": "",
+ "sources": [
+  {
+   "title": "BackgroundFetchManager: fetch() method - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/BackgroundFetchManager/fetch",
+   "used": false
+  },
+  {
+   "title": "React (software)",
+   "url": "https://en.wikipedia.org/wiki/React_%28software%29",
+   "used": true
+  },
+  {
+   "title": "Handling API Errors & Loading States in React (Clean UX Approach) - DEV Community",
+   "url": "https://dev.to/addwebsolutionpvtltd/handling-api-errors-loading-states-in-react-clean-ux-approach-54o7",
+   "used": true
+  },
+  {
+   "title": "Loading, Empty, Error, and Success States in React | Geek Workbench",
+   "url": "https://geekworkbench.com/blog/technical/loading-and-error-states/",
+   "used": true
+  },
+  {
+   "title": "How to fetch data and store in React Context API?",
+   "url": "https://stackoverflow.com/questions/65877884/how-to-fetch-data-and-store-in-react-context-api",
+   "used": false
+  },
+  {
+   "title": "'await' has no effect on the type of this expression",
+   "url": "https://stackoverflow.com/questions/60368017/await-has-no-effect-on-the-type-of-this-expression",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "hourglass",
+   "caption": "Пясък, който тече надолу, символизира процес на очакване (loading state).",
+   "search": "Hourglass",
+   "by": "Philippe de Champaigne",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:StillLifeWithASkull.jpg"
+  },
+  {
+   "id": "broken-link",
+   "caption": "Разкъсана верига, която визуализира грешка в свързаността (error state).",
+   "search": "Chain link",
+   "by": "Park taeho",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:-45_window_fence.jpg"
+  },
+  {
+   "id": "delivery-box",
+   "caption": "Поръчка, която е успешно доставена, представлява крайния резултат (success state).",
+   "search": "Parcel",
+   "by": "Roland zh",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Einsiedeln_IMG_6265.JPG"
+  }
+ ],
+ "sentences": []
+}

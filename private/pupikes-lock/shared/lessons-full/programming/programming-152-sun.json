@@ -1,0 +1,194 @@
+{
+ "id": "programming-152-sun",
+ "slides": [
+  {
+   "title": "Загрявка: адреси и пътища",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш шест задачи, от лесна към трудна. Първо реши на лист или в редактор. После отвори следващия екран и сравни.\nАдресите с example.com и 203.0.113.x са примерни. В истински настройки сложи своя домейн и своя IP.\nЗадача 1: запис в DNS. Магазинът на клуб по роботика трябва да е на shop.robots.example.com. Сървърът е с IP 203.0.113.25. Напиши типа, името и стойността на записа в зоната на robots.example.com. Напиши и команда за проверка.\nПодсказка: в полето за име пишеш само частта пред домейна.\nЗадача 2: кой файл търси nginx. Има два варианта на настройка. Клиентът иска /photos/cat.jpg. Напиши пълния път на диска за всеки."
+    },
+    {
+     "type": "code",
+     "text": "# Вариант А\nlocation /photos/ {\n    root /srv/gallery;\n}\n\n# Вариант Б\nlocation /photos/ {\n    alias /srv/gallery/pics/;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: единият вариант добавя пътя от location, другият го заменя.\nЗадача 3: какъв път получава backend-ът. Заявката е /shop/items?page=2, а блокът е location /shop/. Какъв път стига до приложението при всеки от трите реда?"
+    },
+    {
+     "type": "code",
+     "text": "# 1\nproxy_pass http://127.0.0.1:9000;\n# 2\nproxy_pass http://127.0.0.1:9000/;\n# 3\nproxy_pass http://127.0.0.1:9000/catalog/;"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: ако след порта има път, дори само /, той заменя частта от location. Частта след ? се запазва."
+    }
+   ]
+  },
+  {
+   "title": "Решения: DNS, файлове и префикси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Записът е от тип A, защото свързваш име с IPv4 адрес. Името е shop, а не целият домейн. Иначе може да получиш shop.robots.example.com.robots.example.com."
+    },
+    {
+     "type": "code",
+     "text": "Тип:      A\nИме:      shop\nСтойност: 203.0.113.25\nTTL:      300\n\n# Проверка:\ndig shop.robots.example.com A +short\n# При истински домейн и активен запис излиза IP адресът."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: пусни dig със своя домейн и сравни резултата с IP адреса на сървъра. Празен изход значи, че не е намерен такъв A запис.\nРешение 2. При root nginx долепя целия път от заявката към папката. При alias частта /photos/ се заменя с посочената папка."
+    },
+    {
+     "type": "code",
+     "text": "Вариант А:  /srv/gallery/photos/cat.jpg\nВариант Б:  /srv/gallery/pics/cat.jpg"
+    },
+    {
+     "type": "text",
+     "text": "Типична грешка е да напишеш alias без наклонник накрая при location с наклонник. С alias /srv/gallery/pics; nginx ще търси /srv/gallery/picscat.jpg и ще върне 404. В error.log се вижда грешният път с No such file or directory.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "1)  /shop/items?page=2       нищо не се маха\n2)  /items?page=2            /shop/ става /\n3)  /catalog/items?page=2    /shop/ става /catalog/"
+    },
+    {
+     "type": "text",
+     "text": "Вариант 1 е удобен, когато маршрутите в приложението започват с /shop. Вариант 2 е удобен, когато започват от корена. Вариант 3 сменя префикса с друг.\nАко при вариант 3 пропуснеш последния наклонник (/catalog), ще се получи /catalogitems. Затова пиши наклонника и в location, и в proxy_pass, или в нито едно от двете места след префикса."
+    }
+   ]
+  },
+  {
+   "title": "По-трудни: поправка, права и пълен сайт",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: три грешки. Сайтът на библиотека трябва да показва страница от /var/www/library. Маршрутът в FastAPI е /books, а страницата вика /api/books. Backend-ът слуша на 127.0.0.1:9100. Намери и поправи трите грешки."
+    },
+    {
+     "type": "code",
+     "text": "server {\n    listen 80;\n    server_name library.example.com;\n    root /var/www/library\n\n    location /api/ {\n        proxy_pass http://127.0.0.1:9100;\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-Proto $host;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: едната грешка спира nginx -t. Другите две минават проверката и се виждат чак при работа.\nЗадача 5: 403 Forbidden. Файлът съществува, а браузърът показва 403. Напиши командите за оправяне и обясни всяка цифра, която слагаш."
+    },
+    {
+     "type": "code",
+     "text": "ls -ld /var/www/menu\ndrwx------ 2 root root 4096 ... /var/www/menu\n\nsudo ls -l /var/www/menu\n-rw------- 1 root root 312 ... index.html"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: nginx работи като www-data. Той не е собственик и не е root. За папка е нужно и право за влизане (x).\nЗадача 6: сайт за прогноза за времето. Напиши всичко нужно за weather.example.com:\n• server блок: страница от /var/www/weather, а /api/ отива към порт 8500 без префикса;\n• реда ExecStart за systemd услугата на приложението main:app в /home/deploy/weather, така че документацията на /api/docs да работи;\n• командата за HTTPS;\n• две проверки от терминала.\nПодсказка: щом nginx маха префикса, приложението трябва да научи за него с --root-path."
+    }
+   ]
+  },
+  {
+   "title": "Решения: поправка, права и пълен сайт",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Първо: липсва ; след /var/www/library. nginx -t спира със съобщение за root. Второ: proxy_pass няма наклонник, затова FastAPI получава /api/books и връща 404. Трето: X-Forwarded-Proto трябва да е $scheme (http или https), а $host е името на домейна."
+    },
+    {
+     "type": "code",
+     "text": "server {\n    listen 80;\n    server_name library.example.com;\n    root /var/www/library;\n\n    location /api/ {\n        proxy_pass http://127.0.0.1:9100/;\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 5."
+    },
+    {
+     "type": "code",
+     "text": "sudo chmod 755 /var/www/menu\nsudo chmod 644 /var/www/menu/index.html"
+    },
+    {
+     "type": "text",
+     "text": "Първата цифра е за собственика, втората за групата, третата за всички останали. 4 е четене, 2 е писане, 1 е изпълнение или влизане в папка. 755 дава на останалите четене и влизане. 644 им дава само четене. Reload не е нужен, презареди страницата.\nРешение 6. Конфигурацията е в /etc/nginx/sites-available/weather:"
+    },
+    {
+     "type": "code",
+     "text": "server {\n    listen 80;\n    server_name weather.example.com;\n    root /var/www/weather;\n    index index.html;\n\n    location /api/ {\n        proxy_pass http://127.0.0.1:8500/;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "# Ред в [Service] на услугата (на един ред):\nExecStart=/home/deploy/weather/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8500 --root-path /api"
+    },
+    {
+     "type": "code",
+     "text": "sudo ln -s /etc/nginx/sites-available/weather /etc/nginx/sites-enabled/\nsudo nginx -t\nsudo systemctl reload nginx\nsudo systemctl daemon-reload\nsudo systemctl restart weather\nsudo certbot --nginx -d weather.example.com\n\n# Проверки:\ncurl -I https://weather.example.com/\nsudo ss -tlnp | grep :8500"
+    },
+    {
+     "type": "text",
+     "text": "Тук услугата се казва weather. certbot успява само с истински домейн, който сочи към сървъра, и при отворен порт 80. Отвори и порт 443. При първата проверка очакваш статус 200. Във втората трябва да стои 127.0.0.1:8500, а не 0.0.0.0:8500."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата по същата тема.\nПолезен ред при търсене на проблем: първо провери backend-а директно на неговия порт. После провери през nginx. Накрая провери с домейна от браузъра. Стъпката, на която нещо се чупи, показва къде да търсиш."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Backend",
+       "text": "curl към 127.0.0.1 и порта му"
+      },
+      {
+       "title": "nginx",
+       "text": "nginx -t, error.log, curl през nginx"
+      },
+      {
+       "title": "Мрежа",
+       "text": "ufw и защитната стена на доставчика"
+      },
+      {
+       "title": "DNS и HTTPS",
+       "text": "dig, после браузър с https"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв запис свързва домейн с IPv4 адреса на сървъра?",
+       "a": "A запис. За самия домейн в полето за име обикновено пишеш @, а за поддомейн само частта пред домейна."
+      },
+      {
+       "q": "Каква е разликата между root и alias?",
+       "a": "root долепя пътя от заявката към папката. alias заменя частта от location с посочения път."
+      },
+      {
+       "q": "location /api/ и proxy_pass http://127.0.0.1:9000/; Какво получава backend-ът за /api/users/5?",
+       "a": "/users/5. Наклонникът след порта заменя /api/ с /."
+      },
+      {
+       "q": "Получаваш 502 Bad Gateway. Кои две неща проверяваш?",
+       "a": "Дали backend процесът работи и дали слуша на порта, посочен в proxy_pass. Причината се вижда и в /var/log/nginx/error.log."
+      },
+      {
+       "q": "Защо пускаш nginx -t преди reload?",
+       "a": "Командата намира синтактичните грешки и показва файла и реда. Тя не открива грешна логика, например пропуснат наклонник в proxy_pass."
+      },
+      {
+       "q": "Защо backend-ът слуша на 127.0.0.1?",
+       "a": "Така до него стигат само процеси на същата машина. Клиентите отвън минават през nginx, където е HTTPS."
+      },
+      {
+       "q": "С коя команда проверяваш дали подновяването на сертификата ще мине?",
+       "a": "sudo certbot renew --dry-run. Тя прави пробно подновяване, без да сменя истинския сертификат."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "На лист или в редактор подготви настройка за сайт на фитнес зала на gym.example.com: статична страница от /var/www/gym и FastAPI на порт 8600, достъпен под /backend/ без префикса. Напиши server блока, реда ExecStart с правилния --root-path и трите команди, с които включваш и зареждаш сайта. Накрая напиши какъв път получава приложението за /backend/classes?day=2."
+}

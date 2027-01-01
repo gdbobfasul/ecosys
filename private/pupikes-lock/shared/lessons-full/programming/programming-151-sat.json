@@ -1,0 +1,371 @@
+{
+ "id": "programming-151-sat",
+ "slides": [
+  {
+   "title": "Услуга, която казва коя е",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко API с име pulse (пулс). То отговаря на два въпроса: кой процес ми говори и от колко секунди е жив. Така виждаш с очите си кога systemd пуска нов процес. Не гадаеш по статуса, а питаш самото приложение.\nТрябва ти Linux със systemd и потребител със sudo, например VPS-ът, към който се свързваш със SSH. Отвори два терминала към него."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Файлът .service в /etc/systemd/system/ описва как да се пусне приложението.",
+      "ExecStart е командата за пускане. Пиши пълния път до uvicorn във venv.",
+      "WorkingDirectory е папката, от която тръгва процесът.",
+      "Restart=always връща процеса, когато той спре без твоя команда systemctl stop.",
+      "След промяна по .service файла: daemon-reload, после restart.",
+      "Логовете се четат с journalctl -u име."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Код",
+       "text": "main.py с маршрут /pulse"
+      },
+      {
+       "title": "Ръчна проба",
+       "text": "uvicorn в терминала"
+      },
+      {
+       "title": "Услуга",
+       "text": "pulse.service и enable --now"
+      },
+      {
+       "title": "Срив",
+       "text": "kill -9 на процеса"
+      },
+      {
+       "title": "Доказателство",
+       "text": "нов PID и uptime от нула"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ще ползваме порт 8010. Така новата услуга не пречи на приложение, което вече слуша на порт 8000.\nВ примерите потребителят е ivan. Първо виж как се казваш в системата и замествай ivan с това име навсякъде."
+    },
+    {
+     "type": "code",
+     "text": "whoami"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не пускаме приложението просто в терминала и не го оставяме така?",
+       "a": "Процесът е вързан за терминала. При затваряне на SSH връзката или рестарт на сървъра той спира. Услугата в systemd не зависи от твоя терминал."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: кодът и ръчната проба",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи папка, виртуална среда и инсталирай двата пакета."
+    },
+    {
+     "type": "code",
+     "text": "mkdir -p /home/ivan/pulse\ncd /home/ivan/pulse\npython3 -m venv venv\nvenv/bin/pip install fastapi uvicorn\nnano main.py"
+    },
+    {
+     "type": "text",
+     "text": "Напиши в main.py този код. В nano записваш с Ctrl+O и Enter, а излизаш с Ctrl+X."
+    },
+    {
+     "type": "code",
+     "text": "import os\nimport time\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\nstarted = time.time()\n\n\n@app.get(\"/pulse\")\ndef pulse():\n    return {\n        \"pid\": os.getpid(),\n        \"uptime\": int(time.time() - started),\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport os дава достъп до данни за процеса. import time дава часовника.\napp = FastAPI() създава приложението. Това е app от записа main:app.\nstarted = time.time() се изпълнява веднъж, когато файлът се зареди. Помни момента на стартиране.\n@app.get(\"/pulse\") свързва адреса /pulse с функцията под него.\nos.getpid() връща номера на текущия процес (PID).\ntime.time() - started са изминалите секунди. int() маха дробната част."
+    },
+    {
+     "type": "text",
+     "text": "Пусни го ръчно в първия терминал:"
+    },
+    {
+     "type": "code",
+     "text": "venv/bin/uvicorn main:app --host 127.0.0.1 --port 8010"
+    },
+    {
+     "type": "text",
+     "text": "Във втория терминал попитай два пъти, през няколко секунди:"
+    },
+    {
+     "type": "code",
+     "text": "curl http://127.0.0.1:8010/pulse"
+    },
+    {
+     "type": "text",
+     "text": "Излиза нещо подобно (твоите числа ще са други):"
+    },
+    {
+     "type": "code",
+     "text": "{\"pid\":2101,\"uptime\":4}\n{\"pid\":2101,\"uptime\":11}"
+    },
+    {
+     "type": "text",
+     "text": "PID е един и същ, а uptime расте. Процесът е един и живее.\nМалък опит: спри сървъра с Ctrl+C, пусни го пак и попитай отново. PID е нов, uptime започва отначало. Накрая пак натисни Ctrl+C. Това е важно: ако ръчният сървър остане, порт 8010 ще е зает за услугата."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: pulse става услуга",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "sudo nano /etc/systemd/system/pulse.service"
+    },
+    {
+     "type": "code",
+     "text": "[Unit]\nDescription=Pulse API\nAfter=network.target\n\n[Service]\nUser=ivan\nWorkingDirectory=/home/ivan/pulse\nExecStart=/home/ivan/pulse/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8010\nRestart=always\nRestartSec=2\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nDescription е името, което виждаш в status и в лога.\nAfter=network.target подрежда пускането след мрежовата цел.\nUser=ivan значи, че процесът работи с твоите права, а не като root.\nWorkingDirectory е папката с main.py. Оттам uvicorn намира модула main.\nExecStart е същата команда като ръчната, но с пълен път.\nRestart=always връща процеса след срив.\nRestartSec=2 кара systemd да изчака 2 секунди преди новото пускане.\nWantedBy=multi-user.target е нужен, за да тръгва услугата при boot."
+    },
+    {
+     "type": "text",
+     "text": "Сега кажи на systemd да прочете файла, пусни услугата и я провери:"
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl daemon-reload\nsudo systemctl enable --now pulse\nsudo systemctl status pulse\ncurl http://127.0.0.1:8010/pulse"
+    },
+    {
+     "type": "text",
+     "text": "enable отпечатва ред, който започва с Created symlink. Това е връзката, заради която услугата тръгва при boot. В status търси тези редове (излиза и още информация):"
+    },
+    {
+     "type": "code",
+     "text": "● pulse.service - Pulse API\n     Active: active (running) since ...\n   Main PID: 2245 (uvicorn)"
+    },
+    {
+     "type": "text",
+     "text": "Ако status остане на цял екран, излез с клавиша q.\nОтговорът на curl изглежда така: {\"pid\":2245,\"uptime\":9}. Числото pid съвпада с Main PID. Значи ти отговаря точно процесът, който systemd пази.\nМалък опит: затвори SSH връзката, влез отново и пусни curl. PID е същият, а uptime е продължил да расте."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой ред ще смениш, ако main.py се премести в друга папка заедно с venv?",
+       "a": "Два реда: WorkingDirectory и ExecStart. Единият казва откъде да се търси main, другият къде е uvicorn. После daemon-reload и restart. Виртуалната среда е най-добре да се създаде наново на новото място, защото пази стари пътища."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: срив и възстановяване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Във втория терминал пусни лога на живо:"
+    },
+    {
+     "type": "code",
+     "text": "sudo journalctl -u pulse -f"
+    },
+    {
+     "type": "text",
+     "text": "В първия терминал вземи номера на процеса и брояча на рестартите:"
+    },
+    {
+     "type": "code",
+     "text": "systemctl show pulse -p MainPID -p NRestarts"
+    },
+    {
+     "type": "code",
+     "text": "MainPID=2245\nNRestarts=0"
+    },
+    {
+     "type": "text",
+     "text": "systemctl show отпечатва свойства на услугата. С -p избираш кои. MainPID е главният процес. NRestarts брои автоматичните рестарти.\nСега убий процеса. Замени 2245 с твоя номер:"
+    },
+    {
+     "type": "code",
+     "text": "sudo kill -9 2245"
+    },
+    {
+     "type": "text",
+     "text": "Гледай втория терминал. Виждаш редове като тези (без датата в началото):"
+    },
+    {
+     "type": "code",
+     "text": "pulse.service: Main process exited, code=killed, status=9/KILL\npulse.service: Failed with result 'signal'.\npulse.service: Scheduled restart job, restart counter is at 1.\nStarted Pulse API.\nINFO:     Started server process [2290]\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8010"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред казва, че процесът е убит със сигнал 9. Третият показва, че systemd планира рестарт номер 1. След около 2 секунди идва новият процес.\nПровери пак:"
+    },
+    {
+     "type": "code",
+     "text": "systemctl show pulse -p MainPID -p NRestarts\ncurl http://127.0.0.1:8010/pulse"
+    },
+    {
+     "type": "code",
+     "text": "MainPID=2290\nNRestarts=1\n{\"pid\":2290,\"uptime\":6}"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво гледаш",
+      "Преди",
+      "След kill -9"
+     ],
+     "rows": [
+      [
+       "MainPID",
+       "2245",
+       "2290 (нов)"
+      ],
+      [
+       "NRestarts",
+       "0",
+       "1"
+      ],
+      [
+       "uptime",
+       "расте",
+       "започва от нула"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как разбираш от отговора на API-то, че е имало рестарт, без да отваряш лога?",
+       "a": "PID е различен, а uptime е по-малък от преди. Стойността started се задава наново при всяко зареждане на main.py."
+      },
+      {
+       "q": "Какво ще стане при sudo systemctl stop pulse? Ще го върне ли Restart=always?",
+       "a": "Не. Командата stop е твое изрично нареждане и услугата остава спряна, докато не я пуснеш. Опитай, после изпълни sudo systemctl start pulse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: версия и по-дълга пауза",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задачата има три части:\n1. Добави маршрут /version, който връща {\"version\": \"2.0\"}.\n2. Направи паузата преди рестарт 5 секунди.\n3. Докато убиваш процеса, гледай как API-то изчезва и се връща.\nПомисли: коя промяна иска daemon-reload и коя минава само с restart? Опитай, преди да четеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави в края на /home/ivan/pulse/main.py:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/version\")\ndef version():\n    return {\"version\": \"2.0\"}"
+    },
+    {
+     "type": "text",
+     "text": "В /etc/systemd/system/pulse.service смени реда RestartSec=2 с RestartSec=5. После:"
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl daemon-reload\nsudo systemctl restart pulse\ncurl http://127.0.0.1:8010/version"
+    },
+    {
+     "type": "code",
+     "text": "{\"version\":\"2.0\"}"
+    },
+    {
+     "type": "text",
+     "text": "daemon-reload е нужен заради .service файла. restart е нужен заради main.py, защото работещият процес държи стария код в паметта. Ако промениш само кода, стига restart.\nСега пусни във втория терминал цикъл, който пита всяка секунда:"
+    },
+    {
+     "type": "code",
+     "text": "while true; do curl -sS http://127.0.0.1:8010/pulse; echo; sleep 1; done"
+    },
+    {
+     "type": "text",
+     "text": "while true повтаря без край. -s скрива лентата за напредък, а -S оставя грешките да се виждат. echo минава на нов ред.\nВ първия терминал вземи MainPID и изпълни sudo kill -9 с него. Виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "{\"pid\":2410,\"uptime\":31}\ncurl: (7) Failed to connect to 127.0.0.1 port 8010 ...\n\ncurl: (7) Failed to connect to 127.0.0.1 port 8010 ...\n\n{\"pid\":2466,\"uptime\":0}"
+    },
+    {
+     "type": "text",
+     "text": "Грешките ще са няколко поред, за около 5–6 секунди. Толкова потребителите нямат API. Затова дългата пауза пази процесора, но удължава прекъсването. Спри цикъла с Ctrl+C."
+    }
+   ]
+  },
+  {
+   "title": "Когато услугата не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започвай винаги с тези две команди. Първата показва състоянието, втората причината."
+    },
+    {
+     "type": "code",
+     "text": "sudo systemctl status pulse\nsudo journalctl -u pulse -n 30 --no-pager"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 1: сбъркан път в ExecStart, например vevn вместо venv."
+    },
+    {
+     "type": "code",
+     "text": "pulse.service: Failed at step EXEC spawning\n  /home/ivan/pulse/vevn/bin/uvicorn: No such file or directory\npulse.service: Main process exited, code=exited, status=203/EXEC"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери пътя с ls -l, поправи реда, после daemon-reload и restart.\nГрешка 2: WorkingDirectory липсва или сочи друга папка."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:    Error loading ASGI app. Could not import module \"main\"."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: WorkingDirectory трябва да е папката, в която е main.py.\nГрешка 3: портът е зает, често от забравен ръчен uvicorn."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:    [Errno 98] error while attempting to bind on address\n  ('127.0.0.1', 8010): ... address already in use"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: виж кой държи порта с sudo ss -tlnp | grep 8010. Спри този процес или избери друг порт.\nГрешка 4: променяш .service файла и пропускаш daemon-reload. systemctl предупреждава:"
+    },
+    {
+     "type": "code",
+     "text": "Warning: The unit file, source configuration file or drop-ins of\npulse.service changed on disk. Run 'systemctl daemon-reload' ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: sudo systemctl daemon-reload, после sudo systemctl restart pulse.\nМалък опит: направи нарочно грешка 1, намери я в лога и я поправи. Така ще я познаеш веднага следващия път."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "status показва activating (auto-restart). Какво значи това?",
+       "a": "Процесът спира и systemd чака RestartSec, преди да опита пак. Услугата не работи. Причината е в journalctl -u pulse."
+      },
+      {
+       "q": "В лога има status=203/EXEC. Къде търсиш грешката: в main.py или в .service файла?",
+       "a": "В .service файла. Командата от ExecStart изобщо не е тръгнала, така че Python кодът не е стигнал до изпълнение. Провери пътя и правата на файла."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в pulse маршрут /hits, който брои колко пъти е извикан и връща {\"hits\": число} (пази броя в глобална променлива). Рестартирай услугата и извикай /hits три пъти. После убий процеса с kill -9 и извикай пак. Запиши с две-три изречения какво стана с брояча, защо стана така и къде трябва да се пази число, което не бива да се губи."
+}

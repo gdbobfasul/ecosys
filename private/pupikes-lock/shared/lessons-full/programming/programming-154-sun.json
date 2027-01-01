@@ -1,0 +1,176 @@
+{
+ "id": "programming-154-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: логика, алгоритъм, клас",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш около 25 минути. Задачите вървят от лесна към трудна. За всяка направи отделен файл, напиши решение и го пусни. Чак тогава мини на следващия екран. Ако заседнеш за повече от пет минути, прочети подсказката още веднъж и раздели задачата на по-малки стъпки. Преди да пуснеш кода, кажи какво очакваш да излезе. Разликата между очакваното и реалното показва къде да търсиш."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Вход в залата.\nНапиши функция can_enter(age, has_card, with_adult), която връща True или False. За вход е нужна клубна карта. Освен това човекът трябва да е поне на 14 години или да е с възрастен. Провери четири случая: 15 години с карта, без възрастен; 12 години с карта, без възрастен; 12 години с карта и с възрастен; 20 години без карта.\nПодсказка: ползвай and и or, и сложи скоби около частта с or. Функцията може да се побере в един ред с return."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Второто най-голямо число.\nНапиши функция second_largest(numbers), която връща второто по големина различно число в списък. Не ползвай sort, sorted и max. Ако няма такова число, върни None. За [4, 9, 2, 9, 7] отговорът е 7. За [5, 5, 5] отговорът е None. Функцията трябва да работи и с отрицателни числа.\nПодсказка: обхождай списъка веднъж и пази две променливи, first и second. Започни и двете с None. Когато дойде по-голямо число от first, старото first става second."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Касичка.\nНапиши клас PiggyBank с поле total и методи add(amount) и take(amount). Сумата трябва да е положителна. Не може да вземеш повече, отколкото има. При нарушение методът хвърля ValueError с ясно съобщение, а total остава непроменено. Добави 20, вземи 5, после опитай да вземеш 100 и хвани грешката.\nПодсказка: първо проверяваш с if, после променяш self.total. Хващаш грешката с try и except ValueError."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1."
+    },
+    {
+     "type": "code",
+     "text": "def can_enter(age, has_card, with_adult):\n    return has_card and (age >= 14 or with_adult)\n\nprint(can_enter(15, True, False))\nprint(can_enter(12, True, False))\nprint(can_enter(12, True, True))\nprint(can_enter(20, False, True))"
+    },
+    {
+     "type": "code",
+     "text": "True\nFalse\nTrue\nFalse"
+    },
+    {
+     "type": "text",
+     "text": "Изразът вече е True или False, затова не ти трябва if. Скобите са важни, защото and се изпълнява преди or. Опит: махни скобите. Последният случай става True и човек без карта влиза, понеже изразът се чете като (has_card and age >= 14) or with_adult.\nРешение 2."
+    },
+    {
+     "type": "code",
+     "text": "def second_largest(numbers):\n    first = None\n    second = None\n    for n in numbers:\n        if first is None or n > first:\n            second = first\n            first = n\n        elif n != first and (second is None or n > second):\n            second = n\n    return second\n\nprint(second_largest([4, 9, 2, 9, 7]))\nprint(second_largest([5, 5, 5]))\nprint(second_largest([-3, -8]))"
+    },
+    {
+     "type": "code",
+     "text": "7\nNone\n-8"
+    },
+    {
+     "type": "text",
+     "text": "Първият клон сменя лидера и сваля стария на второ място. Вторият клон приема число, което е различно от first и е по-голямо от second. Проверката is None стои преди сравнението, за да не сравняваш число с None. Списъкът се обхожда веднъж, затова времето расте линейно: O(n). Ако започнеш с first = 0, списък само с отрицателни числа дава грешен резултат.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "class PiggyBank:\n    def __init__(self):\n        self.total = 0\n    def add(self, amount):\n        if amount <= 0:\n            raise ValueError('Сумата трябва да е положителна')\n        self.total += amount\n    def take(self, amount):\n        if amount <= 0:\n            raise ValueError('Сумата трябва да е положителна')\n        if amount > self.total:\n            raise ValueError('Няма толкова пари')\n        self.total -= amount\n\nbank = PiggyBank()\nbank.add(20)\nbank.take(5)\ntry:\n    bank.take(100)\nexcept ValueError as error:\n    print(error)\nprint(bank.total)"
+    },
+    {
+     "type": "code",
+     "text": "Няма толкова пари\n15"
+    },
+    {
+     "type": "text",
+     "text": "raise спира метода веднага, затова редът с изваждането не се изпълнява и сумата остава 15. Класът пази състоянието и правилата за него на едно място. Всяка касичка има собствено total, защото то се задава в __init__ чрез self."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: JavaScript, SQL, пароли, API",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Свободни прожекции.\nИмаш масив с филми, всеки с title, seats и price: „Луна“ с 0 места и цена 8, „Река“ с 12 места и цена 10, „Гора“ с 3 места и цена 6. Напиши на JavaScript функция freeTitles(list). Тя връща заглавията на филмите със свободни места, подредени от най-евтиния. Изпълни кода в конзолата на браузъра (F12, раздел Console).\nПодсказка: три стъпки една след друга: filter, sort, map."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Кръжоци без записани.\nИмаш таблица courses (id, title) с „Роботика“, „Рисуване“ и „Шах“. Таблицата signups (id, course_id, pupil) има двама записани и двамата са за „Роботика“. С една SQL заявка изведи кръжоците, в които няма никой. Работи с база в паметта: sqlite3.connect(':memory:').\nПодсказка: LEFT JOIN и после WHERE с IS NULL. Помисли коя таблица трябва да е отляво."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Вход с парола.\nНапиши make_hash(password) с bcrypt и login(users, name, password). users е речник с ключ име и стойност хеш. login връща 200 при вярна парола и 401 при непознато име или грешна парола. Провери и дали два хеша на една и съща парола са равни. Инсталирай пакета с python -m pip install bcrypt.\nПодсказка: bcrypt работи с байтове, затова ползвай password.encode(). За проверката има checkpw."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Гласуване за игра.\nНаправи API с FastAPI във файл votes.py. POST /votes приема JSON с поле score от 1 до 5 и връща броя гласове с код 201. GET /average връща средната оценка, закръглена до два знака, и броя. Без гласове средната е None. Дръж гласовете в списък в паметта. Оценка 6 трябва да бъде отхвърлена, без да пишеш if за нея.\nПодсказка: Field(ge=1, le=5) от pydantic. Внимавай с делението на нула."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "const films = [\n  { title: 'Луна', seats: 0, price: 8 },\n  { title: 'Река', seats: 12, price: 10 },\n  { title: 'Гора', seats: 3, price: 6 }\n];\nfunction freeTitles(list) {\n  return list\n    .filter(f => f.seats > 0)\n    .sort((a, b) => a.price - b.price)\n    .map(f => f.title);\n}\nconsole.log(freeTitles(films).join(', '));"
+    },
+    {
+     "type": "text",
+     "text": "Излиза: Гора, Река. filter прави нов масив, затова sort не разменя елементите в films. a.price - b.price подрежда от малка към голяма цена. map оставя само заглавията.\nРешение 5."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\ncon = sqlite3.connect(':memory:')\ncon.executescript(\"\"\"\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE signups (id INTEGER PRIMARY KEY, course_id INTEGER, pupil TEXT);\nINSERT INTO courses VALUES (1,'Роботика'), (2,'Рисуване'), (3,'Шах');\nINSERT INTO signups (course_id, pupil) VALUES (1,'Гошо'), (1,'Деси');\n\"\"\")\nsql = \"\"\"SELECT c.title FROM courses c\nLEFT JOIN signups s ON s.course_id = c.id\nWHERE s.id IS NULL ORDER BY c.id\"\"\"\nfor (title,) in con.execute(sql):\n    print(title)"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Рисуване“ и „Шах“, всяко на отделен ред. LEFT JOIN пази всички кръжоци, а WHERE оставя тези без съвпадение. С = NULL вместо IS NULL резултатът е празен.\nРешение 6."
+    },
+    {
+     "type": "code",
+     "text": "import bcrypt\ndef make_hash(password):\n    return bcrypt.hashpw(password.encode(), bcrypt.gensalt())\ndef login(users, name, password):\n    stored = users.get(name)\n    if stored is None or not bcrypt.checkpw(password.encode(), stored):\n        return 401\n    return 200\nusers = {'eli': make_hash('sinyo-nebe-7')}\nprint(login(users, 'eli', 'sinyo-nebe-7'))\nprint(login(users, 'eli', 'greshna'))\nprint(login(users, 'niki', 'sinyo-nebe-7'))\nprint(make_hash('abc') == make_hash('abc'))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 200, 401, 401 и False. Всеки хеш има своя сол. Непознато име и грешна парола дават еднакъв отговор, за да не се разбира кои имена съществуват.\nРешение 7."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\napp = FastAPI()\nscores = []\nclass Vote(BaseModel):\n    score: int = Field(ge=1, le=5)\n@app.post('/votes', status_code=201)\ndef add_vote(vote: Vote):\n    scores.append(vote.score)\n    return {'count': len(scores)}\n@app.get('/average')\ndef average():\n    if not scores:\n        return {'average': None, 'count': 0}\n    value = round(sum(scores) / len(scores), 2)\n    return {'average': value, 'count': len(scores)}"
+    },
+    {
+     "type": "text",
+     "text": "Спри стария сървър с Ctrl+C и пусни python -m uvicorn votes:app --reload. В /docs изпрати 5 и 4: средната е 4.5. При 6 получаваш 422 и гласът не се записва. След рестарт списъкът е празен, защото живее само в паметта."
+    }
+   ]
+  },
+  {
+   "title": "Преговор с въпроси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, напиши малък пример и го пусни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога WHERE s.id IS NULL след LEFT JOIN е полезно?",
+       "a": "Когато търсиш редове без съвпадение: кръжок без записани, член без заемания, продукт без продажби. При липса на съвпадение колоните от дясната таблица са NULL."
+      },
+      {
+       "q": "Кои от GET, POST и DELETE са идемпотентни?",
+       "a": "GET и DELETE. Повторената заявка не добавя нова промяна на сървъра. POST по правило не е идемпотентен: повторението може да създаде втори запис."
+      },
+      {
+       "q": "Защо два хеша на една парола са различни, а проверката пак работи?",
+       "a": "Всеки хеш има своя случайна сол, записана в самия него. checkpw я взема оттам, хешира въведената парола със същата сол и сравнява."
+      },
+      {
+       "q": "Страница на http://localhost:3000 вика API на http://localhost:8000. Защо е нужна CORS настройка?",
+       "a": "Портовете са различни, затова източниците са различни. Сървърът трябва да разреши източника на страницата, иначе браузърът не дава отговора на JavaScript кода."
+      },
+      {
+       "q": "Защо на сървър с nginx uvicorn слуша на 127.0.0.1?",
+       "a": "Така приложението се достъпва само от самата машина. Заявките от интернет минават през nginx, който се грижи за HTTPS и ги препраща."
+      },
+      {
+       "q": "Каква работа върши systemd за твоя backend?",
+       "a": "Пуска го като услуга, която продължава след излизане от SSH. С Restart=always го пуска отново при срив, а с enable услугата тръгва и след рестарт на машината."
+      },
+      {
+       "q": "Защо проверката в браузъра не стига и сървърът проверява данните отново?",
+       "a": "Заявка може да се изпрати и без твоята страница, например с curl или със скрипт. Затова правилата трябва да важат на сървъра."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Във votes.py добави GET /stats. Той връща колко гласа има за всяка оценка от 1 до 5, например {\"1\": 0, \"2\": 0, \"3\": 1, \"4\": 2, \"5\": 0} след гласове 4, 3 и 4. Добави и DELETE /votes, който изчиства всички гласове и връща {\"count\": 0}. Провери двата адреса в /docs, включително /stats и /average веднага след изчистване."
+}
