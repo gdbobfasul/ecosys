@@ -1,0 +1,228 @@
+{
+ "id": "programming-163-sat",
+ "slides": [
+  {
+   "title": "Версии и страници: кое ти трябва днес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малък каталог с филми. Той търси по заглавие, връща резултатите на страници и дава готови адреси за „напред“ и „назад“. Преди да започнеш, припомни си четири неща.\nПърво: версията стои в адреса, например /api/v1/movies. Нова версия ти трябва, когато старият клиент може да се счупи: махаш поле, преименуваш го или сменяш типа му. Ново допълнително поле обикновено не чупи клиента.\nВторо: page е номерът на страницата и започва от 1. size е броят записи на страница.\nТрето: преди страницата с номер page има (page - 1) * size записа. Толкова трябва да прескочиш.\nЧетвърто: броят на страниците се закръгля нагоре: (total + size - 1) // size."
+    },
+    {
+     "type": "text",
+     "text": "Новото днес е комбинацията от търсене и страници. Редът е важен: първо филтрираш, после броиш, накрая режеш. Ако режеш преди да филтрираш, ще търсиш само в една страница и total ще е грешен."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "q, page, size идват от адреса"
+      },
+      {
+       "title": "Филтър",
+       "text": "остават филмите, които съдържат q"
+      },
+      {
+       "title": "Броене",
+       "text": "total и pages от филтрираните"
+      },
+      {
+       "title": "Изрязване",
+       "text": "взимаш само една страница"
+      },
+      {
+       "title": "Линкове",
+       "text": "prev и next пазят и q, и size"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит на хартия: имаш 7 филма и size=3. Колко страници са това? Колко филма има на последната? Запиши отговора си и после го сравни с въпроса долу."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш 7 филма и size=3. Колко са страниците и колко филма има на последната?",
+       "a": "Страниците са (7 + 3 - 1) // 3 = 3. Първите две имат по 3 филма, а третата има 1."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Каталог с търсене и страници",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка, отвори терминал в нея и инсталирай пакетите. Ако имаш виртуална среда за проекта, активирай я преди това."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install fastapi uvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Създай файл movies.py. Постави в него двата блока един след друг."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\nMOVIES = [\n    {\"id\": 1, \"title\": \"Night Train\", \"year\": 1998},\n    {\"id\": 2, \"title\": \"Silent Lake\", \"year\": 2005},\n    {\"id\": 3, \"title\": \"Night Shift\", \"year\": 2012},\n    {\"id\": 4, \"title\": \"Red Garden\", \"year\": 2019},\n    {\"id\": 5, \"title\": \"The Last Night\", \"year\": 2021},\n    {\"id\": 6, \"title\": \"Blue River\", \"year\": 2001},\n    {\"id\": 7, \"title\": \"Night Market\", \"year\": 2016},\n]"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/api/v1/movies\")\ndef list_movies(\n    q: str = \"\",\n    page: int = Query(1, ge=1),\n    size: int = Query(3, ge=1, le=50),\n):\n    found = [m for m in MOVIES if q.lower() in m[\"title\"].lower()]\n    total = len(found)\n    pages = (total + size - 1) // size\n    start = (page - 1) * size\n    return {\n        \"items\": found[start:start + size],\n        \"page\": page,\n        \"size\": size,\n        \"total\": total,\n        \"pages\": pages,\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nq: str = \"\" е текстът за търсене. Ако липсва в адреса, е празен низ. Празният низ се съдържа във всяко заглавие, затова излизат всички филми.\nQuery(1, ge=1) значи стойност по подразбиране 1 и най-малко 1.\nQuery(3, ge=1, le=50) позволява size от 1 до 50. Тук по подразбиране е 3, за да се виждат страниците и с малко данни.\nq.lower() и title.lower() правят търсенето независимо от главни и малки букви.\ntotal брои намерените филми, а не всички.\nfound[start:start + size] взима една страница. Ако start е след края, резултатът е празен списък без грешка."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn movies:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Отвори в браузъра http://127.0.0.1:8000/api/v1/movies?q=night&size=2. Ще получиш следното (тук е подредено на редове):"
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"items\": [\n    {\"id\": 1, \"title\": \"Night Train\", \"year\": 1998},\n    {\"id\": 3, \"title\": \"Night Shift\", \"year\": 2012}\n  ],\n  \"page\": 1,\n  \"size\": 2,\n  \"total\": 4,\n  \"pages\": 2\n}"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави &page=2 в края на адреса. Трябва да излязат филмите с id 5 и 7. После опитай q=NIGHT. Резултатът е същият."
+    }
+   ]
+  },
+  {
+   "title": "Готови адреси за напред и назад",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега клиентът сглобява адреса на следващата страница на ръка. По-удобно е сървърът да му го даде. Трябват три промени в movies.py.\nПромяна 1: добави този ред най-горе във файла."
+    },
+    {
+     "type": "code",
+     "text": "from urllib.parse import urlencode"
+    },
+    {
+     "type": "text",
+     "text": "Промяна 2: добави функцията след списъка MOVIES и преди @app.get."
+    },
+    {
+     "type": "code",
+     "text": "def make_link(q: str, page: int, size: int) -> str:\n    params: dict = {\"page\": page, \"size\": size}\n    if q:\n        params[\"q\"] = q\n    return \"/api/v1/movies?\" + urlencode(params)"
+    },
+    {
+     "type": "text",
+     "text": "urlencode е от стандартната библиотека на Python. Превръща речник в низ като page=2&size=2&q=night. Кодира и интервалите и специалните знаци, така че адресът остава валиден. if q: добавя търсенето само когато не е празно.\nПромяна 3: замени return в list_movies с този код. Отстъпът е 4 интервала, колкото е в цялата функция."
+    },
+    {
+     "type": "code",
+     "text": "    prev_link = make_link(q, page - 1, size) if page > 1 else None\n    next_link = make_link(q, page + 1, size) if page < pages else None\n    return {\n        \"items\": found[start:start + size],\n        \"page\": page,\n        \"size\": size,\n        \"total\": total,\n        \"pages\": pages,\n        \"links\": {\"prev\": prev_link, \"next\": next_link},\n    }"
+    },
+    {
+     "type": "text",
+     "text": "prev_link има стойност само след първата страница. next_link има стойност само когато page е по-малко от pages. Иначе стойността е None, а в JSON това излиза като null.\nЗапази файла. Заради --reload сървърът се рестартира без твоя намеса. Отвори пак /api/v1/movies?q=night&size=2. В края на отговора вече има:"
+    },
+    {
+     "type": "code",
+     "text": "\"links\": {\n  \"prev\": null,\n  \"next\": \"/api/v1/movies?page=2&size=2&q=night\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: копирай стойността на next след http://127.0.0.1:8000 и я отвори. Сега prev сочи към страница 1, а next е null.\nОпит 2: отвори ?q=zzz. Получаваш items [], total 0, pages 0 и два пъти null. Това е нормален отговор с код 200."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо make_link получава и q, а не само page и size?",
+       "a": "Следващата страница трябва да е от същото търсене. Без q клиентът ще получи втора страница от всички филми."
+      },
+      {
+       "q": "Какво става с next, ако вместо page < pages напишеш page <= pages?",
+       "a": "На последната страница ще излезе next към страница, която е празна. Клиентът ще прави излишна заявка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: филтър по година",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави параметър min_year. Когато е подаден, остават само филмите от тази година или по-нови. Изисквания:\n1. min_year е цяло число, по подразбиране 0, и не може да е отрицателно.\n2. Работи заедно с q.\n3. Линковете prev и next го пазят.\nОчакван резултат: при ?min_year=2010&size=2 излизат филмите с id 3 и 4, total е 4, pages е 2.\nПодсказка: промените са на три места: параметрите, филтъра и make_link.\nОпитай преди да прочетеш решението. Първо замени make_link:"
+    },
+    {
+     "type": "code",
+     "text": "def make_link(q: str, min_year: int, page: int, size: int) -> str:\n    params: dict = {\"page\": page, \"size\": size}\n    if q:\n        params[\"q\"] = q\n    if min_year:\n        params[\"min_year\"] = min_year\n    return \"/api/v1/movies?\" + urlencode(params)"
+    },
+    {
+     "type": "text",
+     "text": "После замени целия ендпойнт:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/api/v1/movies\")\ndef list_movies(\n    q: str = \"\",\n    min_year: int = Query(0, ge=0),\n    page: int = Query(1, ge=1),\n    size: int = Query(3, ge=1, le=50),\n):\n    found = [\n        m for m in MOVIES\n        if q.lower() in m[\"title\"].lower() and m[\"year\"] >= min_year\n    ]\n    total = len(found)\n    pages = (total + size - 1) // size\n    start = (page - 1) * size\n    prev_link = make_link(q, min_year, page - 1, size) if page > 1 else None\n    next_link = make_link(q, min_year, page + 1, size) if page < pages else None\n    return {\n        \"items\": found[start:start + size],\n        \"page\": page, \"size\": size, \"total\": total, \"pages\": pages,\n        \"links\": {\"prev\": prev_link, \"next\": next_link},\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Двете условия са свързани с and, затова филмът трябва да изпълни и двете. При min_year=0 всяка година минава.\nОтвори ?q=night&min_year=2010&size=2. Излизат Night Shift и The Last Night, total е 3, а next е /api/v1/movies?page=2&size=2&q=night&min_year=2010.\nНов параметър с стойност по подразбиране не чупи старите клиенти. Заявките без min_year връщат същото като преди, затова оставаш във v1."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва import на urlencode. Сървърът тръгва, но при заявка браузърът показва Internal Server Error. Причината е в терминала, в последния ред:"
+    },
+    {
+     "type": "code",
+     "text": "NameError: name 'urlencode' is not defined"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави from urllib.parse import urlencode най-горе. При грешка 500 винаги чети терминала.\nГрешка 2: пускаш uvicorn от друга папка или името на файла е различно."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:    Error loading ASGI app. Could not import module \"movies\"."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери с ls, че movies.py е в текущата папка. В movies:app частта преди двоеточието е името на файла без .py, а след него е името на променливата.\nГрешка 3: page=0 в адреса. Отговорът е с код 422:"
+    },
+    {
+     "type": "code",
+     "text": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"page\"],\n\"msg\":\"Input should be greater than or equal to 1\",\n\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+    },
+    {
+     "type": "text",
+     "text": "Това е проверката от Query и тя работи правилно. loc показва кой параметър е сгрешен, а msg казва какво се очаква. Оправя се заявката, а не сървърът. Този вид на съобщението е от Pydantic 2. По-стара версия изписва текста различно.\nГрешка 4: линк без филтъра. Няма съобщение за грешка, затова се пропуска лесно. Ако make_link не добавя q, next става /api/v1/movies?page=2&size=2. Той връща Night Shift и Red Garden, въпреки че търсиш night. Оправяне: тествай с отваряне на next и провери дали резултатите отговарят на търсенето."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сървърът върна 500. Къде гледаш първо?",
+       "a": "В терминала, където върви uvicorn. Там е traceback-ът, а последният му ред казва вида на грешката."
+      },
+      {
+       "q": "Каква е разликата между отговора при page=0 и при page=100 в този каталог?",
+       "a": "page=0 нарушава ge=1 и дава 422. page=100 е валидно число, затова отговорът е 200 с празен списък items."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в links още два адреса: first (страница 1) и last (страница pages). Те трябва да пазят q и min_year. Когато няма резултати (pages е 0), и двата да са null. Провери с ?q=night&size=3: last трябва да сочи към страница 2. Отвори го и виж, че там има точно един филм."
+}

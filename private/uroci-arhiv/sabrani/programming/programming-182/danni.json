@@ -1,0 +1,74 @@
+{
+ "id": "programming-182",
+ "title": "Роли и права (RBAC)",
+ "course": "programming",
+ "words": 1040,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "Role-based access control",
+   "url": "https://en.wikipedia.org/wiki/Role-based_access_control",
+   "used": true
+  },
+  {
+   "title": "Authentication Vs Authorization - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/computer-networks/difference-between-authentication-and-authorization/",
+   "used": true
+  },
+  {
+   "title": "Authentication vs. Authorization | Okta",
+   "url": "https://www.okta.com/identity-101/authentication-vs-authorization/",
+   "used": true
+  },
+  {
+   "title": "403 Forbidden - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/403",
+   "used": true
+  },
+  {
+   "title": "Access control",
+   "url": "https://en.wikipedia.org/wiki/Access_control",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "elevator-panel",
+   "caption": "Копчета за етаж, които показват как различни роли имат достъп до различни нива.",
+   "search": "Elevator",
+   "by": "Raysonho @ Open Grid Scheduler / Grid Engine",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:DestinationDispatchElevator.jpg"
+  },
+  {
+   "id": "turnstile",
+   "caption": "Вратичка, която пропуска само тези с валиден талон, подобно на проверка на права.",
+   "search": "Turnstile",
+   "by": "Russell Bernice",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:NYCS_museum_turnstiles.jpg"
+  },
+  {
+   "id": "badge-holder",
+   "caption": "Държач за значка, който идентифицира ролята на човека в системата.",
+   "search": "Badge holder",
+   "by": "Bjengles3",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:GeneseeDABadge.jpg"
+  },
+  {
+   "id": "file-cabinet",
+   "caption": "Чекмеджета с документи, където достъпът е ограничен до определени служители.",
+   "search": "File cabinet",
+   "by": "Bureau of Labor Statistics",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Filing_clerk_-_1992_-_BLS.png"
+  }
+ ],
+ "sentences": []
+}

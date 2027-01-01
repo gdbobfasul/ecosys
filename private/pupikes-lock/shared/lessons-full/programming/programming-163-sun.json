@@ -1,0 +1,176 @@
+{
+ "id": "programming-163-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: обхват, промени, стара версия",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи са на чист Python. За всяка направи отделен файл и го пусни с python ime_na_faila.py. Опитай преди да отвориш следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (лесна): кои записи се виждат\nНапиши функция show_range(total, page, size), която връща текст като „Показани 11–20 от 23“. Ако на страницата няма записи, върни „Няма записи на тази страница (общо N)“. Провери с total=23 и size=10 за страници 1, 3 и 4, после с total=0.\nПодсказка: първо сметни колко записа са прескочени. Последният номер не може да е по-голям от total. За това помага min."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: счупваща ли е промяната\nДаден е примерен отговор от старата версия на API за рецепти и примерен отговор от новата. Напиши breaking_changes(old, new), която връща списък с проблемите: липсващо поле или сменен тип. Новите полета не са проблем.\nПриемерни данни: старият отговор е {\"id\": 7, \"title\": \"Soup\", \"minutes\": 30}.\nПодсказка: обхождай полетата на стария отговор, а не на новия. Типът на стойност се взима с type()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: една база, стар договор\nВътре в програмата песента вече се пази така: {\"id\": 1, \"title\": \"Rain\", \"artist\": {\"name\": \"Mira\", \"country\": \"BG\"}, \"seconds\": 185}. Клиентите на v1 очакват artist да е низ, а duration да е текст от вида „3:05“. Напиши to_v1(song).\nПодсказка: divmod(185, 60) връща минутите и оставащите секунди. Секундите трябва винаги да са с две цифри."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "def show_range(total: int, page: int, size: int) -> str:\n    start = (page - 1) * size\n    if start >= total:\n        return f\"Няма записи на тази страница (общо {total})\"\n    end = min(start + size, total)\n    return f\"Показани {start + 1}–{end} от {total}\"\n\nprint(show_range(23, 1, 10))\nprint(show_range(23, 3, 10))\nprint(show_range(23, 4, 10))\nprint(show_range(0, 1, 10))"
+    },
+    {
+     "type": "code",
+     "text": "Показани 1–10 от 23\nПоказани 21–23 от 23\nНяма записи на тази страница (общо 23)\nНяма записи на тази страница (общо 0)"
+    },
+    {
+     "type": "text",
+     "text": "start е индекс и брои от 0, а хората броят от 1. Затова в текста е start + 1. Без него първата страница ще пише „0–10“. min пази последната страница да не покаже 30 вместо 23.\nЗадача 2:"
+    },
+    {
+     "type": "code",
+     "text": "def breaking_changes(old: dict, new: dict) -> list[str]:\n    problems = []\n    for key, value in old.items():\n        if key not in new:\n            problems.append(f\"липсва поле: {key}\")\n        elif type(new[key]) is not type(value):\n            problems.append(f\"сменен тип: {key}\")\n    return problems\n\nv1 = {\"id\": 7, \"title\": \"Soup\", \"minutes\": 30}\nprint(breaking_changes(v1, {\"id\": 7, \"title\": \"Soup\", \"minutes\": 30, \"vegan\": True}))\nprint(breaking_changes(v1, {\"id\": 7, \"name\": \"Soup\", \"minutes\": \"30\"}))"
+    },
+    {
+     "type": "code",
+     "text": "[]\n['липсва поле: title', 'сменен тип: minutes']"
+    },
+    {
+     "type": "text",
+     "text": "Преименуването title на name се вижда като липсващо поле. Функцията проверява само първото ниво и само формата. Тя няма да хване смяна на смисъла, например minutes вече да значи часове.\nЗадача 3:"
+    },
+    {
+     "type": "code",
+     "text": "def to_v1(song: dict) -> dict:\n    minutes, seconds = divmod(song[\"seconds\"], 60)\n    return {\n        \"id\": song[\"id\"],\n        \"title\": song[\"title\"],\n        \"artist\": song[\"artist\"][\"name\"],\n        \"duration\": f\"{minutes}:{seconds:02d}\",\n    }\n\nsong = {\"id\": 1, \"title\": \"Rain\",\n        \"artist\": {\"name\": \"Mira\", \"country\": \"BG\"}, \"seconds\": 185}\nprint(to_v1(song))"
+    },
+    {
+     "type": "code",
+     "text": "{'id': 1, 'title': 'Rain', 'artist': 'Mira', 'duration': '3:05'}"
+    },
+    {
+     "type": "text",
+     "text": ":02d допълва с нула до две цифри. Опит: махни 02d и остави само {seconds}. Ще излезе 3:5. Такава функция ти позволява да сменяш вътрешните данни, без клиентите на v1 да усетят."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: типове, изтриване, курсор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: един тип за всяка страница (TypeScript)\nВ проект с Vite напиши интерфейс Page<T> с полета items, page, size и total. Напиши функция summary, която приема Page<T> и връща текст като „Страница 1 от 3 (записи тук: 2), има още“. На последната страница накрая да пише „край“. Изпробвай я с рецепти (низове) и с числа.\nПодсказка: items е от тип T[]. Броят на страниците се смята с Math.ceil."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: какво прави едно изтриване\nИмаш id-та от 1 до 6 и по 3 на страница. Клиентът взима първата страница. После някой изтрива id 2. Напиши by_offset(ids, offset, limit) и after_id(ids, last_id, limit). Сравни каква втора страница дават двете.\nПодсказка: by_offset е едно изрязване. after_id първо оставя само по-големите от last_id, после взима limit от тях. Преди да пуснеш кода, предположи кое id ще изчезне."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 (трудна): чат от най-новото към най-старото\nНаправи GET /api/v1/messages със 7 съобщения. Първо идват най-новите (с най-голямо id). Параметрите са cursor (по желание) и limit (по подразбиране 3, от 1 до 20). Отговорът съдържа items, next_cursor и has_more. Курсорът е id на последното върнато съобщение, кодирано с base64. При невалиден курсор върни 400.\nПодсказка: редът е низходящ, затова следващата страница съдържа id по-малки от курсора. Грешките при декодиране тук са ValueError или негови наследници."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Постави кода в src/main.ts на мястото на старото съдържание, пусни npm run dev, отвори адреса и после конзолата с F12."
+    },
+    {
+     "type": "code",
+     "text": "interface Page<T> {\n  items: T[];\n  page: number;\n  size: number;\n  total: number;\n}\n\nfunction summary<T>(data: Page<T>): string {\n  const pages = Math.ceil(data.total / data.size);\n  const more = data.page < pages ? \"има още\" : \"край\";\n  return `Страница ${data.page} от ${pages} (записи тук: ${data.items.length}), ${more}`;\n}\n\nconst recipes: Page<string> = { items: [\"Боб\", \"Мусака\"], page: 1, size: 2, total: 5 };\nconst numbers: Page<number> = { items: [9], page: 3, size: 4, total: 9 };\nconsole.log(summary(recipes));\nconsole.log(summary(numbers));"
+    },
+    {
+     "type": "code",
+     "text": "Страница 1 от 3 (записи тук: 2), има още\nСтраница 3 от 3 (записи тук: 1), край"
+    },
+    {
+     "type": "text",
+     "text": "T е типът на един запис, затова интерфейсът става за всякакви списъци. Опит: напиши total: \"5\". Редакторът показва Type 'string' is not assignable to type 'number'. Оправя се с число без кавички.\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "def by_offset(ids: list[int], offset: int, limit: int) -> list[int]:\n    return ids[offset:offset + limit]\n\ndef after_id(ids: list[int], last_id: int, limit: int) -> list[int]:\n    return [i for i in ids if i > last_id][:limit]\n\nids = [1, 2, 3, 4, 5, 6]\nfirst = by_offset(ids, 0, 3)\nids.remove(2)\nprint(\"първа:\", first)\nprint(\"offset:\", by_offset(ids, 3, 3))\nprint(\"cursor:\", after_id(ids, first[-1], 3))"
+    },
+    {
+     "type": "code",
+     "text": "първа: [1, 2, 3]\noffset: [5, 6]\ncursor: [4, 5, 6]"
+    },
+    {
+     "type": "text",
+     "text": "След изтриването id 4 се мести на позиция, която offset прескача. Курсорът помни стойността 3 и продължава след нея.\nЗадача 6: файл chat.py от двата блока, после uvicorn chat:app --reload. Нужен е Python 3.10 или по-нов заради str | None."
+    },
+    {
+     "type": "code",
+     "text": "import base64\nfrom fastapi import FastAPI, HTTPException, Query\n\napp = FastAPI()\nMESSAGES = [{\"id\": i, \"text\": f\"Съобщение {i}\"} for i in range(1, 8)]\n\ndef encode(last_id: int) -> str:\n    return base64.urlsafe_b64encode(str(last_id).encode()).decode()\n\ndef decode(cursor: str) -> int:\n    try:\n        return int(base64.urlsafe_b64decode(cursor.encode()).decode())\n    except ValueError:\n        raise HTTPException(status_code=400, detail=\"Невалиден cursor\")"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/api/v1/messages\")\ndef list_messages(cursor: str | None = None,\n                  limit: int = Query(3, ge=1, le=20)):\n    newest = sorted(MESSAGES, key=lambda m: m[\"id\"], reverse=True)\n    if cursor is not None:\n        last_id = decode(cursor)\n        newest = [m for m in newest if m[\"id\"] < last_id]\n    items = newest[:limit]\n    has_more = len(newest) > limit\n    next_cursor = encode(items[-1][\"id\"]) if has_more else None\n    return {\"items\": items, \"next_cursor\": next_cursor, \"has_more\": has_more}"
+    },
+    {
+     "type": "text",
+     "text": "Отвори /api/v1/messages. Идват 7, 6, 5 и next_cursor \"NQ==\". С ?cursor=NQ== идват 4, 3, 2 и \"Mg==\". С ?cursor=Mg== остава 1, has_more е false. С ?cursor=abc получаваш 400 и {\"detail\":\"Невалиден cursor\"}. Без try и except същата заявка би дала 500."
+    }
+   ]
+  },
+  {
+   "title": "Провери какво остана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към съответната задача и промени числата в кода."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "total=23, size=10, page=3. Кои поредни номера се виждат?",
+       "a": "От 21 до 23. Прескачат се (3 - 1) * 10 = 20 записа, а краят е по-малкото от 30 и 23."
+      },
+      {
+       "q": "В новата версия има всички стари полета със същите типове и едно ново. Нужна ли е v2?",
+       "a": "Обикновено не. Старите клиенти пренебрегват новото поле. Изключение е клиент, който отхвърля непознати полета, или смяна на смисъла на старо поле."
+      },
+      {
+       "q": "Защо функция като to_v1 е полезна?",
+       "a": "Вътрешните данни могат да се променят, а отговорът на v1 остава със същите имена и типове."
+      },
+      {
+       "q": "Какво означава T в Page<T>?",
+       "a": "Това е типов параметър. Той казва какви са елементите в items и се избира при използване, например Page<string>."
+      },
+      {
+       "q": "Изтрит е запис от вече прочетена страница. Какво става при offset пагинация?",
+       "a": "Следващите записи се изместват с една позиция напред и един от тях се пропуска."
+      },
+      {
+       "q": "При низходящ ред по id кое условие дава следващата страница след курсора?",
+       "a": "id < last_id. Следващите записи са по-стари, тоест с по-малко id."
+      },
+      {
+       "q": "Защо невалиден курсор трябва да дава 400, а не 500?",
+       "a": "Грешката е в заявката на клиента. 500 значи, че сървърът се е провалил, и насочва търсенето на грешно място."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в chat.py втора версия GET /api/v2/messages. Всяко съобщение в нея има и поле author с низ по твой избор. Отговорът на v1 трябва да остане точно какъвто беше. Не копирай логиката за курсора: изнеси я в обща функция, която приема списък, cursor и limit. Провери двата адреса с ?limit=2 и премини по next_cursor до края."
+}

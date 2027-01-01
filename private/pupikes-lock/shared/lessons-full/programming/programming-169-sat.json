@@ -1,0 +1,268 @@
+{
+ "id": "programming-169-sat",
+ "slides": [
+  {
+   "title": "Номерирани страници: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В каталога имаше бутони „предишна“ и „следваща“. Сега ще направиш лента с номера: 1 2 3 4 5. С един клик отиваш направо на избрана страница. Адресът се обновява, а бутонът „Назад“ на браузъра връща предишната страница. Примерът е списък с настолни игри.\nСървър днес не ти трябва. Ролята на API играе една асинхронна функция с данни в паметта. Тя приема page и limit и връща страница с метаданни, точно както прави истинско API."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Пропуснати записи: (page - 1) * limit.",
+      "Брой страници: Math.ceil(total / limit).",
+      "Параметрите в адреса са текст. Превръщаш ги в число и ги проверяваш.",
+      "history.pushState сменя адреса без презареждане.",
+      "Събитието popstate идва при „Назад“ и „Напред“. Тогава четеш адреса и рисуваш отново."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клик върху номер",
+       "text": "Например бутон 3"
+      },
+      {
+       "title": "Нов адрес",
+       "text": "pushState записва ?page=3"
+      },
+      {
+       "title": "Четене",
+       "text": "Номерът се взема от адреса"
+      },
+      {
+       "title": "Заявка",
+       "text": "getGames връща страницата"
+      },
+      {
+       "title": "Рисуване",
+       "text": "Списъкът и бутоните се обновяват"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Важната идея: адресът е единственото място, където пазиш коя страница гледаш. Всичко на екрана се рисува според него. Така кликът, презареждането, споделената връзка и бутонът „Назад“ минават по един и същ път.\nСъздай нов проект. Напиши командите една по една в терминала. Ако инсталаторът пита дали да инсталира и стартира веднага, избери „No“, за да изпълниш следващите редове ръчно."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest page-numbers -- --template vanilla-ts\ncd page-numbers\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Накрая в терминала излиза локален адрес, обикновено http://localhost:5173/. Отвори го в браузъра. Виждаш началната страница на Vite. Остави терминала да работи и отвори папката на проекта в редактора."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо номерът на страницата стои в адреса, а не само в променлива?",
+       "a": "Променливата изчезва при презареждане и не пътува с връзката. Адресът остава, може да се копира и участва в историята на браузъра."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Данните и функцията, която връща една страница",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката src създай нов файл api.ts. Сложи в него двата блока един под друг. Първият описва типовете и прави 23 игри."
+    },
+    {
+     "type": "code",
+     "text": "export interface Game {\n  id: number;\n  title: string;\n}\n\nexport interface GamePage {\n  items: Game[];\n  page: number;\n  pages: number;\n  total: number;\n}\n\nconst games: Game[] = Array.from({ length: 23 }, (_, i) => ({\n  id: i + 1,\n  title: `Игра ${i + 1}`,\n}));"
+    },
+    {
+     "type": "code",
+     "text": "export async function getGames(page: number, limit: number): Promise<GamePage> {\n  const total = games.length;\n  const pages = Math.max(1, Math.ceil(total / limit));\n  const safePage = Math.min(Math.max(page, 1), pages);\n  const start = (safePage - 1) * limit;\n  const items = games.slice(start, start + limit);\n  return { items, page: safePage, pages, total };\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ninterface Game описва една игра: номер и заглавие.\ninterface GamePage описва отговора: игрите от страницата, номера ѝ, броя страници и общия брой игри.\nArray.from прави масив с 23 елемента. Параметърът i започва от 0, затова пишем i + 1. Знакът _ е за параметър, който не ни трябва.\nexport позволява друг файл да използва типа или функцията. Масивът games няма export и остава скрит, както данните в сървър.\nMath.ceil закръгля нагоре: 23 / 5 е 4.6, значи страниците са 5. Math.max(1, …) пази поне една страница, дори при празен списък.\nsafePage вкарва номера в границите от 1 до pages. Заявка за страница 99 дава страница 5.\nslice(start, end) копира елементите от start до end, без самия end. При страница 2 и limit 5 това са позиции от 5 до 9, тоест игри от 6 до 10."
+    },
+    {
+     "type": "text",
+     "text": "Тази функция още не се вижда на екрана. Малък опит: изтрий всичко в src/main.ts, напиши реда по-долу и отвори конзолата с F12."
+    },
+    {
+     "type": "code",
+     "text": "import { getGames } from './api';\n\ngetGames(5, 5).then((data) => console.log(data.items.length, data.pages));"
+    },
+    {
+     "type": "text",
+     "text": "В конзолата излиза 3 5. Петата страница има само 3 игри, а страниците са общо 5. Смени първото число на 99 и запази файла. Резултатът пак е 3 5, защото номерът е ограничен до последната страница."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко игри връща getGames(3, 10) и кои са те?",
+       "a": "Три: Игра 21, 22 и 23. Пропускат се (3 - 1) * 10 = 20 записа, а остават само 3."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Списъкът, бутоните с номера и адресът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега изтрий всичко в src/main.ts. Сложи следващите три блока един под друг, в същия файл. Запази чак след третия."
+    },
+    {
+     "type": "code",
+     "text": "import { getGames } from './api';\nimport type { GamePage } from './api';\n\nconst LIMIT = 5;\nconst app = document.querySelector<HTMLDivElement>('#app')!;\n\napp.innerHTML = `\n  <h1>Настолни игри</h1>\n  <p id='info'></p>\n  <ul id='list'></ul>\n  <nav id='pager'></nav>\n`;\n\nconst info = document.querySelector<HTMLParagraphElement>('#info')!;\nconst list = document.querySelector<HTMLUListElement>('#list')!;\nconst pager = document.querySelector<HTMLElement>('#pager')!;\n\nfunction readPage(): number {\n  const params = new URLSearchParams(window.location.search);\n  const page = Number(params.get('page'));\n  return Number.isInteger(page) && page >= 1 ? page : 1;\n}"
+    },
+    {
+     "type": "code",
+     "text": "function goTo(page: number): void {\n  const url = new URL(window.location.href);\n  url.searchParams.set('page', String(page));\n  window.history.pushState(null, '', url);\n  show();\n}\n\nfunction renderPager(data: GamePage): void {\n  pager.innerHTML = '';\n  for (let n = 1; n <= data.pages; n++) {\n    const button = document.createElement('button');\n    button.textContent = String(n);\n    button.disabled = n === data.page;\n    button.addEventListener('click', () => goTo(n));\n    pager.append(button);\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "async function show(): Promise<void> {\n  const data = await getGames(readPage(), LIMIT);\n  info.textContent = `Страница ${data.page} от ${data.pages}, общо ${data.total}`;\n  list.innerHTML = '';\n  for (const game of data.items) {\n    const item = document.createElement('li');\n    item.textContent = game.title;\n    list.append(item);\n  }\n  renderPager(data);\n}\n\nwindow.addEventListener('popstate', () => show());\nshow();"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport взема функцията, а import type взема само типа.\nУдивителният знак след querySelector казва на TypeScript, че елементът със сигурност съществува.\nreadPage чете page от адреса. Ако параметър липсва, get връща null, а Number(null) е 0. Тогава функцията дава 1. Текст като abc става NaN и пак дава 1.\ngoTo прави копие на текущия адрес, сменя само page, записва адреса в историята и рисува.\nrenderPager изчиства лентата и прави по един бутон за всяка страница. Бутонът за текущата е изключен.\nshow взема данните и рисува текста, списъка и бутоните. textContent показва стойността като обикновен текст.\nПоследните два реда: реакция при „Назад“ и първо рисуване."
+    },
+    {
+     "type": "text",
+     "text": "На екрана виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "Настолни игри\nСтраница 1 от 5, общо 23\n• Игра 1\n• Игра 2\n• Игра 3\n• Игра 4\n• Игра 5\n[1] [2] [3] [4] [5]"
+    },
+    {
+     "type": "text",
+     "text": "Опитай: натисни 3. Адресът завършва на ?page=3 и виждаш игри от 11 до 15. Натисни „Назад“ и се връщаш на първата страница. После напиши ръчно ?page=99 и натисни Enter: излиза страница 5."
+    }
+   ]
+  },
+  {
+   "title": "Промяна от теб: колко игри на страница",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави падащо меню с два избора: 5 или 10 игри на страница. Изисквания:\n1. Изборът се записва в адреса като limit.\n2. При смяна на limit се връщаш на страница 1.\n3. След презареждане менюто показва правилната стойност.\n4. Всяка друга стойност на limit се приема за 5.\nОпитай самостоятелно 7–8 минути. Подсказка: readLimit прилича на readPage, а менюто има събитие change."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо изтрий реда const LIMIT = 5; и на негово място сложи функцията:"
+    },
+    {
+     "type": "code",
+     "text": "function readLimit(): number {\n  const params = new URLSearchParams(window.location.search);\n  return params.get('limit') === '10' ? 10 : 5;\n}"
+    },
+    {
+     "type": "text",
+     "text": "После в app.innerHTML добави менюто под реда с h1:"
+    },
+    {
+     "type": "code",
+     "text": "  <select id='limit'>\n    <option value='5'>5 на страница</option>\n    <option value='10'>10 на страница</option>\n  </select>"
+    },
+    {
+     "type": "text",
+     "text": "Под реда const pager добави:"
+    },
+    {
+     "type": "code",
+     "text": "const select = document.querySelector<HTMLSelectElement>('#limit')!;\n\nselect.addEventListener('change', () => {\n  const url = new URL(window.location.href);\n  url.searchParams.set('limit', select.value);\n  url.searchParams.set('page', '1');\n  window.history.pushState(null, '', url);\n  show();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Накрая замени първия ред в show с тези три:"
+    },
+    {
+     "type": "code",
+     "text": "  const limit = readLimit();\n  select.value = String(limit);\n  const data = await getGames(readPage(), limit);"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: readLimit допуска само две стойности, затова никой не може да поиска 100000 записа от адреса. Редът select.value = String(limit) нагласява менюто според адреса, включително след „Назад“. Страницата се връща на 1, защото при нов размер старият номер сочи към други игри.\nПри 10 на страница виждаш „Страница 1 от 3, общо 23“ и три бутона. goTo сменя само page, така че limit остава в адреса."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Адресът е ?limit=10&page=3. Какво виждаш?",
+       "a": "Игра 21, Игра 22 и Игра 23, менюто показва 10, а бутон 3 е изключен."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: типът е внесен като обикновена стойност."
+    },
+    {
+     "type": "code",
+     "text": "import { getGames, GamePage } from './api';"
+    },
+    {
+     "type": "text",
+     "text": "Редакторът показва това съобщение:"
+    },
+    {
+     "type": "code",
+     "text": "'GamePage' is a type and must be imported using a type-only import\nwhen 'verbatimModuleSyntax' is enabled."
+    },
+    {
+     "type": "text",
+     "text": "В конзолата на браузъра може да видиш и че модулът не предоставя export с име GamePage. Причината: интерфейсът съществува само за TypeScript и изчезва от готовия JavaScript. Оправяне: отделен ред import type { GamePage } from './api';"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: подаваш число там, където се чака текст."
+    },
+    {
+     "type": "code",
+     "text": "url.searchParams.set('page', page);\n// Argument of type 'number' is not assignable to parameter of type 'string'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: String(page). Внимавай: npm run dev маха типовете, без да ги проверява, затова страницата може да работи въпреки грешката. Гледай червените подчертавания в редактора и пускай проверка с npm run build."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Адресът се сменя, а списъкът стои: липсва show() след pushState.",
+      "„Назад“ сменя адреса, а екранът стои: липсва слушателят за popstate.",
+      "Бутоните се трупат при всеки клик: липсва pager.innerHTML = ''.",
+      "Празна страница и грешка за null в конзолата: id в querySelector се различава от id в HTML."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: сложи // пред реда с popstate. Натисни 2, после 4, после „Назад“. Адресът показва ?page=2, а на екрана още са игрите от страница 4. Махни // и пробвай пак."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в обработчика на popstate не викаш goTo?",
+       "a": "goTo прави pushState и добавя нов запис в историята. Това разваля „Назад“ и „Напред“. При popstate адресът вече е сменен, затова стига show()."
+      },
+      {
+       "q": "Защо readPage проверява с Number.isInteger?",
+       "a": "За да отхвърли NaN и дробни числа като 2.5. Страница с такъв номер няма."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към лентата бутони „Първа“ и „Последна“. „Първа“ трябва да е изключен на страница 1, а „Последна“ на последната страница. Използвай goTo. Провери с 5 и с 10 на страница, че адресът се обновява и „Назад“ работи."
+}

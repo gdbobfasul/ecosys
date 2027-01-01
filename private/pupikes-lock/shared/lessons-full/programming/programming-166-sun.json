@@ -1,0 +1,230 @@
+{
+ "id": "programming-166-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: размери, имена и проверка в браузъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи в нова папка. За всяка задача направи отделен файл. Първо опитай без да гледаш решението. Сравнявай изхода ред по ред. Инсталирай пакетите за задачите със сървър:"
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install fastapi python-multipart httpx"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (лесна). Размер, който се чете лесно.\nНапиши в t1.py функция human_size(n), която получава брой байтове и връща низ. Под 1024 връща байтове, например 500 B. Под 1 MB връща килобайти с един знак след точката. Иначе връща мегабайти.\nИзпиши резултата за 500, 1536 и 3 * 1024 * 1024.\nПодсказка: две проверки с if и форматиране :.1f в f-низ."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2 (лесна). Разширение без изненади.\nНапиши в t2.py функция get_ext(name), която връща разширението с малки букви. Ако в името няма точка, връща празен низ. Провери с Notes.TXT, backup.tar.gz и README.\nПодсказка: rsplit(\".\", 1) реже само при последната точка. lower() прави буквите малки."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3 (средна). Проверка на файл преди изпращане, на TypeScript.\nНапиши в check.ts interface FileInfo с полета name, size и type. Напиши функция checkFile, която връща текст на грешка или null. Разрешени са application/pdf и text/plain. Лимитът е 1 MB. Провери с три обекта: добър PDF, ZIP файл и твърде голям текстов файл.\nПодсказка: връщаният тип е string | null. За търсене в масив ползвай indexOf, който връща -1, когато няма съвпадение."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "def human_size(n: int) -> str:\n    if n < 1024:\n        return f\"{n} B\"\n    if n < 1024 * 1024:\n        return f\"{n / 1024:.1f} KB\"\n    return f\"{n / (1024 * 1024):.1f} MB\"\n\n\nfor n in [500, 1536, 3 * 1024 * 1024]:\n    print(human_size(n))"
+    },
+    {
+     "type": "code",
+     "text": "500 B\n1.5 KB\n3.0 MB"
+    },
+    {
+     "type": "text",
+     "text": "Редът на проверките е от малко към голямо. Всеки return спира функцията, затова не ти трябва else.\nЗадача 2:"
+    },
+    {
+     "type": "code",
+     "text": "def get_ext(name: str) -> str:\n    if \".\" not in name:\n        return \"\"\n    return name.rsplit(\".\", 1)[1].lower()\n\n\nfor name in [\"Notes.TXT\", \"backup.tar.gz\", \"README\"]:\n    print(name, \"->\", repr(get_ext(name)))"
+    },
+    {
+     "type": "code",
+     "text": "Notes.TXT -> 'txt'\nbackup.tar.gz -> 'gz'\nREADME -> ''"
+    },
+    {
+     "type": "text",
+     "text": "Типична грешка е да вземеш [1] без проверка за точка. При README списъкът има един елемент и получаваш IndexError: list index out of range. repr показва кавичките, за да се вижда празният низ.\nЗадача 3:"
+    },
+    {
+     "type": "code",
+     "text": "interface FileInfo {\n  name: string;\n  size: number;\n  type: string;\n}\n\nconst MAX = 1024 * 1024;\nconst ALLOWED: string[] = [\"application/pdf\", \"text/plain\"];\n\nfunction checkFile(file: FileInfo): string | null {\n  if (ALLOWED.indexOf(file.type) === -1) return \"Неразрешен тип\";\n  if (file.size > MAX) return \"Над 1 MB\";\n  return null;\n}\n\nconsole.log(checkFile({ name: \"a.pdf\", size: 2000, type: \"application/pdf\" }));\nconsole.log(checkFile({ name: \"b.zip\", size: 2000, type: \"application/zip\" }));\nconsole.log(checkFile({ name: \"c.txt\", size: 5000000, type: \"text/plain\" }));"
+    },
+    {
+     "type": "code",
+     "text": "npx -p typescript tsc check.ts\nnode check.js\n\nnull\nНеразрешен тип\nНад 1 MB"
+    },
+    {
+     "type": "text",
+     "text": "Тази проверка пести време на потребителя, защото грешката излиза веднага. Сървърът пак трябва да проверява, защото заявка може да се изпрати и без твоята страница."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: сървърът чете файловете",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук пробваш сървъра с TestClient. Не е нужно да стартираш uvicorn. Всеки файл се изпълнява с python и сам изпраща заявките. Един пробен файл се описва с три неща: име, байтове и тип."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4 (средна). Статистика за текстов файл.\nВ t4.py направи POST /stats. Той връща името, броя редове и броя думи. Ако байтовете не са UTF-8 текст, връща 400.\nПодсказка: decode(\"utf-8\") вдига UnicodeDecodeError. splitlines() дава редовете, а split() дава думите."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5 (средна). Среден успех от CSV.\nВ t5.py направи POST /grades. Файлът започва с ред name,grade, а всеки следващ ред е име и цяла оценка, разделени със запетая. Върни броя ученици и средната оценка. Ако след първия ред няма нищо, върни 400. Приеми, че редовете са написани правилно.\nПодсказка: splitlines()[1:] пропуска заглавния ред."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 (по-трудна). Общ лимит за няколко файла.\nВ t6.py направи POST /pack, който приема списък от файлове в полето files. Общият размер може да е най-много 100 байта. Малкият лимит е нарочен, за да тестваш лесно. Над него връщаш 413, иначе връщаш броя и общия размер.\nПодсказка: събирай дължините в променлива total вътре в цикъла."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7 (трудна). Запис на части с лимит.\nВ t7.py направи POST /clip. Чети файла на части по 64 KB и ги записвай в папка clips. Ако общият размер мине 1 MB, спри, изтрий недописания файл и върни 413. Провери с 200 000 байта и с 2 MB. Накрая изпиши колко нови файла има в папката.\nПодсказка: while chunk := await file.read(CHUNK). Изтриването е с os.remove, след като блокът with е затворил файла."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, File, HTTPException, UploadFile\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n@app.post(\"/stats\")\nasync def stats(file: UploadFile = File(...)):\n    data = await file.read()\n    try:\n        text = data.decode(\"utf-8\")\n    except UnicodeDecodeError:\n        raise HTTPException(400, \"Не е UTF-8 текст\")\n    return {\"name\": file.filename, \"lines\": len(text.splitlines()),\n            \"words\": len(text.split())}\n\nclient = TestClient(app)\nfor content in [b\"one two\\nthree\\n\", b\"\\xff\\xfe\\x00\"]:\n    r = client.post(\"/stats\", files={\"file\": (\"notes.txt\", content, \"text/plain\")})\n    print(r.status_code, r.json())"
+    },
+    {
+     "type": "code",
+     "text": "200 {'name': 'notes.txt', 'lines': 2, 'words': 3}\n400 {'detail': 'Не е UTF-8 текст'}"
+    },
+    {
+     "type": "text",
+     "text": "И двата файла се обявяват за text/plain. Само decode показва кой наистина е текст. За простота тук се чете целият файл. В истинско приложение сложи и лимит за размера.\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, File, HTTPException, UploadFile\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\n\n@app.post(\"/grades\")\nasync def grades(file: UploadFile = File(...)):\n    text = (await file.read()).decode(\"utf-8\")\n    marks = []\n    for line in text.splitlines()[1:]:\n        name, grade = line.split(\",\")\n        marks.append(int(grade))\n    if not marks:\n        raise HTTPException(400, \"Няма оценки\")\n    return {\"students\": len(marks), \"average\": sum(marks) / len(marks)}\n\nclient = TestClient(app)\nfor content in [b\"name,grade\\nMimi,5\\nIvo,6\\n\", b\"name,grade\\n\"]:\n    r = client.post(\"/grades\", files={\"file\": (\"g.csv\", content, \"text/csv\")})\n    print(r.status_code, r.json())"
+    },
+    {
+     "type": "code",
+     "text": "200 {'students': 2, 'average': 5.5}\n400 {'detail': 'Няма оценки'}"
+    },
+    {
+     "type": "text",
+     "text": "Без проверката if not marks празният списък води до ZeroDivisionError. Скобите в (await file.read()).decode са важни: първо чакаш байтовете, после ги превръщаш в текст.\nЗадача 6:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, File, HTTPException, UploadFile\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nLIMIT = 100\n\n@app.post(\"/pack\")\nasync def pack(files: list[UploadFile] = File(...)):\n    total = 0\n    for file in files:\n        total += len(await file.read(LIMIT + 1))\n        if total > LIMIT:\n            raise HTTPException(413, \"Общо над 100 байта\")\n    return {\"count\": len(files), \"total\": total}\n\nclient = TestClient(app)\nfor second in [30, 50]:\n    parts = [(\"files\", (\"a.txt\", b\"a\" * 60, \"text/plain\")),\n             (\"files\", (\"b.txt\", b\"b\" * second, \"text/plain\"))]\n    r = client.post(\"/pack\", files=parts)\n    print(r.status_code, r.json())"
+    },
+    {
+     "type": "code",
+     "text": "200 {'count': 2, 'total': 90}\n413 {'detail': 'Общо над 100 байта'}"
+    },
+    {
+     "type": "text",
+     "text": "Всеки файл поотделно е под лимита, но сборът 110 го надминава. В TestClient няколко файла с едно име на поле се подават като списък от двойки. Речник не върши работа, защото ключът в него не може да се повтори.\nЗадача 7. Двата блока са в един файл:"
+    },
+    {
+     "type": "code",
+     "text": "import os\nimport uuid\nfrom fastapi import FastAPI, File, HTTPException, UploadFile\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nLIMIT = 1024 * 1024\nCHUNK = 64 * 1024\nos.makedirs(\"clips\", exist_ok=True)\n\n@app.post(\"/clip\")\nasync def clip(file: UploadFile = File(...)):\n    path = os.path.join(\"clips\", f\"{uuid.uuid4()}.bin\")\n    total = 0\n    with open(path, \"wb\") as out:\n        while chunk := await file.read(CHUNK):\n            total += len(chunk)\n            if total > LIMIT:\n                break\n            out.write(chunk)\n    if total > LIMIT:\n        os.remove(path)\n        raise HTTPException(413, \"Над 1 MB\")\n    return {\"size\": total}"
+    },
+    {
+     "type": "code",
+     "text": "client = TestClient(app)\nbefore = len(os.listdir(\"clips\"))\nfor size in [200_000, 2 * 1024 * 1024]:\n    files = {\"file\": (\"v.bin\", bytes(size), \"application/octet-stream\")}\n    r = client.post(\"/clip\", files=files)\n    print(r.status_code, r.json())\nprint(\"Нови файлове:\", len(os.listdir(\"clips\")) - before)"
+    },
+    {
+     "type": "code",
+     "text": "200 {'size': 200000}\n413 {'detail': 'Над 1 MB'}\nНови файлове: 1"
+    },
+    {
+     "type": "text",
+     "text": "Ако пропуснеш os.remove, новите файлове ще са 2 и на диска ще остане отрязан файл. Ако извикаш os.remove вътре в with, в Windows получаваш PermissionError, защото файлът още е отворен."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на качването",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на всеки въпрос на глас или на лист. После отвори отговора. Ако някой те затрудни, върни се към задачата със същата тема и я пусни отново с променени данни."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Ситуация",
+      "Код"
+     ],
+     "rows": [
+      [
+       "Файлът е приет",
+       "200"
+      ],
+      [
+       "Непозволен тип или съдържание",
+       "400"
+      ],
+      [
+       "Твърде голям файл",
+       "413"
+      ],
+      [
+       "Липсва задължително поле",
+       "422"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверката в TypeScript не замества проверката на сървъра?",
+       "a": "Кодът в браузъра е под контрола на потребителя. Заявка може да се изпрати с curl или друга програма, която изобщо не минава през него."
+      },
+      {
+       "q": "Какво връща rsplit(\".\", 1) за photo.old.png?",
+       "a": "Списък с два елемента: 'photo.old' и 'png'. Реже се само при последната точка."
+      },
+      {
+       "q": "Защо в задача 6 лимитът се проверява вътре в цикъла?",
+       "a": "Обработката спира веднага щом сборът мине лимита. Останалите файлове не се четат."
+      },
+      {
+       "q": "Каква е ползата от четенето на части в задача 7?",
+       "a": "В паметта на функцията стои по една част от 64 KB, а не целият файл."
+      },
+      {
+       "q": "Защо в задача 7 името е с uuid4, а не идва от клиента?",
+       "a": "Два файла с едно име не се презаписват. Освен това клиентът не може да насочи записа извън папката clips с ../ в името."
+      },
+      {
+       "q": "Какво се изпраща от браузъра, за да качиш файл с fetch, и коя заглавка не задаваш?",
+       "a": "Изпраща се обект FormData в body. Content-Type не се задава на ръка, защото браузърът добавя и boundary."
+      },
+      {
+       "q": "Кога decode(\"utf-8\") спира с грешка?",
+       "a": "Когато байтовете не образуват валиден UTF-8 текст. Тогава се вдига UnicodeDecodeError."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В нов файл t8.py направи POST /emails, който приема текстов файл с по един имейл на ред. Пропусни празните редове и върни броя на всички адреси и броя на различните (ползвай set). Файл над 10 KB връща 413. Провери с TestClient със съдържание b\"a@x.bg\\nb@x.bg\\n\\na@x.bg\\n\": очакват се 3 адреса и 2 различни."
+}

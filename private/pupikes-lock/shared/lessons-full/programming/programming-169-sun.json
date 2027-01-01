@@ -1,0 +1,235 @@
+{
+ "id": "programming-169-sun",
+ "slides": [
+  {
+   "title": "Две задачи за загрявка: диапазон и номер от адреса",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи в нов проект, за да не пипаш списъка с игрите. Изпълни командите, после отвори показания адрес и конзолата с F12."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest practice -- --template vanilla-ts\ncd practice\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "За всяка задача изтрий съдържанието на src/main.ts и напиши решението си там. Резултатите гледаш в конзолата. Първо опитай, после отвори следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: надпис за филмотека.\nНапиши функция rangeText(page, limit, total), която връща кои записи се виждат, например „21–30 от 47“. Ако total е 0, връща „Няма записи“. Приеми, че page е в границите.\nПровери с: (1, 10, 47), (5, 10, 47) и (1, 10, 0).\nПодсказка: първият номер е пропуснатите записи плюс 1. Последният е page * limit, но не може да надмине total. Помисли за Math.min."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: номер на страница от текст.\nНапиши функция pageFrom(search: string): number. Тя получава низ като '?genre=drama&page=7' и връща 7. Ако page липсва, не е цяло число или е под 1, връща 1.\nПровери с: '?page=4', '?page=-2', '?page=2.5', '' и '?genre=drama&page=7'.\nПодсказка: URLSearchParams приема целия низ, заедно с въпросителния знак. Така функцията се пробва без да пипаш адреса на браузъра."
+    },
+    {
+     "type": "text",
+     "text": "Преди да пишеш код, сметни очакваните резултати на лист. После сравни с конзолата. Ако се различават, имаш точно място, от което да започнеш търсенето."
+    }
+   ]
+  },
+  {
+   "title": "Решения: диапазон и номер от адреса",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "function rangeText(page: number, limit: number, total: number): string {\n  if (total === 0) return 'Няма записи';\n  const first = (page - 1) * limit + 1;\n  const last = Math.min(page * limit, total);\n  return `${first}–${last} от ${total}`;\n}\n\nconsole.log(rangeText(1, 10, 47));\nconsole.log(rangeText(5, 10, 47));\nconsole.log(rangeText(1, 10, 0));"
+    },
+    {
+     "type": "code",
+     "text": "1–10 от 47\n41–47 от 47\nНяма записи"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за 0 е най-отгоре. Без нея щеше да излезе „1–0 от 0“. first е броят пропуснати записи плюс едно, защото хората броят от 1. Math.min спира края на 47, вместо да покаже 50 на последната страница."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "function pageFrom(search: string): number {\n  const page = Number(new URLSearchParams(search).get('page'));\n  return Number.isInteger(page) && page >= 1 ? page : 1;\n}\n\nconsole.log(pageFrom('?page=4'));\nconsole.log(pageFrom('?page=-2'));\nconsole.log(pageFrom('?page=2.5'));\nconsole.log(pageFrom(''));\nconsole.log(pageFrom('?genre=drama&page=7'));"
+    },
+    {
+     "type": "code",
+     "text": "4\n1\n1\n1\n7"
+    },
+    {
+     "type": "text",
+     "text": "get връща текста или null. Number превръща '4' в 4, а null в 0. Условието пропуска само цели числа от 1 нагоре. -2 пада заради page >= 1, а 2.5 заради Number.isInteger.\nТипична грешка е parseInt: parseInt('2.5', 10) дава 2, а parseInt('3abc', 10) дава 3. Number е по-строг и за '3abc' дава NaN.\nОпит: добави console.log(pageFrom('?page=3abc')) и провери, че излиза 1."
+    }
+   ]
+  },
+  {
+   "title": "Обща функция за страници и смяна на филтър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3: една функция за всякакви списъци.\nНапиши paginate<T>(all: T[], page: number, limit: number), която връща обект с items, page и pages. Номер извън границите се коригира до най-близкия валиден. При празен списък pages е 1, а items е празен.\nПровери с масива ['a', 'b', 'c', 'd', 'e'] и limit 2: страница 2 и страница 9. Провери и празен масив.\nПодсказка: първо сметни pages, после коригирай номера с Math.min и Math.max, накрая използвай slice. Типът T идва от масива, който подаваш."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: нов жанр, първа страница.\nМузикален сайт пази в адреса genre, q и page. Напиши changeFilter(search: string, genre: string): string. Тя задава новия жанр и маха page, за да се започне от първата страница. Ако genre е празен низ, параметърът genre изчезва. Другите параметри остават. Резултатът започва с ? или е празен низ.\nПровери с:\n('?page=3&genre=rock', 'pop')\n('?q=sun&page=2', 'jazz')\n('?genre=rock&page=2', '')\nПодсказка: URLSearchParams има методи set и delete. Накрая toString дава текста без въпросителен знак, затова го добавяш ти."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Метод",
+      "Какво прави"
+     ],
+     "rows": [
+      [
+       "get('q')",
+       "Връща стойността или null"
+      ],
+      [
+       "set('q', 'x')",
+       "Задава стойността"
+      ],
+      [
+       "delete('q')",
+       "Маха параметъра"
+      ],
+      [
+       "toString()",
+       "Връща текста без ?"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо страницата се нулира: ако гледаш страница 3 на рока и минеш към поп, в новия жанр може да има само една страница. Старият номер тогава сочи към нищо."
+    }
+   ]
+  },
+  {
+   "title": "Решения: обща функция и смяна на филтър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "interface Page<T> {\n  items: T[];\n  page: number;\n  pages: number;\n}\n\nfunction paginate<T>(all: T[], page: number, limit: number): Page<T> {\n  const pages = Math.max(1, Math.ceil(all.length / limit));\n  const safe = Math.min(Math.max(page, 1), pages);\n  const start = (safe - 1) * limit;\n  return { items: all.slice(start, start + limit), page: safe, pages };\n}\n\nconst letters = ['a', 'b', 'c', 'd', 'e'];\nconsole.log(JSON.stringify(paginate(letters, 2, 2)));\nconsole.log(JSON.stringify(paginate(letters, 9, 2)));\nconsole.log(JSON.stringify(paginate([], 1, 2)));"
+    },
+    {
+     "type": "code",
+     "text": "{\"items\":[\"c\",\"d\"],\"page\":2,\"pages\":3}\n{\"items\":[\"e\"],\"page\":3,\"pages\":3}\n{\"items\":[],\"page\":1,\"pages\":1}"
+    },
+    {
+     "type": "text",
+     "text": "Page<T> е интерфейс с параметър за тип. За масив от низове items е string[], а за масив от филми ще е масив от филми. 5 / 2 е 2.5, закръглено нагоре дава 3 страници. Страница 9 става 3. JSON.stringify показва обекта на един ред."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "function changeFilter(search: string, genre: string): string {\n  const params = new URLSearchParams(search);\n  params.delete('page');\n  if (genre) params.set('genre', genre);\n  else params.delete('genre');\n  const query = params.toString();\n  return query ? `?${query}` : '';\n}\n\nconsole.log(changeFilter('?page=3&genre=rock', 'pop'));\nconsole.log(changeFilter('?q=sun&page=2', 'jazz'));\nconsole.log(changeFilter('?genre=rock&page=2', ''));"
+    },
+    {
+     "type": "code",
+     "text": "?genre=pop\n?q=sun&genre=jazz\n(празен ред)"
+    },
+    {
+     "type": "text",
+     "text": "Функцията тръгва от стария низ, затова q оцелява. Празният низ се брои за false и genre се изтрива. Третият резултат е празен низ: конзолата може да го покаже като празен ред или като <empty string>.\nЧеста грешка е new URLSearchParams() без search. Тогава q се губи при всяка смяна на жанра."
+    }
+   ]
+  },
+  {
+   "title": "Класация и кратка лента с номера",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: класация на турнир.\nДаден е масив с играчи и точки: Ани 72, Боби 95, Вики 88, Гого 60, Дани 91. Напиши topPage(players, page, limit), която връща имената от дадена страница, подредени по точки от най-много към най-малко. Оригиналният масив трябва да остане в стария си ред.\nПровери със страница 2 и limit 2. После отпечатай първото име в оригинала.\nПодсказка: sort променя масива, върху който е извикан. Направи копие с [...players]. Редът е важен: първо подреждане на всичко, после рязане на страница."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: лента за много страници.\nПри 10 страници десет бутона са много. Напиши pageWindow(current, pages), която връща само първата, последната, текущата и двете ѝ съседни страници. Където има пропуск, слага знака '…'.\nПровери с: (5, 10), (1, 10) и (2, 3). Очакваш за първия случай 1 … 4 5 6 … 10.\nПодсказка: типът на резултата е (number | '…')[]. Обходи числата от 1 до pages. Пази в променлива previous последното добавено число. Ако новото е с повече от 1 по-голямо, има пропуск. За разстоянието до текущата страница използвай Math.abs."
+    },
+    {
+     "type": "text",
+     "text": "За задача 6 отбележи на лист кои числа от 1 до 10 остават при текуща страница 5. Това са 1, 4, 5, 6 и 10. Сега се вижда къде са двата пропуска. Същото направи за текуща страница 1."
+    }
+   ]
+  },
+  {
+   "title": "Решения: класация, лента с номера и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "interface Player {\n  name: string;\n  points: number;\n}\n\nfunction topPage(players: Player[], page: number, limit: number): string {\n  const sorted = [...players].sort((a, b) => b.points - a.points);\n  const start = (page - 1) * limit;\n  return sorted.slice(start, start + limit).map((p) => p.name).join(', ');\n}\n\nconst players: Player[] = [\n  { name: 'Ани', points: 72 }, { name: 'Боби', points: 95 },\n  { name: 'Вики', points: 88 }, { name: 'Гого', points: 60 },\n  { name: 'Дани', points: 91 },\n];\n\nconsole.log(topPage(players, 2, 2));\nconsole.log(players[0].name);"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Вики, Ани“ и после „Ани“. Подреденият ред е Боби, Дани, Вики, Ани, Гого, затова втората страница започва от Вики. b.points - a.points подрежда низходящо. Копието пази оригинала."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6:"
+    },
+    {
+     "type": "code",
+     "text": "function pageWindow(current: number, pages: number): (number | '…')[] {\n  const result: (number | '…')[] = [];\n  let previous = 0;\n  for (let n = 1; n <= pages; n++) {\n    const visible = n === 1 || n === pages || Math.abs(n - current) <= 1;\n    if (!visible) continue;\n    if (n - previous > 1) result.push('…');\n    result.push(n);\n    previous = n;\n  }\n  return result;\n}\n\nconsole.log(pageWindow(5, 10).join(' '));\nconsole.log(pageWindow(1, 10).join(' '));\nconsole.log(pageWindow(2, 3).join(' '));"
+    },
+    {
+     "type": "code",
+     "text": "1 … 4 5 6 … 10\n1 2 … 10\n1 2 3"
+    },
+    {
+     "type": "text",
+     "text": "continue прескача скритите числа. Понеже previous помни последното показано, един пропуск дава само един знак '…'. Ако правиш бутони от този масив, за '…' сложи обикновен текст, не бутон."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко страници са 61 записа при 12 на страница и колко записа има на последната?",
+       "a": "61 / 12 е малко над 5, значи страниците са 6. Първите пет побират 60 записа, затова на шестата има 1."
+      },
+      {
+       "q": "Колко записа се пропускат за страница 7 при limit 8?",
+       "a": "(7 - 1) * 8 = 48. Първият показан запис е номер 49."
+      },
+      {
+       "q": "Какво дава ['a', 'b', 'c'].slice(2, 4)?",
+       "a": "['c']. slice спира в края на масива и не хвърля грешка."
+      },
+      {
+       "q": "Защо първо подреждаш и чак после режеш страницата?",
+       "a": "Обратният ред подрежда само записите в една страница. Най-добрият играч може да остане на трета страница."
+      },
+      {
+       "q": "Какво връща get, ако параметърът липсва?",
+       "a": "null. Number(null) е 0, затова проверката page >= 1 дава стойност по подразбиране 1."
+      },
+      {
+       "q": "Кога pushState не трябва да се вика?",
+       "a": "При popstate. Адресът вече е сменен, трябва само да нарисуваш според него."
+      },
+      {
+       "q": "Какво ти дава параметърът T в paginate<T>?",
+       "a": "Една функция за различни списъци, като TypeScript помни типа на елементите в items."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши функция pageOfRecord(position: number, limit: number): number, която казва на коя страница е запис с дадена позиция, като позициите започват от 1. Провери с limit 10 за позиции 1, 10, 11 и 47. Очакваш 1, 1, 2 и 5. После добави проверка, която връща 1 за позиция под 1 или за нецяло число."
+}

@@ -1,0 +1,285 @@
+{
+ "id": "programming-166-sat",
+ "slides": [
+  {
+   "title": "Снимка, проверена по съдържанието",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече знаеш как FastAPI приема файл. Параметърът е от тип UploadFile, а File(...) го прави задължителен. Файлът пътува като multipart/form-data. Размерът се проверява на сървъра. Името на диска се прави с uuid.uuid4(), а записът е в режим \"wb\"."
+    },
+    {
+     "type": "text",
+     "text": "Остава една слаба точка. content_type идва от клиента. Браузърът обикновено го определя по разширението. Ако текстов файл се казва fake.png, браузърът ще го обяви за image/png. Проверката на типа ще го пропусне.\nСега ще направиш нещо по-надеждно. Сървърът ще гледа първите байтове на файла. Много формати започват с постоянна поредица, наречена сигнатура. Тя е част от самото съдържание и не се променя, когато файлът се преименува."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Формат",
+      "Първи байтове",
+      "Как се пише в Python"
+     ],
+     "rows": [
+      [
+       "PNG",
+       "89 50 4E 47 0D 0A 1A 0A",
+       "b\"\\x89PNG\\r\\n\\x1a\\n\""
+      ],
+      [
+       "JPEG",
+       "FF D8 FF",
+       "b\"\\xff\\xd8\\xff\""
+      ],
+      [
+       "GIF",
+       "GIF87a или GIF89a",
+       "b\"GIF87a\", b\"GIF89a\""
+      ]
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Приемане",
+       "text": "Идва файл в полето file."
+      },
+      {
+       "title": "Ограничено четене",
+       "text": "Четеш най-много 2 MB и 1 байт."
+      },
+      {
+       "title": "Размер",
+       "text": "Над 2 MB връщаш 413."
+      },
+      {
+       "title": "Сигнатура",
+       "text": "Непознато начало връща 400."
+      },
+      {
+       "title": "Запис",
+       "text": "Ново име с UUID и разширение според съдържанието."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сигнатурата показва как започва файлът. Тя не доказва, че целият файл е здрава снимка. Все пак спира преименуван текст, а това проверката на content_type не може да направи."
+    }
+   ]
+  },
+  {
+   "title": "Подготовка на папката и пробните файлове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори терминал и направи нова празна папка. Инсталирай трите пакета. Пакетът python-multipart е нужен, за да може FastAPI да чете качени файлове. Трябва ти Python 3.10 или по-нов."
+    },
+    {
+     "type": "code",
+     "text": "mkdir photo-lab\ncd photo-lab\npython -m pip install fastapi uvicorn python-multipart"
+    },
+    {
+     "type": "text",
+     "text": "За проверките ти трябват файлове, за които знаеш точно какво съдържат. Създай make_files.py в папката и копирай кода."
+    },
+    {
+     "type": "code",
+     "text": "PNG = b\"\\x89PNG\\r\\n\\x1a\\n\"\n\nwith open(\"real.png\", \"wb\") as f:\n    f.write(PNG + bytes(100))\n\nwith open(\"fake.png\", \"wb\") as f:\n    f.write(b\"Hello, I am not a picture\")\n\nwith open(\"big.png\", \"wb\") as f:\n    f.write(PNG + bytes(2 * 1024 * 1024))\n\nprint(\"Готови са 3 файла\")"
+    },
+    {
+     "type": "code",
+     "text": "python make_files.py\n\nГотови са 3 файла"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nPNG пази осемте байта на сигнатурата.\nbytes(100) дава 100 нулеви байта. Така real.png е 108 байта.\nfake.png е обикновен текст от 25 байта с подвеждащо разширение.\nbig.png е 2 MB плюс 8 байта, тоест малко над лимита.\nФайлът real.png няма да се отвори като картинка. Той има само правилното начало, а това стига за нашата проверка."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: напиши командата отдолу. Трябва да видиш осемте байта в началото на real.png. Буквите PNG се показват като букви, защото тези байтове са обикновени ASCII знаци."
+    },
+    {
+     "type": "code",
+     "text": "python -c \"print(open('real.png','rb').read(8))\"\n\nb'\\x89PNG\\r\\n\\x1a\\n'"
+    }
+   ]
+  },
+  {
+   "title": "Кодът на сървъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай main.py. Двата блока отиват един след друг в същия файл. Първият подготвя настройките и разпознаването."
+    },
+    {
+     "type": "code",
+     "text": "import os\nimport uuid\n\nfrom fastapi import FastAPI, File, HTTPException, UploadFile\n\napp = FastAPI()\n\nUPLOAD_DIR = \"uploads\"\nMAX_SIZE = 2 * 1024 * 1024\nos.makedirs(UPLOAD_DIR, exist_ok=True)\n\n\ndef detect_ext(data: bytes) -> str | None:\n    if data.startswith(b\"\\x89PNG\\r\\n\\x1a\\n\"):\n        return \"png\"\n    if data.startswith(b\"\\xff\\xd8\\xff\"):\n        return \"jpg\"\n    return None"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/photo\")\nasync def upload_photo(file: UploadFile = File(...)):\n    print(\"Получен:\", file.filename, file.content_type)\n    data = await file.read(MAX_SIZE + 1)\n    if len(data) > MAX_SIZE:\n        raise HTTPException(status_code=413, detail=\"Файлът е над 2 MB\")\n    ext = detect_ext(data)\n    if ext is None:\n        raise HTTPException(status_code=400, detail=\"Не е PNG или JPEG\")\n    name = f\"{uuid.uuid4()}.{ext}\"\n    with open(os.path.join(UPLOAD_DIR, name), \"wb\") as f:\n        f.write(data)\n    return {\"original_name\": file.filename, \"stored_name\": name, \"size\": len(data)}"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение ред по ред:\nos.makedirs прави папката uploads при стартиране. С exist_ok=True няма грешка, ако тя вече съществува.\ndetect_ext получава байтове и връща разширение или None. startswith сравнява само началото.\nprint показва в терминала какво твърди клиентът за файла.\nread(MAX_SIZE + 1) взема най-много един байт над лимита. Ако този байт е дошъл, файлът е твърде голям. Така в променливата data никога не влиза огромен файл.\nФайл от точно 2 MB минава, защото условието е със знак >.\next идва от съдържанието. Името от клиента не участва в пътя на диска.\nwith open записва байтовете и сам затваря файла.\nНакрая връщаш оригиналното име за справка и новото име, под което е записан файлът."
+    }
+   ]
+  },
+  {
+   "title": "Стартиране и четири проверки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стартирай сървъра от папката photo-lab."
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "code",
+     "text": "INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://127.0.0.1:8000/docs. Разгъни POST /photo и натисни Try it out. Избери файл и натисни Execute. Преди всяко изпълнение опитай да познаеш кода на отговора."
+    },
+    {
+     "type": "text",
+     "text": "Проверка 1: real.png. Получаваш 200. Твоето UUID ще е различно."
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"original_name\": \"real.png\",\n  \"stored_name\": \"3f2504e0-4f89-41d3-9a0c-0305e82c3301.png\",\n  \"size\": 108\n}"
+    },
+    {
+     "type": "text",
+     "text": "Проверка 2: fake.png. Получаваш 400. Погледни терминала: клиентът твърди, че това е image/png, а байтовете показват друго."
+    },
+    {
+     "type": "code",
+     "text": "Получен: fake.png image/png\n\n{\n  \"detail\": \"Не е PNG или JPEG\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "Проверка 3: big.png. Сигнатурата му е вярна, но размерът е над лимита. Получаваш 413."
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"detail\": \"Файлът е над 2 MB\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "Проверка 4: качи real.png още веднъж. После отвори папката uploads. Вътре има два файла с различни имена. Вторият не е презаписал първия. Файловете fake.png и big.png ги няма там, защото raise спира функцията преди записа."
+    },
+    {
+     "type": "text",
+     "text": "Защо редът е такъв? Първо е размерът, защото той решава дали изобщо ще работиш с файла. После идва съдържанието. Записът е последен, за да стигнат до диска само проверени файлове."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: добави GIF",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени сървъра така, че да приема и GIF. Условия:\n1. Разпознават се и двете начала: GIF87a и GIF89a.\n2. Записаният файл получава разширение gif.\n3. Съобщението при 400 споменава трите формата.\n4. Направи пробен файл real.gif и го качи.\nПодсказка: startswith приема и кортеж от няколко възможни начала. Опитай, преди да прочетеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави тези два реда в detect_ext, преди return None:"
+    },
+    {
+     "type": "code",
+     "text": "    if data.startswith((b\"GIF87a\", b\"GIF89a\")):\n        return \"gif\""
+    },
+    {
+     "type": "text",
+     "text": "Смени реда с грешката в upload_photo:"
+    },
+    {
+     "type": "code",
+     "text": "        raise HTTPException(status_code=400, detail=\"Не е PNG, JPEG или GIF\")"
+    },
+    {
+     "type": "text",
+     "text": "Направи пробния файл с една команда:"
+    },
+    {
+     "type": "code",
+     "text": "python -c \"open('real.gif','wb').write(b'GIF89a' + bytes(20))\""
+    },
+    {
+     "type": "text",
+     "text": "Качи real.gif. Отговорът е 200, size е 26, а stored_name завършва на .gif. Шестте байта са от сигнатурата, а останалите 20 са нули.\nЗабележи двойните скоби в startswith. Вътрешните правят кортеж. Ако напишеш startswith(b\"GIF87a\", b\"GIF89a\"), Python приема втората стойност за начална позиция и спира с TypeError.\nОпит: преименувай real.gif на photo.jpg и го качи. Отговорът пак е 200, но записаният файл е с разширение gif. Съдържанието решава, а не името."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва python-multipart. Сървърът не тръгва и в терминала има такъв ред:"
+    },
+    {
+     "type": "code",
+     "text": "RuntimeError: Form data requires \"python-multipart\" to be installed."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: python -m pip install python-multipart и стартирай отново.\nГрешка 2: пропуснат await. Махни го за малко от реда с read и качи файл. Клиентът получава 500, а в терминала пише:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: object of type 'coroutine' has no len()"
+    },
+    {
+     "type": "text",
+     "text": "Без await в data стои корутина, а не байтове. Върни await.\nГрешка 3: грешно име на полето. Пробвай в нов терминал, в папката photo-lab. В Windows PowerShell пиши curl.exe, а в Linux и macOS пиши curl."
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -X POST http://127.0.0.1:8000/photo -F \"photo=@real.png\""
+    },
+    {
+     "type": "code",
+     "text": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"file\"],\"msg\":\"Field required\",\"input\":null}]}"
+    },
+    {
+     "type": "text",
+     "text": "loc показва кое липсва: полето file в тялото. Напиши file=@real.png.\nГрешка 4: второ извикване на read. То продължава оттам, докъдето е стигнало първото. След прочетен докрай файл връща празни байтове и записаният файл остава празен. Прочети веднъж в променлива и ползвай нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо fake.png минава проверка по content_type, но не минава проверка по сигнатура?",
+       "a": "content_type се изпраща от клиента и браузърът го определя по разширението. Сигнатурата се чете от самите байтове, а те са обикновен текст."
+      },
+      {
+       "q": "Защо четеш MAX_SIZE + 1 байта, а не точно MAX_SIZE?",
+       "a": "Допълнителният байт показва, че файлът продължава над лимита. При четене на точно MAX_SIZE голям файл би изглеждал като файл на границата и би бил записан отрязан."
+      },
+      {
+       "q": "Какъв код получава клиентът за голям файл и какъв за грешен формат?",
+       "a": "413 за твърде голям файл и 400 за непознато начало."
+      },
+      {
+       "q": "Защо разширението идва от detect_ext, а не от file.filename?",
+       "a": "Името се избира от клиента и може да лъже. detect_ext връща само стойности, които ти си задал в кода."
+      },
+      {
+       "q": "Виждаш 422 с loc body, file. Къде е проблемът?",
+       "a": "В заявката няма поле с име file. Името на полето трябва да съвпада с името на параметъра."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към main.py endpoint GET /photos, който връща списък с качените файлове: име и размер в байтове. Ползвай os.listdir(UPLOAD_DIR) и os.path.getsize с os.path.join. Качи real.png и real.gif, после отвори GET /photos в /docs и провери дали размерите са 108 и 26."
+}

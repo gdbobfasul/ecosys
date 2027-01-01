@@ -1,0 +1,320 @@
+{
+ "id": "programming-164-sat",
+ "slides": [
+  {
+   "title": "Каталог с книги: какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш API за малък каталог с книги. Данните ще са в истинска SQLite база, а заявките ще минават през FastAPI. Накрая един адрес ще филтрира по жанр и година, ще търси в заглавието и ще сортира.\nНовото тук е, че сглобяваш SQL заявката според параметрите, които клиентът праща. Правиш го с модула sqlite3, който идва с Python."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Филтърът оставя само редовете, които отговарят на условие. Няколко филтъра се свързват с AND.",
+      "Търсенето с q намира част от текст.",
+      "Сортирането сменя реда. Минус отпред значи низходящо: sort=-year.",
+      "Накрая на сортирането стои уникално поле (id), за да е редът винаги един и същ.",
+      "Имената на полета минават през allowlist. Стойностите отиват в заявката през въпросителни."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Адрес",
+       "text": "/books?genre=…&q=…&sort=…"
+      },
+      {
+       "title": "Проверка",
+       "text": "типове, дължина, позволено поле за сортиране"
+      },
+      {
+       "title": "WHERE",
+       "text": "по едно условие за всеки подаден филтър"
+      },
+      {
+       "title": "ORDER BY",
+       "text": "избраното поле, после id"
+      },
+      {
+       "title": "Отговор",
+       "text": "списък с книги като JSON"
+      }
+     ]
+    },
+    {
+     "type": "image",
+     "id": "card-catalog",
+     "search": "Library catalog",
+     "caption": "Картотека в библиотека. Картите са подредени по правило, за да намериш книга, без да обхождаш всички рафтове."
+    },
+    {
+     "type": "text",
+     "text": "Отвори PowerShell и приготви папка за проекта. Командите са за Windows. На Linux и macOS пиши .venv/bin/python вместо .venv\\Scripts\\python."
+    },
+    {
+     "type": "code",
+     "text": "mkdir books-api\ncd books-api\npython -m venv .venv\n.venv\\Scripts\\python -m pip install fastapi uvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Първите два реда правят папка и влизат в нея. Третият създава виртуална среда. Четвъртият инсталира FastAPI и сървъра uvicorn в тази среда. Накрая на изхода трябва да има ред, който започва със Successfully installed."
+    }
+   ]
+  },
+  {
+   "title": "Базата с данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката books-api създай файл setup_db.py. Той прави таблицата и вкарва шест измислени книги."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\nbooks = [\n    (1, \"Морски фар\", \"приключения\", 2018, 320),\n    (2, \"Тайната на фара\", \"криминале\", 2021, 280),\n    (3, \"Звездна карта\", \"фантастика\", 2021, 410),\n    (4, \"Градина на покрива\", \"роман\", 2015, 190),\n    (5, \"Фарът в мъглата\", \"криминале\", 2019, 350),\n    (6, \"Робот в кухнята\", \"фантастика\", 2023, 240),\n]\n\nconn = sqlite3.connect(\"books.db\")\nconn.execute(\"DROP TABLE IF EXISTS books\")\nconn.execute(\"\"\"CREATE TABLE books (\n    id INTEGER PRIMARY KEY, title TEXT NOT NULL,\n    genre TEXT NOT NULL, year INTEGER NOT NULL,\n    pages INTEGER NOT NULL)\"\"\")\nconn.executemany(\"INSERT INTO books VALUES (?, ?, ?, ?, ?)\", books)\nconn.commit()\nconn.close()\nprint(\"Записани книги:\", len(books))"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "import sqlite3: модулът за работа с SQLite.",
+      "books: списък от кортежи. Редът на стойностите е id, заглавие, жанр, година, страници.",
+      "connect(\"books.db\"): отваря файла. Ако го няма, го създава.",
+      "DROP TABLE IF EXISTS: трие старата таблица books, за да можеш да пускаш скрипта пак.",
+      "CREATE TABLE: описва колоните. NOT NULL забранява празна стойност.",
+      "executemany: изпълнява INSERT по веднъж за всеки кортеж. Всяко ? получава една стойност.",
+      "commit записва промените, а close затваря връзката."
+     ]
+    },
+    {
+     "type": "code",
+     "text": ".venv\\Scripts\\python setup_db.py"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Записани книги: 6"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: пусни същата команда още веднъж. Пак излиза 6, а не 12, защото таблицата се прави наново."
+    }
+   ]
+  },
+  {
+   "title": "Сървърът: целият файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега създай main.py. Файлът е показан на три части. Препиши ги една под друга и пази отстъпите. Втората и третата част са вътре във функцията."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\nfrom fastapi import FastAPI, HTTPException, Query\n\nSORTS = {\"title\": \"title\", \"year\": \"year\", \"pages\": \"pages\"}\napp = FastAPI()\n\ndef get_conn():\n    conn = sqlite3.connect(\"books.db\")\n    conn.row_factory = sqlite3.Row\n    conn.create_function(\"fold\", 1, str.casefold)\n    return conn"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/books\")\ndef list_books(\n    genre: str | None = None,\n    year_from: int | None = Query(None, ge=0),\n    q: str | None = Query(None, max_length=50),\n    sort: str = \"title\",\n):\n    field = sort.removeprefix(\"-\")\n    if field not in SORTS:\n        raise HTTPException(400, f\"Недопустимо поле за сортиране: {field}\")\n    direction = \"DESC\" if sort.startswith(\"-\") else \"ASC\""
+    },
+    {
+     "type": "code",
+     "text": "    where = []\n    params = []\n    if genre is not None:\n        where.append(\"genre = ?\")\n        params.append(genre)\n    if year_from is not None:\n        where.append(\"year >= ?\")\n        params.append(year_from)\n    if q:\n        where.append(\"instr(fold(title), ?) > 0\")\n        params.append(q.casefold())\n    sql = \"SELECT * FROM books\"\n    if where:\n        sql += \" WHERE \" + \" AND \".join(where)\n    sql += f\" ORDER BY {SORTS[field]} {direction}, id ASC\"\n    conn = get_conn()\n    try:\n        rows = conn.execute(sql, params).fetchall()\n    finally:\n        conn.close()\n    return [dict(row) for row in rows]"
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра:"
+    },
+    {
+     "type": "code",
+     "text": ".venv\\Scripts\\python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Сред редовете трябва да има този. Остави прозореца отворен. С --reload сървърът се презарежда, когато запазиш файла."
+    },
+    {
+     "type": "code",
+     "text": "INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)"
+    }
+   ]
+  },
+  {
+   "title": "Ред по ред и проба в браузъра",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "SORTS: allowlist. Ключът е това, което пише клиентът, а стойността е името на колоната.",
+      "row_factory = sqlite3.Row: всеки ред помни имената на колоните, затова dict(row) дава речник.",
+      "create_function(\"fold\", 1, str.casefold): SQL получава функция fold с 1 аргумент, която прави буквите малки. Работи и за кирилица.",
+      "Query(None, ge=0): параметърът не е задължителен, а ако е подаден, е поне 0.",
+      "max_length=50: ограничава дължината на търсенето.",
+      "removeprefix(\"-\"): маха един минус отпред, преди проверката.",
+      "where и params: условията и стойностите им растат заедно, в един и същ ред.",
+      "instr(текст, част) връща позицията на частта в текста или 0, ако я няма.",
+      "\" AND \".join(where): слепва условията с AND.",
+      "try и finally: връзката се затваря и при грешка."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори в браузъра адресите един по един. Преди всеки познай кои id ще излязат."
+    },
+    {
+     "type": "code",
+     "text": "http://127.0.0.1:8000/books\n  id по ред: 4, 3, 1, 6, 2, 5   (по заглавие)\n\nhttp://127.0.0.1:8000/books?q=ФАР\n  id по ред: 1, 2, 5\n\nhttp://127.0.0.1:8000/books?sort=-year\n  id по ред: 6, 2, 3, 5, 1, 4\n\nhttp://127.0.0.1:8000/books?genre=криминале&year_from=2020\n  id по ред: 2"
+    },
+    {
+     "type": "text",
+     "text": "Последният адрес връща точно това (тук е подредено за четене):"
+    },
+    {
+     "type": "code",
+     "text": "[\n  {\"id\": 2, \"title\": \"Тайната на фара\",\n   \"genre\": \"криминале\", \"year\": 2021, \"pages\": 280}\n]"
+    },
+    {
+     "type": "text",
+     "text": "Виж sort=-year: книги 2 и 3 са от 2021 г. Редът между тях идва от id ASC.\nОпитай и грешни входове. sort=price дава код 400 с твоето съобщение. year_from=abc и прекалено дълго q дават код 422, защото FastAPI ги проверява, преди да стигне до твоя код."
+    },
+    {
+     "type": "code",
+     "text": "/books?sort=price\n{\"detail\":\"Недопустимо поле за сортиране: price\"}"
+    },
+    {
+     "type": "text",
+     "text": "Още един опит: сложи print(sql, params) на нов ред точно преди conn = get_conn(). Отвори /books?genre=криминале&sort=-year и погледни терминала:"
+    },
+    {
+     "type": "code",
+     "text": "SELECT * FROM books WHERE genre = ? ORDER BY year DESC, id ASC ['криминале']"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо ORDER BY се сглобява с f-низ и това тук е безопасно?",
+       "a": "В низа влизат само стойности от SORTS и думата ASC или DESC. Всички са написани от теб. Текстът на клиента служи само за търсене на ключ в речника."
+      },
+      {
+       "q": "Какво става, ако не подадеш нито един филтър?",
+       "a": "Списъкът where е празен, WHERE не се добавя и заявката връща всички книги, подредени по заглавие."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: филтър за кратки книги",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави параметър max_pages. Той оставя книгите с най-много толкова страници. Изисквания:\n1. Параметърът не е задължителен.\n2. Стойността е поне 1.\n3. Книга с точно толкова страници влиза в резултата.\nПровери с /books?max_pages=280&sort=pages. Напиши кода, преди да продължиш надолу. Подсказка: трябват ти един нов параметър и един нов if."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първият ред отива при параметрите на функцията, под year_from:"
+    },
+    {
+     "type": "code",
+     "text": "    max_pages: int | None = Query(None, ge=1),"
+    },
+    {
+     "type": "text",
+     "text": "Блокът отива при другите филтри, преди реда sql = …:"
+    },
+    {
+     "type": "code",
+     "text": "    if max_pages is not None:\n        where.append(\"pages <= ?\")\n        params.append(max_pages)"
+    },
+    {
+     "type": "text",
+     "text": "Параметърът е с тип int, затова FastAPI превръща текста от адреса в число. Условието е <=, за да влезе и граничната стойност. Към where и params добавяш заедно, така че въпросителните и стойностите остават в един ред."
+    },
+    {
+     "type": "code",
+     "text": "/books?max_pages=280&sort=pages\n  id по ред: 4, 6, 2   (190, 240 и 280 страници)\n\n/books?max_pages=0\n  код 422: стойността трябва да е поне 1"
+    },
+    {
+     "type": "text",
+     "text": "Смени за малко <= с < и пусни първия адрес пак. Книга 2 изчезва без никакво съобщение за грешка. Върни <=. Затова винаги пробвай точната граница."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверяваме с is not None, а не само с if max_pages?",
+       "a": "is not None пита дали параметърът е подаден. Само if би приел числото 0 за липсващо. Тук ge=1 спира нулата, но при year_from стойност 0 е позволена, затова навикът е полезен."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: стойността е залепена в SQL низа."
+    },
+    {
+     "type": "code",
+     "text": "where.append(f\"genre = '{genre}'\")   # ОПАСНО"
+    },
+    {
+     "type": "text",
+     "text": "С този ред (и без params.append) адресът /books?genre=x' OR '1'='1 връща всички шест книги. Клиентът е променил самата заявка. Това е SQL инжекция. Поправка: where.append(\"genre = ?\") и params.append(genre)."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: въпросителна за име на колона. Заявка с ORDER BY ? не дава съобщение, но не сортира по полето. Базата получава текст, еднакъв за всички редове, и редът идва от id. Поправка: име на колона от allowlist."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: стойността не е в списък."
+    },
+    {
+     "type": "code",
+     "text": "conn.execute(\"SELECT * FROM books WHERE genre = ?\", \"криминале\")\n\nsqlite3.ProgrammingError: Incorrect number of bindings supplied.\nThe current statement uses 1, and there are 9 supplied."
+    },
+    {
+     "type": "text",
+     "text": "Низът се приема за поредица от 9 букви. Поправка: подай [\"криминале\"]."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: в браузъра излиза Internal Server Error, а в терминала пише:"
+    },
+    {
+     "type": "code",
+     "text": "sqlite3.OperationalError: no such table: books"
+    },
+    {
+     "type": "text",
+     "text": "Или setup_db.py не е пуснат, или сървърът е стартиран от друга папка и там е създаден празен books.db. Влез в books-api, пусни setup_db.py и после сървъра."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 5: търсене с LIKE без fold. В SQLite LIKE пренебрегва регистъра само за латинските букви. С title LIKE '%фар%' книгата „Фарът в мъглата“ липсва, защото е с главно Ф. Затова сравняваме fold(title) с q.casefold()."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое отива през ?, а кое през allowlist?",
+       "a": "Стойностите (жанр, година, търсен текст) отиват през ?. Имената на колони не могат да се подадат така и се взимат от allowlist."
+      },
+      {
+       "q": "Защо тук % и _ в q не са специални знаци?",
+       "a": "Търсим с instr, който сравнява текста буквално. При LIKE тези два знака са заместители."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В main.py добави параметър year_to (книги, издадени до тази година включително). Ако са подадени и year_from, и year_to, а year_from е по-голямо, върни код 400 с ясно съобщение. Провери три адреса: year_from=2019&year_to=2021 (трябва да излязат id 3, 2, 5), year_from=2021&year_to=2021 (id 3, 2) и year_from=2022&year_to=2020 (код 400)."
+}

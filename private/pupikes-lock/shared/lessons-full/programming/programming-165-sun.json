@@ -1,0 +1,200 @@
+{
+ "id": "programming-165-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: име, заглавия и скрити полета",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача прави нов main.py в отделна папка и го пускай с uvicorn main:app --reload. Отвори http://127.0.0.1:8000/docs и провери резултата там. Първо опитай с подсказката, после мини на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: визитка на API за рецепти\nНаправи приложение със заглавие „Рецепти API“, версия 2.0.0 и описание от едно изречение. Добави GET /ping, който връща {\"pong\": true} и има заглавие „Проверка“ в /docs."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: три стойности отиват във FastAPI(...), а четвъртата в декоратора.",
+      "Подсказка: в Python истината се пише True. В JSON излиза true."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: секция за филми\nНаправи GET /movies, който връща списък с две заглавия. В /docs той трябва да е в секция „Филми“, със заглавие „Всички филми“ и кратко описание."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: tags приема списък, дори когато тагът е един."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: регистрация без връщане на паролата\nНаправи POST /users, който приема name и password, връща 201 и в отговора има само name. Паролата не бива да излиза от сървъра."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: трябват два модела, един за вход и един за изход.",
+      "Подсказка: response_model маха полетата, които липсват в изходния модел."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI(\n    title=\"Рецепти API\",\n    description=\"Рецепти за бързи вечери.\",\n    version=\"2.0.0\",\n)\n\n@app.get(\"/ping\", summary=\"Проверка\")\ndef ping():\n    return {\"pong\": True}"
+    },
+    {
+     "type": "text",
+     "text": "Данните за цялото API са в конструктора, а summary е за конкретния endpoint. Execute дава 200 и {\"pong\": true}.\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/movies\", tags=[\"Филми\"], summary=\"Всички филми\",\n         description=\"Връща заглавията на филмите.\")\ndef get_movies():\n    return [\"Аватар\", \"Матрицата\"]"
+    },
+    {
+     "type": "text",
+     "text": "tags прави секцията, summary е заглавието на реда, а description се вижда, когато го отвориш. Отговорът е [\"Аватар\",\"Матрицата\"]. Опит: махни summary и презареди. Заглавието става Get Movies, взето от името на функцията.\nЗадача 3"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass UserIn(BaseModel):\n    name: str\n    password: str\n\nclass UserOut(BaseModel):\n    name: str\n\n@app.post(\"/users\", status_code=201, response_model=UserOut,\n          summary=\"Регистрация\")\ndef register(user: UserIn):\n    \"\"\"Приема потребител. Паролата не се връща.\"\"\"\n    return user"
+    },
+    {
+     "type": "text",
+     "text": "Функцията връща целия user заедно с паролата. response_model=UserOut пропуска навън само name. При {\"name\": \"mira\", \"password\": \"tainа123\"} отговорът е 201 и {\"name\": \"mira\"}.\nТипична грешка: ако напишеш response_model=UserIn, паролата излиза в отговора. Съобщение за грешка няма, затова винаги чети какво връща Execute. Оправяне: сложи изходния модел. Тук нищо не се записва. В истинско приложение паролата се пази само като хеш."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: грешки, филтри и рутер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: растение по номер\nИмаш речник с две растения: 1 е босилек, 2 е мента. Направи GET /plants/{plant_id}. При непознат номер върни 404 и го опиши в /docs."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: с not in проверяваш дали ключ липсва в речник.",
+      "Подсказка: кодът в responses и в raise трябва да е един и същ."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: документирани филтри\nНаправи GET /events за списък от три събития с title и city. Параметрите са city (незадължителен), limit (от 1 до 50, по подразбиране 10) и offset (поне 0). Всеки да има описание. Отговорът съдържа total (брой след филтъра) и items (една страница)."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: ползвай Query с description, ge и le.",
+      "Подсказка: първо филтрирай, после режи със списък[offset:offset + limit]."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: записване за турнир\nС APIRouter с префикс /players и таг „Играчи“ направи POST /players, който приема nickname и връща 201. Местата са само 2. Зает прякор дава 409, а пълен турнир дава 400. И двата кода да се виждат в /docs."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: пътят в декоратора на рутера може да е празен низ.",
+      "Подсказка: responses е речник и може да има два ключа.",
+      "Подсказка: накрая включи рутера в app."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nplants = {1: \"Босилек\", 2: \"Мента\"}\n\n@app.get(\"/plants/{plant_id}\", summary=\"Едно растение\",\n         responses={404: {\"description\": \"Няма такова растение\"}})\ndef get_plant(plant_id: int):\n    \"\"\"Връща растение по номер.\"\"\"\n    if plant_id not in plants:\n        raise HTTPException(404, detail=\"Няма такова растение\")\n    return {\"id\": plant_id, \"name\": plants[plant_id]}"
+    },
+    {
+     "type": "text",
+     "text": "Проверката е преди достъпа до речника. Без нея номер 7 дава KeyError и код 500. С номер 2 получаваш {\"id\":2,\"name\":\"Мента\"}, а със 7 получаваш 404.\nЗадача 5"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Query\n\napp = FastAPI()\nevents = [\n    {\"title\": \"LAN вечер\", \"city\": \"Варна\"},\n    {\"title\": \"Хакатон\", \"city\": \"София\"},\n    {\"title\": \"Ретро игри\", \"city\": \"Варна\"},\n]\n\n@app.get(\"/events\", summary=\"Списък със събития\")\ndef list_events(\n    city: str | None = Query(None, description=\"Филтър по град\"),\n    limit: int = Query(10, ge=1, le=50, description=\"Брой на страница\"),\n    offset: int = Query(0, ge=0, description=\"Колко да се пропуснат\"),\n):\n    \"\"\"Филтрира по град и връща една страница.\"\"\"\n    found = [e for e in events if city is None or e[\"city\"] == city]\n    return {\"total\": len(found), \"items\": found[offset:offset + limit]}"
+    },
+    {
+     "type": "text",
+     "text": "Първата стойност в Query е тази по подразбиране. total се брои преди рязането. При city=Варна и limit=1 излиза total 2 и само „LAN вечер“. При limit=0 идва 422.\nЗадача 6"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import APIRouter, FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Турнир API\", version=\"1.0.0\")\nrouter = APIRouter(prefix=\"/players\", tags=[\"Играчи\"])\nplayers: list[str] = []\n\nclass Player(BaseModel):\n    nickname: str\n\n@router.post(\"\", status_code=201, summary=\"Записване\", responses={\n    400: {\"description\": \"Няма свободни места\"},\n    409: {\"description\": \"Прякорът е зает\"},\n})\ndef join(player: Player):\n    \"\"\"Записва играч. Местата са 2.\"\"\"\n    if player.nickname in players:\n        raise HTTPException(409, detail=\"Прякорът е зает\")\n    if len(players) >= 2:\n        raise HTTPException(400, detail=\"Няма свободни места\")\n    players.append(player.nickname)\n    return player\n\napp.include_router(router)"
+    },
+    {
+     "type": "text",
+     "text": "Префиксът плюс празният път дават /players. Изпрати fox: 201. Пак fox: 409. После owl: 201. После cat: 400. Без последния ред /docs не показва endpoint-а и заявката дава 404."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Цялото API: title, description, version.",
+      "Един endpoint: summary, docstring или description, tags.",
+      "Полета и параметри: Field и Query с описания и граници.",
+      "Успех: status_code и response_model.",
+      "Грешки: raise в кода и responses в декоратора."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде се задава версията на API-то?",
+       "a": "В конструктора: FastAPI(version=\"2.0.0\"). Ако я пропуснеш, в /docs стои 0.1.0."
+      },
+      {
+       "q": "Каква е разликата между summary и tags?",
+       "a": "summary е заглавие на един endpoint. tags групира endpoint-и в секции."
+      },
+      {
+       "q": "Как се спира паролата да не излезе в отговора?",
+       "a": "С response_model, в чийто модел няма поле password. FastAPI връща само полетата от този модел."
+      },
+      {
+       "q": "Добавяш 404 в responses, но нямаш raise. Ще върне ли сървърът 404 за липсващ запис?",
+       "a": "Не заради responses. Този параметър само описва кода в документацията. Връщането става с raise HTTPException(404, ...)."
+      },
+      {
+       "q": "Кой код идва при limit=100, ако параметърът има le=50?",
+       "a": "422. Проверката на входа спира заявката преди функцията да се изпълни."
+      },
+      {
+       "q": "Защо endpoint от APIRouter може да липсва в /docs?",
+       "a": "Най-често липсва app.include_router(router). Без него приложението не знае за пътищата в рутера."
+      },
+      {
+       "q": "Кога 201 е подходящ код?",
+       "a": "Когато заявката създава нов запис, например ново записване. За обикновено четене се връща 200."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи API за изгубени вещи в клуба. POST /items приема name и place, връща 201 и добавя id. GET /items/{item_id} връща вещта или 404. Дай на приложението title и version, на полетата description и examples, на двата endpoint-а summary, docstring и tag „Вещи“, а 404 опиши в responses. Провери в /docs и двата случая: намерена и липсваща вещ."
+}

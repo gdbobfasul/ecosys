@@ -1,0 +1,263 @@
+{
+ "id": "programming-164-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: филтри и търсене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделен файл, например ex1.py. Пускаш го с python ex1.py. Първо напиши твоето решение, после сравни с това на следващия екран. За тези три задачи не ти трябва сървър."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Бързи рецепти\nНапиши функция quick(recipes, max_minutes=None). Тя връща имената на рецептите, които отнемат най-много max_minutes минути. Без ограничение връща всички. Провери с 15 и без стойност."
+    },
+    {
+     "type": "code",
+     "text": "recipes = [\n    {\"name\": \"Салата\", \"minutes\": 10},\n    {\"name\": \"Омлет\", \"minutes\": 15},\n    {\"name\": \"Мусака\", \"minutes\": 90},\n    {\"name\": \"Супа\", \"minutes\": 40},\n]"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: омлетът отнема точно 15 минути и трябва да излезе."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Игри с два филтъра\nНапиши find(games, players=None, max_price=None). players търси точен брой играчи, а max_price е горна граница. Двата филтъра важат заедно. Провери с players=4, max_price=25 и после само с max_price=0."
+    },
+    {
+     "type": "code",
+     "text": "games = [\n    {\"title\": \"Кубчета\", \"players\": 1, \"price\": 0},\n    {\"title\": \"Острови\", \"players\": 4, \"price\": 25},\n    {\"title\": \"Ралита\", \"players\": 2, \"price\": 15},\n    {\"title\": \"Лабиринт\", \"players\": 4, \"price\": 40},\n]"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: 0 е истинска цена. Помисли какво прави if max_price, когато стойността е 0."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Търсене в контакти\nНапиши search(names, q=None). Търси част от име, без значение от главни и малки букви. Интервалите в началото и края на q не се броят. Празно q връща всички. Над 50 знака хвърля ValueError."
+    },
+    {
+     "type": "code",
+     "text": "names = [\"Мария Иванова\", \"Иван Петров\",\n         \"Петя Колева\", \"Стоян Димитров\"]"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: трябват ти strip(), casefold() и операторът in."
+    }
+   ]
+  },
+  {
+   "title": "Решения: рецепти, игри, контакти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Добави кода под списъка recipes."
+    },
+    {
+     "type": "code",
+     "text": "def quick(recipes, max_minutes=None):\n    return [\n        r[\"name\"] for r in recipes\n        if max_minutes is None or r[\"minutes\"] <= max_minutes\n    ]\n\nprint(quick(recipes, 15))\nprint(quick(recipes))"
+    },
+    {
+     "type": "code",
+     "text": "['Салата', 'Омлет']\n['Салата', 'Омлет', 'Мусака', 'Супа']"
+    },
+    {
+     "type": "text",
+     "text": "Условието се чете така: ако няма ограничение, вземи рецептата, иначе сравни минутите. Когато max_minutes е None, частта след or не се изпълнява, затова няма сравнение на число с None."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. Добави кода под списъка games."
+    },
+    {
+     "type": "code",
+     "text": "def find(games, players=None, max_price=None):\n    result = []\n    for g in games:\n        if players is not None and g[\"players\"] != players:\n            continue\n        if max_price is not None and g[\"price\"] > max_price:\n            continue\n        result.append(g[\"title\"])\n    return result\n\nprint(find(games, players=4, max_price=25))\nprint(find(games, max_price=0))"
+    },
+    {
+     "type": "code",
+     "text": "['Острови']\n['Кубчета']"
+    },
+    {
+     "type": "text",
+     "text": "Всеки continue отхвърля игра, която не минава един филтър. Остават тези, които минават всички, тоест логиката е AND. С if max_price вместо is not None второто извикване би върнало и четирите игри."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Добави кода под списъка names."
+    },
+    {
+     "type": "code",
+     "text": "def search(names, q=None):\n    needle = (q or \"\").strip().casefold()\n    if len(needle) > 50:\n        raise ValueError(\"Търсенето е над 50 знака\")\n    return [n for n in names if needle in n.casefold()]\n\nprint(search(names, \"  ИВАН \"))\nprint(len(search(names, \"\")))"
+    },
+    {
+     "type": "code",
+     "text": "['Мария Иванова', 'Иван Петров']\n4"
+    },
+    {
+     "type": "text",
+     "text": "q or \"\" превръща None в празен низ. Празният низ се съдържа във всеки низ, затова не трябва отделен if. casefold() се прави и на двете страни. Ако го сложиш само на q, търсенето „иван“ няма да намери „Иван Петров“."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: ред, граници и SQL",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Класация\nНапиши sort_players(players, sort). sort е низ като \"-score,name\". Позволени са само name и score, иначе хвърли ValueError. При пълно равенство редът е по id. Провери с \"-score\" и с \"-score,name\"."
+    },
+    {
+     "type": "code",
+     "text": "players = [\n    {\"id\": 1, \"name\": \"Гери\", \"score\": 95},\n    {\"id\": 2, \"name\": \"Боби\", \"score\": 80},\n    {\"id\": 3, \"name\": \"Ани\", \"score\": 95},\n    {\"id\": 4, \"name\": \"Вики\", \"score\": 80},\n]"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: сортирането в Python е стабилно, тоест равните елементи пазят реда си. Подреди първо по id, после по правилата отзад напред."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Телефони по цена\nНаправи с FastAPI адрес /phones с параметри min_price и max_price. Отрицателни стойности не се приемат. Ако min_price е по-голямо от max_price, върни 400. Границите влизат в резултата."
+    },
+    {
+     "type": "code",
+     "text": "phones = [\n    {\"id\": 1, \"model\": \"A1\", \"price\": 200},\n    {\"id\": 2, \"model\": \"B2\", \"price\": 350},\n    {\"id\": 3, \"model\": \"C3\", \"price\": 500},\n]"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Query(None, ge=0) пази от отрицателни числа. Проверката между двете граници пишеш в тялото на функцията."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Суфикси към SQL\nНапиши build_where(filters). Получава речник като {\"release_year_gte\": 2020} и връща двойка: текст за WHERE и списък със стойности. Позволени полета са rating и release_year, а оператори са gte и lte. Всичко друго е ValueError."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: в release_year_gte има две долни черти. Методът rpartition(\"_\") разделя по последната."
+    }
+   ]
+  },
+  {
+   "title": "Решения: класация, телефони, SQL",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Добави кода под списъка players."
+    },
+    {
+     "type": "code",
+     "text": "def sort_players(players, sort):\n    rules = []\n    for part in sort.split(\",\"):\n        field = part.removeprefix(\"-\")\n        if field not in {\"name\", \"score\"}:\n            raise ValueError(f\"Недопустимо поле: {field}\")\n        rules.append((field, part.startswith(\"-\")))\n    result = sorted(players, key=lambda p: p[\"id\"])\n    for field, desc in reversed(rules):\n        result.sort(key=lambda p: p[field], reverse=desc)\n    return result\n\nfor s in [\"-score\", \"-score,name\"]:\n    print([p[\"name\"] for p in sort_players(players, s)])"
+    },
+    {
+     "type": "code",
+     "text": "['Гери', 'Ани', 'Боби', 'Вики']\n['Ани', 'Гери', 'Боби', 'Вики']"
+    },
+    {
+     "type": "text",
+     "text": "Най-важното правило се прилага последно. По-ранните подреждания остават при равенство. Това важи и с reverse=True."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5. Запиши phones.py: първо списъка phones от условието, а под него този код."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException, Query\n\napp = FastAPI()\n\n@app.get(\"/phones\")\ndef list_phones(min_price: int | None = Query(None, ge=0),\n                max_price: int | None = Query(None, ge=0)):\n    if min_price is not None and max_price is not None:\n        if min_price > max_price:\n            raise HTTPException(400, \"min_price е по-голямо от max_price\")\n    return [p for p in phones\n            if (min_price is None or p[\"price\"] >= min_price)\n            and (max_price is None or p[\"price\"] <= max_price)]"
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install fastapi uvicorn\npython -m uvicorn phones:app --reload --port 8001\n\n/phones?min_price=200&max_price=350  -> A1 и B2\n/phones?min_price=400&max_price=100  -> код 400\n/phones?min_price=abc                -> код 422"
+    },
+    {
+     "type": "text",
+     "text": "Адресите отваряш след http://127.0.0.1:8001. Кодът 422 идва от FastAPI, защото abc не е число.\nРешение 6."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\ndef build_where(filters):\n    ops = {\"gte\": \">=\", \"lte\": \"<=\"}\n    parts, params = [], []\n    for key, value in filters.items():\n        field, _, op = key.rpartition(\"_\")\n        if field not in {\"rating\", \"release_year\"} or op not in ops:\n            raise ValueError(f\"Недопустим филтър: {key}\")\n        parts.append(f\"{field} {ops[op]} ?\")\n        params.append(value)\n    where = \" WHERE \" + \" AND \".join(parts) if parts else \"\"\n    return where, params\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE movies (title TEXT, release_year INT, rating INT)\")\ndb.executemany(\"INSERT INTO movies VALUES (?, ?, ?)\",\n               [(\"Полет\", 2019, 7), (\"Остров\", 2022, 8), (\"Мост\", 2022, 6)])\nwhere, params = build_where({\"release_year_gte\": 2020, \"rating_gte\": 7})\nprint(where)\nprint(db.execute(\"SELECT title FROM movies\" + where, params).fetchall())"
+    },
+    {
+     "type": "code",
+     "text": " WHERE release_year >= ? AND rating >= ?\n[('Остров',)]"
+    },
+    {
+     "type": "text",
+     "text": "field и op влизат в текста чак след проверката. Стойностите пътуват отделно в params. Базата :memory: живее само докато програмата работи."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и смени една стойност в кода, за да гледаш какво се променя."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Действие",
+      "Какво прави",
+      "Проверка"
+     ],
+     "rows": [
+      [
+       "Филтър",
+       "маха редове",
+       "тип и граници"
+      ],
+      [
+       "Търсене",
+       "намира част от текст",
+       "дължина"
+      ],
+      [
+       "Сортиране",
+       "подрежда редове",
+       "allowlist на полетата"
+      ],
+      [
+       "Суфикс",
+       "задава оператор",
+       "позволени поле и оператор"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кои книги, игри или рецепти минават при два филтъра: тези с едното условие или с двете?",
+       "a": "С двете. Филтрите се комбинират с AND."
+      },
+      {
+       "q": "Защо max_price=0 не бива да се проверява с if max_price?",
+       "a": "Нулата се приема за False и филтърът се пропуска. Проверявай с is not None."
+      },
+      {
+       "q": "Какво прави casefold() при търсене?",
+       "a": "Превръща текста във вид за сравнение без разлика между главни и малки букви. Прилага се и към q, и към стойността, в която търсиш."
+      },
+      {
+       "q": "Защо release_year_gte се разделя по последната долна черта?",
+       "a": "Името на полето също съдържа долна черта. rpartition дава release_year и gte."
+      },
+      {
+       "q": "Защо след избраното поле за сортиране добавяме id?",
+       "a": "id е уникален и решава реда при равни стойности. Така страниците при пагинация не се разместват от равенствата."
+      },
+      {
+       "q": "Какъв код връща FastAPI при min_price=abc, ако типът е int?",
+       "a": "422. Кодът 400 в задача 5 е за нашата проверка, когато долната граница е над горната."
+      },
+      {
+       "q": "Може ли име на колона да се подаде с ? в SQL заявка?",
+       "a": "Не. С ? се подават стойности. Името на колоната се избира от allowlist."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл ex7.py със списък от поне 5 песни с полета id, title, artist и seconds. Напиши функция songs(items, q=None, max_seconds=None, sort=\"title\"). q търси в title без значение от регистъра, max_seconds включва границата, а sort приема title или seconds, с или без минус. При друго поле хвърли ValueError, а при равенство подреди по id. Извикай функцията поне три пъти, като единият път пробваш точно гранична стойност, а другият непозволено поле."
+}

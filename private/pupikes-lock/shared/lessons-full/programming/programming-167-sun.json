@@ -1,0 +1,172 @@
+{
+ "id": "programming-167-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: първи стъпки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделен файл: task1.py, task2.py и така нататък. Пускаш го с команда като тази и пробваш заявките на http://127.0.0.1:8000/docs. Първо опитай без да гледаш решенията на следващия екран."
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn task1:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Кутия за мнения.\nНаправи POST /feedback с параметър text. Отговорът е {\"status\": \"received\"}. Фонова задача добавя мнението като нов ред във файла feedback.txt. Старите редове трябва да остават.\nПодсказка: отвори файла в режим \"a\" и задай encoding=\"utf-8\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Две стъпки за едно видео.\nНаправи POST /videos с параметър title. Добави две фонови задачи. Първата чака 3 секунди и печата „1. име: смалено“. Втората печата „2. име: известие“ без да чака. Преди да пуснеш кода, предположи кой ред ще излезе първи.\nПодсказка: извикай add_task два пъти."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Напомняне.\nНаправи POST /reminders с параметри text и seconds. Стойността на seconds е от 1 до 30. Фоновата задача чака толкова секунди и печата напомнянето. Докато тя чака, GET /ping трябва да отговаря веднага. Използвай async def за задачата.\nПодсказка: Query(ge=1, le=30) ограничава числото, а await asyncio.sleep чака, без да блокира."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, BackgroundTasks\n\napp = FastAPI()\n\ndef save_feedback(text: str):\n    with open(\"feedback.txt\", \"a\", encoding=\"utf-8\") as f:\n        f.write(text + \"\\n\")\n\n@app.post(\"/feedback\")\ndef feedback(text: str, tasks: BackgroundTasks):\n    tasks.add_task(save_feedback, text)\n    return {\"status\": \"received\"}"
+    },
+    {
+     "type": "text",
+     "text": "Режимът \"a\" пише в края на файла и го създава, ако го няма. Блокът with затваря файла. Изпрати две мнения и отвори feedback.txt: вътре има два реда.\nРешение 2:"
+    },
+    {
+     "type": "code",
+     "text": "import time\nfrom fastapi import FastAPI, BackgroundTasks\n\napp = FastAPI()\n\ndef shrink(title: str):\n    time.sleep(3)\n    print(f\"1. {title}: смалено\")\n\ndef notify(title: str):\n    print(f\"2. {title}: известие\")\n\n@app.post(\"/videos\")\ndef upload(title: str, tasks: BackgroundTasks):\n    tasks.add_task(shrink, title)\n    tasks.add_task(notify, title)\n    return {\"status\": \"processing\"}"
+    },
+    {
+     "type": "text",
+     "text": "Задачите от една заявка се изпълняват една след друга, в реда на добавяне. Затова „известие“ чака „смалено“, макар че самото то е бързо. След около 3 секунди излизат двата реда, първо с номер 1.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "import asyncio\nfrom fastapi import FastAPI, BackgroundTasks, Query\n\napp = FastAPI()\n\nasync def remind(text: str, seconds: int):\n    await asyncio.sleep(seconds)\n    print(f\"Напомняне: {text}\")\n\n@app.post(\"/reminders\")\nasync def create(text: str, tasks: BackgroundTasks,\n                 seconds: int = Query(ge=1, le=30)):\n    tasks.add_task(remind, text, seconds)\n    return {\"in_seconds\": seconds}\n\n@app.get(\"/ping\")\nasync def ping():\n    return {\"status\": \"pong\"}"
+    },
+    {
+     "type": "text",
+     "text": "await връща управлението на event loop, докато времето тече, затова /ping отговаря веднага. При seconds=100 получаваш код 422 и задача не се добавя."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: статуси, грешки и тест",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Брояч на думи.\nPOST /texts приема JSON с поле text и веднага връща номер. Фонова задача чака 5 секунди и преброява думите. GET /texts/{text_id} връща status (pending или done) и words. Докато броенето не е свършило, words е null. За непознат номер върни 404.\nПодсказка: пази речник по номер. Методът split() разделя текст по интервалите."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Чистене на временен файл.\nPOST /cleanup с целочислен параметър number добавя две задачи. Първата трие файла tmp/number.tmp. Втората записва номера в cleanup.log. Ако файлът липсва, първата задача гърми с FileNotFoundError и втората изобщо не тръгва. Поправи това.\nПодсказка: хвани точно тази грешка вътре в първата задача."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Тест за кутията за мнения.\nНапиши файл test_task1.py до task1.py. Той изпраща едно мнение с TestClient и проверява, че е записано във файла. Не използвай time.sleep.\nПодсказка: TestClient връща отговора, след като фоновите задачи са свършили. Инсталирай httpx с python -m pip install httpx."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Един сертификат, една задача.\nPOST /certificates/{student_id} пуска изготвяне на сертификат. Работата трае 5 секунди и записва файл. Ако за същия номер вече има pending или done, не добавяй втора задача. Ако предишният опит е failed, позволи нов.\nПодсказка: запиши pending още в ендпоинта, преди add_task."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "import time\nfrom fastapi import FastAPI, BackgroundTasks, HTTPException\nfrom pydantic import BaseModel\napp = FastAPI()\ntexts = {}\nclass TextIn(BaseModel):\n    text: str\ndef count_words(text_id: int, text: str):\n    time.sleep(5)\n    texts[text_id] = {\"status\": \"done\", \"words\": len(text.split())}\n\n@app.post(\"/texts\")\nasync def add_text(data: TextIn, tasks: BackgroundTasks):\n    text_id = len(texts) + 1\n    texts[text_id] = {\"status\": \"pending\", \"words\": None}\n    tasks.add_task(count_words, text_id, data.text)\n    return {\"id\": text_id}\n\n@app.get(\"/texts/{text_id}\")\nasync def get_text(text_id: int):\n    if text_id not in texts:\n        raise HTTPException(status_code=404, detail=\"Няма такъв текст\")\n    return texts[text_id]"
+    },
+    {
+     "type": "text",
+     "text": "За „Здравей свят от клуба“ след 5 секунди получаваш status done и words 4. Python стойността None излиза в JSON като null.\nРешение 5:"
+    },
+    {
+     "type": "code",
+     "text": "from pathlib import Path\nfrom fastapi import FastAPI, BackgroundTasks\napp = FastAPI()\ndef delete_file(number: int):\n    try:\n        Path(f\"tmp/{number}.tmp\").unlink()\n        print(f\"Изтрит файл {number}\")\n    except FileNotFoundError:\n        print(f\"Няма файл {number}\")\ndef write_log(number: int):\n    with open(\"cleanup.log\", \"a\", encoding=\"utf-8\") as f:\n        f.write(f\"{number}\\n\")\n@app.post(\"/cleanup\")\ndef cleanup(number: int, tasks: BackgroundTasks):\n    tasks.add_task(delete_file, number)\n    tasks.add_task(write_log, number)\n    return {\"status\": \"queued\"}"
+    },
+    {
+     "type": "text",
+     "text": "unlink трие файл. Грешката вече остава в първата задача и втората се изпълнява. Параметърът е int, така че клиентът не може да подаде чужд път.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "from pathlib import Path\nfrom fastapi.testclient import TestClient\nfrom task1 import app\n\nPath(\"feedback.txt\").unlink(missing_ok=True)\nclient = TestClient(app)\nresponse = client.post(\"/feedback\", params={\"text\": \"Супер клуб\"})\nassert response.status_code == 200\ncontent = Path(\"feedback.txt\").read_text(encoding=\"utf-8\")\nassert content == \"Супер клуб\\n\"\nprint(\"Тестът мина\")"
+    },
+    {
+     "type": "text",
+     "text": "Пусни го с python test_task1.py. На екрана излиза „Тестът мина“. Първият ред с unlink изтрива стария feedback.txt, за да не пречат предишни мнения. Решение 7:"
+    },
+    {
+     "type": "code",
+     "text": "import time\nfrom pathlib import Path\nfrom fastapi import FastAPI, BackgroundTasks\napp = FastAPI()\ncerts = {}\ndef make_certificate(student_id: int):\n    try:\n        time.sleep(5)\n        path = Path(f\"certificate_{student_id}.txt\")\n        path.write_text(f\"Сертификат {student_id}\", encoding=\"utf-8\")\n        certs[student_id] = \"done\"\n    except Exception as e:\n        certs[student_id] = \"failed\"\n        print(f\"Грешка: {e}\")\n\n@app.post(\"/certificates/{student_id}\")\nasync def request_certificate(student_id: int, tasks: BackgroundTasks):\n    if certs.get(student_id) in (\"pending\", \"done\"):\n        return {\"status\": certs[student_id], \"new_task\": False}\n    certs[student_id] = \"pending\"\n    tasks.add_task(make_certificate, student_id)\n    return {\"status\": \"pending\", \"new_task\": True}"
+    },
+    {
+     "type": "text",
+     "text": "Първата заявка за номер 5 връща new_task true. Втора заявка веднага след нея връща false. Между проверката и записа на pending няма await, затова в един сървърен процес две заявки не могат да минат едновременно. След рестарт речникът е празен и защитата започва отначало."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на фоновите задачи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист и после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата със същата идея и я напиши отново без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога се изпълнява фоновата задача?",
+       "a": "След като отговорът е изпратен. Клиентът не я чака."
+      },
+      {
+       "q": "Как подаваш функция с два аргумента на add_task?",
+       "a": "tasks.add_task(функция, първи, втори). Функцията е без скоби, а аргументите са в реда на параметрите."
+      },
+      {
+       "q": "В какъв ред тръгват две задачи от една заявка?",
+       "a": "В реда на добавяне. Втората започва, след като първата свърши."
+      },
+      {
+       "q": "Първата задача вдига грешка, която не е хваната. Какво става с втората?",
+       "a": "Не се изпълнява. Затова хващаш очакваните грешки вътре в задачата."
+      },
+      {
+       "q": "def или async def за задача с time.sleep?",
+       "a": "def. Така чака отделна нишка, а event loop остава свободен. С async def се ползва await asyncio.sleep."
+      },
+      {
+       "q": "Как клиентът разбира, че работата е свършила?",
+       "a": "Сървърът пази статус по номер, а клиентът го пита с GET заявка."
+      },
+      {
+       "q": "Защо в теста с TestClient не ти трябва изчакване?",
+       "a": "Извикването client.post връща резултата, след като фоновите задачи са приключили."
+      },
+      {
+       "q": "Какво се губи при рестарт на сървъра?",
+       "a": "Чакащите и незавършените задачи, както и данните в речниците. Записаните на диска файлове остават."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Към решението на задача 7 добави GET /certificates/{student_id}. Ендпоинтът връща статуса за този номер, а ако за него няма заявка, връща 404. Провери трите случая: непознат номер, веднага след POST (pending) и 6 секунди по-късно (done)."
+}

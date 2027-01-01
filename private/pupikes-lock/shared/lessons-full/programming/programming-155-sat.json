@@ -1,0 +1,296 @@
+{
+ "id": "programming-155-sat",
+ "slides": [
+  {
+   "title": "Проверка преди демонстрацията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 3 минути: проблем, демонстрация на живо, най-голяма трудност. Демонстрацията може да се провали по прости причини. Сървърът не върви. Адресът е грешен. Грешен вход връща 500 вместо 422.\nТези неща могат да се проверят за секунди с малък скрипт. Такава бърза проверка на най-важното се нарича smoke test. Пускаш я преди представянето и виждаш ред по ред кое работи."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "200: заявката за четене е успешна.",
+      "201: създаден е нов запис.",
+      "404: няма такъв адрес или ресурс.",
+      "409: конфликт, например часът вече е зает.",
+      "422: FastAPI отхвърля данни, които не минават проверката.",
+      "500: необработена грешка в сървъра."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Скрипт",
+       "text": "precheck.py праща заявка"
+      },
+      {
+       "title": "Сървър",
+       "text": "FastAPI връща статус код"
+      },
+      {
+       "title": "Сравнение",
+       "text": "получен код срещу очакван"
+      },
+      {
+       "title": "Отчет",
+       "text": "OK или FAIL и време в ms"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ще работиш с два файла. demo_app.py е малък backend за записване на часове, върху който ще упражняваш проверката. precheck.py е самата проверка. Накрая ще я насочиш към твоя проект.\nНаправи празна папка demo_check и отвори терминал в нея. Инсталирай двата пакета с командата отдолу. Ако на твоята машина командата е python3, пиши python3 навсякъде, където тук пише python."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install fastapi uvicorn"
+    }
+   ]
+  },
+  {
+   "title": "Малък backend за упражнението",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл demo_app.py, препиши кода и го запази в кодировка UTF-8. Данните стоят в речник в паметта, така че не ти трябва база данни. Всяко рестартиране на сървъра изчиства записаните часове."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nslots = {\"10:00\": None, \"11:00\": None, \"12:00\": None}\n\nclass Booking(BaseModel):\n    slot: str\n    name: str = Field(min_length=2)\n\n@app.get(\"/slots\")\ndef list_slots():\n    return [{\"slot\": s, \"free\": n is None} for s, n in slots.items()]\n\n@app.post(\"/bookings\", status_code=201)\ndef create_booking(booking: Booking):\n    if booking.slot not in slots:\n        raise HTTPException(status_code=404, detail=\"Няма такъв час\")\n    if slots[booking.slot] is not None:\n        raise HTTPException(status_code=409, detail=\"Часът е зает\")\n    slots[booking.slot] = booking.name\n    return {\"slot\": booking.slot, \"name\": booking.name}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Редове 1–2: внасяш FastAPI, HTTPException, BaseModel и Field.",
+      "slots: ключът е часът, стойността е името. None означава свободен час.",
+      "class Booking: описва какво трябва да има в тялото на заявката.",
+      "Field(min_length=2): име с по-малко от 2 знака се отхвърля с 422, още преди функцията да се изпълни.",
+      "GET /slots: връща списък, в който всеки час има поле free.",
+      "status_code=201: при успешен запис отговорът е 201.",
+      "Първият if пази от несъществуващ час, вторият от двоен запис."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра с командата отдолу. Опцията --reload го рестартира сам след всяка запазена промяна. Остави този терминал отворен."
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn demo_app:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Сред редовете, които излизат, трябва да видиш този:"
+    },
+    {
+     "type": "code",
+     "text": "INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: отвори в браузъра http://127.0.0.1:8000/slots. Виждаш три часа и при всеки free е true."
+    }
+   ]
+  },
+  {
+   "title": "Скриптът, който проверява",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори втори терминал в същата папка. Създай файл precheck.py. Ползва се само стандартната библиотека на Python, така че не инсталираш нищо повече."
+    },
+    {
+     "type": "code",
+     "text": "import json\nimport sys\nimport time\nimport urllib.error\nimport urllib.request\n\nBASE = sys.argv[1] if len(sys.argv) > 1 else \"http://127.0.0.1:8000\"\n\ndef call(method, path, body=None):\n    data = None if body is None else json.dumps(body).encode(\"utf-8\")\n    request = urllib.request.Request(BASE + path, data=data, method=method,\n        headers={\"Content-Type\": \"application/json\"})\n    start = time.perf_counter()\n    try:\n        with urllib.request.urlopen(request, timeout=5) as response:\n            status = response.status\n    except urllib.error.HTTPError as error:\n        status = error.code\n    return status, (time.perf_counter() - start) * 1000"
+    },
+    {
+     "type": "text",
+     "text": "Добави отдолу в същия файл и втората част:"
+    },
+    {
+     "type": "code",
+     "text": "def check(title, method, path, expected, body=None):\n    status, ms = call(method, path, body)\n    ok = status == expected\n    mark = \"OK  \" if ok else \"FAIL\"\n    print(f\"{mark} {title}: {status} (очаквано {expected}), {ms:.0f} ms\")\n    return ok\n\nresults = [\n    check(\"Списък с часове\", \"GET\", \"/slots\", 200),\n    check(\"Празно име\", \"POST\", \"/bookings\", 422,\n          {\"slot\": \"10:00\", \"name\": \"\"}),\n    check(\"Непознат час\", \"POST\", \"/bookings\", 404,\n          {\"slot\": \"99:00\", \"name\": \"Тест\"}),\n]\nprint(f\"Минали: {sum(results)} от {len(results)}\")"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "BASE: адресът на сървъра. Взема се от командния ред, а ако там няма нищо, се ползва локалният.",
+      "data: речникът става JSON текст, а после байтове. urlopen праща байтове.",
+      "perf_counter: точен часовник за мерене на интервали. Разликата е в секунди, затова умножаваш по 1000.",
+      "timeout=5: скриптът не чака безкрайно сървър, който мълчи.",
+      "except HTTPError: при 404, 422 или 500 urlopen хвърля изключение. Кодът е в error.code.",
+      "check: сравнява, отпечатва един ред и връща True или False.",
+      "sum(results): True се брои за 1, False за 0."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "python precheck.py"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза следното. Милисекундите при теб ще са различни."
+    },
+    {
+     "type": "code",
+     "text": "OK   Списък с часове: 200 (очаквано 200), 4 ms\nOK   Празно име: 422 (очаквано 422), 3 ms\nOK   Непознат час: 404 (очаквано 404), 2 ms\nМинали: 3 от 3"
+    },
+    {
+     "type": "text",
+     "text": "Тези три проверки не създават записи, ако сървърът работи правилно. Две от заявките нарочно са грешни и трябва да бъдат отхвърлени."
+    }
+   ]
+  },
+  {
+   "title": "Счупи го нарочно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Проверка, която винаги казва OK, не ти върши работа. Увери се, че тази хваща проблем. В demo_app.py сложи # пред първия if и пред реда с raise под него. Запази файла, изчакай сървъра да се рестартира и пусни скрипта пак."
+    },
+    {
+     "type": "code",
+     "text": "    # if booking.slot not in slots:\n    #     raise HTTPException(status_code=404, detail=\"Няма такъв час\")"
+    },
+    {
+     "type": "code",
+     "text": "OK   Списък с часове: 200 (очаквано 200), 4 ms\nOK   Празно име: 422 (очаквано 422), 3 ms\nFAIL Непознат час: 500 (очаквано 404), 6 ms\nМинали: 2 от 3"
+    },
+    {
+     "type": "text",
+     "text": "Погледни терминала на сървъра. Там има дълъг traceback, който завършва така:"
+    },
+    {
+     "type": "code",
+     "text": "KeyError: '99:00'"
+    },
+    {
+     "type": "text",
+     "text": "Без проверката кодът стига до slots[booking.slot]. Такъв ключ няма, Python хвърля KeyError, никой не го улавя и клиентът получава 500. Махни двата знака #, запази и пусни пак. Трябва да има 3 от 3.\nТова е и добра история за трудност: какво се случи, как намери причината в логовете, как я оправи и как провери резултата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо 422 при празно име се отчита като OK?",
+       "a": "Защото това е очакваното поведение. Проверката сравнява получения код с очаквания. Тук правилният отговор на лоши данни е отказ."
+      },
+      {
+       "q": "Къде търсиш причината, когато видиш 500?",
+       "a": "В логовете на сървъра. Локално това е терминалът с uvicorn. При публикуване със systemd ги четеш с journalctl -u и името на услугата."
+      },
+      {
+       "q": "Защо заявката с час 99:00 не записва нищо?",
+       "a": "Часът не е в речника, затова функцията спира с 404 преди реда, който записва."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: добави ограничение за време",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правилният код не стига, ако отговорът идва след 3 секунди, а публиката гледа празен екран. Промени precheck.py така, че проверка с отговор над 500 ms също да е FAIL. Числото 500 е избрана граница за това упражнение. За твоя проект можеш да сложиш друга.\nОпитай без помощ и чак после гледай решението отдолу. Подсказка: трябват една константа и едно допълнително условие с and."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави константата над функцията и смени реда, в който се пресмята ok:"
+    },
+    {
+     "type": "code",
+     "text": "MAX_MS = 500\n\ndef check(title, method, path, expected, body=None):\n    status, ms = call(method, path, body)\n    ok = status == expected and ms <= MAX_MS\n    mark = \"OK  \" if ok else \"FAIL\"\n    print(f\"{mark} {title}: {status} (очаквано {expected}), {ms:.0f} ms\")\n    return ok"
+    },
+    {
+     "type": "text",
+     "text": "ok е True само когато и двете условия са изпълнени: кодът съвпада и времето е в границата. Всичко друго във файла остава същото.\nЗа да видиш ефекта, забави нарочно сървъра. В demo_app.py добави import time най-горе и time.sleep(1) като първи ред в list_slots."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/slots\")\ndef list_slots():\n    time.sleep(1)\n    return [{\"slot\": s, \"free\": n is None} for s, n in slots.items()]"
+    },
+    {
+     "type": "code",
+     "text": "FAIL Списък с часове: 200 (очаквано 200), 1006 ms\nOK   Празно име: 422 (очаквано 422), 3 ms\nOK   Непознат час: 404 (очаквано 404), 2 ms\nМинали: 2 от 3"
+    },
+    {
+     "type": "text",
+     "text": "Кодът е 200, но редът е FAIL заради времето. Махни time.sleep(1), когато приключиш с опита."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще стане, ако напишеш or вместо and?",
+       "a": "Бърз отговор с грешен код ще мине за OK, защото едно вярно условие стига. Проверката ще пропуска точно грешките, които търсиш."
+      },
+      {
+       "q": "Защо времето към сървър в интернет обикновено е по-голямо от локалното?",
+       "a": "Заявката и отговорът пътуват по мрежата. Локално те не напускат компютъра. Затова проверявай и живата версия."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо: сървърът не върви. Спри uvicorn с CTRL+C и пусни скрипта. Получаваш дълъг traceback. Последният ред на Windows започва така, а на Linux пише Errno 111 Connection refused:"
+    },
+    {
+     "type": "code",
+     "text": "urllib.error.URLError: <urlopen error [WinError 10061] ...>"
+    },
+    {
+     "type": "text",
+     "text": "HTTPError означава, че сървърът отговаря с код за грешка. URLError означава, че до отговор изобщо не се стига. Добави втори except, за да получаваш ред FAIL вместо срив. Статус 0 тук е наш знак за „няма отговор“."
+    },
+    {
+     "type": "code",
+     "text": "    except urllib.error.HTTPError as error:\n        status = error.code\n    except (urllib.error.URLError, TimeoutError):\n        status = 0"
+    },
+    {
+     "type": "text",
+     "text": "Редът на двата блока е важен. HTTPError е подклас на URLError. Ако URLError е отпред, той ще хване и 404, и 422, и всички ще излизат като 0.\nВторо: наклонена черта в края на адреса. При https://example.com/ и път /slots се получава //slots и FastAPI връща 404. Оправя се с един ред след BASE:"
+    },
+    {
+     "type": "code",
+     "text": "BASE = BASE.rstrip(\"/\")"
+    },
+    {
+     "type": "text",
+     "text": "Трето: грешен префикс. Ако nginx подава backend-а под /api, подай адреса заедно с префикса. example.com тук е само пример, замени го с твоя домейн."
+    },
+    {
+     "type": "code",
+     "text": "python precheck.py https://example.com/api"
+    },
+    {
+     "type": "text",
+     "text": "Четвърто: OK локално, FAIL на живо. Провери дали услугата върви със systemctl status, дали на сървъра е качен новият код и дали услугата е рестартирана след качването.\nИмай предвид и какво скриптът не проверява. Той не отваря страницата и не вижда CORS грешки, защото CORS се прилага от браузъра. След скрипта мини веднъж целия поток в браузъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Всички редове показват 0. Какво проверяваш?",
+       "a": "Дали адресът е верен, дали сървърът върви и дали имаш връзка. Статус 0 значи, че отговор не е получен."
+      },
+      {
+       "q": "Скриптът дава 3 от 3. Сигурно ли е, че демонстрацията ще мине?",
+       "a": "Не. Проверени са само тези три заявки към backend-а. Frontend-ът, CORS и успешният запис се проверяват отделно."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Насочи precheck.py към твоя проект (около 10 минути). Смени пътищата и телата на заявките с три от твоите: едно успешно четене, един невалиден вход и един несъществуващ ресурс. Пусни го локално, после към живата версия. Ако има FAIL, запиши получения код, прочети логовете и оправи причината."
+}

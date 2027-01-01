@@ -1,0 +1,201 @@
+{
+ "id": "programming-168-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: типове, адреси, проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи в проект с Vite и TypeScript. За всяка задача замени цялото съдържание на src/main.ts и гледай конзолата (F12). Опитай, преди да отвориш решенията. Проверявай типовете с npx tsc --noEmit."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Филм с незадължителна оценка.\nОпиши интерфейс Movie с title, year и незадължително поле rating. Напиши describeMovie(movie), която връща текст. Ако оценка няма, в текста да пише „няма“. Извикай я за два филма, единият без оценка.\nПодсказка: операторът ?? дава резервна стойност, когато лявата страна е undefined или null."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Адрес за търсене на рецепти.\nНапиши recipeUrl(query), където query има незадължителни maxMinutes (число) и vegetarian (true или false). Без параметри резултатът е /api/v1/recipes, без въпросителен знак.\nПодсказка: стойността false също трябва да попадне в адреса. Сравнявай с undefined."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Не вярвай на данните.\nДаден е този низ. Остави само записите, в които name е текст, а age е число. Изпиши колко са валидните и имената им."
+    },
+    {
+     "type": "code",
+     "text": "'[{\"name\":\"Рекс\",\"age\":3},{\"name\":\"Мая\",\"age\":\"две\"},null]'"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: напиши функция isPet(value: unknown): value is Pet. Записът value is Pet казва на компилатора: ако върна true, стойността е Pet. Провери първо дали е обект и не е null."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1."
+    },
+    {
+     "type": "code",
+     "text": "interface Movie {\n  title: string;\n  year: number;\n  rating?: number;\n}\n\nfunction describeMovie(movie: Movie): string {\n  const rating = movie.rating ?? 'няма';\n  return `${movie.title} (${movie.year}), оценка: ${rating}`;\n}\n\nconsole.log(describeMovie({ title: 'Козият рог', year: 1972, rating: 6 }));\nconsole.log(describeMovie({ title: 'Време разделно', year: 1988 }));"
+    },
+    {
+     "type": "code",
+     "text": "Козият рог (1972), оценка: 6\nВреме разделно (1988), оценка: няма"
+    },
+    {
+     "type": "text",
+     "text": "Типът на rating вътре във функцията е число или текст. И двете могат да се вмъкнат в шаблонен низ. С ?? оценка 0 си остава 0. С || тя щеше да стане „няма“.\n\nРешение 2."
+    },
+    {
+     "type": "code",
+     "text": "interface RecipeQuery {\n  maxMinutes?: number;\n  vegetarian?: boolean;\n}\n\nfunction recipeUrl(query: RecipeQuery): string {\n  const params = new URLSearchParams();\n  if (query.maxMinutes !== undefined) params.set('maxMinutes', String(query.maxMinutes));\n  if (query.vegetarian !== undefined) params.set('vegetarian', String(query.vegetarian));\n  const text = params.toString();\n  return text ? `/api/v1/recipes?${text}` : '/api/v1/recipes';\n}\n\nconsole.log(recipeUrl({}));\nconsole.log(recipeUrl({ maxMinutes: 30, vegetarian: false }));"
+    },
+    {
+     "type": "code",
+     "text": "/api/v1/recipes\n/api/v1/recipes?maxMinutes=30&vegetarian=false"
+    },
+    {
+     "type": "text",
+     "text": "Ако напишеш if (query.vegetarian), стойността false ще изчезне от адреса. Сървърът няма да разбере, че търсиш ястия с месо. toString дава празен низ, когато няма параметри.\n\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "interface Pet {\n  name: string;\n  age: number;\n}\n\nfunction isPet(value: unknown): value is Pet {\n  return typeof value === 'object' && value !== null &&\n    'name' in value && typeof value.name === 'string' &&\n    'age' in value && typeof value.age === 'number';\n}\n\nconst raw: unknown = JSON.parse('[{\"name\":\"Рекс\",\"age\":3},{\"name\":\"Мая\",\"age\":\"две\"},null]');\nif (Array.isArray(raw)) {\n  const pets = raw.filter(isPet);\n  console.log(`Валидни: ${pets.length} от ${raw.length}`);\n  console.log(pets.map((p) => p.name).join(', '));\n}"
+    },
+    {
+     "type": "code",
+     "text": "Валидни: 1 от 3\nРекс"
+    },
+    {
+     "type": "text",
+     "text": "typeof null също е 'object', затова проверяваш null отделно. Операторът in гледа дали полето съществува. След filter(isPet) типът на pets е Pet[]. За разлика от as, тук проверката наистина се изпълнява."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: запис, триене, чакане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук пишеш и малък пробен сървър: функция fakeFetch, която връща new Response. Тя замества fetch."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Добавяне на бележка.\nfakeFetch приема init от тип RequestInit. При празен текст (или само интервали) връща статус 400. Иначе пази бележката и връща 201 с обект { id, text }. Напиши addNote(text): Promise<Note>, която хвърля грешка при неуспех. Добави една нормална и една празна бележка.\nПодсказка: тялото се праща с JSON.stringify. В сървъра го четеш с JSON.parse(String(init.body)). trim() маха интервалите в краищата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Триене без тяло в отговора.\nИмаш задачи с номера 1, 2 и 3. При успешно триене сървърът връща статус 204 и празно тяло. При липсващ номер връща 404. Напиши deleteTask(id): Promise<void>. Изтрий задача 2 два пъти поред и изпиши какво става.\nПодсказка: статус 204 значи „няма съдържание“. Помисли дали трябва да викаш res.json()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Чакане на фонова задача.\nСървърът прави отчет. Първите две запитвания връщат { status: 'pending' }, а третото { status: 'done', url: '/files/report.pdf' }. Напиши waitForJob(maxTries), която пита през половин секунда. Тя връща Result<string>: адреса на файла или грешка, ако опитите свършат. Пробвай с 5 опита и с 1 опит.\nПодсказка: опиши Job като унион по полето status. Пауза се прави с await new Promise и setTimeout."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4 и 5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "interface Note { id: number; text: string; }\nconst notes: Note[] = [];\n\nasync function fakeFetch(init: RequestInit): Promise<Response> {\n  const { text } = JSON.parse(String(init.body)) as { text: string };\n  if (!text.trim()) return new Response('Празен текст', { status: 400 });\n  const note: Note = { id: notes.length + 1, text };\n  notes.push(note);\n  return new Response(JSON.stringify(note), { status: 201 });\n}\n\nasync function addNote(text: string): Promise<Note> {\n  const res = await fakeFetch({ method: 'POST', body: JSON.stringify({ text }) });\n  if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);\n  return res.json() as Promise<Note>;\n}\n\ntry {\n  const note = await addNote('Купи хляб');\n  console.log(`${note.id}: ${note.text}`);\n  await addNote('   ');\n} catch (error) {\n  if (error instanceof Error) console.log(error.message);\n}"
+    },
+    {
+     "type": "code",
+     "text": "1: Купи хляб\n400: Празен текст"
+    },
+    {
+     "type": "text",
+     "text": "Статус 201 значи „създадено“. Той е между 200 и 299, затова res.ok е true. Празната бележка получава 400, addNote хвърля грешка и catch я показва. await извън функция работи тук, защото файлът в проекта на Vite е модул.\n\nРешение 5."
+    },
+    {
+     "type": "code",
+     "text": "let ids = [1, 2, 3];\n\nasync function fakeFetch(path: string, init?: RequestInit): Promise<Response> {\n  const id = Number(path.split('/').pop());\n  if (init?.method !== 'DELETE') return new Response(null, { status: 405 });\n  if (!ids.includes(id)) return new Response(null, { status: 404 });\n  ids = ids.filter((x) => x !== id);\n  return new Response(null, { status: 204 });\n}\n\nasync function deleteTask(id: number): Promise<void> {\n  const res = await fakeFetch(`/api/v1/tasks/${id}`, { method: 'DELETE' });\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n}\n\nfor (const id of [2, 2]) {\n  try {\n    await deleteTask(id);\n    console.log(`Изтрита: ${id}, остават: ${ids.join(', ')}`);\n  } catch (error) {\n    console.log(`Задача ${id}: ${String(error)}`);\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Изтрита: 2, остават: 1, 3\nЗадача 2: Error: HTTP 404"
+    },
+    {
+     "type": "text",
+     "text": "deleteTask не чете тяло, защото такова няма. Типът Promise<void> казва, че функцията не връща стойност. Успехът личи по това, че няма грешка.\nОпитай: добави await res.json(); в края на deleteTask. Първото триене ще даде SyntaxError. В Chrome съобщението завършва с „Unexpected end of JSON input“. Задачата вече е изтрита, но клиентът съобщава за грешка. Махни реда."
+    }
+   ]
+  },
+  {
+   "title": "Решение 6: чакане с Result<T>",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Двата блока отиват един след друг в src/main.ts. Първият съдържа типовете, пробния сървър и fetchSafe."
+    },
+    {
+     "type": "code",
+     "text": "type Job =\n  | { status: 'pending' }\n  | { status: 'done'; url: string };\ntype Result<T> = { ok: true; data: T } | { ok: false; error: string };\n\nlet calls = 0;\nasync function fakeFetch(): Promise<Response> {\n  calls++;\n  const job: Job = calls < 3\n    ? { status: 'pending' }\n    : { status: 'done', url: '/files/report.pdf' };\n  return new Response(JSON.stringify(job));\n}\n\nasync function fetchSafe<T>(): Promise<Result<T>> {\n  try {\n    const res = await fakeFetch();\n    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };\n    return { ok: true, data: (await res.json()) as T };\n  } catch (error) {\n    return { ok: false, error: String(error) };\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "async function waitForJob(maxTries: number): Promise<Result<string>> {\n  for (let i = 1; i <= maxTries; i++) {\n    const result = await fetchSafe<Job>();\n    if (!result.ok) return result;\n    if (result.data.status === 'done') return { ok: true, data: result.data.url };\n    console.log(`Опит ${i}: още се работи`);\n    await new Promise((resolve) => setTimeout(resolve, 500));\n  }\n  return { ok: false, error: 'Задачата не приключи навреме' };\n}\n\nconst first = await waitForJob(5);\nconsole.log(first.ok ? first.data : first.error);\ncalls = 0;\nconst second = await waitForJob(1);\nconsole.log(second.ok ? second.data : second.error);"
+    },
+    {
+     "type": "code",
+     "text": "Опит 1: още се работи\nОпит 2: още се работи\n/files/report.pdf\nОпит 1: още се работи\nЗадачата не приключи навреме"
+    },
+    {
+     "type": "text",
+     "text": "Тук има два униона. Result показва дали заявката е минала. Job показва докъде е стигнала работата на сървъра. Успешна заявка може да върне незавършена задача.\nПолето url става достъпно чак след проверката status === 'done'. Преди нея редакторът ще ти даде грешка.\nБроят опити пази от безкраен цикъл. calls = 0 връща пробния сървър в начално състояние за втория опит."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото в задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист. После отвори отговора и сравни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между ?? и || при стойност 0?",
+       "a": "?? заменя само null и undefined, затова 0 остава. || заменя всяка стойност, която се брои за false, включително 0 и празен низ."
+      },
+      {
+       "q": "Защо в recipeUrl сравняваш с undefined?",
+       "a": "За да не изпуснеш false и 0. Те са истински стойности, но if (стойност) ги пропуска."
+      },
+      {
+       "q": "По какво isPet се различава от as Pet?",
+       "a": "isPet проверява полетата, докато програмата работи. as само казва на компилатора какъв тип да приеме."
+      },
+      {
+       "q": "Статус 201 прави ли res.ok false?",
+       "a": "Не. res.ok е true за всички статуси от 200 до 299."
+      },
+      {
+       "q": "Защо не викаш res.json() след статус 204?",
+       "a": "Тялото е празно. Празен текст не е валиден JSON и json() отхвърля обещанието със SyntaxError."
+      },
+      {
+       "q": "Кога TypeScript позволява да четеш data от Result<T>?",
+       "a": "След като провериш ok. В клона, където ok е true, типът се стеснява до варианта с data."
+      },
+      {
+       "q": "Защо waitForJob има maxTries?",
+       "a": "Задачата на сървъра може никога да не приключи. Ограничението спира цикъла и дава ясна грешка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В нов src/main.ts опиши интерфейс Song с id, title и seconds. Напиши fakeFetch, която връща една песен за /api/v1/songs/1 и статус 404 за всеки друг адрес. После напиши getSong(id): Promise<Result<Song>>, която не хвърля грешка. Извикай я с 1 и с 99. За първата изпиши заглавието и времето във формат минути:секунди (подсказка: padStart(2, '0')), за втората изпиши грешката."
+}
