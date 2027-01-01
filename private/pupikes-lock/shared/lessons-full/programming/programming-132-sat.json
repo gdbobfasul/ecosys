@@ -1,0 +1,230 @@
+{
+ "id": "programming-132-sat",
+ "slides": [
+  {
+   "title": "Каталог с филми: какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко API за филмов каталог. Накрая ще можеш да искаш всички филми, един филм по номер и филми по жанр и дължина. Данните стоят в списък с речници в самия файл, така че не ти трябва база.\nПлануваш около 25 минути. Отвори редактора, терминала и браузъра. Чети по малко и веднага пробвай."
+    },
+    {
+     "type": "text",
+     "text": "Кратко припомняне. Path параметърът е част от адреса и казва кой ресурс искаш: /movies/3. Query параметърът стои след въпросителния знак и настройва отговора: /movies?genre=drama. Няколко query параметъра се разделят с &.\nВ кода разликата се вижда веднага. Ако името на аргумента е в къдрави скоби в маршрута, то идва от пътя. Ако обикновен аргумент като str или int липсва в маршрута, той идва от заявката. Аргумент със стойност по подразбиране може да се пропусне. Типът кара FastAPI да провери стойността и при грешка да върне 422."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Адрес в браузъра",
+       "text": "/movies?genre=comedy&max_minutes=90"
+      },
+      {
+       "title": "Маршрут",
+       "text": "FastAPI намира функцията за /movies."
+      },
+      {
+       "title": "Проверка на типовете",
+       "text": "genre остава текст, max_minutes става число."
+      },
+      {
+       "title": "Филтриране",
+       "text": "Цикълът пази само филмите, които отговарят."
+      },
+      {
+       "title": "JSON отговор",
+       "text": "Браузърът показва брой и списък."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В адреса /movies/4?genre=drama кое е path и кое query параметър?",
+       "a": "4 е path параметър, защото е част от пътя. genre=drama е query параметър, защото стои след въпросителния знак."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: данните и първият адрес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка и в нея файл main.py. Ако FastAPI и uvicorn още не са инсталирани, пусни в терминала pip install fastapi uvicorn. После напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI()\n\nmovies = [\n    {\"id\": 1, \"title\": \"Северен вятър\", \"genre\": \"drama\", \"minutes\": 118, \"year\": 2019},\n    {\"id\": 2, \"title\": \"Робот в градината\", \"genre\": \"comedy\", \"minutes\": 95, \"year\": 2021},\n    {\"id\": 3, \"title\": \"Последната станция\", \"genre\": \"drama\", \"minutes\": 132, \"year\": 2015},\n    {\"id\": 4, \"title\": \"Котка на покрива\", \"genre\": \"comedy\", \"minutes\": 88, \"year\": 2023},\n    {\"id\": 5, \"title\": \"Тихият архив\", \"genre\": \"thriller\", \"minutes\": 104, \"year\": 2020},\n]\n\n@app.get(\"/movies\")\ndef list_movies():\n    return {\"count\": len(movies), \"movies\": movies}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървият ред внася класа FastAPI. app = FastAPI() създава приложението.\nmovies е списък. Всеки елемент е речник с пет ключа: номер, заглавие, жанр, минути и година.\n@app.get(\"/movies\") свързва адреса с функцията под него.\nlen(movies) брои филмите. Функцията връща речник, а FastAPI го превръща в JSON."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Командата се пуска в папката с main.py. main е името на файла, app е името на променливата, а --reload презарежда сървъра след всяко записване.\nОтвори http://127.0.0.1:8000/movies. Виждаш начало като това (тук е показан само първият филм):"
+    },
+    {
+     "type": "code",
+     "text": "{\"count\":5,\"movies\":[\n  {\"id\":1,\"title\":\"Северен вятър\",\"genre\":\"drama\",\"minutes\":118,\"year\":2019},\n  ...\n]}"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: добави шести филм с id 6 в списъка, запиши файла и презареди страницата. count трябва да стане 6. След това изтрий шестия филм, за да съвпадат следващите резултати."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: един филм по номер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега искаш само един филм. Номерът определя кой ресурс търсиш, затова отива в пътя. Добави това най-долу в main.py:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/movies/{movie_id}\")\ndef get_movie(movie_id: int):\n    for movie in movies:\n        if movie[\"id\"] == movie_id:\n            return movie\n    return {\"error\": \"Няма филм с този номер\"}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n{movie_id} в маршрута е променливата част от адреса.\nmovie_id: int носи същото име и иска цяло число.\nfor обхожда филмите един по един.\nif сравнява номера на текущия филм с търсения. Двете страни са числа, затова сравнението работи.\nreturn movie спира функцията веднага щом филмът се намери.\nПоследният return е извън цикъла. До него се стига само ако никой филм не съвпадне."
+    },
+    {
+     "type": "text",
+     "text": "Отвори трите адреса един след друг: /movies/2, /movies/99 и /movies/abc."
+    },
+    {
+     "type": "code",
+     "text": "/movies/2\n{\"id\":2,\"title\":\"Робот в градината\",\"genre\":\"comedy\",\"minutes\":95,\"year\":2021}\n\n/movies/99\n{\"error\":\"Няма филм с този номер\"}\n\n/movies/abc   (статус 422)\n{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"movie_id\"],\n\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\n\"input\":\"abc\"}]}"
+    },
+    {
+     "type": "text",
+     "text": "Прочети грешката отляво надясно. loc казва къде е проблемът: в пътя, при movie_id. msg казва какво се очаква: цяло число. input показва какво е пристигнало.\nПри /movies/99 статусът е 200, защото функцията е върнала обикновен речник. Текстът error е само част от данните."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо /movies/99 не дава 422?",
+       "a": "99 е валидно цяло число, затова проверката на типа минава. Функцията се изпълнява, не намира филм и връща речника с error."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: филтри по жанр и дължина",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Жанрът и дължината не сочат нов ресурс. Те стесняват същия списък, затова са query параметри. Замени старата функция list_movies заедно с декоратора ѝ с тази:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/movies\")\ndef list_movies(genre: str = \"\", max_minutes: int = 0):\n    result = []\n    for movie in movies:\n        if genre != \"\" and movie[\"genre\"] != genre:\n            continue\n        if max_minutes > 0 and movie[\"minutes\"] > max_minutes:\n            continue\n        result.append(movie)\n    return {\"count\": len(result), \"movies\": result}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ngenre: str = \"\" значи, че без жанр получаваш празен низ.\nmax_minutes: int = 0 значи, че без ограничение получаваш 0.\nresult е нов празен списък за подходящите филми.\nПървият if действа само при подаден жанр. Ако жанрът на филма е друг, continue прескача към следващия филм.\nВторият if действа само при положителна граница и прескача по-дългите филми.\nresult.append(movie) добавя филма, който е минал и двете проверки.\nНакрая връщаш броя и списъка."
+    },
+    {
+     "type": "text",
+     "text": "Преди да отвориш всеки адрес, предположи колко филма ще върне."
+    },
+    {
+     "type": "code",
+     "text": "/movies?genre=drama                  -> count 2 (номера 1 и 3)\n/movies?max_minutes=100              -> count 2 (номера 2 и 4)\n/movies?genre=comedy&max_minutes=90  -> count 1 (номер 4)\n/movies?genre=western                -> {\"count\":0,\"movies\":[]}\n/movies                              -> count 5"
+    },
+    {
+     "type": "text",
+     "text": "Отвори и /docs. При GET /movies виждаш двете полета и стойностите им по подразбиране. Натисни Try it out, напиши 110 в max_minutes и после Execute. Очакваш count 3: номера 2, 4 и 5."
+    }
+   ]
+  },
+  {
+   "title": "Твоята промяна: година и търсене в заглавие",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави към list_movies още два query параметъра, без да променяш адреса:\nmin_year: пази филмите от тази година нататък. 0 значи без ограничение.\nq: пази филмите, в чието заглавие има този текст. Главните и малките букви не бива да имат значение.\nПодсказка: ще ти трябват още два if с continue. Методът lower() прави текста с малки букви, а in проверява дали един низ се съдържа в друг.\nОпитай първо без да гледаш решението."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/movies\")\ndef list_movies(genre: str = \"\", max_minutes: int = 0,\n                min_year: int = 0, q: str = \"\"):\n    result = []\n    for movie in movies:\n        if genre != \"\" and movie[\"genre\"] != genre:\n            continue\n        if max_minutes > 0 and movie[\"minutes\"] > max_minutes:\n            continue\n        if min_year > 0 and movie[\"year\"] < min_year:\n            continue\n        if q != \"\" and q.lower() not in movie[\"title\"].lower():\n            continue\n        result.append(movie)\n    return {\"count\": len(result), \"movies\": result}"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за година прескача филмите, които са по-стари от границата. Филм точно от min_year остава, защото условието е със знак <.\nПри търсенето двата низа стават с малки букви, преди да се сравнят. Така q=КОТ и q=кот дават един и същ резултат."
+    },
+    {
+     "type": "code",
+     "text": "/movies?min_year=2020        -> count 3 (номера 2, 4 и 5)\n/movies?q=КОТ                -> count 1 (номер 4)\n/movies?q=на                 -> count 3 (номера 2, 3 и 4)\n/movies?q=на&genre=comedy    -> count 2 (номера 2 и 4)"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще върне /movies?min_year=2023&max_minutes=80?",
+       "a": "{\"count\":0,\"movies\":[]}. Само номер 4 е от 2023 г., но е 88 минути, а границата е 80. Всички подадени филтри трябва да са изпълнени едновременно."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Различни имена. Ако напишеш def get_movie(id: int), а в маршрута стои {movie_id}, FastAPI приема id за query параметър. Тогава /movies/2 дава 422:"
+    },
+    {
+     "type": "code",
+     "text": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"id\"],\n\"msg\":\"Field required\",\"input\":null}]}"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: името в скобите и името на аргумента да са еднакви.\n2. Ред на маршрутите. Добави най-долу адрес /movies/count:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/movies/count\")\ndef count_movies():\n    return {\"total\": len(movies)}"
+    },
+    {
+     "type": "text",
+     "text": "Отвори го. Получаваш 422 с int_parsing за movie_id. FastAPI проверява маршрутите отгоре надолу и /movies/{movie_id} хваща думата count. Оправяне: премести count_movies над get_movie. Тогава виждаш {\"total\":5}.\n3. Грешен тип. Смени за опит max_minutes: int = 0 с max_minutes: str = \"0\". Браузърът показва Internal Server Error, а в терминала накрая пише:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: '>' not supported between instances of 'str' and 'int'"
+    },
+    {
+     "type": "text",
+     "text": "Не можеш да сравняваш текст с число. Върни типа int.\n4. return на грешно място. Ако последният return в get_movie е с отстъп вътре в цикъла, функцията се отказва още след първия филм. /movies/1 работи, а /movies/2 връща error. Оправяне: този return да е подравнен с for.\n5. Командата uvicorn не се разпознава. Пусни python -m uvicorn main:app --reload."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "/movies/1 работи, а всички други номера връщат error. Къде търсиш проблема?",
+       "a": "В отстъпа на последния return. Вероятно е вътре в цикъла и функцията приключва след първия филм."
+      },
+      {
+       "q": "Защо /movies/count трябва да е над /movies/{movie_id}?",
+       "a": "FastAPI взима първия маршрут, който съвпада по адрес. Ако този с параметъра е по-горе, count се приема за movie_id и не минава проверката за int."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в main.py адрес /genres/{genre}, който връща жанра, броя на филмите в него и общата им дължина в минути. Добави и query параметър in_hours: bool = False. При true общата дължина да е в часове, закръглена с round(..., 2). Провери: /genres/comedy трябва да даде count 2 и общо 183 минути, а /genres/comedy?in_hours=true трябва да даде 3.05."
+}

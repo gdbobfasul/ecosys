@@ -1,0 +1,214 @@
+{
+ "id": "programming-133-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: модели без сървър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 6 задачи от лесна към трудна. Общо са за около 25 минути. За всяка прочети условието, пиши код и пускай. Решенията са на следващия екран.\nЗа задачи 1–3 ти трябва само Pydantic. Прави отделен файл за всяка, например task1.py."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Книга в библиотеката на клуба\nНаправи модел BookIn с title (поне 1 знак) и pages (цяло число над 0). Създай книга „Под игото“ с pages, подадено като текст \"480\". Отпечатай броя страници плюс 20.\nПодсказка: помисли какъв тип е book.pages след създаването."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Игра в каталога\nМодел GameIn: title (поне 2 знака), players (от 1 до 8 включително), online (булево, по подразбиране False), genre (текст, може да липсва). Създай игра Chess с 2 играчи и отпечатай целия обект. Преди да пуснеш, запиши на лист какво очакваш.\nПодсказка: за genre ти трябва Optional."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Познай грешките\nДаден е моделът долу. Кои полета ще бъдат отхвърлени и защо? Първо отговори, после пусни и хвани грешката с try и except."
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field\n\nclass TicketIn(BaseModel):\n    event: str = Field(min_length=3)\n    seats: int = Field(ge=1, le=5)\n    price: float = Field(gt=0)\n\nticket = TicketIn(event=\"LAN\", seats=9, price=\"безплатно\")"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: провери всяко поле поотделно. Границата при min_length е включена."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field\n\nclass BookIn(BaseModel):\n    title: str = Field(min_length=1)\n    pages: int = Field(gt=0)\n\nbook = BookIn(title=\"Под игото\", pages=\"480\")\nprint(book.pages + 20)"
+    },
+    {
+     "type": "code",
+     "text": "500"
+    },
+    {
+     "type": "text",
+     "text": "Pydantic превръща \"480\" в числото 480. Затова събирането работи. С обикновен речник щеше да получиш TypeError, защото към текст не се добавя число.\nРешение 2:"
+    },
+    {
+     "type": "code",
+     "text": "from typing import Optional\nfrom pydantic import BaseModel, Field\n\nclass GameIn(BaseModel):\n    title: str = Field(min_length=2)\n    players: int = Field(ge=1, le=8)\n    online: bool = False\n    genre: Optional[str] = None\n\ngame = GameIn(title=\"Chess\", players=2)\nprint(game)"
+    },
+    {
+     "type": "code",
+     "text": "title='Chess' players=2 online=False genre=None"
+    },
+    {
+     "type": "text",
+     "text": "Двете пропуснати полета получават стойностите по подразбиране. title и players нямат такива, затова са задължителни.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field, ValidationError\n\nclass TicketIn(BaseModel):\n    event: str = Field(min_length=3)\n    seats: int = Field(ge=1, le=5)\n    price: float = Field(gt=0)\n\ntry:\n    TicketIn(event=\"LAN\", seats=9, price=\"безплатно\")\nexcept ValidationError as e:\n    print(e)"
+    },
+    {
+     "type": "code",
+     "text": "2 validation errors for TicketIn\nseats\n  Input should be less than or equal to 5 [type=less_than_equal, input_value=9, input_type=int]\n    For further information visit https://errors.pydantic.dev/...\nprice\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='безплатно', input_type=str]\n    For further information visit https://errors.pydantic.dev/..."
+    },
+    {
+     "type": "text",
+     "text": "event минава: LAN има точно 3 знака. seats е над горната граница. price не е число. Адресът накрая е съкратен тук; при теб е пълен и съдържа версията на Pydantic."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: вече със сървър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи нов файл: task4.py, task5.py, task6.py. Пускаш с uvicorn task4:app --reload и тестваш в /docs. Спирай стария сървър с Ctrl+C, преди да пуснеш следващия."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Намери бъга\nКодът долу трябва да приема съобщение като JSON тяло. Вместо това връща 422. Оправи го и добави статус 201 при успех."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass MessageIn(BaseModel):\n    author: str\n    text: str = Field(max_length=100)\n\n@app.post(\"/messages\")\ndef send_message(author: str, text: str):\n    return {\"author\": author, \"text\": text}"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: къде FastAPI търси author и text сега? Използва ли се MessageIn някъде?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Филмова вечер\nНаправи POST /movies и GET /movies. Филмът има title (поне 1 знак) и minutes (от 1 до 240). При запис всеки филм получава id: 1, 2, 3… Пази филмите в списък.\nПодсказка: id идва от дължината на списъка. Записвай речник с трите стойности."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Сигнал за повреден компютър\nНаправи POST /rooms/{room_id}/reports. room_id е число в пътя. urgent е параметър в заявката и по подразбиране е False. В тялото има computer (от 1 до 20) и problem (поне 5 знака). Отговорът да съдържа всичките четири стойности, а статусът да е 201.\nПодсказка: функцията има три параметъра. Само единият е от тип модел. Името room_id съвпада с това в пътя."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4: приемаш един параметър от тип MessageIn. Сменяш само последните редове:"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/messages\", status_code=201)\ndef send_message(message: MessageIn):\n    return {\"author\": message.author, \"text\": message.text}"
+    },
+    {
+     "type": "text",
+     "text": "Преди поправката author и text се търсеха в адреса. Затова loc в грешката започваше с query. Сега с тяло {\"author\": \"Alex\", \"text\": \"Здравей\"} получаваш 201 и същите две стойности.\nРешение 5:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nmovies = []\n\nclass MovieIn(BaseModel):\n    title: str = Field(min_length=1)\n    minutes: int = Field(ge=1, le=240)\n\n@app.post(\"/movies\", status_code=201)\ndef add_movie(movie: MovieIn):\n    new_movie = {\"id\": len(movies) + 1, \"title\": movie.title, \"minutes\": movie.minutes}\n    movies.append(new_movie)\n    return new_movie\n\n@app.get(\"/movies\")\ndef list_movies():\n    return movies"
+    },
+    {
+     "type": "text",
+     "text": "С тяло {\"title\": \"Up\", \"minutes\": 96} първият отговор е {\"id\": 1, \"title\": \"Up\", \"minutes\": 96}. Втори запис получава id 2. При minutes 300 получаваш 422 и списъкът не се променя.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass ReportIn(BaseModel):\n    computer: int = Field(ge=1, le=20)\n    problem: str = Field(min_length=5)\n\n@app.post(\"/rooms/{room_id}/reports\", status_code=201)\ndef add_report(room_id: int, report: ReportIn, urgent: bool = False):\n    return {\n        \"room\": room_id,\n        \"computer\": report.computer,\n        \"problem\": report.problem,\n        \"urgent\": urgent,\n    }"
+    },
+    {
+     "type": "text",
+     "text": "FastAPI разпределя параметрите така: room_id е в пътя, защото името го има в {room_id}. report е модел, затова идва от тялото. urgent е обикновен тип извън пътя, затова идва от заявката.\nВ /docs въведи room_id 2, urgent true и тяло {\"computer\": 7, \"problem\": \"Мишката не мърда\"}. Отговорът е:"
+    },
+    {
+     "type": "code",
+     "text": "{\"room\": 2, \"computer\": 7, \"problem\": \"Мишката не мърда\", \"urgent\": true}"
+    }
+   ]
+  },
+  {
+   "title": "Преговор: модели, тяло и грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговорите. Ако някой въпрос те затрудни, върни се към задачата и пусни кода с друга стойност."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Откъде идва",
+      "Как го разпознава FastAPI",
+      "Пример"
+     ],
+     "rows": [
+      [
+       "Пътя",
+       "Името е в { } в адреса",
+       "room_id"
+      ],
+      [
+       "Заявката (query)",
+       "Обикновен тип, който не е в пътя",
+       "urgent"
+      ],
+      [
+       "Тялото (body)",
+       "Типът е Pydantic модел",
+       "report"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Поле minutes: int = Field(ge=1, le=240). Минават ли 240 и 241?",
+       "a": "240 минава, защото le включва границата. 241 не минава и грешката е от тип less_than_equal."
+      },
+      {
+       "q": "Каква е разликата между note: Optional[str] = None и note: Optional[str]?",
+       "a": "Първото поле може да липсва и тогава е None. Второто е задължително, но приема и стойност null."
+      },
+      {
+       "q": "Клиентът изпраща \"seats\": \"3\" за поле от тип int. Какво получаваш?",
+       "a": "Числото 3. Текстът е цяло число и Pydantic го превръща. Текст \"три\" дава грешка int_parsing."
+      },
+      {
+       "q": "Какво значи loc [\"body\", \"computer\"]?",
+       "a": "Проблемът е в тялото на заявката, в полето computer."
+      },
+      {
+       "q": "При 422 изпълнява ли се функцията на ендпоинта?",
+       "a": "Не. Проверката става преди нея, затова в списъка не влиза нищо."
+      },
+      {
+       "q": "Кога използваш model.title и кога item[\"title\"]?",
+       "a": "С точка достъпваш поле на обект от Pydantic модел. Със скоби достъпваш ключ на речник, например елемент от списъка movies."
+      },
+      {
+       "q": "Защо добавяме status_code=201 при POST, който създава запис?",
+       "a": "201 Created казва на клиента, че е създаден нов запис. Без тази настройка FastAPI връща 200."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи POST /loans за даване на слушалки под наем в клуба. Тялото има borrower (поне 2 знака), headset (от 1 до 15) и hours (от 1 до 4, по подразбиране 1). Записвай наемите в списък с id и връщай 201. Ако същите слушалки вече са в списъка, върни {\"error\": \"Слушалките са заети\"} и не записвай нищо (за тази задача остави статуса както е). Провери с два наема на едни и същи слушалки."
+}

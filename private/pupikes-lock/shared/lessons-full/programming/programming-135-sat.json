@@ -1,0 +1,358 @@
+{
+ "id": "programming-135-sat",
+ "slides": [
+  {
+   "title": "Какво ще построим и основата му",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш списък със задачи, който работи в терминала. Можеш да добавяш задача, да виждаш всички, да отбелязваш задача като свършена и да я триеш. Задачите стоят в PostgreSQL, затова остават и след спиране на програмата."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "engine: знае къде е базата и управлява връзките към нея.",
+      "Base: общият родител на моделите. Чрез него SQLAlchemy знае кои таблици има.",
+      "Модел: клас, който описва една таблица. Един обект е един ред.",
+      "Сесия: работното място за четене и промяна. Промените стават постоянни с commit()."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Меню",
+       "text": "Пишеш команда, например a"
+      },
+      {
+       "title": "Функция",
+       "text": "add_task отваря сесия"
+      },
+      {
+       "title": "Обект",
+       "text": "Task(title=...) и db.add"
+      },
+      {
+       "title": "commit()",
+       "text": "SQLAlchemy изпраща INSERT"
+      },
+      {
+       "title": "PostgreSQL",
+       "text": "Новият ред е в таблицата tasks"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Три уточнения, които ще ти потрябват днес. Провери ги, ако помниш друго.\nПърво: Mapped[str] и Mapped[int] правят колони NOT NULL. За колона, която може да е празна, се пише Mapped[str | None].\nВторо: всеки модел трябва да има __tablename__. Без него в нашия случай получаваш грешка още при дефинирането на класа.\nТрето: след commit() сесията смята стойностите в обекта за остарели. Когато прочетеш task.id при отворена сесия, SQLAlchemy ги зарежда отново. db.refresh(task) прави същото изрично."
+    },
+    {
+     "type": "text",
+     "text": "Подготви работното място. Направи нова папка todo и отвори терминал в нея. Инсталирай пакетите. После създай отделна база weekend, за да не пипаш данни от други упражнения. Командата psql пита за паролата на потребителя postgres. Ако psql не се разпознава, създай базата през pgAdmin."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install sqlalchemy \"psycopg[binary]\"\npsql -U postgres -c \"CREATE DATABASE weekend;\""
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя част от кода знае адреса на базата: engine, моделът или Base?",
+       "a": "engine. Адресът се подава на create_engine. Моделът описва таблица, а Base събира описанията на моделите."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Връзката и моделът на задачата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 1. Създай файл db.py. Замени parola с твоята парола за PostgreSQL. Ако паролата съдържа знаци като @ или /, те пречат на адреса. За упражнението ползвай парола само с букви и цифри."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import DeclarativeBase, sessionmaker\n\nURL = 'postgresql+psycopg://postgres:parola@localhost:5432/weekend'\nengine = create_engine(URL)\nSessionLocal = sessionmaker(bind=engine)\n\nclass Base(DeclarativeBase):\n    pass"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Редове 1–2: внасяме трите неща, които ни трябват.",
+      "URL: драйвер, потребител, парола, хост, порт и име на базата.",
+      "engine: подготвя достъпа. Истинска връзка се отваря чак при първата работа с базата.",
+      "SessionLocal: фабрика. Всяко SessionLocal() дава нова сесия.",
+      "Base: от него ще наследи моделът."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. Създай файл models.py. Тук описваш как изглежда една задача."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import String\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom db import Base\n\nclass Task(Base):\n    __tablename__ = 'tasks'\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(String(100))\n    done: Mapped[bool] = mapped_column(default=False)"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "from db import Base: взимаме Base от твоя файл db.py.",
+      "__tablename__: таблицата ще се казва tasks.",
+      "id: първичен ключ. PostgreSQL дава следващия номер.",
+      "title: текст до 100 знака, задължителен.",
+      "done: вярно или невярно. С default=False SQLAlchemy слага False при добавяне, ако не подадеш друга стойност."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. Създай файл init_db.py и го пусни с python init_db.py."
+    },
+    {
+     "type": "code",
+     "text": "from db import Base, engine\nimport models\n\nBase.metadata.create_all(engine)\nprint('Таблицата е готова.')"
+    },
+    {
+     "type": "code",
+     "text": "Таблицата е готова."
+    },
+    {
+     "type": "text",
+     "text": "Редът import models изглежда излишен, защото не ползваш името models по-надолу. Той обаче изпълнява файла и така класът Task се записва в Base. create_all създава само таблиците, за които Base знае, и прескача вече съществуващите.\nМалък опит: отвори базата с psql -U postgres -d weekend и напиши \\d tasks. Ще видиш трите колони. Излиза се с \\q."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще стане, ако махнеш import models от init_db.py при празна база?",
+       "a": "Програмата ще напише „Таблицата е готова.“, но таблица няма да има. Base не знае за Task, защото файлът models.py не е изпълнен. Грешка не се появява."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Четирите действия и менюто",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 4. Създай файл tasks.py. Първо идват добавянето и показването."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import select\nfrom db import SessionLocal\nfrom models import Task\n\ndef add_task(title):\n    with SessionLocal() as db:\n        task = Task(title=title)\n        db.add(task)\n        db.commit()\n        print(f'Добавена е задача {task.id}: {task.title}')\n\ndef list_tasks():\n    with SessionLocal() as db:\n        stmt = select(Task).order_by(Task.id)\n        tasks = db.execute(stmt).scalars().all()\n        if not tasks:\n            print('Няма задачи.')\n        for t in tasks:\n            mark = 'x' if t.done else ' '\n            print(f'[{mark}] {t.id}. {t.title}')"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "with SessionLocal() as db: отваря сесия и я затваря накрая, дори при грешка.",
+      "db.add: сесията запомня новия обект. db.commit: редът се записва.",
+      "task.id се чете вътре в with, докато сесията е отворена.",
+      "select(Task).order_by(Task.id): всички задачи по номер.",
+      "scalars().all(): списък от обекти Task.",
+      "mark: x за свършена задача, интервал за останалите."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Добави в същия файл още две функции."
+    },
+    {
+     "type": "code",
+     "text": "def complete_task(task_id):\n    with SessionLocal() as db:\n        task = db.get(Task, task_id)\n        if task is None:\n            print('Няма задача с този номер.')\n            return\n        task.done = True\n        db.commit()\n        print(f'Готово: {task.title}')\n\ndef delete_task(task_id):\n    with SessionLocal() as db:\n        task = db.get(Task, task_id)\n        if task is None:\n            print('Няма задача с този номер.')\n            return\n        title = task.title\n        db.delete(task)\n        db.commit()\n        print(f'Изтрита: {title}')"
+    },
+    {
+     "type": "text",
+     "text": "db.get търси по първичен ключ и връща None, ако няма такъв ред. За промяна стига да смениш полето: SQLAlchemy забелязва разликата и при commit() изпраща UPDATE. При триене пазим заглавието в променлива, преди обектът да изчезне от базата."
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 5. Създай main.py и го пусни с python main.py."
+    },
+    {
+     "type": "code",
+     "text": "from tasks import add_task, list_tasks, complete_task, delete_task\n\nwhile True:\n    command = input('Команда (a, l, d, x, q): ')\n    if command == 'a':\n        add_task(input('Заглавие: '))\n    elif command == 'l':\n        list_tasks()\n    elif command == 'd':\n        complete_task(int(input('Номер: ')))\n    elif command == 'x':\n        delete_task(int(input('Номер: ')))\n    elif command == 'q':\n        break\n    else:\n        print('Непозната команда.')"
+    },
+    {
+     "type": "text",
+     "text": "Командите са: a добавя, l показва, d отбелязва като свършена, x трие, q спира. Цикълът while True върти менюто, докато break го прекъсне. int превръща въведения текст в число."
+    }
+   ]
+  },
+  {
+   "title": "Пробно пускане и два опита",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Въведи две задачи, отбележи първата и покажи списъка. На екрана излиза това:"
+    },
+    {
+     "type": "code",
+     "text": "Команда (a, l, d, x, q): a\nЗаглавие: Напиши домашно\nДобавена е задача 1: Напиши домашно\nКоманда (a, l, d, x, q): a\nЗаглавие: Полей цветята\nДобавена е задача 2: Полей цветята\nКоманда (a, l, d, x, q): d\nНомер: 1\nГотово: Напиши домашно\nКоманда (a, l, d, x, q): l\n[x] 1. Напиши домашно\n[ ] 2. Полей цветята\nКоманда (a, l, d, x, q): q"
+    },
+    {
+     "type": "text",
+     "text": "Пусни main.py отново и натисни l. Двете задачи са там. Списък в паметта на Python би изчезнал при спиране, а редовете в таблицата остават.\nОпит 1: в db.py добави echo=True в create_engine. Пак отбележи задача като свършена, но избери номер 2. В терминала ще видиш SELECT, после UPDATE tasks SET done=... и накрая COMMIT. После махни echo=True, за да не пречи на менюто."
+    },
+    {
+     "type": "text",
+     "text": "Опит 2: в add_task сложи # пред db.commit() и добави задача. Ето какво излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Команда (a, l, d, x, q): a\nЗаглавие: Изгубена задача\nДобавена е задача None: Изгубена задача"
+    },
+    {
+     "type": "text",
+     "text": "Програмата не дава грешка, а съобщението лъже. Номерът е None, защото към базата не е изпратено нищо. Натисни l и задачата я няма. Затварянето на сесията без commit() отхвърля промените. Върни реда, преди да продължиш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в delete_task записваме title преди db.delete(task)?",
+       "a": "Така стойността стои в обикновена променлива и не зависи от състоянието на изтрития обект. След commit() редът вече не съществува в базата."
+      },
+      {
+       "q": "Защо в complete_task няма db.add(task)?",
+       "a": "Обектът идва от db.get, значи сесията вече го следи. Промяната на done се записва при commit()."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: приоритет на задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени програмата. Всяка задача получава приоритет: 1 е нисък, 2 е среден, 3 е висок. Направи това:\nДобави колона priority в модела, по подразбиране 1.\nПри добавяне програмата да пита за приоритет.\nСписъкът да показва първо задачите с висок приоритет.\nОпитай без помощ за 7–8 минути. После сравни с решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение, част 1. Нов ред в края на класа Task в models.py:"
+    },
+    {
+     "type": "code",
+     "text": "    priority: Mapped[int] = mapped_column(default=1)"
+    },
+    {
+     "type": "text",
+     "text": "Част 2. В tasks.py смени add_task и реда с stmt в list_tasks. Смени и реда с print в цикъла."
+    },
+    {
+     "type": "code",
+     "text": "def add_task(title, priority):\n    with SessionLocal() as db:\n        task = Task(title=title, priority=priority)\n        db.add(task)\n        db.commit()\n        print(f'Добавена е задача {task.id}: {task.title}')\n\n# в list_tasks:\nstmt = select(Task).order_by(Task.priority.desc(), Task.id)\n# в цикъла:\nprint(f'[{mark}] {t.id}. {t.title} (приоритет {t.priority})')"
+    },
+    {
+     "type": "text",
+     "text": "Част 3. В main.py командата a вече подава две стойности:"
+    },
+    {
+     "type": "code",
+     "text": "    if command == 'a':\n        title = input('Заглавие: ')\n        priority = int(input('Приоритет (1-3): '))\n        add_task(title, priority)"
+    },
+    {
+     "type": "text",
+     "text": "Пусни main.py и натисни l. Получаваш грешка, а в края на дългия изход пише:"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.ProgrammingError:\n(psycopg.errors.UndefinedColumn)\ncolumn tasks.priority does not exist"
+    },
+    {
+     "type": "text",
+     "text": "Моделът вече има колона priority, а таблицата в базата е старата. create_all не променя съществуваща таблица. За упражнение най-лесно е да я изтриеш и създадеш наново. Внимание: това изтрива всички задачи в нея. Създай reset_db.py и го пусни веднъж."
+    },
+    {
+     "type": "code",
+     "text": "from db import Base, engine\nimport models\n\nBase.metadata.drop_all(engine)\nBase.metadata.create_all(engine)\nprint('Таблицата е създадена наново.')"
+    },
+    {
+     "type": "text",
+     "text": "drop_all трие таблиците, описани в моделите, заедно с данните. Другите таблици в базата остават. Сега добави задача с приоритет 1 и друга с приоритет 3. При l задачата с приоритет 3 е първа, макар номерът ѝ да е по-голям."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Съобщение",
+      "Причина",
+      "Оправяне"
+     ],
+     "rows": [
+      [
+       "No module named 'sqlalchemy'",
+       "Пакетът липсва за този Python",
+       "python -m pip install sqlalchemy"
+      ],
+      [
+       "password authentication failed",
+       "Грешна парола в URL",
+       "Поправи паролата в db.py"
+      ],
+      [
+       "database \"weekend\" does not exist",
+       "Базата не е създадена",
+       "Изпълни CREATE DATABASE weekend;"
+      ],
+      [
+       "relation \"tasks\" does not exist",
+       "Таблицата липсва",
+       "Пусни init_db.py"
+      ],
+      [
+       "column tasks.priority does not exist",
+       "Моделът и таблицата се различават",
+       "Пусни reset_db.py (трие данните)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Чети дългите съобщения отдолу нагоре. Последните редове казват какво не е наред. Редовете над тях показват пътя до мястото в кода.\nОще една капана: ако кръстиш свой файл sqlalchemy.py, Python внася него вместо библиотеката и импортите се провалят. Преименувай файла."
+    },
+    {
+     "type": "text",
+     "text": "Типична грешка в нашата програма идва от менюто. При команда d напиши abc вместо номер:"
+    },
+    {
+     "type": "code",
+     "text": "ValueError: invalid literal for int() with base 10: 'abc'"
+    },
+    {
+     "type": "text",
+     "text": "int не може да превърне abc в число и програмата спира. Провери текста, преди да го превърнеш. Добави тази функция в main.py над цикъла:"
+    },
+    {
+     "type": "code",
+     "text": "def read_number(prompt):\n    while True:\n        text = input(prompt)\n        if text.isdecimal():\n            return int(text)\n        print('Въведи цяло число.')"
+    },
+    {
+     "type": "text",
+     "text": "isdecimal() връща True само ако текстът не е празен и съдържа само цифри. Замени int(input('Номер: ')) с read_number('Номер: ') на двете места. Направи същото за приоритета. Пробвай пак с abc: програмата пита отново."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Добавяш поле deadline в модела и пускаш само init_db.py. Ще се появи ли колоната?",
+       "a": "Не, ако таблицата вече съществува. create_all създава липсващите таблици и не добавя колони в съществуващите."
+      },
+      {
+       "q": "read_number приема 7 за приоритет. Как да позволиш само 1, 2 и 3?",
+       "a": "Провери стойността след четенето, например с while priority not in (1, 2, 3) и ново питане. isdecimal проверява само дали текстът е от цифри."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави команда s, която пита за дума и показва само задачите, чието заглавие я съдържа, без значение от главни и малки букви. Напиши функция search_tasks(word) в tasks.py със select, filter и ilike. Ако няма съвпадения, да излиза „Нищо не е намерено.“"
+}

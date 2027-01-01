@@ -1,0 +1,183 @@
+{
+ "id": "programming-134-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: брой, филтър по цена, нов контакт",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделен файл, който тръгва сам по себе си. Например за movies.py командата е uvicorn movies:app --reload. Спри предишния сървър с Ctrl+C, преди да пуснеш следващия. Проверяваш на http://127.0.0.1:8000/docs.\nПърво прочети условието и опитай. Подсказката помага, ако заседнеш. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: колко са филмите (файл movies.py)\nИмаш речник movies с два филма. Направи GET /movies/count, който връща {\"count\": 2}, и GET /movies/{movie_id}, който връща един филм или 404.\nПодсказка: FastAPI проверява маршрутите отгоре надолу. Помисли кой от двата трябва да е първи."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: евтини продукти (файл shop.py)\nМагазинът има мишка за 18.5, клавиатура за 35 и кабел за 6 евро. GET /products връща всички. GET /products?max_price=20 връща само тези с цена до 20 включително.\nПодсказка: параметърът е float | None със стойност по подразбиране None."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: телефонен указател (файл contacts.py)\nЗапочни с празен речник. POST /contacts приема name и phone и връща новия контакт с код 201. GET /contacts връща всички контакти. Номерата са 1, 2, 3 и така нататък.\nПодсказка: трябват ти Pydantic модел, брояч next_id и global. Телефонът е текст, защото може да започва с 0 или със знак +."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Преди да гледаш решенията, провери кода с поне една заявка, която успява.",
+      "Пробвай и една, която не трябва да успее: липсващ номер или липсващо поле."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Маршрутът /movies/count е написан преди /movies/{movie_id}."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nmovies = {1: {\"id\": 1, \"title\": \"Робот в двора\"},\n          2: {\"id\": 2, \"title\": \"Нощен влак\"}}\n\n@app.get(\"/movies/count\")\ndef count_movies():\n    return {\"count\": len(movies)}\n\n@app.get(\"/movies/{movie_id}\")\ndef get_movie(movie_id: int):\n    if movie_id not in movies:\n        raise HTTPException(status_code=404, detail=\"Movie not found\")\n    return movies[movie_id]"
+    },
+    {
+     "type": "text",
+     "text": "GET /movies/count връща {\"count\": 2}. Опит: размени двете функции. Заявката /movies/count вече попада в /movies/{movie_id}, думата count не може да стане число и получаваш 422 с msg Input should be a valid integer, unable to parse string as an integer. Затова постоянните пътища се пишат преди тези с параметър."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. len не е нужен тук, а само един филтър."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI()\nproducts = {\n    1: {\"id\": 1, \"name\": \"мишка\", \"price\": 18.5},\n    2: {\"id\": 2, \"name\": \"клавиатура\", \"price\": 35},\n    3: {\"id\": 3, \"name\": \"кабел\", \"price\": 6},\n}\n\n@app.get(\"/products\")\ndef list_products(max_price: float | None = None):\n    result = list(products.values())\n    if max_price is not None:\n        result = [p for p in result if p[\"price\"] <= max_price]\n    return result"
+    },
+    {
+     "type": "text",
+     "text": "При max_price=20 излизат мишката и кабелът. При max_price=0 излиза [], защото проверката is not None различава нулата от липсващ параметър."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Моделът пази формата на данните, а сървърът раздава номерата."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\ncontacts = {}\nnext_id = 1\n\nclass ContactIn(BaseModel):\n    name: str\n    phone: str\n\n@app.post(\"/contacts\", status_code=201)\ndef create_contact(contact: ContactIn):\n    global next_id\n    new = {\"id\": next_id, \"name\": contact.name, \"phone\": contact.phone}\n    contacts[next_id] = new\n    next_id += 1\n    return new\n\n@app.get(\"/contacts\")\ndef list_contacts():\n    return list(contacts.values())"
+    },
+    {
+     "type": "text",
+     "text": "POST с {\"name\": \"Ани\", \"phone\": \"0888123456\"} връща код 201 и същите данни с id 1. Клиентът не изпраща id, затова не може да презапише чужд контакт. Без phone получаваш 422 и нищо не се записва."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: заемане, статистика, групово триене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: игри под наем (файл games.py)\nКлубът дава настолни игри. Всяка има id, name и borrowed. Направи PUT /games/{game_id}/borrow, който прави borrowed равно на True и връща играта. Ако играта липсва, върни 404. Ако вече е заета, върни 400 с обяснение.\nПодсказка: кодът 400 означава, че заявката не може да се изпълни. Задаваш го с HTTPException, както 404. Провери първо дали играта съществува и чак после дали е заета."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: резултати от турнир (файл scores.py)\nИмаш точки 70, 90 и 80. GET /scores/stats връща броя, средната стойност и най-добрия резултат. DELETE /scores/{score_id} трие резултат с код 204. Когато всички резултати са изтрити, статистиката пак трябва да работи: count е 0, а average и best са null.\nПодсказка: sum и max работят със списък. max на празен списък дава грешка, а делението на нула също. Провери за празен списък в началото."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: изчистване на прочетени съобщения (файл inbox.py)\nТри съобщения, две от тях са прочетени. DELETE /messages/read трие всички прочетени и връща колко са изтрити, например {\"deleted\": 2}. GET /messages показва какво е останало.\nПодсказка: Python не позволява да триеш от речник, докато го обхождаш. Първо събери номерата в отделен списък, после трий."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "За задача 4: изпрати една и съща заявка два пъти и сравни отговорите.",
+      "За задача 5: изтрий трите резултата и поискай статистика.",
+      "За задача 6: пусни изтриването два пъти."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Двете проверки пазят функцията от грешни случаи, а промяната е на един ред."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\ngames = {1: {\"id\": 1, \"name\": \"Шах\", \"borrowed\": False}}\n\n@app.put(\"/games/{game_id}/borrow\")\ndef borrow_game(game_id: int):\n    if game_id not in games:\n        raise HTTPException(status_code=404, detail=\"Game not found\")\n    if games[game_id][\"borrowed\"]:\n        raise HTTPException(status_code=400, detail=\"Game already borrowed\")\n    games[game_id][\"borrowed\"] = True\n    return games[game_id]"
+    },
+    {
+     "type": "text",
+     "text": "Първият път: код 200 и borrowed е true. Вторият път: код 400 и {\"detail\": \"Game already borrowed\"}. Състоянието след втората заявка е същото като след първата, различен е само отговорът."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Празният случай се връща веднага, преди сметките."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\n\napp = FastAPI()\nscores = {1: 70, 2: 90, 3: 80}\n\n@app.get(\"/scores/stats\")\ndef stats():\n    values = list(scores.values())\n    if not values:\n        return {\"count\": 0, \"average\": None, \"best\": None}\n    average = sum(values) / len(values)\n    return {\"count\": len(values), \"average\": average, \"best\": max(values)}\n\n@app.delete(\"/scores/{score_id}\", status_code=204)\ndef delete_score(score_id: int):\n    if score_id not in scores:\n        raise HTTPException(status_code=404, detail=\"Score not found\")\n    del scores[score_id]"
+    },
+    {
+     "type": "text",
+     "text": "В началото отговорът е {\"count\": 3, \"average\": 80.0, \"best\": 90}. След трите изтривания е {\"count\": 0, \"average\": null, \"best\": null}. None в Python става null в JSON."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Първо се избират номерата, после се трие."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI()\nmessages = {\n    1: {\"text\": \"Здравей\", \"read\": True},\n    2: {\"text\": \"Среща в 10\", \"read\": False},\n    3: {\"text\": \"Донеси кабел\", \"read\": True},\n}\n\n@app.delete(\"/messages/read\")\ndef delete_read():\n    ids = [key for key, m in messages.items() if m[\"read\"]]\n    for key in ids:\n        del messages[key]\n    return {\"deleted\": len(ids)}\n\n@app.get(\"/messages\")\ndef list_messages():\n    return list(messages.values())"
+    },
+    {
+     "type": "text",
+     "text": "Първото изтриване връща {\"deleted\": 2}, второто {\"deleted\": 0}. Остава само „Среща в 10“. Тук кодът е 200, защото отговорът носи число. Ако триеш направо в for key in messages, получаваш RuntimeError: dictionary changed size during iteration и клиентът вижда 500."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери какво помниш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към съответната задача и пусни кода още веднъж."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо /movies/count трябва да е преди /movies/{movie_id}?",
+       "a": "Маршрутите се проверяват по реда на писане. Иначе count се приема за movie_id, не може да стане число и идва 422."
+      },
+      {
+       "q": "Каква е разликата между параметър в пътя и параметър в заявката?",
+       "a": "Параметърът в пътя посочва конкретен ресурс, например /movies/2. Параметърът след ? уточнява списъка, например /products?max_price=20."
+      },
+      {
+       "q": "Кой код получаваш при POST без задължително поле?",
+       "a": "422. Pydantic отхвърля данните, преди функцията да се изпълни, затова нищо не се записва."
+      },
+      {
+       "q": "Кога връщаш 404 и кога празен списък?",
+       "a": "404 е за конкретен ресурс, който липсва. Празен списък с код 200 е за търсене или колекция без елементи."
+      },
+      {
+       "q": "Защо при статистиката проверяваме за празен списък?",
+       "a": "max на празен списък дава ValueError, а деленето на len, равно на 0, дава ZeroDivisionError. Без проверка клиентът получава 500."
+      },
+      {
+       "q": "Защо ids се събират предварително при груповото триене?",
+       "a": "Речникът не бива да променя размера си, докато го обхождаш. Обхождаш отделния списък с номера и триеш от речника."
+      },
+      {
+       "q": "Какво става с контактите след Ctrl+C и ново стартиране?",
+       "a": "Изчезват, а next_id отново е 1. Данните са само в паметта на процеса."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Файл books.py: речник с три книги (id, title, borrowed), като една от тях е заета. Направи GET /books с параметър по желание borrowed и PUT /books/{book_id}/return, който прави borrowed равно на False. Върни 404 за липсваща книга и 400, ако книгата не е заета. Провери в /docs трите случая: успешно връщане, второ връщане на същата книга и несъществуващ номер."
+}

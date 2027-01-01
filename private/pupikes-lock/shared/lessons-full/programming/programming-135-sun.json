@@ -1,0 +1,217 @@
+{
+ "id": "programming-135-sun",
+ "slides": [
+  {
+   "title": "Подготовка за задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Чакат те шест задачи, от лесна към трудна. Направи нова папка practice. Ползваме базата weekend. Ако още я няма, създай я с CREATE DATABASE weekend;. Пакетите за първите пет задачи са sqlalchemy и psycopg. За шестата трябват и fastapi и uvicorn."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install sqlalchemy \"psycopg[binary]\" fastapi uvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Създай общия файл base.py. Всички задачи ще го ползват. Замени parola с твоята парола."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import DeclarativeBase, sessionmaker\n\nURL = 'postgresql+psycopg://postgres:parola@localhost:5432/weekend'\nengine = create_engine(URL)\nSessionLocal = sessionmaker(bind=engine)\n\nclass Base(DeclarativeBase):\n    pass"
+    },
+    {
+     "type": "text",
+     "text": "Как да работиш: прочети условието, затвори решението и пиши. Гледай подсказката, ако след две минути нямаш идея. После сравни изхода си с показания. Някои решения започват с drop_all, за да получаваш същите номера при всяко пускане. То трие таблиците на внесените модели заедно с данните, затова ползвай само базата за упражнения."
+    }
+   ]
+  },
+  {
+   "title": "Филмова колекция: три задачи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Първа таблица.\nВ movies.py опиши модел Movie за таблица movies: id, title (до 100 знака), year и rating (моята оценка, цяло число до 10). В z1.py създай таблицата и добави три филма с един commit(): Матрицата, 1999, оценка 9; Интерстелар, 2014, оценка 10; Шрек, 2001, оценка 7.\nПодсказка: Mapped[int] стига за year и rating. Три пъти db.add, после един commit."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Търсене и подреждане.\nВ z2.py покажи филмите след 2000 година, от най-стария към най-новия.\nПодсказка: select, filter с Movie.year > 2000 и order_by. Резултатите се взимат със scalars().all()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Промяна и триене.\nВ z3.py смени оценката на Шрек на 8. Изтрий Матрицата. Накрая покажи останалите филми, от най-високата оценка към най-ниската.\nПодсказка: при прясно пуснат z1.py Матрицата е с id 1, а Шрек е с id 3. Ползвай db.get, db.delete и desc(). Един commit() стига за двете промени."
+    }
+   ]
+  },
+  {
+   "title": "Решения: филмовата колекция",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Моделът стои в отделен файл, за да го ползват и следващите задачи."
+    },
+    {
+     "type": "code",
+     "text": "# movies.py\nfrom sqlalchemy import String\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom base import Base\n\nclass Movie(Base):\n    __tablename__ = 'movies'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(String(100))\n    year: Mapped[int]\n    rating: Mapped[int]"
+    },
+    {
+     "type": "code",
+     "text": "# z1.py\nfrom base import Base, engine, SessionLocal\nfrom movies import Movie\n\nBase.metadata.drop_all(engine)\nBase.metadata.create_all(engine)\n\nwith SessionLocal() as db:\n    db.add(Movie(title='Матрицата', year=1999, rating=9))\n    db.add(Movie(title='Интерстелар', year=2014, rating=10))\n    db.add(Movie(title='Шрек', year=2001, rating=7))\n    db.commit()\nprint('Добавени са 3 филма.')"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Добавени са 3 филма.“. Трите реда се записват в една транзакция: или влизат всички, или нито един.\nЗадача 2. Внасяме модела от movies.py и четем."
+    },
+    {
+     "type": "code",
+     "text": "# z2.py\nfrom sqlalchemy import select\nfrom base import SessionLocal\nfrom movies import Movie\n\nwith SessionLocal() as db:\n    stmt = select(Movie).filter(Movie.year > 2000).order_by(Movie.year)\n    for m in db.execute(stmt).scalars().all():\n        print(f'{m.year} {m.title}')"
+    },
+    {
+     "type": "code",
+     "text": "2001 Шрек\n2014 Интерстелар"
+    },
+    {
+     "type": "text",
+     "text": "filter става WHERE, а order_by става ORDER BY. Матрицата не излиза, защото 1999 не е по-голямо от 2000. Тук няма commit(), защото нищо не се променя.\nЗадача 3. Взимаме двата обекта по id, променяме единия и трием другия."
+    },
+    {
+     "type": "code",
+     "text": "# z3.py\nfrom sqlalchemy import select\nfrom base import SessionLocal\nfrom movies import Movie\n\nwith SessionLocal() as db:\n    shrek = db.get(Movie, 3)\n    matrix = db.get(Movie, 1)\n    if shrek is not None:\n        shrek.rating = 8\n    if matrix is not None:\n        db.delete(matrix)\n    db.commit()\n\n    stmt = select(Movie).order_by(Movie.rating.desc())\n    for m in db.execute(stmt).scalars().all():\n        print(f'{m.title}: {m.rating}')"
+    },
+    {
+     "type": "code",
+     "text": "Интерстелар: 10\nШрек: 8"
+    },
+    {
+     "type": "text",
+     "text": "Проверките за None пазят програмата при второ пускане. Тогава Матрицата я няма и db.get връща None. Без проверка db.delete(None) дава грешка."
+    }
+   ]
+  },
+  {
+   "title": "Прякори, плейлисти и магазин",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Без повторения.\nВ z4.py направи модел Member за таблица members: id и nickname (до 30 знака, уникален). Напиши функция register(db, nickname), която връща True при успешен запис и False при зает прякор. Извикай я с pixel, пак с pixel и накрая с byte.\nПодсказка: unique=True в mapped_column. Хвани IntegrityError от sqlalchemy.exc и извикай db.rollback()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Плейлист и песни.\nВ z5.py направи модели Playlist (id, name) и Song (id, title, seconds, playlist_id). Един плейлист има много песни. Създай плейлист „За път“ с песните „Утро“ (180 секунди) и „Магистрала“ (240 секунди). Покажи песните и общата им дължина.\nПодсказка: ForeignKey('playlists.id'), две relationship с back_populates и road.songs.append(...). За сбора ползвай sum."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Малък API за магазин.\nВ shop.py направи FastAPI приложение с модел Product (id, name, price в цели евро). POST /products добавя продукт и връща код 201. GET /products/{product_id} връща продукта или код 404.\nПодсказка: get_db с yield, отделни Pydantic схеми за вход и изход, db.get за търсенето и HTTPException за липсващ продукт."
+    }
+   ]
+  },
+  {
+   "title": "Решения: прякори, плейлисти и магазин",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Базата пази уникалността. Кодът само хваща отказа."
+    },
+    {
+     "type": "code",
+     "text": "# z4.py, първа част\nfrom sqlalchemy import String\nfrom sqlalchemy.exc import IntegrityError\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom base import Base, engine, SessionLocal\n\nclass Member(Base):\n    __tablename__ = 'members'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    nickname: Mapped[str] = mapped_column(String(30), unique=True)\n\nBase.metadata.drop_all(engine)\nBase.metadata.create_all(engine)"
+    },
+    {
+     "type": "code",
+     "text": "# z4.py, втора част\ndef register(db, nickname):\n    db.add(Member(nickname=nickname))\n    try:\n        db.commit()\n    except IntegrityError:\n        db.rollback()\n        return False\n    return True\n\nwith SessionLocal() as db:\n    print(register(db, 'pixel'))\n    print(register(db, 'pixel'))\n    print(register(db, 'byte'))"
+    },
+    {
+     "type": "text",
+     "text": "Излиза True, False, True, всяко на отделен ред. След rollback() същата сесия пак работи. Ако погледнеш таблицата, byte е с id 3: неуспешният опит е изхабил номер 2. Това е нормално за PostgreSQL.\nЗадача 5. Първо моделите."
+    },
+    {
+     "type": "code",
+     "text": "# z5.py, първа част\nfrom sqlalchemy import ForeignKey, String, select\nfrom sqlalchemy.orm import Mapped, mapped_column, relationship\nfrom base import Base, engine, SessionLocal\n\nclass Playlist(Base):\n    __tablename__ = 'playlists'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(String(50))\n    songs: Mapped[list['Song']] = relationship(\n        back_populates='playlist', order_by='Song.id')\n\nclass Song(Base):\n    __tablename__ = 'songs'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(String(50))\n    seconds: Mapped[int]\n    playlist_id: Mapped[int] = mapped_column(ForeignKey('playlists.id'))\n    playlist: Mapped['Playlist'] = relationship(back_populates='songs')"
+    },
+    {
+     "type": "code",
+     "text": "# z5.py, втора част\nBase.metadata.drop_all(engine)\nBase.metadata.create_all(engine)\n\nwith SessionLocal() as db:\n    road = Playlist(name='За път')\n    road.songs.append(Song(title='Утро', seconds=180))\n    road.songs.append(Song(title='Магистрала', seconds=240))\n    db.add(road)\n    db.commit()\n\n    saved = db.execute(select(Playlist)).scalars().first()\n    for song in saved.songs:\n        print(f'{saved.name}: {song.title} ({song.seconds} сек.)')\n    total = sum(song.seconds for song in saved.songs)\n    print(f'Общо: {total} сек.')"
+    },
+    {
+     "type": "code",
+     "text": "За път: Утро (180 сек.)\nЗа път: Магистрала (240 сек.)\nОбщо: 420 сек."
+    },
+    {
+     "type": "text",
+     "text": "db.add(road) добавя и песните от списъка. SQLAlchemy записва първо плейлиста, после слага неговия id в playlist_id. order_by в relationship държи песните подредени по id. first() връща първия намерен обект.\nЗадача 6. Първо модел, схеми и зависимост."
+    },
+    {
+     "type": "code",
+     "text": "# shop.py, първа част\nfrom fastapi import FastAPI, Depends, HTTPException\nfrom pydantic import BaseModel\nfrom sqlalchemy import String\nfrom sqlalchemy.orm import Mapped, mapped_column, Session\nfrom base import Base, engine, SessionLocal\n\nclass Product(Base):\n    __tablename__ = 'products'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(String(100))\n    price: Mapped[int]\n\nclass ProductCreate(BaseModel):\n    name: str\n    price: int\n\nclass ProductOut(ProductCreate):\n    id: int\n\nBase.metadata.create_all(engine)\napp = FastAPI()"
+    },
+    {
+     "type": "code",
+     "text": "# shop.py, втора част\ndef get_db():\n    with SessionLocal() as db:\n        yield db\n\n@app.post('/products', status_code=201)\ndef create_product(data: ProductCreate, db: Session = Depends(get_db)):\n    p = Product(name=data.name, price=data.price)\n    db.add(p)\n    db.commit()\n    db.refresh(p)\n    return ProductOut(id=p.id, name=p.name, price=p.price)\n\n@app.get('/products/{product_id}')\ndef read_product(product_id: int, db: Session = Depends(get_db)):\n    p = db.get(Product, product_id)\n    if p is None:\n        raise HTTPException(status_code=404, detail='Няма такъв продукт')\n    return ProductOut(id=p.id, name=p.name, price=p.price)"
+    },
+    {
+     "type": "text",
+     "text": "ProductOut наследява двете полета от ProductCreate и добавя id. Пусни сървъра и отвори http://127.0.0.1:8000/docs. Изпрати POST с name „Мишка“ и price 15. После поискай продукт 99."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn shop:app --reload"
+    },
+    {
+     "type": "code",
+     "text": "POST /products  -> 201\n{\"name\":\"Мишка\",\"price\":15,\"id\":1}\n\nGET /products/99  -> 404\n{\"detail\":\"Няма такъв продукт\"}"
+    },
+    {
+     "type": "text",
+     "text": "Номерът 1 се получава при първия продукт в нова таблица."
+    }
+   ]
+  },
+  {
+   "title": "Преговор с въпроси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата идея и промени нещо в нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между db.add() и db.commit()?",
+       "a": "add поставя обекта в сесията. commit изпраща чакащите промени към базата и потвърждава транзакцията."
+      },
+      {
+       "q": "Как променяш един ред чрез ORM?",
+       "a": "Взимаш обекта, например с db.get, сменяш полето и извикваш commit(). SQLAlchemy сам прави UPDATE."
+      },
+      {
+       "q": "Какво връща db.get(Movie, 50), ако няма такъв ред?",
+       "a": "Връща None. Затова проверяваш преди да четеш полета или да триеш."
+      },
+      {
+       "q": "Защо след IntegrityError се вика db.rollback()?",
+       "a": "Неуспешният запис оставя транзакцията на сесията невалидна. rollback я прекратява и сесията може да се ползва отново."
+      },
+      {
+       "q": "Коя страна на връзката „един към много“ пази ForeignKey?",
+       "a": "Страната „много“. В примера таблицата songs има колона playlist_id. Таблицата playlists няма колона за песните."
+      },
+      {
+       "q": "Какво пише в ForeignKey: име на клас или име на таблица и колона?",
+       "a": "Обичайният запис като низ е таблица.колона, например 'playlists.id'. 'Playlist.id' като низ няма да намери таблицата."
+      },
+      {
+       "q": "Затваряш сесията веднага след commit() и после четеш p.name. Какво става при настройките по подразбиране?",
+       "a": "Получаваш DetachedInstanceError. След commit стойностите са остарели, а без сесия не могат да се заредят. Прочети ги преди затварянето."
+      },
+      {
+       "q": "Защо ProductCreate няма поле id?",
+       "a": "Клиентът не избира номера. PostgreSQL го дава при записа, а ProductOut го връща в отговора."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В нов файл pets.py направи модел Pet: id, name (до 50 знака), kind (до 30 знака) и age. Създай таблицата и добави три любимеца. Покажи ги подредени по възраст, увеличи възрастта на един с 1, изтрий друг и покажи списъка отново."
+}

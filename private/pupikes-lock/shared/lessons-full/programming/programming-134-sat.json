@@ -1,0 +1,256 @@
+{
+ "id": "programming-134-sat",
+ "slides": [
+  {
+   "title": "Петте операции накратко и какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече имаш пълен CRUD с речник в паметта. Днес ще направиш списък със задачи за компютърния клуб и ще му добавиш нещо ново: търсене и филтриране на списъка. Списък с три задачи се чете лесно. При триста задачи ти трябва начин да поискаш само неготовите или само тези, в чието заглавие има дадена дума.\nЗа това ще използваш параметри в заявката, тоест частта след въпросителния знак в адреса. Например /tasks?done=false означава: дай ми задачите, които още не са свършени."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "POST /tasks: създава задача и връща код 201.",
+      "GET /tasks: връща списък с код 200, дори когато списъкът е празен.",
+      "GET /tasks/{task_id}: връща една задача или 404.",
+      "PUT /tasks/{task_id}: заменя цялата задача или връща 404.",
+      "DELETE /tasks/{task_id}: трие задачата и връща 204 без тяло."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Всички задачи",
+       "text": "Взимаш list(tasks.values())."
+      },
+      {
+       "title": "Филтър done",
+       "text": "Ако е подаден, остават само задачите с тази стойност."
+      },
+      {
+       "title": "Филтър q",
+       "text": "Ако е подаден, остават само заглавията, които съдържат текста."
+      },
+      {
+       "title": "Отговор",
+       "text": "Връщаш каквото е останало. Речникът не се променя."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Филтрите се прилагат един след друг. Всеки получава резултата от предишния и го стеснява. Ако не подадеш филтър, стъпката се прескача. Така един маршрут обслужва четири случая: без филтри, само done, само q и двата заедно.\nGET остава безопасен метод. Филтрирането създава нов списък за отговора, а задачите в паметта стоят непокътнати."
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи празна папка, отвори терминал в нея и инсталирай двата пакета, ако ги нямаш. Кодът по-долу иска Python 3.10 или по-нов заради записа bool | None."
+    },
+    {
+     "type": "code",
+     "text": "python --version\npip install fastapi uvicorn"
+    }
+   ]
+  },
+  {
+   "title": "Списък със задачи: целият файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл main.py. Кодът е разделен на две части. Препиши ги една под друга в същия файл. Първата част съдържа данните, модела и списъка с филтрите."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\ntasks = {\n    1: {\"id\": 1, \"title\": \"Купи кабел\", \"done\": False},\n    2: {\"id\": 2, \"title\": \"Почисти клавиатурата\", \"done\": True},\n    3: {\"id\": 3, \"title\": \"Тествай новия кабел\", \"done\": False},\n}\nnext_id = 4\n\nclass TaskIn(BaseModel):\n    title: str\n    done: bool = False\n\n@app.get(\"/tasks\")\ndef list_tasks(done: bool | None = None, q: str | None = None):\n    result = list(tasks.values())\n    if done is not None:\n        result = [t for t in result if t[\"done\"] == done]\n    if q is not None:\n        result = [t for t in result if q.lower() in t[\"title\"].lower()]\n    return result"
+    },
+    {
+     "type": "text",
+     "text": "Втората част са другите четири операции."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/tasks/{task_id}\")\ndef get_task(task_id: int):\n    if task_id not in tasks:\n        raise HTTPException(status_code=404, detail=\"Task not found\")\n    return tasks[task_id]\n\n@app.post(\"/tasks\", status_code=201)\ndef create_task(task: TaskIn):\n    global next_id\n    tasks[next_id] = {\"id\": next_id, \"title\": task.title, \"done\": task.done}\n    next_id += 1\n    return tasks[next_id - 1]\n\n@app.put(\"/tasks/{task_id}\")\ndef update_task(task_id: int, task: TaskIn):\n    if task_id not in tasks:\n        raise HTTPException(status_code=404, detail=\"Task not found\")\n    tasks[task_id] = {\"id\": task_id, \"title\": task.title, \"done\": task.done}\n    return tasks[task_id]\n\n@app.delete(\"/tasks/{task_id}\", status_code=204)\ndef delete_task(task_id: int):\n    if task_id not in tasks:\n        raise HTTPException(status_code=404, detail=\"Task not found\")\n    del tasks[task_id]"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "next_id = 4: ключове 1, 2 и 3 вече са заети, затова броячът започва от 4.",
+      "done: bool = False: ако клиентът не изпрати done, задачата е неготова.",
+      "done: bool | None = None в list_tasks: параметър по желание. None означава „не филтрирай“.",
+      "if done is not None: проверяваме точно за None, защото False е истинска стойност за търсене.",
+      "q.lower() in t[\"title\"].lower(): сравнението не зависи от главни и малки букви.",
+      "return tasks[next_id - 1]: след увеличаването новата задача е под предишния номер.",
+      "del tasks[task_id] без return: при код 204 отговорът няма тяло."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стартирай сървъра. В терминала трябва да видиш ред, който завършва с Application startup complete."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload"
+    }
+   ]
+  },
+  {
+   "title": "Проба в браузъра: заявки и отговори",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори http://127.0.0.1:8000/docs. За всяка заявка натискаш маршрута, после Try it out, попълваш полетата и натискаш Execute.\nОпит 1: в GET /tasks избери done = false и остави q празно. Ще получиш задачи 1 и 3."
+    },
+    {
+     "type": "code",
+     "text": "GET /tasks?done=false      код 200\n[\n  {\"id\": 1, \"title\": \"Купи кабел\", \"done\": false},\n  {\"id\": 3, \"title\": \"Тествай новия кабел\", \"done\": false}\n]"
+    },
+    {
+     "type": "text",
+     "text": "Обърни внимание: в Python пишеш False, а в JSON отговора виждаш false. FastAPI прави превода.\nОпит 2: изчисти done и напиши клавиатур в q. Остава само задача 2. Търси се част от дума, затова не е нужно цялото заглавие.\nОпит 3: създай нова задача с POST /tasks. Изпрати само заглавие."
+    },
+    {
+     "type": "code",
+     "text": "POST /tasks\n{\"title\": \"Смени мишката\"}\n\nкод 201\n{\"id\": 4, \"title\": \"Смени мишката\", \"done\": false}"
+    },
+    {
+     "type": "text",
+     "text": "Опит 4: отбележи задача 1 като свършена с PUT. Изпращаш цялата задача, тоест заглавието и done."
+    },
+    {
+     "type": "code",
+     "text": "PUT /tasks/1\n{\"title\": \"Купи кабел\", \"done\": true}\n\nкод 200\n{\"id\": 1, \"title\": \"Купи кабел\", \"done\": true}"
+    },
+    {
+     "type": "text",
+     "text": "Сега пусни пак GET /tasks?done=false. Задача 1 липсва, а задачи 3 и 4 са там.\nОпит 5: изпрати PUT /tasks/1 само с {\"title\": \"Купи кабел\"}. Полето done има стойност по подразбиране False, затова задачата отново става неготова. PUT заменя целия запис и нищо от старото done не се пази.\nОпит 6: изтрий задача 2 с DELETE и после я поискай с GET."
+    },
+    {
+     "type": "code",
+     "text": "DELETE /tasks/2     код 204, без тяло\n\nGET /tasks/2        код 404\n{\"detail\": \"Task not found\"}"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща GET /tasks?q=принтер при тези данни?",
+       "a": "Празен списък [] с код 200. Търсенето е минало успешно, просто няма съвпадения. 404 е за конкретен ресурс, който липсва."
+      },
+      {
+       "q": "Защо пишем if done is not None, а не if done?",
+       "a": "При ?done=false стойността е False и if done би прескочил филтъра. Клиентът щеше да получи всички задачи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: приоритет и нов филтър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени програмата така, че всяка задача да има приоритет: цяло число от 1 до 3, където 3 е най-спешно. В днешния код няма да проверяваш границите, достатъчно е да е цяло число.\nОпитай да го направиш, преди да отвориш следващия екран. Отдели около 7 минути."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Добави priority към трите начални задачи: 3 за първата, 1 за втората, 2 за третата.",
+      "Добави поле priority в TaskIn със стойност по подразбиране 1.",
+      "POST и PUT трябва да записват приоритета.",
+      "GET /tasks получава нов параметър по желание min_priority.",
+      "При min_priority=2 остават задачите с приоритет 2 и 3."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказки: новият филтър прилича на другите два. Разликата е в сравнението: вместо == ти трябва >=. Провери всички места, където се създава речник за задача. Те са три вида: началните данни, POST и PUT. Ако пропуснеш едно, ще се появят задачи без ключ priority.\nКогато запишеш файла, --reload рестартира сървъра. Всичко, което си добавял през /docs, изчезва и се връщат само трите начални задачи. Това е нормално за данни в паметта."
+    },
+    {
+     "type": "text",
+     "text": "Как да провериш дали работи: поискай /tasks?min_priority=2. Очакваш задачи 1 и 3. После добави done=true към същата заявка. Очакваш празен списък, защото единствената свършена задача има приоритет 1."
+    },
+    {
+     "type": "code",
+     "text": "/tasks?min_priority=2              -> задачи 1 и 3\n/tasks?min_priority=3              -> задача 1\n/tasks?min_priority=2&done=true    -> []"
+    }
+   ]
+  },
+  {
+   "title": "Решение: приоритет и филтър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Замени началото на main.py, от импортите до края на list_tasks, с този код."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\ntasks = {\n    1: {\"id\": 1, \"title\": \"Купи кабел\", \"done\": False, \"priority\": 3},\n    2: {\"id\": 2, \"title\": \"Почисти клавиатурата\", \"done\": True, \"priority\": 1},\n    3: {\"id\": 3, \"title\": \"Тествай новия кабел\", \"done\": False, \"priority\": 2},\n}\nnext_id = 4\n\nclass TaskIn(BaseModel):\n    title: str\n    done: bool = False\n    priority: int = 1\n\n@app.get(\"/tasks\")\ndef list_tasks(done: bool | None = None, q: str | None = None,\n               min_priority: int | None = None):\n    result = list(tasks.values())\n    if done is not None:\n        result = [t for t in result if t[\"done\"] == done]\n    if q is not None:\n        result = [t for t in result if q.lower() in t[\"title\"].lower()]\n    if min_priority is not None:\n        result = [t for t in result if t[\"priority\"] >= min_priority]\n    return result"
+    },
+    {
+     "type": "text",
+     "text": "После замени функциите create_task и update_task. Другите две остават същите."
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/tasks\", status_code=201)\ndef create_task(task: TaskIn):\n    global next_id\n    tasks[next_id] = {\"id\": next_id, \"title\": task.title,\n                      \"done\": task.done, \"priority\": task.priority}\n    next_id += 1\n    return tasks[next_id - 1]\n\n@app.put(\"/tasks/{task_id}\")\ndef update_task(task_id: int, task: TaskIn):\n    if task_id not in tasks:\n        raise HTTPException(status_code=404, detail=\"Task not found\")\n    tasks[task_id] = {\"id\": task_id, \"title\": task.title,\n                      \"done\": task.done, \"priority\": task.priority}\n    return tasks[task_id]"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: priority: int = 1 прави полето по желание за клиента. min_priority: int | None = None добавя параметъра в адреса и /docs го показва като ново поле. Последният if работи върху вече филтрирания списък, затова трите филтъра се комбинират свободно."
+    },
+    {
+     "type": "code",
+     "text": "GET /tasks?min_priority=2      код 200\n[\n  {\"id\": 1, \"title\": \"Купи кабел\", \"done\": false, \"priority\": 3},\n  {\"id\": 3, \"title\": \"Тествай новия кабел\", \"done\": false, \"priority\": 2}\n]"
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва global next_id. Изтрий временно реда global next_id, запиши и изпрати POST. Клиентът получава код 500, а в терминала най-долу пише следното (Python 3.11 и по-нов):"
+    },
+    {
+     "type": "code",
+     "text": "UnboundLocalError: cannot access local variable 'next_id'\nwhere it is not associated with a value"
+    },
+    {
+     "type": "text",
+     "text": "Причината: next_id += 1 прави next_id локална променлива за цялата функция. Затова още първото четене се проваля. Не се получават повтарящи се номера, функцията просто спира с грешка. При Python 3.10 текстът е local variable 'next_id' referenced before assignment. Оправяне: върни реда global next_id.\nГрешка 2: приоритетът е добавен във филтъра, но е пропуснат в POST. Новата задача се създава нормално. Грешката идва по-късно, при GET /tasks?min_priority=2."
+    },
+    {
+     "type": "code",
+     "text": "KeyError: 'priority'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави \"priority\": task.priority в речника при POST. Рестартът изчиства старите непълни записи.\nГрешка 3: код 422. Тук сървърът работи правилно и отхвърля грешни данни. Опитай GET /tasks?done=може. В отговора msg гласи: Input should be a valid boolean, unable to interpret input. Полето loc показва къде е проблемът: [\"query\", \"done\"]. Подай true или false.\nПри POST без title ще видиш msg Field required и loc [\"body\", \"title\"].\nГрешка 4: терминалът казва Error loading ASGI app. Could not import module \"main\". Командата е пусната в друга папка или файлът има друго име. Влез в папката с main.py и пусни командата отново."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш код 500 в /docs. Къде търсиш причината?",
+       "a": "В терминала, където работи uvicorn. Най-долният ред на съобщението назовава вида на грешката, а редовете над него сочат файла и номера на реда."
+      },
+      {
+       "q": "Изпращаш PUT /tasks/1 с тяло {\"title\": \"Нов кабел\"}. Какви ще са done и priority?",
+       "a": "done ще е false, а priority ще е 1. Това са стойностите по подразбиране в модела и PUT заменя целия запис с тях."
+      },
+      {
+       "q": "Изтриваш задача 3 и създаваш нова, преди да рестартираш. Какъв номер получава тя при next_id = 4?",
+       "a": "Номер 4. Броячът само расте и не използва освободени номера."
+      },
+      {
+       "q": "Променя ли GET /tasks?q=кабел речника tasks?",
+       "a": "Не. Функцията прави нов списък и го стеснява. Задачите в паметта остават същите."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към main.py маршрут GET /tasks/summary, който връща {\"total\": …, \"done\": …, \"left\": …}: общ брой, свършени и оставащи задачи. Сложи го над GET /tasks/{task_id}. При трите начални задачи очакваш {\"total\": 3, \"done\": 1, \"left\": 2}. После отбележи една задача като свършена с PUT и провери дали числата се променят."
+}

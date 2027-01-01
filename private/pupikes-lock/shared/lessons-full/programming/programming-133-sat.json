@@ -1,0 +1,341 @@
+{
+ "id": "programming-133-sat",
+ "slides": [
+  {
+   "title": "Какво строим: поръчки за бюфета",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка услуга за поръчки в бюфета на клуба. Клиентът изпраща поръчка с POST. Сървърът я проверява, смята сумата и я пази в списък. После с GET виждаш всички поръчки.\nОтдели около 25 минути. Пиши кода на ръка и пускай всяка стъпка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Pydantic модел: клас, който наследява BaseModel и описва какви данни чакаш.",
+      "Field: добавя ограничения, например min_length, gt, ge, le.",
+      "gt значи „по-голямо от“, а ge значи „по-голямо или равно“.",
+      "Поле със стойност по подразбиране може да липсва в заявката.",
+      "Параметър от тип модел се чете от тялото на заявката.",
+      "При невалидни данни FastAPI връща 422 и твоята функция не се изпълнява."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "POST /orders",
+       "text": "Клиентът изпраща JSON с поръчката"
+      },
+      {
+       "title": "OrderIn",
+       "text": "Pydantic проверява всяко поле"
+      },
+      {
+       "title": "Функцията",
+       "text": "Смята сумата и добавя поръчката в списъка"
+      },
+      {
+       "title": "Отговор 201",
+       "text": "Връща записаната поръчка"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка и отвори терминал в нея. Ако нямаш инсталирани пакетите, пусни командата долу."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Поле quantity: int = Field(ge=1). Минава ли стойност 1?",
+       "a": "Да. ge значи „по-голямо или равно“, затова границата 1 е включена. Стойност 0 не минава."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Моделът на поръчката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започваме само с модела. Създай файл orders.py и напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "from typing import Optional\nfrom pydantic import BaseModel, Field\n\nclass OrderIn(BaseModel):\n    item: str = Field(min_length=2, max_length=30)\n    quantity: int = Field(ge=1, le=10)\n    price: float = Field(gt=0)\n    note: Optional[str] = None"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ред 1 и 2: внасяме Optional, BaseModel и Field.",
+      "item: име на продукта, от 2 до 30 знака.",
+      "quantity: брой, от 1 до 10 включително.",
+      "price: единична цена, трябва да е над 0.",
+      "note: бележка. Може да липсва и тогава е None."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Провери модела без сървър. В същата папка създай файл test_model.py:"
+    },
+    {
+     "type": "code",
+     "text": "from orders import OrderIn\n\norder = OrderIn(item=\"Сандвич\", quantity=\"2\", price=2.5)\nprint(order)\nprint(order.quantity * order.price)"
+    },
+    {
+     "type": "code",
+     "text": "python test_model.py"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "item='Сандвич' quantity=2 price=2.5 note=None\n5.0"
+    },
+    {
+     "type": "text",
+     "text": "Виж quantity. Подаде текста \"2\", а в обекта стои числото 2. Pydantic го превърна, защото текстът е цяло число. Затова умножението работи. note не е подадено и получи None.\nМалък опит: смени quantity на 0 и пусни пак. Програмата спира с ValidationError. Най-отдолу в съобщението ще намериш реда:"
+    },
+    {
+     "type": "code",
+     "text": "quantity\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]"
+    },
+    {
+     "type": "text",
+     "text": "Първо е името на полето, после правилото и подадената стойност. Под тях има и ред с адрес към документацията. Върни quantity на 2."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо order.quantity * order.price дава 5.0, след като подаде quantity като текст?",
+       "a": "Pydantic превръща \"2\" в цялото число 2 още при създаването на обекта. Числото 2 по 2.5 дава 5.0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "POST /orders: приемаме и пазим поръчка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега добавяме сървъра. Замени съдържанието на orders.py с целия код:"
+    },
+    {
+     "type": "code",
+     "text": "from typing import Optional\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\norders = []\n\nclass OrderIn(BaseModel):\n    item: str = Field(min_length=2, max_length=30)\n    quantity: int = Field(ge=1, le=10)\n    price: float = Field(gt=0)\n    note: Optional[str] = None\n\n@app.post(\"/orders\", status_code=201)\ndef create_order(order: OrderIn):\n    new_order = {\n        \"id\": len(orders) + 1,\n        \"item\": order.item,\n        \"quantity\": order.quantity,\n        \"total\": round(order.quantity * order.price, 2),\n        \"note\": order.note,\n    }\n    orders.append(new_order)\n    return new_order"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "orders = [] е празен списък. Той живее, докато работи сървърът.",
+      "@app.post казва: тази функция приема POST на адрес /orders.",
+      "order: OrderIn казва на FastAPI да прочете тялото и да го провери.",
+      "len(orders) + 1 дава следващия номер.",
+      "total се смята от сървъра. Клиентът не го изпраща.",
+      "round(..., 2) оставя до два знака след точката.",
+      "append добавя поръчката, а return я връща като JSON."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "uvicorn orders:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Трябва да видиш ред Uvicorn running on http://127.0.0.1:8000. Ако командата uvicorn не се разпознава, пусни python -m uvicorn orders:app --reload.\nОтвори http://127.0.0.1:8000/docs. Избери POST /orders, натисни Try it out, сложи това тяло и натисни Execute:"
+    },
+    {
+     "type": "code",
+     "text": "{\"item\": \"Сандвич\", \"quantity\": 2, \"price\": 2.5}"
+    },
+    {
+     "type": "text",
+     "text": "Кодът на отговора е 201, а тялото е:"
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"id\": 1,\n  \"item\": \"Сандвич\",\n  \"quantity\": 2,\n  \"total\": 5.0,\n  \"note\": null\n}"
+    },
+    {
+     "type": "text",
+     "text": "None от Python става null в JSON.\nМалък опит: отвори в браузъра http://127.0.0.1:8000/orders. Ще видиш {\"detail\":\"Method Not Allowed\"} със статус 405. Браузърът изпраща GET, а за този адрес имаш само POST."
+    }
+   ]
+  },
+  {
+   "title": "Списък с поръчките и отказани данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави в края на orders.py още един ендпоинт и запиши файла:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/orders\")\ndef list_orders():\n    return orders"
+    },
+    {
+     "type": "text",
+     "text": "Сървърът се презарежда заради --reload. Списъкът orders тръгва отначало, защото е само в паметта. Изпрати пак двете поръчки от /docs:"
+    },
+    {
+     "type": "code",
+     "text": "{\"item\": \"Сандвич\", \"quantity\": 2, \"price\": 2.5}\n\n{\"item\": \"Сок\", \"quantity\": 3, \"price\": 1.5, \"note\": \"без лед\"}"
+    },
+    {
+     "type": "text",
+     "text": "Изпращай ги една по една. После отвори http://127.0.0.1:8000/orders. Виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "[\n  {\"id\": 1, \"item\": \"Сандвич\", \"quantity\": 2, \"total\": 5.0, \"note\": null},\n  {\"id\": 2, \"item\": \"Сок\", \"quantity\": 3, \"total\": 4.5, \"note\": \"без лед\"}\n]"
+    },
+    {
+     "type": "text",
+     "text": "Браузърът може да покаже всичко на един ред или подредено по друг начин. Данните са същите.\nСега изпрати лоша поръчка:"
+    },
+    {
+     "type": "code",
+     "text": "{\"item\": \"С\", \"quantity\": 20, \"price\": 2}"
+    },
+    {
+     "type": "text",
+     "text": "Получаваш 422. В detail има две грешки, по една за всяко лошо поле:"
+    },
+    {
+     "type": "code",
+     "text": "{\"detail\": [\n  {\"type\": \"string_too_short\", \"loc\": [\"body\", \"item\"],\n   \"msg\": \"String should have at least 2 characters\",\n   \"input\": \"С\", \"ctx\": {\"min_length\": 2}},\n  {\"type\": \"less_than_equal\", \"loc\": [\"body\", \"quantity\"],\n   \"msg\": \"Input should be less than or equal to 10\",\n   \"input\": 20, \"ctx\": {\"le\": 10}}\n]}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "loc: къде е проблемът. Тук е в тялото, в дадено поле.",
+      "msg: кое правило е нарушено.",
+      "input: какво е пристигнало.",
+      "ctx: границата от твоя модел."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори пак /orders. Поръчките са две. Лошата не е записана, защото функцията не се е изпълнила.\nОще един опит: изпрати \"item\": 5 с валидни останали полета. Очаквай тип string_type. Число не се превръща в текст."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след лоша заявка следващата добра поръчка не прескача номер?",
+       "a": "Номерът идва от len(orders) + 1. При 422 функцията не се изпълнява и нищо не влиза в списъка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: маса и обща сметка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени услугата без да гледаш решението. Имаш две задачи:\n1. Всяка поръчка да има номер на маса table, цяло число от 1 до 12. Полето е задължително и се записва в поръчката.\n2. Нов адрес GET /orders/total да връща броя на поръчките и общата сума.\nПодсказка: за сумата започни от 0 и обходи списъка с for. След това провери с поръчките долу."
+    },
+    {
+     "type": "code",
+     "text": "{\"item\": \"Сандвич\", \"quantity\": 2, \"price\": 2.5, \"table\": 4}\n\n{\"item\": \"Сок\", \"quantity\": 3, \"price\": 1.5, \"table\": 4}"
+    },
+    {
+     "type": "text",
+     "text": "Очакваш на /orders/total брой 2 и сума 9.5.\nСпри тук и напиши кода. Решението е долу.\nПърво в модела добавяш един ред:"
+    },
+    {
+     "type": "code",
+     "text": "class OrderIn(BaseModel):\n    item: str = Field(min_length=2, max_length=30)\n    quantity: int = Field(ge=1, le=10)\n    price: float = Field(gt=0)\n    table: int = Field(ge=1, le=12)\n    note: Optional[str] = None"
+    },
+    {
+     "type": "text",
+     "text": "После в речника new_order добавяш ред \"table\": order.table, преди затварящата скоба. Накрая добавяш новия ендпоинт:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/orders/total\")\ndef get_total():\n    total = 0\n    for order in orders:\n        total = total + order[\"total\"]\n    return {\"count\": len(orders), \"total\": total}"
+    },
+    {
+     "type": "code",
+     "text": "{\"count\": 2, \"total\": 9.5}"
+    },
+    {
+     "type": "text",
+     "text": "Тук order е речник от списъка, затова пишеш order[\"total\"]. В create_order order е обект от модела, затова там пишеш order.quantity. Гледай какво стои в променливата.\nАко не изпратиш table, получаваш 422 с msg Field required и loc [\"body\", \"table\"]."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща /orders/total веднага след рестарт на сървъра?",
+       "a": "{\"count\": 0, \"total\": 0}. Списъкът е празен, цикълът не се изпълнява нито веднъж и total остава 0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: забравяш да внесеш Field. Пробвай: махни Field от реда за import и запиши. Сървърът не зарежда приложението и накрая на дългото съобщение пише:"
+    },
+    {
+     "type": "code",
+     "text": "NameError: name 'Field' is not defined"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: from pydantic import BaseModel, Field. Върни реда и запиши.\nГрешка 2: класът не наследява BaseModel, например class OrderIn: без скобите. Тогава FastAPI спира още при стартиране с FastAPIError. Съобщението споменава, че OrderIn не е валиден Pydantic тип. Оправяне: class OrderIn(BaseModel):\nГрешка 3: пишеш полетата като отделни параметри."
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/orders\")\ndef create_order(item: str, quantity: int):\n    return {\"item\": item}"
+    },
+    {
+     "type": "text",
+     "text": "Сега FastAPI ги търси в адреса. Ако пратиш само JSON тяло, получаваш 422 с такава грешка:"
+    },
+    {
+     "type": "code",
+     "text": "{\"type\": \"missing\", \"loc\": [\"query\", \"item\"],\n \"msg\": \"Field required\", \"input\": null}"
+    },
+    {
+     "type": "text",
+     "text": "Думата query в loc те насочва. Оправяне: приеми един параметър order: OrderIn.\nГрешка 4: счупен JSON, например запетая след последното поле."
+    },
+    {
+     "type": "code",
+     "text": "{\"item\": \"Сок\", \"quantity\": 1, \"price\": 1.5, \"table\": 2,}"
+    },
+    {
+     "type": "text",
+     "text": "Отговорът е 422 с type json_invalid и msg JSON decode error. Махни последната запетая.\nГрешка 5: „поръчките изчезнаха“. Всеки запис на файла рестартира сървъра и списъкът се изпразва. За да останат данните, трябва база, например PostgreSQL."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш loc [\"query\", \"price\"], а ти изпращаш price в тялото. Къде е проблемът?",
+       "a": "Функцията чака price като параметър в адреса. Сложи price в модел и приеми параметър от тип този модел."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към OrderIn поле paid: bool = False и го записвай в поръчката. Направи GET /orders/unpaid, който връща само неплатените поръчки. Изпрати три поръчки, като на една сложиш \"paid\": true. Провери, че /orders/unpaid връща другите две."
+}

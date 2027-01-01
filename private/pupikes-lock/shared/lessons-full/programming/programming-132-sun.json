@@ -1,0 +1,156 @@
+{
+ "id": "programming-132-sun",
+ "slides": [
+  {
+   "title": "Загрявка: задачи 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нов файл practice.py и пиши всички решения в него. Пускаш го с uvicorn practice:app --reload. Ако друг сървър още работи в терминала, спри го с Ctrl+C.\nЗа всяка задача опитай самостоятелно, после провери адресите в браузъра. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: поздрав по име.\nАдресът /greet/Мира да връща {\"message\":\"Здравей, Мира!\"}. Всяко друго име трябва да работи по същия начин.\nПодсказка: името е path параметър от тип str. Сглоби текста с f-низ."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: квадрат на число.\nАдресът /square/7 да връща числото и квадрата му. /square/-4 да дава квадрат 16. /square/abc да дава 422.\nПодсказка: ако типът е int, проверката за abc идва наготово. Квадратът е number * number."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: правоъгълник.\nАдресът /rectangle?width=3&height=4.5 да връща ширината, височината, лицето и обиколката. Двата параметъра са задължителни. Ако някоя страна е 0 или отрицателна, върни речник с ключ error.\nПодсказка: тип float, без стойност по подразбиране. Лицето е width * height, а обиколката е 2 * (width + height)."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Началото на practice.py и първите две задачи. Path се внася още сега, защото ще ти трябва по-късно."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Path\n\napp = FastAPI()\n\n@app.get(\"/greet/{name}\")\ndef greet(name: str):\n    return {\"message\": f\"Здравей, {name}!\"}\n\n@app.get(\"/square/{number}\")\ndef square(number: int):\n    return {\"number\": number, \"square\": number * number}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: {name} в маршрута и name във функцията са еднакви. f-низът вмъква стойността на мястото на {name} в текста. Кирилицата в адреса работи, защото браузърът я кодира, а сървърът я декодира.\nЗадача 2: FastAPI превръща текста от адреса в int, преди да извика функцията. /square/7 дава {\"number\":7,\"square\":49}. При abc функцията изобщо не се изпълнява."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/rectangle\")\ndef rectangle(width: float, height: float):\n    if width <= 0 or height <= 0:\n        return {\"error\": \"Страните трябва да са положителни\"}\n    return {\n        \"width\": width,\n        \"height\": height,\n        \"area\": width * height,\n        \"perimeter\": 2 * (width + height),\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: width и height не са в маршрута, затова идват от заявката. Нямат стойност по подразбиране, значи са задължителни. if спира безсмислените размери, преди да смяташ."
+    },
+    {
+     "type": "code",
+     "text": "/rectangle?width=3&height=4.5\n{\"width\":3.0,\"height\":4.5,\"area\":13.5,\"perimeter\":15.0}\n\n/rectangle?width=3     -> 422, липсва height\n/rectangle?width=0&height=2\n{\"error\":\"Страните трябва да са положителни\"}"
+    }
+   ]
+  },
+  {
+   "title": "По-трудно: задачи 4 до 7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: температура.\nАдресът /temperature/100 да превръща градуси по Целзий във Фаренхайт. С ?to=k да превръща в келвини. При друга стойност на to върни error. Закръгли до 2 знака.\nФормули: F = C * 9 / 5 + 32, K = C + 273.15.\nПодсказка: celsius е path параметър от тип float, а to е query параметър със стойност по подразбиране \"f\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: планети.\nАдресът /planets/3 да връща номера и името на третата планета от Слънцето. Позволени са номера от 1 до 8, а всичко извън тях да дава 422. С ?short=true да се връща само името.\nПодсказка: Path(..., ge=1, le=8) и short: bool = False. Първият елемент на списък е с индекс 0."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: таблица за умножение.\nАдресът /table/7 да връща редовете от 7 x 1 до 7 x 10. С ?upto=3 да спира до 3. Числото в пътя е от 1 до 10. upto също трябва да е от 1 до 10, иначе върни error.\nПодсказка: range(1, upto + 1) включва и upto."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: плейлисти.\nАдресът /playlists/1/songs да връща песните от плейлист 1. Добави min_seconds (само песни с поне толкова секунди), reverse (обърнат ред) и limit (най-много толкова песни, 0 значи всички). При несъществуващ плейлист върни error.\nПодсказка: пази плейлистите в речник с ключове 1 и 2. Редът на работата е важен: първо филтър, после обръщане с result.reverse(), накрая отрязване с result[:limit]."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4 до 7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "@app.get(\"/temperature/{celsius}\")\ndef temperature(celsius: float, to: str = \"f\"):\n    if to == \"f\":\n        value = celsius * 9 / 5 + 32\n    elif to == \"k\":\n        value = celsius + 273.15\n    else:\n        return {\"error\": \"to трябва да е f или k\"}\n    return {\"celsius\": celsius, \"to\": to, \"value\": round(value, 2)}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: двата клона смятат value, а третият връща грешка веднага. /temperature/100 дава value 212.0, а /temperature/100?to=k дава 373.15."
+    },
+    {
+     "type": "code",
+     "text": "planets = [\"Меркурий\", \"Венера\", \"Земя\", \"Марс\",\n           \"Юпитер\", \"Сатурн\", \"Уран\", \"Нептун\"]\n\n@app.get(\"/planets/{number}\")\ndef planet(number: int = Path(..., ge=1, le=8), short: bool = False):\n    name = planets[number - 1]\n    if short:\n        return {\"name\": name}\n    return {\"number\": number, \"name\": name}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: ge и le пазят границите, затова индексът number - 1 винаги е между 0 и 7. /planets/9 дава 422 с текст Input should be less than or equal to 8."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/table/{number}\")\ndef table(number: int = Path(..., ge=1, le=10), upto: int = 10):\n    if upto < 1 or upto > 10:\n        return {\"error\": \"upto трябва да е от 1 до 10\"}\n    rows = []\n    for i in range(1, upto + 1):\n        rows.append(f\"{number} x {i} = {number * i}\")\n    return {\"number\": number, \"rows\": rows}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: /table/7?upto=3 връща редовете 7 x 1 = 7, 7 x 2 = 14 и 7 x 3 = 21. Path пази числото от пътя, а обикновен if пази upto."
+    },
+    {
+     "type": "code",
+     "text": "playlists = {\n    1: [{\"title\": \"Дъжд\", \"seconds\": 210}, {\"title\": \"Мост\", \"seconds\": 145},\n        {\"title\": \"Лято\", \"seconds\": 260}, {\"title\": \"Сняг\", \"seconds\": 190}],\n    2: [{\"title\": \"Път\", \"seconds\": 175}],\n}\n\n@app.get(\"/playlists/{playlist_id}/songs\")\ndef songs(playlist_id: int, min_seconds: int = 0,\n          reverse: bool = False, limit: int = 0):\n    if playlist_id not in playlists:\n        return {\"error\": \"Няма такъв плейлист\"}\n    result = []\n    for song in playlists[playlist_id]:\n        if song[\"seconds\"] >= min_seconds:\n            result.append(song)\n    if reverse:\n        result.reverse()\n    if limit > 0:\n        result = result[:limit]\n    return {\"playlist_id\": playlist_id, \"songs\": result}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: result е нов списък, затова reverse() не разваля оригиналния плейлист. /playlists/1/songs?min_seconds=180&reverse=true&limit=2 връща Сняг и Лято. Ако отрежеш преди да обърнеш, ще получиш други песни."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на параметрите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини през въпросите, без да гледаш кода. Кажи отговора на глас и чак тогава го отвори. Ако нещо те затрудни, пусни съответния адрес и виж какво връща сървърът."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как FastAPI разбира, че name в задача 1 идва от пътя?",
+       "a": "Името е в къдрави скоби в маршрута /greet/{name} и съвпада с името на аргумента."
+      },
+      {
+       "q": "Какво става при /rectangle без никакви параметри?",
+       "a": "Статус 422. width и height нямат стойност по подразбиране, затова са задължителни и отговорът посочва, че липсват."
+      },
+      {
+       "q": "Каква е разликата между le=8 и lt=8?",
+       "a": "le=8 позволява и самото 8. lt=8 позволява само стойности под 8. За планетите трябва le=8."
+      },
+      {
+       "q": "Какво връща /temperature/20?to=x и с какъв статус?",
+       "a": "Речник с ключ error и статус 200. x е валиден текст, а отказът идва от твоя if."
+      },
+      {
+       "q": "Защо при /planets/0 функцията не се изпълнява?",
+       "a": "Path(..., ge=1, le=8) се проверява преди извикването. 0 е под границата и клиентът получава 422."
+      },
+      {
+       "q": "Има ли значение дали пишеш ?limit=2&reverse=true, или ?reverse=true&limit=2?",
+       "a": "Не. Query параметрите се разпознават по име. Редът на действията определя кодът във функцията."
+      },
+      {
+       "q": "Какъв тип ще е short при ?short=true?",
+       "a": "bool със стойност True, защото аргументът е обявен като short: bool. FastAPI превръща текста от адреса."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в practice.py адрес /trains/{train_id}/price. Пази в речник цените на два влака: {1: 12.0, 2: 18.5}. Добави query параметри tickets: int = 1 и child: bool = False. Детският билет е на половин цена. Върни номера на влака, броя билети и общата сума, закръглена до 2 знака. При непознат влак или tickets под 1 върни error. Провери: /trains/2/price?tickets=3&child=true трябва да даде сума 27.75."
+}
