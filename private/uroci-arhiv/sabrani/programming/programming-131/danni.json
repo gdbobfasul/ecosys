@@ -1,0 +1,66 @@
+{
+ "id": "programming-131",
+ "title": "Какво е backend; първи сървър с FastAPI",
+ "course": "programming",
+ "words": 798,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": true
+  },
+  {
+   "title": "Flask vs. FastAPI: Which One to Choose - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/blogs/flask-vs-fastapi/",
+   "used": true
+  },
+  {
+   "title": "HTTP",
+   "url": "https://en.wikipedia.org/wiki/HTTP",
+   "used": true
+  },
+  {
+   "title": "HTTP caching - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+   "used": false
+  },
+  {
+   "title": "Backend as a service",
+   "url": "https://en.wikipedia.org/wiki/Backend_as_a_service",
+   "used": false
+  },
+  {
+   "title": "Comparison of FastAPI with Django and Flask - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/python/comparison-of-fastapi-with-django-and-flask/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "restaurant-kitchen",
+   "caption": "Кухня в ресторант, където готвачите подготвят храната, аналогично на backend-а, който обработва логиката.",
+   "search": "Kitchen (restaurant)",
+   "by": "RadioFan ( talk )",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Julie_child_kitchen.jpg"
+  },
+  {
+   "id": "telephone-switchboard",
+   "caption": "Телефонна централа, която свързва повикванията с правилните линии, подобно на API-то, което маршрутизира заявките.",
+   "search": "Telephone switchboard",
+   "by": "U.S. Air Force photo",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Offutt_Air_Force_Base_operator.jpg"
+  },
+  {
+   "id": "warehouse-shelving",
+   "caption": "Складова ракла с подредени кутии, символизираща базата данни, където информацията е организирана и съхранявана.",
+   "search": "Warehouse",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Automatisches_Kleinteilelager.jpg"
+  }
+ ],
+ "sentences": []
+}

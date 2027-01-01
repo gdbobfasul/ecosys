@@ -1,0 +1,6 @@
++ Safe (HTTP Methods) - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP
++ Difference Between PUT and PATCH Request - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/difference-between-put-and-patch-request/
++ Create, read, update and delete  https://en.wikipedia.org/wiki/Create%2C_read%2C_update_and_delete
++ PUT vs PATCH in REST APIs  https://restfulapi.net/put-vs-patch/
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ What is the Difference Between PUT, POST, and PATCH in RESTful API? - GeeksforGeeks  https://www.geeksforgeeks.org/java/what-is-the-difference-between-put-post-and-patch-in-restful-api/

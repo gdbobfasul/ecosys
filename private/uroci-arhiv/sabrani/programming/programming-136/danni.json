@@ -1,0 +1,74 @@
+{
+ "id": "programming-136",
+ "title": "Миграции с Alembic",
+ "course": "programming",
+ "words": 783,
+ "why": "",
+ "sources": [
+  {
+   "title": "Best Practices for Alembic Schema Migration",
+   "url": "https://www.pingcap.com/article/best-practices-alembic-schema-migration/",
+   "used": true
+  },
+  {
+   "title": "Welcome to Alembic’s documentation! — Alembic 1.20.1 documentation",
+   "url": "https://alembic.sqlalchemy.org/",
+   "used": true
+  },
+  {
+   "title": "GitHub - ahnazary/database-version-control: Database Schema Management: Alembic-based Version Control for managing Postgres databases · GitHub",
+   "url": "https://github.com/ahnazary/database-version-control",
+   "used": true
+  },
+  {
+   "title": "Schema migration",
+   "url": "https://en.wikipedia.org/wiki/Schema_migration",
+   "used": true
+  },
+  {
+   "title": "GitHub - sqlalchemy/alembic: A database migrations tool for SQLAlchemy. · GitHub",
+   "url": "https://github.com/sqlalchemy/alembic",
+   "used": true
+  },
+  {
+   "title": "Welcome to Alembic’s documentation! — Alembic 1.20.1 documentation",
+   "url": "https://alembic.sqlalchemy.org/en/latest/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план, който показва как се контролират промените в структурата на сградата, подобно на миграциите в базата данни.",
+   "search": "Blueprint",
+   "by": "U.S. Navy Bureau of Ships",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:John_C._Butler-class_destroyer_escort_outboard_profile,_29_September_1944_(20737474).JPG"
+  },
+  {
+   "id": "ledger",
+   "caption": "Книга за счетоводство, където всяка транзакция е записана последователно и обратимо, като версионирането на схемата.",
+   "search": "Ledger (accounting)",
+   "by": "Mallory",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Lakota_Dead_at_Battle_of_Little_Bighorn.jpg"
+  },
+  {
+   "id": "zipper",
+   "caption": "Механизъм, който свързва две части в едно цяло и позволява контролирано отваряне и затваряне, подобно на прилагане и отмяна на миграции.",
+   "search": "Zipper",
+   "by": "Woodbine9",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Coil_plastic_and_metal_zippers.jpg"
+  },
+  {
+   "id": "funnel",
+   "caption": "Устройство за насочване на материал през тесен отвор, символизиращо контролираното преминаване на данни през версиите на базата.",
+   "search": "Funnel",
+   "by": "Photographed by User:Bullenwächter / Andreas Franzkowiak, Halstenbek",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Roman_Kitchen_Funnel_Saalburg.jpg"
+  }
+ ],
+ "sentences": []
+}

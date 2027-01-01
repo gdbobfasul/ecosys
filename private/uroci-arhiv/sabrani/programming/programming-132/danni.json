@@ -1,0 +1,66 @@
+{
+ "id": "programming-132",
+ "title": "Параметри в пътя и в заявката",
+ "course": "programming",
+ "words": 1182,
+ "why": "",
+ "sources": [
+  {
+   "title": "GET request method - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET",
+   "used": true
+  },
+  {
+   "title": "Query string",
+   "url": "https://en.wikipedia.org/wiki/Query_string",
+   "used": true
+  },
+  {
+   "title": "HTTP GET Method: Complete Guide with Examples | How HTTP Works",
+   "url": "https://howhttpworks.com/methods/get",
+   "used": true
+  },
+  {
+   "title": "FastAPI - Query Parameters - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/python/fastapi-query-parameters/",
+   "used": true
+  },
+  {
+   "title": "FastAPI - Path Parameters - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/python/fastapi-path-parameters/",
+   "used": true
+  },
+  {
+   "title": "HTTP cookie",
+   "url": "https://en.wikipedia.org/wiki/HTTP_cookie",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "address-book",
+   "caption": "Тетрадка с адреси, която показва как конкретният идентификатор (пътят) води до определена записана информация.",
+   "search": "Address book",
+   "by": "Unknown author Unknown author or not provided",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Address_Book_of_Watergate_Burglar_Bernard_Barker,_Discovered_in_a_Room_at_the_Watergate_Hotel,_June_18,_1972_-_NARA_-_304966.jpg"
+  },
+  {
+   "id": "filter-funnel",
+   "caption": "Воронка за прецеждане, която визуализира ролята на query параметрите като филтри за ограничаване на резултатите.",
+   "search": "Funnel",
+   "by": "Donovan Govan.",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kitchen_Funnel.jpg"
+  },
+  {
+   "id": "library-shelf",
+   "caption": "Библиотечна рафта, където позицията на книгата (пътят) я отличава от останалите, подобно на уникален ID.",
+   "search": "Bookshelf",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Firestone_Library_Princeton_mobile_aisle_shelving.jpg"
+  }
+ ],
+ "sentences": []
+}

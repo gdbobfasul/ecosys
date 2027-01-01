@@ -1,0 +1,66 @@
+{
+ "id": "programming-137",
+ "title": "CRUD с база данни",
+ "course": "programming",
+ "words": 1158,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "SQL (Relational) Databases - FastAPI",
+   "url": "https://fastapi.tiangolo.com/tutorial/sql-databases/",
+   "used": true
+  },
+  {
+   "title": "Create, read, update and delete",
+   "url": "https://en.wikipedia.org/wiki/Create%2C_read%2C_update_and_delete",
+   "used": true
+  },
+  {
+   "title": "Understanding the ACID Concept with PostgreSQL - DEV Community",
+   "url": "https://dev.to/coder7475/understanding-the-acid-concept-with-postgresql-57e",
+   "used": true
+  },
+  {
+   "title": "FastAPI SQLAlchemy Integration | Compile N Run",
+   "url": "https://www.compilenrun.com/docs/framework/fastapi/fastapi-database/fastapi-sqlalchemy-integration/",
+   "used": true
+  },
+  {
+   "title": "201 Created - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "stamp",
+   "caption": "Гумов печат, който визуализира операцията по потвърждение и фиксиране (commit) на промените.",
+   "search": "Rubber stamp",
+   "by": "Piotr VaGla Waglowski, http://www.vagla.pl",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Censored_stamp.jpg"
+  },
+  {
+   "id": "trash-can",
+   "caption": "Кошче за боклук, което нагледно обяснява операцията за изтриване (Delete) на запис.",
+   "search": "Trash can",
+   "by": "",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bin.JPG"
+  },
+  {
+   "id": "pencil",
+   "caption": "Оловка за писане, която представлява операцията за създаване (Create) на нов запис.",
+   "search": "Pencil",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Number-2-pencil.jpg"
+  }
+ ],
+ "sentences": []
+}

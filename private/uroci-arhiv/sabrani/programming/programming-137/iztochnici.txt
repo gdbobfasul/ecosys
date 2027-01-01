@@ -1,0 +1,6 @@
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ SQL (Relational) Databases - FastAPI  https://fastapi.tiangolo.com/tutorial/sql-databases/
++ Create, read, update and delete  https://en.wikipedia.org/wiki/Create%2C_read%2C_update_and_delete
++ Understanding the ACID Concept with PostgreSQL - DEV Community  https://dev.to/coder7475/understanding-the-acid-concept-with-postgresql-57e
++ FastAPI SQLAlchemy Integration | Compile N Run  https://www.compilenrun.com/docs/framework/fastapi/fastapi-database/fastapi-sqlalchemy-integration/
++ 201 Created - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201

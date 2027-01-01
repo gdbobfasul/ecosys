@@ -1,0 +1,6 @@
++ POST request method - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST
++ What Is Data Validation? | IBM  https://www.ibm.com/think/topics/data-validation
+- Difference between @RequestBody and @RequestParam - GeeksforGeeks  https://www.geeksforgeeks.org/advance-java/difference-between-requestbody-and-requestparam/
++ Data validation - Wikipedia  https://en.wikipedia.org/wiki/Data_validation
++ Getting error "value is not a valid dict" when using Pydantic models in FastAPI for model-based predictions  https://stackoverflow.com/questions/71873314/getting-error-value-is-not-a-valid-dict-when-using-pydantic-models-in-fastapi
++ HTTP messages - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages

@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Table Configuration with Declarative — SQLAlchemy 2.0 Documentation  https://docs.sqlalchemy.org/en/20/orm/declarative_tables.html
++ FastAPI SQLAlchemy Integration | Compile N Run  https://www.compilenrun.com/docs/framework/fastapi/fastapi-database/fastapi-sqlalchemy-integration/
++ Object–relational mapping  https://en.wikipedia.org/wiki/Object%E2%80%93relational_mapping
++ Mapper Configuration with Declarative — SQLAlchemy 2.0 Documentation  https://docs.sqlalchemy.org/en/20/orm/declarative_config.html
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

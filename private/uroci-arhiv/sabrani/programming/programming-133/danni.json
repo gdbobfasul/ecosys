@@ -1,0 +1,58 @@
+{
+ "id": "programming-133",
+ "title": "Pydantic модели и POST",
+ "course": "programming",
+ "words": 1015,
+ "why": "",
+ "sources": [
+  {
+   "title": "POST request method - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST",
+   "used": true
+  },
+  {
+   "title": "What Is Data Validation? | IBM",
+   "url": "https://www.ibm.com/think/topics/data-validation",
+   "used": true
+  },
+  {
+   "title": "Difference between @RequestBody and @RequestParam - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/advance-java/difference-between-requestbody-and-requestparam/",
+   "used": false
+  },
+  {
+   "title": "Data validation - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Data_validation",
+   "used": true
+  },
+  {
+   "title": "Getting error \"value is not a valid dict\" when using Pydantic models in FastAPI for model-based predictions",
+   "url": "https://stackoverflow.com/questions/71873314/getting-error-value-is-not-a-valid-dict-when-using-pydantic-models-in-fastapi",
+   "used": true
+  },
+  {
+   "title": "HTTP messages - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "passport",
+   "caption": "Паспорт с валидни данни, който служи като пример за структуриран обект с задължителни полета.",
+   "search": "Passport",
+   "by": "ukhomeoffice",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Manufacturing_passports_of_the_United_Kingdom.jpg"
+  },
+  {
+   "id": "customs-stamp",
+   "caption": "Митнически печат, който символизира успешната проверка и приемане на данните.",
+   "search": "Customs stamp",
+   "by": "",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chopstick.JPG"
+  }
+ ],
+ "sentences": []
+}

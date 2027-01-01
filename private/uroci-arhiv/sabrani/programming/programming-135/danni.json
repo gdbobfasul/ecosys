@@ -1,0 +1,66 @@
+{
+ "id": "programming-135",
+ "title": "SQLAlchemy ORM",
+ "course": "programming",
+ "words": 1011,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Table Configuration with Declarative — SQLAlchemy 2.0 Documentation",
+   "url": "https://docs.sqlalchemy.org/en/20/orm/declarative_tables.html",
+   "used": true
+  },
+  {
+   "title": "FastAPI SQLAlchemy Integration | Compile N Run",
+   "url": "https://www.compilenrun.com/docs/framework/fastapi/fastapi-database/fastapi-sqlalchemy-integration/",
+   "used": true
+  },
+  {
+   "title": "Object–relational mapping",
+   "url": "https://en.wikipedia.org/wiki/Object%E2%80%93relational_mapping",
+   "used": true
+  },
+  {
+   "title": "Mapper Configuration with Declarative — SQLAlchemy 2.0 Documentation",
+   "url": "https://docs.sqlalchemy.org/en/20/orm/declarative_config.html",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "library-card-catalog",
+   "caption": "Каталогът показва как индексите и ключовете позволяват бързо намиране на конкретни обекти сред масите от данни.",
+   "search": "Library card catalog",
+   "by": "No machine-readable author provided. Ragesoss assumed (based on copyright claims",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Yale_card_catalog.jpg"
+  },
+  {
+   "id": "blueprint",
+   "caption": "Чертежът илюстрира схемата (schema) – структурата, която дефинираме в Python, преди да бъде реализирана в базата.",
+   "search": "Blueprint",
+   "by": "Joy Oil Co Ltd",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+  },
+  {
+   "id": "translation-book",
+   "caption": "Процесът на превод метафорично описва ролята на ORM – преобразуване между обекти и релационни редове.",
+   "search": "Translation",
+   "by": "Unknown author Unknown author",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Rosetta_Stone_BW.jpeg"
+  }
+ ],
+ "sentences": []
+}

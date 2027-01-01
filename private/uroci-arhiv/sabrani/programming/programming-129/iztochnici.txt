@@ -1,0 +1,6 @@
++ ER Diagram Example: Online Store Database, Step by Step  https://getarchboard.app/blog/er-diagram-example
++ SQL FOREIGN KEY Constraint (With Examples)  https://www.programiz.com/sql/foreign-key
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Релационна база данни  https://bg.wikipedia.org/wiki/%D0%A0%D0%B5%D0%BB%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0_%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B4%D0%B0%D0%BD%D0%BD%D0%B8
++ SQL FOREIGN KEY Constraint - GeeksforGeeks  https://www.geeksforgeeks.org/sql/foreign-key-constraint-in-sql/
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

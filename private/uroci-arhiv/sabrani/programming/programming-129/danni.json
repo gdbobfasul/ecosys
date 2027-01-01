@@ -1,0 +1,66 @@
+{
+ "id": "programming-129",
+ "title": "Проектиране на база данни за магазин",
+ "course": "programming",
+ "words": 1073,
+ "why": "",
+ "sources": [
+  {
+   "title": "ER Diagram Example: Online Store Database, Step by Step",
+   "url": "https://getarchboard.app/blog/er-diagram-example",
+   "used": true
+  },
+  {
+   "title": "SQL FOREIGN KEY Constraint (With Examples)",
+   "url": "https://www.programiz.com/sql/foreign-key",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Релационна база данни",
+   "url": "https://bg.wikipedia.org/wiki/%D0%A0%D0%B5%D0%BB%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%BD%D0%B0_%D0%B1%D0%B0%D0%B7%D0%B0_%D0%B4%D0%B0%D0%BD%D0%BD%D0%B8",
+   "used": true
+  },
+  {
+   "title": "SQL FOREIGN KEY Constraint - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/sql/foreign-key-constraint-in-sql/",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "filing-cabinet",
+   "caption": "Файл-кабинет с чекмеджета, който визуализира структурата на таблиците и отделените записи.",
+   "search": "Filing cabinet",
+   "by": "Pptudela at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+  },
+  {
+   "id": "index-card",
+   "caption": "Индексна карта с записани данни, символизираща един ред (record) в базата данни.",
+   "search": "Index card",
+   "by": "buffalolibrary",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lhfhospitalsstatehospital001.jpg"
+  },
+  {
+   "id": "string-ties",
+   "caption": "Връзки от въжета между карти, които илюстрират връзките (relations) между таблиците.",
+   "search": "String tie",
+   "by": "LarryStevens",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Tommy_Singer_2.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ Flask vs. FastAPI: Which One to Choose - GeeksforGeeks  https://www.geeksforgeeks.org/blogs/flask-vs-fastapi/
++ HTTP  https://en.wikipedia.org/wiki/HTTP
+- HTTP caching - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+- Backend as a service  https://en.wikipedia.org/wiki/Backend_as_a_service
++ Comparison of FastAPI with Django and Flask - GeeksforGeeks  https://www.geeksforgeeks.org/python/comparison-of-fastapi-with-django-and-flask/

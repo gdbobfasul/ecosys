@@ -1,0 +1,66 @@
+{
+ "id": "programming-134",
+ "title": "CRUD в паметта",
+ "course": "programming",
+ "words": 987,
+ "why": "",
+ "sources": [
+  {
+   "title": "Safe (HTTP Methods) - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP",
+   "used": true
+  },
+  {
+   "title": "Difference Between PUT and PATCH Request - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/difference-between-put-and-patch-request/",
+   "used": true
+  },
+  {
+   "title": "Create, read, update and delete",
+   "url": "https://en.wikipedia.org/wiki/Create%2C_read%2C_update_and_delete",
+   "used": true
+  },
+  {
+   "title": "PUT vs PATCH in REST APIs",
+   "url": "https://restfulapi.net/put-vs-patch/",
+   "used": true
+  },
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": true
+  },
+  {
+   "title": "What is the Difference Between PUT, POST, and PATCH in RESTful API? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/java/what-is-the-difference-between-put-post-and-patch-in-restful-api/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "filing-cabinet",
+   "caption": "Файл-кабинет с чекмеджета, символизиращ структурата на ключ-стойност в паметта.",
+   "search": "Filing cabinet",
+   "by": "Unknown author Unknown author",
+   "lic": "CC BY-SA 3.0 de",
+   "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-P109966,_Berlin,_Arbeitsamt_Sonnenallee,_Registratur.jpg"
+  },
+  {
+   "id": "whiteboard-eraser",
+   "caption": "Дъска за изтриване, илюстрираща как данните изчезват при рестарт на сървъра.",
+   "search": "Chalkboard eraser",
+   "by": "信州りんご",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%E9%BB%92%E6%9D%BF%E3%82%92%E3%81%B2%E3%81%A3%E3%81%8B%E3%81%8F.jpg"
+  },
+  {
+   "id": "index-card-box",
+   "caption": "Индексни картички в кутия, представляващи отделните записи в списъка със студенти.",
+   "search": "Index card",
+   "by": "Pete Birkinshaw from Manchester, UK",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_kardex_file_cabinet.jpg"
+  }
+ ],
+ "sentences": []
+}

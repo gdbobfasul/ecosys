@@ -1,0 +1,66 @@
+{
+ "id": "programming-130",
+ "title": "Python и PostgreSQL",
+ "course": "programming",
+ "words": 1019,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "PostgreSQL: Documentation",
+   "url": "https://www.postgresql.org/docs/",
+   "used": false
+  },
+  {
+   "title": "PostgreSQL",
+   "url": "https://en.wikipedia.org/wiki/PostgreSQL",
+   "used": true
+  },
+  {
+   "title": "SQL",
+   "url": "https://bg.wikipedia.org/wiki/SQL",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  },
+  {
+   "title": "PostgreSQL: The world's most advanced open source database",
+   "url": "https://www.postgresql.org/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "database-server",
+   "caption": "Редове с сървъри, които съхраняват данните в базата.",
+   "search": "Server room",
+   "by": "Eclipse55",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Datove_centrum_TCP.jpg"
+  },
+  {
+   "id": "network-cable",
+   "caption": "Мрежов кабел, през който Python общува с PostgreSQL.",
+   "search": "Ethernet cable",
+   "by": "ShakataGaNai",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Network_switches.jpg"
+  },
+  {
+   "id": "data-center",
+   "caption": "Голямо помещение, където се намират сървърите с базите данни.",
+   "search": "Data center",
+   "by": "Robert.Harker",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cabinet_Asile.jpg"
+  }
+ ],
+ "sentences": []
+}

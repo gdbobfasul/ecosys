@@ -1,0 +1,6 @@
++ GET request method - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET
++ Query string  https://en.wikipedia.org/wiki/Query_string
++ HTTP GET Method: Complete Guide with Examples | How HTTP Works  https://howhttpworks.com/methods/get
++ FastAPI - Query Parameters - GeeksforGeeks  https://www.geeksforgeeks.org/python/fastapi-query-parameters/
++ FastAPI - Path Parameters - GeeksforGeeks  https://www.geeksforgeeks.org/python/fastapi-path-parameters/
+- HTTP cookie  https://en.wikipedia.org/wiki/HTTP_cookie
