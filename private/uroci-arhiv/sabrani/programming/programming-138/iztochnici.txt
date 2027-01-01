@@ -1,0 +1,6 @@
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ FastAPI Error Handling Best Practices: A Hands-On Guide  https://www.logiclooptech.dev/mastering-fastapi-error-handling-best-practices-a-hands-on-guide/
+- HTTP 404  https://en.wikipedia.org/wiki/HTTP_404
++ RFC 9457: Problem Details for HTTP APIs  https://www.rfc-editor.org/rfc/rfc9457.html
++ 7 Response Errors - API Standards  https://thejacksonlaboratory.github.io/api-standards/07-error-handling/
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

@@ -1,0 +1,66 @@
+{
+ "id": "programming-142",
+ "title": "Документация и тестове на API",
+ "course": "programming",
+ "words": 1006,
+ "why": "",
+ "sources": [
+  {
+   "title": "OpenAPI docs - FastAPI",
+   "url": "https://fastapi.tiangolo.com/reference/openapi/docs/",
+   "used": true
+  },
+  {
+   "title": "Unit Test a REST API? Everything You Need to Know",
+   "url": "https://www.testim.io/blog/unit-test-rest-api/",
+   "used": true
+  },
+  {
+   "title": "Software testing",
+   "url": "https://en.wikipedia.org/wiki/Software_testing",
+   "used": true
+  },
+  {
+   "title": "REST API Testing and Manual Test Cases - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/software-testing/rest-api-testing-and-manual-test-cases/",
+   "used": true
+  },
+  {
+   "title": "Configure Swagger UI - FastAPI",
+   "url": "https://fastapi.tiangolo.com/how-to/configure-swagger-ui/",
+   "used": true
+  },
+  {
+   "title": "API",
+   "url": "https://en.wikipedia.org/wiki/API",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "quality-control-stamp",
+   "caption": "Печат за качество, който символизира успешното преминаване на тестовете и валидацията на отговора.",
+   "search": "Rubber stamp",
+   "by": "GodeNehler",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:MEK_II-394.jpg"
+  },
+  {
+   "id": "instruction-manual",
+   "caption": "Инструкция за употреба, която нагледно представя ролята на автоматичната документация за потребителите на API.",
+   "search": "Instruction manual",
+   "by": "Manualise",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Installatiehandleiding_rollend_hekwerk_installatie.jpg"
+  },
+  {
+   "id": "checklist",
+   "caption": "Списък с задачи, който илюстрира систематичния подход към тестване на различни сценарии.",
+   "search": "Checklist",
+   "by": "Balon Greyjoy",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:20180328_Pam_Melroy_Astronaut_Book_Udvar-Hazy.jpg"
+  }
+ ],
+ "sentences": []
+}

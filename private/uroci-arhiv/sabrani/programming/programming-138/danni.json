@@ -1,0 +1,58 @@
+{
+ "id": "programming-138",
+ "title": "Валидация и грешки",
+ "course": "programming",
+ "words": 1075,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "FastAPI Error Handling Best Practices: A Hands-On Guide",
+   "url": "https://www.logiclooptech.dev/mastering-fastapi-error-handling-best-practices-a-hands-on-guide/",
+   "used": true
+  },
+  {
+   "title": "HTTP 404",
+   "url": "https://en.wikipedia.org/wiki/HTTP_404",
+   "used": false
+  },
+  {
+   "title": "RFC 9457: Problem Details for HTTP APIs",
+   "url": "https://www.rfc-editor.org/rfc/rfc9457.html",
+   "used": true
+  },
+  {
+   "title": "7 Response Errors - API Standards",
+   "url": "https://thejacksonlaboratory.github.io/api-standards/07-error-handling/",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "security-gate",
+   "caption": "Турникет, който пропуска само валидни карти, аналогично на API-то, което връща 401/403 при невалидни данни.",
+   "search": "Turnstile",
+   "by": "Fabtron",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Q-Lane_Space_Saver_Turnstiles.jpg"
+  },
+  {
+   "id": "empty-shelf",
+   "caption": "Празно място на рафта, което визуализира грешката 404 Not Found, когато ресурсът не съществува.",
+   "search": "Bookshelf",
+   "by": "Craig Conley from Durham, NC, US",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Rainbow_Bookshelf.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-145",
+ "title": "Frontend за API: списък и форма",
+ "course": "programming",
+ "words": 1143,
+ "why": "",
+ "sources": [
+  {
+   "title": "Using the Fetch API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+   "used": true
+  },
+  {
+   "title": "How to Post JSON Data to Server ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/how-to-post-json-data-to-server/",
+   "used": true
+  },
+  {
+   "title": "Fetch: POST JSON data",
+   "url": "https://stackoverflow.com/questions/29775797/fetch-post-json-data",
+   "used": true
+  },
+  {
+   "title": "REST",
+   "url": "https://en.wikipedia.org/wiki/REST",
+   "used": false
+  },
+  {
+   "title": "JSON.rawJSON() - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/rawJSON",
+   "used": false
+  },
+  {
+   "title": "How To Build a Basic CRUD App With Node and React ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/mern/how-to-build-a-basic-crud-app-with-node-js-and-reactjs/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "envelope",
+   "caption": "Печатирани плик, който символизира изпращането на данни (JSON) към сървъра.",
+   "search": "Envelope",
+   "by": "Post Office Savings Bank (UK)",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Blythe_House_Envelope-making_machines_1930s.JPG"
+  },
+  {
+   "id": "mailbox",
+   "caption": "Кутия за поща, която представлява API ендпоинта, където пристигат заявките.",
+   "search": "Mailbox",
+   "by": "MamaGeek at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:IceStorm08.jpg"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Доска за бележки, която визуализира локалното състояние на списъка преди актуализация.",
+   "search": "Clipboard",
+   "by": "Shawn from Airdrie, Canada",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nav_Log_(4869722785).jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
++ Password Storage - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- HTTP authentication - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication
++ CheatSheetSeries/cheatsheets/Password_Storage_Cheat_Sheet.md at master · OWASP/CheatSheetSeries · GitHub  https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md
+- OWASP Cheat Sheet Series | Application Security Guidance | OWASP Foundation  https://owasp.org/projects/cheat-sheet-series
++ Authentication - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- Challenge-response authentication - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Challenge

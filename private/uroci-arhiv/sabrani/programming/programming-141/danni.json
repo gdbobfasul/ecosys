@@ -1,0 +1,58 @@
+{
+ "id": "programming-141",
+ "title": "Защитени маршрути",
+ "course": "programming",
+ "words": 1480,
+ "why": "",
+ "sources": [
+  {
+   "title": "JSON Web Token",
+   "url": "https://en.wikipedia.org/wiki/JSON_Web_Token",
+   "used": true
+  },
+  {
+   "title": "JWT vs. OAuth: Key Differences and How They Work Together",
+   "url": "https://www.descope.com/blog/post/jwt-vs-oauth",
+   "used": true
+  },
+  {
+   "title": "Token authentication issue with FastAPI and JWT tokens - \"Could not validate credentials\"",
+   "url": "https://stackoverflow.com/questions/76603811/token-authentication-issue-with-fastapi-and-jwt-tokens-could-not-validate-cre",
+   "used": true
+  },
+  {
+   "title": "Spring Security OAuth2 VS JWT(JSON Web Tokens) - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/springboot/spring-security-oauth2-vs-jwtjson-web-tokens/",
+   "used": false
+  },
+  {
+   "title": "JWT vs OAuth: What's the difference and when to use each | Choreo Labs API Content Hub",
+   "url": "https://choreolabs.com/api-management/learn/jwt-vs-oauth/",
+   "used": true
+  },
+  {
+   "title": "OAuth",
+   "url": "https://en.wikipedia.org/wiki/OAuth",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "security-badge",
+   "caption": "Пластиково копче за влизане в сграда, което символизира валидния токен за достъп.",
+   "search": "Security badge",
+   "by": "Btamevi",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Security_bag_tape_showing_voiding_when_removed.jpg"
+  },
+  {
+   "id": "door-key",
+   "caption": "Метален ключ, който отваря вратата само ако е верен, подобно на валидния JWT.",
+   "search": "Key (lock)",
+   "by": "Clemensmarabu",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chinese_lock.JPG"
+  }
+ ],
+ "sentences": []
+}

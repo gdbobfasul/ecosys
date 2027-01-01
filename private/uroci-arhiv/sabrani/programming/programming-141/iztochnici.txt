@@ -1,0 +1,6 @@
++ JSON Web Token  https://en.wikipedia.org/wiki/JSON_Web_Token
++ JWT vs. OAuth: Key Differences and How They Work Together  https://www.descope.com/blog/post/jwt-vs-oauth
++ Token authentication issue with FastAPI and JWT tokens - "Could not validate credentials"  https://stackoverflow.com/questions/76603811/token-authentication-issue-with-fastapi-and-jwt-tokens-could-not-validate-cre
+- Spring Security OAuth2 VS JWT(JSON Web Tokens) - GeeksforGeeks  https://www.geeksforgeeks.org/springboot/spring-security-oauth2-vs-jwtjson-web-tokens/
++ JWT vs OAuth: What's the difference and when to use each | Choreo Labs API Content Hub  https://choreolabs.com/api-management/learn/jwt-vs-oauth/
+- OAuth  https://en.wikipedia.org/wiki/OAuth

@@ -278,6 +278,16 @@
      ]
     },
     {
+     "type": "code",
+     "text": "from sqlalchemy import String\nfrom sqlalchemy.orm import Mapped, mapped_column\n\nclass Student(Base):\n    __tablename__ = \"students\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    # Ограничение от 5 символа\n    name: Mapped[str] = mapped_column(String(5))\n    age: Mapped[int]",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Ако добавиш следния код в сесията:\n\ndb = SessionLocal()\ns = Student(name=\"Иван Иванов\", age=20)\ndb.add(s)\ndb.commit()\n\nЩе получиш изключение, подобно на IntegrityError или DataError, в зависимост от версията на PostgreSQL. Съобщението ще съдържа текст като \"value too long for type character varying(5)\".\n\nЗа да се справиш с това, имаш два варианта. Първият е да промениш дефиницията на модела, за да увеличиш дължината на колоната. Ако вече си създаде таблицата, трябва да я изтриеш и да я създадеш отново, защото create_all не променя съществуващи таблици. Вторият вариант е да валидираш данните преди да ги добавиш към сесията, но това е по-скоро задача за Pydantic моделите, които вече познаваш.\n\nВинаги проверявай дължините на текстовите полета. За имена на хора 50-100 символа са достатъчни. За описания или биографии използвай Text тип от sqlalchemy, който не ограничава дължината, но е по-тежък за съхранение.",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -293,6 +303,16 @@
        "a": "Защото ако посочиш грешно име на базата данни (напр. test вместо production), таблиците ще бъдат създадени в грешното място. После ще търсиш данни в production и ще мислиш, че кода е сгрешен, докато всъщност таблиците са в test."
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо db.add() не хвърля грешка, когато името е по-дълго от дефинираното ограничение, а db.commit() го прави?",
+       "a": "db.add() само регистрира обекта в паметта на сесията. Валидацията на ограниченията на базата данни (като дължината на VARCHAR) става на нивото на сървъра, когато се изпрати SQL заявката. commit() е моментът, в който SQLAlchemy генерира и изпраща INSERT заявката към PostgreSQL, където се извършва проверката."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -340,6 +360,31 @@
        "text": "db.close()"
       }
      ]
+    },
+    {
+     "type": "code",
+     "text": "from database import SessionLocal\nfrom models import Student\n\ndb = SessionLocal()\n\n# Грешка: добавяме обекта, но не commit-ваме\ntest_student = Student(name=\"Тест\", age=15)\ndb.add(test_student)\n\n# Затваряме сесията без commit\ndb.close()\n\n# Отваряме нова сесия, за да проверим дали обектът е в базата\ndb2 = SessionLocal()\nfound = db2.query(Student).filter(Student.name == \"Тест\").first()\nprint(f\"Намерен обект: {found}\") # Изход: None\ndb2.close()",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from database import SessionLocal\nfrom models import Student\n\ndb = SessionLocal()\n\n# Правилно: добавяме, commit-ваме и refresh-ваме\ntest_student = Student(name=\"Тест\", age=15)\ndb.add(test_student)\ndb.commit()\ndb.refresh(test_student)\n\nprint(f\"ID на новия студент: {test_student.id}\")\nprint(f\"Име: {test_student.name}\")\n\ndb.close()",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Разгледай следния сценарий, който показва как работи транзакцията, когато имаш две промени в една сесия. Представяме си, че искаш да добавиш нов студент и едновременно с това да промениш името на съществуващ такъв. Ако втората операция се провали, първата също трябва да се отмени, за да не остане базата в непълно състояние.\n\nСъздаваме сесия и добавяме студент с име \"Георги\" и възраст 18. След това намираме съществуващ студент с id 1 и променяме името му на \"Нова промяна\". До тук всичко е в паметта. Ако извикаме commit(), и двете промени стават постоянни. Но ако между добавянето и промяната хванем изключение, ние можем да върнем всичко назад.\n\nВажно е да разбереш, че rollback() не изтрива данните от базата, а отменя промените, направени след последния успешен commit. Това означава, че ако имаше commit преди началото на този блок код, той остава. Само промените, направени в текущата транзакция, се губят. Това е основата на целостта на данните.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо db.refresh() е необходимо след db.commit() при създаване на нов обект?",
+       "a": "За да се заредят генерираните от базата данни стойности (като id) в обекта в паметта. Без refresh(), обектът може да има None за id, дори ако е записан в базата."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -379,6 +424,46 @@
       "db.rollback() – отменя промените в текущата транзакция, ако има грешка.",
       "Винаги затваряй сесията с db.close() или използвай context manager."
      ]
+    },
+    {
+     "type": "code",
+     "text": "from database import SessionLocal\nfrom models import Student\n\ndb = SessionLocal()\ntry:\n    s = Student(name=\"Георги\", age=18)\n    db.add(s)\n    db.commit()\n    \n    # Преди refresh: id е None\n    print(f\"Преди refresh: id={s.id}\")\n    \n    # Обновяване от базата\n    db.refresh(s)\n    \n    # След refresh: id е реалното число\n    print(f\"След refresh: id={s.id}\")\nfinally:\n    db.close()",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Преди refresh: id=None\nСлед refresh: id=1",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from database import SessionLocal\nfrom models import Student\n\ndb = SessionLocal()\ntry:\n    s1 = Student(name=\"Анна\", age=19)\n    s2 = Student(name=\"Борис\", age=20)\n    \n    db.add(s1)\n    db.add(s2)\n    \n    # Преди commit: ID-тата са None\n    print(f\"Преди commit: s1.id={s1.id}, s2.id={s2.id}\")\n    \n    db.commit()\n    \n    # След commit, но преди refresh: ID-тата може да са None или актуални\n    # Зависи от драйвера, но refresh гарантира актуалност\n    db.refresh(s1)\n    db.refresh(s2)\n    \n    print(f\"След refresh: s1.id={s1.id}, s2.id={s2.id}\")\nfinally:\n    db.close()",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Преди commit: s1.id=None, s2.id=None\nСлед refresh: s1.id=1, s2.id=2",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо db.refresh() е необходим след commit при създаване на нов обект?",
+       "a": "Защото автоинкрементните стойности (като id) се генерират от базата данни по време на commit. Без refresh, Python обектът не знае за новия id и ще върне None или 0, докато в базата вече е записан с реален номер."
+      }
+     ],
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще се случи, ако извикаш db.close() след db.add(obj), но преди db.commit()?",
+       "a": "Обектът obj няма да бъде записан в базата данни. Всички промени, направени в сесията след последния commit, се отхвърлят. В базата данни няма да има нов ред."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -403,6 +488,21 @@
       "Затваряй сесията след работа, за да освободиш ресурсите.",
       "Проверявай дали списъкът е празен, преди да достъпваш елементи."
      ]
+    },
+    {
+     "type": "text",
+     "text": "Разгледай следния код, който търси студенти с име, започващо с \"Ив\". Използваме метода .like() с шаблон \"Ив%\". Знакът % е покривка, която означава \"любви брой символи\". В базата данни това се превръща в WHERE name LIKE 'Ив%'. Ако в таблицата има Иван, Иво и Мария, резултатът ще бъде Иван и Иво. Мария не излиза, защото името ѝ не започва с \"Ив\".\n\nАко искаш да намериш студенти, чието име съдържа \"ан\" навсякъде, използваш \"%ан%\". Това ще намери Иван, Мария (ако имаше Мария с \"ан\" в името, но тук няма) и други. Внимателно: .like() е чувствителен към регистъра в някои бази данни, но в PostgreSQL по подразбиране е чувствителен. Ако искаш да не е чувствителен, използвай .ilike().\n\nЧесто грешка е да забравиш знака % в края. Ако напишеш .like(\"Ив\") без %, ще намериш само точно \"Ив\", а не \"Иван\". Това е различно от търсене на подстринг. За подстринг винаги използвай % от двете страни или от едната, в зависимост от това дали търсиш начало или край.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import select\nfrom models import Student\nfrom database import SessionLocal\n\ndb = SessionLocal()\n\n# Търсене на имена, започващи с \"Ив\"\nstmt = select(Student).filter(Student.name.like(\"Ив%\"))\nresults = db.execute(stmt).scalars().all()\n\nfor s in results:\n    print(f\"Намерен: {s.name}\")\n\ndb.close()",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import select\nfrom models import Student\nfrom database import SessionLocal\n\ndb = SessionLocal()\n\n# Търсене на имена, започващи с \"Ив\"\nstmt = select(Student).filter(Student.name.like(\"Ив%\"))\nresults = db.execute(stmt).scalars().all()\n\nfor s in results:\n    print(f\"Намерен: {s.name}\")\n\ndb.close()",
+     "more": 2
     }
    ]
   },
@@ -466,6 +566,26 @@
     {
      "type": "text",
      "text": "Разликата между commit и rollback е ключова. commit фиксира промените. rollback ги отменя. Ако имаше commit преди грешката, rollback отменя само промените след последния commit. Това позволява сложни транзакции, където част от промените са вече записани, а останалите се отменят при проблем."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy.orm import Session\nfrom models import Student\n\ndb = SessionLocal()\ntry:\n    student = db.get(Student, 1)\n    if student:\n        # Запазваме името преди изтриване\n        old_name = student.name\n        db.delete(student)\n        db.commit()\n        print(f\"Изтрит е {old_name}\")\n    else:\n        print(\"Студентът не е намерен.\")\nexcept Exception as e:\n    db.rollback()\n    print(f\"Грешка: {e}\")\nfinally:\n    db.close()",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "При работа с актуализация и изтриване, често се сблъскваш със ситуация, в която обектът изглежда наличен в паметта, но връзката му с базата данни е прекъсната. Това се случва, когато затвориш сесията или извикаш commit след delete. Ако опиташ да достъпваш поле като name или age след тези действия, Python може да върне стойността от кеша, но ако полето е relationship (като course при Student), SQLAlchemy ще се опита да зареди данните от базата. Тъй като обектът вече не е „persistent“, а „detached“, този опит за зареждане ще хвърли DetachedInstanceError.\n\nВажно е да разбереш разликата между scalar полета и relationship. Скаларните полета (int, str) обикновено са кеширани в обекта и могат да бъдат прочетени и след затваряне на сесията. Но relationship-ите са лениво зареждани (lazy loading). Те не съдържат данните в себе си, а само указател. Когато ги докоснеш, ORM-ът трябва да направи ново запитване. Ако сесията е затворена, това запитване не може да се изпълни успешно в контекста на оригиналната транзакция.\n\nЗа да избегнеш тази грешка, винаги четеш нужните данни от relationship преди да изтриеш обекта или преди да затвориш сесията. Запазвай ги в локални променливи. Така, дори и обектът да стане detached, ти вече имаш стойностите, които ти трябват. Това е критично за операции, където трябва да покажеш съобщение за успех с подробности за изтрития запис.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо трябва да запазиш данните от обекта преди да го изтриеш и извикаш commit?",
+       "a": "Защото след commit и затваряне на сесията, обектът става detached. Достъпът до неговите полета може да хвърли DetachedInstanceError. Запазвайки ги в променливи преди изтриването, ти имаш достъп до тях след commit."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -513,6 +633,26 @@
        "text": "Достъпваме student.course или course.students."
       }
      ]
+    },
+    {
+     "type": "code",
+     "text": "from models import Course, Student\nfrom database import SessionLocal\n\ndb = SessionLocal()\n\n# Създаваме курс\ncourse = Course(title=\"Python Basics\")\ndb.add(course)\ndb.commit()\ndb.refresh(course) # Важно: за да получим ID-то на курса\n\n# Създаваме студент и го свързваме чрез ID\nstudent = Student(name=\"Иван\", course_id=course.id)\ndb.add(student)\ndb.commit()\n\n# Проверка на връзката\nprint(f\"Курс: {course.title}\")\nprint(f\"Студент: {student.name}\")\nprint(f\"Курсът на студента: {student.course.title}\")\n\ndb.close()",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Курс: Python Basics\nСтудент: Иван\nКурсът на студента: Python Basics",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка при дефиниране на връзки е объркването на имената в back_populates. Ако в модела Course дефинираш атрибут students и посочиш back_populates=\"course\", а в модела Student имаш атрибут course, всичко е наред. Но ако в Student си нарекъл полето course_obj и в Course пишеш back_populates=\"course\", SQLAlchemy ще хвърли грешка при стартиране на приложението. Съобщението обикновено е: 'Argument 'back_populates' on 'Course.students' appears to be mis-spelled, as the target class 'Student' has no attribute 'course'.\n\nТова се случва, защото SQLAlchemy проверява дали в другия модел съществува атрибут с точно това име. Ако не съществува, връзката не може да бъде създадена. За да го оправиш, отвори файла models.py. Намери дефиницията на relationship в Course. Провери стойността на back_populates. Тя трябва да съвпада с името на атрибута в Student. Ако в Student имаш course, пиши back_populates=\"course\". Ако имаш course_obj, пиши back_populates=\"course_obj\". Нека разгледаме конкретен пример, който показва как да се избегне тази грешка.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import ForeignKey\nfrom sqlalchemy.orm import relationship\n\nclass Course(Base):\n    __tablename__ = \"courses\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\n    # Името на атрибута в Student е 'course'\n    students: Mapped[list[\"Student\"]] = relationship(back_populates=\"course\")\n\nclass Student(Base):\n    __tablename__ = \"students\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    course_id: Mapped[int] = mapped_column(ForeignKey(\"courses.id\"))\n    # Името на атрибута в Course е 'students'\n    course: Mapped[\"Course\"] = relationship(back_populates=\"students\")",
+     "more": 2
     }
    ]
   },
@@ -549,6 +689,21 @@
      ]
     },
     {
+     "type": "code",
+     "text": "from fastapi import Depends\nfrom sqlalchemy.orm import Session\nfrom sqlalchemy import select, or_\nfrom . import models\n\n@app.get(\"/students\")\ndef read_students(db: Session = Depends(get_db)):\n    stmt = select(models.Student).filter(models.Student.age >= 16).order_by(models.Student.age.desc())\n    results = db.execute(stmt).scalars().all()\n    return results",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Ако извикаш този маршрут, ще получиш JSON масив с обекти. Първият ще бъде Петър (17), вторият Мария (16). Иван няма да присъства, защото възрастта му е 15, което е по-малко от 16. Ако добавиш .filter(models.Student.name == \"Иван\") след първия filter, резултатът ще бъде празен списък, защото няма студент, който да е на 16+ и да се казва Иван.\n\nДруга грешка е да използваш db.query(models.Student).filter(...).all(). Това работи, но е стар стил. В SQLAlchemy 2.0 препоръчителният стил е select() и db.execute(). Старият стил все още работи, но не е препоръчителен за нови проекти.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, HTTPException\nfrom sqlalchemy import select\nfrom . import models\nfrom .database import get_db\n\n@app.get(\"/students/adults\")\ndef get_adult_students(db: Session = Depends(get_db)):\n    stmt = select(models.Student).filter(models.Student.age >= 18)\n    results = db.execute(stmt).scalars().all()\n    return results",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -564,6 +719,16 @@
        "a": "def get_db():\\n    db = SessionLocal()\\n    try:\\n        yield db\\n    finally:\\n        db.close()"
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще се случи, ако добавиш .filter(models.Student.age < 18) след .filter(models.Student.age >= 16)?",
+       "a": "Ще получиш студенти, които са на 16 или 17 години. Условието е age >= 16 AND age < 18. Това е еквивалентно на WHERE age BETWEEN 16 AND 17."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -605,6 +770,26 @@
     {
      "type": "text",
      "text": "Най-добри практики: създай отделни файлове за Pydantic модели и SQLAlchemy модели. Например, schemas.py за Pydantic и models.py за SQLAlchemy. В schemas.py дефинирай StudentCreate и StudentResponse. В models.py дефинирай Student. В main.py импортирай и двете и ги използвай в маршрутите."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import HTTPException\nfrom . import models, schemas\n\n@app.get(\"/students/{student_id}\")\ndef read_student(student_id: int, db: Session = Depends(get_db)):\n    # 1. Четем обекта от базата данни (SQLAlchemy модел)\n    db_student = db.get(models.Student, student_id)\n    \n    if db_student is None:\n        raise HTTPException(status_code=404, detail=\"Студентът не е намерен\")\n    \n    # 2. Преобразуваме в Pydantic модел за отговор\n    # Тук ръчно копираме стойностите\n    response = schemas.StudentResponse(\n        id=db_student.id,\n        name=db_student.name,\n        age=db_student.age\n    )\n    \n    # 3. Връщаме Pydantic обекта\n    return response",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Ако имаш повече полета, ръчното копиране става досадно. В такъв случай можеш да използваш метода model_validate от Pydantic v2, ако версията ти го поддържа, или да използваш .dict() метода на Pydantic v1. Но за начинаещи, ръчното копиране е най-ясното и най-безопасното. То ти позволява да контролираш точно кои полета отиват в отговора.\n\nДруга важна подробност е валидацията при създаване. Когато приемаш данни от клиента, ти използваш Pydantic модел като аргумент на функцията. FastAPI автоматично валидира данните срещу този модел. Ако клиентът изпрати JSON с поле, което не е дефинирано в модела, или с грешен тип, FastAPI ще върне грешка 422 Bad Request. Това е предимството на отделните схеми: те дефинират контракта с клиента.\n\nАко смесваш моделите и схемите, ти губиш тази ясна граница. Например, ако добавиш поле created_at в модела на базата данни, но не го искаш в отговора, ти трябва ръчно да го премахваш. Ако го имаш в схемата, но не в базата, ти трябва ръчно да го попълваш. Разделянето на отговорности прави кода по-лесен за поддръжка.",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Винаги връщай Pydantic модел от маршрутите, не SQLAlchemy обект.",
+      "Прекопирай стойностите от обекта на базата в обекта на схемата.",
+      "Pydantic модели валидират входящите данни и форматират изходящите.",
+      "SQLAlchemy модели описват структурата на таблиците и връзките."
+     ],
+     "more": 2
     }
    ]
   },
@@ -638,6 +823,26 @@
     {
      "type": "code",
      "text": "from sqlalchemy import ForeignKey\nfrom sqlalchemy.orm import relationship\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n\nclass Post(Base):\n    __tablename__ = \"posts\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\n    # Грешка: използваме името на класа User\n    user_id: Mapped[int] = mapped_column(ForeignKey(\"User.id\"))\n    # Правилно е: ForeignKey(\"users.id\")"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, HTTPException\nfrom sqlalchemy.orm import Session\n\n@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = models.Student(**student.dict())\n    db.add(db_student)\n    try:\n        db.commit()\n    except Exception as e:\n        db.rollback()\n        raise HTTPException(status_code=400, detail=str(e))\n    db.refresh(db_student)\n    return db_student",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "В горния код използваме try-except блок около commit(). Ако commit() хвърли изключение, извикваме db.rollback(). Това отменя промените и връща сесията в чисто състояние. После хвърляме HTTPException с код 400, за да уведомим клиента за грешката. Ако не направим rollback, следващата заявка в същата сесия ще се провали.\n\nЗа да провериш дали това работи, добави следния код в тестовия си файл или в терминала. Създай сесия. Добави валиден студент. Комитирай. После добави невалиден студент (например с име, което е твърде дълго за VARCHAR(100)). Комитирай и хвани грешката. Извикай rollback. После добави друг валиден студент и комитирай. Ако вторият студент се добави успешно, rollback-ът е работил. Ако получиш грешка, сесията не е била почистена.",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Винаги извиквай rollback() след грешка при commit().",
+      "Не използвай сесията след грешка, ако не си я отменил с rollback().",
+      "Използвай try-except блок около commit() за по-добра обработка на грешки.",
+      "Проверявай дали сесията е валидна преди следващата операция."
+     ],
+     "more": 2
     }
    ]
   },
@@ -671,6 +876,26 @@
     {
      "type": "text",
      "text": "Четвъртият маршрут е за актуализация (PUT). Намираме обекта. Променяме полетата name и age директно върху обекта. Извикваме db.commit(). Промените се записват в базата.\n\nПетият маршрут е за изтриване (DELETE). Намираме обекта. Извикваме db.delete(student). Извикваме db.commit(). Записът се изтрива от таблицата."
+    },
+    {
+     "type": "text",
+     "text": "В горния код първо проверяваме дали db_student е None. Ако е, хвърляме изключение 404. Ако не е, променяме полетата name и age. Тук използваме Pydantic модел StudentUpdate, който съдържа само полетата, които искаме да променим. Това е по-безопасно от използването на StudentCreate, защото при актуализация не винаги искаме да променяме всички полета.\n\nСлед commit() извикваме db.refresh(db_student). Това е важно, защото ако си променил само името, а не възрастта, обектът в паметта вече има новото име. Но ако си променил възрастта, и тя е била None преди, refresh гарантира, че стойността е синхронизирана с базата. В случая с id, refresh не е толкова критичен, защото id не се променя, но е добра практика да го включваш за последователност.\n\nАко изпратиш заявка с id 99, който не съществува, ще получиш отговор 404. Ако изпратиш заявка с id 1, който съществува, ще получиш отговор 200 с актуализираните данни. Ако изпратиш заявка с id 1, но с грешен тип за age (напр. текст \"двадесет\"), Pydantic ще хвърли грешка за валидация преди дори да стигнеш до базата данни. Това е предимството на отделените Pydantic модели.",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "При изтриване на запис чрез DELETE маршрут често се сблъскваш с проблем при последващото четене. Ако изтриеш студент с id 1 и веднага след това опиташ да прочетеш същия обект от паметта, може да получиш грешка. Това се дължи на състоянието на сесията след commit.\n\nВ горния пример за изтриване, след db.delete(student) и db.commit(), обектът student в паметта вече е отделен (detached) от сесията. Ако опиташ да достъпваш student.name след това, Python може да хвърли DetachedInstanceError. Това не означава, че данните са загубени в базата, а че връзката между Python обекта и сесията е прекъсната.\n\nЗа да избегнеш това, запазвай нужните данни в локални променливи преди изтриването или просто не ги използвай след commit. Ако искаш да върнеш информация за изтрития запис в JSON отговора, вземи стойностите на полетата преди да извикаш db.delete().",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще се случи, ако извикаш PUT /students/99 и в базата данни няма студент с id 99?",
+       "a": "Функцията db.get(models.Student, 99) ще върне None. След това кодът ще влезе в блока if db_student is None и ще хвърли HTTPException с код 404. Клиентът ще получи отговор с код 404 и съобщение 'Student not found'."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -686,6 +911,11 @@
      "items": [
       "ORM: работим с обекти, SQL се генерира автоматично"
      ]
+    },
+    {
+     "type": "text",
+     "text": "Най-честата грешка при първото изпълнение на ORM код е да забравиш да затвориш сесията. Ако напишеш db = SessionLocal() и след това добавиш обект, но не извикаш db.close(), връзката остава отворена в паметта. При единично изпълнение това не се вижда веднага. Но ако пуснеш скрипта 10 пъти или имаш FastAPI сървър, който обработва 100 заявки, връзките се натрупват. PostgreSQL има лимит за броя едновременно отворени връзки. Когато се изчерпат, новите заявки чакат или дават грешка.\n\nВторият проблем е да мислиш, че db.add() веднага записва в базата. Това не е така. db.add() само регистрира обекта в сесията. Ако скриптът се прекрати преди commit(), промените се губят. Затова винаги след db.add() трябва да има db.commit(). Ако commit() се провали, трябва да има rollback(). Без тези две команди, транзакцията не е завършена.\n\nТрети често срещан проблем е да използваш SQLAlchemy модел директно в отговора на FastAPI. Например, ако върнеш обект Student от модела, FastAPI ще опита да го сериализира в JSON. Но моделът може да има полета, които не са готови за JSON, или връзки, които ще причинят рекурсивна сериализация. По-добре е да създадеш Pydantic схема StudentResponse и да върнеш обект от нея. Така контролираш точно кои полета отиват в отговора.",
+     "more": 2
     }
    ]
   },

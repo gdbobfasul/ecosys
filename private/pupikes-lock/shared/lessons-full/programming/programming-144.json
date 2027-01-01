@@ -1,0 +1,855 @@
+{
+ "id": "programming-144",
+ "by": "ii",
+ "slides": [
+  {
+   "title": "Защо браузърът блокира нашите заявки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Когато напишеш JavaScript код в браузър, който прави заявка към сървър, който не е на същия адрес, браузърът автоматично прилага политика, наречена Same-Origin Policy. Това е защитен механизъм, който цели да предотврати злонамерени сайтове от четене на данни от други сайтове, където потребителят е влязл.\n\nДа разгледаме конкретния случай. Твоят frontend работи на http://localhost:5500. Твоят backend работи на http://localhost:8000. Въпреки че и двата адреса са на същия компютър (localhost), за браузъра те са два напълно различни произхода (origins). Origin се дефинира от три компонента: протокол (http или https), домейн (localhost) и порт (5500 или 8000). Ако някой от тези три елиментата се различава, произходите са различни.\n\nСледователно, когато JavaScript кодът на страницата с порт 5500 изпрати fetch заявка към порт 8000, браузърът маркира тази заявка като крос-оригин (cross-origin). Той не блокира изпращането на самата заявка до сървъра. Заявката стига до твоя FastAPI сървър, той я обработва и връща отговор. Проблемът възниква в момента, в който отговорът се връща обратно към браузъра.\n\nБраузърът гледа заглавките (headers) на отговора. Ако не намери специфична заглавка, която да потвърди, че този конкретен произход (http://localhost:5500) е разрешен да чете данните, той скрива съдържанието на отговора от JavaScript кода. В конзолата на браузъра ще видиш грешка, подобна на: Access to fetch at 'http://localhost:8000/api/students' from origin 'http://localhost:5500' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.\n\nТова означава, че данните са стигнали до браузъра, но браузърът отказва да ги предаде на твоя код. Това не е грешка в мрежата и не е грешка в Python кода. Това е решение на браузъра за сигурност. Без изрично разрешение от сървъра, браузърът приема, че е по-безопасно да скрие данните, отколкото да ги покаже на потенциално непознат източник."
+    },
+    {
+     "type": "image",
+     "id": "programming-144-border-checkpoint",
+     "search": "Border checkpoint",
+     "caption": "Граничен контролен пункт, който илюстрира идеята за проверка на произхода на посетителите преди да им се позволи достъп до територията."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "1. Заявка",
+       "text": "JS код на :5500 изпраща GET към :8000"
+      },
+      {
+       "title": "2. Сървър",
+       "text": "FastAPI обработва и връща JSON"
+      },
+      {
+       "title": "3. Проверка",
+       "text": "Браузърът гледа заглавките на отговора"
+      },
+      {
+       "title": "4. Блокиране",
+       "text": "Липсва Access-Control-Allow-Origin"
+      },
+      {
+       "title": "5. Резултат",
+       "text": "JS кодът вижда грешка, не данните"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "// Пример за код, който ще даде грешка без CORS настройка\nasync function fetchStudents() {\n  const response = await fetch(\"http://localhost:8000/api/students\");\n  // Ако сървърът не позволи този origin, тук ще хванеш грешка\n  const data = await response.json();\n  console.log(data);\n}\n\nfetchStudents().catch(err => console.error(\"Грешка:\", err));"
+    },
+    {
+     "type": "code",
+     "text": "Грешка в конзолата на браузъра:\nAccess to fetch at 'http://localhost:8000/api/students' from origin 'http://localhost:5500' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.\n\nЗабележка: Сървърът е получил заявката и е върнал отговор, но браузърът скрива данните от JS кода."
+    },
+    {
+     "type": "text",
+     "text": "Често се бърка мисленето, че ако сървърът върне данните, те автоматично се появяват на екрана. Това не е така. Браузърът действа като филтър. Когато получиш грешка в конзолата, която казва \"blocked by CORS policy\", това не означава, че мрежата е счупена или че Python кодът е сгрешил. Заявката е стигнала до сървъра, сървърът е изчислил отговора и го е изпратил обратно. Но в момента, в който отговорът минава през браузъра, последният проверява заглавките. Ако не види изрично разрешение за твоя конкретен адрес, той скрива съдържанието от JavaScript кода.\n\nЗа да разбереш точно какво се случва, отвори Developer Tools (F12) и отиди на вкладката Network. Изпрати заявката си. Кликни върху нея. В секцията Response Headers търси реда Access-Control-Allow-Origin. Ако го няма, проблемът е в сървъра – той не е казал на браузъра, че ти си разрешен. Ако го има, но стойността му е различна от адреса, на който си (например пише http://localhost, а ти си на http://localhost:5500), браузърът пак блокира. Това е буквално сравнение на текстове. Браузърът не знае, че и двата адреса са на твоя компютър. За него 5500 и 80 са две различни улици.\n\nНай-честата грешка при начинаещи е да се опитат да оправят проблема в JavaScript кода. Да добавят заглавки в fetch заявката или да променят начина, по който четат отговора. Това не помага. CORS е механизъм на сигурност, контролиран изцяло от сървъра. Ти, като клиент, само питаш. Сървърът решава дали да ти покаже отговора. Затова, когато виждаш тази грешка, не докосвай HTML или JavaScript файла. Отиди в Python кода и провери списъка с разрешените origins. Увери се, че точният URL, на който отваряш страницата, е включен там.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Грешка в конзолата:\nAccess to fetch at 'http://localhost:8000/api/students' from origin 'http://localhost:5500' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.\n\nАнализ:\n1. Заявката е стигнала до :8000.\n2. Сървърът е върнал отговор.\n3. Браузърът е скрил отговора, защото липсва заглавката.\n\nРешение:\nДобави \"http://localhost:5500\" в allow_origins в FastAPI.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо добавянето на заглавка Origin в fetch заявката от JavaScript не решава проблема с блокирането?",
+       "a": "Защото Origin заглавката се добавя автоматично от браузъра и показва само откъде идва заявката. Тя не е разрешение. Разрешението идва от сървъра чрез Access-Control-Allow-Origin в отговора. Без тази заглавка в отговора, браузърът скрива данните, независимо какво си написал в заявката."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Как работи механизъмът на разрешаване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Когато браузърът изпрати заявка към сървър от различен произход, той автоматично добавя HTTP заглавка с име Origin. Тази заглавка съдържа точния адрес на страницата, от която идва заявката. Например, ако работиш на http://localhost:5500, заглавката ще бъде Origin: http://localhost:5500. Сървърът получава тази заявка и я обработва нормално. Ако няма специална настройка, сървърът връща стандартен отговор с данните, но без специални заглавки за разрешаване.\n\nТук настъпва ключовият момент. Браузърът чака отговора и проверява дали в него присъства заглавката Access-Control-Allow-Origin. Тази заглавка трябва да съдържа адреса на клиента, който е изпратил заявката. Ако сървърът не я е добавил, или ако стойността ѝ не съвпада точно с Origin на клиента, браузърът блокира достъпа до данните. JavaScript кодът в страницата получава отговора, но не може да го прочете. Това не означава, че заявката е провалена на ниво мрежа – тя е стигнала до сървъра и е била обработена. Но за браузъра резултатът е скрит.\n\nЗа да разреши достъпа, сървърът трябва изрично да каже кой произход е допустим. Това се прави чрез добавяне на заглавката Access-Control-Allow-Origin в отговора. Ако тази заглавка съдържа http://localhost:5500, браузърът позволява на JavaScript кода да извлече данните. Ако заглавката съдържа http://localhost:3000, а ние сме на 5500, браузърът пак блокира. Съвпадението трябва да е буквално, включително протокол, домейн и порт.\n\nВажно е да се разбере, че това е механизъм за сигурност. Той предотвратява злонамерени сайтове от четене на чувствителни данни от други сайтове. Без този механизъм, всеки сайт би могъл да изпраща заявки към твоя API и да чете отговорите, ако имаше сесия или cookies. CORS дава контрол на сървъра да избере кои клиенти са доверени."
+    },
+    {
+     "type": "image",
+     "id": "programming-144-visitor-badge",
+     "search": "Visitor badge",
+     "caption": "Етикет за посетители, който служи като доказателство за идентификация и разрешение за влизане в сградата, аналогично на заглавията за CORS."
+    },
+    {
+     "type": "code",
+     "text": "Заявка от браузър:\nGET /api/students HTTP/1.1\nHost: localhost:8000\nOrigin: http://localhost:5500\n\nОтговор без CORS настройка:\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n[\"Иван\", \"Мария\"]\n\nРезултат: Браузърът блокира достъпа до JSON.\n\nОтговор с CORS настройка:\nHTTP/1.1 200 OK\nContent-Type: application/json\nAccess-Control-Allow-Origin: http://localhost:5500\n\n[\"Иван\", \"Мария\"]\n\nРезултат: Браузърът позволява на JavaScript да прочете JSON."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# Грешка: Липсва портът 5500\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost\"],\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/api/test\")\ndef test():\n    return {\"status\": \"ok\"}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# Правилно: Точни адреси с портове\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\"\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Разгледай ситуацията, в която имаш два различни браузъра отворени едновременно. В първия, на порт 5500, работи твоят frontend. Във втория, на порт 3000, отваряш друг проект или просто празна HTML страница. Ако изпратиш заявка от този втори браузър към твоя FastAPI сървър на порт 8000, браузърът ще добави заглавка Origin: http://localhost:3000. Твоят сървър, настроен да приема само http://localhost:5500, ще види тази нова стойност. Тъй като 3000 не е в списъка с разрешени origins, сървърът няма да добави заглавката Access-Control-Allow-Origin в отговора. Браузърът на порт 3000 ще блокира достъпа до данните, дори ако самата заявка е стигнала до Python кода и е била обработена успешно.\n\nТова показва, че разрешението е строго свързано с конкретния адрес на клиента. Не е достатъчно да имаш права на достъп до сървъра или да си влязл с валиден JWT токен. Ако браузърът не види точното съвпадение на адреса в заглавката Access-Control-Allow-Origin, той скрива отговора от JavaScript кода. Това е защитен механизъм, който гарантира, че само изброените източници могат да четат данните. Ако промениш порта на Live Server от 5500 на 8080, трябва да актуализираш и списъка origins в Python кода, за да включиш http://localhost:8080. Без тази промяна, новият адрес ще бъде блокиран.\n\nВажно е да разбереш, че това не е грешка в мрежата или в Python логиката. Сървърът работи правилно, той просто казва: „Разрешавам само на 5500“. Браузърът на 3000 чува това и отказва да покаже данните. Това поведение е предвидено в спецификацията на CORS. То предотвратява произволни сайтове от четене на чувствителни данни, ако потребителят е автентифициран. Затова винаги изброявай точните адреси, от които очакваш заявки, включително протокола, домейна и порта.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо http://localhost и http://localhost:5500 се считат за различни origins?",
+       "a": "Защото origin се дефинира от протокол, домейн и порт. Тъй като портът е различен (80 по подразбиране срещу 5500), те са различни произходи."
+      },
+      {
+       "q": "Каква заглавка трябва да съдържа отговорът на сървъра, за да позволи на браузъра да прочете данните?",
+       "a": "Access-Control-Allow-Origin. Тя трябва да съдържа точния адрес на клиента, който е изпратил заявката."
+      },
+      {
+       "q": "Ако заявката върне статус 200, но липсва заглавката Access-Control-Allow-Origin, може ли JavaScript да прочете данните?",
+       "a": "Не. Браузърът блокира достъпа до данните, въпреки че заявката е успешна на ниво мрежа."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Настройка на CORS в FastAPI: основни стъпки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В предишните уроци създадохме FastAPI сървър, който слуша на порт 8000. Сега искаме да го използваме от HTML страница, която отваряме в браузър. Браузърът по подразбиране блокира JavaScript код да чете отговори от различен произход (origin). Това е защитен механизъм, наречен Same-Origin Policy. Ако страницата ти е на http://localhost:5500, а сървърът е на http://localhost:8000, браузърът ги смята за различни сайтове. За да разреши на JavaScript да види данните, сървърът трябва изрично да каже: „Разрешавам на този конкретен адрес да ми праща заявки“. Това се прави чрез HTTP заглавки (headers) в отговора. В FastAPI този процес се автоматизира чрез специален компонент, наречен middleware. Няма нужда да пишем ръчно логика за добавяне на заглавки при всяка заявка. Добавяме middleware-а веднъж и той работи за всички маршрути в приложението."
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 1: Импортиране на CORSMiddleware. Този клас е част от библиотеката FastAPI и се намира в модула fastapi.middleware.cors. Трябва да го импортираш в началото на файла main.py, заедно с FastAPI."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2: Дефиниране на разрешените origins. Тук изброяваш точните URL адреси, от които очакваш заявки. Честата грешка е да напишеш само http://localhost, но ако страницата ти работи на порт 5500, трябва да включиш и порта. Origin се дефинира от протокол, домейн и порт. http://localhost:5500 и http://localhost:8000 са различни origins, дори да са на един и същ компютър. Създай списък с адресите, които искаш да разрешаш. За локално развитие обикновено са http://localhost:5500 и http://127.0.0.1:5500."
+    },
+    {
+     "type": "code",
+     "text": "origins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\"\n]"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3: Добавяне на middleware към приложението. Използваш метода app.add_middleware. Първият аргумент е класът CORSMiddleware. След това задаваш параметрите. allow_origins приема списъка, който дефинирахме по-горе. allow_methods=[\"*\"] означава, че разрешаваш всички HTTP методи (GET, POST, PUT, DELETE и др.). allow_headers=[\"*\"] означава, че разрешаваш всички заглавки в заявката. Това е удобно за разработка, но в производство е по-сигурно да изброиш конкретните методи и заглавки."
+    },
+    {
+     "type": "code",
+     "text": "app = FastAPI()\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 4: Проверка на работата. Стартирай сървъра с команда uvicorn main:app --reload. Отвори HTML страницата си в браузър. Ако изпратиш fetch заявка към http://localhost:8000/api/students, браузърът ще добави заглавката Origin: http://localhost:5500 в заявката. FastAPI middleware-ът ще види тази заглавка, ще я сравни със списъка origins и ако я намери, ще добави Access-Control-Allow-Origin: http://localhost:5500 в отговора. Браузърът ще види тази заглавка и ще позволи на JavaScript кода да прочете данните. Ако заглавката липсва, в конзолата ще видиш грешка: Access to fetch at 'http://localhost:8000/...' from origin 'http://localhost:5500' has been blocked by CORS policy."
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка при настройка на CORS е добавянето на middleware-а след дефинирането на маршрутите. Въпреки че FastAPI обикновено го обработва правилно, логическият ред е важен за четимостта и сигурността. Ако имаш файл с импорти на други модули, които дефинират endpoints, и добавиш CORS настройката след тях, може да възникнат неочаквани поведения при рестартиране или при сложна структура на приложението.\n\nПо-сериозна грешка е използването на allow_origins=[\"*\"] заедно с allow_credentials=True. Това е валидна комбинация в синтаксиса, но браузърът я отхвърля. Ако клиентът изпрати заявка с credentials: 'include', а сървърът върне Access-Control-Allow-Origin: *, браузърът блокира отговора. Това се случва, защото wildcard-ът не е конкретен адрес, а credentials изискват точна идентификация на източника.\n\nЗа да избегнеш това, винаги изброявай конкретните адреси. Ако работиш локално, това са http://localhost:5500 и http://127.0.0.1:5500. Ако публикуваш в интернет, това е https://mysite.com. Не разчитай на *, освен ако не си сигурен, че няма да използваш cookies или Authorization заглавки.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ГРЕШКА: Wildcard с credentials\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Ето как да провериш дали проблемът е точно в тази комбинация. Стартирай сървъра с горния код. Отвори HTML страницата на порт 5500. В JavaScript кода добави credentials: 'include' към fetch заявката. Изпрати заявката. В конзолата ще видиш грешка: Access-Control-Allow-Origin header must be a single origin when Access-Control-Allow-Credentials is true.\n\nОправянето е да смениш allow_origins=[\"*\"] с конкретен списък. Смени кода на allow_origins=[\"http://localhost:5500\"]. Рестартирай сървъра. Изпрати заявката отново. Сега браузърът ще види точния адрес и ще позволи изпращането на credentials. Данните ще стигнат до JavaScript кода без грешки.\n\nТова е критична разлика. Ако нямаш credentials, * работи. Ако имаш credentials, * се проваля. Запомни това правило, защото ще се сблъскаш с него всяка път, когато добавяш вход или сесии в приложението си.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо allow_origins=[\"*\"] и allow_credentials=True не могат да се използват заедно?",
+       "a": "Защото браузърът изисква точен адрес в заглавката Access-Control-Allow-Origin, когато се изпращат credentials. Wildcard-ът (*) не е конкретен адрес, затова заявката се блокира."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Решен пример 1: Прост GET списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В този урок ще свържем HTML страница с FastAPI сървър. Браузърът блокира заявки към различен порт, ако сървърът не позволи. Трябва да настроим CORS в Python кода.\n\nЩе създадем файл main.py. Първо импортираме FastAPI и CORSMiddleware. Създаваме инстанция на приложението. Добавяме middleware с точния адрес на клиента. Дефинираме маршрут за GET, който връща списък със студенти.\n\nСлед това ще напишем index.html с JavaScript код, който прави fetch заявка. Ще стартираме сървъра и ще проверим резултата в браузъра."
+    },
+    {
+     "type": "image",
+     "id": "programming-144-mail-sorter",
+     "search": "Mail sorter",
+     "caption": "Устройство за сортиране на поща, което показва как данните се насочват към конкретни получатели, подобно на това как CORS разрешава заявки само от определени източници."
+    },
+    {
+     "type": "text",
+     "text": "Кодът дефинира два студента в списъка. Маршрутът /api/students връща този списък като JSON. Настройката на CORS позволява заявки само от localhost:5500 и 127.0.0.1:5500. Това е важно, защото браузърът сравнява Origin заглавката с този списък.\n\nАко използваш http://localhost без порт, заявката от порт 5500 ще бъде блокирана. Затова винаги пиши точния URL с порта. Параметърът allow_credentials=True позволява изпращане на cookies, ако е необходимо за автентикация по-късно."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Студенти</title>\n</head>\n<body>\n    <h1>Списък със студенти</h1>\n    <ul id=\"list\"></ul>\n    <script>\n        fetch(\"http://localhost:8000/api/students\")\n            .then(response => response.json())\n            .then(data => {\n                const list = document.getElementById(\"list\");\n                data.forEach(student => {\n                    const li = document.createElement(\"li\");\n                    li.textContent = student.name;\n                    list.appendChild(li);\n                });\n            })\n            .catch(error => console.error(\"Грешка:\", error));\n    </script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Този HTML файл трябва да се отваря през локален сървър, например Live Server в VS Code, за да работи на порт 5500. Ако го отвориш директно от диска (file://), Origin ще е null и CORS може да блокира заявката.\n\nJavaScript кодът прави GET заявка към http://localhost:8000/api/students. Ако сървърът върне Access-Control-Allow-Origin: http://localhost:5500, браузърът ще позволи на скрипта да прочете отговора. Данните ще се добавят в unordered list."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Стартирай сървъра в терминала. Отвори index.html в браузър на адрес http://localhost:5500. В конзолата (F12) няма да видиш грешки, ако настройката е правилна. В мрежовата вкладка ще видиш заявката и отговора."
+    },
+    {
+     "type": "text",
+     "text": "В горния пример използваме Live Server на порт 5500. Ако решиш да смените инструмента за локално сървиране или просто промениш порта в настройките на VS Code, например на 5501, трябва да актуализираш и Python кода. Браузърът ще изпрати заявка със заглавка Origin: http://localhost:5501. Ако в FastAPI middleware-а все още стои http://localhost:5500, сравнението ще е неуспешно. Сървърът ще върне отговора, но без заглавката Access-Control-Allow-Origin: http://localhost:5501. Резултатът е същата грешка в конзолата, въпреки че логиката на Python е правилна.\n\nТова е типична ситуация при преход от един проект към друг или при работа с различни екипни настройки. Често разработчиците копират код от стари файлове и забравят да проверят дали портовете съвпадат. Не е нужно да знаеш всички възможни портове. Трябва да знаеш кой порт използва твоят конкретен клиент в момента. Ако използваш Live Server, той обикновено показва адреса в долния бар на редактора. Ако използваш друг инструмент, провери в мрежовата вкладка на браузъра какъв Origin изпраща.\n\nПроверката е проста. Отвори Developer Tools, отиди на Network. Изпрати заявката. Кликни върху нея. В секцията Request Headers търси Origin. Запиши точната стойност. Отиди в main.py. Увери се, че тази стойност е в списъка origins. Ако липсва, добави я. Рестартирай сървъра. Пусни заявката отново. Ако грешката изчезне, проблемът е бил в съвпадението на адресите.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# Ако Live Server работи на 5501, тук трябва да е 5501\norigins = [\n    \"http://localhost:5501\",\n    \"http://127.0.0.1:5501\"\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо http://localhost и http://localhost:5500 са различни origins?",
+       "a": "Origin включва протокол, домейн и порт. Липсата на порт в първия адрес го прави различен от втория, който има експлицитен порт 5500."
+      },
+      {
+       "q": "Какво става, ако allow_origins съдържа само http://localhost?",
+       "a": "Заявките от http://localhost:5500 ще бъдат блокирани, защото точният адрес с порт не е в списъка с разрешени origins."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо смяната на порта на Live Server от 5500 на 5501 води до CORS грешка, ако Python кода не е променен?",
+       "a": "Защото Origin се дефинира от протокол, домейн и порт. http://localhost:5501 е различен от http://localhost:5500. Браузърът изпраща Origin: http://localhost:5501, но сървърът разрешава само 5500. Липсва съвпадение, затова отговорът се блокира."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Решен пример 2: POST заявка и credentials",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В предишния урок видяхме как GET заявки работят с CORS. Сега ще разгледаме по-сложния случай: изпращане на данни (POST) и използване на credentials (cookies или заглавки за автентикация).\n\nКогато искаш да изпратиш данни от frontend към backend, често искаш да включиш и информация за това кой си (например JWT токен в заглавката Authorization или cookie). Това се нарича credentials.\n\nВажно правило: Ако използваш allow_credentials=True в настройките на CORS, не можеш да използваш wildcard (*) за allow_origins. Браузърът изисква точен адрес на origin, за да позволи изпращането на credentials. Ако напишеш allow_origins=[\"*\"], а клиентът изпрати credentials, заявката ще бъде блокирана."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "allow_credentials=True позволява на браузъра да изпрати cookies и заглавки за автентикация.",
+      "При credentials, allow_origins трябва да съдържа точен URL, не *.",
+      "POST заявки често изискват preflight (OPTIONS) проверка, ако имат кастомни заглавки.",
+      "Сървърът трябва да отговори на OPTIONS с Access-Control-Allow-Credentials: true."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Нека направим пълно приложение. Ще създадем FastAPI сървър, който приема POST заявка с JSON данни и проверява заглавката Authorization.\n\nСъздай файл main.py със следния код. Тук дефинираме origins списък с точния адрес на нашия клиент (http://localhost:5500). Добавяме allow_credentials=True. Това е ключовата разлика от предишния пример."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\nclass Student(BaseModel):\n    name: str\n    age: int\n\n@app.post(\"/api/students\")\nasync def create_student(student: Student):\n    return {\"message\": f\"Student {student.name} created\", \"data\": student}"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай HTML файл index.html в папка, която отваряш с Live Server (порт 5500). Този файл ще изпрати POST заявка с данни и заглавка Authorization.\n\nВажно: В JavaScript fetch, за да изпратиш credentials, трябва да добавиш опцията credentials: \"include\". Ако не го направиш, браузърът няма да изпрати cookies, дори да са налични."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html>\n<head>\n    <title>POST with Credentials</title>\n</head>\n<body>\n    <button id=\"sendBtn\">Send POST</button>\n    <script>\n        document.getElementById('sendBtn').addEventListener('click', async () => {\n            const response = await fetch('http://localhost:8000/api/students', {\n                method: 'POST',\n                headers: {\n                    'Content-Type': 'application/json',\n                    'Authorization': 'Bearer my-secret-token'\n                },\n                body: JSON.stringify({ name: \"Ivan\", age: 20 }),\n                credentials: 'include'\n            });\n            const data = await response.json();\n            console.log(data);\n        });\n    </script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "В горния пример използваме заглавката Authorization. Това е кастомна заглавка, която не е част от стандартния набор от „простите“ заявки. Когато добавиш такава заглавка в fetch кода, браузърът автоматично маркира заявката като сложна (complex request). Това означава, че преди да изпрати реалния POST с данните, той изпраща предварителна заявка с метод OPTIONS. Тази preflight заявка пита сървъра: „Дали разрешаваш изпращането на заглавка Authorization от този произход?“. Ако сървърът не отговори с Access-Control-Allow-Headers, който да съдържа Authorization, реалната заявка изобщо не се изпраща. В конзолата ще видиш грешка, но в мрежата ще забележиш само OPTIONS заявката, която завършва с 400 или 403 статус код. Това е често срещана причина за объркване, тъй като самият POST код изглежда правилно, но проблемът е в предварителната проверка.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.post(\"/api/students\")\nasync def create_student():\n    return {\"status\": \"ok\"}",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Провери в Network вкладката на браузъра. Търси заявката с метод OPTIONS. Ако тя липсва, а имаш кастомни заглавки, провери дали не си пропуснал нещо в настройките. Ако присъства, но завършва с грешка, разгъни Response Headers. Трябва да видиш Access-Control-Allow-Headers, който да съдържа името на заглавката, която използваш (например Authorization). Ако тази заглавка липсва в отговора на OPTIONS, браузърът блокира следващата стъпка. Оправянето е да се увериш, че allow_headers в middleware-то включва всички кастомни заглавки, които използваш в клиентския код. За разработка allow_headers=[\"*\"] е най-лесният начин, но в производство е по-сигурно да изброиш конкретните имена.",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Preflight заявки: какво са и защо се случват",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Когато изпращаш проста GET заявка, браузърът я праща директно. Но когато искаш да промениш данни с POST, PUT или DELETE, или когато добавиш специални заглавки като Content-Type: application/json, браузърът не рискува. Той изпраща предварителна заявка, наречена preflight. Това е заявка с метод OPTIONS.\n\nЦелта е да попита сървъра: „Дали имаш право да приемаш точно този метод и точно тези заглавки от този произход?“. Ако сървърът не отговори правилно, реалната заявка никога няма да бъде изпратена. Това спестява време и защитава сървъра от нежелани операции."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "1. Клиент",
+       "text": "JavaScript код в браузъра подготвя POST заявка с JSON тяло."
+      },
+      {
+       "title": "2. Preflight",
+       "text": "Браузърът изпраща OPTIONS заявка към http://localhost:8000."
+      },
+      {
+       "title": "3. Сървър",
+       "text": "FastAPI проверява заглавките и връща Access-Control-Allow-Methods."
+      },
+      {
+       "title": "4. Проверка",
+       "text": "Браузърът сравнява отговора с изискванията си."
+      },
+      {
+       "title": "5. Реална заявка",
+       "text": "Ако е одобрено, браузърът изпраща POST заявката."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме конкретен пример. Имам FastAPI сървър на порт 8000 и клиент на порт 5500. Искам да изпратя нов студент чрез POST. В JavaScript кода използвам fetch с метод \"POST\" и заглавка \"Content-Type\": \"application/json\". Тъй като JSON не е прост текст, браузърът решава, че това е сложна заявка (complex request). Следователно, преди да изпрати данните, той генерира OPTIONS заявка.\n\nТази заявка съдържа заглавката Origin: http://localhost:5500 и заглавката Access-Control-Request-Method: POST. Тя пита сървъра дали е позволено да се използва метод POST от този произход."
+    },
+    {
+     "type": "code",
+     "text": "fetch('http://localhost:8000/students', {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json'\n  },\n  body: JSON.stringify({ name: 'Ivan' })\n});"
+    },
+    {
+     "type": "text",
+     "text": "Сървърът трябва да отговори на тази OPTIONS заявка. В FastAPI, ако си настроил CORSMiddleware правилно, той автоматично генерира отговора. Отговорът трябва да съдържа заглавката Access-Control-Allow-Origin: http://localhost:5500. Също така трябва да съдържа Access-Control-Allow-Methods: POST, GET, OPTIONS. И Access-Control-Allow-Headers: Content-Type.\n\nАко липсва някоя от тези заглавки, или ако стойността на Allow-Origin не съвпада точно с Origin на клиента, браузърът блокира реалната POST заявка. В конзолата ще видиш грешка, но в мрежата ще видиш само OPTIONS заявката с отговор 200 или 403."
+    },
+    {
+     "type": "code",
+     "text": "Request: OPTIONS /students\nHeaders:\n  Origin: http://localhost:5500\n  Access-Control-Request-Method: POST\n\nResponse: 200 OK\nHeaders:\n  Access-Control-Allow-Origin: http://localhost:5500\n  Access-Control-Allow-Methods: POST, GET, OPTIONS\n  Access-Control-Allow-Headers: Content-Type"
+    },
+    {
+     "type": "text",
+     "text": "Разгледай какво се случва, когато изпратиш POST заявка с JSON тяло от порт 5500 към порт 8000. В JavaScript кода задаваш метод \"POST\" и заглавка \"Content-Type\": \"application/json\". Браузърът разпознава тази комбинация като сложна заявка (complex request). За разлика от простите GET заявки, тук браузърът не изпраща данните директно. Първо той генерира и изпраща отделна заявка с метод OPTIONS към същия адрес. Тази заявка не съдържа тяло с данни, а само заглавки, които питат сървъра за разрешение.\n\nВ тази OPTIONS заявка браузърът включва две ключови заглавки. Първата е Origin: http://localhost:5500, която показва откъде идва заявката. Втората е Access-Control-Request-Method: POST, която казва на сървъра какъв метод искаш да използваш след одобрението. Ако добавиш и кастомни заглавки, например Authorization, браузърът ще добави и Access-Control-Request-Headers: Authorization. Сървърът трябва да отговори на тази предварителна заявка със специфични заглавки, които потвърждават, че методът и заглавките са разрешени за дадения origin.\n\nАко FastAPI middleware-ът е настроен правилно с allow_methods=[\"*\"] и allow_headers=[\"*\"], той ще върне отговор с Access-Control-Allow-Methods: POST, GET, OPTIONS и Access-Control-Allow-Headers: Content-Type, Authorization. Браузърът получава този отговор, проверява дали исканият метод POST е в списъка и дали заглавките са разрешени. Ако всичко съвпада, тогава и само тогава браузърът изпраща реалната POST заявка с данните. Ако някоя от заглавките липсва в отговора на OPTIONS, реалната заявка изобщо не се изпраща и в конзолата ще видиш грешка за CORS, въпреки че сървърът е получил и обработил OPTIONS заявката успешно.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "1. Браузър изпраща:\nOPTIONS /api/students HTTP/1.1\nHost: localhost:8000\nOrigin: http://localhost:5500\nAccess-Control-Request-Method: POST\nAccess-Control-Request-Headers: content-type\n\n2. Сървър отговаря:\nHTTP/1.1 200 OK\nAccess-Control-Allow-Origin: http://localhost:5500\nAccess-Control-Allow-Methods: POST, GET, OPTIONS\nAccess-Control-Allow-Headers: Content-Type\n\n3. Браузър изпраща реалната заявка:\nPOST /api/students HTTP/1.1\nHost: localhost:8000\nContent-Type: application/json\n\n{\"name\": \"Ivan\", \"age\": 20}",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо браузърът изпраща OPTIONS заявка преди POST?",
+       "a": "За да провери дали сървърът позволява метод POST и конкретните заглавки от дадения произход, преди да изпрати реалните данни."
+      },
+      {
+       "q": "Каква заглавка трябва да съдържа отговорът на preflight заявката, за да позволи POST?",
+       "a": "Access-Control-Allow-Methods трябва да съдържа стойността POST."
+      },
+      {
+       "q": "Какво се случва, ако сървърът не отговори на OPTIONS заявката?",
+       "a": "Браузърът блокира реалната заявка и показва CORS грешка в конзолата."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки при локално развитие",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "При локално развитие на уеб приложения най-честата причина за грешки при комуникацията между frontend и backend е неправилната конфигурация на CORS. Това се случва, защото браузърът строго проверява съвпадението на произхода (origin). Origin се дефинира от три компонента: протокол, домейн и порт. Ако някой от тези елементи се различава, заявката се счита за крос-оригин. Ако сървърът не върне правилната заглавка Access-Control-Allow-Origin, браузърът блокира достъпа до данните, дори ако заявката е стигнала до сървъра и е била обработена успешно. Това води до объркване, тъй като в мрежовия журнал често се вижда успешен отговор (200 OK), но в конзолата на браузъра излиза грешка за CORS."
+    },
+    {
+     "type": "text",
+     "text": "Първата и най-честа грешка е липсата на точен порт в списъка с разрешени origins. Много разработчици смятат, че http://localhost покрива всички локални адреси. Това не е вярно. Ако клиентът работи на http://localhost:5500, а в настройките на FastAPI е посочено само http://localhost, браузърът ги разглежда като два различни произхода. Портът 5500 е част от идентичността на origin-а. Без него разрешението не важи. Трябва да се избере точният URL адрес, от който идват заявките, включително протокола и порта."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ГРЕШКА: Липсва портът 5500\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost\"],\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)"
+    },
+    {
+     "type": "text",
+     "text": "В горния пример, ако изпратиш заявка от страница, отворена на http://localhost:5500, браузърът ще сравни Origin: http://localhost:5500 с разрешеното http://localhost. Тъй като портовете са различни (5500 срещу подразбиран 80), те не съвпадат. Браузърът ще скрие отговора от JavaScript кода. Оправянето е да добавиш точния адрес с порта в списъка. Ако използваш и 127.0.0.1, трябва да го добавиш отделно, тъй като това е различен домейн от localhost."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ПРАВИЛНО: Точни адреси с портове\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)"
+    },
+    {
+     "type": "text",
+     "text": "Втора често срещана грешка е използването на wildcard (*) за origins в комбинация с allow_credentials=True. Wildcard означава „разрешено е от всички“. Това е удобно за бързи тестове, но има специфично ограничение в HTTP стандарта. Ако сървърът върне Access-Control-Allow-Origin: * и едновременно с това иска да приема cookies или заглавки за автентикация (credentials), браузърът ще блокира заявката. За да работят credentials, origin-ът трябва да бъде посочен изрично. Не може да е wildcard. Затова при работа с JWT токени или сесии винаги изброявай конкретните адреси."
+    },
+    {
+     "type": "text",
+     "text": "Една от най-честите грешки, които не се виждат веднага, е използването на file:// протокол за отваряне на HTML файла. Ако дублираш index.html директно от папката в браузъра, адресът в горната лента ще изглежда като file:///C:/Users/Name/Desktop/project/index.html. В този случай браузърът смята, че произходът (origin) е null. Когато изпратиш заявка към http://localhost:8000, сървърът вижда заглавка Origin: null. Ако в списъка allow_origins си написал само http://localhost:5500, тази заявка ще бъде блокирана, защото null не съвпада с http://localhost:5500. Това е объркващо, защото в конзолата често се вижда грешка, но в мрежата заявката стига до сървъра. Оправянето е просто: винаги стартирай локален сървър за статичните файлове, например Live Server в VS Code, за да имаш конкретен адрес с порт.\n\nДруга типична ситуация е смяната на порта на клиента без актуализиране на сървъра. Представяй си, че Live Server по подразбиране работи на порт 5500. Ти си настроил CORS за http://localhost:5500. След това решаеш да смените инструмента за сървиране или просто сменяш порта на Live Server на 3000, защото 5500 е зает. Сега страницата ти е на http://localhost:3000. Браузърът изпраща Origin: http://localhost:3000. Твоят FastAPI сървър все още очаква http://localhost:5500. Тъй като портовете са различни, разрешението не важи. В конзолата ще видиш същата грешка за CORS, въпреки че кодът е същият. Трябва да отидеш в main.py, да добавиш http://localhost:3000 в списъка origins и да рестартираш сървъра с uvicorn main:app --reload.\n\nЧесто се бърка и разликата между localhost и 127.0.0.1. За операционната система те сочат към едно и също място, но за браузъра те са различни домейни. Ако в HTML кода си написал fetch(\"http://127.0.0.1:8000/api\"), а в CORS настройките си позволил само http://localhost:5500, заявката ще бъде блокирана. Браузърът сравнява буквално стринговете. 127.0.0.1 не е същото като localhost. Затова, ако не си сигурен кой адрес използваш, най-сигурното е да добавиш и двата варианта в списъка allow_origins. Това елиминира този клас от грешки напълно.",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Отстраняване на проблеми: Debugging",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ето как да провериш стъпка по стъпка. Първо, отвори браузъра и отиди на страницата, която прави заявката. Натисни F12 и избери Network. Очисти списъка с иконката за изчистване. След това натисни бутона в страницата, който изпраща заявката. В списъка ще видиш новия ред. Кликни върху него. В дясната част ще видиш заклади: Headers, Preview, Response. Отиди на Headers. Разгъни секцията Response Headers. Търси реда, който започва с Access-Control-Allow-Origin. Ако стойността му е http://localhost:5500, всичко е наред. Ако липсва или е друга стойност, проблемът е в сървъра.\n\nАко виждаш статус код 400 или 405, провери дали методът е разрешен. За POST заявки, увери се, че allow_methods включва \"POST\" или \"*\". Ако виждаш статус 403, често това е проблем с credentials. Провери дали allow_credentials е True и дали origins са изброени експлицитно.\n\nЧесто се бърка с това, че заявката е стигнала до сървъра. Ако в консолата на сървъра виждаш лог за обработена заявка, но клиентът не получава данни, това е класически CORS проблем. Сървърът е направил работата си, но браузърът отказва да предаде резултата на JavaScript. Това не е грешка в логиката на Python, а в HTTP заглавките.\n\nАко използваш 127.0.0.1 вместо localhost, те също са различни origins. http://127.0.0.1:5500 е различно от http://localhost:5500. Ако клиентът използва 127.0.0.1, добави и този адрес в allow_origins. Не разчитай на това, че те са еднакви за браузъра. Те са различни строки и браузърът ги сравнява буквално."
+    },
+    {
+     "type": "code",
+     "text": "Пример за грешка в конзолата:\nAccess to fetch at 'http://localhost:8000/api/students' from origin 'http://localhost:5500' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.\n\nПример за правилна заглавка в отговора:\nAccess-Control-Allow-Origin: http://localhost:5500\nAccess-Control-Allow-Credentials: true"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/api/students\")\ndef get_students():\n    return [{\"id\": 1, \"name\": \"Иван\"}]"
+    },
+    {
+     "type": "text",
+     "text": "Често срещан проблем при отстраняване на грешки е, когато сървърът върне статус 200 OK, но браузърът все пак покаже CORS грешка в конзолата. Това се случва, защото заявката е стигнала до Python кода и е била обработена успешно, но отговорът не съдържа правилната заглавка Access-Control-Allow-Origin. В този случай не търси грешка в логиката на Python или в базата данни. Проблемът е изцяло в HTTP заглавките на отговора.\n\nЗа да провериш това, отвори Developer Tools (F12) и отиди на вкладката Network. Изпрати заявката от страницата си. Кликни върху заявката в списъка. В дясната част, в секцията Response Headers, търси реда Access-Control-Allow-Origin. Ако го липсва, middleware-ът не е добавил заглавката. Ако го има, но стойността е http://localhost, а ти си на http://localhost:5500, браузърът ги смята за различни origins и блокира достъпа. Това е най-честата причина за объркване: виждаш успешен отговор, но данните не се показват.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Request: GET /api/students\nStatus: 200 OK\n\nResponse Headers:\nContent-Type: application/json\nAccess-Control-Allow-Origin: http://localhost\n\nConsole Error:\nAccess to fetch at 'http://localhost:8000/api/students' from origin 'http://localhost:5500' has been blocked by CORS policy: The value of the 'Access-Control-Allow-Origin' header in the response is not equal to the supplied origin.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо статус 200 OK не гарантира, че JavaScript кодът ще прочете данните?",
+       "a": "Защото статус 200 показва, че сървърът е обработил заявката, но браузърът все пак проверява заглавката Access-Control-Allow-Origin. Ако тя липсва или не съвпада с Origin на клиента, браузърът блокира достъпа до отговора, въпреки успешния статус."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Сигурност: Защо не използваме * навсякъде",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В много учебници и бързи примери ще видиш настройка на CORS с allow_origins=[\"*\"]. Това означава, че сървърът казва на браузъра: „Разрешавам на всеки сайт в света да чете отговорите ми“. Това е удобно при локално развитие, защото не трябва да мислиш за конкретни адреси. Но когато публикуваш приложението си в интернет, това става потенциална дупка в сигурността.\n\nПроблемът не е само в четенето на данни. Ако използваш allow_credentials=True, за да изпращаш cookies или JWT токени, браузърът има строг изискване: той не позволява комбинацията от wildcard (*) и credentials. Ако сложиш и двете, заявката ще се провали. Браузърът очаква точен адрес в заглавката Access-Control-Allow-Origin, а не звездичка.\n\nДа разгледаме конкретен сценарий. Имаш API на http://api.mysite.com. Твоето уеб приложение е на http://mysite.com. Ако използваш *, всеки сайт, включително http://evil-site.com, може да изпрати заявка към твоето API. Ако потребителят е логнат в твоето приложение и има активен cookie, а после отиде на злонамерения сайт, този сайт може да изпрати fetch заявка към твоето API с credentials. Ако сървърът позволи * и credentials, той ще върне данните, които само ти можеш да видиш.\n\nВинаги изброявай експлицитно адресите, които са ти нужни. Това е по-безопасно и по-предвидимо."
+    },
+    {
+     "type": "text",
+     "text": "Защо точно тези адреси? Защото те са единствените, които трябва да имат достъп. Ако утре добавиш ново приложение на http://admin.mysite.com, ти трябва да го добавиш в списъка origins. Това е малка цена за сигурност.\n\nАко използваш allow_methods=[\"*\"], това е по-приемливо, защото методите са огранизен набор (GET, POST, PUT, DELETE, OPTIONS). Но origins са безкрайно много. Звездичката за origins е като да оставиш вратата на банката отворена за всеки, който минава покрай нея.\n\nПровери в кода си: ако имаш allow_credentials=True, никога не използвай [\"*\"] за origins. Ако нямаш credentials, можеш да използваш [\"*\"], но и тогава е по-добре да изброиш адресите, за да избегнеш неочаквани заявки от други сайтове, които може да използват твоето API като прокси."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Настройка",
+      "Сигурност",
+      "Удобство",
+      "Кога да се използва"
+     ],
+     "rows": [
+      [
+       "allow_origins=[\"*\"]",
+       "Ниска",
+       "Високо",
+       "Само за локално тестване без credentials"
+      ],
+      [
+       "allow_origins=[\"http://localhost:5500\"]",
+       "Висока",
+       "Средно",
+       "Локално развитие с credentials"
+      ],
+      [
+       "allow_origins=[\"https://mysite.com\"]",
+       "Висока",
+       "Средно",
+       "Production среда"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Честа грешка е да се мисли, че CORS е механизъм за сигурност на сървъра. Не е. CORS е механизъм за сигурност на браузъра. Сървърът може да позволи на всеки да изпрати заявка, но браузърът ще скрие отговора от JavaScript кода, ако не получи правилната заглавка. Затова, когато използваш *, ти казваш на браузъра: „Покажи отговора на всеки сайт“. Това е силно разрешение.\n\nАко имаш чувствителни данни, като лични профили, плащания или настройки, винаги изброявай origins. Това е стандартна практика в индустрията. Не спестявай тези няколко реда код, за да не плащаш с данни на потребителите си по-късно."
+    },
+    {
+     "type": "text",
+     "text": "Разгледай конкретен сценарий, който показва защо wildcard (*) е опасен при credentials. Имаш API на http://api.mysite.com и уеб приложение на http://mysite.com. Потребителят е логнат и има активен cookie с име session_id. Сега отвори друг сайт, например http://evil-site.com. Този сайт изпълнява JavaScript код, който прави fetch заявка към твоето API с опцията credentials: \"include\". Браузърът изпраща заявката към http://api.mysite.com и включва cookie-то session_id, защото потребителят е логнат там.\n\nАко в настройките на FastAPI имаш allow_origins=[\"*\"] и allow_credentials=True, сървърът ще върне отговор със заглавка Access-Control-Allow-Origin: * и Access-Control-Allow-Credentials: true. Браузърът вижда тази комбинация и блокира заявката, защото спецификацията забранява wildcard с credentials. Но ако имаш allow_origins=[\"http://evil-site.com\"] и allow_credentials=True, сървърът ще върне Access-Control-Allow-Origin: http://evil-site.com. Браузърът ще позволи на JavaScript кода от зловредния сайт да прочете отговора, който съдържа лични данни на потребителя.\n\nЗа да предотвратиш това, винаги изброявай точните адреси. В нашия случай това е http://mysite.com и http://localhost:5500 за локално развитие. Ако добавиш ново приложение на http://admin.mysite.com, добави и този адрес в списъка origins. Това е малка цена за сигурност, която предотвратява изтичане на данни.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ПРАВИЛНО: Експлицитни origins\norigins = [\n    \"http://mysite.com\",\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/api/profile\")\ndef get_profile():\n    return {\"name\": \"Иван\", \"email\": \"ivan@example.com\"}",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Практикум: Интеграция на frontend и backend",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В този практикум ще свържеш HTML страница с FastAPI сървър. Целта е да видиш как CORS позволява на браузъра да чете данни от различен порт. Ще създадеш два файла: един за frontend и един за backend. Трябва да стартираш и двата сървъра едновременно, за да работи връзката. Ако пропуснеш настройката на CORS, браузърът ще блокира отговора, дори ако сървърът е върнал данните. Това е най-честата грешка при локално развитие."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "1. Backend",
+       "text": "FastAPI на порт 8000. Връща JSON със студенти. Има CORSMiddleware."
+      },
+      {
+       "title": "2. Frontend",
+       "text": "HTML файл, отворен през Live Server на порт 5500. Изпраща fetch заявка."
+      },
+      {
+       "title": "3. Браузър",
+       "text": "Проверява Origin. Ако съвпада с allow_origins, показва данните."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Първо създай backend. Отвори файл с име main.py. В него дефинирай FastAPI приложение. Добави CORSMiddleware и позволи origin http://localhost:5500. Това е адресът, на който ще работи твоят frontend. Ако използваш 127.0.0.1, добави и него. Напиши endpoint /students, който връща списък с обекти. Стартирай сървъра с команда uvicorn main:app --reload. Увери се, че виждаш съобщението, че сървърът работи на http://127.0.0.1:8000."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\"\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/students\")\ndef get_students():\n    return [\n        {\"id\": 1, \"name\": \"Иван\"},\n        {\"id\": 2, \"name\": \"Мария\"}\n    ]"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай frontend. Направи папка frontend и в нея файл index.html. В него напиши JavaScript код, който прави fetch заявка към http://localhost:8000/students. Използвай async/await. Отпечатай резултата в конзолата и в HTML елемент. За да работи страницата на порт 5500, използвай Live Server в VS Code или подобен инструмент. Ако отвориш файла директно с file://, Origin ще е null и CORS може да не работи правилно. Затова е важно да имаш локален сървър за статичните файлове."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Студенти</title>\n</head>\n<body>\n    <h1>Списък със студенти</h1>\n    <ul id=\"list\"></ul>\n    <script>\n        async function loadStudents() {\n            const response = await fetch(\"http://localhost:8000/students\");\n            const data = await response.json();\n            const list = document.getElementById(\"list\");\n            data.forEach(student => {\n                const li = document.createElement(\"li\");\n                li.textContent = student.name;\n                list.appendChild(li);\n            });\n        }\n        loadStudents();\n    </script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "В горния практикум имаш два отделни сървъра: FastAPI на порт 8000 и статичен файл на порт 5500. Често срещана грешка при локално тестване е да забравиш да рестартираш Python сървъра след промяна в списъка с origins. Ако добавиш нов адрес в allow_origins, но не пуснеш отново uvicorn, старите правила остават активни. Браузърът изпраща заявка, сървърът я обработва, но отговорът няма да съдържа новата заглавка Access-Control-Allow-Origin. В конзолата ще видиш същата грешка за блокиране, въпреки че кодът изглежда правилно.\n\nПровери това с конкретен тест. Стартирай сървъра с текущите настройки. Отвори HTML файла и изпрати заявката. Ако работи, добре. Сега промени allow_origins, за да включиш само http://127.0.0.1:5500, и рестартирай сървъра. Ако отвориш страницата на http://localhost:5500, заявката ще бъде блокирана, защото Origin заглавката е http://localhost:5500, а разрешено е само 127.0.0.1. Това доказва, че браузърът сравнява адресите буквално. Смени обратно на http://localhost:5500, рестартирай и провери пак. Сега заявката трябва да мине успешно.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# Тест: Разрешено е само 127.0.0.1\norigins = [\"http://127.0.0.1:5500\"]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/test\")\ndef test():\n    return {\"status\": \"ok\"}",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Ако отвориш страницата на http://localhost:5500 и изпратиш заявка към /test, браузърът ще добави Origin: http://localhost:5500. Сървърът вижда, че този адрес не е в списъка [\"http://127.0.0.1:5500\"]. Той връща отговор, но без заглавката Access-Control-Allow-Origin. Браузърът блокира достъпа. В Network вкладката ще видиш, че заявката е успешна (200 OK), но в конзолата излиза грешка за CORS. Това е класически случай на несъответствие между адреса, на който работи клиентът, и адреса, който е разрешен в сървъра.\n\nЗа да го оправяш, трябва да включиш и http://localhost:5500 в списъка origins. Браузърът не знае, че localhost и 127.0.0.1 са един и същ компютър. За него те са две различни имена. Затова винаги изброявай всички варианти, които може да използваш при тестване. Ако работиш с Live Server, обикновено това е localhost. Ако използваш IP адреса на локалната мрежа, добави и него. Не разчитай на това, че един адрес покрива друг.",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Терминология и ключови концепции",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В уеб разработката терминологията е критична за комуникацията между frontend и backend. Тук систематизираме ключовите понятия, свързани с CORS (Cross-Origin Resource Sharing), и обясняваме ролята на всеки HTTP header. Понятието Origin е фундаментално. То се дефинира от три компонента: протокол (http или https), домейн (напр. localhost или example.com) и порт (напр. 5500 или 8000). Ако някой от тези три елемента се различава, браузърът разглежда двата адреса като различни произходи. Например, http://localhost:5500 и http://localhost:8000 са различни origins, въпреки че домейнът е един и същ. Това е важно, защото Same-Origin Policy (политиката за един и същ произход) по подразбиране блокира JavaScript код от четене на отговори от друг origin. Целта на тази политика е да предотврати злонамерени сайтове от четене на чувствителни данни от други сайтове, където потребителят е автентифициран."
+    },
+    {
+     "type": "text",
+     "text": "Когато фронтенд код изпрати заявка към друг origin, браузърът автоматично добавя заглавката Origin в HTTP заявката. Тази заглавка съдържа адреса на страницата, от която идва заявката. Сървърът трябва да обработи тази заявка и да върне отговор. За да позволи на браузъра да предаде данните на клиентския JavaScript код, сървърът трябва да включи в отговора заглавката Access-Control-Allow-Origin. Стойността на тази заглавка трябва да съвпада точно с Origin на клиента или да бъде wildcard (*). Ако заглавката липсва или стойността ѝ не съвпада, браузърът блокира достъпа до отговора. Важно е да се разбере, че заявката всъщност достига до сървъра и той може да я обработи, но браузърът отказва да покаже резултата на клиентския код. Това поведение е защитен механизъм, който гарантира, че само разрешени източници могат да четат данните."
+    },
+    {
+     "type": "text",
+     "text": "За по-сложни заявки, като PUT, DELETE или тези с кастомни заглавки, браузърът изпраща предварителна заявка с метод OPTIONS. Това се нарича Preflight Request. Тази заявка пита сървъра дали е готов да приеме реалната заявка с конкретния метод и заглавки. Сървърът трябва да отговори на OPTIONS заявката със заглавки като Access-Control-Allow-Methods и Access-Control-Allow-Headers. Ако сървърът одобри preflight заявката, браузърът изпраща реалната заявка; в противен случай тя не се изпраща изобщо. Този процес добавя допълнително време за отговор, но осигурява по-висока сигурност при промяна на данни. В FastAPI, CORSMiddleware автоматично обработва тези preflight заявки и добавя необходимите заглавки в отговорите, ако настройките са правилно конфигурирани."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Термин",
+      "Описание",
+      "Пример"
+     ],
+     "rows": [
+      [
+       "Origin",
+       "Протокол + домейн + порт",
+       "http://localhost:5500"
+      ],
+      [
+       "Access-Control-Allow-Origin",
+       "Заглавка в отговора, разрешаваща origin",
+       "http://localhost:5500"
+      ],
+      [
+       "Preflight Request",
+       "OPTIONS заявка за проверка",
+       "Метод: OPTIONS"
+      ],
+      [
+       "CORSMiddleware",
+       "Компонент в FastAPI за CORS",
+       "app.add_middleware(...)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Това е класическа грешка при локално развитие. Много разработчици смятат, че 127.0.0.1 е просто друг начин да се напише localhost. За операционната система и мрежовия стек това е вярно. Но за политиката на браузъра те са различни origins. Затова, когато дефинираш списъка origins в Python кода, винаги включвай и двата варианта, ако не знаеш кой ще се използва. Това е малка цена за сигурност и удобство. Ако пропуснеш 127.0.0.1, всеки, който отвори страницата през този адрес, ще види грешка в конзолата, дори да е на същия компютър.\n\nПровери кода си. Ако имаш allow_origins=[\"http://localhost:5500\"], добави и \"http://127.0.0.1:5500\" в списъка. Рестартирай сървъра. Сега и двата браузъра ще получат отговора. Ако използваш credentials, това е още по-критично, защото wildcard (*) не работи. Трябва да изброиш всеки конкретен адрес. Това е стандартната практика в индустрията. Не разчитай на това, че потребителят ще използва само един конкретен начин да напише адреса.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\"\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Сега отвори втория браузър, но този път на адрес http://127.0.0.1:5500. Изпрати същата заявка. Браузърът добавя Origin: http://127.0.0.1:5500. Сървърът пак проверява списъка. Ако в allow_origins имаш само http://localhost:5500, той не намира съвпадение, защото 127.0.0.1 е различен от localhost за браузъра. Отговорът няма да съдържа правилната заглавка за разрешаване. JavaScript кодът във втория браузър вижда грешка, въпреки че сървърът е получил заявката.\n\nТова показва, че origin не е просто домейн. Той е комбинация от протокол, домейн и порт. http://localhost:5500 и http://127.0.0.1:5500 са два различни произхода, дори да сочат към един и същ компютър. Затова, когато дефинираш списъка origins в Python кода, трябва да включиш всеки конкретен адрес, от който очакваш заявки. Ако пропуснеш 127.0.0.1, всеки, който използва този адрес, ще бъде блокиран. Това не е грешка в мрежата, а стриктна проверка на браузъра.",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "CORS в контекста на пълното приложение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В пълното уеб приложение настройката на CORS не е просто един ред код, а критична част от архитектурата на сървъра. Тя определя кои клиенти имат право да общуват с твоя API. В FastAPI тази настройка се извършва чрез добавяне на middleware. Middleware е слой, който обработва всяка входяща заявка преди тя да стигне до конкретния маршрут и всеки изходящ отговор преди да бъде изпратен към браузъра.\n\nПравилното позициониране на този код във файла main.py е от съществено значение. Ако го поставиш на грешно място, приложението може да не стартира или да не прилага правилата за сигурност. Трябва да разбереш реда на изпълнение: първо се създава инстанцията на приложението, след това се добавят middleware-ите и накрая се дефинират маршрутите. Този ред гарантира, че CORS логиката е активна за всички заявки, независимо от това кой endpoint е повикан."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/api/students\")\ndef get_students():\n    return [{\"id\": 1, \"name\": \"Ivan\"}]"
+    },
+    {
+     "type": "text",
+     "text": "В горния пример виждаш, че app.add_middleware е извикано веднага след създаването на app = FastAPI(). Това е стандартната практика. Ако поставиш тази настройка след дефиницията на @app.get(\"/api/students\"), тя все още ще работи, защото FastAPI обработва middleware-ите глобално. Но ако имаш няколко файла с маршрути, които се импортират в main.py, е по-безопасно и по-ясно да държиш настройката на CORS в началото на main.py, преди импортирането на други модули с маршрути.\n\nЗащо точно тези origins? Списъкът origins съдържа конкретните адреси, от които очакваш заявки. В локалното развитие често използваме http://localhost:5500 за HTML файла, отворен в браузър, или http://127.0.0.1:5500. Ако пропуснеш единия от тях, заявките от другия адрес ще бъдат блокирани. Тук използваме allow_credentials=True, което позволява на браузъра да изпраща cookies и заглавки за автентикация. Това е важно, ако по-късно добавиш вход с JWT или сесии."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "1. Създаване на приложение",
+       "text": "app = FastAPI() създава основната инстанция."
+      },
+      {
+       "title": "2. Добавяне на CORS",
+       "text": "app.add_middleware(CORSMiddleware, ...) задава правилата за сигурност."
+      },
+      {
+       "title": "3. Дефиниране на маршрути",
+       "text": "@app.get(...) и други функции се регистрират към приложението."
+      },
+      {
+       "title": "4. Стартиране на сървър",
+       "text": "uvicorn main:app --reload стартира приложението с активни правила."
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "GET /api/students HTTP/1.1\nHost: localhost:8000\nOrigin: http://localhost:5500\n\nHTTP/1.1 200 OK\nAccess-Control-Allow-Origin: http://localhost:5500\nContent-Type: application/json\n\n[{\"id\": 1, \"name\": \"Ivan\"}]"
+    },
+    {
+     "type": "text",
+     "text": "Най-сигурният и ясен подход е да държиш цялата конфигурация на приложението в началото на файла. Първо създаваш инстанцията app = FastAPI(). Веднага след това добавяш middleware-ите. Накрая дефинираш или импортираш маршрутите. Този ред гарантира, че всяка входяща заявка, независимо от това кой endpoint я повиква, минава през CORS проверката. Ако пропуснеш тази стъпка или я поставиш на грешно място, може да се случи някои заявки да бъдат обработени, а други да бъдат блокирани, което води до объркване при отстраняване на проблеми.\n\nВ горния пример на страницата виждаш, че app.add_middleware е извикано веднага след създаването на app. Това е стандартната практика. Ако имаш файл routes.py, който съдържа @app.get функции, и го импортираш в main.py след настройката на CORS, всичко ще работи коректно. Ако го импортираш преди настройката, все още може да работи, но е по-малко прозрачно за поддръжката на кода. За начинаещи е по-добре да следваш строгия ред: импорти, създаване на app, middleware, маршрути.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/api/students\")\ndef get_students():\n    return [{\"id\": 1, \"name\": \"Ivan\"}]",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Обобщение и подготовка за следващите стъпки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес затвърждаваме връзката между frontend и backend. До сега работихме с отделни части: Python сървър и HTML страница. Сега ги свързваме чрез CORS. Това е фундаментът за всяко уеб приложение, което общува с API. Ако не разбереш този урок, следващите теми за React и TypeScript ще бъдат трудни, защото всяка заявка ще се проваля с грешка в конзолата.\n\nВажно е да запомниш, че CORS не е грешка в кода ти. Това е защитен механизъм на браузъра. Браузърът казва: „Този сайт (5500) иска да чете данни от друг сайт (8000). Мога ли?“. Ако сървърът на 8000 не отговори с правилната заглавка, браузърът скрива отговора от JavaScript. Заявката стига до сървъра, но ти не виждаш резултата."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "CORS се настройва само от страната на сървъра (backend).",
+      "Никога не се настройва в клиентския код (frontend).",
+      "Origin включва протокол, домейн и порт. http://localhost:5500 е различен от http://localhost:8000.",
+      "Ако използваш credentials (cookies или JWT в заглавки), не можеш да използваш wildcard (*) за origins."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме конкретния код, който трябва да стои в main.py на твоя FastAPI проект. Този код трябва да се намира след създаването на app = FastAPI(), но преди дефинирането на маршрутите. Това е критично за правилното изпълнение на middleware-то."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n    \"http://127.0.0.1:5500\",\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)"
+    },
+    {
+     "type": "text",
+     "text": "Тук allow_origins е списък с точните адреси, от които приемаш заявки. Ако твоето HTML файл се отваря през Live Server на порт 5500, трябва да е точно http://localhost:5500. Ако го отваряш директно от файла (file://), CORS често се проваля, защото origin е null. Затова винаги използвай локален сървър за frontend.\n\nallow_credentials=True е важно, ако изпращаш cookies или заглавка Authorization. Ако е True, не можеш да използваш allow_origins=[\"*\"]. Трябва да изброиш адресите експлицитно, както в примера по-горе."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "1. Браузър",
+       "text": "Изпраща GET заявка към localhost:8000. Добавя заглавка Origin: http://localhost:5500."
+      },
+      {
+       "title": "2. Сървър",
+       "text": "FastAPI получава заявката. CORSMiddleware проверява Origin."
+      },
+      {
+       "title": "3. Проверка",
+       "text": "Ако Origin е в allow_origins, добавя Access-Control-Allow-Origin в отговора."
+      },
+      {
+       "title": "4. Отговор",
+       "text": "Браузърът вижда заглавката и позволява на JavaScript да прочете данните."
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Винаги проверявай порта. http://localhost и http://localhost:5500 са различни origins.",
+      "При локално развитие избери 2-3 конкретни адреса (localhost и 127.0.0.1) с точните портове.",
+      "Ако сменяш порта на Live Server, трябва да актуализираш allow_origins в Python кода и да рестартираш сървъра."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ГРЕШКА: Протоколът е https, а клиентът е на http\norigins = [\n    \"https://localhost:5500\"\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ПРАВИЛНО: Протоколът съвпада с адреса на клиента\norigins = [\n    \"http://localhost:5500\"\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ПРАВИЛНО: Точен адрес с порт\norigins = [\"http://localhost:5500\"]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Разгледай ситуация, в която имаш FastAPI сървър на порт 8000 и клиент на порт 5500. В кода си си написал origins = [\"http://localhost:5500\"]. Това изглежда правилно. Но ако отвориш страницата в браузъра чрез адрес 127.0.0.1:5500, вместо localhost:5500, заявката ще бъде блокирана.\n\nЗащо? Защото за браузъра http://localhost:5500 и http://127.0.0.1:5500 са два различни произхода. Домейнът е различен: localhost срещу 127.0.0.1. Дори и да указват един и същ компютър, текстовият низ е различен. Браузърът прави буквално сравнение на стринговете. Ако в allow_origins имаш само localhost, а Origin заглавката в заявката е 127.0.0.1, съвпадението не се случва.\n\nЗа да решиш проблема, трябва да добавиш и втория адрес в списъка. Не може да разчиташ на това, че те са еквивалентни. Трябва да изброиш всеки конкретен адрес, от който очакваш заявки. Това включва и различните портове, ако променяш настройките на Live Server.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо заявката от http://localhost:5500 се блокира, ако сървърът позволи https://localhost:5500?",
+       "a": "Защото origin включва протокола. http и https са различни протоколи, следователно и origin-ите са различни. Браузърът изисква буквално съвпадение на протокол, домейн и порт."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Най-важното накратко",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "[frontend: http://localhost:5500] ──fetch──→ [backend: http://localhost:8000]"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Браузърът блокира заявки към друг адрес, ако сървърът не позволи (CORS)"
+     ]
+    },
+    {
+     "type": "code",
+     "text": "from fastapi.middleware.cors import CORSMiddleware\napp.add_middleware(CORSMiddleware, allow_origins=[\"http://localhost:5500\"],\n                   allow_methods=[\"*\"], allow_headers=[\"*\"])"
+    },
+    {
+     "type": "text",
+     "text": "В горния код имаш списък с origins, който включва http://localhost:5500 и http://127.0.0.1:5500. Това са два различни адреса за браузъра, въпреки че посочват един и същ компютър. Ако отвориш страницата си на http://localhost:5500, браузърът ще изпрати Origin: http://localhost:5500. Сървърът ще намери този адрес в списъка и ще позволи заявката. Ако обаче отвориш страницата на http://127.0.0.1:5500, Origin заглавката ще бъде различна. Ако в кода си имаш само първия адрес, втората заявка ще бъде блокирана. Затова винаги изброявай и двата варианта, ако не знаеш кой ще се използва.\n\nЧеста грешка е да оставиш allow_origins=[\"*\"] за удобство, а после да забравиш да го смениш, когато добавиш allow_credentials=True. В този случай браузърът ще блокира заявката, защото не може да комбинира wildcard с credentials. Оправянето е да замениш звездичката с конкретния адрес на твоя клиент. Например, ако работиш на порт 5500, напиши точно http://localhost:5500. Това е по-сигурно и по-ясно за бъдещия ти код.\n\nПровери винаги порта в настройките. Ако Live Server работи на 5500, а в Python кода си написал само http://localhost, заявката ще падне. Портът е част от идентичността на origin-а. Не разчитай на подразбираните стойности. Пиши експлицитно протокола, домейна и порта. Това е най-бързият начин да избегнеш объркване при локално развитие.",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Преговор: Въпроси и отговори",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Да разгледаме конкретен сценарий. Имаш HTML файл, отворен в браузър на http://localhost:5500. Оттам изпращаш fetch заявка към http://localhost:8000/api/students. Браузърът вижда, че протоколът е същият (http), но портът е различен (5500 срещу 8000). Това са два различни origins. Без CORS настройка, отговорът ще бъде скрит. Ако добавиш CORSMiddleware в FastAPI и посочиш allow_origins=[\"http://localhost:5500\"], сървърът ще добави заглавката Access-Control-Allow-Origin: http://localhost:5500 в отговора. Тогава браузърът ще позволи на твоя JavaScript код да прочете JSON данните. Ако посочиш allow_origins=[\"http://localhost\"], без порт, заявката от :5500 ще бъде блокирана, защото адресите не съвпадат точно."
+    },
+    {
+     "type": "text",
+     "text": "Важно е да знаеш разликата между simple и complex requests. Simple request е GET или POST с Content-Type: application/x-www-form-urlencoded, multipart/form-data или text/plain. За тях браузърът не изпраща preflight. Complex request е PUT, DELETE или POST с JSON (Content-Type: application/json). За complex requests браузърът първо изпраща OPTIONS заявка. Тази заявка пита: „Дали този сървър позволява метод POST и заглавка Content-Type: application/json?“. Ако сървърът отговори с Access-Control-Allow-Methods: POST и Access-Control-Allow-Headers: Content-Type, тогава браузърът изпраща реалната POST заявка. Ако отговорът липсва или е грешен, реалната заявка изобщо не се изпраща. Това обяснява защо понякога виждаш две заявки в Network вкладката: първата е OPTIONS, втората е POST."
+    },
+    {
+     "type": "text",
+     "text": "Честа грешка е да мислиш, че CORS се настройва в JavaScript. Не, CORS се контролира изцяло от сървъра. В клиентския код ти само изпращаш заявката. Ако получаваш грешка в конзолата, която казва „Blocked by CORS policy“, това означава, че сървърът не е върнал правилната заглавка. Не променяй JavaScript кода, промени настройките на FastAPI. Друга грешка е използването на wildcard (*) за origins, когато имаш credentials. Ако allow_credentials=True, не можеш да използваш allow_origins=[\"*\"]. Трябва да изброиш конкретните адреси. Това е ограничение на спецификацията, за да се предотврати изтичане на cookies към произволен сайт."
+    },
+    {
+     "type": "text",
+     "text": "За да отстраниш проблем, отвори Developer Tools (F12), отиди на Network. Изпрати заявката. Кликни върху нея. В секцията Response Headers търси Access-Control-Allow-Origin. Ако я няма, проблемът е в сървъра. Ако я има, но стойността ѝ е различна от адреса на страницата (например е http://localhost, а ти си на http://localhost:5500), проблемът е в конфигурацията на origins. Ако виждаш OPTIONS заявка, която завършва с 400 или 500 статус код, провери дали middleware-то е добавено правилно и дали allow_methods включва метода, който използваш."
+    },
+    {
+     "type": "text",
+     "text": "За да отстраниш този проблем, трябва да изброиш експлицитно адресите, от които приемаш заявки. Смени allow_origins=[\"*\"] с allow_origins=[\"http://mysite.com\"]. Рестартирай сървъра. Сега браузърът ще види точния адрес в заглавката и ще позволи изпращането на cookies. Ако имаш и поддомейн, например http://admin.mysite.com, добави и него в списъка. Това е малка цена за сигурност и стабилност.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\n# ГРЕШКА: wildcard с credentials\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n# ПРАВИЛНО: точни адреси\n# app.add_middleware(\n#     CORSMiddleware,\n#     allow_origins=[\"http://mysite.com\", \"http://admin.mysite.com\"],\n#     allow_credentials=True,\n#     allow_methods=[\"*\"],\n#     allow_headers=[\"*\"],\n# )",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка е да се мисли, че http://localhost покрива всички поддомейни. Не покрива. http://localhost:5500 и http://admin.localhost:5500 са два различни origins, защото домейнът е различен. Ако в списъка origins имаш само http://localhost:5500, а изпратиш заявка от http://admin.localhost:5500, браузърът ще блокира отговора, ако използваш credentials. За да работи, трябва да добавиш и http://admin.localhost:5500 в списъка. Това е малка промяна в кода, но критична за правилната работа на автентикацията.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\n\norigins = [\n    \"http://localhost:5500\",\n    \"http://admin.localhost:5500\"\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш allow_credentials=True и origins = [\"*\"]. Браузърът изпраща заявка от http://mysite.com. Какво ще се случи?",
+       "a": "Заявката ще бъде блокирана. При credentials не може да се използва wildcard (*). Трябва да имаш origins = [\"http://mysite.com\"]."
+      },
+      {
+       "q": "Имаш origins = [\"http://localhost:5500\"] и allow_credentials=True. Изпращаш заявка от http://127.0.0.1:5500. Ще ли работи?",
+       "a": "Не. http://localhost:5500 и http://127.0.0.1:5500 са различни origins. Трябва да добавиш и http://127.0.0.1:5500 в списъка origins."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница, която с fetch взима списъка със студенти от твоя FastAPI сървър."
+}

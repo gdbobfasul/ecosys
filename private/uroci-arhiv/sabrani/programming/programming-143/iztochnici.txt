@@ -1,0 +1,6 @@
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ Authentication and Authorization with FastAPI: A Complete Guide | Better Stack Community  https://betterstack.com/community/guides/scaling-python/authentication-fastapi/
++ Security - First Steps - FastAPI  https://fastapi.tiangolo.com/tutorial/security/first-steps/
++ REST  https://en.wikipedia.org/wiki/REST
+- Civ/Civilization IV/Modding/Tutorials/Python Tutorial/Introduction  https://en.wikibooks.org/wiki/Civ/Civilization_IV/Modding/Tutorials/Python_Tutorial/Introduction
++ Safe (HTTP Methods) - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP

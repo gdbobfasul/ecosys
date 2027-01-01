@@ -1,0 +1,6 @@
++ OpenAPI docs - FastAPI  https://fastapi.tiangolo.com/reference/openapi/docs/
++ Unit Test a REST API? Everything You Need to Know  https://www.testim.io/blog/unit-test-rest-api/
++ Software testing  https://en.wikipedia.org/wiki/Software_testing
++ REST API Testing and Manual Test Cases - GeeksforGeeks  https://www.geeksforgeeks.org/software-testing/rest-api-testing-and-manual-test-cases/
++ Configure Swagger UI - FastAPI  https://fastapi.tiangolo.com/how-to/configure-swagger-ui/
+- API  https://en.wikipedia.org/wiki/API

@@ -1,0 +1,58 @@
+{
+ "id": "programming-140",
+ "title": "Вход с JWT токен",
+ "course": "programming",
+ "words": 1339,
+ "why": "",
+ "sources": [
+  {
+   "title": "Authorization header - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Authorization",
+   "used": true
+  },
+  {
+   "title": "OAuth2 with Password (and hashing), Bearer with JWT tokens - FastAPI",
+   "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/",
+   "used": true
+  },
+  {
+   "title": "How to Add JWT Authentication in FastAPI – A Practical Guide",
+   "url": "https://www.freecodecamp.org/news/how-to-add-jwt-authentication-in-fastapi/",
+   "used": true
+  },
+  {
+   "title": "token",
+   "url": "https://en.wiktionary.org/wiki/token",
+   "used": false
+  },
+  {
+   "title": "FastAPI JWT Authentication Python Tutorial",
+   "url": "https://pytutorial.com/fastapi-jwt-authentication-python-tutorial/",
+   "used": true
+  },
+  {
+   "title": "Proxy-Authorization header - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Proxy-Authorization",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "passport-stamp",
+   "caption": "Паспорт с визи и печати, символизиращ валидацията на идентичността и срока на валидност.",
+   "search": "Passport",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Italian_passport_1872.jpg"
+  },
+  {
+   "id": "key-card",
+   "caption": "Електронна карта за достъп, която служи като цифров ключ за отваряне на защитени зони.",
+   "search": "Key card",
+   "by": "Wolfgangus Mozart",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Rumsd%C3%B6rr,_Rica_Talk_Hotel.jpg"
+  }
+ ],
+ "sentences": []
+}

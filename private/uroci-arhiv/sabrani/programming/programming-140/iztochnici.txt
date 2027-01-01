@@ -1,0 +1,6 @@
++ Authorization header - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Authorization
++ OAuth2 with Password (and hashing), Bearer with JWT tokens - FastAPI  https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/
++ How to Add JWT Authentication in FastAPI – A Practical Guide  https://www.freecodecamp.org/news/how-to-add-jwt-authentication-in-fastapi/
+- token  https://en.wiktionary.org/wiki/token
++ FastAPI JWT Authentication Python Tutorial  https://pytutorial.com/fastapi-jwt-authentication-python-tutorial/
+- Proxy-Authorization header - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Proxy-Authorization

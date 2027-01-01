@@ -1,0 +1,66 @@
+{
+ "id": "programming-139",
+ "title": "Регистрация и пароли",
+ "course": "programming",
+ "words": 1006,
+ "why": "",
+ "sources": [
+  {
+   "title": "Password Storage - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+   "used": true
+  },
+  {
+   "title": "HTTP authentication - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication",
+   "used": false
+  },
+  {
+   "title": "CheatSheetSeries/cheatsheets/Password_Storage_Cheat_Sheet.md at master · OWASP/CheatSheetSeries · GitHub",
+   "url": "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Password_Storage_Cheat_Sheet.md",
+   "used": true
+  },
+  {
+   "title": "OWASP Cheat Sheet Series | Application Security Guidance | OWASP Foundation",
+   "url": "https://owasp.org/projects/cheat-sheet-series",
+   "used": false
+  },
+  {
+   "title": "Authentication - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+   "used": true
+  },
+  {
+   "title": "Challenge-response authentication - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Challenge",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "padlock",
+   "caption": "Завъртян ключ в катинар, символизиращ защо паролата трябва да е „затворена“ и защитена.",
+   "search": "Padlock",
+   "by": "Togaboy ( talk ) ( Uploads )",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Bilock.JPG"
+  },
+  {
+   "id": "shredder",
+   "caption": "Шредер, който нарязва хартия, за да се илюстрира необратимостта на хеширането.",
+   "search": "Paper shredder",
+   "by": "High Plains Drifter at English Wikipedia .",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Paper_Shredder.jpg"
+  },
+  {
+   "id": "safe",
+   "caption": "Тяжък сейф, който показва идеята за скриване на чувствителни данни в сигурно място.",
+   "search": "Safe (vault)",
+   "by": "Techarrow",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Caja_fuerte_antigua.jpg"
+  }
+ ],
+ "sentences": []
+}

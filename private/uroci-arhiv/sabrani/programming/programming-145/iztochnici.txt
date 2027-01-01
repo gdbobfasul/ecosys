@@ -1,0 +1,6 @@
++ Using the Fetch API - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
++ How to Post JSON Data to Server ? - GeeksforGeeks  https://www.geeksforgeeks.org/node-js/how-to-post-json-data-to-server/
++ Fetch: POST JSON data  https://stackoverflow.com/questions/29775797/fetch-post-json-data
+- REST  https://en.wikipedia.org/wiki/REST
+- JSON.rawJSON() - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/rawJSON
++ How To Build a Basic CRUD App With Node and React ? - GeeksforGeeks  https://www.geeksforgeeks.org/mern/how-to-build-a-basic-crud-app-with-node-js-and-reactjs/

@@ -1,0 +1,66 @@
+{
+ "id": "programming-144",
+ "title": "Frontend + backend: CORS",
+ "course": "programming",
+ "words": 1027,
+ "why": "",
+ "sources": [
+  {
+   "title": "CORS - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/CORS",
+   "used": true
+  },
+  {
+   "title": "How to Fix Cross-Origin Errors — CORS Error Explained",
+   "url": "https://www.freecodecamp.org/news/how-to-fix-cross-origin-errors/",
+   "used": true
+  },
+  {
+   "title": "Cross-origin resource sharing",
+   "url": "https://en.wikipedia.org/wiki/Cross-origin_resource_sharing",
+   "used": true
+  },
+  {
+   "title": "FastAPI and Pydantic RecursionError Causing Exception in ASGI application",
+   "url": "https://stackoverflow.com/questions/63830284/fastapi-and-pydantic-recursionerror-causing-exception-in-asgi-application",
+   "used": false
+  },
+  {
+   "title": "CORS errors - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors",
+   "used": true
+  },
+  {
+   "title": "Keep getting CORS policy: No 'Access-Control-Allow-Origin' even with FastAPI CORSMiddleware",
+   "url": "https://stackoverflow.com/questions/71244472/keep-getting-cors-policy-no-access-control-allow-origin-even-with-fastapi-cor",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "mail-sorter",
+   "caption": "Устройство за сортиране на поща, което показва как данните се насочват към конкретни получатели, подобно на това как CORS разрешава заявки само от определени източници.",
+   "search": "Mail sorter",
+   "by": "Atomic Taco",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:USPS_New_Package_Sorter_-_51414854573.jpg"
+  },
+  {
+   "id": "border-checkpoint",
+   "caption": "Граничен контролен пункт, който илюстрира идеята за проверка на произхода на посетителите преди да им се позволи достъп до територията.",
+   "search": "Border checkpoint",
+   "by": "warrenski",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:EU_Swiss_border_post.jpg"
+  },
+  {
+   "id": "visitor-badge",
+   "caption": "Етикет за посетители, който служи като доказателство за идентификация и разрешение за влизане в сградата, аналогично на заглавията за CORS.",
+   "search": "Visitor badge",
+   "by": "Robbie Sproule from Montreal, Canada",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Private_factory_guard.jpg"
+  }
+ ],
+ "sentences": []
+}

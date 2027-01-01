@@ -1,0 +1,821 @@
+{
+ "id": "programming-140",
+ "by": "ii",
+ "slides": [
+  {
+   "title": "Въведение: Защо JWT?",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "До сега в нашето приложение ние проверявахме паролата и връщахме данни, но не съхранявахме нищо в сървъра, което да казва, че потребителят е вписан. Това е проблем. Ако имаме два сървъра, които работят едновременно, и потребителят изпрати заявка към първия, а после към втория, вторият не знае, че първият вече е проверил паролата. Трябва някакъв начин да пренасяме информацията за идентичността с всяка заявка.\n\nТрадиционният подход е сесията. Сървърът създава обект в паметта или в базата данни, който съхранява данните за вписания потребител. Той връща на клиента уникален ID (cookie). При всяка следваща заявка клиентът изпраща този ID, а сървърът го търси в паметта си. Това работи, но има два големи недостатъка. Първо, сървърът трябва да държи паметта синхронизирана, което е сложно при мащабиране. Второ, ако сървърът се рестартира, всички сесии се губят.\n\nJWT (JSON Web Token) решава този проблем, като прави автентикацията stateless. Това означава, че сървърът не помни нищо. Вместо това, той издава на клиента токен, който съдържа всички необходими данни за потребителя. Токенът е подписан криптографски, така че клиентът не може да го промени. При всяка следваща заявка клиентът изпраща този токен. Сървърът просто проверява подписа и извлича данните от него. Не е нужно да търси нищо в паметта или в базата данни.\n\nТова е ключовата разлика. Със сесията, сървърът е източникът на истина. С JWT, токенът е източникът на истина. Това позволява на backend-а да бъде разпределен на много сървъри без нужда от синхронизация на сесии. Всеки сървър може независимо да валидира токена, стига да знае тайния ключ за подписване."
+    },
+    {
+     "type": "image",
+     "id": "programming-140-passport-stamp",
+     "search": "Passport",
+     "caption": "Паспорт с визи и печати, символизиращ валидацията на идентичността и срока на валидност."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Характеристика",
+      "Сесии (Session)",
+      "JWT (Token)"
+     ],
+     "rows": [
+      [
+       "Къде се съхранява състоянието",
+       "В сървъра (памет/БД)",
+       "В клиента (токен)"
+      ],
+      [
+       "Мащабируемост",
+       "Сложна, изисква синхронизация",
+       "Лесна, stateless"
+      ],
+      [
+       "Рестарт на сървъра",
+       "Губят се сесиите",
+       "Токените остават валидни"
+      ],
+      [
+       "Размер на заявката",
+       "Малка (само ID)",
+       "По-голяма (цял токен)"
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "text": "Примерен поток без JWT (Сесии):\n1. POST /login -> Сървър проверява парола -> Създава сесия в паметта -> Връща Cookie: session_id=abc123\n2. GET /profile -> Клиент изпраща Cookie: session_id=abc123\n3. Сървър търси abc123 в паметта -> Намира данни -> Връща профил\n\nПримерен поток с JWT:\n1. POST /login -> Сървър проверява парола -> Генерира JWT -> Връща JSON: {\"token\": \"eyJ...\"}\n2. GET /profile -> Клиент изпраща Header: Authorization: Bearer eyJ...\n3. Сървър декодира JWT -> Проверява подпис -> Връща профил (без търсене в паметта)"
+    }
+   ]
+  },
+  {
+   "title": "Структура на JWT токена",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "JWT токенът е низ от текст, който изглежда като случайни символи, но всъщност е кодиран JSON обект. Той се състои от три части, разделени с точка. Първата част е Header, втората е Payload, а третата е Signature. Тези три части формират целия токен, който клиентът изпраща към сървъра. Сървърът не запазва сесия в паметта си, а разчита на този токен, за да разпознае потребителя. Това е принципът на stateless автентикация. Ако сървърът трябва да помни кой е вписан, той би трябвало да има база данни с активни сесии. При JWT сървърът просто проверява подписа на токена. Ако подписът е валиден, потребителят е автентикиран. Ако не е, сървърът връща грешка 401. Това позволява на сървъра да бъде мащабируем, защото всяка инстанция може да обработи заявката независимо от другите, стига да споделят същия тайен ключ."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "JWT Token",
+     "items": [
+      {
+       "title": "Header",
+       "text": "Съдържа алгоритъма за подписване (напр. HS256) и типа на токена (JWT). Кодиран е в Base64URL."
+      },
+      {
+       "title": "Payload",
+       "text": "Съдържа данните за потребителя (claims), като sub (subject) и exp (expiration time). Кодиран е в Base64URL."
+      },
+      {
+       "title": "Signature",
+       "text": "Криптографски подпис, генериран от Header и Payload с тайен ключ. Гарантира автентичността."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме конкретна структура. Header обикновено съдържа два поля: alg и typ. Алгоритъмът alg показва как е генериран подписът. За симетрично подписване използваме HS256, което означава HMAC с SHA-256. Типът typ е винаги JWT. Payload съдържа т.нар. claims. Стандартните claims са sub (идентификатор на потребителя) и exp (време на изтичане). Можеш да добавиш и свои полета, като email или role. Signature се генерира, като се вземат Base64URL-кодираните Header и Payload, се разделят с точка и се преминават през хеш функция с тайния ключ. Ако някой промени Payload, подписът вече няма да съвпада и сървърът ще отхвърли токена."
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"my-secret-key\"\nALGORITHM = \"HS256\"\n\n# Създаване на payload\npayload = {\n    \"sub\": \"user123\",\n    \"exp\": datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=1)\n}\n\n# Генериране на токен\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\nprint(token)"
+    },
+    {
+     "type": "code",
+     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZXhwIjoxNzAwMDAwMDAwfQ.signature_part"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Header и Payload са Base64URL кодирани, не шифровани.",
+      "Signature е хеш от Header + Payload + Secret Key.",
+      "Ако промениш Payload, Signature вече не съвпада.",
+      "Сървърът проверява Signature, за да потвърди автентичността.",
+      "exp полето определя кога токенът изтича."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "import jwt\n\nSECRET_KEY = \"my-secret-key\"\nALGORITHM = \"HS256\"\n\ntoken = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZXhwIjoxNzAwMDAwMDAwfQ.signature_part\"\n\n# Декодиране и проверка\ntry:\n    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(payload)\nexcept jwt.InvalidTokenError as e:\n    print(f\"Invalid token: {e}\")"
+    },
+    {
+     "type": "code",
+     "text": "{'sub': 'user123', 'exp': 1700000000}"
+    },
+    {
+     "type": "text",
+     "text": "Често се смята, че Base64 кодирането е шифроване. Това не е така. Base64 е просто начин за представяне на байтове като текст. Когато видиш първата част от токена, ти можеш да я декодираш и да прочетеш съдържанието. Например, ако имаш токен, който започва с eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9, това е Base64URL кодиран JSON обект. Ако го декодираш, ще видиш {\"alg\": \"HS256\", \"typ\": \"JWT\"}. Това е заглавката. Тя не е тайна. Тя казва на сървъра какъв е алгоритъмът. Ако пропуснеш тази част, сървърът не знае как да провери подписа.\n\nSignature е хеш от първите две части, изчислен с тайния ключ. Ако някой промени Payload, например смени sub от user123 на admin, той трябва да пресметне новия хеш. Но без тайния ключ, той не може да го направи. Ако сървърът получи токен с променен Payload, но със стария Signature, хешовете няма да съвпаднат. Сървърът ще отхвърли токена. Това е криптографската гаранция за целостта.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "import base64\nimport json\n\n# Примерна Base64URL кодирана заглавка (Header)\nheader_b64 = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\"\n\n# Добавяме липсващите '=' за валидно Base64\npadding = 4 - len(header_b64) % 4\nif padding != 4:\n    header_b64 += \"=\" * padding\n\n# Декодиране\nheader_bytes = base64.urlsafe_b64decode(header_b64)\nheader_json = json.loads(header_bytes)\n\nprint(header_json)",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "{'alg': 'HS256', 'typ': 'JWT'}",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ако декодирам JWT токена и видя, че в payload-а има поле \"role\": \"admin\", дали това означава, че потребителят е администратор?",
+       "a": "Да, ако токенът е валиден и подписът е верен. Но ако някой промени това поле в payload-а, без да пресметне новия подпис, сървърът ще отхвърли токена. Затова не доверявай само на данните в payload-а, а на факта, че те са подписани от сървъра."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Инсталация и генериране на токен",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За да създаваме JWT токени в Python, ни трябва специализирана библиотека. Стандартната библиотека не включва JWT, затова инсталираме PyJWT. Тя е лека, бърза и поддържа всички основни алгоритми за подписване. Първата стъпка е инсталацията чрез pip. Отвори терминала в папката на твоя проект и въведи командата за инсталация. Увери се, че работиш във виртуалната среда, за да не смърсиш глобалните пакети."
+    },
+    {
+     "type": "code",
+     "text": "pip install PyJWT"
+    },
+    {
+     "type": "text",
+     "text": "След инсталацията импортираме модула jwt. Важно е да знаеш, че в Python името на пакета е PyJWT, но името на модула, който импортираме, е jwt. Това често обърква начинаещите. Ако напишеш import PyJWT, ще получиш грешка. Винаги използвай import jwt.\n\nСега създаваме първия токен. JWT токен се състои от три части: заглавка (header), данни (payload) и подпис (signature). Ние контролираме само данните и ключа. Библиотеката автоматично генерира заглавката и подписва целия низ.\n\nЗа подписване използваме алгоритъм HS256. Това е симетрично подписване, което означава, че използваме един и същ ключ за създаване и проверка на токена. Този ключ трябва да бъде тайна стойност, която само сървърът знае. Ако някой друг го знае, може да създаде валидни токени сам."
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# Данните, които искаме да сложим в токена\npayload = {\n    \"sub\": \"user123\",\n    \"name\": \"Ivan Petrov\"\n}\n\n# Генериране на токена\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\nprint(token)"
+    },
+    {
+     "type": "text",
+     "text": "Когато пуснеш този код, ще видиш дълъг низ от символи. Той изглежда като хаотична комбинация от букви, цифри и знаци минус, долна черта и точка. Това е нормално. JWT токеновете са Base64URL кодирани.\n\nВажно наблюдение: в горния пример ние не сме задали срок на валидност. Това означава, че токенът е валиден вечно. В реални приложения това е риск за сигурността. Ако някой украде токена, той ще може да се представя като теб завинаги. Затова следващата стъпка е да добавим срок на изтичане."
+    },
+    {
+     "type": "code",
+     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwibmFtZSI6Ikl2YW4gUGV0cm92In0.abc123xyz"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Импорт: Винаги използвай import jwt, не import PyJWT.",
+      "Ключ: SECRET_KEY трябва да бъде дълга, случайна низ. Минимум 32 символа.",
+      "Алгоритъм: HS256 е стандартен и безопасен избор за симетрично подписване.",
+      "Payload: Това е dict с ключове и стойности. Ключът sub е стандартен за потребителски идентификатор.",
+      "Резултат: Функцията връща string, който е готов за изпращане в HTTP отговор."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# Текущо време + 30 минути\nexpire_time = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)\n\npayload = {\n    \"sub\": \"user123\",\n    \"exp\": expire_time\n}\n\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\nprint(token)"
+    },
+    {
+     "type": "code",
+     "text": "{'sub': 'user123', 'exp': 1715625600}"
+    },
+    {
+     "type": "text",
+     "text": "Една от най-честите грешки при първото генериране на токен е да забравим, че jwt.encode връща низ, а не обект. Ако опиташ да отпечаташ токена и мислиш, че това е JSON, ще се обърнеш. Токенът е Base64URL кодиран низ. Той изглежда като eyJhbGciOiJIUzI1NiIs.... Това не е чужд език, а просто байтове, представени като текст, за да могат да пътуват по мрежата.\n\nВтори проблем е с ключа. Ако използваш кратък ключ като \"secret\", той е лесен за отгатване. В Python имаме модул secrets, който генерира криптографски случайни стойности. Вместо да пишеш ключа на ръка, използвай secrets.token_hex(32). Това ти дава низ от 64 символа (32 байта), който е достатъчно случаен, за да е труден за brute force атаки. Този ключ трябва да бъде същият при създаване и при проверка на токена. Ако смените ключа на сървъра, всички стари токени стават невалидни, защото подписът вече не съвпада.\n\nНека видим как изглежда правилното генериране с по-сигурен ключ и ясна структура. Тук използваме secrets за ключа и добавяме поле name, за да видим, че можем да слагаме повече от само ID. Това е полезно, ако искаш да показваш името на потребителя в интерфейс без допълнителна заявка към базата данни. Но внимавай: не слагай чувствителни данни като парола или email, ако не е нужно, защото всеки може да декодира payload-а.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Токен: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEwMSIsIm5hbWUiOiJJdmFuIFBldHJvdiIsImV4cCI6MTcxNTYyNTYwMH0.abc123xyz\nДекодирано: {'sub': 'user_101', 'name': 'Ivan Petrov', 'exp': 1715625600}",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Използвай secrets.token_hex(32) за генериране на ключ, а не ръчно въведени стойности.",
+      "Токенът е низ (string), не JSON обект. Не го обвивай в кавички при изпращане в HTTP заглавка.",
+      "Полето exp е задължително за сигурност. Без него токенът е валиден вечно.",
+      "Ако смените SECRET_KEY, всички предишни токени стават невалидни. Това е добър начин за принудително изхвърляне на сесии."
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Срок на валидност (exp)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Срокът на валидност в JWT токен се задава чрез полето exp в payload-а. Това е Unix timestamp (цяло число), който показва точния момент, след който токенът вече не е валиден. Ако не го добавиш, токенът остава валиден завинаги, докато някой не го отмени ръчно или не промени тайния ключ. Това е сериозен риск за сигурността, защото ако някой открадне токена, той може да го използва без ограничение във времето."
+    },
+    {
+     "type": "text",
+     "text": "В Python използваме datetime.datetime за работа с дати и часове. За да получим текущото време в UTC, извикваме datetime.datetime.now(datetime.UTC). Към него добавяме период от време, например 30 минути, чрез datetime.timedelta(minutes=30). Резултатът е обект от тип datetime, който трябва да се конвертира в Unix timestamp, за да може да се включи в JSON payload-а на JWT."
+    },
+    {
+     "type": "code",
+     "text": "import datetime\n\nnow = datetime.datetime.now(datetime.UTC)\nprint(f\"Текущо време: {now}\")\n\nexpire = now + datetime.timedelta(minutes=30)\nprint(f\"Време на изтичане: {expire}\")\n\n# Конвертиране в Unix timestamp (цяло число)\ntimestamp = int(expire.timestamp())\nprint(f\"Unix timestamp: {timestamp}\")"
+    },
+    {
+     "type": "text",
+     "text": "В горния пример виждаме, че към текущото време е добавено 30 минути. Unix timestamp 1698406800 е числовото представяне на този момент във времето. Когато сървърът проверява токена, той сравнява текущото време с това число. Ако текущото време е по-голямо от timestamp-а, токенът е изтекъл."
+    },
+    {
+     "type": "text",
+     "text": "Сега ще добавим това поле в генерирането на JWT токен. Във функцията create_access_token приемаме данни за потребителя и добавяме exp полето. Използваме datetime.datetime.now(datetime.UTC) за текущото време и datetime.timedelta(hours=8) за срок от 8 часа. Това е по-дълъг срок, подходящ за пример, но в реални приложения често се използват по-кратки срокове като 15 или 30 минути за access токени."
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\ndef create_token_with_expiry(sub: str, hours: int = 8):\n    now = datetime.datetime.now(datetime.UTC)\n    expire = now + datetime.timedelta(hours=hours)\n    \n    payload = {\n        \"sub\": sub,\n        \"exp\": int(expire.timestamp())\n    }\n    \n    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n    return token\n\ntoken = create_token_with_expiry(\"user@example.com\", 8)\nprint(token)"
+    },
+    {
+     "type": "code",
+     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNjk4NDQyODAwfQ.abc123xyz"
+    },
+    {
+     "type": "text",
+     "text": "Честа грешка е да се използва datetime.datetime.utcnow() вместо datetime.datetime.now(datetime.UTC). Първият метод връща наивен datetime обект без информация за часовия пояс, докато вторият връща осъзнат datetime обект с UTC часов пояс. При конвертиране в timestamp, наивният обект може да даде грешни резултати, ако сървърът не работи в UTC часов пояс. Винаги използвай datetime.datetime.now(datetime.UTC) за коректно поведение."
+    },
+    {
+     "type": "text",
+     "text": "Виждаме, че и двата timestamp-а са еднакви в този момент, защото сървърът вероятно работи в UTC или Python е настроен така. Но ако сървърът работи в друг часов пояс, разликата ще се появи. Например, ако сървърът е в Токио (UTC+9), наивният обект ще бъде интерпретиран като локално време в Токио, което ще даде грешен timestamp. Осъзнатият обект винаги е коректен.\n\nДруга важна подробност е как PyJWT обработява exp полето. Когато предадеш datetime обект в payload-а, PyJWT автоматично го конвертира в Unix timestamp. Но ако предадеш наивен обект, PyJWT може да използва локалния часов пояс на сървъра за конвертирането. Това е още една причина да използваш осъзнати обекти. Винаги проверявай, че datetime обектите ти имат часов пояс, преди да ги използваш в JWT токени.",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Винаги използвай datetime.datetime.now(datetime.UTC) вместо datetime.datetime.utcnow().",
+      "Осъзнатите datetime обекти имат часов пояс, наивните – не.",
+      "PyJWT конвертира datetime в Unix timestamp автоматично.",
+      "Грешен часов пояс води до грешен срок на валидност.",
+      "Проверявай часовия пояс на datetime обектите преди да ги използваш в JWT."
+     ],
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "import datetime\n\n# Локално време (наивен обект)\nnaive_now = datetime.datetime.now()\n# UTC време (осъзнат обект)\naware_now = datetime.datetime.now(datetime.UTC)\n\n# Конвертиране в timestamp\nnaive_ts = int(naive_now.timestamp())\naware_ts = int(aware_now.timestamp())\n\nprint(f\"Naive timestamp: {naive_ts}\")\nprint(f\"Aware timestamp: {aware_ts}\")\nprint(f\"Difference: {aware_ts - naive_ts} seconds\")",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Naive timestamp: 1715625600\nAware timestamp: 1715625600\nDifference: 0 seconds",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Верификация на токена",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Верификацията на JWT токен е процесът, при който сървърът проверява дали токенът е валиден, преди да позволи достъп до ресурс. Това не е просто четене на данните, а криптографска проверка на целостта и автентичността. Когато клиентът изпрати токен в заглавката Authorization, сървърът трябва да се увери, че той е издаден от нас и не е променен от трета страна. Ако пропуснем тази стъпка, всеки може да измисли токен и да получи достъп.\n\nОсновният инструмент за това е функцията jwt.decode от библиотеката PyJWT. Тя приема три аргумента: самия токен (низ), тайния ключ (SECRET_KEY) и списък с разрешени алгоритми за подписване. Ако използваме HS256, трябва да посочим algorithms=[\"HS256\"]. Това е важно, защото предотвратява атаки, при които атаката опитва да използва по-слаб алгоритъм. Функцията автоматично проверява подписът и срока на валидност (exp). Ако нещо не е наред, тя хвърля изключение."
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nfrom jwt.exceptions import InvalidTokenError\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\ndef verify_token(token: str):\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        username = payload.get(\"sub\")\n        if username is None:\n            raise ValueError(\"No subject in token\")\n        return username\n    except InvalidTokenError:\n        return None"
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме какво се случва стъпка по стъпка. Първо, функцията verify_token приема низа на токена. В блока try ние извикваме jwt.decode. Ако токенът е валиден, decode връща обект dict, който съдържа данните от payload-а. Тук извличаме полето sub (subject), което обикновено е email или ID на потребителя. Ако sub липсва, хвърляме ValueError, защото токенът е формално валиден, но няма нужда от него.\n\nАко токенът е невалиден – например подписът не съвпада, срокът е изтекъл или алгоритъмът е грешен – jwt.decode хвърля изключение от тип InvalidTokenError. Ние го хващаме в блока except и връщаме None. Това е чист и предвидим начин за обработка на грешки. Ако не хванем изключението, сървърът ще върне 500 Internal Server Error, което е лошо за клиентите, защото те не знаят дали проблемът е в тях или в сървъра. С 401 Unauthorized те разбират, че трябва да се впишат отново."
+    },
+    {
+     "type": "text",
+     "text": "Често се случва при декодиране на токен да получиш грешка, която не е свързана със срока на валидност, а с формата на данните. Библиотеката PyJWT очаква полето exp да бъде цяло число (Unix timestamp). Ако в payload-а си поставил обект от тип datetime, jwt.encode го конвертира автоматично. Но ако ръчно съставиш JSON низ или използваш друга библиотека, която не прави това, може да остане datetime обект. При декодиране PyJWT ще се опита да сравни текущото време с този обект и ще хвърли InvalidTokenError, дори подписът да е валиден.\n\nНека разгледаме конкретен пример. Имаме токен, в който exp е зададен като datetime обект, а не като timestamp. Когато извикаме jwt.decode, библиотеката проверява дали текущото време е по-голямо от exp. Ако exp е datetime, сравнението може да даде неочакван резултат или да хвърли типова грешка, в зависимост от версията на библиотеката. Най-сигурният начин е винаги да конвертираме datetime в int преди да го сложим в payload-а. Това гарантира, че jwt.decode ще получи число, с което може да работи коректно.\n\nДруга честа грешка е да забравим да хванем изключението ExpiredSignatureError. То е подклас на InvalidTokenError, но ако хванеш само InvalidTokenError, ще уловиш и него. Това е добре. Но ако напишеш try-except блок, който хваща само Exception, ти губиш конкретиката. По-добре е да хвашаш InvalidTokenError директно. Така знаеш, че проблемът е в токена, а не в някаква друга логика в кода. Ако хванеш Exception, може да скриеш и други грешки, които не са свързани с автентикацията.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "{'sub': 'user@example.com', 'exp': 1715625600}",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Интеграция с FastAPI: OAuth2",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В предишните уроци генерирахме JWT токени с PyJWT, но сега трябва да ги интегрираме в FastAPI. Проблемът е, че клиентът изпраща токена в HTTP заглавката Authorization, а ние трябва да го извлечем, да го проверим и да го предадем на ендпоинта. FastAPI има вградена поддръжка за това чрез dependency injection. Ние няма да четем заглавките ръчно с request.headers. Вместо това ще използваме класа OAuth2PasswordBearer от fastapi.security. Той автоматично извлича стойността след думата Bearer от заглавката Authorization. Ако заглавката липсва или е в грешен формат, FastAPI автоматично връща статус 401 Unauthorized. Това е по-сигурно и по-чисто, отколкото да пишем try-except блокове за всяка заявка."
+    },
+    {
+     "type": "image",
+     "id": "programming-140-key-card",
+     "search": "Key card",
+     "caption": "Електронна карта за достъп, която служи като цифров ключ за отваряне на защитени зони."
+    },
+    {
+     "type": "text",
+     "text": "Първата стъпка е да дефинираме схемата за автентикация. Създаваме обект oauth2_scheme, като му подаваме tokenUrl. Тази стойност е важна за автоматичната документация в /docs, но технически не влияе на логиката на извличане на токена. Тя просто казва на Swagger UI къде е ендпоинтът за вход. След това създаваме функция get_current_user. Тя приема параметър token, който е резултат от зависимостта oauth2_scheme. В тялото на функцията декодираме токена с jwt.decode. Тук е критично да хванем изключението InvalidTokenError. Ако не го хванем, FastAPI ще върне 500 Internal Server Error, което разкрива, че има проблем със сървъра, вместо 401, което показва, че потребителят не е автентикиран. При успешно декодиране извличаме полето sub от payload-а. Това е email-ът на потребителя, който сме поставили при генериране на токена."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, HTTPException, status\nfrom fastapi.security import OAuth2PasswordBearer\nimport jwt\nfrom jwt.exceptions import InvalidTokenError\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# Дефиниране на схемата за извличане на токена\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"/login\")\n\nasync def get_current_user(token: str = Depends(oauth2_scheme)):\n    credentials_exception = HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,\n        detail=\"Could not validate credentials\",\n        headers={\"WWW-Authenticate\": \"Bearer\"},\n    )\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        email = payload.get(\"sub\")\n        if email is None:\n            raise credentials_exception\n    except InvalidTokenError:\n        raise credentials_exception\n    return {\"email\": email}"
+    },
+    {
+     "type": "text",
+     "text": "Често се случва при първото тестване на защитен маршрут да получиш грешка 500 Internal Server Error, вместо очаквания 401 Unauthorized. Това се дължи на това, че изключението InvalidTokenError не е хванато в блока try-except. Когато jwt.decode се опита да декодира невалиден токен и хвърли изключение, FastAPI го улавя като неочаквана грешка и връща 500. Това разкрива, че проблемът е в сървъра, а не в данните на клиента. За да се поправи, увери се, че имаш except InvalidTokenError: блок, който хвърля HTTPException с код 401. Ако липсва този блок, добави го веднага.\n\nДруга честа грешка е неправилното форматиране на заглавката Authorization. Ако изпратиш Authorization: Bearer eyJ... с две интервала или без интервал, OAuth2PasswordBearer може да не разпознае схемата. Винаги проверявай, че форматът е точно Bearer <токен> с един интервал. Ако използваш curl, увери се, че кавичките са правилно поставени и че няма скрити символи. Ако получиш 401 със съобщение \"Not authenticated\", провери дали заглавката изобщо е изпратена. Ако получиш 401 с \"Could not validate credentials\", значи заглавката е изпратена, но токена е лош или изтекъл.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, HTTPException, status\nfrom fastapi.security import OAuth2PasswordBearer\nimport jwt\nfrom jwt.exceptions import InvalidTokenError\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"/login\")\n\nasync def get_current_user(token: str = Depends(oauth2_scheme)):\n    credentials_exception = HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,\n        detail=\"Could not validate credentials\",\n        headers={\"WWW-Authenticate\": \"Bearer\"},\n    )\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        email = payload.get(\"sub\")\n        if email is None:\n            raise credentials_exception\n    except InvalidTokenError:\n        raise credentials_exception\n    return {\"email\": email}",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Ендпоинт за вход (POST /login)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Досега създадохме ендпоинт за регистрация, който запазва потребителите в базата данни. Сега трябва да направим ендпоинт за вход (login). Той проверява дали въведеният email и паролата съвпадат с тези в базата. Ако съвпадат, връщаме JWT токен. Ако не съвпадат, връщаме статус 401. Токенът е билетът, който клиентът използва за следващите заявки. Ние не съхраняваме сесия в паметта или базата; ние просто издаваме подписан документ, който клиентът ни връща обратно."
+    },
+    {
+     "type": "text",
+     "text": "Първо, трябва да имаме функция, която проверява паролата. В базата данни паролата е хеширана. Затова не сравняваме текстове директно. Използваме библиотеката pwdlib. Тя има метод verify, който приема въведената парола и хеша от базата. Ако те съвпадат, методът връща True. Ако не, връща False. Това е по-сигурно от сравняване на хешове, защото pwdlib използва алгоритъм, който е устойчив на brute force атаки."
+    },
+    {
+     "type": "code",
+     "text": "from pwdlib import PasswordHash\n\npassword_hash = PasswordHash.recommended()\n\n# Пример за проверка\nhashed_password = \"$argon2id$v=19$m=65536,t=3,p=4$...\"\ninput_password = \"mypass123\"\n\nis_valid = password_hash.verify(input_password, hashed_password)\nprint(is_valid)  # True ако паролата е вярна"
+    },
+    {
+     "type": "text",
+     "text": "Сега създаваме ендпоинта POST /login. Той приема Pydantic модел с email и password. Ние търсим потребителя в базата по email. Ако потребителят не съществува, връщаме 401. Ако съществува, проверяваме паролата. Ако паролата е грешна, пак връщаме 401. Не казваме на клиента дали email-ът е грешен или паролата, за да не му даваме информация. Това е добра практика за сигурност."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException, status\nfrom pydantic import BaseModel\nfrom sqlalchemy.orm import Session\nfrom pwdlib import PasswordHash\nimport jwt\nimport datetime\n\napp = FastAPI()\npassword_hash = PasswordHash.recommended()\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\nclass LoginRequest(BaseModel):\n    email: str\n    password: str\n\nclass TokenResponse(BaseModel):\n    access_token: str\n    token_type: str"
+    },
+    {
+     "type": "text",
+     "text": "Вътре във функцията за login, ние използваме сесията към базата данни. Търсим потребителя с query. Ако не го намерим, хвърляме HTTPException с код 401. Ако го намерим, проверяваме паролата с password_hash.verify. Ако проверката върне False, пак хвърляме 401. Ако е вярна, генерираме токена."
+    },
+    {
+     "type": "text",
+     "text": "Обърни внимание на datetime.datetime.now(datetime.UTC). Това е важно. Ако използваш локалното време, може да има проблеми със синхронизацията. UTC е стандартът. Срокът от 30 минути е кратък. Това е добра практика. Ако токенът бъде откраднат, той ще изтече бързо. Ако го направиш за 1 година, рискът е по-голям."
+    },
+    {
+     "type": "text",
+     "text": "Тествай го с curl. Изпрати POST заявка към /login. Изпрати JSON с email и password. Ако е вярно, ще получиш JSON с access_token. Ако е грешно, ще получиш статус 401 и съобщение. Запази токена. Той ти трябва за следващите заявки."
+    },
+    {
+     "type": "code",
+     "text": "curl -X POST \"http://localhost:8000/login\" \\\n     -H \"Content-Type: application/json\" \\\n     -d '{\"email\": \"user@example.com\", \"password\": \"mypass123\"}'"
+    },
+    {
+     "type": "text",
+     "text": "При тестването на ендпоинта за вход често се сблъскваш със ситуация, в която изпращаш правилните данни, но получаваш грешка 422 Unprocessable Entity вместо очаквания 200 OK или 401 Unauthorized. Това се случва, когато Pydantic моделът не може да валидира входящите данни. В примера по-горе дефинираме клас LoginRequest с два задължителни поля: email и password. Ако изпратиш JSON обект, в който липсва едно от тези полета, или ако стойността на email не е низ (string), FastAPI ще върне 422. Това е различно от 401. Код 401 означава, че данните са формално правилни, но паролата е грешна или потребителят не съществува. Код 422 означава, че формата на заявката е счупена.\n\nЗа да разбереш какво точно е липсало, погледни тялото на отговора. FastAPI връща JSON с поле detail, което е списък с конкретни грешки. Например, ако изпратиш само email и пропуснеш password, отговорът ще съдържа съобщение, че липсва поле. Ако изпратиш password като число вместо низ, ще видиш съобщение за невалиден тип. Този механизъм ти помага да коригираш заявката бързо, без да гадаеш. Винаги проверявай статуса на отговора и съдържанието му, когато резултатът не е очакваният.\n\nДруга честа грешка е да използваш грешен Content-Type. В примера с curl използваме -H \"Content-Type: application/json\". Ако пропуснеш тази заглавка, сървърът може да опита да интерпретира тялото като форм-данни (form-data) вместо JSON. В този случай Pydantic може да не намери полетата, които очаква, и пак да върне 422 или 400 Bad Request. Увери се, че винаги изпращаш JSON с правилната заглавка, когато работиш с Pydantic модели в тялото на заявката.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "curl -X POST http://localhost:8000/login \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"user@example.com\"}'",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 422 Unprocessable Entity\nContent-Type: application/json\n\n{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\"body\", \"password\"],\n      \"msg\": \"Field required\",\n      \"input\": {\"email\": \"user@example.com\"}\n    }\n  ]\n}",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "422 Unprocessable Entity означава, че формата на данните е грешна или липсва поле.",
+      "401 Unauthorized означава, че данните са правилни, но паролата е грешна.",
+      "Винаги проверявай полето detail в отговора, за да видиш конкретната причина за грешката.",
+      "Увери се, че изпращаш заглавката Content-Type: application/json при POST заявки с JSON тяло."
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Защитени маршрути",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "До сега сме създавали ендпоинти, които всеки може да достъпва. Сега ще направим маршрут, който работи само ако потребителят е вписан. За целта използваме зависимостта get_current_user, която вече дефинирахме. Тя проверява токена и връща данните за потребителя или хвърля грешка 401, ако токенът е лош.\n\nВ този урок добавяме конкретния ендпоинт /users/me. Той не приема параметри, а разчита на зависимостта. Ако зависимостта успее, тя ни дава обект с потребителското име. Ако не успее, FastAPI автоматично връща отговор 401 и кодът на ендпоинта изобщо не се изпълнява."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, HTTPException, status\nfrom fastapi.security import OAuth2PasswordBearer\nimport jwt\nfrom jwt.exceptions import InvalidTokenError\n\n# Дефиниране на схемата за извличане на токена\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"/login\")\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\nasync def get_current_user(token: str = Depends(oauth2_scheme)):\n    credentials_exception = HTTPException(\n        status_code=status.HTTP_401_UNAUTHORIZED,\n        detail=\"Could not validate credentials\",\n        headers={\"WWW-Authenticate\": \"Bearer\"},\n    )\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        username = payload.get(\"sub\")\n        if username is None:\n            raise credentials_exception\n    except InvalidTokenError:\n        raise credentials_exception\n    return {\"username\": username}"
+    },
+    {
+     "type": "text",
+     "text": "Функцията get_current_user е сърцето на защитата. Тя приема token като параметър. Depends(oauth2_scheme) казва на FastAPI да извлече стойността от заглавката Authorization и да я премахне от префикса Bearer . Ако заглавката липсва, FastAPI връща 401 преди дори да влезе във функцията.\n\nВътре във функцията декодираме токена с jwt.decode. Ако подписът е грешен или токенът е изтекъл, се хвърля InvalidTokenError. Ние го хващаме и хвърляме HTTPException с код 401. Ако всичко е наред, връщаме обект с ключа username."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/users/me\")\nasync def read_users_me(current_user: dict = Depends(get_current_user)):\n    return current_user"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "Клиентът изпраща GET /users/me със заглавка Authorization: Bearer <токен>"
+      },
+      {
+       "title": "Извличане",
+       "text": "OAuth2PasswordBearer извлича токена от заглавката"
+      },
+      {
+       "title": "Верификация",
+       "text": "get_current_user декодира и проверява подписа и срока"
+      },
+      {
+       "title": "Резултат",
+       "text": "Ако е валиден: връща {username: ...}. Ако не: връща 401"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Нека тестваме с curl. Първо трябва да имаме валиден токен. Предположим, че вече сме го получили от /login. Сега го използваме.\n\nАко изпратим заявка без заглавка, ще получим 401. Ако изпратим с грешен токен, пак 401. Ако изпратим с валиден токен, ще получим JSON с потребителското име."
+    },
+    {
+     "type": "code",
+     "text": "# Тестване с валиден токен (замени <ТОКЕН> с реалния)\ncurl -X GET \"http://localhost:8000/users/me\" \\\n     -H \"Authorization: Bearer <ТОКЕН>\""
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"username\": \"johndoe\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "За да го поправиш, трябва да добавиш Depends(get_current_user) в дефиницията на параметъра. Това казва на FastAPI: „Преди да извикаш моята функция, извикай първо get_current_user и ми предай резултата“. Ако пропуснеш Depends, логиката за автентикация изобщо не се изпълнява. Маршрутът остава отворен, но с грешен формат на входните данни. Затова винаги проверявай, че всяка функция, която искаш да се изпълни автоматично, е обвита в Depends.\n\nДруга често срещана ситуация е, когато имаш валиден токен, но все пак получаваш 401 Unauthorized. Това обикновено се дължи на невидими символи в заглавката Authorization. Ако копираш токена от браузър или документация, понякога се добавя нов ред или интервал в края. FastAPI е стриктен: очаква точно Bearer <токен>. Ако има допълнителен интервал след токена, OAuth2PasswordBearer може да не го разпознае правилно. Преди да тестваш, копирай токена внимателно и се увери, че няма скрити символи. Ако проблемът остане, провери дали не си счупил формата на заглавката в curl или в HTTP клиента си.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Depends, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\nimport jwt\nfrom jwt.exceptions import InvalidTokenError\n\napp = FastAPI()\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"/login\")\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\nasync def get_current_user(token: str = Depends(oauth2_scheme)):\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        return {\"email\": payload.get(\"sub\")}\n    except InvalidTokenError:\n        raise HTTPException(status_code=401, detail=\"Invalid token\")\n\n@app.get(\"/users/me\")\nasync def read_users_me(current_user: dict = Depends(get_current_user)):\n    return current_user",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Тестване с curl",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "curl е стандартен инструмент в командния ред, който изпраща HTTP заявки. Той е идеален за тестване на API, защото показва точно какво изпращаш и какво получаваш. В този урок ще тестваме пълния цикъл на вход с JWT: първо ще поискаш токен, после ще го използваш за достъп до защитен ресурс. Това е по-бързо и по-ясно от тестване в браузър или Postman, защото виждаш суровите HTTP заглавки."
+    },
+    {
+     "type": "text",
+     "text": "Първата стъпка е да получиш токен. Изпращаш POST заявка към ендпоинта за вход. В примера използваме /login. Трябва да изпратиш email и парола в тялото на заявката като JSON. Ако данните са верни, сървърът връща JSON обект с полето access_token. Ако паролата е грешна, получаваш статус 401 Unauthorized. Винаги проверявай статуса на отговора, преди да опиташ да използваш токена."
+    },
+    {
+     "type": "code",
+     "text": "curl -X POST http://localhost:8000/login \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"user@example.com\", \"password\": \"secret123\"}'"
+    },
+    {
+     "type": "text",
+     "text": "Ако всичко е в ред, отговорът изглежда така. Токенът е дълъг низ, започващ с eyJ. Запази този низ някъде, защото ще ти трябва за следващата заявка. Не го копирай ръчно, ако можеш да го скриптираш, но за ръчно тестване копирането е нормално. Обърни внимание, че token_type е bearer. Това е стандартът, който очаква заглавката Authorization."
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzAwMDAwMDAwfQ.abc123\",\n  \"token_type\": \"bearer\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сега имаш токена. Следващата стъпка е да го използваш. Изпращаш GET заявка към защитен маршрут, например /users/me. Ключовото нещо тук е заглавката Authorization. Тя трябва да съдържа думата Bearer, проследена от интервал, и след това самия токен. Форматът е строго Authorization: Bearer <токен>. Ако пропуснеш думата Bearer или интервала, сървърът може да не разпознае схемата и да върне 401, дори токена да е валиден."
+    },
+    {
+     "type": "code",
+     "text": "curl -X GET http://localhost:8000/users/me \\\n  -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzAwMDAwMDAwfQ.abc123\""
+    },
+    {
+     "type": "text",
+     "text": "Ако токена е валиден и не е изтекъл, сървърът връща данните за потребителя. Това доказва, че автентикацията работи. Ако получиш 401, провери дали токена не е изтекъл (exp полето) или дали не си счупил форматирането на заглавката. Честа грешка е да поставиш кавички около Bearer или токена вътре в shell командата, ако не са необходими. В Linux/Mac shell, ако токена съдържа специални символи, е по-добре да го обгръщаш с едни кавички, но тук JWT обикновено е URL-безопасен, така че двойните кавички около целия низ за -H са достатъчни."
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"email\": \"user@example.com\",\n  \"id\": 1\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ако искаш да тестваш грешен сценарий, изпрати заявка без заглавка Authorization. Сървърът трябва да върне 401. Това е важно, защото показва, че маршрутът наистина е защитен. Ако получиш 200 OK без токен, значи защитата не работи и всеки може да види данните. Това е критичен баг."
+    },
+    {
+     "type": "code",
+     "text": "curl -X GET http://localhost:8000/users/me"
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer\n{\n  \"detail\": \"Could not validate credentials\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "При тестване с curl често се сблъскваш с проблем, който не е в кода, а в начина, по който shell-ът интерпретира командата. Ако копираш токена от отговора на браузъра или от друг източник, той може да съдържа невидими символи или да бъде обграден с кавички, които не са част от самия токен. Когато впишеш този низ в заглавката Authorization, сървърът го приема като валиден формат, но при декодиране открива, че Base64 низът е счупен. Това води до грешка 401, въпреки че логически токенът изглежда правилен.\n\nЗа да избегнеш това, винаги копирай само чистия низ между кавичките в JSON отговора. В Linux и macOS shell, ако използваш двойни кавички за стойността на заглавката, увери се, че няма допълнителни кавички вътре. Например, ако напишеш -H \"Authorization: Bearer \"eyJ...\"\", shell-ът ще премахне външните кавички, но ако вътре има още такива, те остават като част от стойността. По-сигурният подход е да използваш едни кавички за целия аргумент на -H, ако токенът не съдържа специални символи, или да го поставиш в променлива на средата преди да изпратиш заявката.\n\nЕдин по-удобен начин за тестване е да скриптираш процеса. Вместо да копираш ръчно дългия токен, можеш да извлечеш стойността на access_token от JSON отговора с помощта на jq. Това е инструмент за обработка на JSON в командния ред. Инсталирай го, ако не го имаш, и използвай го за автоматично извличане на стойността. Така избягваш човешки грешки при копирането и гарантираш, че изпращаш точно това, което сървърът е върнал.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "# Инсталиране на jq (ако липсва)\n# sudo apt install jq  (Debian/Ubuntu)\n# brew install jq      (macOS)\n\n# Получаване на токена и съхранение в променлива\nTOKEN=$(curl -s -X POST http://localhost:8000/login \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"user@example.com\", \"password\": \"secret123\"}' | jq -r '.access_token')\n\necho \"Получен токен: $TOKEN\"\n\n# Използване на променливата в следващата заявка\ncurl -X GET http://localhost:8000/users/me \\\n  -H \"Authorization: Bearer $TOKEN\"",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Получен токен: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzAwMDAwMDAwfQ.abc123\n{\n  \"username\": \"user@example.com\"\n}",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Използвай jq за автоматично извличане на access_token от JSON отговора.",
+      "Съхранявай токена в shell променлива, за да избегнеш ръчно копиране.",
+      "Проверявай дали променливата не е празна преди да я използваш в заглавката.",
+      "Ако получаваш 401, отпечатай стойността на променливата с echo, за да видиш дали има скрити символи."
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Безопасност и най-добри практики",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Безопасността на JWT токена зависи от три основни фактора: тайният ключ, срокът на валидност и начина, по който се пренася. Ако някой от тях е слаб, цялата система е уязвима. Първото и най-важно правило е тайният ключ (SECRET_KEY) да не е част от кода. Ако го оставиш в Python файла, всеки, който види кода, може да генерира валидни токени. Ключът трябва да бъде дълга, случайна низ от поне 32 байта. В Python можеш да го генерираш с os.urandom(32).hex(). Съхранявай го в променлива на средата, например в .env файла. Така кодът и ключът са отделени."
+    },
+    {
+     "type": "code",
+     "text": "import os\n\n# Лошо: ключът е в кода\n# SECRET_KEY = \"my-secret-key\"\n\n# Добре: ключът е от средата\nSECRET_KEY = os.getenv(\"JWT_SECRET_KEY\")\nif not SECRET_KEY:\n    raise ValueError(\"JWT_SECRET_KEY не е зададен\")"
+    },
+    {
+     "type": "code",
+     "text": "import datetime\nimport jwt\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\ndef create_token(user_id: int):\n    expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=15)\n    payload = {\"sub\": str(user_id), \"exp\": expire}\n    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)"
+    },
+    {
+     "type": "text",
+     "text": "Трето правило: пренасянето по мрежата. JWT токените не са шифровани, а само подписани. Това означава, че всеки, който види токена по мрежата, може да го прочете. Затова е критично да използваш HTTPS. Без HTTPS, токенът пътува в чист текст и може да бъде откраднат. Винаги проверявай дали сървърът ти слуша на https://, а не на http://. Освен това, не съхранявай токена в localStorage на frontend-а, ако можеш да избягаш, защото е уязвим на XSS атаки. По-добре е да го държиш в httpOnly cookie или в паметта на браузъра."
+    },
+    {
+     "type": "text",
+     "text": "Честа грешка е да забравяш да проверяваш алгоритъма при декодиране. Ако не посочиш algorithms=[\"HS256\"], PyJWT може да приеме и други алгоритми, което води до атака на алгоритъма. Винаги ограничавай списъка с допустими алгоритми. Друга грешка е да използваш jwt.decode без try-except блок. Ако токенът е изтекъл или е сгрешен, ще получиш изключение InvalidTokenError. Ако не го хванеш, сървърът ще върне 500 Internal Server Error вместо 401 Unauthorized. Това е лош опит за потребителя и разкрива вътрешни детайли."
+    },
+    {
+     "type": "code",
+     "text": "from jwt.exceptions import InvalidTokenError\n\ndef verify_token(token: str) -> str:\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        return payload.get(\"sub\")\n    except InvalidTokenError:\n        return None"
+    },
+    {
+     "type": "text",
+     "text": "За да избегнеш това, ключът трябва да идва от външен източник, който не се комитва в кода. Стандартният подход е да използваш променлива на средата. В Python можеш да я прочетеш с os.getenv(\"JWT_SECRET_KEY\"). Ако променливата не е зададена, функцията връща None. Ако оставиш ключа да бъде None, jwt.encode ще хвърли грешка при изпълнение. Затова е важно да провериш стойността веднага след четенето. Ако липсва, хвърли изключение, което спира сървъра. Така ще знаеш веднага, че конфигурацията е счупена, вместо да работиш с празен или слаб ключ.\n\nВтората важна подробност е дължината на ключа. Ключът трябва да бъде достатъчно дълъг, за да е устойчив на brute force атаки. За алгоритъм HS256, който използва HMAC-SHA256, препоръчителната дължина е поне 32 байта (256 бита). Ако използваш по-кратък ключ, например 8 символа, пространството от възможни стойности е малко и атаката може да го отгатне бързо. В Python можеш да генерираш такъв ключ с os.urandom(32).hex(). Това създава случайна низ от 64 шестнадесетични символа. Тази низ е достатъчно сложна и случайна, за да е безопасна.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Токенът е генериран успешно.\nДължина на ключа: 64 символа",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо е по-безопасно ключът да е в променлива на средата, отколкото в кода?",
+       "a": "Защото променливите на средата не се комитват в Git и не се виждат в източния код. Ако някой види кода, той вижда само името на променливата, а не стойността ѝ. Така ключът остава скрит от тези, които имат достъп само до кода."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "При работа с JWT и FastAPI има няколко конкретни места, където кодът изглежда правилно, но при изпълнение дава грешен резултат или оставя дупка в сигурността. Тук разглеждаме четири най-чести грешки. Първата е забравянето на полето exp в payload-а. Ако не зададеш срок на валидност, токенът остава валиден завинаги. Това означава, че ако някой го открадне, той може да го използва безкрайно. Винаги добавяй exp с конкретна стойност, например 15 минути. Използвай datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=15). Ако изпуснеш това, jwt.decode няма да хвърли грешка веднага, но логиката на автентикацията е счупена."
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"my-secret-key\"\nALGORITHM = \"HS256\"\n\n# ГРЕШКА: липсва exp\ndata = {\"sub\": \"user@example.com\"}\ntoken = jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM)\nprint(token)"
+    },
+    {
+     "type": "text",
+     "text": "Втората грешка е съхранението на SECRET_KEY в кода. Ако ключът е фиксиран във файла, всеки, който види кода, може да генерира валидни токени. Ключът трябва да е дълъг (минимум 32 байта) и да идва от променлива на средата. В Python използвай os.environ.get(\"JWT_SECRET_KEY\"). Ако променливата липсва, сървърът трябва да падне с грешка, вместо да работи с празен ключ. Слаб ключ, например \"123456\", позволява бързо разкриване на подписването чрез brute force атаки."
+    },
+    {
+     "type": "code",
+     "text": "import os\n\n# ДОБРЕ: четене от средата\nSECRET_KEY = os.environ.get(\"JWT_SECRET_KEY\")\nif not SECRET_KEY:\n    raise RuntimeError(\"JWT_SECRET_KEY is not set\")"
+    },
+    {
+     "type": "text",
+     "text": "Третата грешка е липсата на обработка на изключенията при декодиране. Функцията jwt.decode хвърля InvalidTokenError, ако токенът е изтекъл или подписът не съвпада. Ако не хванеш това изключение с try-except, FastAPI ще върне 500 Internal Server Error вместо 401 Unauthorized. Клиентът очаква 401, за да знае, че трябва да се впише отново. 500 грешка показва, че сървърът е счупен, а не че потребителят е неавтентикиран. Винаги хващай InvalidTokenError и връщай HTTPException с код 401."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import HTTPException, status\nfrom jwt.exceptions import InvalidTokenError\n\ndef verify_token(token: str):\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        return payload\n    except InvalidTokenError:\n        raise HTTPException(\n            status_code=status.HTTP_401_UNAUTHORIZED,\n            detail=\"Invalid token\",\n            headers={\"WWW-Authenticate\": \"Bearer\"}\n        )"
+    },
+    {
+     "type": "text",
+     "text": "Четвъртата грешка е неправилното извличане на токена от заглавката. Много начинаещи опитват да четат request.headers[\"Authorization\"] директно и забравят, че стойността започва с \"Bearer \". Ако не премахнеш тази дума, jwt.decode ще се опита да декодира \"Bearer eyJ...\" и ще хвърли грешка. Използвай OAuth2PasswordBearer от FastAPI. Тя автоматично извлича само частта след \"Bearer \" и връща чистия токен. Ако заглавката липсва, тя хвърля HTTPException с код 401, което е правилното поведение."
+    },
+    {
+     "type": "text",
+     "text": "Но има и по-субтилна грешка, която не се вижда веднага. Тя се случва, когато използваш jwt.decode и не посочиш параметъра algorithms. Ако не го посочиш, PyJWT по подразбиране приема всички валидни алгоритми, включително HS256, HS384 и HS512. Това изглежда безобидно, но крие риск. Ако някой атакуващ знае, че използваш HS256, той може да генерира токен с HS256. Но ако не ограничиш списъка, той може да опита да използва по-слаб алгоритъм или дори none, ако библиотеката го позволи. Винаги трябва да посочиш algorithms=[\"HS256\"] при декодиране. Това казва на PyJWT да приема само този конкретен алгоритъм. Ако токена е подписан с друг, ще получиш InvalidAlgorithmError, което е подклас на InvalidTokenError. Така защитата е по-строга.\n\nДруга често срещана грешка е да използваш datetime.datetime.utcnow() вместо datetime.datetime.now(datetime.UTC). utcnow() връща наивен datetime обект, който не знае за часовия пояс. Ако сървърът ти работи в UTC, няма проблем. Но ако работи в друг часов пояс, timestamp-ът може да е грешен. datetime.datetime.now(datetime.UTC) връща осъзнат обект, който винаги е в UTC. Това е по-сигурно. Винаги използвай UTC за JWT токени, защото времето е глобално. Ако смесваш часови поясове, срокът на валидност може да бъде по-кратък или по-дълъг от очакваното.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# ГРЕШКА: не посочваме algorithms\ntoken = jwt.encode({\"sub\": \"user1\"}, SECRET_KEY, algorithm=ALGORITHM)\n\ntry:\n    # Ако не посочим algorithms, PyJWT приема всички\n    payload = jwt.decode(token, SECRET_KEY)\n    print(\"Успешно декодиране без ограничение на алгоритъма\")\nexcept jwt.InvalidTokenError as e:\n    print(f\"Грешка: {e}\")\n\n# ДОБРЕ: посочваме algorithms\ntry:\n    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(\"Успешно декодиране с ограничение на алгоритъма\")\nexcept jwt.InvalidTokenError as e:\n    print(f\"Грешка: {e}\")",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Обобщение и следващи стъпки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В този урок изградихме механизъм за вход, който не разчита на сесии в сървъра. Вместо това използваме JWT токени. Това е съществена разлика. При сесиите сървърът трябва да помни кой е вписан. При JWT сървърът просто проверява подписа на токена. Това прави системата stateless. Няма нужда от база данни за сесии. Няма нужда от Redis или Memcached за запазване на състояние. Сървърът може да се мащабира хоризонтално без синхронизация на сесии между инстанциите."
+    },
+    {
+     "type": "text",
+     "text": "Структурата на JWT е фиксирана. Токенът се състои от три части, разделени с точка. Първата част е Header. Тя съдържа алгоритъма за подписване, обикновено HS256. Втората част е Payload. Тя съдържа данните за потребителя, като sub (subject) и exp (expiration). Третата част е Signature. Тя е криптографски хеш, изчислен от Header и Payload с тайния ключ. Ако някой промени Payload, Signature вече няма да съвпада. Сървърът ще отхвърли токена. Това гарантира целостта на данните."
+    },
+    {
+     "type": "text",
+     "text": "Срокът на валидност е критичен. Полето exp в Payload определя кога токенът изтича. Ако не зададем exp, токенът е валиден завинаги. Това е риск. Ако потребителят загуби токена, той може да се използва безкрайно. Затова задаваме кратък срок, например 15 минути. След изтичане на срока, jwt.decode хвърля изключение ExpiredSignatureError. Ние го хващаме и връщаме 401 Unauthorized. Потребителят трябва да се впише отново или да използва refresh токен."
+    },
+    {
+     "type": "text",
+     "text": "Верификацията става с jwt.decode. Тази функция проверява подписа и срока на валидност. Ако нещо не е в ред, хвърля изключение. Ние трябва да хванем InvalidTokenError. Това включва ExpiredSignatureError, InvalidSignatureError и други. Ако не хванем изключението, FastAPI ще върне 500 Internal Server Error. Това е грешка. Потребителят трябва да види 401, за да разбере, че трябва да се впише отново. След успешна верификация извличаме sub от payload-а. Това е идентификаторът на потребителя."
+    },
+    {
+     "type": "text",
+     "text": "Интеграцията с FastAPI използва dependency injection. Създаваме обект от класа OAuth2PasswordBearer. Той автоматично извлича токена от заглавката Authorization. Форматът на заглавката е Bearer <токен>. Ако заглавката липсва, FastAPI връща 401. Ако заглавката е в лош формат, FastAPI връща 401. Ние не трябва да четем заглавката ръчно. OAuth2PasswordBearer го прави за нас. Това е чист код. Логиката за автентикация е отделена от бизнес логиката."
+    },
+    {
+     "type": "text",
+     "text": "Ендпоинтът за вход проверява данните. Ние приемаме email и парола. Търсим потребителя в базата данни. Ако не го намерим, връщаме 401. Ако го намерим, проверяваме паролата. Паролата е хеширана с Argon2. Използваме pwdlib за хеширане и верификация. Ако паролата е грешна, връщаме 401. Ако е вярна, генерираме JWT токен. В payload-а слагаме sub (email на потребителя) и exp (времето + 15 минути). Връщаме JSON обект с access_token и token_type."
+    },
+    {
+     "type": "text",
+     "text": "В обобщението споменахме, че JWT е stateless. Това означава, че сървърът не съхранява нищо в паметта или базата данни за текущите сесии. Всяка заявка е независима. Сървърът получава токена, проверява го и го забравя. Това е фундаментална разлика от традиционните сесии, където сървърът трябва да държи списък с активни потребители. Ако имаш два сървъра, които работят едновременно, и потребителят изпрати заявка към първия, а после към втория, вторият не знае, че първият вече е проверил паролата. С JWT това не е проблем. Токенът е подписан с общ тайен ключ. Всеки сървър, който знае този ключ, може да валидира токена независимо. Това позволява лесно мащабиране. Можеш да добавиш нови сървъри без нужда да синхронизираш сесии между тях.\n\nВажно е да разбереш разликата между шифроване и подписване. JWT не е шифрован. Данните в Payload са видими за всеки, който има токена. Те са Base64 кодирани, което е просто кодиране, а не криптиране. Ако някой открадне токена, той може да го декодира и да види email-а, ID-то и срока на валидност. Това не е проблем, ако тези данни не са чувствителни. Но не слагай парола в Payload. Подписът гарантира, че данните не са променени. Ако някой промени email-а в Payload, подписът вече няма да съвпада и сървърът ще отхвърли токена. Това е механизъм за целост, а не за поверителност.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# Генерираме токен с срок 15 минути\nexpire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=15)\npayload = {\"sub\": \"user@example.com\", \"exp\": expire}\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n\n# Проверяваме токена\ntry:\n    decoded = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(\"Токенът е валиден\")\nexcept jwt.ExpiredSignatureError:\n    print(\"Токенът е изтекъл\")",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо JWT не трябва да съдържа чувствителни данни като парола?",
+       "a": "Защото JWT е Base64 кодиран, а не шифрован. Данните в Payload са видими за всеки, който има токена. Ако слагаш парола, тя може да бъде лесно декодирана и прочетена."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Практическа задача",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тази задача ти дава пълния контрол върху автентикацията. Ще създадеш ендпоинт POST /login, който проверява данните от база данни и връща JWT токен. Ще добавиш и защитен маршрут GET /me, който работи само с валиден токен. Това е реалният сценарий, който се среща в 90% от backend проектите. Не използваме сесии, а токени, защото сървърът не трябва да помни кой е кой. Всичко е в токена."
+    },
+    {
+     "type": "text",
+     "text": "Първо, увери се, че имаш инсталирани нужните библиотеки. Ако не ги имаш, пусни тази команда в терминала. Тя инсталира PyJWT за токени и pwdlib за хеширане на пароли. Ако вече си правил урок за регистрация, вероятно ги имаш, но е добре да провериш."
+    },
+    {
+     "type": "code",
+     "text": "pip install PyJWT pwdlib"
+    },
+    {
+     "type": "text",
+     "text": "Сега отвори файла main.py. В горната част, след импортите, добави константите за токена. SECRET_KEY трябва да е дълга и случайна. За учебни цели използваме тази, но в реален проект я генерирай с secrets.token_hex(32). Алгоритъмът е HS256, стандартен за симетрично подписване."
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\nfrom pwdlib import PasswordHash\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\npassword_hash = PasswordHash.recommended()"
+    },
+    {
+     "type": "text",
+     "text": "Следващата стъпка е функцията за създаване на токен. Тя приема данни и срок на валидност. Ако не подадеш срок, по подразбиране е 30 минути. Това е важно: токеновете не трябва да са вечни. Функцията добавя полето exp в payload-а. Това е времето, след което токеновът става невалиден."
+    },
+    {
+     "type": "code",
+     "text": "def create_access_token(data: dict, expires_delta: datetime.timedelta | None = None):\n    to_encode = data.copy()\n    if expires_delta:\n        expire = datetime.datetime.now(datetime.UTC) + expires_delta\n    else:\n        expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)\n    to_encode.update({\"exp\": expire})\n    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)"
+    },
+    {
+     "type": "text",
+     "text": "Сега пишем ендпоинта за вход. Той приема email и password. Търси потребителя в базата данни по email. Ако не го намери, връща 401. Ако го намери, проверява паролата с password_hash.verify. Ако паролата е грешна, пак 401. Ако е вярна, генерира токен с sub = user.email и го връща."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass LoginRequest(BaseModel):\n    email: str\n    password: str\n\n@app.post(\"/login\")\nasync def login(request: LoginRequest):\n    # Тук трябва да имаш достъп до сесията на базата данни\n    # За примера приемаме, че имаш функция get_user_by_email\n    user = get_user_by_email(request.email) \n    if not user:\n        raise HTTPException(status_code=401, detail=\"Incorrect email or password\")\n    if not password_hash.verify(request.password, user.hashed_password):\n        raise HTTPException(status_code=401, detail=\"Incorrect email or password\")\n    token = create_access_token({\"sub\": user.email})\n    return {\"access_token\": token, \"token_type\": \"bearer\"}"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/me\")\nasync def read_me(current_user: str = Depends(get_current_user)):\n    return {\"email\": current_user}"
+    },
+    {
+     "type": "text",
+     "text": "В практичната задача по-горе използваме функция get_user_by_email, която не е дефинирана в кода. Това е често срещан проблем при прехода от теория към реален код. Трябва да имаш реален достъп до базата данни, за да намериш потребителя. В нашия случай, където вече имаме SQLAlchemy сесия, трябва да я подадем като зависимост. Ако не го направиш, функцията няма да може да изпълни заявката към таблицата users.\n\nСледващата стъпка е да дефинираме тази функция. Тя приема сесията на базата данни и email адреса. Използваме select за изграждане на заявката и first за вземане на първия резултат. Ако потребителят не съществува, функцията връща None. Това е стандартният начин за работа с ORM в Python. Не забравяй да импортираш select от sqlalchemy, ако не го имаш вече.\n\nСлед като имаш тази функция, трябва да я интегрираш в ендпоинта за вход. В FastAPI това става чрез Depends. Добавяме параметър db: Session = Depends(get_db) във функцията login. След това извикваме get_user_by_email(db, request.email). Ако резултатът е None, хвърляме грешка 401. Ако е намерен, проверяваме паролата. Това е пълният цикъл: от HTTP заявка до база данни и обратно.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import select\nfrom sqlalchemy.orm import Session\nfrom fastapi import Depends\n\n# Предположение: имаш дефиниран модел User и функция get_db\ndef get_user_by_email(db: Session, email: str):\n    stmt = select(User).where(User.email == email)\n    return db.execute(stmt).first()",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Сега ще тестваме пълния поток. Първо, увери се, че имаш регистриран потребител в базата данни. Ако не, използвай ендпоинта за регистрация, който вече имаш. След това изпрати POST заявка към /login с правилните данни. Ако всичко е наред, ще получиш JSON обект с access_token. Копирай този токен.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "# 1. Вход\ncurl -X POST http://localhost:8000/login \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"test@example.com\", \"password\": \"123456\"}'\n\n# 2. Използване на токена (замени <TOKEN> с реалния)\ncurl -X GET http://localhost:8000/me \\\n  -H \"Authorization: Bearer <TOKEN>\"",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Най-важното накратко",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "1. POST /login (email, парола) → сървърът проверява\n2. ← отговор: токен (JWT)\n3. Всяка следваща заявка: Authorization: Bearer <токен>"
+    },
+    {
+     "type": "code",
+     "text": "import jwt, datetime\ntoken = jwt.encode({\"sub\": user.email,\n                    \"exp\": datetime.datetime.utcnow() + datetime.timedelta(hours=8)},\n                   SECRET_KEY, algorithm=\"HS256\")"
+    },
+    {
+     "type": "text",
+     "text": "В горния код използваме datetime.datetime.utcnow(), но в по-новите версии на Python този метод е маркиран като остарял (deprecated). По-добре е винаги да използваме datetime.datetime.now(datetime.UTC). Това гарантира, че работим с осъзнат часов пояс (timezone-aware), което е критично за правилното изчисляване на срока на валидност. Ако сървърът ти работи в часов пояс, различен от UTC, и използваш utcnow(), може да получиш неточности при сравняване на времето.\n\nДруга важна детайл е формата на отговора. В примера връщаме access_token и token_type. Това е стандартът за OAuth2. Клиентът очаква точно тези имена на полетата. Ако ги назовеш access_token и type, или token и bearer, клиентът може да не ги разпознае. Винаги следвай конвенцията: access_token за самия токен и token_type със стойност bearer (малки букви). Това е задължително за съвместимост с клиентите, които използват стандартни библиотеки за HTTP заявки.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# Грешен начин: наивен datetime без часов пояс\n# expire = datetime.datetime.utcnow() + datetime.timedelta(hours=8)\n\n# Правилен начин: осъзнат datetime с UTC\nexpire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=8)\n\ntoken = jwt.encode({\"sub\": \"user@example.com\", \"exp\": expire}, SECRET_KEY, algorithm=ALGORITHM)\nprint(token)",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Преговорът по темата „Вход с JWT токен“ изисква точност в трите ключови аспекта: структурата на токена, механизма за верификация и интеграцията с FastAPI. JWT (JSON Web Token) не е шифрован, а подписан. Това означава, че данните в payload-а са видими за всеки, но само този, който притежава тайния ключ (SECRET_KEY), може да промени подписа успешно. Ако някой промени payload-а, подписът вече не съвпада и сървърът отхвърля токена.\n\nСтруктурата на JWT винаги се състои от три части, разделени с точка. Първата е Header, която съдържа алгоритъма (напр. HS256). Втората е Payload, където стоят данните като sub (идентификатор) и exp (срок на валидност). Третата е Signature, криптографският отпечатък. При генериране на токен в Python използваме jwt.encode. Първият аргумент е dict с данните, вторият е SECRET_KEY, а третият е алгоритъмът. Ако забравите да добавите exp, токенът е валиден вечно, което е риск за сигурността.\n\nПри верификация използваме jwt.decode. Тази функция проверява подписа и срока. Ако токенът е изтекъл или подписът е грешен, се хвърля изключение InvalidTokenError. Винаги трябва да хващате това изключение с try-except блок. Ако не го направите, сървърът ще върне 500 Internal Server Error вместо 401 Unauthorized. В FastAPI използваме OAuth2PasswordBearer за автоматично извличане на токена от заглавката Authorization. Тази зависимост (dependency) се подава във функцията get_current_user. Ако токенът липсва или е невалиден, връщаме HTTPException с код 401 и заглавка WWW-Authenticate: Bearer."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "SECRET_KEY трябва да бъде дълга случайна низ, съхранявана в променлива на средата, а не в кода.",
+      "Паролите се хешират с Argon2 или bcrypt, никога не се съхраняват в чист текст.",
+      "Срокът на валидност на access токена трябва да бъде кратък (15-30 минути).",
+      "При грешна парола или липса на потребител, статусният код е винаги 401 Unauthorized.",
+      "Защитените маршрути използват Depends(get_current_user) за проверка на автентикацията."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\nfrom fastapi import HTTPException, status\nfrom jwt.exceptions import InvalidTokenError\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\ndef create_token(data: dict):\n    to_encode = data.copy()\n    expire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)\n    to_encode.update({\"exp\": expire})\n    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)\n\ndef verify_token(token: str):\n    try:\n        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n        return payload.get(\"sub\")\n    except InvalidTokenError:\n        raise HTTPException(\n            status_code=status.HTTP_401_UNAUTHORIZED,\n            detail=\"Could not validate credentials\",\n            headers={\"WWW-Authenticate\": \"Bearer\"}\n        )"
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"test-key-123456789012345678901234567890\"\nALGORITHM = \"HS256\"\n\n# Генерираме токен с срок 15 минути\nexpire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=15)\npayload = {\"sub\": \"user@example.com\", \"exp\": expire}\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n\n# Симулираме изтичане на срока\ntry:\n    # Проверяваме с по-стар ключ или грешен алгоритъм\n    jwt.decode(token, \"wrong-key\", algorithms=[ALGORITHM])\nexcept jwt.InvalidSignatureError:\n    print(\"Грешен ключ: токенът е отхвърлен\")\n\n# Проверяваме с валиден ключ\npayload_decoded = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\nprint(f\"Валиден токен: {payload_decoded['sub']}\")",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Грешен ключ: токенът е отхвърлен\nВалиден токен: user@example.com",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"test-key-123456789012345678901234567890\"\nALGORITHM = \"HS256\"\n\n# Генерираме токен с срок 15 минути\nexpire = datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=15)\npayload = {\"sub\": \"user@example.com\", \"exp\": expire}\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n\n# Симулираме изтичане на срока\ntry:\n    # Проверяваме с по-стар ключ или грешен алгоритъм\n    jwt.decode(token, \"wrong-key\", algorithms=[ALGORITHM])\nexcept jwt.InvalidSignatureError:\n    print(\"Грешен ключ: токенът е отхвърлен\")\n\n# Проверяваме с валиден ключ\npayload_decoded = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\nprint(f\"Валиден токен: {payload_decoded['sub']}\")",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Грешен ключ: токенът е отхвърлен\nВалиден токен: user@example.com",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо е важно да посочиш algorithms=[\"HS256\"] при jwt.decode?",
+       "a": "За да предотвратиш атаки, при които атаката сменя алгоритъма в заглавката на по-слаб или различен. Ако не го фиксираш, PyJWT може да приеме токен, подписан с друг алгоритъм, ако ключът съвпада."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  }
+ ],
+ "task": "Направи POST /login, който връща JWT при правилна парола и 401 при грешна."
+}
