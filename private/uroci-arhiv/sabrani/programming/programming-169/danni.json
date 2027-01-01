@@ -1,0 +1,66 @@
+{
+ "id": "programming-169",
+ "title": "Практикум: каталог с пагинация",
+ "course": "programming",
+ "words": 1079,
+ "why": "",
+ "sources": [
+  {
+   "title": "URLSearchParams: URLSearchParams() constructor - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/URLSearchParams",
+   "used": true
+  },
+  {
+   "title": "Getting Started with React Query and TypeScript",
+   "url": "https://carlrippon.com/getting-started-with-react-query-and-typescript/",
+   "used": true
+  },
+  {
+   "title": "How to Implement pagination on API Endpoint Using Nodejs and TypeScript - DEV Community",
+   "url": "https://dev.to/emmabase/how-to-implement-pagination-on-api-endpoint-using-nodejs-and-typescript-43e5",
+   "used": true
+  },
+  {
+   "title": "Medium",
+   "url": "https://medium.com/@ikris/mastering-pagination-with-fetchpaginateddata-a-typescript-guide-364630110f77",
+   "used": true
+  },
+  {
+   "title": "REST API Pagination in TypeScript: O(n) Time",
+   "url": "https://nexusbro.com/learn/rest-api-pagination-typescript",
+   "used": false
+  },
+  {
+   "title": "Using React Query with TypeScript - DEV Community",
+   "url": "https://dev.to/olabisi09/using-react-query-with-typescript-16h5",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "bookshelf",
+   "caption": "Полица с книги, подредени по ред, което визуализира последователността на страниците в каталога.",
+   "search": "Bookshelf",
+   "by": "Marie-Lan Nguyen",
+   "lic": "CC BY 2.0 fr",
+   "page": "https://commons.wikimedia.org/wiki/File:Rayonnages_Bibliotheque_Mazarine_Paris_n2.jpg"
+  },
+  {
+   "id": "file-folder",
+   "caption": "Папка с документи, символизираща филтрирането на данни по категории.",
+   "search": "File folder",
+   "by": "Rico Heil ( silmaril )",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Schnellhefter_Kunststoff.jpg"
+  },
+  {
+   "id": "numbered-sticker",
+   "caption": "Етикет с номер, който показва идентификатора на конкретна страница или елемент.",
+   "search": "Numbered sticker",
+   "by": "bdesham 's mother",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Street_sign_at_corner_of_Fifth_Avenue_and_E_57th_Street_in_NYC.jpg"
+  }
+ ],
+ "sentences": []
+}

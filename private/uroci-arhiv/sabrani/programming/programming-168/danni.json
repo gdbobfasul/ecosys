@@ -1,0 +1,58 @@
+{
+ "id": "programming-168",
+ "title": "Практикум: API клиент на TypeScript",
+ "course": "programming",
+ "words": 855,
+ "why": "",
+ "sources": [
+  {
+   "title": "Using the Fetch API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+   "used": true
+  },
+  {
+   "title": "How to Use Fetch in TypeScript ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/typescript/how-to-use-fetch-in-typescript/",
+   "used": true
+  },
+  {
+   "title": "TypeScript: Typing fetch() Responses",
+   "url": "https://learn.programmingline.com/learn/ts/ts-fetch-typing",
+   "used": true
+  },
+  {
+   "title": "TypeScript",
+   "url": "https://en.wikipedia.org/wiki/TypeScript",
+   "used": false
+  },
+  {
+   "title": "type",
+   "url": "https://en.wiktionary.org/wiki/type",
+   "used": false
+  },
+  {
+   "title": "GitHub - andredesousa/typescript-best-practices: This is a guideline of best practices that you can apply to your TypeScript project. · GitHub",
+   "url": "https://github.com/andredesousa/typescript-best-practices",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "sorting-tray",
+   "caption": "Сортировъчна тавна с отделени отделения, илюстрираща как типизацията разделя данните в правилните категории.",
+   "search": "Sorting tray",
+   "by": "KVDP ( talk )",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Horticulture_Tray3.jpg"
+  },
+  {
+   "id": "envelope",
+   "caption": "Печатен плик, символизиращ структурата на HTTP отговора, който клиентът разпознава и обработва.",
+   "search": "Envelope",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Envelope_-_Boonville_Address-000.jpg"
+  }
+ ],
+ "sentences": []
+}

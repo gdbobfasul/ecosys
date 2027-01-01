@@ -1,0 +1,66 @@
+{
+ "id": "programming-174",
+ "title": "Събития и форми",
+ "course": "programming",
+ "words": 1270,
+ "why": "",
+ "sources": [
+  {
+   "title": "JavaScript Form Validation",
+   "url": "https://www.w3schools.com/js/js_validation.asp",
+   "used": false
+  },
+  {
+   "title": "<input> HTML input element - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input",
+   "used": true
+  },
+  {
+   "title": "React Forms: Best Practices for 2026 (with Formik) | daily.dev",
+   "url": "https://daily.dev/blog/form-on-react-best-practices/",
+   "used": true
+  },
+  {
+   "title": "React Controlled vs Uncontrolled inputs",
+   "url": "https://stackoverflow.com/questions/36586835/react-controlled-vs-uncontrolled-inputs",
+   "used": true
+  },
+  {
+   "title": "JavaScript Form Validation",
+   "url": "https://www.w3schools.com/JS//js_validation.asp",
+   "used": false
+  },
+  {
+   "title": "<kbd> HTML keyboard input element - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/kbd",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "filling-station",
+   "caption": "Контролирано поле като горивна помпа – показва точно колко гориво е влято в реално време.",
+   "search": "Fuel pump",
+   "by": "Anthony Inswasty",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gas_pump_display,_Jacksonville,_FL.jpg"
+  },
+  {
+   "id": "bank-teller",
+   "caption": "Банков служител проверява данните в формата – аналогия на валидацията преди изпращане.",
+   "search": "Bank teller",
+   "by": "Melwinsy",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bank_Muamalat.JPG"
+  },
+  {
+   "id": "envelope",
+   "caption": "Печатен конверт с адрес – визуализация на структурата на данните, които се изпращат.",
+   "search": "Envelope",
+   "by": "Kjartanisk",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Frontside_of_envelope_from_1841.jpg"
+  }
+ ],
+ "sentences": []
+}

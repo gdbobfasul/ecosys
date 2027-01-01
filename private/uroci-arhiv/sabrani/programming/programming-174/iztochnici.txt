@@ -1,0 +1,6 @@
+- JavaScript Form Validation  https://www.w3schools.com/js/js_validation.asp
++ <input> HTML input element - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input
++ React Forms: Best Practices for 2026 (with Formik) | daily.dev  https://daily.dev/blog/form-on-react-best-practices/
++ React Controlled vs Uncontrolled inputs  https://stackoverflow.com/questions/36586835/react-controlled-vs-uncontrolled-inputs
+- JavaScript Form Validation  https://www.w3schools.com/JS//js_validation.asp
+- <kbd> HTML keyboard input element - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/kbd

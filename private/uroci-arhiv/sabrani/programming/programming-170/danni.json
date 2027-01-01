@@ -1,0 +1,66 @@
+{
+ "id": "programming-170",
+ "title": "Защо React",
+ "course": "programming",
+ "words": 1108,
+ "why": "",
+ "sources": [
+  {
+   "title": "What is a Component Library? When to Build Your Own and When to Use Someone Else's",
+   "url": "https://www.freecodecamp.org/news/what-is-a-component-library-when-to-build-your-own",
+   "used": true
+  },
+  {
+   "title": "JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+   "used": false
+  },
+  {
+   "title": "What is a Component Library?",
+   "url": "https://www.uxpin.com/studio/blog/ui-component-library/",
+   "used": true
+  },
+  {
+   "title": "Medium",
+   "url": "https://medium.com/@vijendrapro22/angular-vs-react-vs-vue-2024-a-comprehensive-comparison-d3621d1c9234",
+   "used": true
+  },
+  {
+   "title": "What Is A Component Library? Why Use Them & Examples | Pioneer UI",
+   "url": "https://www.pioneerui.com/docs/what-is-a-component-library",
+   "used": true
+  },
+  {
+   "title": "JavaScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/JavaScript",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "building-blocks",
+   "caption": "Сглобяеми кубчета, които илюстрират как React позволява съставянето на сложни интерфейси от прости, повторими компоненти.",
+   "search": "Building blocks",
+   "by": "Arne Hückelheim",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:LegoSpritzgussDetail.JPG"
+  },
+  {
+   "id": "lego",
+   "caption": "Класически конструктор, демонстриращ принципа на модуларност и многократна употреба на елементи в софтуера.",
+   "search": "Lego",
+   "by": "Christian Ursilva from København, Danmark",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lego_%26_Lego_Duplo_by_Christian_Ursilva.jpg"
+  },
+  {
+   "id": "jigsaw-puzzle",
+   "caption": "Сглобяване на отделни части в цялостна картина, аналогично на свързването на различни React компоненти в приложение.",
+   "search": "Jigsaw puzzle",
+   "by": "Puzzle_Krypt.jpg : Muns derivative work: Schlurcher ( talk )",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Puzzle_Krypt-2.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,58 @@
+{
+ "id": "programming-175",
+ "title": "Списъци и ключове",
+ "course": "programming",
+ "words": 989,
+ "why": "",
+ "sources": [
+  {
+   "title": "Rendering Lists – React",
+   "url": "https://react.dev/learn/rendering-lists",
+   "used": true
+  },
+  {
+   "title": "React (software)",
+   "url": "https://en.wikipedia.org/wiki/React_%28software%29",
+   "used": false
+  },
+  {
+   "title": "ReactJS and creating ‘object of objects’ using state hooks?",
+   "url": "https://stackoverflow.com/questions/74178900/reactjs-and-creating-object-of-objects-using-state-hooks",
+   "used": false
+  },
+  {
+   "title": "Understanding Mutable vs. Immutable Data in React and Their Impact on Rendering - DEV Community",
+   "url": "https://dev.to/muthuraja_r/understanding-mutable-vs-immutable-data-in-react-and-their-impact-on-rendering-ldc",
+   "used": true
+  },
+  {
+   "title": "ReactJS Keys - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/reactjs/reactjs-keys/",
+   "used": true
+  },
+  {
+   "title": "Updating Arrays in State – React",
+   "url": "https://react.dev/learn/updating-arrays-in-state",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "library-book-spines",
+   "caption": "Корени на книги с ясни заглавия, показващи как постоянните метки помагат за бързо намиране.",
+   "search": "Book spine",
+   "by": "Pratheepps",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bookspine.jpg"
+  },
+  {
+   "id": "parking-stall-lines",
+   "caption": "Разчертани паркоместа, които демонстрират как всяка позиция има своята уникална и постоянна граница.",
+   "search": "Parking lot",
+   "by": "Benh LIEU SONG from Torcy, France",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bay_2_mall_parking,_on_a_Sunday_morning,_Coll%C3%A9gien,_France_-_July_2019.jpg"
+  }
+ ],
+ "sentences": []
+}

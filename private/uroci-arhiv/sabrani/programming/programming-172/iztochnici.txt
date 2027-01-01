@@ -1,0 +1,6 @@
+- Advanced JavaScript objects - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects
++ React.js for Beginners — Props and State Explained  https://www.freecodecamp.org/news/react-js-for-beginners-props-state-explained/
++ Why are React props immutable?  https://stackoverflow.com/questions/47471131/why-are-react-props-immutable
++ React (software)  https://en.wikipedia.org/wiki/React_%28software%29
++ React Props vs State Explained for Beginners (With Examples) — fepiq  https://fepiq.com/blog/react-props-vs-state-explained-for-beginners
+- Информатика  https://bg.wikipedia.org/wiki/%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B0

@@ -1,0 +1,6 @@
++ Event loop  https://en.wikipedia.org/wiki/Event_loop
++ UseEffect vs. ComponentDidMount: A Clear Comparison  https://www.dhiwise.com/blog/design-converter/useeffect-vs-componentdidmount-how-they-work-in-react
+- JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript
++ Understanding React’s useEffect cleanup function - LogRocket Blog  https://blog.logrocket.com/understanding-react-useeffect-cleanup-function/
++ useEffect Cleanup Function Explained | Zen Frontend  https://zenfrontend.com/react/useeffect-cleanup
++ Understanding React’s useEffect vs componentDidMount: Key Differences & Use Cases - Code Vichar  https://www.codevichar.com/2025/09/react-useEffect-vs-componentDidMount.html

@@ -1,0 +1,58 @@
+{
+ "id": "programming-173",
+ "title": "Състояние: useState",
+ "course": "programming",
+ "words": 695,
+ "why": "",
+ "sources": [
+  {
+   "title": "Advanced JavaScript objects - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects",
+   "used": false
+  },
+  {
+   "title": "Managing State – React",
+   "url": "https://react.dev/learn/managing-state",
+   "used": true
+  },
+  {
+   "title": "State (computer science)",
+   "url": "https://en.wikipedia.org/wiki/State_%28computer_science%29",
+   "used": true
+  },
+  {
+   "title": "Mastering State Management in ReactJS: A Beginner's Guide to the Context API - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/reactjs/mastering-state-management-in-reactjs-a-beginners-guide-to-the-context-api/",
+   "used": false
+  },
+  {
+   "title": "React + useState() + previousState",
+   "url": "https://stackoverflow.com/questions/63852715/react-usestate-previousstate",
+   "used": true
+  },
+  {
+   "title": "State Management in React – Hooks, Context API and Redux - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/reactjs/state-management-in-react-hooks-context-api-and-redux/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "counter",
+   "caption": "Механичен брояч, който показва как стойността се увеличава с всяко действие, подобно на промяна на състоянието.",
+   "search": "Counter (mechanism)",
+   "by": "ArnoldReinhold",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CountersMechanical.agr.jpg"
+  },
+  {
+   "id": "abacus",
+   "caption": "Абак, демонстриращ концепцията за съхранение и промяна на стойности чрез физически действия.",
+   "search": "Abacus",
+   "by": "Jaynegeorge",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bbinary_Abacus_002.jpg"
+  }
+ ],
+ "sentences": []
+}

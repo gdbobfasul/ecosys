@@ -1,0 +1,66 @@
+{
+ "id": "programming-172",
+ "title": "Компоненти и props",
+ "course": "programming",
+ "words": 716,
+ "why": "",
+ "sources": [
+  {
+   "title": "Advanced JavaScript objects - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects",
+   "used": false
+  },
+  {
+   "title": "React.js for Beginners — Props and State Explained",
+   "url": "https://www.freecodecamp.org/news/react-js-for-beginners-props-state-explained/",
+   "used": true
+  },
+  {
+   "title": "Why are React props immutable?",
+   "url": "https://stackoverflow.com/questions/47471131/why-are-react-props-immutable",
+   "used": true
+  },
+  {
+   "title": "React (software)",
+   "url": "https://en.wikipedia.org/wiki/React_%28software%29",
+   "used": true
+  },
+  {
+   "title": "React Props vs State Explained for Beginners (With Examples) — fepiq",
+   "url": "https://fepiq.com/blog/react-props-vs-state-explained-for-beginners",
+   "used": true
+  },
+  {
+   "title": "Информатика",
+   "url": "https://bg.wikipedia.org/wiki/%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B0",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "electrical-plug",
+   "caption": "Електрически щепсел, който се включва в контакт, за да покаже как компонентът приема данни (props) от външния източник.",
+   "search": "Electrical plug",
+   "by": "Maddin the brain at German Wikipedia ( Original text: Martin Lechler )",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_plug.jpg"
+  },
+  {
+   "id": "pipe-fitting",
+   "caption": "Водопроводна тръба с връзка, която показва как данните текат в една посока и не се променят по пътя.",
+   "search": "Pipe fitting",
+   "by": "Emilian Robert Vicol",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Copper_threaded_adapters.jpg"
+  },
+  {
+   "id": "standard-brick",
+   "caption": "Стандартна тухла, която служи като пример за компонент с фиксирани размери и свойства, които не се променят след изграждането.",
+   "search": "Brick",
+   "by": "Andrewlister",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Brick.jpg"
+  }
+ ],
+ "sentences": []
+}

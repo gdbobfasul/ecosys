@@ -1,0 +1,6 @@
+- Advanced JavaScript objects - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects
++ Managing State – React  https://react.dev/learn/managing-state
++ State (computer science)  https://en.wikipedia.org/wiki/State_%28computer_science%29
+- Mastering State Management in ReactJS: A Beginner's Guide to the Context API - GeeksforGeeks  https://www.geeksforgeeks.org/reactjs/mastering-state-management-in-reactjs-a-beginners-guide-to-the-context-api/
++ React + useState() + previousState  https://stackoverflow.com/questions/63852715/react-usestate-previousstate
++ State Management in React – Hooks, Context API and Redux - GeeksforGeeks  https://www.geeksforgeeks.org/reactjs/state-management-in-react-hooks-context-api-and-redux/

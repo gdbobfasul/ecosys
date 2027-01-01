@@ -1,0 +1,6 @@
++ URLSearchParams: URLSearchParams() constructor - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams/URLSearchParams
++ Getting Started with React Query and TypeScript  https://carlrippon.com/getting-started-with-react-query-and-typescript/
++ How to Implement pagination on API Endpoint Using Nodejs and TypeScript - DEV Community  https://dev.to/emmabase/how-to-implement-pagination-on-api-endpoint-using-nodejs-and-typescript-43e5
++ Medium  https://medium.com/@ikris/mastering-pagination-with-fetchpaginateddata-a-typescript-guide-364630110f77
+- REST API Pagination in TypeScript: O(n) Time  https://nexusbro.com/learn/rest-api-pagination-typescript
++ Using React Query with TypeScript - DEV Community  https://dev.to/olabisi09/using-react-query-with-typescript-16h5

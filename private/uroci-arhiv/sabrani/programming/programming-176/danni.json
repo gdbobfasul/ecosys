@@ -1,0 +1,66 @@
+{
+ "id": "programming-176",
+ "title": "Ефекти: useEffect",
+ "course": "programming",
+ "words": 1006,
+ "why": "",
+ "sources": [
+  {
+   "title": "Event loop",
+   "url": "https://en.wikipedia.org/wiki/Event_loop",
+   "used": true
+  },
+  {
+   "title": "UseEffect vs. ComponentDidMount: A Clear Comparison",
+   "url": "https://www.dhiwise.com/blog/design-converter/useeffect-vs-componentdidmount-how-they-work-in-react",
+   "used": true
+  },
+  {
+   "title": "JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+   "used": false
+  },
+  {
+   "title": "Understanding React’s useEffect cleanup function - LogRocket Blog",
+   "url": "https://blog.logrocket.com/understanding-react-useeffect-cleanup-function/",
+   "used": true
+  },
+  {
+   "title": "useEffect Cleanup Function Explained | Zen Frontend",
+   "url": "https://zenfrontend.com/react/useeffect-cleanup",
+   "used": true
+  },
+  {
+   "title": "Understanding React’s useEffect vs componentDidMount: Key Differences & Use Cases - Code Vichar",
+   "url": "https://www.codevichar.com/2025/09/react-useEffect-vs-componentDidMount.html",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "doorbell",
+   "caption": "Дънбел, който звъни само когато някой натисне бутона, подобно на ефект, който се активира при промяна.",
+   "search": "Doorbell",
+   "by": "Vincent de Groot - http://www.videgro.net",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Doorbell_shop_netherlands.jpg"
+  },
+  {
+   "id": "timer",
+   "caption": "Кухненски таймер, който тика постоянно и трябва да бъде изключен ръчно, за да спре, като setInterval.",
+   "search": "Kitchen timer",
+   "by": "No machine-readable author provided. Lumos3 assumed (based on copyright claims).",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kitchen_timer.jpg"
+  },
+  {
+   "id": "trashbin",
+   "caption": "Кофе за боклук, където се изхвърлят остатъците от предишни действия, за да не се натрупват, като cleanup функция.",
+   "search": "Trash can",
+   "by": "MrMattAnderson",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brabantia_Pedal_Bin_Decor_Bayon_1972.JPG"
+  }
+ ],
+ "sentences": []
+}

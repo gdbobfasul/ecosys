@@ -1,0 +1,6 @@
++ HTML vs JSX – What's the Difference?  https://www.freecodecamp.org/news/html-vs-jsx-whats-the-difference/
++ What are the differences between JSX and HTML? - GeeksforGeeks  https://www.geeksforgeeks.org/reactjs/what-are-the-differences-between-jsx-and-html/
++ Writing Markup with JSX – React  https://react.dev/learn/writing-markup-with-jsx
+- JavaScript - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/JavaScript
+- JSX (airline)  https://en.wikipedia.org/wiki/JSX_%28airline%29
++ React JSX - GeeksforGeeks  https://www.geeksforgeeks.org/reactjs/reactjs-jsx-introduction/

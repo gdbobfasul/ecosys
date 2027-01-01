@@ -1,0 +1,58 @@
+{
+ "id": "programming-171",
+ "title": "JSX",
+ "course": "programming",
+ "words": 960,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTML vs JSX – What's the Difference?",
+   "url": "https://www.freecodecamp.org/news/html-vs-jsx-whats-the-difference/",
+   "used": true
+  },
+  {
+   "title": "What are the differences between JSX and HTML? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/reactjs/what-are-the-differences-between-jsx-and-html/",
+   "used": true
+  },
+  {
+   "title": "Writing Markup with JSX – React",
+   "url": "https://react.dev/learn/writing-markup-with-jsx",
+   "used": true
+  },
+  {
+   "title": "JavaScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/JavaScript",
+   "used": false
+  },
+  {
+   "title": "JSX (airline)",
+   "url": "https://en.wikipedia.org/wiki/JSX_%28airline%29",
+   "used": false
+  },
+  {
+   "title": "React JSX - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/reactjs/reactjs-jsx-introduction/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "building-blocks",
+   "caption": "Дървени кубчета, които се слагат едно върху друго, за да се построи структура, подобно на вложените HTML елементи в JSX.",
+   "search": "Building blocks",
+   "by": "ruizo",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Lego_evolution.jpg"
+  },
+  {
+   "id": "stencil",
+   "caption": "Шаблон за рисуване, който показва как се дефинира повтаряща се форма, подобно на React компонентите.",
+   "search": "Stencil",
+   "by": "Mariano",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210651b.jpg"
+  }
+ ],
+ "sentences": []
+}
