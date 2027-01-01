@@ -205,7 +205,7 @@
     },
     {
      "type": "code",
-     "text": "# Пример за активирање в Command Prompt (Windows)\n.venv\\Scripts\\activate.bat\n\n# Проверка\npython -m pytest --version",
+     "text": "# Пример за активиране в Command Prompt (Windows)\n.venv\\Scripts\\activate.bat\n\n# Проверка\npython -m pytest --version",
      "more": 2
     },
     {
