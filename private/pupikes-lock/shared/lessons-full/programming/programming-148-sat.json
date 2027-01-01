@@ -1,0 +1,232 @@
+{
+ "id": "programming-148-sat",
+ "slides": [
+  {
+   "title": "Тестове, които не пипат истинската база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко, един backend стъпва на няколко неща. Моделът описва таблицата. Pydantic проверява входа. Endpoint-ът върши работата и връща статусен код. Тестът доказва, че всичко това още работи след поредната промяна."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "201: създаден е нов запис",
+      "204: успех без тяло в отговора",
+      "404: търсеният запис липсва",
+      "422: входът не минава проверките на Pydantic"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Остава един практичен въпрос. Къде пишат тестовете? Ако пишат в базата, с която работиш, всяко пускане оставя нови редове. Първия път тестът минава. Втория път списъкът вече не е празен, id-тата са други и същият тест пада, без да има промяна в кода.\nРешението: за всеки тест се прави нова база в паметта на компютъра. Тя изчезва след теста. Приложението остава същото, сменяме единствено функцията, която му дава сесия към базата.\nСега ще го направиш от начало до край с малък API за инвентара на клуба: кое устройство на кое работно място стои."
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи нова празна папка, например inventory, и отвори терминал в нея. Инсталирай нужните пакети. httpx е нужен на TestClient."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn sqlalchemy pytest httpx"
+    }
+   ]
+  },
+  {
+   "title": "API за инвентара: база и модел",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл main.py. Трите блока по-долу отиват в него един под друг, в същия ред. Тук таблицата се създава с create_all, за да е кратко. В проекта си продължавай с миграции през Alembic."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy import Column, Integer, String, create_engine\nfrom sqlalchemy.orm import Session, declarative_base, sessionmaker\n\nengine = create_engine('sqlite:///club.db',\n                       connect_args={'check_same_thread': False})\nSessionLocal = sessionmaker(bind=engine)\nBase = declarative_base()\n\nclass Device(Base):\n    __tablename__ = 'devices'\n    id = Column(Integer, primary_key=True)\n    name = Column(String, nullable=False)\n    seat = Column(Integer, nullable=False)\n\nBase.metadata.create_all(engine)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ncreate_engine сочи към файла club.db в текущата папка.\ncheck_same_thread: False позволява връзката към SQLite да се ползва от различни нишки. FastAPI изпълнява обикновените def функции в отделни нишки.\nSessionLocal е фабрика: всяко извикване дава нова сесия.\nDevice описва таблицата devices с номер, име и работно място.\ncreate_all създава таблиците, които още липсват."
+    },
+    {
+     "type": "code",
+     "text": "class DeviceIn(BaseModel):\n    name: str = Field(min_length=1)\n    seat: int = Field(ge=1)\n\napp = FastAPI()\n\ndef get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()"
+    },
+    {
+     "type": "text",
+     "text": "DeviceIn е входът: името не може да е празно, а мястото е поне 1 (ge значи „по-голямо или равно“).\nget_db отваря сесия, дава я на endpoint-а с yield и я затваря накрая. Точно тази функция ще подменим в тестовете."
+    },
+    {
+     "type": "code",
+     "text": "@app.post('/devices', status_code=201)\ndef create_device(data: DeviceIn, db: Session = Depends(get_db)):\n    device = Device(name=data.name, seat=data.seat)\n    db.add(device)\n    db.commit()\n    db.refresh(device)\n    return {'id': device.id, 'name': device.name, 'seat': device.seat}\n\n@app.get('/devices')\ndef list_devices(db: Session = Depends(get_db)):\n    return [{'id': d.id, 'name': d.name, 'seat': d.seat}\n            for d in db.query(Device)]"
+    },
+    {
+     "type": "text",
+     "text": "Depends(get_db) казва на FastAPI: преди функцията вземи сесия от get_db.\nadd подготвя записа, commit го прави постоянен, refresh прочита обратно реда заедно с новото id.\nGET минава през всички устройства и прави списък от речници."
+    }
+   ]
+  },
+  {
+   "title": "Пускаме сървъра и пробваме на ръка",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "В терминала излиза адресът на сървъра. Отвори в браузъра http://127.0.0.1:8000/docs. Избери POST /devices, после Try it out, въведи тялото по-долу и натисни Execute."
+    },
+    {
+     "type": "code",
+     "text": "{\"name\": \"Мишка\", \"seat\": 3}\n\nОтговор: код 201\n{\"id\": 1, \"name\": \"Мишка\", \"seat\": 3}"
+    },
+    {
+     "type": "text",
+     "text": "Защо 201? Защото в декоратора пише status_code=201. Защо id е 1? Това е първият ред в нова таблица."
+    },
+    {
+     "type": "text",
+     "text": "Три малки опита:\n1. Изпрати seat: 0. Кодът е 422, а в отговора пише кое поле не е наред. Функцията create_device изобщо не се изпълнява.\n2. Изпрати празно име: \"name\": \"\". Пак 422, този път заради min_length=1.\n3. Изпълни GET /devices. Виждаш само успешно записаните устройства.\nСега спри сървъра с Ctrl+C, пусни го пак и повтори GET. Мишката още е там, защото е записана във файла club.db. Точно затова тестовете не бива да пишат в този файл."
+    }
+   ]
+  },
+  {
+   "title": "Отделна база за всеки тест",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Тест",
+       "text": "иска fixture client"
+      },
+      {
+       "title": "Fixture",
+       "text": "прави празна база в паметта"
+      },
+      {
+       "title": "Подмяна",
+       "text": "get_db се заменя с тестова функция"
+      },
+      {
+       "title": "Заявка",
+       "text": "TestClient вика приложението"
+      },
+      {
+       "title": "Почистване",
+       "text": "подмяната се маха, базата изчезва"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Създай файл test_main.py в същата папка и сложи в него следните два блока."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\nfrom fastapi.testclient import TestClient\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom sqlalchemy.pool import StaticPool\nfrom main import Base, app, get_db\n\n@pytest.fixture\ndef client():\n    engine = create_engine('sqlite://',\n                           connect_args={'check_same_thread': False},\n                           poolclass=StaticPool)\n    Base.metadata.create_all(engine)\n    TestSession = sessionmaker(bind=engine)\n\n    def override_get_db():\n        with TestSession() as db:\n            yield db\n\n    app.dependency_overrides[get_db] = override_get_db\n    yield TestClient(app)\n    app.dependency_overrides.clear()\n    engine.dispose()"
+    },
+    {
+     "type": "text",
+     "text": "sqlite:// без име на файл означава база в паметта.\nStaticPool кара всички да ползват една и съща връзка. Това е важно, защото всяка нова връзка към паметта вижда своя, празна база.\ncreate_all прави таблиците в тестовата база.\ndependency_overrides е речник: „когато някой поиска get_db, дай му override_get_db“.\nВсичко преди yield е подготовка, всичко след него е почистване."
+    },
+    {
+     "type": "code",
+     "text": "def test_list_is_empty(client):\n    response = client.get('/devices')\n    assert response.status_code == 200\n    assert response.json() == []\n\ndef test_create_device(client):\n    response = client.post('/devices', json={'name': 'Мишка', 'seat': 3})\n    assert response.status_code == 201\n    assert response.json() == {'id': 1, 'name': 'Мишка', 'seat': 3}\n\ndef test_seat_zero_is_rejected(client):\n    response = client.post('/devices', json={'name': 'Мишка', 'seat': 0})\n    assert response.status_code == 422"
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest -q\n\n...                                   [100%]\n3 passed"
+    },
+    {
+     "type": "text",
+     "text": "Всяка точка е един минал тест. Накрая пише и времето, а може да излязат и предупреждения (warnings), които не спират тестовете. Забележи, че id е 1, макар в club.db вече да има мишка. Тестът работи с друга база.\nОпит: пусни командата още два пъти. Резултатът е същият. После смени очакваното id на 2, пусни пак и прочети как pytest показва разликата. Върни числото на 1."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: изтриване на устройство",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави DELETE /devices/{device_id}. Изисквания:\nпри успех връща 204 без тяло;\nако устройството липсва, връща 404;\nедин тест проверява изтриването, празния списък след него и повторния опит.\nПодсказка: db.get(Device, device_id) връща обекта или None. Опитай 7–8 минути, преди да погледнеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение, в края на main.py:"
+    },
+    {
+     "type": "code",
+     "text": "@app.delete('/devices/{device_id}', status_code=204)\ndef delete_device(device_id: int, db: Session = Depends(get_db)):\n    device = db.get(Device, device_id)\n    if device is None:\n        raise HTTPException(status_code=404, detail='Няма такова устройство')\n    db.delete(device)\n    db.commit()"
+    },
+    {
+     "type": "text",
+     "text": "В края на test_main.py:"
+    },
+    {
+     "type": "code",
+     "text": "def test_delete_device(client):\n    created = client.post('/devices', json={'name': 'Камера', 'seat': 5})\n    device_id = created.json()['id']\n    url = f'/devices/{device_id}'\n    assert client.delete(url).status_code == 204\n    assert client.get('/devices').json() == []\n    assert client.delete(url).status_code == 404"
+    },
+    {
+     "type": "text",
+     "text": "device_id идва от адреса и FastAPI го превръща в число. Ако записът липсва, raise спира функцията. Функцията не връща нищо, защото 204 е отговор без тяло.\nТестът първо създава свое устройство и не разчита на друг тест. Взема id от отговора, вместо да го предполага. Пусни python -m pytest -q: вече пише 4 passed."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва poolclass=StaticPool. Махни този ред и пусни тестовете."
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.OperationalError:\n(sqlite3.OperationalError) no such table: devices"
+    },
+    {
+     "type": "text",
+     "text": "Таблицата е създадена през една връзка, а заявката минава през друга, която вижда празна база. Тестът с seat 0 пак минава, защото не стига до таблицата. Поправка: върни реда."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: липсва декораторът @pytest.fixture над client."
+    },
+    {
+     "type": "code",
+     "text": "E       fixture 'client' not found"
+    },
+    {
+     "type": "text",
+     "text": "pytest търси fixture с името на параметъра. Без декоратора client е обикновена функция. Поправка: върни декоратора.\nГрешка 3: липсва редът с dependency_overrides[get_db]. Няма ясно съобщение за причината. Тестовете пишат в club.db и падат, защото в списъка има стари записи, а id не е 1. Поправка: върни подмяната и провери, че ключът е самата функция get_db, без скоби."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо всеки тест получава нова база?",
+       "a": "Fixture-ът по подразбиране се изпълнява за всеки тест отделно. Така резултатът не зависи от реда на тестовете и от предишни пускания."
+      },
+      {
+       "q": "Какво прави app.dependency_overrides[get_db] = override_get_db?",
+       "a": "Кара FastAPI да вика тестовата функция всеки път, когато endpoint иска get_db. Кодът на endpoint-ите остава непроменен."
+      },
+      {
+       "q": "Защо тук е нужен StaticPool?",
+       "a": "База в паметта живее в една връзка. StaticPool дава на всички същата връзка, затова заявките виждат създадените таблици."
+      },
+      {
+       "q": "Какъв код връща POST с seat: -2 и изпълнява ли се функцията?",
+       "a": "422. Проверката ge=1 спира заявката преди тялото на create_device."
+      },
+      {
+       "q": "Защо тестът за изтриване създава устройство, вместо да трие id 1 наготово?",
+       "a": "В началото на теста базата е празна. Тестът трябва да си направи данните, иначе ще получи 404."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави GET /devices/{device_id}: връща устройството с код 200 или 404, ако липсва. Напиши два теста в test_main.py: един създава устройство и го прочита по id от отговора, другият търси id 999. Пусни python -m pytest -q. Трябва да видиш 6 passed."
+}

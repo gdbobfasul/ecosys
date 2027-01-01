@@ -1,0 +1,248 @@
+{
+ "id": "programming-146-sat",
+ "slides": [
+  {
+   "title": "Личен тефтер: какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш страница с лични бележки. Влизаш с email и парола, виждаш своите бележки и добавяш нови. Сървърът пуска към бележките само заявка с валиден токен.\nНакрая ще добавиш изтриване. За цялата работа са ти нужни редактор, терминал и браузър."
+    },
+    {
+     "type": "text",
+     "text": "Кратко припомняне. Сървърът не помни предишните заявки. След успешен вход той връща токен. Браузърът го пази в sessionStorage и го праща в заглавката Authorization. Отговор 401 значи, че токенът липсва или не е приет. Тогава го триеш и показваш формата за вход."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Вход",
+       "text": "POST /login с email и парола"
+      },
+      {
+       "title": "Токен",
+       "text": "Записваш access_token в sessionStorage"
+      },
+      {
+       "title": "Четене",
+       "text": "GET /notes със заглавка Authorization"
+      },
+      {
+       "title": "Писане",
+       "text": "POST /notes със същата заглавка"
+      },
+      {
+       "title": "Изход",
+       "text": "Триеш токена и скриваш бележките"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка notes-app, а в нея папка web. Файлът server.py отива в notes-app. Файловете index.html и app.js отиват в web. Така статичният сървър раздава само страницата, а кодът на API остава извън нея.\nПотребна е версия на Python 3.10 или по-нова. Инсталирай пакетите с този ред:"
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn pyjwt"
+    }
+   ]
+  },
+  {
+   "title": "Сървърът: вход и защитени бележки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори server.py и напиши трите части една след друга в същия файл. Бележките се пазят в списък в паметта, за да е кратък кодът. Паролата е записана като обикновен текст само за опита. В истинско приложение пазиш хеш, както при регистрацията."
+    },
+    {
+     "type": "code",
+     "text": "from datetime import datetime, timedelta, timezone\nimport jwt\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\nfrom pydantic import BaseModel\n\nSECRET = \"demo-secret-only-for-class-1234567890\"\nUSERS = {\"mira@example.com\": \"tetradka1\"}\nnotes = []\nnext_id = 1\n\napp = FastAPI()\napp.add_middleware(CORSMiddleware, allow_origins=[\"http://localhost:5500\"],\n                   allow_methods=[\"*\"], allow_headers=[\"*\"])\nbearer = HTTPBearer(auto_error=False)"
+    },
+    {
+     "type": "code",
+     "text": "class Login(BaseModel):\n    email: str\n    password: str\n\nclass NoteIn(BaseModel):\n    text: str\n\ndef current_user(cred: HTTPAuthorizationCredentials | None = Depends(bearer)):\n    if cred is None:\n        raise HTTPException(401, \"Липсва токен\")\n    try:\n        data = jwt.decode(cred.credentials, SECRET, algorithms=[\"HS256\"])\n    except jwt.InvalidTokenError:\n        raise HTTPException(401, \"Невалиден или изтекъл токен\")\n    return data[\"sub\"]"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/login\")\ndef login(body: Login):\n    if USERS.get(body.email) != body.password:\n        raise HTTPException(401, \"Грешен email или парола\")\n    exp = datetime.now(timezone.utc) + timedelta(minutes=30)\n    token = jwt.encode({\"sub\": body.email, \"exp\": exp}, SECRET, algorithm=\"HS256\")\n    return {\"access_token\": token, \"token_type\": \"bearer\"}\n\n@app.get(\"/notes\")\ndef list_notes(email: str = Depends(current_user)):\n    return [n for n in notes if n[\"owner\"] == email]\n\n@app.post(\"/notes\", status_code=201)\ndef add_note(body: NoteIn, email: str = Depends(current_user)):\n    global next_id\n    note = {\"id\": next_id, \"owner\": email, \"text\": body.text}\n    notes.append(note)\n    next_id += 1\n    return note"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред. CORSMiddleware разрешава заявки от страницата на порт 5500. HTTPBearer чете заглавката Authorization. С auto_error=False той връща None, когато я няма, и ти решаваш каква грешка да върнеш.\ncurrent_user проверява подписа и срока, после връща email от полето sub. Всеки маршрут с Depends(current_user) е защитен. list_notes връща само бележките с твоя email. add_note взема собственика от токена, а не от тялото на заявката. Така никой не може да запише бележка от чуждо име."
+    },
+    {
+     "type": "text",
+     "text": "Стартирай от папката notes-app и отвори http://localhost:8000/docs. Там трябва да се виждат трите маршрута. Опитай GET /notes без токен: отговорът е 401."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn server:app --reload"
+    }
+   ]
+  },
+  {
+   "title": "Страницата: форма, списък и помощни функции",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега напиши web/index.html. Има две части: форма за вход и скрит блок с бележките. Атрибутът hidden скрива блока, докато JavaScript не го покаже."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Бележки</title>\n</head>\n<body>\n  <form id=\"login-form\">\n    <input id=\"email\" type=\"email\" placeholder=\"Email\" required>\n    <input id=\"password\" type=\"password\" placeholder=\"Парола\" required>\n    <button>Вход</button>\n  </form>\n  <div id=\"private\" hidden>\n    <button id=\"logout\">Изход</button>\n    <form id=\"note-form\">\n      <input id=\"text\" placeholder=\"Нова бележка\" required>\n      <button>Добави</button>\n    </form>\n    <ul id=\"list\"></ul>\n  </div>\n  <p id=\"message\"></p>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Започни web/app.js с общите неща. Сложи ги най-отгоре във файла."
+    },
+    {
+     "type": "code",
+     "text": "const API = \"http://localhost:8000\";\nconst loginForm = document.getElementById(\"login-form\");\nconst privateBox = document.getElementById(\"private\");\nconst message = document.getElementById(\"message\");\nconst list = document.getElementById(\"list\");\n\nfunction show(loggedIn) {\n  loginForm.hidden = loggedIn;\n  privateBox.hidden = !loggedIn;\n}\n\nfunction logout(text) {\n  sessionStorage.removeItem(\"token\");\n  list.textContent = \"\";\n  message.textContent = text;\n  show(false);\n}\n\nasync function api(path, options = {}) {\n  const headers = { \"Content-Type\": \"application/json\" };\n  const token = sessionStorage.getItem(\"token\");\n  if (token) headers.Authorization = \"Bearer \" + token;\n  return fetch(API + path, { ...options, headers });\n}"
+    },
+    {
+     "type": "text",
+     "text": "show превключва между двата екрана. Когато loggedIn е true, формата за вход се скрива и бележките се показват.\nlogout прави четири неща: трие токена, изчиства списъка, изписва съобщение и връща формата. Изчистването е важно. Иначе старите бележки остават в страницата, макар и скрити.\napi е единственото място, където се слагат заглавките. Всяка заявка минава оттук, така че не можеш да забравиш токена в някоя от тях."
+    }
+   ]
+  },
+  {
+   "title": "Свързване: вход, зареждане и добавяне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави тези два блока под предишния код в app.js."
+    },
+    {
+     "type": "code",
+     "text": "async function loadNotes() {\n  const response = await api(\"/notes\");\n  if (response.status === 401) return logout(\"Влез отново.\");\n  if (!response.ok) return;\n  const notes = await response.json();\n  list.textContent = \"\";\n  for (const note of notes) {\n    const li = document.createElement(\"li\");\n    li.textContent = note.text;\n    list.appendChild(li);\n  }\n  show(true);\n}\n\nloginForm.addEventListener(\"submit\", async (event) => {\n  event.preventDefault();\n  const email = document.getElementById(\"email\").value;\n  const password = document.getElementById(\"password\").value;\n  const response = await api(\"/login\", { method: \"POST\", body: JSON.stringify({ email, password }) });\n  if (!response.ok) { message.textContent = \"Грешен email или парола.\"; return; }\n  sessionStorage.setItem(\"token\", (await response.json()).access_token);\n  loginForm.reset();\n  message.textContent = \"\";\n  await loadNotes();\n});"
+    },
+    {
+     "type": "code",
+     "text": "document.getElementById(\"note-form\").addEventListener(\"submit\", async (event) => {\n  event.preventDefault();\n  const input = document.getElementById(\"text\");\n  const response = await api(\"/notes\", { method: \"POST\", body: JSON.stringify({ text: input.value }) });\n  if (response.status === 401) return logout(\"Влез отново.\");\n  if (!response.ok) return;\n  input.value = \"\";\n  await loadNotes();\n});\n\ndocument.getElementById(\"logout\").addEventListener(\"click\", () => logout(\"Излезе успешно.\"));\n\nif (sessionStorage.getItem(\"token\")) loadNotes();"
+    },
+    {
+     "type": "text",
+     "text": "loadNotes първо проверява статуса и чак после чете JSON. Всяка бележка става елемент li. Използваме textContent, за да се покаже текстът буквално, дори да съдържа HTML тагове.\nПри вход event.preventDefault() спира презареждането на страницата. Записът { email, password } е кратка форма на { email: email, password: password }.\nПоследният ред пази сесията при презареждане: ако има токен, бележките се зареждат веднага."
+    },
+    {
+     "type": "text",
+     "text": "В нов терминал влез в папката web, пусни статичен сървър и отвори http://localhost:5500. Влез с mira@example.com и tetradka1, после добави „Купи мляко“."
+    },
+    {
+     "type": "code",
+     "text": "python -m http.server 5500 --bind 127.0.0.1"
+    },
+    {
+     "type": "text",
+     "text": "На страницата виждаш бутона „Изход“, полето за нова бележка и точка „Купи мляко“. В терминала на uvicorn има редове като тези (числата на портовете са различни):"
+    },
+    {
+     "type": "code",
+     "text": "\"OPTIONS /login HTTP/1.1\" 200 OK\n\"POST /login HTTP/1.1\" 200 OK\n\"OPTIONS /notes HTTP/1.1\" 200 OK\n\"GET /notes HTTP/1.1\" 200 OK\n\"POST /notes HTTP/1.1\" 201 Created"
+    },
+    {
+     "type": "text",
+     "text": "Редовете OPTIONS са предварителната проверка на браузъра заради CORS.\nМалък опит: в конзолата напиши sessionStorage.setItem(\"token\", \"abc\") и презареди. Сървърът връща 401 и виждаш „Влез отново.“."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бутон за изтриване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави бутон „Изтрий“ до всяка бележка. Опитай, преди да прочетеш решението.\nНужни са две неща. На сървъра: маршрут DELETE /notes/{note_id}, който трие само твоя бележка и връща 204. На страницата: бутон във всеки li, който праща заявката и презарежда списъка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка за сървъра: провери и id, и owner.",
+      "Подсказка за страницата: използвай функцията api с method: \"DELETE\".",
+      "Отговор 204 няма тяло, затова не викай response.json()."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение за сървъра. Добави го в края на server.py:"
+    },
+    {
+     "type": "code",
+     "text": "@app.delete(\"/notes/{note_id}\", status_code=204)\ndef delete_note(note_id: int, email: str = Depends(current_user)):\n    for note in notes:\n        if note[\"id\"] == note_id and note[\"owner\"] == email:\n            notes.remove(note)\n            return\n    raise HTTPException(404, \"Няма такава бележка\")"
+    },
+    {
+     "type": "text",
+     "text": "Решение за страницата. В loadNotes замени целия цикъл for с този:"
+    },
+    {
+     "type": "code",
+     "text": "  for (const note of notes) {\n    const li = document.createElement(\"li\");\n    li.textContent = note.text;\n    const button = document.createElement(\"button\");\n    button.textContent = \"Изтрий\";\n    button.addEventListener(\"click\", async () => {\n      const res = await api(\"/notes/\" + note.id, { method: \"DELETE\" });\n      if (res.status === 401) return logout(\"Влез отново.\");\n      await loadNotes();\n    });\n    li.append(\" \", button);\n    list.appendChild(li);\n  }"
+    },
+    {
+     "type": "text",
+     "text": "Сървърът търси бележка, която отговаря на двете условия. Чужда бележка дава 404, все едно не съществува.\nВсеки бутон помни своята note, защото const note е нова за всяко завъртане на цикъла. Бутонът се добавя след като е зададен textContent на li. Ако редът е обратен, textContent ще изтрие бутона.\nЗапази файловете и презареди страницата. Сървърът с --reload се рестартира и списъкът в паметта се изпразва. Добави две бележки и изтрий едната. Остава само другата, а в терминала виждаш DELETE /notes/1 с 204 No Content."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първа грешка: отваряш страницата на http://127.0.0.1:5500. За браузъра това е различен произход от http://localhost:5500. В конзолата се появява:"
+    },
+    {
+     "type": "code",
+     "text": "Access to fetch at 'http://localhost:8000/login' from origin\n'http://127.0.0.1:5500' has been blocked by CORS policy: ...\nUncaught (in promise) TypeError: Failed to fetch"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: отвори страницата на http://localhost:5500. Текстът горе е от Chrome. Други браузъри го изписват по друг начин.\nВтора грешка: сървърът отказва да тръгне с това съобщение:"
+    },
+    {
+     "type": "code",
+     "text": "ModuleNotFoundError: No module named 'jwt'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: pip install pyjwt. Пакетът се инсталира с име pyjwt, а в кода се внася като jwt."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Страницата се презарежда при „Вход“ и в адреса се появява „?“: липсва event.preventDefault().",
+      "Failed to fetch и ERR_CONNECTION_REFUSED: uvicorn не работи.",
+      "Отговор 422 при вход: имената на полетата не съвпадат с модела, например username вместо email.",
+      "Бележките изчезват след промяна в server.py: те са в паметта, а --reload рестартира програмата."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо add_note взема собственика от токена, а не от тялото на заявката?",
+       "a": "Тялото се пише от клиента и може да съдържа чужд email. Токенът е подписан от сървъра и не може да се подмени."
+      },
+      {
+       "q": "Защо бележките на друг потребител не се виждат?",
+       "a": "list_notes филтрира по email от токена и връща само записите със същия owner."
+      },
+      {
+       "q": "Какво става при презареждане, след като вече има вход?",
+       "a": "Токенът остава в sessionStorage на таба. Последният ред на app.js го намира и вика loadNotes."
+      },
+      {
+       "q": "Защо при DELETE не четем response.json()?",
+       "a": "Статус 204 значи успех без тяло. Няма JSON за четене и json() ще даде грешка."
+      },
+      {
+       "q": "Изход трие токена в браузъра. Спира ли сървърът да го приема?",
+       "a": "Не. В това приложение копие на токена остава валидно до exp. Затова срокът е кратък."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Покажи над списъка колко бележки имаш. Добави <p id=\"count\"></p> в блока private и го попълвай в loadNotes. Изписвай „Нямаш бележки“ при 0, „1 бележка“ при 1 и „N бележки“ при повече. Провери, че числото се сменя след добавяне и изтриване и че се изчиства при изход."
+}

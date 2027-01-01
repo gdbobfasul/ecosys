@@ -1,0 +1,280 @@
+{
+ "id": "programming-147-sat",
+ "slides": [
+  {
+   "title": "План, който можеш да провериш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Един план отговаря на четири въпроса: какво прави потребителят, какви данни пазиш, какви адреси има API-то и какво се вижда на екрана.\nПланът на лист е добро начало. Но лист не може да ти каже дали правилата работят. Днес ще превърнеш правилата от плана в ограничения в базата. После ще се опиташ да ги счупиш с код."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Потребителска история: „Като [роля], искам [действие], за да [полза]“.",
+      "Primary Key (PK): уникален номер на реда.",
+      "Foreign Key (FK): колона, която сочи към ред в друга таблица.",
+      "UNIQUE: две еднакви стойности не минават.",
+      "NOT NULL: стойността е задължителна.",
+      "CHECK: условие, което всеки ред трябва да спазва."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "История",
+       "text": "Кой какво иска и защо."
+      },
+      {
+       "title": "Правило",
+       "text": "Какво никога не бива да се случва."
+      },
+      {
+       "title": "Ограничение",
+       "text": "Правилото, записано в модела."
+      },
+      {
+       "title": "Проба",
+       "text": "Опит да запишеш лоши данни."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Проектът за днес: клубът дава настолни игри за вкъщи. Някой трябва да помни кой коя игра е взел.\nМалък опит: отвори празен файл plan.txt. Напиши с твои думи две неща, които не бива да се случват в такава система. Запази ги. След малко ще ги сравниш с нашите."
+    }
+   ]
+  },
+  {
+   "title": "Заемане на игри: планът на кратко",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо историите. Всяка има една роля, едно действие и ясна полза."
+    },
+    {
+     "type": "code",
+     "text": "1. Като член на клуба, искам да се регистрирам с имейл,\n   за да се знае кои игри са при мен.\n2. Като член на клуба, искам да видя списъка с игрите,\n   за да избера какво да взема.\n3. Като член на клуба, искам да заема игра,\n   за да играя вкъщи.\n4. Като администратор, искам да отбележа игра като повредена,\n   за да не се заема, докато се поправи."
+    },
+    {
+     "type": "text",
+     "text": "От историите излизат правилата. Един имейл значи един профил. Статусът на игра е само available или broken. Заемът винаги сочи към истински член и истинска игра."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Таблица",
+      "Колони",
+      "Правило"
+     ],
+     "rows": [
+      [
+       "members",
+       "id, email",
+       "email е UNIQUE"
+      ],
+      [
+       "games",
+       "id, title, status",
+       "CHECK за status"
+      ],
+      [
+       "loans",
+       "id, member_id, game_id",
+       "две FK колони"
+      ]
+     ]
+    },
+    {
+     "type": "code",
+     "text": "POST  /register     нов член            201, 409\nGET   /games        списък с игри       200\nPOST  /loans        нов заем (с токен)  201, 401, 404, 409\nPATCH /games/{id}   статус (админ)      200, 401, 403, 404"
+    },
+    {
+     "type": "text",
+     "text": "Защо заемът иска токен? API-то взима номера на члена от JWT токена, а не от заявката. Така никой не може да заеме игра от чуждо име.\nМалък опит: сравни двете правила от plan.txt с тези тук. Ако имаш правило, което липсва, добави го и помисли в коя таблица е мястото му."
+    }
+   ]
+  },
+  {
+   "title": "Пълният код на проверката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Трябва ти SQLAlchemy 2. Ако не е инсталиран, изпълни в терминала:"
+    },
+    {
+     "type": "code",
+     "text": "pip install sqlalchemy"
+    },
+    {
+     "type": "text",
+     "text": "Създай файл plan_check.py. Препиши първата част, а веднага под нея втората. Двете заедно са един файл. Първата част са моделите, тоест таблиците от плана."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import CheckConstraint, ForeignKey, String, create_engine, event\nfrom sqlalchemy.exc import IntegrityError\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Member(Base):\n    __tablename__ = 'members'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    email: Mapped[str] = mapped_column(String(255), unique=True)\n\nclass Game(Base):\n    __tablename__ = 'games'\n    __table_args__ = (CheckConstraint(\"status IN ('available', 'broken')\", name='game_status'),)\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(String(100))\n    status: Mapped[str] = mapped_column(String(20), default='available')\n\nclass Loan(Base):\n    __tablename__ = 'loans'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    member_id: Mapped[int] = mapped_column(ForeignKey('members.id'))\n    game_id: Mapped[int] = mapped_column(ForeignKey('games.id'))"
+    },
+    {
+     "type": "text",
+     "text": "Втората част създава базата и прави шест опита за запис. Три са редни, три нарушават правило."
+    },
+    {
+     "type": "code",
+     "text": "engine = create_engine('sqlite:///:memory:')\n\n@event.listens_for(engine, 'connect')\ndef turn_on_foreign_keys(dbapi_connection, connection_record):\n    dbapi_connection.execute('PRAGMA foreign_keys=ON')\n\nBase.metadata.create_all(engine)\n\ndef try_save(label, obj):\n    with Session(engine) as session:\n        session.add(obj)\n        try:\n            session.commit()\n            print(label, '-> записано')\n        except IntegrityError as error:\n            print(label, '->', error.orig)\n\ntry_save('1. нов член', Member(email='mira@example.com'))\ntry_save('2. същият имейл', Member(email='mira@example.com'))\ntry_save('3. нова игра', Game(title='Шах'))\ntry_save('4. грешен статус', Game(title='Домино', status='lost'))\ntry_save('5. добър заем', Loan(member_id=1, game_id=1))\ntry_save('6. липсваща игра', Loan(member_id=1, game_id=99))"
+    }
+   ]
+  },
+  {
+   "title": "Какво прави всеки ред и какво излиза",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Преди да пуснеш файла, познай за всеки от шестте опита дали ще мине. После изпълни:"
+    },
+    {
+     "type": "code",
+     "text": "python plan_check.py"
+    },
+    {
+     "type": "code",
+     "text": "1. нов член -> записано\n2. същият имейл -> UNIQUE constraint failed: members.email\n3. нова игра -> записано\n4. грешен статус -> CHECK constraint failed: game_status\n5. добър заем -> записано\n6. липсваща игра -> FOREIGN KEY constraint failed"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Редовете с import взимат нужните части от SQLAlchemy.",
+      "class Base е общата основа. Чрез нея SQLAlchemy знае кои са таблиците.",
+      "__tablename__ е името на таблицата в базата.",
+      "Mapped[str] без Optional означава NOT NULL.",
+      "unique=True пази правилото „един имейл, един профил“.",
+      "__table_args__ носи правилата за цялата таблица. Запетаята накрая е нужна, защото това е tuple.",
+      "name='game_status' дава име на правилото. Виждаш го в съобщението за грешка.",
+      "default='available' попълва статуса, когато не го подадеш.",
+      "ForeignKey('games.id') казва, че game_id сочи към съществуваща игра.",
+      "sqlite:///:memory: прави база в паметта. Тя изчезва, щом програмата спре.",
+      "PRAGMA foreign_keys=ON включва проверката на FK. В SQLite тя обикновено е изключена.",
+      "try_save отваря нова сесия за всеки опит, така че една грешка не пречи на следващата.",
+      "error.orig е краткото съобщение, идващо от самата база."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени 'lost' с 'broken' в опит 4 и пусни пак. Редът трябва да каже „записано“. Защо? Стойността вече е в списъка на CHECK. Върни 'lost' след това."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в опит 6 базата отказва записа?",
+       "a": "Игра с id 99 няма. game_id е Foreign Key, а проверката на FK е включена."
+      },
+      {
+       "q": "Защо програмата може да се пуска много пъти с един и същ резултат?",
+       "a": "Базата е в паметта и всеки път започва празна."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твоят ред: срок на заема",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът добавя ново правило: игра се заема за 1 до 14 дни. Ако не е посочен срок, той е 7 дни.\nПромени plan_check.py самостоятелно, преди да прочетеш решението:\n1. Добави колона days в Loan.\n2. Добави CHECK ограничение с име loan_days.\n3. Добави опит 7 със срок 7 и опит 8 със срок 30.\nПодсказка: виж как е направено ограничението в Game. В SQL можеш да напишеш days BETWEEN 1 AND 14."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Замени класа Loan с този:"
+    },
+    {
+     "type": "code",
+     "text": "class Loan(Base):\n    __tablename__ = 'loans'\n    __table_args__ = (CheckConstraint('days BETWEEN 1 AND 14', name='loan_days'),)\n    id: Mapped[int] = mapped_column(primary_key=True)\n    member_id: Mapped[int] = mapped_column(ForeignKey('members.id'))\n    game_id: Mapped[int] = mapped_column(ForeignKey('games.id'))\n    days: Mapped[int] = mapped_column(default=7)"
+    },
+    {
+     "type": "text",
+     "text": "Добави в края на файла:"
+    },
+    {
+     "type": "code",
+     "text": "try_save('7. срок 7 дни', Loan(member_id=1, game_id=1, days=7))\ntry_save('8. срок 30 дни', Loan(member_id=1, game_id=1, days=30))"
+    },
+    {
+     "type": "code",
+     "text": "7. срок 7 дни -> записано\n8. срок 30 дни -> CHECK constraint failed: loan_days"
+    },
+    {
+     "type": "text",
+     "text": "BETWEEN включва и двата края, значи 1 и 14 са позволени. Опит 5 не подава days и получава 7.\nСега погледни внимателно опит 7. Той мина, а игра 1 вече е заета от опит 5. Нашите ограничения не забраняват това. Тази проверка трябва да стои в POST /loans: преди запис търсиш отворен заем за същата игра и връщаш 409. За да знаеш кой заем е отворен, в плана трябва да влезе и колона за връщането, например returned_at. Ето как една проба открива дупка в плана."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ще мине ли Loan(member_id=1, game_id=1, days=14)?",
+       "a": "Да. BETWEEN 1 AND 14 включва 14."
+      },
+      {
+       "q": "Къде в проекта с реална база се прави тази промяна, ако таблицата вече съществува?",
+       "a": "В модела и в нова миграция с Alembic. Провери миграцията, преди да я приложиш, защото autogenerate не открива всяко CHECK ограничение. При SQLite такава промяна изисква batch режим."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: продължаваш със същата сесия след неуспешен запис. Добави това в края на файла и пусни:"
+    },
+    {
+     "type": "code",
+     "text": "with Session(engine) as session:\n    session.add(Member(email='mira@example.com'))\n    try:\n        session.commit()\n    except IntegrityError:\n        print('дубликат')\n    session.add(Member(email='niki@example.com'))\n    session.commit()"
+    },
+    {
+     "type": "code",
+     "text": "дубликат\n...\nsqlalchemy.exc.PendingRollbackError: This Session's transaction has been\nrolled back due to a previous exception during flush. ..."
+    },
+    {
+     "type": "text",
+     "text": "Сесията чака да отмениш неуспешната транзакция. Поправка: добави session.rollback() веднага под print('дубликат'), със същия отстъп. Пусни пак и грешката изчезва. В API-то правиш същото, преди да върнеш 409."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: FK проверката не е включена. Сложи # пред реда @event.listens_for и пусни пак. Опит 6 показва „записано“, без никакво съобщение. В базата вече има заем за несъществуваща игра. Тази грешка е опасна, защото е тиха. Махни знака #, за да оправиш кода."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: липсва библиотеката."
+    },
+    {
+     "type": "code",
+     "text": "ModuleNotFoundError: No module named 'sqlalchemy'"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: python -m pip install sqlalchemy. Така пакетът отива при същия Python, с който пускаш файла."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави session.rollback() след IntegrityError?",
+       "a": "Отменя неуспешната транзакция. След това сесията може да се използва отново."
+      },
+      {
+       "q": "Защо тихата грешка с FK е по-лоша от грешка със съобщение?",
+       "a": "Програмата изглежда изправна, а лошите данни се трупат. Проблемът излиза много по-късно и на друго място."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в plan_check.py правило: две игри не могат да имат еднакво заглавие. Добави опит, който записва втора игра „Шах“, и провери, че базата я отхвърля. После запиши правилото с едно изречение в plan.txt."
+}

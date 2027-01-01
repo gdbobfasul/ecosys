@@ -1,0 +1,266 @@
+{
+ "id": "programming-149-sat",
+ "slides": [
+  {
+   "title": "Какво ще построим: изтриване от списъка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече знаеш трите неща, на които стъпваме. fetch праща заявка и връща отговор. res.ok показва дали статусът е от 200 до 299. textContent слага текст в страницата, без да го изпълнява като HTML.\nСега правим нещо ново: бутон „Изтрий“ до всяка резервация. Той праща DELETE заявка, чака отговора и обновява списъка. После сам ще добавиш бутон за преименуване.\nПрави всяка стъпка на компютъра, докато четеш. Имаш около 25 минути."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клик",
+       "text": "Натискаш „Изтрий“ и потвърждаваш"
+      },
+      {
+       "title": "Заявка",
+       "text": "DELETE /reservations/2"
+      },
+      {
+       "title": "Сървър",
+       "text": "Маха записа или връща 404"
+      },
+      {
+       "title": "Проверка",
+       "text": "Страницата гледа res.ok"
+      },
+      {
+       "title": "Обновяване",
+       "text": "Списъкът се зарежда отново"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка booking, а в нея две папки: backend и frontend. Сървърът живее в първата, страницата във втората. Така са на два различни адреса, както в проекта ти: 8000 за API и 5500 за страницата.\nОтвори терминал и инсталирай двата пакета, ако ги нямаш."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: напиши python --version в терминала. Ако излезе номер на версия, Python е наред и можеш да продължиш. Данните днес пазим в обикновен списък в паметта, а не в база. Така кодът е кратък и вниманието остава върху frontend-а. При всяко пускане на сървъра списъкът започва отначало."
+    }
+   ]
+  },
+  {
+   "title": "Сървърът с три резервации",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папка backend създай файл main.py и напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\napp.add_middleware(CORSMiddleware,\n    allow_origins=['http://localhost:5500'],\n    allow_methods=['*'], allow_headers=['*'])\n\nreservations = [\n    {'id': 1, 'name': 'Мария', 'date': '2027-01-09'},\n    {'id': 2, 'name': 'Петър', 'date': '2027-01-10'},\n    {'id': 3, 'name': 'Алекс', 'date': '2027-01-16'}]\n\n@app.get('/reservations')\ndef list_reservations():\n    return reservations\n\n@app.delete('/reservations/{res_id}')\ndef delete_reservation(res_id: int):\n    for r in reservations:\n        if r['id'] == res_id:\n            reservations.remove(r)\n            return {'deleted': res_id}\n    raise HTTPException(status_code=404, detail='Няма такава резервация')"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Двата import реда вземат FastAPI, грешката HTTPException и CORS защитата.",
+      "app = FastAPI() създава приложението.",
+      "allow_origins казва кой адрес на страница има право да чете отговорите.",
+      "allow_methods=['*'] позволява и DELETE. Без този ред са позволени само GET заявки от друг адрес.",
+      "reservations е списък от речници. Всеки има id, name и date.",
+      "@app.get връща целия списък като JSON.",
+      "@app.delete взема номера от адреса. res_id: int го превръща в число.",
+      "Цикълът търси записа. Ако го намери, маха го и спира с return.",
+      "Ако цикълът свърши без успех, клиентът получава 404 и поле detail."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Влез в папка backend с терминала и пусни сървъра:"
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload --port 8000"
+    },
+    {
+     "type": "text",
+     "text": "В терминала излиза ред, който съдържа:"
+    },
+    {
+     "type": "code",
+     "text": "Uvicorn running on http://127.0.0.1:8000"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: отвори в браузъра http://localhost:8000/reservations. Трябва да видиш JSON с трите записа. Остави този терминал отворен."
+    }
+   ]
+  },
+  {
+   "title": "Страницата и зареждането на списъка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папка frontend създай index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Резервации</title>\n  <style>\n    li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }\n    button { min-height: 44px; min-width: 44px; }\n  </style>\n</head>\n<body>\n  <h1>Резервации</h1>\n  <p id=\"message\" role=\"status\"></p>\n  <ul id=\"list\"></ul>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "До него създай app.js с тези редове:"
+    },
+    {
+     "type": "code",
+     "text": "const API = 'http://localhost:8000';\nconst list = document.getElementById('list');\nconst message = document.getElementById('message');\n\nasync function loadList() {\n  try {\n    const res = await fetch(API + '/reservations');\n    if (!res.ok) throw new Error('статус ' + res.status);\n    const items = await res.json();\n    list.textContent = '';\n    items.forEach(renderItem);\n    if (items.length === 0) message.textContent = 'Няма резервации.';\n  } catch (err) {\n    message.textContent = 'Грешка: ' + err.message;\n  }\n}\n\nfunction renderItem(item) {\n  const li = document.createElement('li');\n  li.textContent = item.date + ' – ' + item.name;\n  list.appendChild(li);\n}\n\nloadList();"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първите три реда пазят адреса на API и двата елемента, които ще променяме.",
+      "await fetch чака отговора. Без заглавки и метод това е GET.",
+      "Проверката res.ok спира работата при статус извън 200–299.",
+      "res.json() превръща отговора в масив.",
+      "list.textContent = '' изчиства стария списък, за да няма повторения.",
+      "forEach вика renderItem за всеки запис.",
+      "catch показва грешката на страницата, а не само в конзолата."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори втори терминал, влез в папка frontend и пусни:"
+    },
+    {
+     "type": "code",
+     "text": "python -m http.server 5500"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:5500. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Резервации\n• 2027-01-09 – Мария\n• 2027-01-10 – Петър\n• 2027-01-16 – Алекс"
+    }
+   ]
+  },
+  {
+   "title": "Бутонът за изтриване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В app.js замени функцията renderItem с тази и добави removeItem под нея. Последният ред loadList(); остава във файла."
+    },
+    {
+     "type": "code",
+     "text": "function renderItem(item) {\n  const li = document.createElement('li');\n  li.textContent = item.date + ' – ' + item.name;\n  const btn = document.createElement('button');\n  btn.textContent = 'Изтрий';\n  btn.addEventListener('click', () => removeItem(item.id, btn));\n  li.appendChild(btn);\n  list.appendChild(li);\n}"
+    },
+    {
+     "type": "code",
+     "text": "async function removeItem(id, btn) {\n  if (!confirm('Да изтрия ли резервацията?')) return;\n  btn.disabled = true;\n  message.textContent = 'Изтриване...';\n  try {\n    const res = await fetch(`${API}/reservations/${id}`, { method: 'DELETE' });\n    if (!res.ok) {\n      const data = await res.json();\n      throw new Error(data.detail);\n    }\n    message.textContent = 'Изтрито.';\n    await loadList();\n  } catch (err) {\n    message.textContent = 'Грешка: ' + err.message;\n    btn.disabled = false;\n  }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Стрелковата функция в addEventListener пази id-то на точно този ред.",
+      "confirm отваря прозорец с два бутона. При отказ връща false и функцията спира.",
+      "btn.disabled = true пречи на второ натискане.",
+      "Адресът е в обратни апострофи, затова ${id} се заменя с числото.",
+      "method: 'DELETE' казва на сървъра да махне записа. Тяло не пращаме.",
+      "При 404 четем detail и го хвърляме като грешка.",
+      "await loadList() взема новия списък от сървъра.",
+      "При грешка бутонът пак става активен."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Презареди с Ctrl+F5 и изтрий Петър. Редът изчезва, а над списъка пише „Изтрито.“\nМалък опит: отвори страницата в два таба. Изтрий Мария в първия, после опитай същото във втория. Там излиза „Грешка: Няма такава резервация“.\nВтори опит: натисни F12, отвори Network и изтрий още един ред. Виждаш OPTIONS заявка (проверката на браузъра, наречена preflight), после DELETE и накрая GET.\nТвой ред: добави бутон „Преименувай“. Той пита за ново име и го праща с PUT на /reservations/{id}/name. Името трябва да е поне 2 знака. Опитай сам, преди да продължиш."
+    }
+   ]
+  },
+  {
+   "title": "Решение: бутон за преименуване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо сървърът. Добави тези редове най-долу в main.py. --reload ще го пусне наново сам."
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field\n\nclass NameIn(BaseModel):\n    name: str = Field(min_length=2)\n\n@app.put('/reservations/{res_id}/name')\ndef rename(res_id: int, data: NameIn):\n    for r in reservations:\n        if r['id'] == res_id:\n            r['name'] = data.name\n            return r\n    raise HTTPException(status_code=404, detail='Няма такава резервация')"
+    },
+    {
+     "type": "text",
+     "text": "NameIn описва тялото на заявката. Field(min_length=2) отхвърля кратко име със статус 422. Адресът завършва с /name, защото заменяме само името.\nВ app.js добави трите реда за новия бутон в renderItem, преди list.appendChild(li):"
+    },
+    {
+     "type": "code",
+     "text": "  const edit = document.createElement('button');\n  edit.textContent = 'Преименувай';\n  edit.addEventListener('click', () => renameItem(item));\n  li.appendChild(edit);"
+    },
+    {
+     "type": "text",
+     "text": "После добави самата функция:"
+    },
+    {
+     "type": "code",
+     "text": "async function renameItem(item) {\n  const name = prompt('Ново име:', item.name);\n  if (name === null) return;\n  try {\n    const res = await fetch(`${API}/reservations/${item.id}/name`, {\n      method: 'PUT',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ name: name.trim() })\n    });\n    const data = await res.json();\n    if (!res.ok) {\n      const text = Array.isArray(data.detail) ? data.detail[0].msg : data.detail;\n      throw new Error(text);\n    }\n    message.textContent = 'Записано.';\n    await loadList();\n  } catch (err) {\n    message.textContent = 'Грешка: ' + err.message;\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "prompt връща написания текст или null при отказ. trim маха интервалите в краищата. При 404 detail е текст, а при 422 е масив от грешки, затова проверяваме с Array.isArray.\nМалък опит: въведи само една буква. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Грешка: String should have at least 2 characters"
+    }
+   ]
+  },
+  {
+   "title": "Най-чести грешки и поправки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: CORS не позволява DELETE. Опитай нарочно: изтрий allow_methods=['*'], от main.py и запази. Списъкът се зарежда, но изтриването не работи. На страницата пише „Грешка: Failed to fetch“ (това е текстът в Chrome и Edge). В конзолата има съобщение с думите:"
+    },
+    {
+     "type": "code",
+     "text": "has been blocked by CORS policy"
+    },
+    {
+     "type": "text",
+     "text": "В терминала на сървъра OPTIONS заявката е с 400 Bad Request. Поправка: върни allow_methods=['*'].\nГрешка 2: отваряш страницата на http://127.0.0.1:5500. За браузъра това е друг адрес от http://localhost:5500 и CORS го спира. Ползвай адреса, записан в allow_origins.\nГрешка 3: пропуснат Content-Type при PUT. Този сървър връща 422, а не записва името. Махни реда headers и опитай. Съобщението е:"
+    },
+    {
+     "type": "code",
+     "text": "Грешка: Input should be a valid dictionary or object to extract fields from"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: върни заглавката 'Content-Type': 'application/json'.\nГрешка 4: на екрана пише „Грешка: [object Object]“. Случва се, когато подадеш целия масив detail на new Error. Поправка: вземи data.detail[0].msg.\nГрешка 5: записът е изтрит, но редът стои. Липсва await loadList() след успешния отговор."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след успешно изтриване викаме loadList()?",
+       "a": "Сървърът пази истинските данни. Новото зареждане показва точно това, което е останало там, включително промени от друг таб."
+      },
+      {
+       "q": "Какво прави btn.disabled = true преди заявката?",
+       "a": "Спира второ натискане, докато първата заявка още чака отговор. Второ DELETE за същия номер би върнало 404."
+      },
+      {
+       "q": "Защо GET работи, а DELETE не, когато липсва allow_methods?",
+       "a": "По подразбиране CORS настройката на FastAPI позволява само GET. Преди DELETE браузърът пита с OPTIONS, получава отказ и не праща самото DELETE."
+      },
+      {
+       "q": "Кога data.detail е масив?",
+       "a": "При грешка от валидацията на FastAPI (статус 422). При HTTPException с текст detail е низ."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави форма с полета „Име“ и „Дата“, всяко с label, и POST /reservations в main.py. Сървърът приема name (поне 2 знака) и date, дава нов id (най-големият плюс 1, или 1 при празен списък) и добавя записа. Страницата праща JSON, показва „Записано.“ или грешката и зарежда списъка наново."
+}

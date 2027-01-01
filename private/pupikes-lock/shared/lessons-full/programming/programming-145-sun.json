@@ -1,0 +1,213 @@
+{
+ "id": "programming-145-sun",
+ "slides": [
+  {
+   "title": "Основа за задачите: списък за пазаруване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всички задачи надграждат едно малко приложение: списък с продукти. Първо го пусни и провери, че работи. Спри старите сървъри с Ctrl+C и направи нова папка shop с три файла: server.py, page.html и shop.js."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\napp.add_middleware(CORSMiddleware, allow_origins=[\"http://localhost:5500\"],\n                   allow_methods=[\"*\"], allow_headers=[\"*\"])\n\nclass ItemIn(BaseModel):\n    name: str = Field(min_length=1)\n    qty: int = Field(ge=1)\n\nitems = {1: {\"id\": 1, \"name\": \"Мляко\", \"qty\": 2}}\nnext_id = 2\n\n@app.get(\"/items\")\ndef list_items():\n    return list(items.values())"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/items\", status_code=201)\ndef add_item(item: ItemIn):\n    global next_id\n    new = {\"id\": next_id, **item.model_dump()}\n    items[next_id] = new\n    next_id += 1\n    return new\n\n@app.delete(\"/items/{item_id}\", status_code=204)\ndef delete_item(item_id: int):\n    if items.pop(item_id, None) is None:\n        raise HTTPException(status_code=404, detail=\"Няма такъв продукт\")"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"UTF-8\">\n<title>Пазаруване</title>\n<input id=\"search\" placeholder=\"Търси\">\n<form id=\"itemForm\">\n  <input id=\"name\" placeholder=\"Продукт\" required>\n  <input id=\"qty\" type=\"number\" min=\"1\" value=\"1\" required>\n  <button>Добави</button>\n</form>\n<p id=\"message\"></p>\n<p id=\"count\"></p>\n<ul id=\"list\"></ul>\n<script src=\"shop.js\"></script>"
+    },
+    {
+     "type": "text",
+     "text": "Следват трите части на shop.js, една под друга."
+    },
+    {
+     "type": "code",
+     "text": "const API = \"http://localhost:8000\";\nconst form = document.getElementById(\"itemForm\");\nconst nameInput = document.getElementById(\"name\");\nconst qtyInput = document.getElementById(\"qty\");\nconst message = document.getElementById(\"message\");\nconst list = document.getElementById(\"list\");\n\nasync function request(path, options) {\n  const res = await fetch(API + path, options);\n  if (!res.ok) throw new Error(res.status + \" \" + await res.text());\n  if (res.status === 204) return null;\n  return res.json();\n}\n\nfunction showError(err) {\n  message.textContent = err.message;\n}"
+    },
+    {
+     "type": "code",
+     "text": "async function loadItems() {\n  render(await request(\"/items\"));\n}\n\nfunction render(items) {\n  list.innerHTML = \"\";\n  for (const item of items) {\n    const li = document.createElement(\"li\");\n    li.textContent = item.name + \" × \" + item.qty + \" \";\n    const btn = document.createElement(\"button\");\n    btn.textContent = \"Изтрий\";\n    btn.onclick = () => removeItem(item);\n    li.appendChild(btn);\n    list.appendChild(li);\n  }\n}\n\nasync function removeItem(item) {\n  try {\n    await request(\"/items/\" + item.id, { method: \"DELETE\" });\n    await loadItems();\n  } catch (err) { showError(err); }\n}"
+    },
+    {
+     "type": "code",
+     "text": "form.addEventListener(\"submit\", async (e) => {\n  e.preventDefault();\n  const data = { name: nameInput.value, qty: Number(qtyInput.value) };\n  try {\n    await request(\"/items\", {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(data)\n    });\n    form.reset();\n    message.textContent = \"\";\n    await loadItems();\n  } catch (err) { showError(err); }\n});\n\nloadItems().catch(showError);"
+    },
+    {
+     "type": "text",
+     "text": "Пусни в два терминала, после отвори http://localhost:5500/page.html. Трябва да видиш „Мляко × 2“ с бутон „Изтрий“."
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn server:app --reload\npython -m http.server 5500"
+    },
+    {
+     "type": "text",
+     "text": "Обърни внимание на реда със статус 204. Такъв отговор няма тяло и res.json() би хвърлил грешка. Затова request() връща null."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–3: брояч, празен списък, потвърждение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Брояч на продуктите\nПод формата, в елемента с id count, да пише колко реда има и колко са общо бройките. За началния списък: „Продукти: 1, бройки: 2“. Числата трябва да се обновяват след добавяне и изтриване.\nПодсказка: render() получава целия масив и се вика след всяка промяна. Броят редове е items.length, а бройките се събират с цикъл.\n\nЗадача 2. Празен списък\nКогато няма продукти, вместо празно място да излиза ред „Списъкът е празен.“. Провери, като изтриеш всичко.\nПодсказка: проверка в render() веднага след изчистването на list. След нея можеш да излезеш с return.\n\nЗадача 3. Потвърждение и защита от двоен клик\nПреди изтриване браузърът да пита „Да изтрия ли Мляко?“. При отказ не тръгва заявка. Докато заявката върви, бутонът да е неактивен. При грешка да се отключи.\nПодсказка: confirm(\"текст\") връща true при OK и false при Cancel. Подай бутона като втори аргумент на removeItem.\n\nОпитай и трите, преди да отвориш решенията. Дръж отворени конзолата и раздела Network: там се вижда дали тръгва заявка."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задачи 1 и 2 са в една и съща функция. Замени началото на render() така:"
+    },
+    {
+     "type": "code",
+     "text": "function render(items) {\n  let total = 0;\n  for (const item of items) total += item.qty;\n  document.getElementById(\"count\").textContent =\n    \"Продукти: \" + items.length + \", бройки: \" + total;\n\n  list.innerHTML = \"\";\n  if (items.length === 0) {\n    const empty = document.createElement(\"li\");\n    empty.textContent = \"Списъкът е празен.\";\n    list.appendChild(empty);\n    return;\n  }\n  // тук остава цикълът, който създава редовете\n}"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение: total тръгва от 0 и събира qty на всеки продукт. qty идва от сървъра като число, затова + събира, а не слепва текст. Броячът се пише преди проверката за празен списък. Така при празен списък пише „Продукти: 0, бройки: 0“.\nreturn спира функцията, за да не стигне до цикъла."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: в цикъла смени реда за onclick и замени removeItem."
+    },
+    {
+     "type": "code",
+     "text": "btn.onclick = () => removeItem(item, btn);\n\nasync function removeItem(item, btn) {\n  if (!confirm(\"Да изтрия ли \" + item.name + \"?\")) return;\n  btn.disabled = true;\n  try {\n    await request(\"/items/\" + item.id, { method: \"DELETE\" });\n    await loadItems();\n  } catch (err) {\n    btn.disabled = false;\n    showError(err);\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред на код е за цикъла в render(), останалото е новата функция. !confirm(...) е вярно при отказ и тогава излизаме без заявка. При успех не отключваме бутона: loadItems() прави всички редове наново. При грешка редът остава, затова бутонът трябва да се активира.\nПроверка: натисни „Изтрий“, после Cancel. В Network няма нова заявка."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: проверки, грешки, търсене, достъп",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Име само от интервали\nНапиши три интервала за име и натисни „Добави“. Появява се ред без име. Спри това: да излиза „Напиши име на продукт.“ и да не тръгва заявка.\nПодсказка: методът trim() маха интервалите в двата края на низ.\n\nЗадача 5. Грешки на човешки език\nДобави временно novalidate в тага form, за да не спира браузърът числото 0. Изпрати количество 0. Сега виждаш дълъг JSON. Направи да пише само: „qty: Input should be greater than or equal to 1“.\nПодсказка: при 422 detail е масив. Всеки елемент има loc и msg. При 404 detail е низ.\n\nЗадача 6. Търсене на сървъра\nПолето „Търси“ да филтрира списъка, докато пишеш. Филтрирането да става в GET /items чрез параметър q, без значение от малки и главни букви.\nПодсказка: събитието е input. Текстът в адреса минава през encodeURIComponent().\n\nЗадача 7. Изтриване само с токен\nDELETE да работи само със заглавка Authorization: Bearer demo-token. Без нея сървърът връща 401. На страницата добави поле за токена.\nПодсказка: във FastAPI заглавката се чете с Header(). demo-token е учебен заместител. В истинско приложение тук стои JWT, получен при вход, и се проверява на сървъра. Заглавката от браузъра изглежда по същия начин."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: в обработчика на submit замени реда с data."
+    },
+    {
+     "type": "code",
+     "text": "const name = nameInput.value.trim();\nif (name === \"\") {\n  message.textContent = \"Напиши име на продукт.\";\n  return;\n}\nconst data = { name: name, qty: Number(qtyInput.value) };"
+    },
+    {
+     "type": "text",
+     "text": "required приема интервали, затова проверяваш в кода. Тази проверка пази само твоята страница. Заявка от /docs я заобикаля, така че и сървърът трябва да реже интервалите. В server.py добави ConfigDict към импорта от pydantic и един ред в модела:"
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, ConfigDict, Field\n\nclass ItemIn(BaseModel):\n    model_config = ConfigDict(str_strip_whitespace=True)\n    name: str = Field(min_length=1)\n    qty: int = Field(ge=1)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: добави нова функция и смени реда с !res.ok в request()."
+    },
+    {
+     "type": "code",
+     "text": "async function readError(res) {\n  const text = await res.text();\n  try {\n    const detail = JSON.parse(text).detail;\n    if (Array.isArray(detail)) {\n      return detail.map((d) => d.loc[d.loc.length - 1] + \": \" + d.msg).join(\"; \");\n    }\n    return detail || text;\n  } catch {\n    return text;\n  }\n}\n\n// в request():\nif (!res.ok) throw new Error(await readError(res));"
+    },
+    {
+     "type": "text",
+     "text": "Тялото се чете веднъж като текст и после се опитва JSON.parse. Ако текстът не е JSON, връщаме го както е. Последният елемент на loc е името на полето. След опита махни novalidate.\nЗадача 6: първият блок е за server.py, вторият за shop.js."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/items\")\ndef list_items(q: str = \"\"):\n    return [i for i in items.values() if q.lower() in i[\"name\"].lower()]"
+    },
+    {
+     "type": "code",
+     "text": "const searchInput = document.getElementById(\"search\");\n\nasync function loadItems() {\n  const q = encodeURIComponent(searchInput.value);\n  render(await request(\"/items?q=\" + q));\n}\n\nsearchInput.addEventListener(\"input\", () => loadItems().catch(showError));"
+    },
+    {
+     "type": "text",
+     "text": "Празен q се съдържа във всяко име, затова връща всичко. encodeURIComponent пази знаци като & да не счупят адреса. Броячът от задача 1 вече брои намерените редове.\nЗадача 7: в server.py добави Header към импорта от fastapi и замени маршрута за изтриване."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Header, HTTPException\n\n@app.delete(\"/items/{item_id}\", status_code=204)\ndef delete_item(item_id: int, authorization: str | None = Header(default=None)):\n    if authorization != \"Bearer demo-token\":\n        raise HTTPException(status_code=401, detail=\"Нужен е вход\")\n    if items.pop(item_id, None) is None:\n        raise HTTPException(status_code=404, detail=\"Няма такъв продукт\")"
+    },
+    {
+     "type": "text",
+     "text": "В page.html добави поле извън формата, за да не го чисти form.reset(). В shop.js смени заявката в removeItem."
+    },
+    {
+     "type": "code",
+     "text": "<input id=\"token\" placeholder=\"Токен\">"
+    },
+    {
+     "type": "code",
+     "text": "const token = document.getElementById(\"token\").value;\nawait request(\"/items/\" + item.id, {\n  method: \"DELETE\",\n  headers: { \"Authorization\": \"Bearer \" + token }\n});"
+    },
+    {
+     "type": "text",
+     "text": "С празно поле изтриването показва „Нужен е вход“. С demo-token редът изчезва. Проверката е на сървъра: скрит бутон на страницата не пази нищо."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към съответната задача и пробвай кода пак."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо request() връща null при статус 204?",
+       "a": "Отговорът 204 няма тяло. res.json() върху празно тяло хвърля грешка."
+      },
+      {
+       "q": "Защо броячът се обновява сам след изтриване?",
+       "a": "Защото се пише в render(), а след изтриване викаме loadItems(), която вика render()."
+      },
+      {
+       "q": "Полето е required, а пак мина име от интервали. Защо?",
+       "a": "Интервалите са знаци и полето не е празно. Трябва trim() в браузъра и рязане на интервалите на сървъра."
+      },
+      {
+       "q": "Какво е detail при 422 и какво при HTTPException с текст?",
+       "a": "При 422 от проверката на модела е масив от обекти с loc и msg. При HTTPException с текст е низ."
+      },
+      {
+       "q": "Защо използваме encodeURIComponent при търсене?",
+       "a": "Знаци като & и # имат специално значение в адрес. Без кодиране част от търсения текст може да се изгуби."
+      },
+      {
+       "q": "Заявката стига до сървъра без Authorization. Какъв е отговорът в задача 7?",
+       "a": "Статус 401 с detail „Нужен е вход“. fetch не хвърля грешка сам, а request() я хвърля след проверката на res.ok."
+      },
+      {
+       "q": "Стига ли confirm() да защити изтриването?",
+       "a": "Не. Той пази от неволно натискане. Кой има право да трие, решава сървърът."
+      },
+      {
+       "q": "Кога бутонът „Изтрий“ трябва да се отключи ръчно?",
+       "a": "Когато заявката се провали. При успех списъкът се прави наново с нови бутони."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон „+1“ до всеки продукт. Сървър: маршрут PUT /items/{item_id}, който приема ItemIn, заменя записа и връща 404 за липсващо id. Код: бутонът изпраща PUT със същото име и qty + 1, със заглавка Content-Type, после извиква loadItems(). Провери: след две натискания „Мляко × 2“ става „Мляко × 4“, а броячът на бройките расте заедно с него."
+}

@@ -1,0 +1,319 @@
+{
+ "id": "programming-145-sat",
+ "slides": [
+  {
+   "title": "Редактиране на запис: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече можеш да показваш списък, да добавяш и да триеш. Липсва едно нещо: да поправиш запис с грешка в него. Сега ще направиш страница за книги, в която бутонът „Редактирай“ пълни формата, а „Запази“ изпраща промяната към сървъра.\nСъщата форма ще върши две работи: добавяне и редактиране. Различават се по метода и по адреса на заявката."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "fetch() не хвърля грешка при статус 404 или 422. Проверяваш res.ok.",
+      "При изпращане на JSON слагаш Content-Type: application/json и JSON.stringify().",
+      "В обработчика на submit първо викаш e.preventDefault().",
+      "След успешна промяна зареждаш списъка отново от сървъра."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Действие",
+      "Метод",
+      "Адрес",
+      "Тяло"
+     ],
+     "rows": [
+      [
+       "Списък",
+       "GET",
+       "/books",
+       "няма"
+      ],
+      [
+       "Нова книга",
+       "POST",
+       "/books",
+       "JSON"
+      ],
+      [
+       "Промяна",
+       "PUT",
+       "/books/2",
+       "JSON"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "PUT заменя целия запис. Затова изпращаш всички полета, дори да се променя само едно. Номерът на книгата е в адреса, а новите стойности са в тялото."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Редактирай",
+       "text": "Формата се пълни с данните на книгата. Кодът помни нейното id."
+      },
+      {
+       "title": "Поправяш",
+       "text": "Променяш текста в полетата."
+      },
+      {
+       "title": "Запази",
+       "text": "Тръгва PUT към /books/id."
+      },
+      {
+       "title": "Отговор",
+       "text": "Кодът проверява res.ok."
+      },
+      {
+       "title": "Нов списък",
+       "text": "GET зарежда книгите и формата се изчиства."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи нова папка books. В нея ще има три файла: main.py, index.html и app.js. Ако липсват пакетите, инсталирай ги с командата долу."
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi uvicorn"
+    }
+   ]
+  },
+  {
+   "title": "Сървърът: добавяме PUT",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започни от сървъра. Пазим книгите в речник в паметта, за да е кратък кодът. Ключът е id, стойността е самата книга. Напиши това в main.py."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:5500\"],\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\nclass BookIn(BaseModel):\n    title: str = Field(min_length=1)\n    author: str = Field(min_length=1)\n\nbooks = {1: {\"id\": 1, \"title\": \"Под игото\", \"author\": \"Иван Вазов\"}}\nnext_id = 2"
+    },
+    {
+     "type": "text",
+     "text": "Под него, в същия файл, добави трите маршрута."
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/books\")\ndef list_books():\n    return list(books.values())\n\n@app.post(\"/books\", status_code=201)\ndef add_book(book: BookIn):\n    global next_id\n    new = {\"id\": next_id, **book.model_dump()}\n    books[next_id] = new\n    next_id += 1\n    return new\n\n@app.put(\"/books/{book_id}\")\ndef update_book(book_id: int, book: BookIn):\n    if book_id not in books:\n        raise HTTPException(status_code=404, detail=\"Няма такава книга\")\n    books[book_id] = {\"id\": book_id, **book.model_dump()}\n    return books[book_id]"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред за PUT: {book_id} в адреса става число в параметъра book_id. Параметърът book идва от тялото и Pydantic го проверява. Ако такъв номер липсва, връщаме 404. Иначе записваме нов речник на същото място. id взимаме от адреса, затова клиентът не може да го смени през тялото.\nПусни сървъра в първия терминал, от папката books."
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори http://localhost:8000/docs. Избери PUT /books/{book_id}, натисни Try it out, напиши 99 за номер и изпрати примерното тяло. Отговорът трябва да е 404 с този текст:"
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"detail\": \"Няма такава книга\"\n}"
+    }
+   ]
+  },
+  {
+   "title": "Страницата и кодът в браузъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши index.html. Скриптът е в края на body, за да съществуват елементите, когато кодът ги търси."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Книги</title>\n</head>\n<body>\n  <h1 id=\"formTitle\">Нова книга</h1>\n  <form id=\"bookForm\">\n    <input id=\"title\" placeholder=\"Заглавие\" required>\n    <input id=\"author\" placeholder=\"Автор\" required>\n    <button id=\"saveBtn\" type=\"submit\">Добави</button>\n  </form>\n  <p id=\"message\"></p>\n  <ul id=\"list\"></ul>\n  <script src=\"app.js\"></script>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "В app.js сложи трите части една под друга. Първата намира елементите и прави помощна функция за заявки."
+    },
+    {
+     "type": "code",
+     "text": "const API = \"http://localhost:8000\";\nconst form = document.getElementById(\"bookForm\");\nconst titleInput = document.getElementById(\"title\");\nconst authorInput = document.getElementById(\"author\");\nconst formTitle = document.getElementById(\"formTitle\");\nconst saveBtn = document.getElementById(\"saveBtn\");\nconst message = document.getElementById(\"message\");\nconst list = document.getElementById(\"list\");\nlet editingId = null;\n\nasync function request(path, options) {\n  const res = await fetch(API + path, options);\n  if (!res.ok) {\n    throw new Error(res.status + \" \" + await res.text());\n  }\n  return res.json();\n}"
+    },
+    {
+     "type": "code",
+     "text": "function setMode(book) {\n  editingId = book ? book.id : null;\n  titleInput.value = book ? book.title : \"\";\n  authorInput.value = book ? book.author : \"\";\n  formTitle.textContent = book ? \"Редакция на книга \" + book.id : \"Нова книга\";\n  saveBtn.textContent = book ? \"Запази\" : \"Добави\";\n}\n\nasync function loadBooks() {\n  const books = await request(\"/books\");\n  list.innerHTML = \"\";\n  for (const book of books) {\n    const li = document.createElement(\"li\");\n    li.textContent = book.title + \" — \" + book.author + \" \";\n    const btn = document.createElement(\"button\");\n    btn.textContent = \"Редактирай\";\n    btn.onclick = () => setMode(book);\n    li.appendChild(btn);\n    list.appendChild(li);\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "form.addEventListener(\"submit\", async (e) => {\n  e.preventDefault();\n  const data = { title: titleInput.value, author: authorInput.value };\n  const path = editingId === null ? \"/books\" : \"/books/\" + editingId;\n  const method = editingId === null ? \"POST\" : \"PUT\";\n  saveBtn.disabled = true;\n  try {\n    await request(path, {\n      method: method,\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(data)\n    });\n    setMode(null);\n    message.textContent = \"Записано.\";\n    await loadBooks();\n  } catch (err) {\n    message.textContent = err.message;\n  } finally {\n    saveBtn.disabled = false;\n  }\n});\n\nloadBooks().catch((err) => { message.textContent = err.message; });"
+    }
+   ]
+  },
+  {
+   "title": "Пускане, резултат и обяснение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори втори терминал в папката books и пусни малък сървър за файловете на страницата."
+    },
+    {
+     "type": "code",
+     "text": "python -m http.server 5500"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:5500. Виждаш формата и един ред в списъка:"
+    },
+    {
+     "type": "code",
+     "text": "Нова книга\n[Заглавие] [Автор] [Добави]\n\n• Под игото — Иван Вазов [Редактирай]"
+    },
+    {
+     "type": "text",
+     "text": "Натисни „Редактирай“. Заглавието става „Редакция на книга 1“, полетата се пълнят, а бутонът вече е „Запази“. Смени заглавието на „Под игото (роман)“ и запази. Под формата излиза „Записано.“, а редът в списъка е новият.\nВ терминала на uvicorn ще видиш редове като тези:"
+    },
+    {
+     "type": "code",
+     "text": "\"OPTIONS /books/1 HTTP/1.1\" 200 OK\n\"PUT /books/1 HTTP/1.1\" 200 OK\n\"GET /books HTTP/1.1\" 200 OK"
+    },
+    {
+     "type": "text",
+     "text": "OPTIONS е проверката на CORS. Браузърът пита дали сървърът позволява PUT от тази страница, и чак после праща истинската заявка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "let editingId = null: null значи „добавяме“, число значи „редактираме книга с това id“.",
+      "request(): един fetch за всички заявки, с проверка на res.ok на едно място.",
+      "setMode(book): пълни формата за редакция. setMode(null) я връща към нова книга и изчиства полетата.",
+      "btn.onclick = () => setMode(book): всеки бутон помни своята книга.",
+      "path и method: избират се според editingId. Останалият код е общ.",
+      "finally: бутонът се отключва и при успех, и при грешка.",
+      "При грешка не викаме setMode(null), затова написаното остава в полетата."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: натисни „Редактирай“, отвори конзолата с F12 и напиши editingId. Излиза 1. Запази и напиши същото пак. Сега излиза null.\nВтори опит: отвори раздела Network, после добави книга. Провери метода на заявката и статуса 201. Редактирай я и сравни: методът е PUT, статусът е 200."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "По какво кодът разбира дали да изпрати POST, или PUT?",
+       "a": "По променливата editingId. Ако е null, изпраща POST към /books. Ако е число, изпраща PUT към /books/ плюс това число."
+      },
+      {
+       "q": "Защо след запис извикваме setMode(null)?",
+       "a": "За да се върне формата към режим „нова книга“. Без него следващото натискане пак би изпратило PUT и би презаписало същата книга."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твоя промяна: рафт и бутон „Отказ“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени кода без чужда помощ. Искаме две неща:\nВсяка книга да има номер на рафт: цяло число, поне 1.\nПри редакция да се вижда бутон „Отказ“, който връща формата към нова книга без заявка към сървъра.\nОпитай 10 минути, преди да гледаш решението. Подсказка: стойността на input е низ, дори полето да е от тип number. Бутон с type=\"button\" не изпраща формата."
+    },
+    {
+     "type": "text",
+     "text": "Решение, сървър: в модела добави поле, а в началната книга добави рафт."
+    },
+    {
+     "type": "code",
+     "text": "class BookIn(BaseModel):\n    title: str = Field(min_length=1)\n    author: str = Field(min_length=1)\n    shelf: int = Field(ge=1)\n\nbooks = {1: {\"id\": 1, \"title\": \"Под игото\", \"author\": \"Иван Вазов\", \"shelf\": 3}}"
+    },
+    {
+     "type": "text",
+     "text": "Страница: сложи тези два реда във формата, преди бутона за запис и след него."
+    },
+    {
+     "type": "code",
+     "text": "<input id=\"shelf\" type=\"number\" min=\"1\" placeholder=\"Рафт\" required>\n<button id=\"saveBtn\" type=\"submit\">Добави</button>\n<button id=\"cancelBtn\" type=\"button\">Отказ</button>"
+    },
+    {
+     "type": "text",
+     "text": "Код: добави двете константи горе, двата нови реда в setMode и смени реда с data."
+    },
+    {
+     "type": "code",
+     "text": "const shelfInput = document.getElementById(\"shelf\");\nconst cancelBtn = document.getElementById(\"cancelBtn\");\n\n// вътре в setMode(book):\nshelfInput.value = book ? book.shelf : \"\";\ncancelBtn.hidden = !book;\n\n// вътре в обработчика на submit:\nconst data = {\n  title: titleInput.value,\n  author: authorInput.value,\n  shelf: Number(shelfInput.value)\n};"
+    },
+    {
+     "type": "text",
+     "text": "Накрая смени реда за текста в списъка и добави два реда в края на app.js."
+    },
+    {
+     "type": "code",
+     "text": "// в loadBooks:\nli.textContent = book.title + \" — \" + book.author + \", рафт \" + book.shelf + \" \";\n\n// в края на файла:\ncancelBtn.onclick = () => setMode(null);\nsetMode(null);"
+    },
+    {
+     "type": "text",
+     "text": "setMode(null) в края скрива „Отказ“ още при отваряне. Редът в списъка вече е „Под игото — Иван Вазов, рафт 3“. Презареди страницата с Ctrl+F5, за да не остане стар app.js от кеша.\nОпит в конзолата: сравни двата реда. Първият дава текст в кавички, вторият дава число."
+    },
+    {
+     "type": "code",
+     "text": "JSON.stringify({ shelf: \"3\" })          // '{\"shelf\":\"3\"}'\nJSON.stringify({ shelf: Number(\"3\") })  // '{\"shelf\":3}'"
+    },
+    {
+     "type": "text",
+     "text": "Pydantic по подразбиране приема и \"3\" за int. По-добре е все пак да изпращаш число: друг сървър може да е по-строг."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва заглавката Content-Type. Опит: изтрий реда headers в app.js и запази книга. Под формата излиза приблизително това:"
+    },
+    {
+     "type": "code",
+     "text": "422 {\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\n\"msg\":\"Input should be a valid dictionary or object to extract\nfields from\", ...}]}"
+    },
+    {
+     "type": "text",
+     "text": "Браузърът е пратил низа като обикновен текст и сървърът не го чете като обект. Оправяне: върни headers с Content-Type: application/json.\nГрешка 2: книгата вече я няма. Опит: добави книга и натисни „Редактирай“ на нея. После промени нещо дребно в main.py (например празен ред) и го запази. Сървърът се рестартира и паметта се изчиства. Натисни „Запази“:"
+    },
+    {
+     "type": "code",
+     "text": "404 {\"detail\":\"Няма такава книга\"}"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: презареди страницата, за да видиш истинския списък. С база данни записите остават след рестарт.\nГрешка 3: страницата е отворена с двоен клик върху файла. Под формата пише Failed to fetch (в Chrome), а в конзолата има съобщение за CORS с origin 'null'. Оправяне: отваряй през http://localhost:5500. Адресът 127.0.0.1:5500 също е друг origin и не е в списъка на сървъра.\nГрешка 4: сървърът не позволява PUT. Ако напишеш allow_methods=[\"GET\", \"POST\"], добавянето работи, а редакцията спира. В терминала OPTIONS връща 400. За да не ползва браузърът стар отговор, дръж DevTools отворени с отметка Disable cache. Оправяне: добави \"PUT\" в списъка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Добавянето работи, а редакцията дава Failed to fetch и OPTIONS връща 400. Къде е проблемът?",
+       "a": "В CORS настройката на сървъра: PUT не е в allow_methods. Браузърът спира истинската заявка след неуспешната проверка."
+      },
+      {
+       "q": "Защо cancelBtn е с type=\"button\"?",
+       "a": "Бутон във форма без type изпраща формата. С type=\"button\" само изпълнява своя onclick."
+      },
+      {
+       "q": "Какво става при PUT с тяло без полето author?",
+       "a": "Сървърът връща 422, защото BookIn изисква всички полета. PUT заменя целия запис."
+      },
+      {
+       "q": "Защо след запис викаме loadBooks()?",
+       "a": "За да покажем това, което пази сървърът. Така екранът не се разминава с данните."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към книгите поле „прочетена“ (true или false). Сървър: read: bool = False в BookIn и \"read\": False в началната книга. Страница: отметка <input id=\"read\" type=\"checkbox\"> с надпис до нея. Код: стойността се чете и задава с readInput.checked, а не с value. При редакция отметката трябва да показва записаното, при нова книга да е празна. В списъка слагай ✓ пред прочетените книги. Провери: отбележи книга, запази, натисни „Редактирай“ пак."
+}

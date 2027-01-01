@@ -1,0 +1,180 @@
+{
+ "id": "programming-148-sun",
+ "slides": [
+  {
+   "title": "Клубен турнир: задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шест задачи за сървъра на клубен турнир, от лесна към трудна. Всяка е отделен файл: zad1.py, zad2.py и така нататък. Пускаш го с python zad1.py. Заявките минават през TestClient, затова не ти трябва пуснат сървър. Първо опитай, после гледай решението на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: проверка на вход.\nНаправи Pydantic модел TournamentIn с title (поне 3 знака) и max_players (от 2 до 64). Създай обект с title 'Go' и max_players 100. Хвани грешката и отпечатай за всеки проблем името на полето и вида на грешката.\nПодсказка: Field с min_length, ge и le. Изключението е ValidationError, а методът му errors() връща списък."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: една игра по номер.\nИмаш речник games = {1: 'Шах', 2: 'Го'}. Направи GET /games/{game_id}, който връща играта или 404. Отпечатай кодовете за /games/2, /games/9 и /games/abc. Преди да пуснеш кода, познай трите числа.\nПодсказка: анотацията game_id: int върши част от работата вместо теб."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: класиране с филтър.\nИмаш списък с играчи, всеки с nick и points. Направи GET /players с параметри min_points (по подразбиране 0) и limit (по подразбиране 10, от 1 до 50). Върни играчите с достатъчно точки, подредени от най-много към най-малко, не повече от limit.\nПодсказка: параметър, който липсва в адреса на маршрута, идва от частта след въпросителния знак. За границите ползвай Query."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field, ValidationError\n\nclass TournamentIn(BaseModel):\n    title: str = Field(min_length=3)\n    max_players: int = Field(ge=2, le=64)\n\ntry:\n    TournamentIn(title='Go', max_players=100)\nexcept ValidationError as error:\n    for item in error.errors():\n        print(item['loc'][0], item['type'])"
+    },
+    {
+     "type": "code",
+     "text": "title string_too_short\nmax_players less_than_equal"
+    },
+    {
+     "type": "text",
+     "text": "Pydantic проверява всички полета и събира всички грешки наведнъж. loc показва къде е проблемът, type казва какъв е. Опит: смени title на 'Шах' и остава само втората грешка."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\ngames = {1: 'Шах', 2: 'Го'}\n\n@app.get('/games/{game_id}')\ndef get_game(game_id: int):\n    if game_id not in games:\n        raise HTTPException(status_code=404, detail='Няма такава игра')\n    return {'id': game_id, 'title': games[game_id]}\n\nclient = TestClient(app)\nfor url in ['/games/2', '/games/9', '/games/abc']:\n    print(url, client.get(url).status_code)"
+    },
+    {
+     "type": "code",
+     "text": "/games/2 200\n/games/9 404\n/games/abc 422"
+    },
+    {
+     "type": "text",
+     "text": "9 е валидно число, но такава игра няма: 404. abc не може да стане число, затова FastAPI връща 422, преди да извика функцията."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Query\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nplayers = [{'nick': 'fox', 'points': 40},\n           {'nick': 'owl', 'points': 75},\n           {'nick': 'bear', 'points': 60}]\n\n@app.get('/players')\ndef list_players(min_points: int = 0, limit: int = Query(10, ge=1, le=50)):\n    result = [p for p in players if p['points'] >= min_points]\n    result.sort(key=lambda p: p['points'], reverse=True)\n    return result[:limit]\n\nclient = TestClient(app)\nprint(client.get('/players?min_points=50&limit=1').json())\nprint(client.get('/players?limit=0').status_code)"
+    },
+    {
+     "type": "code",
+     "text": "[{'nick': 'owl', 'points': 75}]\n422"
+    },
+    {
+     "type": "text",
+     "text": "Първо филтрираме, после подреждаме и чак накрая режем. Ако отрежеш преди подреждането, може да изпуснеш най-силния играч. Подреждаме новия списък result, така players остава непроменен."
+    }
+   ]
+  },
+  {
+   "title": "Клубен турнир: задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: зает прякор.\nНаправи таблица players с уникална колона nick и POST /players. При успех върни 201 с id и nick. Ако прякорът вече съществува, върни 409 (Conflict: заявката се сблъсква с наличните данни). Изпрати 'fox' два пъти.\nПодсказка: остави базата да пази уникалността. При commit тя хвърля IntegrityError. Хвани я и направи rollback. За базата ползвай sqlite:// със StaticPool."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: частична промяна.\nИмаш речник tournament с title 'Пролетен' и max_players 8. Направи PATCH /tournament, който сменя само изпратените полета. Границите за max_players остават от 2 до 64. Изпрати само max_players: 16 и провери, че заглавието е запазено.\nПодсказка: всички полета в модела за промяна са по избор. Виж model_dump(exclude_unset=True)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: записване с ограничени места.\nНаправи две таблици: tournaments (id, places) и signups (id, tournament_id, nick). Добави турнир 1 с 2 места. POST /tournaments/{tournament_id}/signups трябва да връща:\n404, ако турнирът липсва;\n409, ако местата са заети;\n201 при успешно записване.\nИзпрати трима играчи към турнир 1 и един към турнир 7.\nПодсказка: ForeignKey свързва двете таблици. Преди да добавиш ред, преброй записаните с filter(...) и count()."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Двата блока са един файл."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\nfrom sqlalchemy import Column, Integer, String, create_engine\nfrom sqlalchemy.exc import IntegrityError\nfrom sqlalchemy.orm import Session, declarative_base\nfrom sqlalchemy.pool import StaticPool\n\nBase = declarative_base()\nengine = create_engine('sqlite://', poolclass=StaticPool,\n                       connect_args={'check_same_thread': False})\n\nclass Player(Base):\n    __tablename__ = 'players'\n    id = Column(Integer, primary_key=True)\n    nick = Column(String, unique=True, nullable=False)\n\nBase.metadata.create_all(engine)"
+    },
+    {
+     "type": "code",
+     "text": "class PlayerIn(BaseModel):\n    nick: str\n\napp = FastAPI()\n\n@app.post('/players', status_code=201)\ndef add_player(data: PlayerIn):\n    with Session(engine) as db:\n        player = Player(nick=data.nick)\n        db.add(player)\n        try:\n            db.commit()\n        except IntegrityError:\n            db.rollback()\n            raise HTTPException(status_code=409, detail='Прякорът е зает')\n        return {'id': player.id, 'nick': player.nick}\n\nclient = TestClient(app)\nfor _ in range(2):\n    r = client.post('/players', json={'nick': 'fox'})\n    print(r.status_code, r.json())"
+    },
+    {
+     "type": "code",
+     "text": "201 {'id': 1, 'nick': 'fox'}\n409 {'detail': 'Прякорът е зает'}"
+    },
+    {
+     "type": "text",
+     "text": "Проверката е в самата база, затова важи и при две едновременни заявки. Без try сървърът щеше да даде грешка 500.\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\ntournament = {'title': 'Пролетен', 'max_players': 8}\n\nclass TournamentUpdate(BaseModel):\n    title: str | None = None\n    max_players: int | None = Field(None, ge=2, le=64)\n\n@app.patch('/tournament')\ndef update_tournament(data: TournamentUpdate):\n    tournament.update(data.model_dump(exclude_unset=True))\n    return tournament\n\nclient = TestClient(app)\nprint(client.patch('/tournament', json={'max_players': 16}).json())"
+    },
+    {
+     "type": "code",
+     "text": "{'title': 'Пролетен', 'max_players': 16}"
+    },
+    {
+     "type": "text",
+     "text": "exclude_unset=True оставя само полетата, които клиентът наистина изпрати. Без него title щеше да стане None. Изрично изпратено null пак ще запише None. В истински проект добави проверка и за това.\nЗадача 6, отново два блока в един файл:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel\nfrom sqlalchemy import Column, ForeignKey, Integer, String, create_engine\nfrom sqlalchemy.orm import Session, declarative_base\nfrom sqlalchemy.pool import StaticPool\n\nBase = declarative_base()\nengine = create_engine('sqlite://', poolclass=StaticPool,\n                       connect_args={'check_same_thread': False})\nclass Tournament(Base):\n    __tablename__ = 'tournaments'\n    id = Column(Integer, primary_key=True)\n    places = Column(Integer, nullable=False)\nclass Signup(Base):\n    __tablename__ = 'signups'\n    id = Column(Integer, primary_key=True)\n    tournament_id = Column(ForeignKey('tournaments.id'), nullable=False)\n    nick = Column(String, nullable=False)\nBase.metadata.create_all(engine)\nwith Session(engine) as db:\n    db.add(Tournament(id=1, places=2))\n    db.commit()"
+    },
+    {
+     "type": "code",
+     "text": "class SignupIn(BaseModel):\n    nick: str\napp = FastAPI()\n@app.post('/tournaments/{tournament_id}/signups', status_code=201)\ndef sign_up(tournament_id: int, data: SignupIn):\n    with Session(engine) as db:\n        tournament = db.get(Tournament, tournament_id)\n        if tournament is None:\n            raise HTTPException(status_code=404, detail='Няма такъв турнир')\n        query = db.query(Signup).filter(Signup.tournament_id == tournament_id)\n        if query.count() >= tournament.places:\n            raise HTTPException(status_code=409, detail='Няма места')\n        db.add(Signup(tournament_id=tournament_id, nick=data.nick))\n        db.commit()\n        return {'nick': data.nick}\n\nclient = TestClient(app)\nfor number, nick in [(1, 'fox'), (1, 'owl'), (1, 'bear'), (7, 'fox')]:\n    r = client.post(f'/tournaments/{number}/signups', json={'nick': nick})\n    print(number, nick, r.status_code)"
+    },
+    {
+     "type": "code",
+     "text": "1 fox 201\n1 owl 201\n1 bear 409\n7 fox 404"
+    },
+    {
+     "type": "text",
+     "text": "Редът на проверките е важен: без турнир няма какво да броим. Условието е >=, защото при 2 записани и 2 места трети не влиза. С > щяха да влязат трима.\nЕдно ограничение: две заявки в един и същ миг могат и двете да преброят 1 и да се запишат. За истинска система това се пази с подходяща транзакция или заключване."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: кодове, вход и база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после отвори отговорите. Ако някой въпрос те затрудни, пусни пак съответния файл и смени по нещо в него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между 404 и 422 при /games/9 и /games/abc?",
+       "a": "9 е число, но такъв запис няма: 404. abc не минава проверката за int: 422."
+      },
+      {
+       "q": "Кога 409 е подходящ код?",
+       "a": "Когато входът е правилен по форма, но се сблъсква с наличните данни: зает прякор или запълнен турнир."
+      },
+      {
+       "q": "Защо след IntegrityError викаме rollback?",
+       "a": "Неуспешната транзакция трябва да се отмени, преди сесията да може да се ползва отново."
+      },
+      {
+       "q": "Какво прави exclude_unset=True?",
+       "a": "Връща само изпратените от клиента полета. Така PATCH не презаписва останалите със стойности по подразбиране."
+      },
+      {
+       "q": "Какво означава ge=1, le=50?",
+       "a": "Стойността трябва да е поне 1 и най-много 50. Двете граници са включени."
+      },
+      {
+       "q": "Защо в задача 3 подреждаме преди limit?",
+       "a": "Иначе ще вземем първите по ред в списъка, а не тези с най-много точки."
+      },
+      {
+       "q": "Защо проверката за уникален прякор е добре да е в базата?",
+       "a": "Базата я прилага при всеки запис, дори две заявки да дойдат едновременно. Проверка само в Python може да пропусне такъв случай."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Разшири zad6.py с DELETE /tournaments/{tournament_id}/signups/{nick}. Намери записа с filter и first(). Върни 204, ако го изтриеш, и 404, ако липсва. След двата записа изтрий fox, запиши bear и отпечатай кодовете. Очаквано: 204 за изтриването и 201 за bear."
+}

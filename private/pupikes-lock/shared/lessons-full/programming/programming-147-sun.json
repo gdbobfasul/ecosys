@@ -1,0 +1,230 @@
+{
+ "id": "programming-147-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: истории, стъпки, адреси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи на лист или в текстов файл. Реши и трите, преди да отвориш следващия екран. За всяка задача отдели няколко минути."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Работилница по фотография иска приложение. Някой е записал: „Искам записване“. Превърни това в пълна потребителска история.\nПодсказка: попитай кой, какво точно и защо. Действието трябва да е едно."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Ветеринарен кабинет има епик „Часове за преглед“. Раздели го на три задачи. За всяка напиши критерий за приемане със статус код.\nПодсказка: помисли за запазване, преглеждане и отказване на час. Добър критерий гласи „ако изпратя това, получавам онова“."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Приложение за рецепти. Всички могат да разглеждат. Влезлите потребители добавят рецепти. Всеки редактира и трие само своите. Напиши пет API адреса: списък, една рецепта, добавяне, частична промяна, изтриване. Отбележи кои искат токен.\nПодсказка: пътят назовава нещото, а методът казва действието. Глаголи в пътя не са нужни."
+    },
+    {
+     "type": "code",
+     "text": "Метод  Път            Токен?  Успех\n____   ____           ____    ____"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит след задача 3: прочети всеки ред на глас като изречение. Ако не става ясно какво се случва, поправи пътя."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Една възможна история:"
+    },
+    {
+     "type": "code",
+     "text": "Като курсист, искам да се запиша за избрана работилница,\nза да знам, че имам запазено място."
+    },
+    {
+     "type": "text",
+     "text": "Ролята е курсист. Действието е записване за една избрана работилница. Ползата е запазеното място. От нея личи, че потвърждението трябва да идва веднага и че местата са ограничени."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2."
+    },
+    {
+     "type": "code",
+     "text": "А. Запазване на час\n   Свободен час и валидни данни -> 201. Зает час -> 409.\nБ. Списък с моите часове\n   Валиден токен -> 200 и само моите часове. Без токен -> 401.\nВ. Отказване на час\n   Мой бъдещ час -> 204. Чужд час -> 403."
+    },
+    {
+     "type": "text",
+     "text": "Всяка задача се проверява отделно. За Б и В можеш да добавиш тестови часове направо в базата, без да чакаш задача А."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3."
+    },
+    {
+     "type": "code",
+     "text": "Метод   Път             Токен?  Успех\nGET     /recipes        не      200\nGET     /recipes/{id}   не      200\nPOST    /recipes        да      201\nPATCH   /recipes/{id}   да      200\nDELETE  /recipes/{id}   да      204"
+    },
+    {
+     "type": "text",
+     "text": "При PATCH и DELETE токенът не стига. API-то трябва да сравни собственика на рецептата с потребителя от токена. Ако са различни, връща 403. Ако рецептата липсва, връща 404. Затова в таблицата recipes трябва да има колона owner_id с Foreign Key към users. Виж как един ред в списъка с адреси ти показа колона за схемата."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: планът става код",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук пишеш Python. За всяка задача направи отделен файл. Трябват ти pydantic и sqlalchemy:"
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install pydantic sqlalchemy"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Планът казва: работилница има заглавие с поне 3 знака и от 1 до 20 места. Направи Pydantic модел WorkshopIn и функция check(data). Тя печата „OK“ при верни данни, а при грешни печата полето и съобщението.\nПодсказка: Field има min_length, ge и le. Грешките са в error.errors()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Киноклуб пази таблица с колони hall, movie_title, minutes. Един филм се прожектира много пъти и заглавието се повтаря. Раздели данните на две таблици. Запиши две прожекции на един филм, поправи заглавието веднъж и отпечатай двете прожекции.\nПодсказка: Movie и Screening, с movie_id като Foreign Key и relationship()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Курсисти се записват за работилници. Правила: един курсист не може да се запише два пъти за една и съща; местата са ограничени. Напиши функция enroll(session, student_id, workshop_id), която връща 201, 404 или 409.\nПодсказка: трябва ти UniqueConstraint върху двойката колони. Свободните места се проверяват с func.count()."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди задача 6: напиши на лист четири случая и очакваното число за всеки. После кодът трябва да даде същите."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field, ValidationError\n\nclass WorkshopIn(BaseModel):\n    title: str = Field(min_length=3)\n    seats: int = Field(ge=1, le=20)\n\ndef check(data):\n    try:\n        workshop = WorkshopIn(**data)\n        print('OK:', workshop.title, workshop.seats)\n    except ValidationError as error:\n        for item in error.errors():\n            print(item['loc'][0], '->', item['msg'])\n\ncheck({'title': 'Керамика', 'seats': 8})\ncheck({'title': 'Йо', 'seats': 50})"
+    },
+    {
+     "type": "code",
+     "text": "OK: Керамика 8\ntitle -> String should have at least 3 characters\nseats -> Input should be less than or equal to 20"
+    },
+    {
+     "type": "text",
+     "text": "ge значи „по-голямо или равно“, le значи „по-малко или равно“. Pydantic събира всички грешки наведнъж, затова втората проба дава два реда.\nРешение 5. Двете части са един файл."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import ForeignKey, create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Movie(Base):\n    __tablename__ = 'movies'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]\n    minutes: Mapped[int]\n\nclass Screening(Base):\n    __tablename__ = 'screenings'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    hall: Mapped[int]\n    movie_id: Mapped[int] = mapped_column(ForeignKey('movies.id'))\n    movie: Mapped[Movie] = relationship()"
+    },
+    {
+     "type": "code",
+     "text": "engine = create_engine('sqlite:///:memory:')\nBase.metadata.create_all(engine)\n\nwith Session(engine) as session:\n    movie = Movie(title='Лято', minutes=90)\n    session.add_all([Screening(hall=1, movie=movie), Screening(hall=2, movie=movie)])\n    session.commit()\n    movie.title = 'Лятото'\n    session.commit()\n    for s in session.scalars(select(Screening).order_by(Screening.hall)):\n        print(s.hall, s.movie.title, s.movie.minutes)"
+    },
+    {
+     "type": "code",
+     "text": "1 Лятото 90\n2 Лятото 90"
+    },
+    {
+     "type": "text",
+     "text": "Заглавието стои на едно място, затова една промяна се вижда и в двете прожекции.\nРешение 6. Отново две части в един файл."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import ForeignKey, UniqueConstraint, create_engine, func, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Student(Base):\n    __tablename__ = 'students'\n    id: Mapped[int] = mapped_column(primary_key=True)\n\nclass Workshop(Base):\n    __tablename__ = 'workshops'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    seats: Mapped[int]\n\nclass Signup(Base):\n    __tablename__ = 'signups'\n    __table_args__ = (UniqueConstraint('student_id', 'workshop_id'),)\n    id: Mapped[int] = mapped_column(primary_key=True)\n    student_id: Mapped[int] = mapped_column(ForeignKey('students.id'))\n    workshop_id: Mapped[int] = mapped_column(ForeignKey('workshops.id'))"
+    },
+    {
+     "type": "code",
+     "text": "def enroll(session, student_id, workshop_id):\n    workshop = session.get(Workshop, workshop_id)\n    if workshop is None:\n        return 404\n    here = Signup.workshop_id == workshop_id\n    if session.scalar(select(Signup).where(here, Signup.student_id == student_id)):\n        return 409\n    taken = session.scalar(select(func.count()).select_from(Signup).where(here))\n    if taken >= workshop.seats:\n        return 409\n    session.add(Signup(student_id=student_id, workshop_id=workshop_id))\n    session.commit()\n    return 201\n\nengine = create_engine('sqlite:///:memory:')\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add_all([Student(id=1), Student(id=2), Workshop(id=1, seats=1)])\n    session.commit()\n    for student, workshop in [(1, 1), (1, 1), (2, 1), (2, 7)]:\n        print(enroll(session, student, workshop))"
+    },
+    {
+     "type": "code",
+     "text": "201\n409\n409\n404"
+    },
+    {
+     "type": "text",
+     "text": "Първият запис минава. Вторият е повторен. Третият няма свободно място. Четвъртият търси липсваща работилница.\nUniqueConstraint пази от двоен запис дори при две едновременни заявки. Тогава базата хвърля IntegrityError, а в API-то я хващаш, правиш rollback и връщаш 409. Броят на местата обаче не е защитен от ограничението: две едновременни заявки на различни курсисти могат да заемат последното място. Запиши този риск в плана."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Правило",
+      "Къде се пази"
+     ],
+     "rows": [
+      [
+       "Полето има позволена дължина",
+       "Pydantic модел"
+      ],
+      [
+       "Стойността не се повтаря",
+       "UNIQUE в базата"
+      ],
+      [
+       "Връзката сочи към истински ред",
+       "Foreign Key"
+      ],
+      [
+       "Само собственикът може да трие",
+       "проверка в API-то"
+      ],
+      [
+       "Има свободно място",
+       "проверка в API-то"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Покрий отговорите и отговори на глас. После сравни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кои са трите части на потребителската история?",
+       "a": "Роля, действие и полза. Ползата показва защо функцията е нужна."
+      },
+      {
+       "q": "Кога една задача е твърде голяма?",
+       "a": "Когато не можеш да кажеш с кратък критерий кога е завършена, или крие няколко различни действия. Тогава я раздели."
+      },
+      {
+       "q": "Каква е разликата между 401 и 403?",
+       "a": "401: липсва валиден вход. 403: потребителят е разпознат, но няма право на това действие."
+      },
+      {
+       "q": "Защо заглавието на филма е в отделна таблица?",
+       "a": "За да стои на едно място. Поправяш го веднъж и всички прожекции показват новата стойност."
+      },
+      {
+       "q": "Какво пази UniqueConstraint върху две колони?",
+       "a": "Не позволява една и съща двойка стойности два пъти. Всяка стойност поотделно може да се повтаря."
+      },
+      {
+       "q": "Стига ли Pydantic, за да няма два профила с един имейл?",
+       "a": "Не. Pydantic проверява данните от една заявка. Уникалността се гарантира с UNIQUE в базата."
+      },
+      {
+       "q": "Кога API-то връща 409?",
+       "a": "Когато заявката се сблъсква със сегашното състояние, например повторен запис или пълна работилница."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Избери приложение за споделяне на инструменти между съседи. За 10 минути напиши: две потребителски истории, таблиците с колоните им, три API адреса със статус кодове и едно правило, което базата трябва да пази. Накрая посочи едно правило, което ще се проверява в API-то."
+}

@@ -1,0 +1,241 @@
+{
+ "id": "programming-146-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: заглавки и съобщения за грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шест задачи, от лесна към трудна. Пиши решението, пусни го и чак тогава гледай следващия екран.\nПодготовка: в папката web създай празен файл lab.html. Пусни статичния сървър от тази папка и отвори http://localhost:5500/lab.html. Кодът се поставя в конзолата (F12, раздел Console). На празна страница имената няма да се сблъскат с тези от друг скрипт."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Напиши функция authHeaders(token). Ако има токен, тя връща обект със заглавка Authorization. Ако токенът е null или празен низ, връща празен обект.\nПодсказка: и null, и \"\" са „неистина“ в условие if. Една проверка стига за двата случая.\nОпитай с \"abc\", null и \"\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. FastAPI връща грешките в поле detail. При HTTPException с текст detail е низ. При 422 е списък от обекти с полета loc и msg. Напиши errorText(status, data), която връща един четим ред и в двата случая. Ако detail липсва, да връща „Неизвестна грешка“. Преди текста сложи статуса."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: typeof казва дали нещо е низ.",
+      "Array.isArray казва дали нещо е списък.",
+      "Последният елемент на loc е името на полето."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тестови данни за задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "{ detail: \"Грешна парола\" }\n{ detail: [{ loc: [\"body\", \"email\"], msg: \"Field required\" }] }\n{}"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1 и 2",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "function authHeaders(token) {\n  if (!token) {\n    return {};\n  }\n  return { Authorization: \"Bearer \" + token };\n}\n\nconsole.log(JSON.stringify(authHeaders(\"abc\")));\nconsole.log(JSON.stringify(authHeaders(null)));\nconsole.log(JSON.stringify(authHeaders(\"\")));"
+    },
+    {
+     "type": "code",
+     "text": "{\"Authorization\":\"Bearer abc\"}\n{}\n{}"
+    },
+    {
+     "type": "text",
+     "text": "Първо се отсяват празните случаи. Така никога не се праща низът „Bearer null“. Интервалът е вътре в кавичките след думата Bearer. JSON.stringify е тук само за да се вижда обектът еднакво във всеки браузър."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "function errorText(status, data) {\n  if (typeof data.detail === \"string\") {\n    return status + \": \" + data.detail;\n  }\n  if (Array.isArray(data.detail)) {\n    const parts = data.detail.map((e) => e.loc[e.loc.length - 1] + \" - \" + e.msg);\n    return status + \": \" + parts.join(\"; \");\n  }\n  return status + \": Неизвестна грешка\";\n}\n\nconsole.log(errorText(401, { detail: \"Грешна парола\" }));\nconsole.log(errorText(422, { detail: [{ loc: [\"body\", \"email\"], msg: \"Field required\" }] }));\nconsole.log(errorText(500, {}));"
+    },
+    {
+     "type": "code",
+     "text": "401: Грешна парола\n422: email - Field required\n500: Неизвестна грешка"
+    },
+    {
+     "type": "text",
+     "text": "map превръща всеки обект от списъка в кратък текст, а join ги слепва с точка и запетая.\nТипична грешка е да напишеш \"Грешка: \" + data.detail и при 422. На екрана излиза „Грешка: [object Object]“, защото обект се превръща в низ по този начин. Оправянето е проверката за списък."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: срок на токен и двоен клик",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3. Напиши secondsLeft(token, now). Тя връща колко секунди остават до exp. now е текущото време в секунди. Ако срокът е минал, връща 0. Ако низът няма три части с точки, също връща 0.\nПодаваме now като параметър, за да можеш да тестваш с малки числа."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: split(\".\") дава частите. Payload е с индекс 1.",
+      "Преди atob замени - с + и _ с /, после допълни с =.",
+      "Math.max(0, число) не позволява отрицателен резултат."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "За тест направи фалшив токен. btoa е обратното на atob."
+    },
+    {
+     "type": "code",
+     "text": "const fake = \"x.\" + btoa(JSON.stringify({ exp: 1000 })) + \".y\";\n// secondsLeft(fake, 400)  -> 600\n// secondsLeft(fake, 2000) -> 0\n// secondsLeft(\"abc\", 400) -> 0"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Ако бутонът „Вход“ се натисне два пъти бързо, тръгват две заявки. Напиши runOnce(button, action). Докато action работи, бутонът е изключен и пише „Изчакай...“. Накрая текстът и състоянието се връщат, дори action да хвърли грешка. Второ извикване по време на работа не прави нищо."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: бутонът има свойства disabled и textContent.",
+      "Блокът finally се изпълнява и при успех, и при грешка.",
+      "Запомни стария текст, преди да го смениш."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 3 и 4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "function secondsLeft(token, now) {\n  const parts = token.split(\".\");\n  if (parts.length !== 3) return 0;\n  let base64 = parts[1].replace(/-/g, \"+\").replace(/_/g, \"/\");\n  while (base64.length % 4 !== 0) base64 += \"=\";\n  const payload = JSON.parse(atob(base64));\n  return Math.max(0, payload.exp - now);\n}\n\nconst fake = \"x.\" + btoa(JSON.stringify({ exp: 1000 })) + \".y\";\nconsole.log(secondsLeft(fake, 400));\nconsole.log(secondsLeft(fake, 2000));\nconsole.log(secondsLeft(\"abc\", 400));"
+    },
+    {
+     "type": "code",
+     "text": "600\n0\n0"
+    },
+    {
+     "type": "text",
+     "text": "Без проверката за три части извикването с \"abc\" спира с TypeError: Cannot read properties of undefined (reading 'replace'), защото parts[1] не съществува. Това е съобщението в Chrome.\nСрокът в браузъра служи само за удобство. Подписа и exp ги проверява сървърът. За истинско време подай Math.floor(Date.now() / 1000)."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "async function runOnce(button, action) {\n  if (button.disabled) return;\n  button.disabled = true;\n  const label = button.textContent;\n  button.textContent = \"Изчакай...\";\n  try {\n    await action();\n  } finally {\n    button.disabled = false;\n    button.textContent = label;\n  }\n}\nconst button = document.createElement(\"button\");\nbutton.textContent = \"Вход\";\nlet calls = 0;\nconst slow = async () => { calls += 1; await fetch(location.href); };\nconst first = runOnce(button, slow);\nconst second = runOnce(button, slow);\nconsole.log(button.textContent, button.disabled);\nfirst.then(() => console.log(calls, button.textContent, button.disabled));"
+    },
+    {
+     "type": "code",
+     "text": "Изчакай... true\n1 Вход false"
+    },
+    {
+     "type": "text",
+     "text": "Второто извикване вижда disabled и излиза веднага. Затова calls е 1. slow прави истинска заявка към същата страница, за да има какво да се чака."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: клуб с регистрация и права",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За тези две задачи трябва друг сървър. Спри uvicorn на порт 8000 с Ctrl+C. Запиши двата блока един след друг в club.py в папката notes-app и пусни uvicorn club:app --reload. Паролите са в обикновен текст само за опита."
+    },
+    {
+     "type": "code",
+     "text": "from datetime import datetime, timedelta, timezone\nimport jwt\nfrom fastapi import Depends, FastAPI, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\nfrom pydantic import BaseModel\nSECRET = \"club-secret-only-for-class-1234567890\"\nusers = {}\napp = FastAPI()\napp.add_middleware(CORSMiddleware, allow_origins=[\"http://localhost:5500\"],\n                   allow_methods=[\"*\"], allow_headers=[\"*\"])\nclass Account(BaseModel):\n    email: str\n    password: str\n@app.post(\"/register\", status_code=201)\ndef register(body: Account):\n    if body.email in users:\n        raise HTTPException(409, \"Този email вече е зает\")\n    users[body.email] = body.password\n    return {\"email\": body.email}"
+    },
+    {
+     "type": "code",
+     "text": "@app.post(\"/login\")\ndef login(body: Account):\n    if users.get(body.email) != body.password:\n        raise HTTPException(401, \"Грешен email или парола\")\n    exp = datetime.now(timezone.utc) + timedelta(minutes=30)\n    token = jwt.encode({\"sub\": body.email, \"exp\": exp}, SECRET, algorithm=\"HS256\")\n    return {\"access_token\": token}\n\n@app.get(\"/admin\")\ndef admin(cred: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))):\n    if cred is None:\n        raise HTTPException(401, \"Липсва токен\")\n    try:\n        jwt.decode(cred.credentials, SECRET, algorithms=[\"HS256\"])\n    except jwt.InvalidTokenError:\n        raise HTTPException(401, \"Невалиден токен\")\n    raise HTTPException(403, \"Само за администратори\")"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Напиши registerAndLogin(email, password). Тя регистрира, после веднага прави вход, пази токена и връща „Здравей, <email>“. При неуспешна регистрация връща detail от сървъра.\nПодсказка: двете заявки пращат едно и също тяло. Направи обща функция за POST.\nЗадача 6. Напиши openAdmin(). При 401 трие токена и връща „Влез отново“. При 403 пази токена и връща „Нямаш права за тази страница“. Ако няма връзка, връща „Няма връзка със сървъра“.\nПодсказка: fetch хвърля изключение при мрежов проблем, а при 401 и 403 не хвърля. Всеки потребител тук получава 403, защото в опита няма администратори."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5 и 6 и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 5. Постави го в конзолата на lab.html:"
+    },
+    {
+     "type": "code",
+     "text": "const CLUB = \"http://localhost:8000\";\nfunction post(path, body) {\n  return fetch(CLUB + path, { method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify(body) });\n}\nasync function registerAndLogin(email, password) {\n  const account = { email, password };\n  const created = await post(\"/register\", account);\n  if (!created.ok) return (await created.json()).detail;\n  const response = await post(\"/login\", account);\n  if (!response.ok) return \"Входът не успя\";\n  sessionStorage.setItem(\"token\", (await response.json()).access_token);\n  return \"Здравей, \" + email;\n}\nconsole.log(await registerAndLogin(\"niki@example.com\", \"parola123\"));\nconsole.log(await registerAndLogin(\"niki@example.com\", \"parola123\"));"
+    },
+    {
+     "type": "code",
+     "text": "Здравей, niki@example.com\nТози email вече е зает"
+    },
+    {
+     "type": "text",
+     "text": "Първото извикване минава по целия път. Второто спира на регистрацията с 409. В конзолата браузърът отбелязва и самата заявка с 409 в червено. Това е очаквано."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 6:"
+    },
+    {
+     "type": "code",
+     "text": "async function openAdmin() {\n  const token = sessionStorage.getItem(\"token\");\n  const headers = token ? { Authorization: \"Bearer \" + token } : {};\n  let response;\n  try {\n    response = await fetch(CLUB + \"/admin\", { headers });\n  } catch (error) {\n    return \"Няма връзка със сървъра\";\n  }\n  if (response.status === 401) {\n    sessionStorage.removeItem(\"token\");\n    return \"Влез отново\";\n  }\n  if (response.status === 403) return \"Нямаш права за тази страница\";\n  return response.ok ? \"Добре дошли\" : \"Грешка \" + response.status;\n}\nconsole.log(await openAdmin());\nsessionStorage.setItem(\"token\", \"abc\");\nconsole.log(await openAdmin());"
+    },
+    {
+     "type": "code",
+     "text": "Нямаш права за тази страница\nВлез отново"
+    },
+    {
+     "type": "text",
+     "text": "401 значи „не знам кой си“. 403 значи „знам кой си, но нямаш право“. Затова само при 401 се трие токенът."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо authHeaders връща празен обект, когато няма токен?",
+       "a": "Обектът може да се подаде направо като headers, без да се прати безсмислената стойност „Bearer null“."
+      },
+      {
+       "q": "Кога detail от FastAPI е списък?",
+       "a": "При грешка от валидацията, статус 422. Всеки елемент описва един проблем."
+      },
+      {
+       "q": "Може ли браузърът да реши дали токенът е истински, като прочете exp?",
+       "a": "Не. Четенето на payload не проверява подписа. Това прави сървърът с тайния ключ."
+      },
+      {
+       "q": "Защо в runOnce има finally?",
+       "a": "За да се включи бутонът отново и когато action хвърли грешка."
+      },
+      {
+       "q": "Какъв статус връща регистрацията със зает email тук?",
+       "a": "409 Conflict. Заявката е разбрана, но се сблъсква с вече съществуващ запис."
+      },
+      {
+       "q": "Хвърля ли fetch изключение при 403?",
+       "a": "Не. Получаваш нормален отговор с response.ok равно на false. Изключение има при мрежов проблем или блокиране от CORS."
+      },
+      {
+       "q": "Трябва ли да триеш токена при 403?",
+       "a": "Не. Входът е валиден, липсват само права за този ресурс."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи причината за изхода да оцелява след презареждане. В lab.html напиши endSession(reason): тя трие токена, записва reason в sessionStorage под ключ logoutReason и вика location.reload(). Напиши и takeReason(): тя връща записания текст и веднага трие ключа, а ако няма такъв, връща празен низ. Сложи функциите в <script> в lab.html и изведи резултата от takeReason() на страницата. Провери: след endSession(\"Сесията изтече\") текстът се вижда веднъж, а след второ презареждане изчезва."
+}

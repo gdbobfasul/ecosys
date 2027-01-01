@@ -1,0 +1,243 @@
+{
+ "id": "programming-149-sun",
+ "slides": [
+  {
+   "title": "Спортна зала: подготовка и задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще свържеш страница за спортна зала с нов сървър. Спри стария с Ctrl+C. В папка backend създай practice.py от двата блока, един след друг. Токенът тук е постоянен низ вместо истински JWT, за да е кратко упражнението. В проекта ползвай JWT."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, Header, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel\n\napp = FastAPI()\napp.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5500'],\n    allow_methods=['*'], allow_headers=['*'])\ncourts = [{'id': 1, 'title': 'Тенис корт', 'price': 20},\n          {'id': 2, 'title': 'Футболно игрище', 'price': 60},\n          {'id': 3, 'title': 'Маса за тенис', 'price': 8}]\n\nclass Login(BaseModel):\n    username: str\n    password: str"
+    },
+    {
+     "type": "code",
+     "text": "@app.get('/courts')\ndef get_courts():\n    return courts\n\n@app.post('/login')\ndef login(data: Login):\n    if data.username != 'demo' or data.password != 'demo123':\n        raise HTTPException(401, 'Грешно име или парола')\n    return {'access_token': 'demo-token'}\n\n@app.get('/me')\ndef me(authorization: str = Header(default='')):\n    if authorization != 'Bearer demo-token':\n        raise HTTPException(401, 'Нужен е вход')\n    return {'username': 'demo'}"
+    },
+    {
+     "type": "text",
+     "text": "Пусни го с uvicorn practice:app --reload --port 8000. В папка frontend създай practice.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Зала</title>\n  <style>button, input { min-height: 44px; font-size: 16px; }</style>\n</head>\n<body>\n  <p id=\"status\" role=\"status\"></p>\n  <section id=\"login-section\"><form id=\"login-form\">\n    <label for=\"user\">Име</label> <input id=\"user\" required>\n    <label for=\"pass\">Парола</label> <input id=\"pass\" type=\"password\" required>\n    <button type=\"submit\">Влез</button>\n  </form></section>\n  <section id=\"app-section\">\n    <button id=\"logout\">Изход</button>\n    <label for=\"search\">Търсене</label> <input id=\"search\">\n    <p id=\"count\"></p>\n    <ul id=\"courts\"></ul>\n  </section>\n  <script src=\"practice.js\"></script>\n</body></html>"
+    },
+    {
+     "type": "text",
+     "text": "Започни practice.js с тези редове. Провери, че страницата се отваря на http://localhost:5500/practice.html, ако http.server още работи."
+    },
+    {
+     "type": "code",
+     "text": "const API = 'http://localhost:8000';\nconst statusBox = document.getElementById('status');\nconst list = document.getElementById('courts');\nlet courts = [];"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 1: зареди GET /courts и покажи всеки ред като „Тенис корт – 20 €“. Подсказка: направи функция render(items) и функция loadCourts().",
+      "Задача 2: в #count покажи броя и най-евтиното място. При празен списък пиши „Няма резултати.“ Подсказка: пази в променлива най-евтиния запис и го сравнявай в цикъл.",
+      "Задача 3: при писане в #search показвай само съвпадащите места, без нова заявка. Подсказка: събитие input, filter и includes."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: списък, обобщение, търсене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Добави в practice.js:"
+    },
+    {
+     "type": "code",
+     "text": "function render(items) {\n  list.textContent = '';\n  for (const c of items) {\n    const li = document.createElement('li');\n    li.textContent = `${c.title} – ${c.price} €`;\n    list.appendChild(li);\n  }\n}\n\nasync function loadCourts() {\n  const res = await fetch(API + '/courts');\n  courts = await res.json();\n  render(courts);\n}\n\nloadCourts();"
+    },
+    {
+     "type": "text",
+     "text": "render само рисува, а loadCourts само взема данни. Разделянето ще помогне в задача 3: ще рисуваме различни списъци, без да питаме сървъра. Променливата courts пази всичко получено. Списъкът в началото се изчиства, за да няма повторени редове.\nЗадача 2. Добави функцията showSummary, а в render сложи ред showSummary(items); преди затварящата скоба."
+    },
+    {
+     "type": "code",
+     "text": "function showSummary(items) {\n  const box = document.getElementById('count');\n  if (items.length === 0) {\n    box.textContent = 'Няма резултати.';\n    return;\n  }\n  let cheapest = items[0];\n  for (const c of items) {\n    if (c.price < cheapest.price) cheapest = c;\n  }\n  box.textContent = `Брой: ${items.length}. Най-евтино: ${cheapest.title}`;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за празен списък е първа, защото items[0] тогава не съществува и cheapest.title би дало грешка. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Брой: 3. Най-евтино: Маса за тенис"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "document.getElementById('search').addEventListener('input', (e) => {\n  const text = e.target.value.trim().toLowerCase();\n  render(courts.filter(c => c.title.toLowerCase().includes(text)));\n});"
+    },
+    {
+     "type": "text",
+     "text": "toLowerCase от двете страни прави търсенето нечувствително към главни букви. filter връща нов масив и не променя courts. Затова, когато изтриеш текста, всички места се връщат.\nМалък опит: напиши „тенис“. Остават 2 реда. Напиши „басейн“ и виж „Няма резултати.“"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: грешки, вход и токен",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега идват по-трудните. Чети условието, пробвай 5 минути и чак тогава гледай решението."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 4: направи функция request(path, options), която вика fetch, чете JSON и хвърля грешка с detail, ако res.ok е false. Пренапиши loadCourts с нея и показвай „Зареждане...“ и грешките в #count.",
+      "Подсказка 4: detail може да е текст или масив. Провери с typeof.",
+      "Задача 5: при изпращане на формата прати POST /login с demo и demo123. Запази токена в localStorage, скрий формата и покажи #app-section. Преди вход тази секция трябва да е скрита.",
+      "Подсказка 5: функция showApp(loggedIn), която сменя свойството hidden на двете секции. Не забравяй preventDefault.",
+      "Задача 6: при отваряне провери токена с GET /me. Ако е валиден, покажи приложението и „Здравей, demo“. Ако не е, изтрий го. Направи и бутона „Изход“.",
+      "Подсказка 6: заглавката е Authorization със стойност 'Bearer ' и токена. Внимавай за интервала след Bearer."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Отваряне",
+       "text": "Има ли token в localStorage?"
+      },
+      {
+       "title": "Проверка",
+       "text": "GET /me с Authorization"
+      },
+      {
+       "title": "200",
+       "text": "Показва се приложението"
+      },
+      {
+       "title": "401",
+       "text": "Токенът се трие, показва се формата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Полезно за проверка: в DevTools отвори Application (в Firefox: Storage), после Local Storage. Там виждаш записания token и можеш да го промениш на ръка. Така ще изпробваш какво става при невалиден токен, без да пипаш кода.\nТози сървър приема само demo-token. Всяка друга стойност води до 401, точно както изтекъл или подправен JWT в проекта ти.\nЗабележи и разликата между двата вида скриване. Атрибутът hidden само пази потребителя от объркване. Данните ги пази сървърът, като проверява токена при всяка защитена заявка. Тук /courts е публичен нарочно, а /me е защитен."
+    }
+   ]
+  },
+  {
+   "title": "Решения: обща заявка, вход и изход",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Добави request и замени старата функция loadCourts с новата:"
+    },
+    {
+     "type": "code",
+     "text": "async function request(path, options) {\n  const res = await fetch(API + path, options);\n  const data = await res.json();\n  if (!res.ok) {\n    const text = typeof data.detail === 'string' ? data.detail : 'Невалидни данни';\n    throw new Error(text);\n  }\n  return data;\n}\n\nasync function loadCourts() {\n  const box = document.getElementById('count');\n  box.textContent = 'Зареждане...';\n  try {\n    courts = await request('/courts');\n    render(courts);\n  } catch (err) {\n    box.textContent = 'Грешка: ' + err.message;\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за грешки вече е на едно място. При успех render заменя „Зареждане...“ с обобщението. Опит: спри сървъра и презареди. Излиза грешка, а в Chrome текстът е „Failed to fetch“. Пусни сървъра пак.\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "function showApp(loggedIn) {\n  document.getElementById('login-section').hidden = loggedIn;\n  document.getElementById('app-section').hidden = !loggedIn;\n}\n\ndocument.getElementById('login-form').addEventListener('submit', async (e) => {\n  e.preventDefault();\n  const username = document.getElementById('user').value;\n  const password = document.getElementById('pass').value;\n  try {\n    const data = await request('/login', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ username, password })\n    });\n    localStorage.setItem('token', data.access_token);\n    showApp(true);\n    statusBox.textContent = 'Успешен вход.';\n  } catch (err) {\n    statusBox.textContent = err.message;\n  }\n});\nshowApp(false);"
+    },
+    {
+     "type": "text",
+     "text": "showApp(false) в края скрива приложението преди вход. При грешна парола request хвърля „Грешно име или парола“ и формата остава на екрана.\nЗадача 6. Изтрий реда showApp(false); от края и добави:"
+    },
+    {
+     "type": "code",
+     "text": "async function checkToken() {\n  const token = localStorage.getItem('token');\n  if (!token) { showApp(false); return; }\n  try {\n    const me = await request('/me', {\n      headers: { Authorization: 'Bearer ' + token }\n    });\n    showApp(true);\n    statusBox.textContent = 'Здравей, ' + me.username;\n  } catch (err) {\n    localStorage.removeItem('token');\n    showApp(false);\n    statusBox.textContent = err.message;\n  }\n}\ndocument.getElementById('logout').addEventListener('click', () => {\n  localStorage.removeItem('token');\n  showApp(false);\n  statusBox.textContent = 'Изходът е успешен.';\n});\ncheckToken();"
+    },
+    {
+     "type": "text",
+     "text": "При изход махаме токена от браузъра, затова след презареждане пак излиза формата. Опит: промени token в Local Storage на abc и презареди. Виждаш „Нужен е вход“. Имай предвид, че този кратък код трие токена при всяка грешка, включително спрян сървър. В проекта можеш да го триеш само при 401."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на свързването",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мина през целия път: четене на данни, показване, търсене, обща функция за заявки, вход и проверка на токен. Отговори си на глас, преди да отвориш отговорите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо търсенето не праща нова заявка?",
+       "a": "Всички места вече са в масива courts. filter работи върху него в браузъра, затова резултатът излиза веднага."
+      },
+      {
+       "q": "Хвърля ли fetch грешка сам при статус 401?",
+       "a": "Не. fetch хвърля при мрежов проблем или блокиране от CORS. При 401 връща отговор с res.ok равно на false и ти трябва да го провериш."
+      },
+      {
+       "q": "Какво прави JSON.stringify?",
+       "a": "Превръща JavaScript обект в JSON текст, който може да се изпрати като тяло на заявка."
+      },
+      {
+       "q": "Как се праща токенът към защитен маршрут?",
+       "a": "В заглавка Authorization със стойност Bearer, интервал и самия токен."
+      },
+      {
+       "q": "Достатъчно ли е hidden, за да са защитени данните?",
+       "a": "Не. Всеки може да махне атрибута от DevTools или да прати заявка без страницата. Защитата е проверката на токена в сървъра."
+      },
+      {
+       "q": "Защо ползваме textContent за имената от сървъра?",
+       "a": "Стойността се показва като обикновен текст. Ако съдържа HTML, той не се превръща в елементи, което пази от XSS."
+      },
+      {
+       "q": "Защо preventDefault е на първия ред в submit обработчика?",
+       "a": "Иначе браузърът презарежда страницата по подразбиране и заявката от JavaScript може да бъде прекъсната."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ако някой въпрос те затрудни, върни се към съответната задача и повтори опита с DevTools отворен. Таблицата по-долу помага да намериш къде е проблемът."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Къде да гледаш"
+     ],
+     "rows": [
+      [
+       "Failed to fetch",
+       "Работи ли сървърът; CORS в конзолата"
+      ],
+      [
+       "401",
+       "Токенът или паролата"
+      ],
+      [
+       "404",
+       "Адресът на заявката"
+      ],
+      [
+       "422",
+       "Тялото и Content-Type"
+      ],
+      [
+       "Празен екран",
+       "Грешки в Console и id-тата в HTML"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в practice.html бутон „Подреди по цена“. При клик покажи местата от най-евтиното към най-скъпото, без нова заявка. Сортирай копие на масива: [...courts].sort((a, b) => a.price - b.price). После направи второ натискане да обръща реда и сменяй текста на бутона, за да се вижда посоката."
+}
