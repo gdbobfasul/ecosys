@@ -16,6 +16,8 @@ const warn = (f) => { if (RUNS.test(f)) try { fs.writeFileSync(f + ':Zone.Identi
 // Паролите не отиват на друг компютър: .env и ключове не се изпращат, и когато са навътре в папката
 const KEYS = /^(\.env(\..*)?|.*\.(pem|pfx|p12|jks|keystore)|update-auth\.txt|club-guard\.json|id_(rsa|ed25519))$/i;
 const secret = (f) => KEYS.test(path.basename(f)) || (fs.existsSync(f) && fs.statSync(f).isDirectory() && fs.readdirSync(f, { withFileTypes: true }).some((e) => (e.isDirectory() ? secret(path.join(f, e.name)) : KEYS.test(e.name))));
+// Полученото не заменя файл, който вече е тук: еднаквият се прескача, различният идва с номер „име (2)“
+function lay(to, files) { let n = 0; for (const f of files) { const m = /(\.[^./\\]*)?$/.exec(f.name), base = f.name.slice(0, m.index); let p = path.join(to, f.name), same = false; for (let i = 2; fs.existsSync(p); i++) { if (fs.statSync(p).isFile() && fs.readFileSync(p).equals(f.data)) { same = true; break; } p = path.join(to, `${base} (${i})${m[0]}`); } if (!same) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, f.data); warn(p); } n++; } return n; }
 class Files {
   constructor({ server, dir, base = '', diskOf = (c) => c.aiDisk || 'D:', hasWin = (d) => fs.existsSync(path.join(d, 'Windows', 'System32')), link = require('../shared/link/index.cjs'), log = () => {}, url }) {
     this.S = server; this.dir = dir; this.link = link; this.log = log; this.url = url; this.up = new Map(); this.first = base; this.diskOf = diskOf; this.hasWin = hasWin;
@@ -87,13 +89,11 @@ class Files {
     for (const k of codes) for (const x of want[k].length ? want[k] : ['']) { const p = x ? path.win32.join(far[k], x) : far[k], r = this._send([k], `📂 ${d} ← ${p}`, { do: 'take', path: p, code: this._code() }, '← ' + p, { do: 'take', here: d, whole: !x }); if (!r.ok) return r; }
     this._keep('take', d, far); this.look(); return { ok: true, n: codes.length };
   }
-  // Връщането не заменя файл, който вече е тук: еднаквият се прескача, различният идва с номер „име (2)“
-  _place(to, files) { let n = 0; for (const f of files) { const m = /(\.[^./\\]*)?$/.exec(f.name), base = f.name.slice(0, m.index); let p = path.join(to, f.name), same = false; for (let i = 2; fs.existsSync(p); i++) { if (fs.statSync(p).isFile() && fs.readFileSync(p).equals(f.data)) { same = true; break; } p = path.join(to, `${base} (${i})${m[0]}`); } if (!same) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, f.data); warn(p); } n++; } return n; }
   _code() { return crypto.randomBytes(24).toString('hex'); }
   _send(codes, title, files, script, copy) { return this.S.runs.send({ codes }, { preset: 'files', title, as: 'user', tool: 'files', files, script, ...(copy && { copy }) }); }      // copy: само за тук, не пътува
   async _got(run, code, buf) {
     const c = this.S.store.computers[code], t = run.to[code]; if (!c || !t) return false; let files; try { files = await BOX.unpack(buf, { count: N.COUNT }); } catch (e) { this.log('файлове от ' + code + ': ' + e.message); return false; }
-    if (run.copy) try { const own = path.join(run.copy.here, '№' + (c.slot != null ? c.slot : c.seq)), l = run.copy.whole ? files.map((f) => ({ ...f, name: f.name.replace(/^[^/]+\//, '') })) : files; t.got = { n: this._place(own, l), abs: own }; this.S.saveStore(); this.S.onChange('list'); return true; } catch (e) { this.log('файлове от ' + code + ': ' + e.message); return false; }
+    if (run.copy) try { const own = path.join(run.copy.here, '№' + (c.slot != null ? c.slot : c.seq)), l = run.copy.whole ? files.map((f) => ({ ...f, name: f.name.replace(/^[^/]+\//, '') })) : files; t.got = { n: lay(own, l), abs: own }; this.S.saveStore(); this.S.onChange('list'); return true; } catch (e) { this.log('файлове от ' + code + ': ' + e.message); return false; }
     const d = new Date(), z = (n) => String(n).padStart(2, '0'), when = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}`, name = path.join('№' + (c.slot != null ? c.slot : c.seq), when), base = this.cfg().base, to = path.join(this.here('got'), name);
     files = files.map((f) => ({ ...f, name: f.name.replace(/^[^/]+\//, '') }));      // без името на самата папка
     BOX.write(to, files); for (const f of files) warn(path.join(to, f.name));
@@ -110,4 +110,4 @@ class Files {
     const d = path.join(this.dir, 'za-prashtane'); if (fs.existsSync(d)) for (const x of fs.readdirSync(d)) if (/^[0-9a-f]{16}\.box$/.test(x) && !keep.has(x)) fs.rmSync(path.join(d, x), { force: true });
   }
 }
-module.exports = { Files, DEF, sub };
+module.exports = { Files, DEF, sub, lay, secret };

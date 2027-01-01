@@ -7,12 +7,14 @@ const R = path.join(__dirname, '../master/renderer'), src = fs.readFileSync(path
 const row = cut("    $('#rnFind').oninput", '\n  }\n  drawAi(D.pcs);');
 const code = `${fs.readFileSync(path.join(R, 'i18n.js'), 'utf8')}
 const $ = (x) => document.querySelector(x), T = PLI18N.t, LANGCUR = PLI18N.cur, esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), clock = () => '18:40', pcTag = (p) => p.name, getText = (l) => (/^DOWNLOAD/.test(l || '') ? 'стъпка ' + l.split(' ')[3] : ''), grpName = (g) => g, drawAi = () => {};
-PLI18N.apply('bg'); let runPick = { group: 'office', codes: new Set() }, runSeen = '', runOpen = new Set(), runAuto = false, runFlt = new Set(); const asked = [], show = () => {};
+PLI18N.apply('bg'); ${cut('const pickOf = (o)', 'let runPick = pickOf')}
+let runPick = pickOf({ office: true }), runAsk = null, runSeen = '', runOpen = new Set(), runAuto = false, runFlt = new Set(); const asked = [], show = () => {}, goodAsk = async (q) => { asked.push(['good', q]); return true; };
 const run = (id, title, to, auto) => ({ id, title, script: 'echo ' + id, plain: 'echo ' + id, own: !auto, auto: !!auto, at: 1, group: null, missing: [], to: to.map(([code, s]) => ({ code, s, at: 1, log: '' })) });
 let RUNS = [run(1, 'чака', [['A', 'wait']]), run(2, 'грешка', [['A', 'fail']]), run(3, 'готова', [['A', 'done']]), run(4, 'двете', [['A', 'fail'], ['B', 'wait']]), run(5, 'обновяване чака', [['B', 'need']], true), run(6, 'обновяване', [['A', 'done']], true), run(7, 'върви', [['A', 'run']])];
 window.api = { getRuns: async () => ({ pcs: [{ code: 'A', name: '№2', kind: 'office', online: true }, { code: 'B', name: '№3', kind: 'office' }], runs: RUNS }) };
 const uiConfirm = async (m) => { asked.push(m); return window.YES; }, runAct = async (action, p) => { asked.push([action, p]); if (action === 'runDropMany') RUNS = RUNS.filter((r) => !p.ids.includes(r.id)); refreshRun(); };
 ${cut('const RUN_FLT = {', '\nasync function refreshRun')}
+${cut('const ansOf = (t)', '\nlet inGoodRun')}
 async function refreshRun() { const D = await window.api.getRuns(); ${cut('  const key = JSON.stringify([{ ...D, rev: 0', '\n}\nasync function showNew')}\n}
 ${row}
 const z = (n) => new Promise((r) => setTimeout(r, n)), hit = async (q) => { $(q).click(); await z(40); }, now = () => [...document.querySelectorAll('.run-r:not(.run-flt) > div:not(.rrow) > b')].map((x) => x.textContent), out = {};
@@ -29,15 +31,25 @@ const z = (n) => new Promise((r) => setTimeout(r, n)), hit = async (q) => { $(q)
   getSelection().selectAllChildren(pre); out.step1 = a1.textContent.includes('стъпка 11'); RUNS = structuredClone(RUNS); RUNS[0].to[0].log = 'DOWNLOAD 5 9 55 2'; RUNS[0].to[0].at = 99; await refreshRun(); await z(20); out.step2 = [el('тегли') === a1, a1.textContent.includes('стъпка 55'), n, getSelection().toString()];
   RUNS = structuredClone(RUNS); RUNS[2].to[0].s = 'done'; RUNS[2].to[0].log = 'излезе'; await refreshRun(); await z(20); out.step3 = [el('работи') !== a3, el('работи').textContent.includes('излезе'), el('готова') === a2, getSelection().toString()];
   RUNS = structuredClone(RUNS); RUNS[1].to[0].log = 'друго'; await refreshRun(); out.step4 = [el('готова') === a2, getSelection().toString()]; getSelection().removeAllRanges(); await refreshRun(); out.step5 = el('готова').textContent.includes('друго');
-  // „Копирай отговора“: всички компютри наведнъж
-  const two = run(31, 'двата', [['A', 'done'], ['B', 'fail']]); two.to[0].log = 'ред 1\\nред 2'; two.to[1].log = 'счупено'; RUNS = [two, run(32, 'без отговор', [['A', 'wait']])]; await find(''); let took = ''; document.execCommand = () => { took = document.activeElement.value; return true; }; const cb = [...document.querySelectorAll('[data-do="copy"]')]; cb[0].click(); await z(60); out.copy = [cb.length, took, cb[0].textContent];
+  // „Копирай“ стои в полето на командата и в полето на всеки резултат
+  const two = run(31, 'двата', [['A', 'done'], ['B', 'fail']]); two.to[0].log = 'ред 1\\nред 2'; two.to[1].log = 'счупено'; RUNS = [two, run(32, 'без отговор', [['A', 'wait']])]; await find(''); let took = ''; document.execCommand = () => { took = document.activeElement.value; return true; }; const cc = [...document.querySelectorAll('[data-do="copyc"]')], co = [...document.querySelectorAll('[data-do="copyo"]')]; cc[0].click(); await z(60); out.copy = [cc.length, co.length, took, cc[0].textContent]; co[1].click(); await z(60); out.copy.push(took, co[0].closest('.cpw').querySelector('pre').textContent);
+  // Отговорите на всички наведнъж: само при команда към повече от един компютър, по ред на номерата
+  const three = run(33, 'трите', [['B', 'fail'], ['A', 'done'], ['C', 'run']]); three.to[0].log = 'счупено'; three.to[1].log = 'ред 1\\nред 2'; RUNS = [three, { ...run(34, 'сам', [['A', 'done']]) }, run(35, 'чакат', [['A', 'wait'], ['B', 'wait']])]; RUNS[1].to[0].log = 'ok'; await find(''); const ca = [...document.querySelectorAll('[data-do="copyall"]')]; ca[0].click(); await z(60); out.all3 = [ca.map((x) => x.dataset.id), took.split('\\n').map((x) => x.replace(/ · [^·]*\\d\\d:\\d\\d[^=]*/, ' ')), ca[0].textContent];
+  // Кой получава командата: всички без един, само един, и №1; после „Пусни на останалите“ с меню
+  const PC = [{ code: 'M', name: '№1', kind: 'office', admin: true, online: true }, { code: 'A', name: '№2', kind: 'office', online: true }, { code: 'B', name: '№3', kind: 'office', online: true }, { code: 'H', name: 'Иван', kind: 'home', online: true }];
+  window.api.getRuns = async () => ({ pcs: PC, runs: RUNS }); const box = () => [...document.querySelectorAll('#rnPcs input')].map((x) => x.value + (x.checked ? '+' : '')).join(' '), top = () => [...document.querySelectorAll('#rnTo input')].map((x) => (x.indeterminate ? '~' : x.checked ? '+' : '-')).join(''), st = async (o) => { runPick = pickOf(o); runSeen = ''; await refreshRun(); return [box(), top(), runGrp(PC)]; };
+  out.pick = [await st({ office: true, home: true }), await st({ office: true, home: true, flip: new Set(['B']) }), await st({ office: true, flip: new Set(['M']) }), await st({ office: true, home: true, admin: true }), await st({ flip: new Set(['H']) })];
+  const wide = { ...run(41, 'обща', [['A', 'done'], ['B', 'fail']]), wide: true, missing: ['H'] }, own = { ...run(42, 'само за един', [['A', 'done']]), own: false }; wide.to[1].log = 'грешката'; RUNS = [wide, own]; await st({ office: true }); const q = (s) => document.querySelector(s), ask = () => [...document.querySelectorAll('.run-al input')].map((x) => x.dataset.ac + (x.checked ? '+' : '') + (x.disabled ? 'x' : '')).join(' '), tick = async (s) => { q(s).click(); await z(60); };
+  out.btn2 = [...document.querySelectorAll('[data-do="ask"]')].map((x) => x.textContent); await hit('[data-do="ask"][data-id="41"]'); out.ask = [ask()]; await tick('[data-ag="home"]'); out.ask.push(ask()); await tick('[data-ag="office"]'); out.ask.push(ask()); await tick('[data-ag="office"]'); out.ask.push(ask()); await tick('[data-ac="A"]'); out.ask.push(ask(), q('[data-ag="office"]').indeterminate);
+  if (window.SHOT) return out; asked.splice(0); await hit('[data-do="askgo"]'); out.go = asked.splice(0); out.closed = !q('.run-ask'); await hit('[data-do="ask"][data-id="42"]'); out.only = ask(); await hit('[data-do="ask"][data-id="42"]');
+  await hit('[data-do="good"][data-id="41"]'); out.good = asked.splice(0); RUNS = [{ ...wide, saved: true }]; await st({ office: true }); out.saved = [!!q('[data-do="good"]'), q('#rnList').textContent.includes('в „Добри команди“')]; out.gone = [!!q('[data-do="one"]'), !!q('[data-do="copy"]')];
   return out; })()`;
 app.setPath('userData', path.join(require('os').tmpdir(), 'run-filter-' + process.pid)); app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ show: false, width: 1100, height: 620, webPreferences: { offscreen: true } }); let bad = 0;
   try {
     const f = path.join(app.getPath('userData'), 'x.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '<meta charset=utf-8><style>' + fs.readFileSync(path.join(R, 'style.css'), 'utf8') + '</style><div id=run style="padding:16px"><div id=rnTo></div><div id=rnPcs></div><input id=rnFind><select id=rnFindPc></select><div id=rnList></div></div>'); await w.loadFile(f);
-    const r = await w.webContents.executeJavaScript(code);
+    if (process.env.SHOT) await w.webContents.executeJavaScript('window.SHOT = 1'); const r = await w.webContents.executeJavaScript(code); if (process.env.SHOT) { fs.writeFileSync(process.env.SHOT, (await w.webContents.capturePage()).toPNG()); return app.exit(0); }
     assert.deepStrictEqual(r.all, ['чака', 'грешка', 'готова', 'двете', 'върви']); assert.deepStrictEqual(r.names.map((x) => x.match(/\((\d+)\)/)[1]), ['7', '3', '2', '3', '2']);
     const two = (k) => r[k].slice(0, 2);
     assert.deepStrictEqual(r.wait, ['wait', '1,4,5', ['чака', 'двете', 'обновяване чака']]); assert.deepStrictEqual(two('both'), ['wait+bad', '1,2,4,5']); assert.deepStrictEqual(two('bad'), ['bad', '2,4']);
@@ -46,8 +58,11 @@ app.whenReady().then(async () => {
     assert.deepStrictEqual(r.pcs, ['Всички компютри', '№2', '№3']); assert.deepStrictEqual(r.f1, [['друга', 'трета'], '12,13', false]); assert.deepStrictEqual(r.f2[0], ['Микрофон']); assert.deepStrictEqual(r.f3[0], ['трета']); assert.deepStrictEqual(r.f4[0], ['друга']); assert.deepStrictEqual(r.f5[0], []);
     assert.deepStrictEqual(r.f6, [['Микрофон', 'трета', 'обновяване'], '11,13,14', false]); assert.deepStrictEqual(r.f7, [[], '', false]); assert.deepStrictEqual(r.f8, [['Микрофон', 'друга', 'трета'], '', true]);
     assert.deepStrictEqual([r.step1, r.step2, r.step3, r.step4, r.step5], [true, [true, true, 0, 'резултат за копиране'], [true, true, true, 'резултат за копиране'], [true, 'резултат за копиране'], true]);
-    assert.deepStrictEqual(r.copy, [1, 'двата · 18:40\n\n=== №2\nред 1\nред 2\n\n=== №3\nсчупено\n', '✓ Копирано']);
-    if (process.env.SHOT) { await w.webContents.executeJavaScript(`new Promise((r) => setTimeout(r, 300))`); fs.writeFileSync(process.env.SHOT, (await w.webContents.capturePage()).toPNG()); }
+    assert.deepStrictEqual(r.copy, [2, 2, 'echo 31', '✓ Копирано', 'счупено', 'ред 1\nред 2']);
+    assert.deepStrictEqual(r.all3[0], ['33']); assert.deepStrictEqual(r.all3[1].slice(2), ['===== №2 · стана =====', 'ред 1', 'ред 2', '', '===== №3 · грешка =====', 'счупено', '', '===== C · чака компютъра =====', '—', '']); assert.strictEqual(r.all3[2], '✓ Копирано');
+    assert.deepStrictEqual(r.pick, [['M A+ B+ H+', '++', 'both'], ['M A+ B H+', '~+', 'pick'], ['M+ A+ B+ H', '+-', 'pick'], ['M+ A+ B+ H+', '++', 'all'], ['M A B H+', '-+', 'pick']]);
+    assert.deepStrictEqual(r.btn2, ['▶ Пусни на останалите (2)', '▶ Пусни пак']); assert.deepStrictEqual(r.ask, ['M A B+ H+', 'M A B+ H', 'M A+ B+ H', 'M A B H', 'M A+ B H', true]); assert.deepStrictEqual(r.go, [['runAgain', { id: 41, codes: ['A'] }]]); assert.strictEqual(r.closed, true); assert.strictEqual(r.only, 'A+');
+    assert.deepStrictEqual(r.good.map((x) => [x[0], x[1].do, x[1].name, x[1].script]), [['good', 'save', 'обща', 'echo 41']]); assert.deepStrictEqual(r.saved, [false, true]); assert.deepStrictEqual(r.gone, [false, false]);
     console.log('  ✓ филтрите и търсенето показват точните команди; трие се само показаното и само след „Да“; маркираният текст не изчезва');
   } catch (e) { bad++; console.log('  ✗ ' + e.stack); }
   console.log(`${1 - bad} минали, ${bad} паднали`); app.exit(bad ? 1 : 0);

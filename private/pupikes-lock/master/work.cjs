@@ -4,7 +4,7 @@
    направо между двата компютъра (shared/link, както в Pupikes-SendTo). Готовото се връща в private/uroci-arhiv/.rabota/ot-kompyutri и чака проверка:
    в курсовете нищо не влиза само. Един урок се дава само на един компютър. */
 'use strict';
-const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process'), BOX = require('../shared/box.cjs'), { DEF } = require('./files.cjs'), N = require('../shared/file-names.cjs');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process'), BOX = require('../shared/box.cjs'), { DEF, lay, secret } = require('./files.cjs'), N = require('../shared/file-names.cjs');
 const OPEN = ['wait', 'sent', 'run', 'need'], KINDS = ['write', 'expand'], LONG = ['programming', 'programming_m6'], GO = ['new', 'wait', 'run'];
 const PY = { name: 'python-3.14.2-embed-amd64.zip', url: 'https://www.python.org/ftp/python/3.14.2/python-3.14.2-embed-amd64.zip', sha: 'f05e28d161c6b15af64a7cb7f08b4a22b3a6b03eee71baee24ea557b3bdd5798' };
 const SCRIPTS = ['ii-zadacha.mjs', 'ii-komanda.mjs', 'gather-lessons.mjs', 'expand-lessons.mjs', 'lesson-ai-lib.mjs', 'lesson-photo-lib.mjs', 'lesson-writer.mjs'];
@@ -56,24 +56,33 @@ class Work {
   /** Файлове към следващата свободна команда. */
   attach(list) { this.att = list.slice(0, 200).map((f) => ({ name: path.basename(f), file: f })); return { ok: true, files: this.att.map((f) => f.name) }; }
   _files() { let sum = 0; return this.att.map((f, i) => { const data = fs.readFileSync(f.file); if ((sum += data.length) > 3e8) throw new Error('файловете са над 300 MB'); return { name: BOX.okName(f.name) ? f.name : 'fayl-' + (i + 1) + (/\.\w{1,8}$/.exec(f.name) || [''])[0], data }; }); }
+  /** Папките на този компютър за свободната команда: откъде се изпраща (може и нищо) и къде се получава готовото (за всеки компютър в своя подпапка №…). */
+  askCfg() { const a = this.S.store.askHere || {}; return { ok: true, from: a.from || '', to: a.to || path.join(this.back, 'komandi') }; }
+  // Прикачените и всичко от папката; име, което вече го има, получава номер
+  _send(from) {
+    const own = this._files(); if (!from) return own; let l; try { l = fs.readdirSync(from).filter((x) => !/^(\$RECYCLE\.BIN|System Volume Information|desktop\.ini)$/i.test(x)).map((x) => path.join(from, x)); } catch { throw new Error('no-dir'); }
+    if (!l.length) throw new Error('from-empty'); if (l.some(secret)) throw new Error('secret'); let got; try { got = N.gather(l); } catch (e) { throw new Error(/^TOO/.test(e.message) ? 'too-big' : e.message); } if (!got.length) throw new Error('from-empty'); const used = new Set(['komanda.json', ...own.map((f) => f.name.toLowerCase())]);
+    return [...own, ...got.map((f) => { let n = f.name; for (let i = 2; used.has(n.toLowerCase()); i++) n = f.name.replace(/(\.[^./]*)?$/, (e) => `-${i}${e}`); used.add(n.toLowerCase()); return { ...f, name: n }; })];
+  }
   ready(code) { const c = this._pc(code); return !!(c && c.ai && c.ai.models.some((m) => c.ai.have.includes(m[0]) && /\bsee\b/.test(m[3]))); }
   /** Дава команда на един компютър (code) или една и съща на няколко (codes, само свободна команда). Редят се: две наведнъж не се смесват. */
   give(q = {}) { const r = this.line.then(() => this._give(q)).catch((e) => { this.log('команда до ИИ: ' + e.stack); return { ok: false, error: e.message }; }); this.line = r.then(() => {}); return r; }
-  async _give({ code, codes, kind, course, from, to, disk, text: say, keep, pcs }) {
+  async _give({ code, codes, kind, course, from, to, disk, text: say, keep, pcs, here }) {
     // pcs: свободна команда със свой диск и свои папки за всеки компютър: [{ code, disk, read, save }]
     const own = new Map(), far = kind === 'ask' && Array.isArray(pcs); if (far) { codes = [...new Set(pcs.map((x) => x.code))]; for (const x of pcs) { const c = this._pc(x.code), o = { disk: x.disk, read: '', save: '' }; if (!c || !this.ready(x.code)) return { ok: false, error: c ? 'no-model' : 'nobody' }; for (const k of ['read', 'save']) if (String(x[k] || '').trim()) { o[k] = N.place(x[k]); if (!o[k] || !c.ai.disks.some((d) => d[0] === o[k].slice(0, 2).toUpperCase())) return { ok: false, error: 'bad-path' }; } own.set(x.code, o); } }
+    const mine = { from: '', to: '' }; if (far && here) for (const k of ['from', 'to']) if (String(here[k] || '').trim() && !(mine[k] = N.place(here[k]))) return { ok: false, error: 'bad-path' };
     const S = this.S.store, ask = kind === 'ask', list = ask && Array.isArray(codes) ? codes : [code]; say = String(say || '').trim().slice(0, 20000); if (ask && !say) return { ok: false, error: 'empty' };
     if (!list.length || list.some((c) => !this._pc(c))) return { ok: false, error: 'nobody' }; if (list.some((c) => !this.ready(c))) return { ok: false, error: 'no-model' }; if (!this.S.runs.key()) return { ok: false, error: 'no-key' };
     const p = ask ? null : this.pick({ kind, course, from, to }); if (!ask && !p) return { ok: false, error: 'bad-lessons' }; if (p && !p.ids.length) return { ok: false, error: 'no-lessons' };
     const at = new Map(); for (const k of list) { const c = this._pc(k), want = String((own.get(k) || {}).disk || (!Array.isArray(codes) && disk) || c.aiDisk || this.disk(c)).toUpperCase(); if (!c.ai.disks.some((d) => d[0] === want)) return { ok: false, error: 'bad-disk' }; at.set(k, want); }
-    fs.mkdirSync(this.back, { recursive: true }); const kit = await BOX.pack(await this.kit()), sha = BOX.sha(kit), files = ask ? this._files() : [], key = () => crypto.randomBytes(24).toString('hex'); if (!fs.existsSync(this._kit(sha))) fs.writeFileSync(this._kit(sha), kit); let n = 0;
+    fs.mkdirSync(this.back, { recursive: true }); const kit = await BOX.pack(await this.kit()), sha = BOX.sha(kit), files = ask ? this._send(mine.from) : [], key = () => crypto.randomBytes(24).toString('hex'); if (!fs.existsSync(this._kit(sha))) fs.writeFileSync(this._kit(sha), kit); let n = 0;
     for (const k of list) {
       const c = this._pc(k), { read = '', save = '' } = own.get(k) || {}, id = String(S.workSeq = (S.workSeq || 0) + 1), box = await BOX.pack(this._box(id, { kind, course, text: say, read, save, papki: (({ to, from }) => ({ to, from }))({ ...DEF, ...S.aiFolders }) }, p, files)), title = ask ? say.split('\n')[0].slice(0, 70) : `${p.c.title} · ${from}–${to}`; fs.writeFileSync(path.join(this.back, id + '.box'), box); c.aiDisk = at.get(k);
-      const r = this.S.runs.send({ codes: [k] }, { preset: 'work', title: '🧠 ' + title, as: 'user', tool: 'work', work: { do: 'start', id, disk: c.aiDisk, kit: { sha, code: key() }, box: { sha: BOX.sha(box), code: key() } }, script: (ask ? say : `${kind}: ${p.ids.join(', ')}`) + (read ? `\n← ${read}` : '') + `\n→ ${save || c.aiDisk + '\\Pupikes-AI'}` }); if (!r.ok) return r;
-      const all = c.works = c.works || []; all.push({ id, kind, ...(read && { read }), ...(save && { save }), course: course || '', title, from: Number(from) || 0, to: Number(to) || 0, disk: c.aiDisk, ids: p ? p.ids : [], s: 'new', done: [], bad: [], total: p ? p.ids.length : 0, now: '', line: '', answer: '', at: Date.now(), run: r.id }); n++;
+      const into = far ? path.join(mine.to || this.askCfg().to, '№' + (c.slot != null ? c.slot : c.seq)) : ''; const r = this.S.runs.send({ codes: [k] }, { preset: 'work', title: '🧠 ' + title, as: 'user', tool: 'work', work: { do: 'start', id, disk: c.aiDisk, kit: { sha, code: key() }, box: { sha: BOX.sha(box), code: key() } }, script: (ask ? say : `${kind}: ${p.ids.join(', ')}`) + (mine.from ? `\n⬆ ${mine.from} → ${read || c.aiDisk + '\\Pupikes-AI\\danni'}` : read ? `\n← ${read}` : '') + `\n→ ${save || c.aiDisk + '\\Pupikes-AI'}` + (into ? `\n⬇ ${into}` : '') }); if (!r.ok) return r;
+      const all = c.works = c.works || []; all.push({ id, kind, ...(read && { read }), ...(save && { save }), ...(into && { into }), course: course || '', title, from: Number(from) || 0, to: Number(to) || 0, disk: c.aiDisk, ids: p ? p.ids : [], s: 'new', done: [], bad: [], total: p ? p.ids.length : 0, now: '', line: '', answer: '', at: Date.now(), run: r.id }); n++;
       while (all.length > 20) { const i = all.findIndex((w) => !GO.includes(w.s)); if (i < 0) break; const [w] = all.splice(i, 1); if (w.ids.length) S.workOld = [...(S.workOld || []), { ids: w.ids, done: w.done, s: w.s }].slice(-300); }
     }
-    if (ask && !keep) this.att = []; this._given(); this.S.saveStore(); this.look(); return { ok: true, n: p ? p.ids.length : n };
+    if (far && here) S.askHere = mine; if (ask && !keep) this.att = []; this._given(); this.S.saveStore(); this.look(); return { ok: true, n: p ? p.ids.length : n };
   }
   _kit(sha) { return path.join(this.back, 'programa-' + sha.slice(0, 12) + '.box'); }
   disk(c) { const win = (d) => d[0] === 'C:' || ((c.ai || {}).win || []).includes(d[0]), l = ((c.ai || {}).disks || []).slice().sort((a, b) => win(a) - win(b) || b[1] - a[1]);      // дял с Windows: само ако друг няма
@@ -87,7 +96,7 @@ class Work {
   /** Взима готовото досега; на свършена команда папките ѝ на компютъра се чистят. */
   take({ code, id } = {}) { const w = this._of(code, id); if (!w) return { ok: false, error: 'nobody' }; if (this._run(code, w, 'give')) return { ok: true }; const r = this._ask(code, w, 'give', { code: crypto.randomBytes(24).toString('hex'), end: !GO.includes(w.s) }); if (r.ok) { w.asked = Date.now(); this.look(); } return r; }
   /** Папката с върнатото от една команда. */
-  folder({ code, id } = {}) { const w = this._of(code, id); return w && w.got ? path.join(this.back, w.got.dir) : ''; }
+  folder({ code, id } = {}) { const w = this._of(code, id); return w && w.got ? w.got.abs || path.join(this.back, w.got.dir) : ''; }
   // Докъде е стигнал: идва от компютъра
   took(code, m) {
     const x = m && m.work, w = x && this._of(code, x.id); if (!w) return; const s = ['wait', 'run', 'done', 'fail', 'stop'].includes(x.s) ? x.s : 'run', was = w.s;
@@ -97,7 +106,8 @@ class Work {
   async _got(run, code, buf) {
     const w = this._of(code, run.work.id); if (!w) return false; let files; try { files = await BOX.unpack(buf, { allow: (n) => BACK.test(n) || (w.kind === 'ask' && (MADE.test(n) || RUNS.test(n))) }); } catch (e) { this.log('готовото от ' + code + ': ' + e.message); return false; }
     const mine = files.filter((f) => { const m = /^(?:uroci-kopie|material)\/([a-z0-9_]+)\/([\w-]+)(?:\.json|\/)/.exec(f.name); return !m || m[1] === 'pics' || (m[1] === w.course && w.ids.includes(m[2])); }).map((f) => (RUNS.test(f.name) ? { ...f, name: f.name + '.txt' } : f)), name = w.kind === 'ask' ? w.id + '-komanda' : `${w.id}-${w.course}-${w.from}-${w.to}`;
-    BOX.write(path.join(this.back, name), mine); w.got = { at: Date.now(), end: !!run.work.end, n: mine.filter((f) => /^(uroci-kopie\/(?!pics\/).*\.json|faylove\/.*)$/.test(f.name)).length, dir: name }; this.S.saveStore(); this.S.onChange('list'); return true;
+    BOX.write(path.join(this.back, name), mine); let abs = ''; if (w.into) try { const l = mine.filter((f) => f.name.startsWith('faylove/')).map((f) => ({ ...f, name: f.name.slice(8) })); if (l.length) { lay(w.into, l); abs = w.into; } } catch (e) { this.log('готовото в ' + w.into + ': ' + e.message); }
+    w.got = { at: Date.now(), end: !!run.work.end, n: mine.filter((f) => /^(uroci-kopie\/(?!pics\/).*\.json|faylove\/.*)$/.test(f.name)).length, dir: name, ...(abs && { abs }) }; this.S.saveStore(); this.S.onChange('list'); return true;
   }
   // Докато командата не е приключила, този компютър чака другия под тайния ѝ код
   look() {
@@ -110,7 +120,7 @@ class Work {
   }
   view(code) {
     const c = this._pc(code); if (!c) return null;
-    return { disk: this.disk(c), ready: this.ready(code), list: (c.works || []).slice(-6).reverse().map((w) => { const r = this.S.runs.list.filter((x) => x.work && x.work.id === w.id && x.to[code]).pop(), t = r && r.to[code]; return { ...w, ids: undefined, got: w.got ? { n: w.got.n } : null, cmd: t && (OPEN.includes(t.s) || t.s === 'fail') ? { do: r.work.do, s: t.s, log: t.log } : null }; }) };
+    return { disk: this.disk(c), ready: this.ready(code), list: (c.works || []).slice(-6).reverse().map((w) => { const r = this.S.runs.list.filter((x) => x.work && x.work.id === w.id && x.to[code]).pop(), t = r && r.to[code]; return { ...w, ids: undefined, got: w.got ? { n: w.got.n, abs: w.got.abs || '' } : null, cmd: t && (OPEN.includes(t.s) || t.s === 'fail') ? { do: r.work.do, s: t.s, log: t.log } : null }; }) };
   }
 }
 module.exports = { Work, BACK, MADE, RUNS };

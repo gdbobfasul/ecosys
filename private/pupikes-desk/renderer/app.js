@@ -170,6 +170,7 @@ $('connect').onclick = async () => {
   };
   ctrl = pc.createDataChannel('ctrl'); setupCtrl(ctrl);
   file = pc.createDataChannel('file'); setupFile(file);
+  if (window.rd && window.rd.clipOffer) { clipCh = pc.createDataChannel('clip'); setupClip(clipCh); }
   pc.addTransceiver('video', { direction: 'recvonly' });
   const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
   sig(peer, { kind: 'offer', sdp: offer, pass: $('peerpass').value.trim(), ...(extra && { extra }) });
@@ -332,7 +333,7 @@ async function onSignal(from, data) {
     peer = from; role = 'host'; grant = level; setRole(level === 'control' ? 'споделяш (пълен достъп)' : 'споделяш (само наблюдение)');
     pc = new RTCPeerConnection(ICE);
     pc.onicecandidate = (ev) => { if (ev.candidate) sig(peer, { kind: 'ice', candidate: ev.candidate }); };
-    pc.ondatachannel = (ev) => { if (ev.channel.label === 'ctrl') { ctrl = ev.channel; setupCtrl(ctrl); } else if (ev.channel.label === 'file') { file = ev.channel; setupFile(file); } };
+    pc.ondatachannel = (ev) => { if (ev.channel.label === 'ctrl') { ctrl = ev.channel; setupCtrl(ctrl); } else if (ev.channel.label === 'file') { file = ev.channel; setupFile(file); } else if (ev.channel.label === 'clip') { clipCh = ev.channel; setupClip(clipCh); } };
     // ПЪРВО приемаме офертата (има видео-трансивер recvonly), чак после добавяме екрана —
     // така кадрите тръгват по същия m-ред и образът не „замръзва".
     await pc.setRemoteDescription(data.sdp);
@@ -425,10 +426,60 @@ async function rdSaveFile(name, blobParts, mime) {
   return 'свалено: ' + name + ' · намира се в: ' + where;
 }
 
+// ── Общ буфер: копираното на единия компютър се поставя на другия (текст, файлове, папки). Само при пълен достъп. ──
+// Отсрещният праща веднага; този, който управлява — чак когато се върне в прозореца на Desk, за да не тръгва всяко копиране.
+// За файловете отиват само имената; съдържанието минава по канала „clip“ чак при поставяне, на части, докато другият ги чете.
+let clipCh = null, clipPend = null, clipList = null, clipSkips = {}; const clipJobs = new Map(), CLIP_AHEAD = 8 * 1024 * 1024;
+const clipSay = (k, n) => toast(RDI18N.tr(RDI18N.cur(), k).replace('{n}', n)), clipOpen = () => grant === 'control' && clipCh && clipCh.readyState === 'open', clipPut = (m) => { if (clipOpen()) clipCh.send(JSON.stringify(m)); };
+const clipWatch = (on) => { if (!on) { clipPend = clipList = clipCh = null; clipSkips = {}; for (const j of clipJobs.values()) { j.dead = true; if (j.wake) j.wake(); } clipJobs.clear(); } if (window.rd && window.rd.clipWatch) try { window.rd.clipWatch(on); } catch (_) {} };
+function clipSend(m) {
+  if (grant !== 'control' || !ctrl || ctrl.readyState !== 'open') return; const mine = role === 'controller';
+  if (m.t === 'text') return ctrl.send(JSON.stringify({ t: 'clip', text: m.text }));
+  if (m.t !== 'list') return mine ? clipSay(m.t === 'big' ? 'clipBig' : 'clipMany') : ctrl.send(JSON.stringify({ t: 'clip', [m.t]: true }));
+  for (let i = 0, part = [], n = 0; i < m.items.length; i++) { part.push(m.items[i]); n += m.items[i].p.length + 60; if (n > 40000 || i === m.items.length - 1) { clipPut({ f: 'list', id: m.id, items: part, end: i === m.items.length - 1, skip: m.skip }); part = []; n = 0; } }
+}
+const clipFlush = () => { const m = clipPend; if (m && role === 'controller') { clipPend = null; clipSend(m); } }; window.addEventListener('focus', clipFlush);
+if (window.rd && window.rd.onClip) window.rd.onClip((m) => {
+  if (!m || grant !== 'control') return;
+  if (m.t === 'get') return clipOpen() && m.i >= 0 ? clipPut({ f: 'get', req: m.req, id: m.id, i: m.i, o: m.o }) : window.rd.clipFail(m.req);
+  if (m.t === 'pos' || m.t === 'close') return clipPut({ f: m.t, req: m.req, pos: m.pos });
+  if (m.t === 'put') { if (!m.ok) return; const n = clipSkips[m.id] || 0; if (role === 'controller') return clipSay(n ? 'clipSkip' : 'clipOk', n); return m.id === 'text' ? ctrl && ctrl.readyState === 'open' && ctrl.send(JSON.stringify({ t: 'clipok' })) : clipPut({ f: 'ok', skip: n }); }
+  if (role === 'controller') { clipPend = m; if (document.hasFocus()) clipFlush(); } else clipSend(m);
+});
+async function clipGot(m) {
+  if (m.big || m.many) return role === 'controller' && clipSay(m.big ? 'clipBig' : 'clipMany'); if (typeof m.text !== 'string' || !m.text || m.text.length > 60000) return;
+  if (window.rd && window.rd.clipText) return window.rd.clipText(m.text); try { await navigator.clipboard.writeText(m.text); clipSay('clipOk'); } catch (_) {}      // телефон
+}
+async function clipServe(q) {
+  const ch = clipCh, j = { ack: 0, dead: false, wake: null }; if (clipJobs.size >= 8 || clipJobs.has(q.req)) return clipPut({ f: 'fail', req: q.req }); clipJobs.set(q.req, j); let sent = 0; const on = () => !j.dead && ch === clipCh && ch.readyState === 'open';
+  while (on()) {
+    if (sent - j.ack >= CLIP_AHEAD) { await new Promise((r) => { j.wake = r; }); continue; }
+    const b = await window.rd.clipRead(q.id, q.i, q.o + sent); if (!on()) break; if (!b) { clipPut({ f: 'fail', req: q.req }); break; } if (!b.byteLength) break;
+    for (let o = 0; o < b.byteLength && on(); o += 60000) { const c = b.subarray(o, o + 60000), d = new Uint8Array(c.byteLength + 4); new DataView(d.buffer).setInt32(0, q.req, true); d.set(c, 4); while (on() && ch.bufferedAmount > 1048576) await new Promise((r) => { ch.addEventListener('bufferedamountlow', r, { once: true }); setTimeout(r, 250); }); if (on()) ch.send(d); }
+    sent += b.byteLength;
+  }
+  if (clipJobs.get(q.req) === j) clipJobs.delete(q.req);
+}
+function setupClip(ch) {
+  ch.binaryType = 'arraybuffer'; ch.bufferedAmountLowThreshold = 262144;
+  ch.onmessage = async (e) => {
+    if (ch !== clipCh || grant !== 'control' || !window.rd || !window.rd.clipOffer) return;
+    if (typeof e.data !== 'string') { if (e.data.byteLength > 4) window.rd.clipData(new DataView(e.data).getInt32(0, true), new Uint8Array(e.data, 4)); return; }
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; } const j = clipJobs.get(m.req);
+    if (m.f === 'list' && Array.isArray(m.items)) { if (!clipList || clipList.id !== m.id) clipList = { id: m.id, items: [] }; if (clipList.items.length + m.items.length > 20000) { clipList = null; return; } for (const x of m.items) clipList.items.push(x); if (m.end) { const l = clipList, r = (clipList = null, clipSkips = { [l.id]: Number(m.skip) || 0 }, await window.rd.clipOffer(l.id, l.items)); if (r && clipSkips[l.id] !== undefined) clipSkips[l.id] += r.skip; } }
+    else if (m.f === 'get') clipServe(m);
+    else if (m.f === 'pos' && j) { j.ack = Number(m.pos) || 0; if (j.wake) j.wake(); }
+    else if (m.f === 'close' && j) { j.dead = true; clipJobs.delete(m.req); if (j.wake) j.wake(); }
+    else if (m.f === 'fail') window.rd.clipFail(m.req);
+    else if (m.f === 'ok' && role === 'controller') { const n = Number(m.skip) || 0; clipSay(n ? 'clipSkip' : 'clipThere', n); }
+  };
+}
+
 // ── канал за УПРАВЛЕНИЕ (контролер → гост) ──
 function setupCtrl(ch) {
   ch.onclose = () => { if (ch === ctrl) assistStop(); };      // отсреща затвориха Pupikes-Desk → пускаме и услугата
   ch.onopen = async () => {
+    if (grant === 'control') clipWatch(true);
     if (role === 'host') {
       const sz = (window.rd && window.rd.screenSize) ? await window.rd.screenSize() : { w: window.screen.width, h: window.screen.height };
       const control = (window.rd && window.rd.controlEnabled) ? await window.rd.controlEnabled() : false;  // има ли nut.js
@@ -445,6 +496,8 @@ function setupCtrl(ch) {
       }
       return;
     }
+    if (m.t === 'clip') { if (grant === 'control') clipGot(m); return; }
+    if (m.t === 'clipok') { if (role === 'controller' && grant === 'control') clipSay('clipThere'); return; }
     // Управляващият иска файл ОТ отсрещния → хостът отваря диалог за избор (ти го избираш през отдалечената мишка).
     if (m.t === 'pullFile') { if (role === 'host') { try { $('filepick').click(); } catch (_) {} } return; }
     // ГОСТЪТ изпълнява входа САМО ако връзката е с пълен достъп И има как (Electron nut.js)
@@ -569,7 +622,7 @@ const fmt = (n) => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : (n / 1e3).toFixed(0)
 function showConnected() { $('connect').style.display = 'none'; $('hang').style.display = 'block'; }
 $('hang').onclick = () => { if (secureMode && securePeer) sig(securePeer, { kind: 'secure-bye' }); else if (peer) sig(peer, { kind: 'bye' }); teardown('Прекъсна връзката.'); };
 function teardown(msg) {
-  assistStop();
+  assistStop(); clipWatch(false);
   try { pc && pc.close(); } catch (_) {}
   try { if (localStream) { localStream.getTracks().forEach((t) => t.stop()); } } catch (_) {}  // спри прихващането → ново свързване после работи
   localStream = null;
@@ -591,7 +644,7 @@ function teardown(msg) {
 }
 // Тихо почистване на предишна връзка (без да пипа интерфейса) — преди ново свързване.
 function cleanupPc() {
-  assistStop();
+  assistStop(); clipWatch(false);
   try { pc && pc.close(); } catch (_) {}
   try { if (localStream) localStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
   pc = ctrl = file = null; localStream = null; pendingIce = [];

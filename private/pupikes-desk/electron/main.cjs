@@ -203,6 +203,12 @@ ipcMain.handle('screen-size', async () => {
 
 ipcMain.handle('control-enabled', () => nutReady);
 
+// Общ буфер за копиране (текст, файлове, папки): работи само докато има връзка с пълен достъп. Чете се само това, което човекът сам е копирал.
+const clip = require('./clip.cjs').clip({ send: (m) => { if (win && !win.isDestroyed()) win.webContents.send('clip', m); } });
+ipcMain.on('clip-watch', (_e, on) => { if (on) clip.start(); else clip.stop(); });
+ipcMain.handle('clip-text', (_e, t) => clip.text(t)); ipcMain.handle('clip-offer', (_e, id, items) => clip.offer(id, items)); ipcMain.handle('clip-read', (_e, id, i, at) => clip.read(id, i, at));
+ipcMain.on('clip-data', (_e, req, b) => clip.data(req, b)); ipcMain.on('clip-fail', (_e, req) => clip.fail(req)); app.on('will-quit', () => clip.stop());
+
 // отдалечено входно събитие (идва от контролера по data-канала; тук се изпълнява на машината-гост)
 ipcMain.on('input', async (_e, ev) => {
   if (!ev) return;

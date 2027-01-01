@@ -1,9 +1,9 @@
 {
  "programming": {
   "file": "lesson-pics-programming.pack",
-  "size": 18818935,
-  "sha256": "c997eb22b245a322f759699a7538259a932f24aa5b2b52e89e4d4d92602756b9",
-  "count": 408
+  "size": 19790513,
+  "sha256": "fc1c2772777c2d3c875ad6c83586993045c12c598115efad4894ab637dc6da4f",
+  "count": 420
  },
  "english": {
   "file": "lesson-pics-english.pack",
@@ -19,14 +19,14 @@
  },
  "typing_bg": {
   "file": "lesson-pics-typing_bg.pack",
-  "size": 93875,
-  "sha256": "14de2adfa02302ed5a3d0b32999db783b5047d34da1feb3268d10d73c92227ad",
-  "count": 8
+  "size": 372535,
+  "sha256": "38c2efab03dd84d2d9e386cf13cbbd9b9368947489e59c61353989351bf9f22c",
+  "count": 55
  },
  "ai": {
   "file": "lesson-pics-ai.pack",
-  "size": 74527,
-  "sha256": "e91a1e8d2e242726ed921511d5a657afb2b81d14450e87e9435701b04203dfb4",
-  "count": 7
+  "size": 1192555,
+  "sha256": "235a9ba00ce888f6fc0c926c55f3e624d2c1185fbc3b2dd7923e6fa4c8230edf",
+  "count": 63
  }
 }

@@ -77,6 +77,8 @@ exit $LASTEXITCODE`;
 
 READY.crash = require('./crash-log.cjs'); READY.pcinfo = require('./quick.cjs');
 const DW = require('./desk-service.cjs'), FW = require('./firewall.cjs'), INST = require('./install.cjs'), STUDY = require('./study.cjs');
+// Само за компютрите, за които са дадени: таен код, избран модел или въпрос към точно този компютър. Другите могат да се пуснат и на останалите.
+const OWNED = new Set(['work', 'files', 'aiset', 'aiask', 'hasapp', 'ls', 'pcinfo', 'crash', 'shot', 'open', 'update']), wide = (r) => !OWNED.has(r.preset);
 const AUTO = new Set(['update', 'shot', 'open', 'deskwin', 'fw', 'crash', 'pcinfo', 'aiask', 'work', 'hasapp', 'ls']);
 // Какво точно тръгва на компютъра: за готовите команди се показва истинското, а не само името им
 const shown = (r) => (r.preset === 'update' ? 'Pupikes update:\n' + r.apps.join('\n') : r.preset === 'open' || r.preset === 'start' ? 'start ' + r.apps.join(', ') : r.preset === 'deskwin' ? r.script + '\n\n' + DW.script().replace(/'[A-Za-z0-9+\/=]{500,}'/, "'…'") : r.script);
@@ -130,7 +132,7 @@ class Commands {
   missing(run) { return this._pcs(run.group).filter((c) => (!run.now || this._on(c.code)) && (run.group || run.to[c.code] || (c.was || []).some((w) => run.to[w])) && !(run.to[c.code] && (GOOD.has(run.to[c.code].s) || OPEN.has(run.to[c.code].s)))).map((c) => c.code); }
   again({ id, codes } = {}) {
     const run = this.list.find((r) => r.id === Number(id)); if (!run) return { ok: false, error: 'no-such-run' }; if (!this.key()) return { ok: false, error: 'no-key' };
-    const have = new Set(this._pcs().map((c) => c.code)), to = (Array.isArray(codes) ? codes : this.missing(run)).filter((c) => have.has(c) && (!run.now || this._on(c)) && !(run.to[c] && OPEN.has(run.to[c].s))); if (!to.length) return { ok: false, error: 'nobody' };
+    const have = new Set(this._pcs().map((c) => c.code)), to = (Array.isArray(codes) ? codes : this.missing(run)).filter((c) => have.has(c) && (wide(run) || run.to[c] || this.missing(run).includes(c)) && (!run.now || this._on(c)) && !(run.to[c] && OPEN.has(run.to[c].s))); if (!to.length) return { ok: false, error: 'nobody' };
     for (const c of to) { run.to[c] = this._new(); this._bind(run, c); } this._save(); for (const c of to) this.deliver(c); return { ok: true, n: to.length };
   }
   // Обновяване на програми на един компютър. -office се сменя отделно и чака клиентът да си тръгне; останалите не чакат.
@@ -215,8 +217,8 @@ class Commands {
   // Същият компютър след преинсталация: чакащото минава на новия му код, а станалото вече го няма на него.
   moved(was, code) { for (const r of this.list) if (r.to[was]) { if (OPEN.has(r.to[was].s)) r.to[code] = this._new(r.to[was].at); delete r.to[was]; r.lost = [...new Set([...(r.lost || []), code])]; } }
   view() {
-    const pcs = this._pcs().map((c) => { const l = this.S.live.get(c.code) || {}; return { code: c.code, kind: c.kind, admin: !!c.admin, name: this._name(c), online: !!l.online, run: l.online ? (l.run ? (l.run.admin ? 'ok' : 'need') : 'old') : null, fresh: c.since || null, ai: this.aiOf(c.code) }; }).sort((a, b) => a.kind.localeCompare(b.kind) * -1 || a.name.localeCompare(b.name, 'bg', { numeric: true }));
-    return { key: !!this.key(), study: STUDY.LIST.map((p) => ({ key: p.key, title: p.title, size: p.size })), pcs, runs: this.list.slice().reverse().map((r) => ({ id: r.id, title: r.title, script: shown(r), auto: AUTO.has(r.preset), lang: r.lang || 'ps', plain: r.plain || r.script, own: !r.app && !r.preset, group: r.group, at: r.at, as: r.as, free: r.free, missing: this.missing(r), ...(r.copy && { copy: { do: r.copy.do } }), to: Object.entries(r.to).map(([code, t]) => ({ code, s: t.s, at: t.at, log: t.log, ...(t.got && { got: t.got.n }) })) })) };
+    const good = new Set(require('./good.cjs').act(this.S.store).list.map((x) => x.script)), pcs = this._pcs().map((c) => { const l = this.S.live.get(c.code) || {}; return { code: c.code, kind: c.kind, admin: !!c.admin, name: this._name(c), online: !!l.online, run: l.online ? (l.run ? (l.run.admin ? 'ok' : 'need') : 'old') : null, fresh: c.since || null, ai: this.aiOf(c.code) }; }).sort((a, b) => a.kind.localeCompare(b.kind) * -1 || a.name.localeCompare(b.name, 'bg', { numeric: true }));
+    return { key: !!this.key(), study: STUDY.LIST.map((p) => ({ key: p.key, title: p.title, size: p.size })), pcs, runs: this.list.slice().reverse().map((r) => ({ id: r.id, title: r.title, script: shown(r), auto: AUTO.has(r.preset), lang: r.lang || 'ps', plain: r.plain || r.script, own: !r.app && !r.preset, group: r.group, at: r.at, as: r.as, free: r.free, missing: this.missing(r), wide: wide(r), ...(!r.app && !r.preset && good.has(r.plain || r.script) && { saved: true }), ...(r.copy && { copy: { do: r.copy.do } }), to: Object.entries(r.to).map(([code, t]) => ({ code, s: t.s, at: t.at, log: t.log, ...(t.got && { got: t.got.n }) })) })) };
   }
   _name(c) { const l = this.S.live.get(c.code) || {}, his = this.S._bound(c.code).map(([u, s]) => s.name || u).join(', '); return '№' + (c.slot != null ? c.slot : c.seq) + ' ' + (c.name || his || l.host || c.host || ''); }
 }

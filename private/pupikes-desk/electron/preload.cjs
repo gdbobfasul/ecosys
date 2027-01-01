@@ -9,6 +9,14 @@ contextBridge.exposeInMainWorld('rd', {
   screenSize: () => ipcRenderer.invoke('screen-size'),
   controlEnabled: () => ipcRenderer.invoke('control-enabled'),
   input: (ev) => ipcRenderer.send('input', ev),                 // контролерът праща входни събития → изпълняват се тук
+  // общ буфер за копиране през връзката (electron/clip.cjs)
+  clipWatch: (on) => ipcRenderer.send('clip-watch', !!on),
+  onClip: (cb) => ipcRenderer.on('clip', (_e, m) => { try { cb(m); } catch (_) {} }),
+  clipText: (t) => ipcRenderer.invoke('clip-text', t),
+  clipOffer: (id, items) => ipcRenderer.invoke('clip-offer', id, items),
+  clipRead: (id, i, at) => ipcRenderer.invoke('clip-read', id, i, at),
+  clipData: (req, b) => ipcRenderer.send('clip-data', req, b),
+  clipFail: (req) => ipcRenderer.send('clip-fail', req),
   saveFile: (name, bytes) => ipcRenderer.invoke('save-file', { name, bytes }),
   getStateSync: () => ipcRenderer.sendSync('state-get-sync'),      // траен файл до приложението (номер/пароли/история)
   setState: (obj) => ipcRenderer.invoke('state-set', obj),

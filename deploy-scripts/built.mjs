@@ -63,7 +63,7 @@ function spec(key) {
       manager: [...all.map((n) => DP + n), 'private/pupikes-lock', 'private/pupikes-desk', 'private/pupikes-sendto', 'app-shared/club-guard', 'rustore/authenticator', 'private/migrate-bot/app-install.mjs']
     };
     if (fs.existsSync(path.join(ROOT, DP + id, 'package.json'))) {
-      const n = name(DP + id), only = ['install-n-learn', 'manager'].includes(id);   // на сайта само Setup; portable е отделен ключ exe:<програма>:portable
+      const n = name(DP + id), only = ['install-n-learn', 'manager', 'accounting'].includes(id);   // на сайта само Setup; portable е отделен ключ exe:<програма>:portable
       return { skip: id === 'manager' ? /^private\/pupikes-lock\/(phone\/|master\/(?!(server|commands)\.cjs$|renderer\/(app|i18n)\.js$|renderer\/style\.css$))/ : null, text: id === 'manager' ? envs(GUARD) : undefined, in: [DP + id, DP + 'build.cjs', DP + 'package.json', ...PC, ...(more[id] || [])], out: x === 'portable' ? [`private/pupikes-lock/release/${n}-portable.exe`] : only ? [`apk/${n}-Setup.exe`] : exe(n) };
     }
   }

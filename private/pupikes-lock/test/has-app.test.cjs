@@ -1,0 +1,17 @@
+// Version: 1.0253
+/* „⚙ Настрой“: скриптът казва какво е инсталирано (пуска се наистина тук, само чете), -admin го чете и го дава за избор. node test/has-app.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), { execFileSync } = require('child_process'), A = require('../master/has-app.cjs'), { LockServer } = require('../master/server.cjs');
+let n = 0, bad = 0; const test = (t, f) => { try { f(); n++; console.log('  ✓ ' + t); } catch (e) { bad++; console.log('  ✗ ' + t + ' — ' + e.stack); } }; let log = '';
+test('списъкът се събира в 4000 знака и се чете с кирилица и знаци', () => { const f = path.join(os.tmpdir(), 'hasapp-' + process.pid + '.ps1'); fs.writeFileSync(f, '\ufeff' + A.run().script); try { log = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', f], { encoding: 'utf8', timeout: 50000, windowsHide: true }); } finally { fs.unlinkSync(f); } assert(log.trim().length < 4000); const l = A.parse(log); assert(l && l.length > 3 && l.every((x) => x.length <= 90)); assert.strictEqual(new Set(l.map((x) => x.toLowerCase())).size, l.length); });
+test('чужд или счупен отговор не минава', () => { assert.strictEqual(A.parse('ERROR: x'), null); assert.strictEqual(A.parse('APPS:3:###'), null); assert.deepStrictEqual(A.parse('APPS:0:'), []); assert.deepStrictEqual(A.parse('APPS:2:' + zlib.gzipSync('Игра „А“\nB').toString('base64')), ['Игра „А“', 'B']); });
+test('-admin пита само включен компютър и връща имената', () => {
+  const s = new LockServer({ store: {}, saveStore() {}, lessons: false, places: true, runKey: () => '', siteAuth: () => '', installBridge: {}, aiLauncher: {} }), code = 'PK-AAAA-0001'; assert.strictEqual(s.cmd({ action: 'apps', code }, 'admin').error, 'offline');
+  s.runs.list.push({ id: 5, preset: 'hasapp', to: { [code]: { s: 'run', log: '' } } }); const got = () => s.cmd({ action: 'appsGot', code, payload: { id: 5 } }, 'admin'); assert.deepStrictEqual(got(), { ok: true, wait: true }); Object.assign(s.runs.list[s.runs.list.length - 1].to[code], { s: 'done', log }); assert.strictEqual(got().list.length, A.parse(log).length); assert.strictEqual(s.cmd({ action: 'appsGot', code: 'PK-BBBB-0002', payload: { id: 5 } }, 'admin').ok, false); if (s.stop) s.stop();
+});
+test('„Пусни на останалите“: обикновена команда тръгва на всеки отбелязан, лична за един компютър — не', () => {
+  const PK = ['PK-AAAA-0001', 'PK-BBBB-0002', 'PK-CCCC-0003'], computers = Object.fromEntries(PK.map((k, i) => [k, { code: k, kind: i === 2 ? 'home' : 'office', slot: i + 2, seq: i + 2 }])), s = new LockServer({ store: { computers }, saveStore() {}, lessons: false, places: true, runKey: () => 'k', siteAuth: () => '', installBridge: {}, aiLauncher: {} }); s.runs._bind = () => {}; s.runs.deliver = () => {};
+  const put = (id, preset) => s.runs.list.push({ id, preset, title: 'x', script: 'echo ' + id, at: 1, to: { [PK[0]]: { s: 'done', log: '', at: 1 } } }); put(1); put(2, 'work'); const again = (id, codes) => s.cmd({ action: 'runAgain', payload: { id, codes } }, 'admin');
+  assert.strictEqual(again(1, PK).n, 3); assert.strictEqual(again(2, [PK[1]]).error, 'nobody'); const v = s.runs.view().runs; assert.deepStrictEqual(v.map((r) => r.wide), v.map((r) => r.id === 1)); assert.strictEqual(Object.keys(s.runs.list.find((r) => r.id === 2).to).length, 1); if (s.stop) s.stop();
+});
+console.log(`\n== Общо: ${n} успешни, ${bad} провалени ==`); process.exit(bad ? 1 : 0);
