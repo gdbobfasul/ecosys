@@ -1,0 +1,253 @@
+{
+ "id": "programming-177-sat",
+ "slides": [
+  {
+   "title": "Трите състояния и сървърът за книги",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Заявката към API отнема време и може да се провали. Затова компонентът пази отделно данните, зареждането и грешката.\nДнес ще направиш списък с книги с бутон „Опитай отново“. Ако сървърът е спрян, потребителят няма да презарежда цялата страница. Ще натисне бутона и заявката ще тръгне пак."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "loading: чакаме ли отговор.",
+      "error: текстът на проблема или празен низ.",
+      "books: получените данни.",
+      "Ред на проверките: зареждане, грешка, празен списък, данни.",
+      "fetch не хвърля грешка при 404 или 500. Провери res.ok."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Първо направи сървъра. Отвори нова папка, създай файл main.py и напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "import time\n\nfrom fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:5173\"],\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\nBOOKS = [\n    {\"id\": 1, \"title\": \"Под игото\", \"genre\": \"роман\"},\n    {\"id\": 2, \"title\": \"Бай Ганьо\", \"genre\": \"разкази\"},\n    {\"id\": 3, \"title\": \"Тютюн\", \"genre\": \"роман\"},\n]\n\n@app.get(\"/books\")\ndef get_books():\n    time.sleep(1.5)\n    return BOOKS"
+    },
+    {
+     "type": "text",
+     "text": "CORSMiddleware позволява на React приложението от порт 5173 да чете отговорите от порт 8000. Редът time.sleep(1.5) забавя отговора нарочно, за да видиш „Зареждане…“.\nПусни сървъра от папката на main.py:"
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install fastapi uvicorn\npython -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: отвори http://localhost:8000/books в браузъра. След около секунда и половина трябва да видиш JSON с три книги."
+    }
+   ]
+  },
+  {
+   "title": "Списък с книги и бутон за повторен опит",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори втори терминал. Сървърът остава пуснат в първия. Създай React проект:"
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest books-app -- --template react\ncd books-app\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Ако инструментът зададе въпроси, отговори на тях. Ако сам инсталира и стартира проекта, не повтаряй последните команди.\nИзтрий всичко в src/App.jsx. Постави първата част:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from \"react\";\n\nconst API = \"http://localhost:8000\";\n\nexport default function App() {\n  const [books, setBooks] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(\"\");\n  const [attempt, setAttempt] = useState(0);\n\n  useEffect(() => {\n    const controller = new AbortController();\n\n    async function load() {\n      try {\n        const res = await fetch(API + \"/books\", { signal: controller.signal });\n        if (!res.ok) throw new Error(\"HTTP \" + res.status);\n        setBooks(await res.json());\n      } catch (err) {\n        if (err.name !== \"AbortError\") setError(err.message);\n      } finally {\n        if (!controller.signal.aborted) setLoading(false);\n      }\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Точно под нея постави втората част. Двете заедно са целият файл."
+    },
+    {
+     "type": "code",
+     "text": "    load();\n    return () => controller.abort();\n  }, [attempt]);\n\n  function retry() {\n    setLoading(true);\n    setError(\"\");\n    setAttempt((n) => n + 1);\n  }\n\n  if (loading) return <p>Зареждане…</p>;\n  if (error) {\n    return (\n      <div>\n        <p>Грешка: {error}</p>\n        <button onClick={retry}>Опитай отново</button>\n      </div>\n    );\n  }\n  if (books.length === 0) return <p>Няма книги.</p>;\n\n  return <ul>{books.map((b) => <li key={b.id}>{b.title}</li>)}</ul>;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Запиши файла и отвори http://localhost:5173. Първо виждаш „Зареждане…“, а после:"
+    },
+    {
+     "type": "code",
+     "text": "• Под игото\n• Бай Ганьо\n• Тютюн"
+    }
+   ]
+  },
+  {
+   "title": "Как работи кодът и как да го счупиш нарочно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ред по ред:\n1. useState и useEffect идват от react.\n2. API пази адреса на сървъра на едно място.\n3. books, loading и error са трите познати състояния. loading започва с true, защото заявката тръгва веднага.\n4. attempt брои повторните опити. Числото не се показва. То служи да пусне ефекта отново.\n5. controller позволява заявката да бъде прекъсната.\n6. await fetch чака отговора. При статус извън 200–299 хвърляме грешка.\n7. await res.json() превръща тялото в масив и setBooks го записва.\n8. catch пропуска AbortError, защото прекъсването е нарочно.\n9. finally спира зареждането само ако заявката не е прекъсната. Иначе старата заявка може да скрие „Зареждане…“, докато новата още чака.\n10. [attempt] казва: пусни ефекта пак, когато числото се смени.\n11. retry връща началното състояние и увеличава attempt."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клик",
+       "text": "Натискаш „Опитай отново“."
+      },
+      {
+       "title": "retry()",
+       "text": "loading става true, error се изчиства, attempt расте."
+      },
+      {
+       "title": "Ефект",
+       "text": "attempt е различен, затова useEffect се пуска пак."
+      },
+      {
+       "title": "Заявка",
+       "text": "Тръгва нов fetch с нов AbortController."
+      },
+      {
+       "title": "Екран",
+       "text": "Показва се списъкът или новата грешка."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: спри сървъра с Ctrl+C и презареди страницата. В Chrome и Edge ще видиш:"
+    },
+    {
+     "type": "code",
+     "text": "Грешка: Failed to fetch\n[ Опитай отново ]"
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра пак и натисни бутона. Списъкът се появява без презареждане на страницата. В друг браузър текстът на мрежовата грешка може да е различен.\nОпит 2: в main.py добави HTTPException към импорта от fastapi. Замени return BOOKS с raise HTTPException(status_code=500). Ще видиш „Грешка: HTTP 500“. След опита върни return BOOKS.\nБележка: в режим за разработка StrictMode пуска ефекта, почиства го и го пуска пак. Затова в Network може да видиш една прекъсната и една успешна заявка. Това е очаквано."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо бутонът сменя attempt, вместо само да изчисти грешката?",
+       "a": "Изчистването на грешката не праща заявка. Ефектът тръгва отново само когато се смени стойност от масива със зависимости."
+      },
+      {
+       "q": "Защо retry слага loading на true?",
+       "a": "За да се види „Зареждане…“ по време на новата заявка. Иначе екранът за кратко ще покаже стария или празния списък."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: филтър по жанр",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави падащо меню с четири избора: Всички, Романи, Разкази и Поезия. При смяна React трябва да поиска от сървъра само книгите от избрания жанр. Менюто трябва да остава на екрана и докато се зарежда.\nОпитай преди да отвориш следващия екран."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Сървър: get_books приема параметър genre с начална стойност празен низ.",
+      "React: ново състояние genre.",
+      "Адрес: /books?genre=роман.",
+      "Зависимости на ефекта: genre и attempt.",
+      "Екран: пази съдържанието в променлива content и го сложи под select."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Провери се така:"
+    },
+    {
+     "type": "code",
+     "text": "Всички  -> 3 книги\nРомани  -> Под игото, Тютюн\nРазкази -> Бай Ганьо\nПоезия  -> Няма книги."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо тук AbortController е особено полезен?",
+       "a": "При бърза смяна на жанра може да чакат две заявки. Почистването прекъсва старата, така че нейният отговор да не замени новия."
+      },
+      {
+       "q": "Грешка ли е, че няма стихосбирки?",
+       "a": "Не. Сървърът отговаря успешно с празен масив. Това е празно състояние и се показва „Няма книги.“"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение с филтъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В main.py замени целия endpoint:"
+    },
+    {
+     "type": "code",
+     "text": "@app.get(\"/books\")\ndef get_books(genre: str = \"\"):\n    time.sleep(1.5)\n    if genre == \"\":\n        return BOOKS\n    return [b for b in BOOKS if b[\"genre\"] == genre]"
+    },
+    {
+     "type": "text",
+     "text": "Това е новият App.jsx. Постави трите части една под друга."
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from \"react\";\n\nconst API = \"http://localhost:8000\";\n\nexport default function App() {\n  const [books, setBooks] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(\"\");\n  const [attempt, setAttempt] = useState(0);\n  const [genre, setGenre] = useState(\"\");\n\n  useEffect(() => {\n    const controller = new AbortController();\n    const url = API + \"/books?genre=\" + genre;\n    fetch(url, { signal: controller.signal })\n      .then((res) => {\n        if (!res.ok) throw new Error(\"HTTP \" + res.status);\n        return res.json();\n      })\n      .then(setBooks)"
+    },
+    {
+     "type": "code",
+     "text": "      .catch((err) => {\n        if (err.name !== \"AbortError\") setError(err.message);\n      })\n      .finally(() => {\n        if (!controller.signal.aborted) setLoading(false);\n      });\n    return () => controller.abort();\n  }, [genre, attempt]);\n\n  function startLoading() {\n    setLoading(true);\n    setError(\"\");\n  }\n  function changeGenre(e) {\n    startLoading();\n    setGenre(e.target.value);\n  }\n  function retry() {\n    startLoading();\n    setAttempt((n) => n + 1);\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  let content;\n  if (loading) content = <p>Зареждане…</p>;\n  else if (error) content = <p>Грешка: {error} <button onClick={retry}>Опитай отново</button></p>;\n  else if (books.length === 0) content = <p>Няма книги.</p>;\n  else content = <ul>{books.map((b) => <li key={b.id}>{b.title}</li>)}</ul>;\n\n  return (\n    <div>\n      <select value={genre} onChange={changeGenre}>\n        <option value=\"\">Всички</option>\n        <option value=\"роман\">Романи</option>\n        <option value=\"разкази\">Разкази</option>\n        <option value=\"поезия\">Поезия</option>\n      </select>\n      {content}\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Тук заявката е написана с .then вместо с async/await. Логиката е същата.\nchangeGenre прави две неща: включва зареждането и записва новия жанр. Понеже genre е в зависимостите, ефектът праща нова заявка. startLoading събира общите редове на двете функции.\nМенюто е извън content, затова не изчезва."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Липсва разрешение за CORS. На екрана пише Failed to fetch, а в конзолата има такова съобщение:"
+    },
+    {
+     "type": "code",
+     "text": "Access to fetch at 'http://localhost:8000/books?genre='\nfrom origin 'http://localhost:5173' has been blocked\nby CORS policy: No 'Access-Control-Allow-Origin'\nheader is present on the requested resource."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери allow_origins. Адресът и портът трябва да съвпадат с тези в браузъра. Ако Vite тръгне на 5174, добави и него.\nСъщото съобщение може да се появи, когато Python кодът падне с необработено изключение. Тогава виж и терминала на сървъра.\n2. Забравен await пред res.json():"
+    },
+    {
+     "type": "code",
+     "text": "// грешно\nconst data = res.json();\nsetBooks(data);\n// TypeError: books.map is not a function\n\n// правилно\nconst data = await res.json();\nsetBooks(data);"
+    },
+    {
+     "type": "text",
+     "text": "Без await в books влиза промис, а не масив.\n3. Зависимостите са [], а трябва да са [genre, attempt]. Менюто или бутонът включват „Зареждане…“, но нова заявка не тръгва и надписът остава.\n4. Масивът със зависимости липсва изцяло. Ефектът се пуска след всяко рендиране. Новите данни предизвикват ново рендиране, то праща нова заявка и така без край. Оправяне: добави масива.\nМалък опит: смени [genre, attempt] с [] и избери „Романи“. Виж какво става и върни зависимостите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Екранът стои на „Зареждане…“ след клик на бутона. Какво проверяваш първо?",
+       "a": "Дали attempt е в масива със зависимости и дали retry го променя. Провери и в Network дали тръгва нова заявка."
+      },
+      {
+       "q": "Виждаш books.map is not a function. Какво значи?",
+       "a": "books не е масив. Провери дали има await пред res.json() и каква е формата на отговора от сървъра."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към списъка с книги бутон „Обнови“, който се вижда и при успешно зареждане и праща нова заявка за текущия жанр. Докато се зарежда, бутонът да е неактивен (disabled). Провери така: добави четвърта книга в BOOKS, запиши main.py и натисни „Обнови“ без да презареждаш страницата."
+}

@@ -1,0 +1,184 @@
+{
+ "id": "programming-177-sun",
+ "slides": [
+  {
+   "title": "Клуб за настолни игри: задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всички задачи използват един малък сървър. Спри стария с Ctrl+C. Създай practice.py и го напиши така:"
+    },
+    {
+     "type": "code",
+     "text": "import time\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.middleware.cors import CORSMiddleware\n\napp = FastAPI()\napp.add_middleware(CORSMiddleware, allow_origins=[\"http://localhost:5173\"],\n                   allow_methods=[\"*\"], allow_headers=[\"*\"])\nGAMES = [\n    {\"id\": 1, \"name\": \"Шах\", \"max_players\": 2},\n    {\"id\": 2, \"name\": \"Табла\", \"max_players\": 2},\n    {\"id\": 3, \"name\": \"Не се сърди, човече\", \"max_players\": 4},\n]\n\n@app.get(\"/games\")\ndef all_games():\n    time.sleep(1)\n    return {\"items\": GAMES, \"count\": len(GAMES)}\n\n@app.get(\"/games/{game_id}\")\ndef one_game(game_id: int):\n    for game in GAMES:\n        if game[\"id\"] == game_id:\n            return game\n    raise HTTPException(status_code=404, detail=\"Няма такава игра\")"
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn practice:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Работи в src/App.jsx на React проекта. За всяка задача замени съдържанието на файла. Опитай преди да погледнеш решението.\nЗадача 1. Покажи „Игри в клуба: 3“. Трябват „Зареждане…“ и съобщение за грешка.\nПодсказка: /games връща обект. Числото е в data.count.\nЗадача 2. Покажи имената на игрите в списък.\nПодсказка: масивът е в data.items. Всеки li иска key.\nЗадача 3. Поискай игра с номер 99. Покажи съобщението, което праща сървърът.\nПодсказка: тялото при 404 е JSON с поле detail. Прочети го, преди да хвърлиш грешката.\nЗадача 4. Игрите да се зареждат едва след клик на бутон „Покажи игрите“. Бутонът да е неактивен по време на заявката.\nПодсказка: заявка след клик отива във функция за събитие. useEffect не е нужен. loading започва с false."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Пазим само числото, защото само то се показва."
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from \"react\";\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(\"\");\n\n  useEffect(() => {\n    fetch(\"http://localhost:8000/games\")\n      .then((res) => {\n        if (!res.ok) throw new Error(\"HTTP \" + res.status);\n        return res.json();\n      })\n      .then((data) => setCount(data.count))\n      .catch((err) => setError(err.message))\n      .finally(() => setLoading(false));\n  }, []);\n\n  if (loading) return <p>Зареждане…</p>;\n  if (error) return <p>Грешка: {error}</p>;\n  return <p>Игри в клуба: {count}</p>;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. В решение 1 смени три реда. Състоянието става масив, записваме data.items и рисуваме списък. Ако запишеш целия обект data, ще получиш games.map is not a function."
+    },
+    {
+     "type": "code",
+     "text": "// вместо реда с count:\nconst [games, setGames] = useState([]);\n\n// вместо .then с setCount:\n.then((data) => setGames(data.items))\n\n// вместо последния return:\nreturn <ul>{games.map((g) => <li key={g.id}>{g.name}</li>)}</ul>;"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Първо четем тялото, после проверяваме res.ok. Така detail е под ръка. Това работи, когато и грешката идва като JSON. На екрана: „Грешка: Няма такава игра“."
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from \"react\";\n\nexport default function App() {\n  const [game, setGame] = useState(null);\n  const [error, setError] = useState(\"\");\n\n  useEffect(() => {\n    async function load() {\n      try {\n        const res = await fetch(\"http://localhost:8000/games/99\");\n        const data = await res.json();\n        if (!res.ok) throw new Error(data.detail);\n        setGame(data);\n      } catch (err) {\n        setError(err.message);\n      }\n    }\n    load();\n  }, []);\n\n  if (error) return <p>Грешка: {error}</p>;\n  if (!game) return <p>Зареждане…</p>;\n  return <h2>{game.name}</h2>;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Тук няма отделен loading: докато няма нито игра, нито грешка, още чакаме.\nЗадача 4. games започва с null, което значи „още не е поискано“. Постави двете части една под друга."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from \"react\";\n\nexport default function App() {\n  const [games, setGames] = useState(null);\n  const [loading, setLoading] = useState(false);\n  const [error, setError] = useState(\"\");\n\n  async function load() {\n    setLoading(true);\n    setError(\"\");\n    try {\n      const res = await fetch(\"http://localhost:8000/games\");\n      if (!res.ok) throw new Error(\"HTTP \" + res.status);\n      const data = await res.json();\n      setGames(data.items);\n    } catch (err) {\n      setError(err.message);\n    } finally {\n      setLoading(false);\n    }\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <div>\n      <button onClick={load} disabled={loading}>Покажи игрите</button>\n      {loading && <p>Зареждане…</p>}\n      {error && <p>Грешка: {error}</p>}\n      {games && <ul>{games.map((g) => <li key={g.id}>{g.name}</li>)}</ul>}\n    </div>\n  );\n}"
+    }
+   ]
+  },
+  {
+   "title": "По-трудни задачи: 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Добави поле за брой хора. Покажи само игрите, в които могат да участват толкова души, съдейки по max_players. Ако няма такава, напиши „Няма подходяща игра“. Писането в полето не трябва да праща нови заявки.\nПодсказка: зареди веднъж. Филтрирай с games.filter при рендиране. Стойността на полето е низ, затова ползвай Number."
+    },
+    {
+     "type": "code",
+     "text": "празно поле -> 3 игри\n3           -> Не се сърди, човече\n5           -> Няма подходяща игра"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Направи компонент GameCard, който получава id като prop и зарежда една игра. Над него сложи бутони за номера 1, 2, 3 и 99. При смяна на бутона картата да не показва старата игра.\nПодсказка: ефектът зависи от id. Почистването прекъсва старата заявка. Ако дадеш key={id} на GameCard, React създава нова карта с чисто състояние.\nЗадача 7. Добави форма за нова игра. Изпрати я с POST. След успех новата игра да се появи в списъка без презареждане.\nПодсказка: e.preventDefault() спира презареждането. Тялото се прави с JSON.stringify. Сървърът връща създадената игра, добави я към масива.\nЗа задача 7 добави в края на practice.py:"
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel\n\nclass NewGame(BaseModel):\n    name: str\n    max_players: int\n\n@app.post(\"/games\", status_code=201)\ndef add_game(game: NewGame):\n    new = {\"id\": len(GAMES) + 1, \"name\": game.name,\n           \"max_players\": game.max_players}\n    GAMES.append(new)\n    return new"
+    },
+    {
+     "type": "text",
+     "text": "Игрите са в паметта на сървъра. При рестартиране добавените изчезват. Това е достатъчно за упражнение."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Филтрираният списък се изчислява от games и min. Не му трябва собствено състояние. Number от празен низ е 0, затова в началото се виждат всички. Постави двете части една под друга."
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from \"react\";\n\nexport default function App() {\n  const [games, setGames] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(\"\");\n  const [min, setMin] = useState(\"\");\n\n  useEffect(() => {\n    fetch(\"http://localhost:8000/games\")\n      .then((res) => {\n        if (!res.ok) throw new Error(\"HTTP \" + res.status);\n        return res.json();\n      })\n      .then((data) => setGames(data.items))\n      .catch((err) => setError(err.message))\n      .finally(() => setLoading(false));\n  }, []);"
+    },
+    {
+     "type": "code",
+     "text": "  if (loading) return <p>Зареждане…</p>;\n  if (error) return <p>Грешка: {error}</p>;\n  const shown = games.filter((g) => g.max_players >= Number(min));\n\n  return (\n    <div>\n      <input type=\"number\" value={min} onChange={(e) => setMin(e.target.value)} />\n      {shown.length === 0 && <p>Няма подходяща игра</p>}\n      <ul>{shown.map((g) => <li key={g.id}>{g.name}</li>)}</ul>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Новият key дава нова карта: game е пак null и се вижда „Зареждане…“. Старата карта се маха и почистването прекъсва заявката ѝ. При 99 на екрана пише „Грешка: HTTP 404“."
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from \"react\";\n\nfunction GameCard({ id }) {\n  const [game, setGame] = useState(null);\n  const [error, setError] = useState(\"\");\n\n  useEffect(() => {\n    const controller = new AbortController();\n    fetch(\"http://localhost:8000/games/\" + id, { signal: controller.signal })\n      .then((res) => {\n        if (!res.ok) throw new Error(\"HTTP \" + res.status);\n        return res.json();\n      })\n      .then(setGame)\n      .catch((err) => {\n        if (err.name !== \"AbortError\") setError(err.message);\n      });\n    return () => controller.abort();\n  }, [id]);"
+    },
+    {
+     "type": "code",
+     "text": "  if (error) return <p>Грешка: {error}</p>;\n  if (!game) return <p>Зареждане…</p>;\n  return <p>{game.name}: до {game.max_players} играчи</p>;\n}\n\nexport default function App() {\n  const [id, setId] = useState(1);\n  return (\n    <div>\n      {[1, 2, 3, 99].map((n) => (\n        <button key={n} onClick={() => setId(n)}>Игра {n}</button>\n      ))}\n      <GameCard key={id} id={id} />\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. loading е за първото зареждане, а saving е за изпращането. Така списъкът не изчезва, докато записваш. Постави трите части една под друга."
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from \"react\";\nconst API = \"http://localhost:8000/games\";\n\nexport default function App() {\n  const [games, setGames] = useState([]);\n  const [name, setName] = useState(\"\");\n  const [players, setPlayers] = useState(\"2\");\n  const [loading, setLoading] = useState(true);\n  const [saving, setSaving] = useState(false);\n  const [error, setError] = useState(\"\");\n\n  useEffect(() => {\n    fetch(API)\n      .then((res) => {\n        if (!res.ok) throw new Error(\"HTTP \" + res.status);\n        return res.json();\n      })\n      .then((data) => setGames(data.items))\n      .catch((err) => setError(err.message))\n      .finally(() => setLoading(false));\n  }, []);"
+    },
+    {
+     "type": "code",
+     "text": "  async function handleSubmit(e) {\n    e.preventDefault();\n    setSaving(true);\n    setError(\"\");\n    try {\n      const res = await fetch(API, {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ name, max_players: Number(players) }),\n      });\n      if (!res.ok) throw new Error(\"HTTP \" + res.status);\n      const created = await res.json();\n      setGames((old) => [...old, created]);\n      setName(\"\");\n    } catch (err) {\n      setError(err.message);\n    } finally {\n      setSaving(false);\n    }\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  if (loading) return <p>Зареждане…</p>;\n  return (\n    <div>\n      <form onSubmit={handleSubmit}>\n        <input value={name} onChange={(e) => setName(e.target.value)} required />\n        <input type=\"number\" min=\"1\" value={players}\n          onChange={(e) => setPlayers(e.target.value)} required />\n        <button disabled={saving}>{saving ? \"Записване…\" : \"Добави\"}</button>\n      </form>\n      {error && <p>Грешка: {error}</p>}\n      <ul>{games.map((g) => <li key={g.id}>{g.name}</li>)}</ul>\n    </div>\n  );\n}"
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и промени кода, за да видиш поведението на екрана."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сървърът връща {\"items\": [...], \"count\": 3}. Какво записваш в състоянието за списъка?",
+       "a": "data.items. Целият обект няма метод map и рисуването на списъка ще даде грешка."
+      },
+      {
+       "q": "Кога заявката отива в useEffect и кога във функция за събитие?",
+       "a": "В useEffect, когато данните трябват заради това, което се показва на екрана, например при първото зареждане или при смяна на id. Във функция за събитие, когато я предизвиква действие на потребителя, например клик или изпращане на форма."
+      },
+      {
+       "q": "Как покажем съобщението от поле detail при 404?",
+       "a": "Четем тялото с await res.json(), проверяваме res.ok и хвърляме new Error(data.detail). Това работи, ако тялото е JSON."
+      },
+      {
+       "q": "Защо филтърът по брой хора няма нужда от ново състояние за филтрирания списък?",
+       "a": "Той се изчислява от games и min при всяко рендиране. Отделно копие трябва да се обновява ръчно и може да изостане."
+      },
+      {
+       "q": "Какво прави key={id} при GameCard?",
+       "a": "При нов key React маха старата карта и създава нова с начално състояние. Старите данни и старата грешка не остават."
+      },
+      {
+       "q": "Защо след POST не презареждаме страницата?",
+       "a": "Сървърът връща създадената игра. Добавяме я към масива със setGames и React обновява списъка."
+      },
+      {
+       "q": "Защо пишем [...old, created], вместо old.push(created)?",
+       "a": "push променя същия масив. React вижда същата стойност и може да не пререндира. Разпръскването създава нов масив."
+      },
+      {
+       "q": "За какво служи disabled={saving}?",
+       "a": "Пречи на второ натискане, докато заявката още не е приключила. Така играта не се записва два пъти."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Към формата за нова игра добави проверка на сървъра: ако вече има игра със същото име, add_game да хвърля HTTPException със статус 409 и detail „Тази игра вече я има“. В React покажи точно този текст. Провери, като добавиш „Шах“, а после игра с ново име."
+}

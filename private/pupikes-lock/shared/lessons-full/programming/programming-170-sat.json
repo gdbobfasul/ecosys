@@ -174,11 +174,11 @@
     },
     {
      "type": "code",
-     "text": "<button onClick={onAdd(price)}>Добави</button>\n\nВ конзолата на браузъра:\nToo many re-renders. React limits the number of renders\nto prevent an infinite loop."
+     "text": "<button onClick={onAdd(price)}>Добави</button>\n\nВ конзолата на браузъра:\nCannot update a component (`App`) while rendering\na different component (`MenuItem`)."
     },
     {
      "type": "text",
-     "text": "onAdd(price) се изпълнява още при рисуването. То сменя state, React рисува пак, функцията се вика пак и така без край. Оправяне: onClick={() => onAdd(price)}."
+     "text": "onAdd(price) се изпълнява още при рисуването. То сменя state в App, React рисува пак и функцията се вика отново, много пъти подред. Сметката скача на хиляди евро, без да си натиснал нищо. Оправяне: onClick={() => onAdd(price)}."
     },
     {
      "type": "text",
