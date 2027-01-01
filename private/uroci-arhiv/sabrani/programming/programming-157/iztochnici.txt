@@ -1,0 +1,6 @@
+- TypeScript Error Handling  https://www.w3schools.com/typescript/typescript_error_handling.php
++ TypeScript - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/TypeScript
++ TypeScript: Documentation - Understanding Errors  https://www.typescriptlang.org/docs/handbook/2/understanding-errors.html
++ What is TypeScript and why should I use it instead of JavaScript?  https://stackoverflow.com/questions/12694530/what-is-typescript-and-why-should-i-use-it-instead-of-javascript
++ TypeScript  https://en.wikipedia.org/wiki/TypeScript
++ Difference between TypeScript and JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/typescript/difference-between-typescript-and-javascript/

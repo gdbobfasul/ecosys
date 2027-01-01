@@ -1,0 +1,66 @@
+{
+ "id": "programming-157",
+ "title": "Защо TypeScript",
+ "course": "programming",
+ "words": 1097,
+ "why": "",
+ "sources": [
+  {
+   "title": "TypeScript Error Handling",
+   "url": "https://www.w3schools.com/typescript/typescript_error_handling.php",
+   "used": false
+  },
+  {
+   "title": "TypeScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/TypeScript",
+   "used": true
+  },
+  {
+   "title": "TypeScript: Documentation - Understanding Errors",
+   "url": "https://www.typescriptlang.org/docs/handbook/2/understanding-errors.html",
+   "used": true
+  },
+  {
+   "title": "What is TypeScript and why should I use it instead of JavaScript?",
+   "url": "https://stackoverflow.com/questions/12694530/what-is-typescript-and-why-should-i-use-it-instead-of-javascript",
+   "used": true
+  },
+  {
+   "title": "TypeScript",
+   "url": "https://en.wikipedia.org/wiki/TypeScript",
+   "used": true
+  },
+  {
+   "title": "Difference between TypeScript and JavaScript - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/typescript/difference-between-typescript-and-javascript/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "sorting-hat",
+   "caption": "Шлайф за сортиране, който класифицира обектите по категории, аналогично на типизацията на данните.",
+   "search": "Sorting hat",
+   "by": "Karen Roe from Bury St Edmunds, Suffolk, UK",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_(7386427778).jpg"
+  },
+  {
+   "id": "funnel",
+   "caption": "Воронка, която насочва течността през определено отворено пространство, символизирайки ограничаване на входните данни.",
+   "search": "Funnel",
+   "by": "Wolfgang Sauber",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:ALB_-_Neolithikum_Trichterbecherkultur_1.jpg"
+  },
+  {
+   "id": "post-it",
+   "caption": "Лепкави бележки, използвани за маркиране и категоризиране на документи, подобно на етикетите за типове.",
+   "search": "Post-it",
+   "by": "New editing editor",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wall_of_sticky_note_are_seen_in_cafe.png"
+  }
+ ],
+ "sentences": []
+}
