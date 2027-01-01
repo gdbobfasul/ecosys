@@ -1,0 +1,66 @@
+{
+ "id": "programming-166",
+ "title": "Качване на файлове",
+ "course": "programming",
+ "words": 1013,
+ "why": "",
+ "sources": [
+  {
+   "title": "File API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/File_API",
+   "used": true
+  },
+  {
+   "title": "FastAPI Security - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/FastAPI_Security_Cheat_Sheet.html",
+   "used": true
+  },
+  {
+   "title": "Uploading Files Using FastAPI: A Complete Guide to Secure File Handling | Better Stack Community",
+   "url": "https://betterstack.com/community/guides/scaling-python/uploading-files-using-fastapi/",
+   "used": true
+  },
+  {
+   "title": "Sending HTML Form Data in ASP.NET Web API: File Upload and Multipart MIME - ASP.NET 4.x | Microsoft Learn",
+   "url": "https://learn.microsoft.com/en-us/aspnet/web-api/overview/advanced/sending-html-form-data-part-2",
+   "used": true
+  },
+  {
+   "title": "multipart/form-data file uploads explained | Formward",
+   "url": "https://formward.eu/learn/multipart-form-data-file-uploads",
+   "used": true
+  },
+  {
+   "title": "File System API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "post-box",
+   "caption": "Кутия за поща, която приема само определени размери и форми, подобно на валидацията на файла.",
+   "search": "Post box",
+   "by": "Kitmaster",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:1977_pattern_French_wall_box_at_the_Colne_Valley_Postal_History_Museum,_Essex.jpg"
+  },
+  {
+   "id": "envelope",
+   "caption": "Плик, който съдържа документа, аналогично на метаданните и съдържанието на файла.",
+   "search": "Envelope",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Envelope_-_Boonville_Address-002.jpg"
+  },
+  {
+   "id": "barcode-scanner",
+   "caption": "Скимер за баркодове, който проверява автентичността и типа на обекта преди обработка.",
+   "search": "Barcode scanner",
+   "by": "( Camenzind Martin ( talk ))",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CCD-Barcode-Scanner.jpg"
+  }
+ ],
+ "sentences": []
+}

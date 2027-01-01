@@ -1,0 +1,6 @@
++ File API - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/File_API
++ FastAPI Security - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/FastAPI_Security_Cheat_Sheet.html
++ Uploading Files Using FastAPI: A Complete Guide to Secure File Handling | Better Stack Community  https://betterstack.com/community/guides/scaling-python/uploading-files-using-fastapi/
++ Sending HTML Form Data in ASP.NET Web API: File Upload and Multipart MIME - ASP.NET 4.x | Microsoft Learn  https://learn.microsoft.com/en-us/aspnet/web-api/overview/advanced/sending-html-form-data-part-2
++ multipart/form-data file uploads explained | Formward  https://formward.eu/learn/multipart-form-data-file-uploads
++ File System API - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/File_System_API
