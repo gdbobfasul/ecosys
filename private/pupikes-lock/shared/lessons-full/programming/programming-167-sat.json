@@ -224,7 +224,7 @@
     },
     {
      "type": "code",
-     "text": "TypeError: 'NoneType' object is not callable"
+     "text": "TypeError: the first argument must be callable\n# при по-стари версии: TypeError: 'NoneType' object is not callable"
     },
     {
      "type": "text",
