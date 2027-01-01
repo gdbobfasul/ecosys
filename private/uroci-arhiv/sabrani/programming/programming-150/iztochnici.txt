@@ -1,0 +1,6 @@
++ Droplet Pricing | DigitalOcean  https://www.digitalocean.com/pricing/droplets
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Virtual private server  https://en.wikipedia.org/wiki/Virtual_private_server
++ Droplet Pricing | DigitalOcean Documentation  https://docs.digitalocean.com/products/droplets/details/pricing/
++ VPS Hosting Plans - Starting at $4/mo | DigitalOcean  https://www.digitalocean.com/solutions/vps-hosting
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

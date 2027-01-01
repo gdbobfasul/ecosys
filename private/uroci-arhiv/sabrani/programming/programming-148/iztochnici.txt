@@ -1,0 +1,6 @@
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ PostgreSQL: Documentation: 19: 13.2. Transaction Isolation  https://www.postgresql.org/docs/current/transaction-iso.html
++ FastAPI Database Migrations with Alembic  https://pytutorial.com/fastapi-database-migrations-with-alembic/
++ База данни  https://bg.wikipedia.org/wiki/%D0%91%D0%B0%D0%B7%D0%B0_%D0%B4%D0%B0%D0%BD%D0%BD%D0%B8
++ How to Use Alembic for Database Migrations in Your FastAPI Application  https://www.nashruddinamin.com/blog/how-to-use-alembic-for-database-migrations-in-your-fastapi-application
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

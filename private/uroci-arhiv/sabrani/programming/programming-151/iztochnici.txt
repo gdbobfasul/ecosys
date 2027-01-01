@@ -1,0 +1,6 @@
++ GitHub - ligantx/systemd-gunicorn-uvicorn: Information on how to create systemd service to run gunicorn or uvicorn with python environment. · GitHub  https://github.com/ligantx/systemd-gunicorn-uvicorn
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Filter journalctl Logs by Service  https://linuxhandbook.com/journalctl-service-logs/
++ Install Uvicorn ASGI Server with systemd and Nginx - Binadit  https://binadit.com/tutorials/install-and-configure-uvicorn-asgi-server-with-systemd-and-reverse-proxy-for-fastapi-applications
++ Create a systemd service script for running Gunicorn to serve your application - DEV Community  https://dev.to/tkirwa/create-a-systemd-service-script-for-running-gunicorn-to-serve-your-application-5aea
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

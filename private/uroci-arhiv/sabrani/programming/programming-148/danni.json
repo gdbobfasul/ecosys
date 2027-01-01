@@ -1,0 +1,58 @@
+{
+ "id": "programming-148",
+ "title": "Проект 4: backend",
+ "course": "programming",
+ "words": 1152,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "PostgreSQL: Documentation: 19: 13.2. Transaction Isolation",
+   "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+   "used": true
+  },
+  {
+   "title": "FastAPI Database Migrations with Alembic",
+   "url": "https://pytutorial.com/fastapi-database-migrations-with-alembic/",
+   "used": true
+  },
+  {
+   "title": "База данни",
+   "url": "https://bg.wikipedia.org/wiki/%D0%91%D0%B0%D0%B7%D0%B0_%D0%B4%D0%B0%D0%BD%D0%BD%D0%B8",
+   "used": true
+  },
+  {
+   "title": "How to Use Alembic for Database Migrations in Your FastAPI Application",
+   "url": "https://www.nashruddinamin.com/blog/how-to-use-alembic-for-database-migrations-in-your-fastapi-application",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "water-pipe",
+   "caption": "Водопроводна тръба, която символизира потока на данните през endpoint-ите.",
+   "search": "Water pipe",
+   "by": "Park taeho",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:-31_waterpipe.jpg"
+  },
+  {
+   "id": "filter",
+   "caption": "Кафен филтър, който илюстрира ролята на валидацията на входните данни.",
+   "search": "Coffee filter",
+   "by": "Elke Wetzig ( Elya )",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kaffeefilter.jpg"
+  }
+ ],
+ "sentences": []
+}

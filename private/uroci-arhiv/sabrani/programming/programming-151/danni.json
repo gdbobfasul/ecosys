@@ -1,0 +1,66 @@
+{
+ "id": "programming-151",
+ "title": "Публикуване на backend: uvicorn и systemd",
+ "course": "programming",
+ "words": 855,
+ "why": "",
+ "sources": [
+  {
+   "title": "GitHub - ligantx/systemd-gunicorn-uvicorn: Information on how to create systemd service to run gunicorn or uvicorn with python environment. · GitHub",
+   "url": "https://github.com/ligantx/systemd-gunicorn-uvicorn",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Filter journalctl Logs by Service",
+   "url": "https://linuxhandbook.com/journalctl-service-logs/",
+   "used": true
+  },
+  {
+   "title": "Install Uvicorn ASGI Server with systemd and Nginx - Binadit",
+   "url": "https://binadit.com/tutorials/install-and-configure-uvicorn-asgi-server-with-systemd-and-reverse-proxy-for-fastapi-applications",
+   "used": true
+  },
+  {
+   "title": "Create a systemd service script for running Gunicorn to serve your application - DEV Community",
+   "url": "https://dev.to/tkirwa/create-a-systemd-service-script-for-running-gunicorn-to-serve-your-application-5aea",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "power-outlet",
+   "caption": "Електрическо гнездо, което осигурява постоянно захранване, подобно на това, което systemd предоставя на приложението.",
+   "search": "Electrical outlet",
+   "by": "Fredquint",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Australian_Dual_Socket_Outlet.jpg"
+  },
+  {
+   "id": "fuse-box",
+   "caption": "Предпазители и прекъсвачи, които управляват потока на енергията и защитават системата, както Restart=always в конфигурацията.",
+   "search": "Fuse box",
+   "by": "The original uploader was Where at English Wikipedia .",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:EEUU(GE)BreakerpanelInnards.jpg"
+  },
+  {
+   "id": "thermostat",
+   "caption": "Термостат, който поддържа стабилна температура автоматично, аналогично на поддържането на стабилна услуга от systemd.",
+   "search": "Thermostat",
+   "by": "Mottsarah",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PECO_T8532-002.png"
+  }
+ ],
+ "sentences": []
+}

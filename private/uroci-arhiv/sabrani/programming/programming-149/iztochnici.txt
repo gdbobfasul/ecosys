@@ -1,0 +1,6 @@
++ CSS media queries - CSS | MDN  https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries
++ A guide to mobile-first design: 5 best practices for designing for mobile | Webflow Blog  https://webflow.com/blog/mobile-first-design
++ Mobile-First Design: Examples + Strategies | Figma  https://www.figma.com/resource-library/mobile-first-design/
++ Forms Tutorial | Web Accessibility Initiative (WAI) | W3C  https://www.w3.org/WAI/tutorials/forms/
++ Testing media queries programmatically - CSS | MDN  https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Testing
++ Mobile Website Design: 10 Examples + Best Practices | Figma  https://www.figma.com/resource-library/mobile-website-design/

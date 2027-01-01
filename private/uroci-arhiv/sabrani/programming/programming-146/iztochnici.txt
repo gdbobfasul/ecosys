@@ -1,0 +1,6 @@
++ Session Management - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
++ Fetch API - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
++ What Are JSON Web Tokens (JWT)?  https://www.freecodecamp.org/news/what-are-json-web-tokens-jwt/
++ JSON Web Token  https://en.wikipedia.org/wiki/JSON_Web_Token
++ CheatSheetSeries/cheatsheets/Session_Management_Cheat_Sheet.md at master · OWASP/CheatSheetSeries · GitHub  https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Session_Management_Cheat_Sheet.md?plain=1
++ HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP

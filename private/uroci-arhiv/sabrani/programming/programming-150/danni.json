@@ -1,0 +1,58 @@
+{
+ "id": "programming-150",
+ "title": "Сървър в интернет: VPS и SSH",
+ "course": "programming",
+ "words": 1217,
+ "why": "",
+ "sources": [
+  {
+   "title": "Droplet Pricing | DigitalOcean",
+   "url": "https://www.digitalocean.com/pricing/droplets",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Virtual private server",
+   "url": "https://en.wikipedia.org/wiki/Virtual_private_server",
+   "used": true
+  },
+  {
+   "title": "Droplet Pricing | DigitalOcean Documentation",
+   "url": "https://docs.digitalocean.com/products/droplets/details/pricing/",
+   "used": true
+  },
+  {
+   "title": "VPS Hosting Plans - Starting at $4/mo | DigitalOcean",
+   "url": "https://www.digitalocean.com/solutions/vps-hosting",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "apartment-building",
+   "caption": "Сграда с много апартаменти, която илюстрира концепцията за виртуализация, където един физически сървър се дели на множество изолирани VPS.",
+   "search": "Apartment building",
+   "by": "Kimhs5400",
+   "lic": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Apartmentgwangmyeong.jpg"
+  },
+  {
+   "id": "post-box",
+   "caption": "Кутия за поща, която представлява публичния IP адрес като входна точка за комуникация с интернет.",
+   "search": "Post box",
+   "by": "Doris Antony , Berlin",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Budapest_postbox.jpg"
+  }
+ ],
+ "sentences": []
+}

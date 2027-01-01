@@ -1,0 +1,50 @@
+{
+ "id": "programming-146",
+ "title": "Вход от frontend",
+ "course": "programming",
+ "words": 1346,
+ "why": "",
+ "sources": [
+  {
+   "title": "Session Management - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+   "used": true
+  },
+  {
+   "title": "Fetch API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API",
+   "used": true
+  },
+  {
+   "title": "What Are JSON Web Tokens (JWT)?",
+   "url": "https://www.freecodecamp.org/news/what-are-json-web-tokens-jwt/",
+   "used": true
+  },
+  {
+   "title": "JSON Web Token",
+   "url": "https://en.wikipedia.org/wiki/JSON_Web_Token",
+   "used": true
+  },
+  {
+   "title": "CheatSheetSeries/cheatsheets/Session_Management_Cheat_Sheet.md at master · OWASP/CheatSheetSeries · GitHub",
+   "url": "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Session_Management_Cheat_Sheet.md?plain=1",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ticket-stub",
+   "caption": "Билет за вход, който служи като временен доказателство за право на достъп, подобно на сесията.",
+   "search": "Ticket (admission)",
+   "by": "",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CeBIT_Home_1998_student_day_ticket_(back).JPG"
+  }
+ ],
+ "sentences": []
+}

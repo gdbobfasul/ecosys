@@ -1,0 +1,66 @@
+{
+ "id": "programming-147",
+ "title": "Проект 4: планиране",
+ "course": "programming",
+ "words": 832,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "How to mock components within unit tests for Click-based CLI applications?",
+   "url": "https://stackoverflow.com/questions/39183741/how-to-mock-components-within-unit-tests-for-click-based-cli-applications",
+   "used": false
+  },
+  {
+   "title": "Designing your database schema - best practices | Towards Data Science",
+   "url": "https://towardsdatascience.com/designing-your-database-schema-best-practices-31843dc78a8d/",
+   "used": true
+  },
+  {
+   "title": "Strategies for Schema design in DBMS - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/dbms/strategies-for-schema-design-in-dbms/",
+   "used": true
+  },
+  {
+   "title": "How to create user stories (with examples) | Wrike guide",
+   "url": "https://www.wrike.com/agile-guide/user-stories-guide/",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план, който показва структурата преди изграждането, подобно на схемата на базата данни.",
+   "search": "Blueprint",
+   "by": "Adrian Michael",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Waldhaus_Gasterntal_Plan5.JPG"
+  },
+  {
+   "id": "whiteboard",
+   "caption": "Дъска за писане, използвана за скициране на екрани и визуализиране на процеси.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "sticky-notes",
+   "caption": "Липсващи бележки, които могат да представляват отделни функции или задачи в списъка.",
+   "search": "Sticky note",
+   "by": "Roland zh",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%27Occupy_Paradeplatz%27_in_Z%C3%BCrich_2011-10-22_14-52-16.JPG"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+- How to mock components within unit tests for Click-based CLI applications?  https://stackoverflow.com/questions/39183741/how-to-mock-components-within-unit-tests-for-click-based-cli-applications
++ Designing your database schema - best practices | Towards Data Science  https://towardsdatascience.com/designing-your-database-schema-best-practices-31843dc78a8d/
++ Strategies for Schema design in DBMS - GeeksforGeeks  https://www.geeksforgeeks.org/dbms/strategies-for-schema-design-in-dbms/
++ How to create user stories (with examples) | Wrike guide  https://www.wrike.com/agile-guide/user-stories-guide/
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications
