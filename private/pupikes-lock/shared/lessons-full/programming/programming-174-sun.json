@@ -1,0 +1,159 @@
+{
+ "id": "programming-174-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: полета и бутони",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 6 задачи, от лесна към трудна. За всяка замени съдържанието на src/App.jsx и пиши от нулата. Първо опитай, после отвори решенията на следващия екран. Дръж конзолата (F12) отворена. Ако нещо не тръгне, прочети първото червено съобщение, преди да променяш кода."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Табелка на играч.\nНаправи поле за прякор. Под него стои заглавие „Играч: <прякор>“. Когато полето е празно, заглавието е „Играч: гост“. Форма и бутон не са нужни.\nПодсказка: един state и операторът ||. Празният низ се брои за false.\nПровери: напиши Пиксел, после изтрий всичко."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Кратък статус.\nНаправи поле за статус до 20 знака. Под него пише колко знака остават. Бутонът „Публикувай“ е неактивен при празно поле и при повече от 20 знака. След натискане под бутона се показва „Статус: <текст>“.\nПодсказка: остатъкът се смята от text.length и не е нужен отделен state за него. За публикувания текст ти трябва втори state.\nПровери: напиши 21 знака. Остатъкът трябва да е -1."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Покажи паролата.\nНаправи поле за парола и бутон до него. Бутонът сменя между скрит и видим текст. Надписът му е „Покажи“ или „Скрий“.\nПодсказка: state с true или false. Атрибутът type на полето може да е израз: 'text' или 'password'.\nПровери: въведеното трябва да остава при всяко превключване."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Изразът nick || 'гост' връща прякора, ако не е празен. Иначе връща 'гост'. Заглавието се обновява при всяка буква, защото setNick предизвиква нов рендер."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [nick, setNick] = useState('');\n\n  return (\n    <div>\n      <input value={nick} placeholder=\"Прякор\"\n        onChange={(e) => setNick(e.target.value)} />\n      <h2>Играч: {nick || 'гост'}</h2>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. text пази това, което пишеш в момента. posted пази последно публикуваното. left се смята при всеки рендер. Двете забрани са свързани с ||, тоест стига едната да е вярна."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [text, setText] = useState('');\n  const [posted, setPosted] = useState('');\n  const left = 20 - text.length;\n\n  return (\n    <div>\n      <input value={text} onChange={(e) => setText(e.target.value)} />\n      <p>Остават: {left}</p>\n      <button disabled={text.length === 0 || left < 0}\n        onClick={() => setPosted(text)}>Публикувай</button>\n      {posted && <p>Статус: {posted}</p>}\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. !visible обръща стойността: false става true и обратно. Бутонът е с type=\"button\". Тук няма форма, но ако по-късно добавиш такава, той няма да я изпраща."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [password, setPassword] = useState('');\n  const [visible, setVisible] = useState(false);\n\n  return (\n    <div>\n      <input type={visible ? 'text' : 'password'} value={password}\n        onChange={(e) => setPassword(e.target.value)} />\n      <button type=\"button\" onClick={() => setVisible(!visible)}>\n        {visible ? 'Скрий' : 'Покажи'}\n      </button>\n    </div>\n  );\n}"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: сметки, проверки и игра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Сбор на точки.\nДве числови полета за точките от два кръга. Под тях пише „Общо: <сбор>“. Докато някое поле е празно, пише „Общо: —“.\nПодсказка: стойността от поле е низ. Помисли какво дава '2' + '3'.\nПровери: 2 и 3 трябва да дават 5, а не 23."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Нова парола.\nФорма с две полета: парола и повторение. Паролата е поне 8 знака и двете полета трябва да съвпадат. Съобщението „Паролите не съвпадат“ се показва само когато второто поле не е празно. Бутонът „Запази“ е неактивен, докато условията не са изпълнени. След изпращане се показва „Паролата е приета“.\nПодсказка: направи две изчислени стойности, mismatch и valid.\nПровери: еднакви пароли с по 5 знака не трябва да минават."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Познай числото.\nТайното число е 7. Във формата въвеждаш предположение и го изпращаш с Enter или с бутон. Програмата отговаря „Търси по-голямо“, „Търси по-малко“ или „Позна!“ и брои опитите. След всеки опит полето се изчиства и курсорът се връща в него. Празно изпращане не се брои.\nПодсказка: три state за предположение, брой опити и съобщение. За курсора ползвай useRef и inputRef.current.focus().\nПровери: опитай 3, после 9, после 7. Накрая опитите трябва да са 3."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. ready казва дали и двете полета имат стойност. Number превръща всеки низ в число преди събирането. Без него + слепва низовете."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [a, setA] = useState('');\n  const [b, setB] = useState('');\n  const ready = a !== '' && b !== '';\n\n  return (\n    <div>\n      <input type=\"number\" value={a} onChange={(e) => setA(e.target.value)} />\n      <input type=\"number\" value={b} onChange={(e) => setB(e.target.value)} />\n      <p>Общо: {ready ? Number(a) + Number(b) : '—'}</p>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 5. mismatch пази от ранно съобщение, а valid управлява бутона. Изпращането само показва резултата. Паролата не се печата в конзолата."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [pass, setPass] = useState('');\n  const [again, setAgain] = useState('');\n  const [saved, setSaved] = useState(false);\n  const mismatch = again !== '' && pass !== again;\n  const valid = pass.length >= 8 && pass === again;\n  function handleSubmit(e) {\n    e.preventDefault();\n    if (valid) setSaved(true);\n  }\n  if (saved) return <p>Паролата е приета</p>;\n  return (\n    <form onSubmit={handleSubmit}>\n      <input type=\"password\" value={pass} onChange={(e) => setPass(e.target.value)} />\n      <input type=\"password\" value={again} onChange={(e) => setAgain(e.target.value)} />\n      {mismatch && <p role=\"alert\">Паролите не съвпадат</p>}\n      <button disabled={!valid}>Запази</button>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 6. Двата блока са един файл. return без стойност спира функцията при празно поле. inputRef сочи към самото поле в страницата, затова можеш да извикаш focus(). Стойността на полето пак се управлява от state, а ref служи само за курсора."
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useRef } from 'react';\n\nexport default function App() {\n  const [guess, setGuess] = useState('');\n  const [tries, setTries] = useState(0);\n  const [message, setMessage] = useState('Число от 1 до 10');\n  const inputRef = useRef(null);\n\n  function handleSubmit(e) {\n    e.preventDefault();\n    if (guess === '') return;\n    const n = Number(guess);\n    setTries(tries + 1);\n    if (n === 7) setMessage('Позна!');\n    else setMessage(n < 7 ? 'Търси по-голямо' : 'Търси по-малко');\n    setGuess('');\n    inputRef.current.focus();\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <form onSubmit={handleSubmit}>\n      <input ref={inputRef} type=\"number\" value={guess}\n        onChange={(e) => setGuess(e.target.value)} />\n      <button>Опитай</button>\n      <p>{message}</p>\n      <p>Опити: {tries}</p>\n    </form>\n  );\n}"
+    }
+   ]
+  },
+  {
+   "title": "Преговор: събития и форми",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Минаваш през въпросите без да гледаш кода. Първо отговори на глас или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата, в която се среща, и я напиши още веднъж по памет."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Контролирано поле: value идва от state, а onChange го обновява.",
+      "Изчислена стойност: left, ready, valid и mismatch се смятат от state при всеки рендер.",
+      "Форма: onSubmit е на <form> и започва с e.preventDefault().",
+      "Бутон във форма без type е от тип submit. За други действия пиши type=\"button\".",
+      "Стойността на поле е низ. За сметки я превърни с Number.",
+      "useRef дава достъп до елемента в страницата, например за focus()."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кои две неща правят едно текстово поле контролирано и работещо?",
+       "a": "value, което чете от state, и onChange, който записва новата стойност в state. Само с value полето остава за четене."
+      },
+      {
+       "q": "Какво показва {nick || 'гост'} при празен низ?",
+       "a": "Показва гост. Празният низ се брои за false, затова || връща дясната стойност."
+      },
+      {
+       "q": "Какво дава '4' + '5' и как получаваш 9?",
+       "a": "Дава '45', защото низовете се слепват. Number('4') + Number('5') дава 9."
+      },
+      {
+       "q": "Защо left в задача 2 не е в state?",
+       "a": "Защото се получава директно от text.length. Отделен state би повторил същата информация и може да изостане."
+      },
+      {
+       "q": "Какво става, ако махнеш e.preventDefault() в задача 6?",
+       "a": "При изпращане браузърът презарежда страницата. Опитите се връщат на 0 и съобщението става началното."
+      },
+      {
+       "q": "Защо в задача 6 useRef не замества state за полето?",
+       "a": "ref тук служи само да върне курсора. Стойността остава в guess, затова setGuess('') изчиства полето. Промяна по ref не предизвиква нов рендер."
+      },
+      {
+       "q": "Кога бутон с disabled={!valid} става активен?",
+       "a": "Когато valid стане true. Тогава !valid е false и забраната пада."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи форма „Билет за турнир“ с полета за отборно име и брой играчи. Името е от 3 до 15 знака, играчите са от 2 до 5. Под името показвай колко знака остават до 15. Бутонът е неактивен при грешни данни. След изпращане покажи „Отбор <име>: <брой> играчи, такса <брой × 3> €“ и бутон „Нов отбор“, който изчиства формата."
+}

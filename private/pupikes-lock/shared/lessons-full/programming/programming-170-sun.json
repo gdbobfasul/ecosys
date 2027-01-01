@@ -1,0 +1,184 @@
+{
+ "id": "programming-170-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: props и първи state",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи отделен проект за упражненията. За всяка задача пиши всичко в src/App.tsx и заменяй старото съдържание. Първо чети условието и опитай. Решенията са на следващия екран."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest drills -- --template react-ts\ncd drills\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Времето в два града\nНаправи компонент Weather с props city (текст) и degrees (число). Покажи го два пъти: за Варна с 4 градуса и за Русе с минус 2 градуса.\nПодсказка: отрицателното число също се подава във фигурни скоби."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Намери двете грешки\nКомпонентът трябва да показва следващото ниво на играч. Преди да пуснеш кода, кажи какво не е наред на двата реда."
+    },
+    {
+     "type": "code",
+     "text": "interface PlayerProps {\n  nick: string;\n  level: number;\n}\nfunction Player({ nick, level }: PlayerProps) {\n  return <p>{nick}, следващо ниво: {level + 1}</p>;\n}\nfunction App() {\n  return (\n    <div>\n      <Player nick=\"Fox\" level=\"7\" />\n      <Player level={3} />\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: сравни всеки ред с interface. Помисли и колко е \"7\" + 1 в JavaScript."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Лампа\nЕдин бутон пали и гаси лампа. Над него пише „Свети“ или „Загасена“. Надписът на бутона е „Изключи“ или „Включи“ според състоянието.\nПодсказка: state от тип boolean, а обратната стойност получаваш с !."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Сила на звука\nСилата започва от 5. Бутоните „-“ и „+“ я сменят с 1. Тя не пада под 0 и не минава 10.\nПодсказка: Math.max и Math.min пазят границите."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "interface WeatherProps {\n  city: string;\n  degrees: number;\n}\nfunction Weather({ city, degrees }: WeatherProps) {\n  return <p>{city}: {degrees} °C</p>;\n}\nfunction App() {\n  return (\n    <div>\n      <Weather city=\"Варна\" degrees={4} />\n      <Weather city=\"Русе\" degrees={-2} />\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Един компонент, две различни данни. На екрана: „Варна: 4 °C“ и „Русе: -2 °C“."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2\nПървият ред подава текст вместо число. Редакторът пише: Type 'string' is not assignable to type 'number'. Ако пуснеш така, на екрана излиза 71, защото текст + число слепва двете.\nНа втория ред липсва nick: Property 'nick' is missing in type '{ level: number; }' but required in type 'PlayerProps'.\nПоправените редове:"
+    },
+    {
+     "type": "code",
+     "text": "<Player nick=\"Fox\" level={7} />\n<Player nick=\"Owl\" level={3} />"
+    },
+    {
+     "type": "text",
+     "text": "Сега пише „Fox, следващо ниво: 8“ и „Owl, следващо ниво: 4“.\nРешение 3"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nfunction App() {\n  const [isOn, setIsOn] = useState(false);\n  return (\n    <div>\n      <p>{isOn ? 'Свети' : 'Загасена'}</p>\n      <button onClick={() => setIsOn(prev => !prev)}>\n        {isOn ? 'Изключи' : 'Включи'}\n      </button>\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Пазиш една стойност, а двата надписа се смятат от нея. Така няма как да си противоречат. В началото пише „Загасена“, след клик „Свети“.\nРешение 4"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nfunction App() {\n  const [volume, setVolume] = useState(5);\n  const down = () => setVolume(prev => Math.max(prev - 1, 0));\n  const up = () => setVolume(prev => Math.min(prev + 1, 10));\n  return (\n    <div>\n      <button onClick={down}>-</button>\n      <span> Звук: {volume} </span>\n      <button onClick={up}>+</button>\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Math.max връща по-голямото от двете числа, затова резултатът не слиза под 0. Math.min връща по-малкото и спира на 10. Натискай „+“ десет пъти: числото остава 10."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: повече мислене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Познай числото на екрана\nПрочети кода. Кликваш веднъж A, после веднъж B. Какво пише след всеки клик? Запиши отговора си и чак тогава пусни кода."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nfunction App() {\n  const [points, setPoints] = useState(0);\n  const a = () => {\n    setPoints(points + 1);\n    setPoints(points + 1);\n  };\n  const b = () => {\n    setPoints(prev => prev + 1);\n    setPoints(prev => prev + 1);\n  };\n  return (\n    <div>\n      <p>Точки: {points}</p>\n      <button onClick={a}>A</button>\n      <button onClick={b}>B</button>\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: променя ли се points, докато функцията a още се изпълнява?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Гласуване\nНаправи компонент VoteButton, който показва отговор и брой гласове, а при клик съобщава на родителя. Ползвай го за „Да“ и „Не“. Под бутоните пиши „Води Да“, „Води Не“ или „Равенство“.\nПодсказка: двата брояча са в App. Компонентът получава label, votes и onVote."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Билети за музей\nБилетът за възрастен е 6 €, а детският е 3.50 €. За всеки вид има брой с бутони „-“ и „+“. Броят не пада под 0. Отдолу стои общата сума.\nПодсказка: направи един компонент Stepper и го ползвай два пъти. Сумата може да се сметне от двата броя, без трети state."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5\nСлед A пише „Точки: 1“. След B пише „Точки: 3“.\nВ a стойността points е 0 и при двата реда, така че два пъти заявяваш 1. В b всяка заявка получава резултата от предишната: от 1 става 2, после 3.\nРешение 6"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\ninterface VoteProps {\n  label: string;\n  votes: number;\n  onVote: () => void;\n}\nfunction VoteButton({ label, votes, onVote }: VoteProps) {\n  return <button onClick={onVote}>{label}: {votes}</button>;\n}\nfunction App() {\n  const [yes, setYes] = useState(0);\n  const [no, setNo] = useState(0);\n  const result = yes > no ? 'Води Да' : no > yes ? 'Води Не' : 'Равенство';\n  return (\n    <div>\n      <VoteButton label=\"Да\" votes={yes} onVote={() => setYes(prev => prev + 1)} />\n      <VoteButton label=\"Не\" votes={no} onVote={() => setNo(prev => prev + 1)} />\n      <p>{result}</p>\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Компонентът не знае кой брояч сменя. Това решава App чрез функцията, която подава. result е обикновена променлива и се смята наново при всяко обновяване.\nРешение 7: първата част на App.tsx е компонентът."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\ninterface StepperProps {\n  label: string;\n  value: number;\n  onChange: (next: number) => void;\n}\nfunction Stepper({ label, value, onChange }: StepperProps) {\n  return (\n    <p>\n      {label}: {value}{' '}\n      <button onClick={() => onChange(Math.max(value - 1, 0))}>-</button>\n      <button onClick={() => onChange(value + 1)}>+</button>\n    </p>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Под него, в същия файл:"
+    },
+    {
+     "type": "code",
+     "text": "function App() {\n  const [adults, setAdults] = useState(0);\n  const [kids, setKids] = useState(0);\n  const total = adults * 6 + kids * 3.5;\n  return (\n    <div>\n      <Stepper label=\"Възрастни\" value={adults} onChange={setAdults} />\n      <Stepper label=\"Деца\" value={kids} onChange={setKids} />\n      <p>Общо: {total.toFixed(2)} €</p>\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Stepper смята новата стойност и я праща нагоре. setAdults приема число, затова може да се подаде направо като onChange. При 2 възрастни и 1 дете пише „Общо: 15.50 €“."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как подаваш отрицателно число като prop?",
+       "a": "Във фигурни скоби, например degrees={-2}. В кавички би било текст."
+      },
+      {
+       "q": "Защо \"7\" + 1 дава 71?",
+       "a": "Когато едната страна на + е текст, JavaScript слепва двете стойности като текст. Типът number в interface хваща това още в редактора."
+      },
+      {
+       "q": "Кога ползваш prev => ... при смяна на state?",
+       "a": "Когато новата стойност зависи от старата, например брояч или обръщане на boolean."
+      },
+      {
+       "q": "Какво прави Math.min(prev + 1, 10)?",
+       "a": "Връща по-малкото от двете числа. Така стойността не може да мине 10."
+      },
+      {
+       "q": "Защо общата сума за билетите не е в отделен state?",
+       "a": "Тя се смята изцяло от adults и kids. Отделно копие трябва да се обновява ръчно и може да се размине с тях."
+      },
+      {
+       "q": "Как един компонент сменя state, който е в родителя?",
+       "a": "Родителят подава функция като prop, а компонентът я извиква при клик."
+      },
+      {
+       "q": "Защо VoteButton може да служи и за „Да“, и за „Не“?",
+       "a": "Надписът, броят и действието идват отвън като props. В самия компонент няма нищо, вързано с конкретен отговор."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи в проекта drills брояч на чаши вода с цел 8. Бутон „Изпих чаша“ добавя 1, а бутон „Нов ден“ нулира. Показвай „Чаши: X от 8“. Когато чашите станат поне 8, под текста да пише „Целта е изпълнена“, а дотогава „Остават още N“. Сметни N от броя, без втори state."
+}

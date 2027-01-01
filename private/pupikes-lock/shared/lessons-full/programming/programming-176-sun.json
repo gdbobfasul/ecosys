@@ -1,0 +1,245 @@
+{
+ "id": "programming-176-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: заглавие и тема",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи в проекта от вчера или в нов. За всяка задача замени цялото съдържание на src/App.jsx. Дръж конзолата отворена с F12. Първо опитай, после отвори следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (лесна): Име в заглавието\nНаправи поле за име. Докато пишеш, заглавието на раздела показва Здравей, и името. Ако полето е празно или има само интервали, заглавието е Моето приложение."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: едно състояние name и един ефект с [name].",
+      "name.trim() маха интервалите в началото и в края.",
+      "Празният низ се брои за false."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Проверка: напиши Ани. На раздела трябва да пише Здравей, Ани. Изтрий всичко и виж как се връща първото заглавие."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2 (лесна): Тема, която се помни\nНаправи бутон, който сменя светла и тъмна тема на цялата страница. След F5 избраната тема трябва да остане."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: състоянието dark е true или false.",
+      "Началната стойност прочети с функция в useState(() => ...).",
+      "localStorage пази само текст. Записвай 'yes' или 'no'.",
+      "Цветовете се сменят през document.body.style.background и document.body.style.color."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Проверка: избери тъмна тема и презареди. Фонът трябва да остане тъмен. После отвори F12, раздел Application, Local Storage, и намери ключа dark."
+    }
+   ]
+  },
+  {
+   "title": "Решения: заглавие и тема",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from 'react';\n\nexport default function App() {\n  const [name, setName] = useState('');\n\n  useEffect(() => {\n    const clean = name.trim();\n    document.title = clean ? `Здравей, ${clean}` : 'Моето приложение';\n  }, [name]);\n\n  return (\n    <input value={name} placeholder=\"Име\"\n      onChange={(e) => setName(e.target.value)} />\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Полето е контролирано: value идва от състоянието, а onChange го обновява. Всяка буква сменя name и ефектът обновява заглавието. Почистване не трябва, защото нищо не остава да работи."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from 'react';\n\nexport default function App() {\n  const [dark, setDark] = useState(\n    () => localStorage.getItem('dark') === 'yes'\n  );\n\n  useEffect(() => {\n    localStorage.setItem('dark', dark ? 'yes' : 'no');\n    document.body.style.background = dark ? '#222' : '#fff';\n    document.body.style.color = dark ? '#fff' : '#222';\n  }, [dark]);\n\n  return (\n    <button onClick={() => setDark(!dark)}>\n      {dark ? 'Светла тема' : 'Тъмна тема'}\n    </button>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Функцията в useState чете паметта само за началната стойност. Ефектът записва избора и боядисва страницата. При първото посещение ключът липсва, getItem връща null и темата е светла."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: мрежа и изчакване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3 (средна): Има ли връзка\nПокажи текст Онлайн или Няма връзка. Текстът трябва да се сменя веднага, без презареждане."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: началната стойност е navigator.onLine.",
+      "window има две събития: 'online' и 'offline'.",
+      "Добави два слушателя и махни и двата."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Проверка: F12, раздел Network, от менюто за ограничаване на скоростта избери Offline. После върни No throttling."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4 (средна): Изчакай да спра да пиша\nНаправи поле за търсене. Под него излиза Търся: и текстът, но чак когато минат 800 милисекунди без нова буква. Така при истинско търсене няма да пращаш заявка за всяка буква."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: две състояния, text за полето и query за търсенето.",
+      "В ефект с [text] пусни setTimeout.",
+      "В почистването спри таймера с clearTimeout."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Проверка: напиши бързо книга. Надписът трябва да се появи веднъж, с цялата дума. Не трябва да минава през к, кн, кни."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво става с чакащия setTimeout, когато напишеш нова буква?",
+       "a": "text се сменя, React първо вика почистването и clearTimeout отменя стария таймер. После ефектът пуска нов."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: мрежа и изчакване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from 'react';\n\nexport default function App() {\n  const [online, setOnline] = useState(navigator.onLine);\n\n  useEffect(() => {\n    const goOnline = () => setOnline(true);\n    const goOffline = () => setOnline(false);\n    window.addEventListener('online', goOnline);\n    window.addEventListener('offline', goOffline);\n    return () => {\n      window.removeEventListener('online', goOnline);\n      window.removeEventListener('offline', goOffline);\n    };\n  }, []);\n\n  return <h2>{online ? 'Онлайн' : 'Няма връзка'}</h2>;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Двете функции имат имена, за да могат да се махнат после. Празният масив е достатъчен, защото функциите не четат състояние."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from 'react';\n\nexport default function App() {\n  const [text, setText] = useState('');\n  const [query, setQuery] = useState('');\n\n  useEffect(() => {\n    const id = setTimeout(() => setQuery(text), 800);\n    return () => clearTimeout(id);\n  }, [text]);\n\n  return (\n    <main>\n      <input value={text} onChange={(e) => setText(e.target.value)} />\n      {query && <p>Търся: {query}</p>}\n    </main>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Всяка буква отменя предишното чакане. Само последният таймер стига до края и записва query. Опит: изтрий реда с return и пиши пак. Надписът вече минава през всяка буква със закъснение."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: въртящи се съвети и файлове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5 (по-трудна): Въртящи се съвети\nИмаш списък с три съвета. Показвай по един и минавай към следващия. Добави меню за скорост (1 или 3 секунди) и бутон за пауза. След последния съвет идва пак първият."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: състояния index, delay и paused.",
+      "(i + 1) % TIPS.length връща към 0 след края.",
+      "Зависимостите на ефекта са [paused, delay].",
+      "Стойността от select е текст. Превърни я с Number()."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 (трудна): Карти на животни\nДва бутона, Котка и Куче. Всеки зарежда свой JSON файл и показва името и звука. Старата заявка трябва да се отменя. Докато данните не са дошли, пише Зареждане…\nНаправи двата файла в папка public на проекта:"
+    },
+    {
+     "type": "code",
+     "text": "public/cat.json\n{ \"id\": \"cat\", \"name\": \"Котка\", \"sound\": \"Мяу\" }\n\npublic/dog.json\n{ \"id\": \"dog\", \"name\": \"Куче\", \"sound\": \"Бау\" }"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Редовете с имената на файловете не се пишат вътре в тях.",
+      "Подсказка: адресът е `/${animal}.json`.",
+      "Ползвай AbortController и провери res.ok.",
+      "Сравни data.id с избраното животно, за да знаеш дали данните са за него."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from 'react';\nconst TIPS = ['Запази файла', 'Чети грешката', 'Прави малки стъпки'];\nexport default function App() {\n  const [index, setIndex] = useState(0);\n  const [delay, setDelay] = useState(1000);\n  const [paused, setPaused] = useState(false);\n  useEffect(() => {\n    if (paused) return;\n    const id = setInterval(() => setIndex((i) => (i + 1) % TIPS.length), delay);\n    return () => clearInterval(id);\n  }, [paused, delay]);\n  return (\n    <main>\n      <h2>{TIPS[index]}</h2>\n      <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>\n        <option value={1000}>1 сек.</option>\n        <option value={3000}>3 сек.</option>\n      </select>\n      <button onClick={() => setPaused(!paused)}>{paused ? 'Пусни' : 'Пауза'}</button>\n    </main>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Нова скорост или пауза: старият интервал се спира и чак тогава идва нов. TIPS е извън компонента, защото не се променя.\nРешение на задача 6:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState, useEffect } from 'react';\nexport default function App() {\n  const [animal, setAnimal] = useState('cat');\n  const [data, setData] = useState(null);\n  const [error, setError] = useState('');\n  useEffect(() => {\n    const controller = new AbortController();\n    fetch(`/${animal}.json`, { signal: controller.signal })\n      .then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })\n      .then(setData)\n      .catch((err) => { if (err.name !== 'AbortError') setError(err.message); });\n    return () => controller.abort();\n  }, [animal]);\n  const choose = (next) => { setError(''); setAnimal(next); };\n  return (\n    <main>\n      <button onClick={() => choose('cat')}>Котка</button>\n      <button onClick={() => choose('dog')}>Куче</button>\n      {error ? <p>Грешка: {error}</p>\n        : data?.id === animal ? <p>{data.name}: {data.sound}</p> : <p>Зареждане…</p>}\n    </main>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Отначало пише Зареждане…, после Котка: Мяу. Типична грешка: файлът липсва или името му е сбъркано. Сървърът на Vite може да върне HTML страницата вместо JSON и да видиш Грешка: Unexpected token '<' с още текст след него. Провери дали файлът е в public и дали името съвпада."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога тръгва функцията на useEffect?",
+       "a": "След изчертаването. При масив със зависимости тръгва след първото появяване и после само когато някоя от тях се смени."
+      },
+      {
+       "q": "Кои два пътя водят до почистването?",
+       "a": "Преди ефектът да се изпълни отново и при махане на компонента."
+      },
+      {
+       "q": "С какво се спират setTimeout и setInterval?",
+       "a": "setTimeout с clearTimeout, а setInterval с clearInterval, като подаваш върнатия номер."
+      },
+      {
+       "q": "Защо removeEventListener иска функция с име в променлива?",
+       "a": "Маха само същата функция, която е добавена. Нова функция със същия код е друг обект."
+      },
+      {
+       "q": "Защо в catch проверяваш за AbortError?",
+       "a": "Отменената заявка завършва с тази грешка. Тя е очаквана и не трябва да се показва."
+      },
+      {
+       "q": "Защо в задача 5 ползваш (i) => ..., а не index + 1?",
+       "a": "Интервалът помни стойностите от създаването си. Обновяващата функция получава най-новия index."
+      },
+      {
+       "q": "Защо в development ефектът тръгва два пъти при появяване?",
+       "a": "StrictMode проверява дали почистването работи. При правилен ефект крайният резултат е същият."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи компонент TabWatcher, който брои колко пъти напускаш раздела. Слушай събитието visibilitychange на document и увеличавай брояча, когато document.hidden е true. Махни слушателя в почистването. В App добави бутон Покажи/Скрий, който показва и скрива TabWatcher. Провери: смени раздела няколко пъти и виж числото. Скрий компонента, покажи го пак и виж, че броят започва от 0. Временен console.log в слушателя ще ти покаже, че след скриване той вече не се вика."
+}

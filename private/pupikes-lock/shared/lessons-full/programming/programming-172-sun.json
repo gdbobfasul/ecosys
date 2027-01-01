@@ -1,0 +1,204 @@
+{
+ "id": "programming-172-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: текст, числа, да или не",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи отделен проект за упражненията. Командите се пускат една по една:"
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest props-practice -- --template react-ts\ncd props-practice\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "За всяка задача замени цялото съдържание на src/App.tsx. Накрая на файла винаги стои export default App. Първо опитай, после отвори решенията на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Табелка за домашен любимец.\nНаправи компонент PetTag с props name и kind, и двата текстови. Той показва един абзац, например „Рекс (куче)“. Покажи две табелки: Рекс е куче, Мърка е котка.\nПодсказка: в един абзац може да има два израза в скоби, а кръглите скоби около kind са обикновен текст."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Размери на стая.\nКомпонентът RoomSize приема width и height в метри. Показва площта и обиколката. Провери с ширина 4 и дължина 3.\nПодсказка: типът и на двата prop-а е number. Сметките може да стоят в две нови променливи."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Състояние на принтер.\nКомпонентът PrinterStatus приема name (текст) и online (boolean). Ако online е true, пише „на линия“, иначе „изключен“. Покажи два принтера с различно състояние.\nПодсказка: условие ? първи вариант : втори вариант."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да пишеш: как се подава числото 4 на prop width?",
+       "a": "С фигурни скоби: width={4}. С кавички width=\"4\" е текст и TypeScript ще даде грешка, ако типът е number."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: табелка, стая, принтер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "type PetTagProps = { name: string; kind: string };\n\nfunction PetTag({ name, kind }: PetTagProps) {\n  return <p>{name} ({kind})</p>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <PetTag name=\"Рекс\" kind=\"куче\" />\n      <PetTag name=\"Мърка\" kind=\"котка\" />\n    </div>\n  );\n}\n\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Рекс (куче)“ и под него „Мърка (котка)“. Функцията е една, а данните са различни."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "type RoomSizeProps = { width: number; height: number };\n\nfunction RoomSize({ width, height }: RoomSizeProps) {\n  const area = width * height;\n  const perimeter = 2 * (width + height);\n\n  return (\n    <div>\n      <p>Площ: {area} кв. м</p>\n      <p>Обиколка: {perimeter} м</p>\n    </div>\n  );\n}\n\nfunction App() {\n  return <RoomSize width={4} height={3} />;\n}\n\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Площ: 12 кв. м“ и „Обиколка: 14 м“. Типична грешка е width=\"4\". Съобщението е Type 'string' is not assignable to type 'number'. Оправя се с width={4}. Внимавай: при + текстът се слепва, така че \"4\" + 3 дава \"43\"."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3:"
+    },
+    {
+     "type": "code",
+     "text": "type PrinterProps = { name: string; online: boolean };\n\nfunction PrinterStatus({ name, online }: PrinterProps) {\n  return <p>{name}: {online ? 'на линия' : 'изключен'}</p>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <PrinterStatus name=\"Принтер А\" online={true} />\n      <PrinterStatus name=\"Принтер Б\" online={false} />\n    </div>\n  );\n}\n\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Принтер А: на линия“ и „Принтер Б: изключен“. Самото online в тага, без стойност, означава online={true}. Пропуснат задължителен boolean е грешка за TypeScript."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: по подразбиране и списъци",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Ред от касова бележка.\nКомпонентът ReceiptLine приема title, price и незадължителен quantity. Ако quantity липсва, броят е 1. Показва например „Тетрадка: 3 × 30 = 90 сом“. Покажи тетрадка с цена 30 и брой 3 и линийка с цена 45 без брой.\nПодсказка: стойност по подразбиране се задава с = в деструктурирането."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Списък с песни.\nКомпонентът Playlist приема name и songs (масив от текстове). Показва заглавие с името и броя песни, а под него списък. Ако масивът е празен, вместо списък пише „Още няма песни“. Покажи един пълен и един празен списък.\nПодсказка: типът е string[], броят е songs.length, а редовете правиш с map. Всеки li иска key."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Резултати от тест.\nИмаш трима курсисти с id, name и points: Алия 74, Данияр 50, Тимур 42. Компонентът StudentRow приема един обект student и показва ред с името, точките и „издържан“ или „неиздържан“. Издържан е всеки с 50 или повече точки.\nКомпонентът Results приема масива students, използва StudentRow за всеки и показва колко души са издържали.\nПодсказка: опиши тип Student. За бройката използвай filter и после length. Провери особено реда с точно 50 точки."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой знак за сравнение включва точно 50 точки: > или >=?",
+       "a": ">= . Изразът 50 >= 50 е true, а 50 > 50 е false."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: бележка, песни, резултати",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "type LineProps = { title: string; price: number; quantity?: number };\n\nfunction ReceiptLine({ title, price, quantity = 1 }: LineProps) {\n  return <p>{title}: {quantity} × {price} = {quantity * price} сом</p>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <ReceiptLine title=\"Тетрадка\" price={30} quantity={3} />\n      <ReceiptLine title=\"Линийка\" price={45} />\n    </div>\n  );\n}\n\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Тетрадка: 3 × 30 = 90 сом“ и „Линийка: 1 × 45 = 45 сом“. Въпросителният знак позволява prop-ът да липсва, а = 1 дава стойност за този случай."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5:"
+    },
+    {
+     "type": "code",
+     "text": "type PlaylistProps = { name: string; songs: string[] };\n\nfunction Playlist({ name, songs }: PlaylistProps) {\n  return (\n    <section>\n      <h2>{name} ({songs.length})</h2>\n      {songs.length === 0 ? (\n        <p>Още няма песни</p>\n      ) : (\n        <ul>{songs.map((song) => <li key={song}>{song}</li>)}</ul>\n      )}\n    </section>\n  );\n}\n\nfunction App() {\n  return (\n    <div>\n      <Playlist name=\"За учене\" songs={['Дъжд', 'Гора']} />\n      <Playlist name=\"За спорт\" songs={[]} />\n    </div>\n  );\n}\n\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Първо излиза „За учене (2)“ с две точки в списъка, после „За спорт (0)“ и „Още няма песни“. Не пиши {songs.length && …}: при празен масив на екрана ще се появи 0. Песните тук не се повтарят, затова името става за key."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6:"
+    },
+    {
+     "type": "code",
+     "text": "type Student = { id: number; name: string; points: number };\n\nfunction StudentRow({ student }: { student: Student }) {\n  const result = student.points >= 50 ? 'издържан' : 'неиздържан';\n  return <li>{student.name}: {student.points} т., {result}</li>;\n}\n\nfunction Results({ students }: { students: Student[] }) {\n  const passed = students.filter((s) => s.points >= 50).length;\n  return (\n    <div>\n      <ul>{students.map((s) => <StudentRow key={s.id} student={s} />)}</ul>\n      <p>Издържали: {passed}</p>\n    </div>\n  );\n}\nconst group: Student[] = [\n  { id: 1, name: 'Алия', points: 74 },\n  { id: 2, name: 'Данияр', points: 50 },\n  { id: 3, name: 'Тимур', points: 42 },\n];\nfunction App() { return <Results students={group} />; }\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Алия и Данияр са „издържан“, Тимур е „неиздържан“, а отдолу пише „Издържали: 2“. Данните минават на две стъпки: App → Results → StudentRow. Прагът 50 е написан два пъти. Ако го смениш, смени и двете места, или го изнеси в една константа."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Където се съмняваш, провери в проекта: промени един ред, запиши и гледай екрана и редактора."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Тип на props: казва кои данни приема компонентът.",
+      "?: prop-ът може да липсва.",
+      "= в деструктурирането: стойност, когато prop-ът липсва.",
+      "map: от всеки елемент на масив прави JSX елемент.",
+      "key: различава елементите в списъка."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво е разликата между label=\"7\" и label={7}?",
+       "a": "Първото подава текст, второто число. TypeScript приема само това, което отговаря на типа на label."
+      },
+      {
+       "q": "Кога quantity = 1 влиза в действие?",
+       "a": "Когато prop-ът не е подаден или стойността му е undefined. При quantity={0} остава 0."
+      },
+      {
+       "q": "Какво показва {count && <p>Има нови</p>}, когато count е 0?",
+       "a": "Показва 0. Напиши условието като count > 0 && …, за да не се покаже нищо."
+      },
+      {
+       "q": "Къде се слага key, когато в map връщаш <StudentRow />?",
+       "a": "На самия <StudentRow />, защото той е елементът от списъка. Не вътре в компонента, на li."
+      },
+      {
+       "q": "Може ли дете да смени масива на родителя с students.push(…)?",
+       "a": "JavaScript ще го позволи, защото детето получава същия масив. Не го прави: props само се четат."
+      },
+      {
+       "q": "Защо компонентът се пише с главна буква?",
+       "a": "JSX приема тагове с малка буква за HTML елементи. С главна буква тагът сочи към твоята функция."
+      },
+      {
+       "q": "Компонент приема title: string, а ти подаваш и color, който липсва в типа. Какво става?",
+       "a": "TypeScript дава грешка, че свойството color не съществува в очаквания тип. Добави го в типа или го махни от тага."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи компонент MovieCard с props title (string), minutes (number) и незадължителен minAge (number). Картата показва името и времетраенето като часове и минути, например 135 минути са 2 ч 15 мин (използвай Math.floor и %). Ако minAge е подаден, покажи и ред като „12+“. Изведи три измислени филма от масив с map и провери с npm run build."
+}

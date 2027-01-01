@@ -1,0 +1,245 @@
+{
+ "id": "programming-170-sat",
+ "slides": [
+  {
+   "title": "Трите неща, с които ще работиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малко приложение за павилион със закуски. Има меню с цени, бутон „Добави“ до всяка позиция и сметка, която расте при всяко натискане. Работиш на компютъра и след всяка стъпка гледаш резултата в браузъра.\nТрябват ти три идеи. Всяка е кратка, а после я прилагаш в кода."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Компонент: функция с главна буква, която връща JSX. Пишеш я веднъж и я ползваш колкото пъти трябва.",
+      "Props: данните, които родителят подава на компонента. С interface описваш какви са.",
+      "State: стойност, която компонентът помни между обновяванията. Създаваш я с useState и я променяш само с функцията за промяна."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Най-важното за днес е накъде върви информацията. Цената слиза от App към позицията в менюто като prop. Натискането на бутона се връща нагоре, като позицията извиква функция, получена от App.\nСметката се пази в App, защото всички позиции добавят към една и съща сума. Ако всяка позиция си пази своя сума, обща сметка няма да има."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "App",
+       "text": "Пази сметката в state и подава name, price и onAdd."
+      },
+      {
+       "title": "MenuItem",
+       "text": "Показва името и цената. Има бутон „Добави“."
+      },
+      {
+       "title": "Клик",
+       "text": "MenuItem извиква onAdd с цената си."
+      },
+      {
+       "title": "Нова сума",
+       "text": "App сменя state-а и React обновява екрана."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде трябва да стои общата сметка: в App или в компонента за една позиция?",
+       "a": "В App. Тя е обща за всички позиции, а App е общият им родител. Позициите само съобщават нагоре коя цена да се добави."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Нов проект и първа позиция в менюто",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори терминал в папката, където държиш проектите си. Напиши командите една по една. Ако npm те пита дали да изтегли create-vite, потвърди. Ако инструментът задава въпроси, приеми предложеното, но на предложение да инсталира и стартира веднага отговори с No, за да минеш през стъпките тук."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest snack-bar -- --template react-ts\ncd snack-bar\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред създава папка snack-bar с React и TypeScript. Вторият влиза в нея. Третият сваля пакетите в node_modules. Четвъртият пуска сървъра. Отвори адреса, който излиза в терминала, обикновено http://localhost:5173/.\nОстави терминала да работи. Сега в папката src създай папка components, а в нея файл MenuItem.tsx."
+    },
+    {
+     "type": "code",
+     "text": "interface MenuItemProps {\n  name: string;\n  price: number;\n}\n\nfunction MenuItem({ name, price }: MenuItemProps) {\n  return <p>{name}: {price.toFixed(2)} €</p>;\n}\n\nexport default MenuItem;"
+    },
+    {
+     "type": "text",
+     "text": "Замени цялото съдържание на src/App.tsx с това:"
+    },
+    {
+     "type": "code",
+     "text": "import MenuItem from './components/MenuItem';\n\nfunction App() {\n  return (\n    <div>\n      <h1>Закуски</h1>\n      <MenuItem name=\"Баничка\" price={1.2} />\n    </div>\n  );\n}\n\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред в MenuItem.tsx: interface казва, че компонентът иска текст name и число price. Във функцията ги вадиш направо от props с фигурни скоби. price.toFixed(2) превръща числото в текст с два знака след точката, така 1.2 става 1.20. export default позволява на други файлове да внесат компонента.\nВ App.tsx първият ред внася MenuItem. Името е в кавички, защото е текст. Цената е във фигурни скоби, защото е число."
+    },
+    {
+     "type": "code",
+     "text": "Закуски\nБаничка: 1.20 €"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: добави под баничката още една позиция, Айрян с цена 0.8. Запази файла. Редът се появява без презареждане и пише 0.80 €."
+    }
+   ]
+  },
+  {
+   "title": "Бутон и сметка, която расте",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега позицията получава трети prop: функция onAdd. Тя приема число и не връща нищо. Замени съдържанието на MenuItem.tsx:"
+    },
+    {
+     "type": "code",
+     "text": "interface MenuItemProps {\n  name: string;\n  price: number;\n  onAdd: (price: number) => void;\n}\n\nfunction MenuItem({ name, price, onAdd }: MenuItemProps) {\n  return (\n    <p>\n      {name}: {price.toFixed(2)} € <button onClick={() => onAdd(price)}>Добави</button>\n    </p>\n  );\n}\n\nexport default MenuItem;"
+    },
+    {
+     "type": "text",
+     "text": "После замени и App.tsx:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport MenuItem from './components/MenuItem';\n\nfunction App() {\n  const [total, setTotal] = useState(0);\n\n  const addToBill = (price: number) => {\n    setTotal(prev => prev + price);\n  };\n\n  return (\n    <div>\n      <h1>Закуски</h1>\n      <MenuItem name=\"Баничка\" price={1.2} onAdd={addToBill} />\n      <MenuItem name=\"Айрян\" price={0.8} onAdd={addToBill} />\n      <MenuItem name=\"Сандвич\" price={2.5} onAdd={addToBill} />\n      <p>Сметка: {total.toFixed(2)} €</p>\n    </div>\n  );\n}\n\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "useState(0) създава сметка с начална стойност 0. total е текущата сума, а setTotal я сменя.\naddToBill получава цена и я добавя. prev е най-новата стойност на сметката, затова бързите кликове не се губят.\nonAdd={addToBill} подава самата функция, без да я извиква. В бутона () => onAdd(price) е нова функция, която ще се изпълни чак при клик. Тогава тя праща цената на тази позиция нагоре."
+    },
+    {
+     "type": "code",
+     "text": "Закуски\nБаничка: 1.20 € [Добави]\nАйрян: 0.80 € [Добави]\nСандвич: 2.50 € [Добави]\nСметка: 0.00 €\n\nСлед клик на Баничка и Айрян:\nСметка: 2.00 €"
+    },
+    {
+     "type": "text",
+     "text": "Опит: махни временно .toFixed(2) от реда със сметката. Презареди страницата, натисни три пъти „Добави“ до айряна и виж числото. Получава се 2.4000000000000004, защото JavaScript пази дробните числа приближено. Върни toFixed(2)."
+    }
+   ]
+  },
+  {
+   "title": "Твоя промяна: брой и изчистване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Павилионът иска още две неща:\n1. Под менюто да пише колко артикула са добавени.\n2. Бутон „Изчисти“, който връща сумата и броя на нула.\nПърво опитай без да гледаш решението. Дай си около 7 минути."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Трябва ти втори state за броя. Един компонент може да има няколко useState.",
+      "Броят расте на същото място, където расте сумата.",
+      "Бутонът „Изчисти“ вика функция, която сменя и двете стойности.",
+      "MenuItem.tsx остава без промяна."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение за App.tsx:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport MenuItem from './components/MenuItem';\nfunction App() {\n  const [total, setTotal] = useState(0);\n  const [count, setCount] = useState(0);\n  const addToBill = (price: number) => {\n    setTotal(prev => prev + price);\n    setCount(prev => prev + 1);\n  };\n  const clearBill = () => {\n    setTotal(0);\n    setCount(0);\n  };\n  return (\n    <div>\n      <h1>Закуски</h1>\n      <MenuItem name=\"Баничка\" price={1.2} onAdd={addToBill} />\n      <MenuItem name=\"Айрян\" price={0.8} onAdd={addToBill} />\n      <MenuItem name=\"Сандвич\" price={2.5} onAdd={addToBill} />\n      <p>Артикули: {count}, сметка: {total.toFixed(2)} €</p>\n      <button onClick={clearBill}>Изчисти</button>\n    </div>\n  );\n}\nexport default App;"
+    },
+    {
+     "type": "text",
+     "text": "count започва от 0 и расте с 1 при всяко добавяне. clearBill не ползва prev, защото новата стойност не зависи от старата: винаги е 0. onClick={clearBill} е без скоби, за да се изпълни при клик.\nMenuItem не се променя, защото той само съобщава цената. Какво прави App с нея, е работа на App."
+    },
+    {
+     "type": "code",
+     "text": "След клик на Сандвич два пъти:\nАртикули: 2, сметка: 5.00 €\n\nСлед клик на Изчисти:\nАртикули: 0, сметка: 0.00 €"
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук са чести грешки при точно този проект. Предизвикай поне две нарочно, прочети съобщението и после ги оправи.\nЕдна важна подробност: npm run dev не проверява типовете. Грешките в типовете се виждат в редактора (например VS Code) и при npm run build. Страницата може да се отвори, макар в кода да има такава грешка."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 1: функцията се извиква веднага."
+    },
+    {
+     "type": "code",
+     "text": "<button onClick={onAdd(price)}>Добави</button>\n\nВ конзолата на браузъра:\nToo many re-renders. React limits the number of renders\nto prevent an infinite loop."
+    },
+    {
+     "type": "text",
+     "text": "onAdd(price) се изпълнява още при рисуването. То сменя state, React рисува пак, функцията се вика пак и така без край. Оправяне: onClick={() => onAdd(price)}."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: цената е подадена като текст."
+    },
+    {
+     "type": "code",
+     "text": "<MenuItem name=\"Баничка\" price=\"1.20\" onAdd={addToBill} />\n\nВ редактора:\nType 'string' is not assignable to type 'number'.\n\nВ конзолата на браузъра:\nTypeError: price.toFixed is not a function"
+    },
+    {
+     "type": "text",
+     "text": "Текстът няма метод toFixed, затова страницата остава празна. Оправяне: price={1.2}."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: липсва export default в MenuItem.tsx."
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: The requested module '/src/components/MenuItem.tsx'\ndoes not provide an export named 'default'"
+    },
+    {
+     "type": "text",
+     "text": "App иска основния износ на файла, а такъв няма. Оправяне: върни реда export default MenuItem; в края."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: npm run dev преди npm install. В Windows излиза съобщение, че 'vite' не е разпозната команда, а в Linux и macOS: vite: command not found. Оправяне: npm install в папката на проекта.\nАко npm пише, че не намира package.json, терминалът е в друга папка. Влез с cd snack-bar."
+    }
+   ]
+  },
+  {
+   "title": "Провери какво остана",
+   "blocks": [
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем price={1.2}, а не price=\"1.2\"?",
+       "a": "Във фигурни скоби стои JavaScript стойност, тук число. В кавички стойността е текст, а interface иска number."
+      },
+      {
+       "q": "Каква е разликата между onClick={clearBill} и onClick={clearBill()}?",
+       "a": "Първото подава функцията и тя се изпълнява при клик. Второто я изпълнява веднага при рисуването. Тук това води до безкрайно обновяване."
+      },
+      {
+       "q": "Защо MenuItem не се променя, когато добавим брояч на артикулите?",
+       "a": "MenuItem само извиква onAdd с цената. Сумата и броят са в App, затова промяната е само там."
+      },
+      {
+       "q": "Какво прави prev в setTotal(prev => prev + price)?",
+       "a": "prev е най-новата стойност на сметката в момента на обработката. Така всяко добавяне стъпва върху предишното."
+      },
+      {
+       "q": "Страницата работи, но редакторът подчертава ред в червено. Възможно ли е?",
+       "a": "Да. Сървърът за разработка не проверява типовете. Пусни npm run build, за да видиш грешките в терминала."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В проекта snack-bar добави четвърта позиция „Сок“ с цена 1.5. Под сметката покажи „Голяма поръчка“, когато сумата е 5 € или повече, а иначе „Обикновена поръчка“. Подсказка: във фигурни скоби можеш да ползваш условие ? първо : второ. Провери с два сандвича и после натисни „Изчисти“."
+}

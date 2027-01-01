@@ -1,0 +1,276 @@
+{
+ "id": "programming-174-sat",
+ "slides": [
+  {
+   "title": "Какво ще построим: резервация на компютър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш форма, с която се запазва компютър в клуба. В нея се въвеждат име и брой часове. Докато данните не са наред, бутонът е неактивен. След изпращане формата изчезва и на нейно място се появяват потвърждение и цена.\nЦелта е да свържеш в една програма нещата, които вече познаваш: state, onChange, onSubmit, проверка и условно показване."
+    },
+    {
+     "type": "text",
+     "text": "Кратко припомняне. В контролирано поле стойността живее в state. Атрибутът value показва стойността. onChange я обновява при всяка промяна. onSubmit се слага на <form>, а в него първо извикваш e.preventDefault(). Иначе браузърът презарежда страницата и state се връща в началото."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Пишеш буква",
+       "text": "Браузърът задейства събитие в полето"
+      },
+      {
+       "title": "onChange",
+       "text": "Взима name и value от e.target"
+      },
+      {
+       "title": "setData",
+       "text": "Записва нов обект в state"
+      },
+      {
+       "title": "Нов рендер",
+       "text": "Полето, проверката и бутонът се обновяват"
+      },
+      {
+       "title": "onSubmit",
+       "text": "Спира презареждането и показва потвърждение"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: отвори своя React проект и файла src/App.jsx. Изтрий съдържанието му, за да започнеш начисто. Пусни проекта в терминала. При проект с Vite командата е тази по-долу. Отвори адреса, който излиза в терминала, и отвори конзолата на браузъра с F12. Дръж я отворена през цялото време."
+    },
+    {
+     "type": "code",
+     "text": "npm run dev"
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: две полета в един обект",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започни само с полетата. Напиши този код в App.jsx и запази файла."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [data, setData] = useState({ name: '', hours: '' });\n\n  function handleChange(e) {\n    const { name, value } = e.target;\n    setData({ ...data, [name]: value });\n  }\n\n  return (\n    <form>\n      <label htmlFor=\"name\">Име: </label>\n      <input id=\"name\" name=\"name\" value={data.name} onChange={handleChange} />\n      <label htmlFor=\"hours\"> Часове: </label>\n      <input id=\"hours\" name=\"hours\" type=\"number\"\n        value={data.hours} onChange={handleChange} />\n      <p>Въведено: {data.name} / {data.hours}</p>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport взима хука useState от React.\nexport default прави App главния компонент на файла.\nuseState създава един обект с два ключа. И двата започват като празен низ.\nhandleChange е обща функция за двете полета.\nconst { name, value } = e.target взима името на полето и текущия му текст.\n...data копира старите стойности. [name]: value сменя само ключа на полето, в което пишеш.\nhtmlFor и id свързват надписа с полето. Щракни върху „Име:“ и курсорът отива в полето.\nname на всяко поле съвпада с ключ в обекта."
+    },
+    {
+     "type": "text",
+     "text": "Какво излиза на екрана, ако напишеш Мира и 2:"
+    },
+    {
+     "type": "code",
+     "text": "Име: [Мира]  Часове: [2]\nВъведено: Мира / 2"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: изтрий ...data, от setData и запази. Напиши име, после часове. Името изчезва, защото новият обект съдържа само hours. В конзолата ще видиш и предупреждение за поле, което минава от контролирано към неконтролирано. Върни ...data, преди да продължиш."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: проверка, бутон и потвърждение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега добави правилата: името е поне 2 знака, а часовете са от 1 до 4. Един час струва 2 €. Замени целия файл с двата блока по-долу. Вторият продължава точно след първия."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [data, setData] = useState({ name: '', hours: '' });\n  const [done, setDone] = useState(false);\n  const hours = Number(data.hours);\n  const valid = data.name.trim().length >= 2 && hours >= 1 && hours <= 4;\n\n  function handleChange(e) {\n    const { name, value } = e.target;\n    setData({ ...data, [name]: value });\n  }\n\n  function handleSubmit(e) {\n    e.preventDefault();\n    if (valid) setDone(true);\n  }\n\n  if (done) {\n    return <p>Запазено за {data.name}: {hours} ч., {hours * 2} €</p>;\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <form onSubmit={handleSubmit}>\n      <label htmlFor=\"name\">Име: </label>\n      <input id=\"name\" name=\"name\" value={data.name} onChange={handleChange} />\n      <label htmlFor=\"hours\"> Часове (1–4): </label>\n      <input id=\"hours\" name=\"hours\" type=\"number\"\n        value={data.hours} onChange={handleChange} />\n      <button type=\"submit\" disabled={!valid}>Запази</button>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Новите редове:\ndone помни дали резервацията е изпратена.\nNumber(data.hours) превръща текста в число. Полето връща низ, дори когато type е number. Празният низ става 0.\nvalid не е state. Изчислява се наново при всеки рендер от вече наличните данни.\ntrim() маха интервалите в началото и края, така че два интервала не минават за име.\nif (done) връща потвърждението вместо формата.\ndisabled={!valid} държи бутона неактивен, докато има проблем."
+    },
+    {
+     "type": "text",
+     "text": "Въведи Мира и 3, после натисни „Запази“ или Enter. На екрана остава само това:"
+    },
+    {
+     "type": "code",
+     "text": "Запазено за Мира: 3 ч., 6 €"
+    }
+   ]
+  },
+  {
+   "title": "Опитай границите и провери защо",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Презареди страницата и пробвай стойностите от таблицата една по една. Преди всяка проба познай дали бутонът ще е активен. После провери."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Име",
+      "Часове",
+      "Бутон",
+      "Причина"
+     ],
+     "rows": [
+      [
+       "(празно)",
+       "2",
+       "неактивен",
+       "дължината е 0"
+      ],
+      [
+       "А",
+       "2",
+       "неактивен",
+       "само 1 знак"
+      ],
+      [
+       "Ян",
+       "1",
+       "активен",
+       "двете условия са изпълнени"
+      ],
+      [
+       "Ян",
+       "4",
+       "активен",
+       "4 е позволено, защото има <="
+      ],
+      [
+       "Ян",
+       "5",
+       "неактивен",
+       "над 4 часа"
+      ],
+      [
+       "два интервала",
+       "2",
+       "неактивен",
+       "trim() връща празен низ"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо valid не е в state? То зависи изцяло от data. Ако го пазиш отделно, трябва да го обновяваш на всяко място, където се сменя data. Пропуснеш ли едно, бутонът ще показва стара истина. Когато стойността се смята от друг state, смятай я направо в компонента.\nЗащо проверяваш valid и в handleSubmit, щом бутонът е неактивен? Това е втора защита. Ако някой ден махнеш disabled, невалидните данни пак няма да минат."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем Number(data.hours), а не ползваме data.hours направо?",
+       "a": "Стойността на поле винаги е низ. С Number получаваш число и сметките са надеждни. Например '3' + 1 дава '31', а Number('3') + 1 дава 4."
+      },
+      {
+       "q": "Какво прави disabled={!valid}?",
+       "a": "Когато valid е false, !valid е true и бутонът е неактивен. Когато valid стане true, бутонът се активира."
+      },
+      {
+       "q": "Защо след „Запази“ формата изчезва?",
+       "a": "setDone(true) сменя state и компонентът се рендира отново. Този път условието if (done) е изпълнено и се връща само абзацът с потвърждението."
+      },
+      {
+       "q": "Защо handleSubmit е на <form>, а не в onClick на бутона?",
+       "a": "Формата може да се изпрати с бутона и с Enter. onSubmit на формата обработва и двата случая на едно място."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: телефон и нова резервация",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени програмата така:\n1. Добави трето поле phone. Правилото е поне 10 знака.\n2. Докато в телефона има текст, но е по-кратък от 10 знака, показвай „Телефонът е твърде кратък“. При празно поле не показвай нищо.\n3. В потвърждението добави бутон „Нова резервация“, който изчиства всичко и връща формата.\nПодсказка: нужни са нов ключ в обекта, ново поле със съвпадащо name и функция, която извиква setData и setDone.\nОпитай преди да прочетеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Смени реда с useState за data и реда за valid. Добави shortPhone и handleNew преди if (done)."
+    },
+    {
+     "type": "code",
+     "text": "const [data, setData] = useState({ name: '', hours: '', phone: '' });\n\nconst valid = data.name.trim().length >= 2 && hours >= 1 && hours <= 4\n  && data.phone.length >= 10;\nconst shortPhone = data.phone.length > 0 && data.phone.length < 10;\n\nfunction handleNew() {\n  setData({ name: '', hours: '', phone: '' });\n  setDone(false);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Замени блока if (done) с този:"
+    },
+    {
+     "type": "code",
+     "text": "if (done) {\n  return (\n    <div>\n      <p>Запазено за {data.name}: {hours} ч., {hours * 2} €</p>\n      <button type=\"button\" onClick={handleNew}>Нова резервация</button>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сложи новото поле във формата, точно преди бутона „Запази“:"
+    },
+    {
+     "type": "code",
+     "text": "<label htmlFor=\"phone\"> Телефон: </label>\n<input id=\"phone\" name=\"phone\" type=\"tel\"\n  value={data.phone} onChange={handleChange} />\n{shortPhone && <span role=\"alert\">Телефонът е твърде кратък</span>}"
+    },
+    {
+     "type": "text",
+     "text": "handleChange остава същата, защото ползва [name]. Изразът shortPhone && ... показва съобщението само когато shortPhone е true. Въведи 0888 и ще видиш предупреждението. Допиши до 0888123456 и то изчезва. Проверката брои знаци и не следи дали са цифри."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Предизвикай всяка грешка нарочно, прочети съобщението и я оправи. Така после ще я познаеш веднага.\nГрешка 1: скоби след името на функцията."
+    },
+    {
+     "type": "code",
+     "text": "// Грешно: функцията се извиква още при рендера\n<form onSubmit={handleSubmit()}>\n\n// В конзолата:\n// TypeError: Cannot read properties of undefined\n// (reading 'preventDefault')\n\n// Правилно: подаваш самата функция\n<form onSubmit={handleSubmit}>"
+    },
+    {
+     "type": "text",
+     "text": "Страницата остава празна, защото компонентът гърми, преди да покаже нещо. Махни скобите.\nГрешка 2: value без onChange. Полето не приема текст."
+    },
+    {
+     "type": "code",
+     "text": "You provided a `value` prop to a form field\nwithout an `onChange` handler. This will render\na read-only field. ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави onChange={handleChange}.\nГрешка 3: for вместо htmlFor. В JSX атрибутът се казва htmlFor."
+    },
+    {
+     "type": "code",
+     "text": "Invalid DOM property `for`. Did you mean `htmlFor`?"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: липсва name на полето. Тогава e.target.name е празен низ. Стойността отива под ключ '' и полето не се променя, докато пишеш. Тук често няма никакво съобщение, затова първо провери name.\nГрешка 5: name не съвпада с ключа, например name=\"Phone\" при ключ phone. Главните и малките букви имат значение. Полето отново стои празно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Пишеш в едно поле и нищо не се появява, а конзолата мълчи. Какво проверяваш?",
+       "a": "Атрибута name. Той трябва да е там и да съвпада буква по буква с ключа в обекта, който value чете."
+      },
+      {
+       "q": "Каква е разликата между onSubmit={handleSubmit} и onSubmit={handleSubmit()}?",
+       "a": "Първото дава функцията на React, за да я извика при изпращане. Второто я извиква веднага при рендера и подава на onSubmit върнатия резултат."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи форма „Заемане на настолна игра“ с полета game (име на играта) и days (брой дни). Играта е поне 3 знака, дните са от 1 до 7. Дръж двете в един обект. Бутонът е неактивен, докато данните не са наред. След изпращане покажи „Взимаш <игра> за <дни> дни“ и бутон „Назад“, който връща формата с попълнените стойности."
+}

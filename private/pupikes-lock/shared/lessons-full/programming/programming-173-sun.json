@@ -1,0 +1,185 @@
+{
+ "id": "programming-173-sun",
+ "slides": [
+  {
+   "title": "Загадка, зар и градуси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ползвай проекта poleta или създай нов с Vite (react-ts). Всяко решение замества целия src/App.tsx. Първо опитай, после гледай на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Скрит отговор\nПокажи въпроса „Какво има клавиши, а не отключва врати?“ и бутон. При натискане под него излиза отговорът „Клавиатурата“. Ново натискане го скрива. Надписът на бутона е „Покажи“ или „Скрий“.\nПодсказка: едно състояние от вид boolean и && за условното показване."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Зар\nБутон „Хвърли“ дава случайно число от 1 до 6. Показвай последното хвърляне и сбора от всички. Преди първото хвърляне пише „Още няма хвърляне“. Бутон „Отначало“ нулира всичко.\nПодсказка: Math.floor(Math.random() * 6) + 1. Запиши числото в променлива, защото ти трябва на две места."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Градуси\nПоле за градуси по Целзий. Под него излиза стойността по Фаренхайт с един знак след точката. При празно поле или нечислов текст пише „Напиши число“.\nПодсказка: формулата е F = C × 9 / 5 + 32. Пази в състоянието текста от полето, а числото смятай с Number()."
+    }
+   ]
+  },
+  {
+   "title": "Решения: загадка, зар, градуси",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [isOpen, setIsOpen] = useState(false);\n\n  return (\n    <div>\n      <p>Какво има клавиши, а не отключва врати?</p>\n      <button onClick={() => setIsOpen(!isOpen)}>\n        {isOpen ? 'Скрий' : 'Покажи'}\n      </button>\n      {isOpen && <p>Клавиатурата</p>}\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "isOpen започва като false, затова се виждат само въпросът и „Покажи“. !isOpen обръща стойността. Тернарният оператор избира надписа, а && показва отговора само при true."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [roll, setRoll] = useState(0);\n  const [total, setTotal] = useState(0);\n\n  function throwDice() {\n    const next = Math.floor(Math.random() * 6) + 1;\n    setRoll(next);\n    setTotal(total + next);\n  }\n  function reset() {\n    setRoll(0);\n    setTotal(0);\n  }\n\n  return (\n    <div>\n      <p>{roll === 0 ? 'Още няма хвърляне' : `Падна се: ${roll}`}</p>\n      <p>Сбор: {total}</p>\n      <button onClick={throwDice}>Хвърли</button>\n      <button onClick={reset}>Отначало</button>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "roll пази последното число, а 0 значи „още нищо“. Сборът зависи от всички минали хвърляния и не може да се сметне от roll, затова е отделно състояние. next се тегли във функцията за клик и отива и на двете места. Ако хвърлиш 4 и после 2, виждаш „Падна се: 2“ и „Сбор: 6“."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [celsius, setCelsius] = useState('');\n  const value = Number(celsius);\n  const isValid = celsius.trim() !== '' && !Number.isNaN(value);\n  const fahrenheit = (value * 9) / 5 + 32;\n\n  return (\n    <div>\n      <input value={celsius} onChange={(e) => setCelsius(e.target.value)} />\n      <p>{isValid ? `${fahrenheit.toFixed(1)} °F` : 'Напиши число'}</p>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Полето дава низ, затова състоянието е низ. Number превръща '37' в 37, а 'абв' в NaN. Проверката за празен низ е нужна, защото Number('') връща 0. toFixed(1) оставя един знак след точката.\nПри 100 излиза „212.0 °F“, при 37 излиза „98.6 °F“, при -40 излиза „-40.0 °F“. Опит: напиши 12,5 със запетая. Излиза „Напиши число“, защото Number очаква точка."
+    }
+   ]
+  },
+  {
+   "title": "Светофар, звезди и гласуване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Светофар\nПокажи кръг и надпис. Бутон „Смени“ върти светлините в ред: червена, зелена, жълта и пак червена.\nПодсказка: състоянието е низ с три възможни стойности. Типът е 'червена' | 'зелена' | 'жълта' и се подава на useState в ъглови скоби. Кръгът е div с width, height и borderRadius: '50%'."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Оценка със звезди\nПет бутона със звезди. Натискане на третата запълва първите три (★), а останалите са празни (☆). Отдолу пише „Оценка: 3 от 5“. Звездите са в отделен компонент Stars.\nПодсказка: състоянието е в App. Stars получава две props: value и onRate. Петте бутона се правят с [1, 2, 3, 4, 5].map и всеки има key."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Котки или кучета\nДва реда с бутон „Гласувай“. Всеки показва гласовете и процента. Има и бутон „Нулирай“. Без гласове процентите са 0, а не NaN.\nПодсказка: направи компонент Candidate и го ползвай два пъти. В App пази само двата броя. Общият брой и процентите се смятат. За закръгляне ползвай Math.round."
+    }
+   ]
+  },
+  {
+   "title": "Решения: светофар, звезди, гласуване",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\ntype Light = 'червена' | 'зелена' | 'жълта';\n\nexport default function App() {\n  const [light, setLight] = useState<Light>('червена');\n  const color = light === 'червена' ? 'red' : light === 'зелена' ? 'green' : 'gold';\n\n  function change() {\n    if (light === 'червена') setLight('зелена');\n    else if (light === 'зелена') setLight('жълта');\n    else setLight('червена');\n  }\n\n  return (\n    <div>\n      <div style={{ width: 80, height: 80, borderRadius: '50%', background: color }} />\n      <p>Светлина: {light}</p>\n      <button onClick={change}>Смени</button>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Типът Light не позволява грешна стойност: setLight('синя') се подчертава в редактора. color се смята от light, затова не е състояние. change гледа сегашната светлина и избира следващата."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nfunction Stars({ value, onRate }: { value: number; onRate: (n: number) => void }) {\n  return (\n    <div>\n      {[1, 2, 3, 4, 5].map((n) => (\n        <button key={n} onClick={() => onRate(n)}>\n          {n <= value ? '★' : '☆'}\n        </button>\n      ))}\n    </div>\n  );\n}\n\nexport default function App() {\n  const [rating, setRating] = useState(0);\n  return (\n    <div>\n      <Stars value={rating} onRate={setRating} />\n      <p>{rating === 0 ? 'Още няма оценка' : `Оценка: ${rating} от 5`}</p>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "App държи оценката и я праща надолу като value. Stars не пази нищо: при клик вика onRate с номера на звездата, а това е setRating. Звезда с номер до value е пълна. Ако махнеш key, конзолата предупреждава: Each child in a list should have a unique \"key\" prop."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\ntype Props = { name: string; votes: number; percent: number; onVote: () => void };\nfunction Candidate({ name, votes, percent, onVote }: Props) {\n  return (\n    <p>\n      {name}: {votes} ({percent}%) <button onClick={onVote}>Гласувай</button>\n    </p>\n  );\n}\nexport default function App() {\n  const [cats, setCats] = useState(0);\n  const [dogs, setDogs] = useState(0);\n  const total = cats + dogs;\n  const catsPercent = total === 0 ? 0 : Math.round((cats / total) * 100);\n  const dogsPercent = total === 0 ? 0 : 100 - catsPercent;\n\n  return (\n    <div>\n      <Candidate name='Котки' votes={cats} percent={catsPercent} onVote={() => setCats(cats + 1)} />\n      <Candidate name='Кучета' votes={dogs} percent={dogsPercent} onVote={() => setDogs(dogs + 1)} />\n      <button onClick={() => { setCats(0); setDogs(0); }}>Нулирай</button>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Candidate само показва данните и съобщава за клик. Проверката total === 0 пази от деление 0 / 0, което дава NaN. Вторият процент е 100 минус първия, за да е сборът винаги 100. При два гласа за котки и един за кучета виждаш „Котки: 2 (67%)“ и „Кучета: 1 (33%)“."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В шестте задачи се повтарят едни и същи въпроси. Какво трябва да се помни? Какво може да се сметне? Кой компонент държи стойността? Отговори на тях, преди да пишеш код."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Задача",
+      "Пази се",
+      "Смята се"
+     ],
+     "rows": [
+      [
+       "Скрит отговор",
+       "isOpen",
+       "надписът на бутона"
+      ],
+      [
+       "Зар",
+       "roll, total",
+       "текстът за хвърлянето"
+      ],
+      [
+       "Градуси",
+       "celsius",
+       "fahrenheit, isValid"
+      ],
+      [
+       "Светофар",
+       "light",
+       "color"
+      ],
+      [
+       "Звезди",
+       "rating",
+       "коя звезда е пълна"
+      ],
+      [
+       "Гласуване",
+       "cats, dogs",
+       "total и процентите"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща useState?",
+       "a": "Масив с два елемента: текущата стойност и функция за смяната ѝ. Вземаме ги с деструктуриране: const [x, setX] = useState(начална)."
+      },
+      {
+       "q": "Защо в задачата със зара не пишем Math.random() направо в JSX?",
+       "a": "Тогава при всяко рисуване ще излиза ново число. Тегленето трябва да стане веднъж при клик и резултатът да се запази в състояние."
+      },
+      {
+       "q": "В throwDice викаш setTotal(total + next). Колко е total на следващия ред?",
+       "a": "Още е старата стойност. Новата се вижда при следващото извикване на App."
+      },
+      {
+       "q": "Кога е нужен записът setCount((prev) => prev + 1)?",
+       "a": "Когато новата стойност зависи от старата и в една функция я обновяваш няколко пъти, или обновяването идва по-късно, например от таймер. Два такива реда един след друг добавят 2."
+      },
+      {
+       "q": "Защо rating е в App, а не в Stars?",
+       "a": "Защото и App го показва в текста. Стойност, нужна на няколко места, стои в общия родител и слиза надолу като props."
+      },
+      {
+       "q": "Може ли Stars да напише value = 5?",
+       "a": "Не бива. Props са само за четене. Детето вика функцията onRate, а родителят сменя състоянието си."
+      },
+      {
+       "q": "Какво е общото между Number('') и 0 / 0 от задачите?",
+       "a": "И двете са капани при смятане. Number('') дава 0, а 0 / 0 дава NaN. Затова проверяваме за празно поле и за нула гласове, преди да покажем резултат."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи компонент „Монета“. Бутон „Хвърли“ избира случайно „Ези“ или „Тура“ (Math.random() < 0.5). Показвай последния резултат, колко пъти се е паднало всяко и какъв процент от хвърлянията е ези. Преди първото хвърляне процентът е 0. Добави бутон „Отначало“. Помисли кои стойности се пазят в състоянието и кои се смятат."
+}

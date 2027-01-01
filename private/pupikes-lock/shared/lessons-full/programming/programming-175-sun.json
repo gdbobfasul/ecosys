@@ -1,0 +1,188 @@
+{
+ "id": "programming-175-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: показване на списъци",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш шест задачи, от лесна към трудна. Всяко решение е цял файл src/App.tsx. Преди новата задача изтрий старото съдържание и пусни проекта с npm run dev.\nОпитай всяка задача поне няколко минути, преди да отвориш следващия екран. Ако нещо не тръгва, отвори конзолата с F12 и прочети първото червено съобщение."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Градове\nНаправи масив с три града. Всеки има id (текст) и name. Покажи заглавие с броя на градовете и под него списък с имената им.\nПодсказка: броят е length на масива. Не го пиши на ръка, за да се обновява с данните. Ключът е id на града."
+    },
+    {
+     "type": "code",
+     "text": "Градове: 3\n• София\n• Пловдив\n• Варна"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Домашни любимци\nНаправи компонент PetCard, който получава name и kind чрез props и връща един <li>. Покажи три любимеца с map().\nПодсказка: key се пише там, където е map(), тоест на <PetCard />. Вътре в PetCard не е нужен."
+    },
+    {
+     "type": "code",
+     "text": "• Рори – куче\n• Мина – котка\n• Чико – папагал"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Само отличните\nИмаш предмети с оценки. Добави отметка „Само отлични“. Когато е включена, остават оценките от 5.50 нагоре.\nПодсказка: пази в state само true или false. Видимият списък го изчислявай с filter() при рендиране. При отметка се чете e.target.checked, а не e.target.value."
+    },
+    {
+     "type": "code",
+     "text": "[ ] Само отлични\n• Математика: 5.50\n• История: 4.00\n• Физика: 6.00"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Няма state, защото данните не се променят."
+    },
+    {
+     "type": "code",
+     "text": "const cities = [\n  { id: 'sof', name: 'София' },\n  { id: 'pdv', name: 'Пловдив' },\n  { id: 'var', name: 'Варна' },\n];\n\nexport default function App() {\n  return (\n    <main>\n      <h2>Градове: {cities.length}</h2>\n      <ul>\n        {cities.map((city) => (\n          <li key={city.id}>{city.name}</li>\n        ))}\n      </ul>\n    </main>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "cities.length дава 3. Ключът може да е текст, важното е да не се повтаря в списъка. Добави четвърти град: броят и списъкът се обновяват заедно.\nРешение 2."
+    },
+    {
+     "type": "code",
+     "text": "type PetProps = { name: string; kind: string };\n\nfunction PetCard({ name, kind }: PetProps) {\n  return <li>{name} – {kind}</li>;\n}\n\nconst pets = [\n  { id: 11, name: 'Рори', kind: 'куче' },\n  { id: 12, name: 'Мина', kind: 'котка' },\n  { id: 13, name: 'Чико', kind: 'папагал' },\n];\n\nexport default function App() {\n  return (\n    <ul>\n      {pets.map((pet) => (\n        <PetCard key={pet.id} name={pet.name} kind={pet.kind} />\n      ))}\n    </ul>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "key е служебен за React и не стига до компонента като prop. Ако PetCard има нужда от номера, подай го отделно, например id={pet.id}.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nconst results = [\n  { id: 1, subject: 'Математика', grade: 5.5 },\n  { id: 2, subject: 'История', grade: 4 },\n  { id: 3, subject: 'Физика', grade: 6 },\n];\nexport default function App() {\n  const [onlyTop, setOnlyTop] = useState(false);\n  const visible = onlyTop ? results.filter((r) => r.grade >= 5.5) : results;\n  return (\n    <main>\n      <label>\n        <input type=\"checkbox\" checked={onlyTop}\n          onChange={(e) => setOnlyTop(e.target.checked)} />\n        Само отлични\n      </label>\n      <ul>\n        {visible.map((r) => (\n          <li key={r.id}>{r.subject}: {r.grade.toFixed(2)}</li>\n        ))}\n      </ul>\n    </main>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "При включена отметка остават Математика и Физика. Изходните данни не се губят, затова изключването връща и Историята. toFixed(2) показва два знака след точката."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: промяна на списъци",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук списъците са в state и се променят. Правилото е едно и също: нов масив за всяка промяна и нов обект за всеки променен елемент."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Гласуване за игра\nИмаш три игри с по 0 гласа. Всяка има бутон +1. Списъкът се подрежда така, че играта с най-много гласове да е най-горе.\nПодсказка: гласът се добавя с map() и { ...game, votes: game.votes + 1 }. Подреждай копие с [...games].sort(). Не пази подредения списък в отделен state."
+    },
+    {
+     "type": "code",
+     "text": "След един глас за „Домино“:\n1. Домино: 1  [+1]\n2. Шах: 0  [+1]\n3. Морски шах: 0  [+1]"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Списък с гости\nНаправи форма с поле и бутон „Добави“. Празно име не се приема. Име, което вече е в списъка, също не се приема, дори да е с други главни и малки букви. При отказ покажи съобщение.\nПодсказка: trim() маха интервалите в краищата. some() връща true, ако поне един елемент отговаря на условието. Сравнявай с toLowerCase()."
+    },
+    {
+     "type": "code",
+     "text": "Въвеждаш „Ани“, после „ани“:\n• Ани\nТова име вече е в списъка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Количка\nИмаш продукти с цена и количество. Бутоните + и − сменят количеството. Продукт с количество 0 изчезва. Отдолу се вижда общата сума, а при празна количка пише „Количката е празна“.\nПодсказка: първо map() за новото количество, после filter() за редовете с qty > 0. Сумата се смята с reduce() при всяко рендиране."
+    },
+    {
+     "type": "code",
+     "text": "Тетрадка × 1  [−] [+]\nХимикалка × 3  [−] [+]\nОбщо: 5 €"
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nconst startGames = [\n  { id: 1, name: 'Шах', votes: 0 },\n  { id: 2, name: 'Домино', votes: 0 },\n  { id: 3, name: 'Морски шах', votes: 0 },\n];\nexport default function App() {\n  const [games, setGames] = useState(startGames);\n  function vote(id: number) {\n    setGames(games.map((g) =>\n      g.id === id ? { ...g, votes: g.votes + 1 } : g));\n  }\n  const ranking = [...games].sort((a, b) => b.votes - a.votes);\n  return (\n    <ol>\n      {ranking.map((g) => (\n        <li key={g.id}>\n          {g.name}: {g.votes} <button onClick={() => vote(g.id)}>+1</button>\n        </li>\n      ))}\n    </ol>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "b.votes - a.votes подрежда от голямо към малко. При равни гласове редът от games се запазва. Функцията vote търси по id, а не по позиция, защото позициите в ranking се сменят.\nРешение 5. Напиши двете части една след друга."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\ntype Guest = { id: string; name: string };\nexport default function App() {\n  const [guests, setGuests] = useState<Guest[]>([]);\n  const [text, setText] = useState('');\n  const [error, setError] = useState('');\n  function addGuest() {\n    const name = text.trim();\n    if (name === '') { setError('Напиши име.'); return; }\n    const taken = guests.some(\n      (g) => g.name.toLowerCase() === name.toLowerCase());\n    if (taken) { setError('Това име вече е в списъка.'); return; }\n    setGuests([...guests, { id: crypto.randomUUID(), name }]);\n    setText('');\n    setError('');\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <form onSubmit={(e) => { e.preventDefault(); addGuest(); }}>\n      <input value={text} onChange={(e) => setText(e.target.value)} />\n      <button>Добави</button>\n      <p>{error}</p>\n      <ul>\n        {guests.map((g) => <li key={g.id}>{g.name}</li>)}\n      </ul>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Enter в полето също добавя, защото изпраща формата. e.preventDefault() спира презареждането на страницата. Махни го за опит: списъкът ще се изпразва при всяко изпращане.\nРешение 6. Отново две части."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nconst startCart = [\n  { id: 'a', name: 'Тетрадка', price: 2, qty: 1 },\n  { id: 'b', name: 'Химикалка', price: 1, qty: 3 },\n];\nexport default function App() {\n  const [cart, setCart] = useState(startCart);\n  function change(id: string, step: number) {\n    const updated = cart.map((p) =>\n      p.id === id ? { ...p, qty: p.qty + step } : p);\n    setCart(updated.filter((p) => p.qty > 0));\n  }\n  const total = cart.reduce((sum, p) => sum + p.price * p.qty, 0);"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <main>\n      <ul>\n        {cart.map((p) => (\n          <li key={p.id}>\n            {p.name} × {p.qty}\n            <button onClick={() => change(p.id, -1)}>−</button>\n            <button onClick={() => change(p.id, 1)}>+</button>\n          </li>\n        ))}\n      </ul>\n      <p>{cart.length === 0 ? 'Количката е празна' : `Общо: ${total} €`}</p>\n    </main>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сумата не е в state, защото се получава изцяло от cart. Така двете не могат да се разминат. Натисни − при тетрадката: редът изчезва и сумата става 3 €."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на решенията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и промени кода, за да видиш какво става."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде се пише key, когато map() връща твой компонент?",
+       "a": "На самия компонент в map(), например <PetCard key={pet.id} />. Компонентът не го получава като prop."
+      },
+      {
+       "q": "Защо в задачата с оценките в state стои само onlyTop?",
+       "a": "Видимият списък се изчислява от данните и отметката. Отделно копие в state би могло да се размине с тях."
+      },
+      {
+       "q": "Защо преди sort() се пише [...games]?",
+       "a": "sort() променя масива, върху който е извикан. Копието пази state масива непроменен."
+      },
+      {
+       "q": "Какво връща some()?",
+       "a": "true, ако поне един елемент отговаря на условието, иначе false."
+      },
+      {
+       "q": "Защо id на госта се създава в addGuest, а не в map()?",
+       "a": "В addGuest се създава веднъж и остава в обекта. В map() би бил нов при всяко рендиране и React би пресъздавал редовете."
+      },
+      {
+       "q": "Защо в количката има и map(), и filter()?",
+       "a": "map() прави нов масив с новото количество. filter() после маха продуктите с количество 0."
+      },
+      {
+       "q": "Какво прави e.preventDefault() при формата?",
+       "a": "Спира стандартното изпращане на формата, което презарежда страницата и занулява state."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи списък за багаж. Форма добавя вещ, до всяка вещ има отметка „прибрано“ и бутон за изтриване. Отгоре показвай „Прибрани: X от Y“, изчислено с filter() и length, без отделен state за броя. Използвай crypto.randomUUID() за id и провери, че празно име не се добавя."
+}
