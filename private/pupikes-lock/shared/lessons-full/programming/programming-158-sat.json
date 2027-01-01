@@ -1,0 +1,275 @@
+{
+ "id": "programming-158-sat",
+ "slides": [
+  {
+   "title": "Какво ще строим и какво ти трябва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малка програма за касата на клубното барче. Тя пази какво е поръчано, смята всеки ред и печата общата сума. После ще добавиш отстъпка.\nТри неща от типовете ще ти трябват. interface описва какви полета има един обект. Union от литерали, например \"drink\" | \"food\", позволява само изброените думи. Типът на параметрите и на резултата пази функцията от грешни данни."
+    },
+    {
+     "type": "image",
+     "id": "paper-receipt",
+     "search": "Receipt",
+     "caption": "Касова бележка: редове със стока, брой и цена, а накрая обща сума. Точно това ще смята програмата."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Пишеш",
+       "text": "Код с типове във файла barche.ts."
+      },
+      {
+       "title": "Проверяваш",
+       "text": "tsc чете кода и показва грешките в типовете."
+      },
+      {
+       "title": "Получаваш JavaScript",
+       "text": "tsc записва barche.js без анотациите."
+      },
+      {
+       "title": "Пускаш",
+       "text": "node изпълнява barche.js и виждаш бележката."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова празна папка, например barche, и отвори терминал в нея. Напиши двете команди по-долу. Първата създава package.json, а втората инсталира TypeScript само за тази папка."
+    },
+    {
+     "type": "code",
+     "text": "npm init -y\nnpm install --save-dev typescript"
+    },
+    {
+     "type": "text",
+     "text": "Провери с npx tsc --version. Трябва да излезе номер на версия. Ако PowerShell откаже да изпълни скрипт, пиши npx.cmd вместо npx и npm.cmd вместо npm."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой файл пускаш с node: barche.ts или barche.js?",
+       "a": "barche.js. Това е чистият JavaScript, който tsc записва след проверката."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: описваме поръчката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл barche.ts в папката. Първо описваме какво е един ред от поръчката, а после пълним списък с три реда. Препиши кода:"
+    },
+    {
+     "type": "code",
+     "text": "type Kind = \"drink\" | \"food\";\n\ninterface Item {\n  title: string;\n  price: number;\n  quantity: number;\n  kind: Kind;\n}\n\nconst order: Item[] = [\n  { title: \"Чай\", price: 1.2, quantity: 2, kind: \"drink\" },\n  { title: \"Баница\", price: 2.5, quantity: 1, kind: \"food\" },\n  { title: \"Сок\", price: 1.8, quantity: 3, kind: \"drink\" }\n];"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ntype Kind = \"drink\" | \"food\"; прави тип с две позволени думи. Напитка или храна, трети вариант няма.\ninterface Item { … } описва един ред от бележката. title е името и е текст. price е цената за една бройка в евро. quantity е броят. kind е видът и използва типа Kind.\nconst order: Item[] означава: списък, в който всеки елемент е Item. Квадратните скоби след Item правят масив.\nВсеки обект между { и } трябва да има и четирите полета с верен тип. Запетаята разделя обектите."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит. В реда за чая смени quantity: 2 с quantity: \"2\". Запази файла и напиши:"
+    },
+    {
+     "type": "code",
+     "text": "npx tsc --strict --target es2020 barche.ts"
+    },
+    {
+     "type": "code",
+     "text": "error TS2322: Type 'string' is not assignable to type 'number'."
+    },
+    {
+     "type": "text",
+     "text": "Преди думата error терминалът показва файла, реда и колоната. Кавичките правят 2 текст, а quantity иска число. Махни кавичките и пусни командата пак. Когато всичко е вярно, tsc не печата нищо.\n--strict включва строгите проверки. --target es2020 казва за коя версия на JavaScript да се пише кодът."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще стане, ако напишеш kind: \"toy\"?",
+       "a": "Грешка: Type '\"toy\"' is not assignable to type 'Kind'. Думата не е сред двете позволени."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: смятаме и печатаме",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави този код в края на barche.ts, под списъка:"
+    },
+    {
+     "type": "code",
+     "text": "function lineTotal(item: Item): number {\n  return item.price * item.quantity;\n}\n\nfunction orderTotal(items: Item[]): number {\n  let sum = 0;\n  for (const item of items) {\n    sum += lineTotal(item);\n  }\n  return sum;\n}\n\nfor (const item of order) {\n  const money = lineTotal(item).toFixed(2);\n  console.log(`${item.title} x ${item.quantity} = ${money} €`);\n}\nconsole.log(`Общо: ${orderTotal(order).toFixed(2)} €`);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nlineTotal приема един Item и връща number: цената по броя.\norderTotal приема масив от Item и връща общата сума.\nlet sum = 0; започва от нула. TypeScript сам разбира, че sum е число.\nfor (const item of items) взема елементите един по един.\nsum += lineTotal(item); добавя сумата на текущия ред.\nreturn sum; връща резултата след края на цикъла.\nВторият for минава по поръчката и печата всеки ред.\ntoFixed(2) прави от числото текст с два знака след точката.\nПоследният ред печата общата сума."
+    },
+    {
+     "type": "code",
+     "text": "npx tsc --strict --target es2020 barche.ts\nnode barche.js"
+    },
+    {
+     "type": "code",
+     "text": "Чай x 2 = 2.40 €\nБаница x 1 = 2.50 €\nСок x 3 = 5.40 €\nОбщо: 10.30 €"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени броя на чая на 5, компилирай и пусни. Общата сума трябва да стане 13.90 €. Върни 2.\nОще един: отвори barche.js. Няма interface, няма type и няма : number. Останал е само кодът, който се изпълнява."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо toFixed(2) се вика чак при печатане, а не вътре в lineTotal?",
+       "a": "toFixed връща текст. lineTotal трябва да върне число, за да може orderTotal да го събира. Затова превръщаме в текст накрая."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твоя промяна: отстъпка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Барчето дава три вида отстъпка: никаква, процент от сумата или фиксирана сума в евро. Всеки вид носи различни данни, затова ползвай discriminated union с общо поле type.\nЗадачата:\n1. Направи тип Discount с трите варианта: \"none\", \"percent\" с поле percent и \"fixed\" с поле amount.\n2. Напиши функция applyDiscount(sum, discount), която връща новата сума.\n3. Крайната сума не бива да пада под нула.\n4. Провери с 10 процента и с 2 евро.\nОпитай преди да погледнеш решението. Очаквани резултати: 9.27 € и 8.30 €."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: switch (discount.type) показва на компилатора кои полета има във всеки случай.",
+      "Подсказка: Math.max(a, 0) връща по-голямото от a и 0.",
+      "Подсказка: в default сложи assertNever, за да не пропуснеш вид отстъпка."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави в края на barche.ts:"
+    },
+    {
+     "type": "code",
+     "text": "type Discount =\n  | { type: \"none\" }\n  | { type: \"percent\"; percent: number }\n  | { type: \"fixed\"; amount: number };\n\nfunction assertNever(x: never): never {\n  throw new Error(\"Непозната отстъпка: \" + JSON.stringify(x));\n}\n\nfunction applyDiscount(sum: number, discount: Discount): number {\n  switch (discount.type) {\n    case \"none\":\n      return sum;\n    case \"percent\":\n      return sum - (sum * discount.percent) / 100;\n    case \"fixed\":\n      return Math.max(sum - discount.amount, 0);\n    default:\n      return assertNever(discount);\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "const total = orderTotal(order);\nconst a = applyDiscount(total, { type: \"percent\", percent: 10 });\nconst b = applyDiscount(total, { type: \"fixed\", amount: 2 });\nconsole.log(`С 10%: ${a.toFixed(2)} €`);\nconsole.log(`С 2 € отстъпка: ${b.toFixed(2)} €`);"
+    },
+    {
+     "type": "code",
+     "text": "Чай x 2 = 2.40 €\nБаница x 1 = 2.50 €\nСок x 3 = 5.40 €\nОбщо: 10.30 €\nС 10%: 9.27 €\nС 2 € отстъпка: 8.30 €"
+    }
+   ]
+  },
+  {
+   "title": "Как работи отстъпката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ред по ред:\nТипът Discount има три варианта. Полето type е етикетът и по него се познава кой вариант е пред нас.\nassertNever приема стойност от тип never. Ако някой вариант не е обработен, компилаторът дава грешка точно там.\nswitch (discount.type) избира случая.\nВ \"none\" връщаме сумата без промяна.\nВ \"percent\" компилаторът знае, че има поле percent. За 10 процента от 10.30 вадим 1.03.\nВ \"fixed\" има поле amount. Math.max пази резултата да не стане отрицателен.\nВ default не трябва да стига нищо."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Етикет",
+      "Допълнително поле",
+      "Крайна сума"
+     ],
+     "rows": [
+      [
+       "none",
+       "няма",
+       "sum"
+      ],
+      [
+       "percent",
+       "percent",
+       "sum - sum * percent / 100"
+      ],
+      [
+       "fixed",
+       "amount",
+       "sum - amount, но поне 0"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит 1: извикай applyDiscount(total, { type: \"fixed\", amount: 20 }) и отпечатай резултата с toFixed(2). Трябва да излезе 0.00.\nМалък опит 2: добави в Discount нов ред | { type: \"bonus\" }. Точката и запетаята трябва да е само след последния вариант. Компилирай:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2345: Argument of type '{ type: \"bonus\"; }' is not assignable to parameter of type 'never'."
+    },
+    {
+     "type": "text",
+     "text": "Компилаторът казва кой вариант липсва в switch. Махни реда за bonus или добави case \"bonus\" с правило за смятане."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в case \"percent\" не можеш да прочетеш discount.amount?",
+       "a": "Вариантът \"percent\" има само type и percent. Компилаторът знае това след проверката на етикета и дава грешка."
+      },
+      {
+       "q": "Какво връща applyDiscount(5, { type: \"fixed\", amount: 8 })?",
+       "a": "0. Разликата е -3, а Math.max(-3, 0) връща 0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва поле. Изтрий quantity: 1, от реда за баницата. Съобщението съдържа:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2741: Property 'quantity' is missing in type ...\nbut required in type 'Item'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни полето. Всеки Item трябва да има всички задължителни полета.\nГрешка 2: сгрешено име. Напиши item.qty вместо item.quantity в lineTotal:"
+    },
+    {
+     "type": "code",
+     "text": "error TS2339: Property 'qty' does not exist on type 'Item'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: ползвай точното име от interface.\nГрешка 3: текст вместо число. Редът const x: number = total.toFixed(2); дава TS2322, защото toFixed връща string. Оправяне: смятай с числа и превръщай в текст само при печатане. Ако числото идва като текст, например от форма, първо го превърни с Number(...) и провери с Number.isNaN.\nГрешка 4: виждаш стар или грешен резултат. node изпълнява barche.js, а не barche.ts. След всяка промяна запази файла и компилирай наново. При грешка в типовете tsc по подразбиране пак записва barche.js, затова първо чети терминала.\nГрешка 5: в папката има tsconfig.json и новите версии на tsc отказват име на файл в командата (TS5112). За това упражнение работи в папка без такъв файл."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Компилацията показва грешка, но node barche.js все пак работи. Защо?",
+       "a": "По подразбиране tsc записва JavaScript и при грешка в типовете. Програмата може да тръгне, но грешката трябва да се оправи."
+      },
+      {
+       "q": "Защо е полезно orderTotal да приема Item[], а не any?",
+       "a": "С Item[] компилаторът проверява имената на полетата и типовете им. С any грешка като item.qty минава и сумата става NaN."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Разшири barche.ts за около 10 минути. Добави \"dessert\" към типа Kind и нов ред в order: Торта, цена 3, брой 2. Напиши функция countByKind(items: Item[], kind: Kind): number, която събира броя (quantity) на всички редове от даден вид. Отпечатай резултата за \"drink\" (трябва да е 5) и за \"dessert\" (трябва да е 2)."
+}

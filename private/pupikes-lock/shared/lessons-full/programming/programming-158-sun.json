@@ -1,0 +1,216 @@
+{
+ "id": "programming-158-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 до 3: за загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Прави всяка задача в отделен файл: z1.ts, z2.ts и така нататък, в папка с инсталиран TypeScript и без tsconfig.json. Компилирай и пускай с тези команди, като сменяш номера:"
+    },
+    {
+     "type": "code",
+     "text": "npx tsc --strict --target es2020 z1.ts\nnode z1.js"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: средна температура.\nНапиши функция average, която приема масив с температури и връща средната стойност. При празен масив връща 0. Провери с [18, 21, 24] и с [].\nПодсказка: събери числата с for…of и раздели на temps.length. Първо провери дали дължината е 0, защото 0 / 0 дава NaN.\n\nЗадача 2: минути от два формата.\nФункцията toMinutes приема или число минути (75), или текст във вид часове:минути (\"1:30\"). Винаги връща число минути.\nПодсказка: typeof разделя двата случая. Методът split(\":\") реже текста на части.\n\nЗадача 3: карта на играч.\nОпиши играч с прякор, точки и отбор, който не е задължителен. Функцията playerCard връща текст като \"Мими (Лъвове): 40 т.\". Без отбор пише \"без отбор\".\nПодсказка: полето по избор се отбелязва с ?. Провери дали е undefined."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Напиши типа на всеки параметър и на всеки резултат.",
+      "Пусни кода и сравни изхода с примерите в условието.",
+      "Чак след това отвори решенията на следващия екран."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой тип ще има параметърът на toMinutes?",
+       "a": "number | string, защото са позволени точно тези два вида стойности."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1, файл z1.ts:"
+    },
+    {
+     "type": "code",
+     "text": "function average(temps: number[]): number {\n  if (temps.length === 0) {\n    return 0;\n  }\n  let sum = 0;\n  for (const t of temps) {\n    sum += t;\n  }\n  return sum / temps.length;\n}\n\nconsole.log(average([18, 21, 24]));\nconsole.log(average([]));"
+    },
+    {
+     "type": "code",
+     "text": "21\n0"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за празен масив е най-отгоре и спира функцията веднага. Иначе цикълът събира числата и делим сбора на броя им: 63 / 3 = 21.\n\nЗадача 2, файл z2.ts:"
+    },
+    {
+     "type": "code",
+     "text": "function toMinutes(value: number | string): number {\n  if (typeof value === \"number\") {\n    return value;\n  }\n  const parts = value.split(\":\");\n  return Number(parts[0]) * 60 + Number(parts[1]);\n}\n\nconsole.log(toMinutes(75));\nconsole.log(toMinutes(\"1:30\"));"
+    },
+    {
+     "type": "code",
+     "text": "75\n90"
+    },
+    {
+     "type": "text",
+     "text": "След if остава само string, затова split е позволен. \"1:30\" става [\"1\", \"30\"], а сметката е 1 * 60 + 30. Функцията приема, че текстът е в правилния формат.\nОпит: изтрий целия if. Компилаторът пише: Property 'split' does not exist on type 'string | number'.\n\nЗадача 3, файл z3.ts:"
+    },
+    {
+     "type": "code",
+     "text": "interface Player {\n  nick: string;\n  points: number;\n  team?: string;\n}\n\nfunction playerCard(player: Player): string {\n  let teamText = \"без отбор\";\n  if (player.team !== undefined) {\n    teamText = player.team;\n  }\n  return `${player.nick} (${teamText}): ${player.points} т.`;\n}\n\nconsole.log(playerCard({ nick: \"Мими\", points: 40, team: \"Лъвове\" }));\nconsole.log(playerCard({ nick: \"Боби\", points: 25 }));"
+    },
+    {
+     "type": "code",
+     "text": "Мими (Лъвове): 40 т.\nБоби (без отбор): 25 т."
+    },
+    {
+     "type": "text",
+     "text": "Въпросителният знак позволява обект без team. Тогава стойността е undefined и остава текстът по подразбиране."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4 до 7: по-трудните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: търсене на книга.\nОпиши книга с title, pages и taken (дали е заета). Функцията bookInfo приема масив от книги и заглавие. Връща \"Няма такава книга\", съобщение, че е заета, или че е свободна, с броя страници.\nПодсказка: find връща намерения елемент или undefined. Провери за undefined, преди да четеш полета.\n\nЗадача 5: възраст от неизвестни данни.\nФункцията readAge приема unknown. Приема число или текст с число и връща цяло число от 0 до 120. Във всички други случаи връща null.\nПодсказка: типът на резултата е number | null. Празният текст е капан, защото Number(\"\") дава 0. Number.isInteger проверява дали числото е цяло.\n\nЗадача 6: събития в чат.\nИма три вида събития: текст (author, text), снимка (author, file) и влизане (user). Функцията preview прави по един ред за всяко. Пропуснат вид трябва да дава грешка при компилация.\nПодсказка: общо поле kind, switch по него и assertNever в default.\n\nЗадача 7: шкафчета в клуба.\nШкафчето е свободно (state, num) или заето (state, num, owner). Напиши take, която дава свободно шкафче на човек, а заетото оставя както си е. Напиши release, която освобождава, и info, която описва шкафчето с текст.\nПодсказка: функциите връщат Locker. Проверявай state, преди да четеш owner."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 5 параметърът е unknown, а не any?",
+       "a": "При unknown компилаторът не позволява да ползваш стойността без проверка. При any пропусната проверка минава незабелязано."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4 до 7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4, файл z4.ts:"
+    },
+    {
+     "type": "code",
+     "text": "interface Book { title: string; pages: number; taken: boolean; }\n\nconst books: Book[] = [\n  { title: \"Роботи\", pages: 120, taken: false },\n  { title: \"Космос\", pages: 200, taken: true }\n];\n\nfunction bookInfo(list: Book[], title: string): string {\n  const book = list.find((b) => b.title === title);\n  if (book === undefined) {\n    return \"Няма такава книга\";\n  }\n  if (book.taken) {\n    return `${book.title}: заета`;\n  }\n  return `${book.title}: свободна, ${book.pages} стр.`;\n}\n\nconsole.log(bookInfo(books, \"Роботи\"));\nconsole.log(bookInfo(books, \"Космос\"));\nconsole.log(bookInfo(books, \"Море\"));"
+    },
+    {
+     "type": "code",
+     "text": "Роботи: свободна, 120 стр.\nКосмос: заета\nНяма такава книга"
+    },
+    {
+     "type": "text",
+     "text": "find минава по масива и сравнява заглавията. Първият if маха възможността undefined. Без него излиза: error TS18048: 'book' is possibly 'undefined'.\n\nЗадача 5, файл z5.ts:"
+    },
+    {
+     "type": "code",
+     "text": "function readAge(input: unknown): number | null {\n  let age: number;\n  if (typeof input === \"number\") {\n    age = input;\n  } else if (typeof input === \"string\" && input.trim() !== \"\") {\n    age = Number(input);\n  } else {\n    return null;\n  }\n  if (!Number.isInteger(age) || age < 0 || age > 120) {\n    return null;\n  }\n  return age;\n}\n\nconsole.log(readAge(15), readAge(\"16\"));\nconsole.log(readAge(\"\"), readAge(\"десет\"), readAge(true));"
+    },
+    {
+     "type": "code",
+     "text": "15 16\nnull null null"
+    },
+    {
+     "type": "text",
+     "text": "Първата част стига до число или спира с null. trim маха интервалите, за да не мине празен текст. Втората проверка отхвърля NaN, дробни числа и числа извън границите.\n\nЗадача 6, файл z6.ts:"
+    },
+    {
+     "type": "code",
+     "text": "type ChatEvent =\n  | { kind: \"text\"; author: string; text: string }\n  | { kind: \"photo\"; author: string; file: string }\n  | { kind: \"join\"; user: string };\n\nfunction assertNever(x: never): never {\n  throw new Error(\"Непознато събитие: \" + JSON.stringify(x));\n}\n\nfunction preview(e: ChatEvent): string {\n  switch (e.kind) {\n    case \"text\": return `${e.author}: ${e.text}`;\n    case \"photo\": return `${e.author} прати снимка ${e.file}`;\n    case \"join\": return `${e.user} влезе в чата`;\n    default: return assertNever(e);\n  }\n}\n\nconsole.log(preview({ kind: \"join\", user: \"Ани\" }));\nconsole.log(preview({ kind: \"text\", author: \"Ани\", text: \"Здравей\" }));\nconsole.log(preview({ kind: \"photo\", author: \"Ани\", file: \"cat.png\" }));"
+    },
+    {
+     "type": "code",
+     "text": "Ани влезе в чата\nАни: Здравей\nАни прати снимка cat.png"
+    },
+    {
+     "type": "text",
+     "text": "Във всеки case компилаторът знае точните полета. Ако добавиш четвърти вид без case, assertNever(e) дава грешка.\n\nЗадача 7, файл z7.ts. Двата блока са един файл:"
+    },
+    {
+     "type": "code",
+     "text": "type Locker =\n  | { state: \"free\"; num: number }\n  | { state: \"busy\"; num: number; owner: string };\n\nfunction take(locker: Locker, owner: string): Locker {\n  if (locker.state === \"busy\") {\n    return locker;\n  }\n  return { state: \"busy\", num: locker.num, owner: owner };\n}\n\nfunction release(locker: Locker): Locker {\n  return { state: \"free\", num: locker.num };\n}\n\nfunction info(locker: Locker): string {\n  if (locker.state === \"free\") {\n    return `Шкаф ${locker.num}: свободен`;\n  }\n  return `Шкаф ${locker.num}: зает от ${locker.owner}`;\n}"
+    },
+    {
+     "type": "code",
+     "text": "const first: Locker = { state: \"free\", num: 7 };\nconst second = take(first, \"Мими\");\nconst third = take(second, \"Боби\");\n\nconsole.log(info(first));\nconsole.log(info(second));\nconsole.log(info(third));\nconsole.log(info(release(third)));"
+    },
+    {
+     "type": "code",
+     "text": "Шкаф 7: свободен\nШкаф 7: зает от Мими\nШкаф 7: зает от Мими\nШкаф 7: свободен"
+    },
+    {
+     "type": "text",
+     "text": "Функциите не променят стария обект, а връщат резултат. Затова first остава свободен. Боби не получава шкафчето, защото то вече е заето. Ако в info прочетеш locker.owner преди проверката, излиза: Property 'owner' does not exist on type 'Locker'."
+    }
+   ]
+  },
+  {
+   "title": "Бърз преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини по въпросите и отговаряй на глас, преди да отвориш отговора. Ако някой те затрудни, върни се към задачата за него и смени нещо в кода. Компилирай и прочети какво пише компилаторът. Така се вижда кое правило пази всяка проверка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Масив и празен случай: задача 1.",
+      "Union и typeof: задача 2.",
+      "Поле по избор и undefined: задачи 3 и 4.",
+      "unknown и null: задача 5.",
+      "Discriminated union: задачи 6 и 7."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво означава number[]?",
+       "a": "Масив, в който всички елементи са числа. Опит да добавиш текст с push дава грешка при компилация."
+      },
+      {
+       "q": "Какво значи team?: string?",
+       "a": "Полето може да липсва. Когато го четеш, стойността е string или undefined."
+      },
+      {
+       "q": "Какво връща find, ако няма съвпадение?",
+       "a": "undefined. Затова при строга проверка трябва if, преди да четеш полета от резултата."
+      },
+      {
+       "q": "Защо readAge(\"\") нуждае от отделна проверка?",
+       "a": "Number(\"\") дава 0, а 0 е в позволените граници. Без проверката празно поле ще мине за възраст 0."
+      },
+      {
+       "q": "Кое поле е етикетът в Locker?",
+       "a": "state. Стойността му \"free\" или \"busy\" казва дали има поле owner."
+      },
+      {
+       "q": "Кога assertNever дава грешка при компилация?",
+       "a": "Когато някой вариант на union типа не е обработен и стига до default."
+      },
+      {
+       "q": "Проверяват ли типовете данните, докато програмата върви?",
+       "a": "Не. Анотациите се премахват при компилацията. Данните отвън се проверяват с обикновен код, както в задача 5."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "За около 10 минути направи файл bileti.ts. Опиши тип Ticket като discriminated union с поле kind: \"child\", \"adult\" и \"group\" (с поле people: number). Напиши функция price(ticket: Ticket): number: детски билет е 3 €, за възрастен е 6 €, а за група е по 5 € на човек. Ползвай switch и assertNever. Направи масив с детски билет, билет за възрастен и група от 4 души, събери цените и отпечатай сбора. Трябва да излезе 29."
+}

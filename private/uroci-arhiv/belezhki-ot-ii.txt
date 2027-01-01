@@ -382,3 +382,4 @@ programming-180 стр. 7: добавена подтема: Идемпотент
 programming-180 стр. 11: добавена подтема: Deny by Default
 programming-180 стр. 13: добавена подтема: Разлика между IDOR, XSS, CORS и CSRF
 programming-180 стр. 13: добавена подтема: Практическо приложение на Deny by Default в логиката за проверка на права
+programming-181 стр. 15: добавена подтема: Проверка на разбирането: SQL Injection и XSS

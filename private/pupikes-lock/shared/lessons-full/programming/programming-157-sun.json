@@ -1,0 +1,188 @@
+{
+ "id": "programming-157-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: функции, числа и масиви",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка practice без tsconfig.json. За всяка задача ползвай отделен файл: z1.ts, z2.ts и така нататък. Компилирай и пускай така (тук за първата задача):"
+    },
+    {
+     "type": "code",
+     "text": "tsc --pretty false z1.ts\nnode z1.js"
+    },
+    {
+     "type": "text",
+     "text": "Първо прочети условието и опитай. Подсказката е за момента, в който не знаеш как да продължиш. Решенията са на следващия екран.\nЗадача 1: градуси. Напиши функция toFahrenheit, която приема градуси по Целзий и връща градуси по Фаренхайт. Формулата е: целзий × 9 / 5 + 32. Стойността \"20\" идва от поле във форма, тоест е текст. Покажи резултата за нея и за 0.\nПодсказка: превърни текста в число, преди да го подадеш.\nЗадача 2: минал ли е тестът. Напиши функция isPassing, която приема точки и връща true при поне 50 точки, иначе false. Провери я със 72, 50 и 49.\nПодсказка: сравнението вече дава boolean, не ти трябва if.\nЗадача 3: средна стойност. Напиши функция average, която приема масив от числа и връща средното им. За празен масив да връща 0. Провери с [4, 5, 6] и с [].\nПодсказка: първо провери values.length, после събирай с цикъл.\nЗадача 4: най-дългата дума. Напиши функция longest, която приема масив от думи и връща най-дългата. Провери с \"код\", \"компилатор\" и \"тип\".\nПодсказка: започни с празен текст и го заменяй, когато срещнеш по-дълга дума."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1."
+    },
+    {
+     "type": "code",
+     "text": "function toFahrenheit(celsius: number): number {\n  return celsius * 9 / 5 + 32;\n}\n\nconst fieldValue = \"20\";\nconsole.log(toFahrenheit(Number(fieldValue)));\nconsole.log(toFahrenheit(0));"
+    },
+    {
+     "type": "code",
+     "text": "68\n32"
+    },
+    {
+     "type": "text",
+     "text": "Number(fieldValue) прави от текста \"20\" числото 20. Опитай да махнеш Number( и едната скоба. Получаваш:"
+    },
+    {
+     "type": "code",
+     "text": "z1.ts(6,26): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."
+    },
+    {
+     "type": "text",
+     "text": "Върни превръщането. Задача 2."
+    },
+    {
+     "type": "code",
+     "text": "function isPassing(points: number): boolean {\n  return points >= 50;\n}\n\nconsole.log(isPassing(72));\nconsole.log(isPassing(50));\nconsole.log(isPassing(49));"
+    },
+    {
+     "type": "code",
+     "text": "true\ntrue\nfalse"
+    },
+    {
+     "type": "text",
+     "text": "Знакът >= включва и самите 50 точки. Пробата с 50 и 49 проверява точно границата. Задача 3."
+    },
+    {
+     "type": "code",
+     "text": "function average(values: number[]): number {\n  if (values.length === 0) {\n    return 0;\n  }\n  let sum = 0;\n  for (const value of values) {\n    sum += value;\n  }\n  return sum / values.length;\n}\n\nconsole.log(average([4, 5, 6]));\nconsole.log(average([]));"
+    },
+    {
+     "type": "code",
+     "text": "5\n0"
+    },
+    {
+     "type": "text",
+     "text": "Без първата проверка празният масив дава 0 / 0, тоест NaN. Типовете пак са верни, затова tsc не би предупредил. Задача 4."
+    },
+    {
+     "type": "code",
+     "text": "function longest(words: string[]): string {\n  let best = \"\";\n  for (const word of words) {\n    if (word.length > best.length) {\n      best = word;\n    }\n  }\n  return best;\n}\n\nconsole.log(longest([\"код\", \"компилатор\", \"тип\"]));"
+    },
+    {
+     "type": "code",
+     "text": "компилатор"
+    },
+    {
+     "type": "text",
+     "text": "best пази най-дългата дума до момента. При две еднакво дълги остава първата, защото условието е със знак >, а не >=. За празен масив функцията връща празен текст."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: обекти и интерфейси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Следващите три задачи искат интерфейс. Първо опиши данните, после пиши функцията. Така редакторът ще ти подсказва полетата, докато пишеш.\nЗадача 5: непрочетени страници. Книгата има title (текст), pages (число) и read (прочетена ли е: true или false). Напиши функция unreadPages, която приема масив от книги и връща общия брой страници на непрочетените. Данни за проверка: „Алгоритми“, 320 страници, непрочетена; „Мрежи“, 210, прочетена; „Бази данни“, 150, непрочетена.\nПодсказка: в цикъла добавяй страниците само когато !book.read е вярно.\nЗадача 6: ред за класацията. Играчът има nick и score, а team е по избор. Напиши функция playerLine, която връща текст. С отбор той изглежда така: Луна (Сини): 40 т. Без отбор е: Вихър: 55 т. Покажи и двамата с цикъл.\nПодсказка: провери дали player.team е undefined и върни различен текст.\nЗадача 7: продажба на билет. Билетът има seat (текст) и state, който е само \"free\" или \"sold\". Напиши функция sell. Ако мястото е свободно, тя го отбелязва като продадено и връща true. Ако вече е продадено, връща false. Извикай я два пъти за един и същ билет и накрая покажи state.\nПодсказка: първо обработи случая, в който мястото е заето, и излез с return."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5."
+    },
+    {
+     "type": "code",
+     "text": "interface Book {\n  title: string;\n  pages: number;\n  read: boolean;\n}\n\nfunction unreadPages(books: Book[]): number {\n  let sum = 0;\n  for (const book of books) {\n    if (!book.read) sum += book.pages;\n  }\n  return sum;\n}\n\nconst shelf: Book[] = [\n  { title: \"Алгоритми\", pages: 320, read: false },\n  { title: \"Мрежи\", pages: 210, read: true },\n  { title: \"Бази данни\", pages: 150, read: false },\n];\n\nconsole.log(unreadPages(shelf));"
+    },
+    {
+     "type": "code",
+     "text": "470"
+    },
+    {
+     "type": "text",
+     "text": "Знакът ! обръща true във false и обратно. Затова се броят само непрочетените: 320 + 150 = 470. Ако забравиш read в някоя книга, tsc показва грешка TS2741. Задача 6."
+    },
+    {
+     "type": "code",
+     "text": "interface Player {\n  nick: string;\n  score: number;\n  team?: string;\n}\n\nfunction playerLine(player: Player): string {\n  if (player.team === undefined) {\n    return `${player.nick}: ${player.score} т.`;\n  }\n  return `${player.nick} (${player.team}): ${player.score} т.`;\n}\n\nconst players: Player[] = [\n  { nick: \"Луна\", score: 40, team: \"Сини\" },\n  { nick: \"Вихър\", score: 55 },\n];\n\nfor (const player of players) {\n  console.log(playerLine(player));\n}"
+    },
+    {
+     "type": "code",
+     "text": "Луна (Сини): 40 т.\nВихър: 55 т."
+    },
+    {
+     "type": "text",
+     "text": "Без проверката вторият ред щеше да съдържа „(undefined)“. Компилаторът позволява undefined да се вмъкне в текст, затова за това трябва да внимаваш ти. Задача 7."
+    },
+    {
+     "type": "code",
+     "text": "interface Ticket {\n  seat: string;\n  state: \"free\" | \"sold\";\n}\n\nfunction sell(ticket: Ticket): boolean {\n  if (ticket.state === \"sold\") {\n    return false;\n  }\n  ticket.state = \"sold\";\n  return true;\n}\n\nconst first: Ticket = { seat: \"A1\", state: \"free\" };\nconsole.log(sell(first));\nconsole.log(sell(first));\nconsole.log(first.state);"
+    },
+    {
+     "type": "code",
+     "text": "true\nfalse\nsold"
+    },
+    {
+     "type": "text",
+     "text": "Функцията получава самия обект, а не копие. Затова промяната на state се вижда и след извикването. Вторият опит за продажба връща false. Опитай да напишеш ticket.state = \"used\"; вътре във функцията, на мястото на \"sold\". tsc ще каже, че \"used\" не е сред позволените стойности. Върни \"sold\"."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после сравни. Ако някой отговор те изненада, отвори съответния файл, промени го и виж какво казва tsc."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща сравнението points >= 50 и какъв е типът му?",
+       "a": "Връща true или false, тоест boolean. Затова може направо да стои след return."
+      },
+      {
+       "q": "Защо в average проверяваме за празен масив, след като типовете са верни?",
+       "a": "Празният масив е позволен за number[]. Без проверката се смята 0 / 0 и излиза NaN."
+      },
+      {
+       "q": "Какво значи string[] в параметъра на longest?",
+       "a": "Масив, в който всеки елемент е текст. Число в него дава грешка при компилиране."
+      },
+      {
+       "q": "Кое поле в Player може да липсва и как личи това?",
+       "a": "team. Въпросителният знак след името го прави поле по избор."
+      },
+      {
+       "q": "Какво става, ако в масив от тип Book[] напишеш pages: \"320\"?",
+       "a": "tsc показва грешка TS2322: string не може да се присвои на number. Махаш кавичките."
+      },
+      {
+       "q": "Защо state е \"free\" | \"sold\", а не string?",
+       "a": "С string минава всеки текст, включително сгрешен. Със списъка компилаторът приема само двете стойности."
+      },
+      {
+       "q": "Защо Number(fieldValue) стои преди извикването на toFahrenheit?",
+       "a": "Функцията очаква number, а стойността от формата е текст. Number я превръща в число."
+      },
+      {
+       "q": "tsc показва грешка, но .js файлът се е появил. Какво правиш?",
+       "a": "Поправяш .ts файла и компилираш пак. Пускаш .js едва когато tsc не пише нищо."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В нов файл shop.ts опиши интерфейс Product с полета title (текст), price (число) и inStock (boolean). Направи масив с три продукта. Напиши функция available, която приема масива и връща нов масив само с наличните. Покажи заглавието и цената на всеки от тях. Накрая нарочно напиши price в кавички, прочети грешката и я поправи."
+}
