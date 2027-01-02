@@ -43,12 +43,12 @@
     },
     {
      "type": "text",
-     "text": "Честата грешка при първото генериране на миграция е празният файл. Пуснеш командата alembic revision --autogenerate -m \"Init\", но в новия файл функциите upgrade и downgrade са празни. Това означава, че Alembic не е намерил разлика между текущата база данни и моделите ти. Причината обикновено е, че Alembic не вижда твоите класове.\n\nЗа да се случи това, трябва да имаш дефиниран модел, но той да не е свързан с метаданните, които Alembic чете. В нашия случай, ако имаш клас Reservation в models.py, но в alembic/env.py не импортираш Base.metadata от този файл, Alembic ще мисли, че няма дефинирани таблици. Тогава autogenerate няма какво да сравни и ще генерира празен скрипт. Това е тиха грешка, защото командата завършва успешно, но резултатът е нулев.",
+     "text": "Честата грешка при първото генериране на миграция е празният файл. Пуснеш командата alembic revision --autogenerate -m \"Init\", но в новия файл функциите upgrade и downgrade са празни. Това означава, че Alembic не е намерил разлика между текущата база данни и моделите ти. Причината обикновено е, че Alembic не вижда твоите класове.\n\nЗа да се случи това, трябва да имаш дефиниран модел, но той да не е свързан с метаданните, които Alembic чете. В нашия случай, ако имаш клас Reservation в models.py, но в alembic/env.py не импортираш Base.metadata от този файл, Alembic ще мисли, че няма дефинирани таблици. Тогава при target_metadata = None autogenerate спира с грешка и не генерира скрипт.",
      "more": 2
     },
     {
      "type": "code",
-     "text": "alembic revision --autogenerate -m \"Create reservations\"\n# Изход: INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\n# INFO  [alembic.runtime.migration] Will assume transactional DDL.\n# INFO  [alembic.autogenerate.compare] No changes in context detected.",
+     "text": "alembic revision --autogenerate -m \"Create reservations\"\n# Изход: INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\n# INFO  [alembic.runtime.migration] Will assume transactional DDL.\n#   Generating alembic/versions/<rev>_create_reservations.py ...  done",
      "more": 2
     },
     {
@@ -80,7 +80,7 @@
     },
     {
      "type": "code",
-     "text": "CREATE TABLE users (\n    id SERIAL PRIMARY KEY,\n    username VARCHAR(255) UNIQUE NOT NULL,\n    email VARCHAR(255) NOT NULL\n);"
+     "text": "CREATE TABLE users (\n    id SERIAL PRIMARY KEY,\n    username VARCHAR UNIQUE NOT NULL,\n    email VARCHAR NOT NULL\n);"
     },
     {
      "type": "diagram",
@@ -184,7 +184,7 @@
     },
     {
      "type": "text",
-     "text": "Честата грешка при промяна на името на колона е, че Alembic генерира две отделни операции: изтриване на старата и създаване на новата. Това води до загуба на данните в тази колона, ако не се внимава. Да кажем, че имаш модел User с поле username. Решаваш да го преименуваш на login. Променяш кода в models.py. Пуснеш alembic revision --autogenerate -m \"Rename username to login\". В генерирания файл ще видиш op.drop_column('users', 'username') и op.add_column('users', sa.Column('login', sa.String(), nullable=False)). Ако приложиш тази миграция директно, всички съществуващи потребители ще загубят своите имена, защото колоната е изтривана, а новата е празна.\n\nЗа да избегнеш това, трябва да използваш функцията op.alter_column. Тя позволява да преименуваш колоната на място, запазвайки данните. В реда на кода в миграционния файл, замени двете команди с една: op.alter_column('users', 'username', new_column_name='login'). Така базата данни просто преименува колоната, без да я изтрива и без да създава нова. Данните остават на мястото си. Това е критично за производствени бази данни, където данните са ценни.\n\nДруга ситуация е промяната на типа на данните. Ако сменяш String на Integer, Alembic може да генерира drop и add. В PostgreSQL това е безопасно, ако данните са съвместими, но в други СУБД може да падне. Винаги проверявай дали промяната на типа е обратима и дали данните не се губят. Ако промяната е сложна, по-добре е да създадеш нова колона, копираш данните, изтриваш старата и преименуваш новата. Това е по-сигурно, но изисква повече стъпки.",
+     "text": "Честата грешка при промяна на името на колона е, че Alembic генерира две отделни операции: изтриване на старата и създаване на новата. Това води до загуба на данните в тази колона, ако не се внимава. Да кажем, че имаш модел User с поле username. Решаваш да го преименуваш на login. Променяш кода в models.py. Пуснеш alembic revision --autogenerate -m \"Rename username to login\". В генерирания файл ще видиш op.drop_column('users', 'username') и op.add_column('users', sa.Column('login', sa.String(), nullable=False)). При съществуващи редове тази миграция ще се провали, защото login е NOT NULL без стойност по подразбиране. Ако беше nullable, имената щяха да се загубят.\n\nЗа да избегнеш това, трябва да използваш функцията op.alter_column. Тя позволява да преименуваш колоната на място, запазвайки данните. В реда на кода в миграционния файл, замени двете команди с една: op.alter_column('users', 'username', new_column_name='login'). Така базата данни просто преименува колоната, без да я изтрива и без да създава нова. Данните остават на мястото си. Това е критично за производствени бази данни, където данните са ценни.\n\nДруга ситуация е промяната на типа на данните. Ако сменяш String на Integer, Alembic генерира alter_column. В PostgreSQL обикновено трябва да добавиш postgresql_using, за да се преобразуват данните. Винаги проверявай дали промяната на типа е обратима и дали данните не се губят. Ако промяната е сложна, по-добре е да създадеш нова колона, копираш данните, изтриваш старата и преименуваш новата. Това е по-сигурно, но изисква повече стъпки.",
      "more": 2
     },
     {
@@ -269,7 +269,7 @@
     },
     {
      "type": "text",
-     "text": "Да разгледаме конкретен сценарий с две паралелни транзакции в PostgreSQL. Имаме таблица accounts с ред, където account_id е 1 и balance е 100. Отвори два терминала и свържи се с базата данни. В първия терминал започни транзакция с BEGIN. Изпълни SELECT balance FROM accounts WHERE id = 1. Получаваш 100. Сега, без да затваряш тази транзакция, отвори втория терминал. Там също стартираш транзакция с BEGIN. Изпълни UPDATE accounts SET balance = 50 WHERE id = 1. После COMMIT. Върни се в първия терминал и изпълни отново SELECT balance FROM accounts WHERE id = 1. Ако използваш Read Committed, ще видиш 50. Това е non-repeatable read. Първото четене даде 100, второто – 50, въпреки че транзакцията не е променяла нищо сама.\n\nАко искаш да избегнеш това, трябва да промениш нивото на изолация. В PostgreSQL можеш да го зададш при стартиране на транзакцията. Използвай SET TRANSACTION ISOLATION LEVEL REPEATABLE READ. Сега повтори опита. В първия терминал: BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ; SELECT balance FROM accounts WHERE id = 1; Получаваш 100. Във втория терминал: BEGIN; UPDATE accounts SET balance = 50 WHERE id = 1; COMMIT. Върни се в първия: SELECT balance FROM accounts WHERE id = 1; Сега пак виждаш 100. Транзакцията „замръзна“ в състоянието от момента на началото си. Това е Repeatable Read. Но внимавай: ако в първия терминал опиташ да направиш UPDATE, той ще чака, докато вторият терминал не завърши. Ако вторият е commit-нал, първият ще получи грешка за конфликт при commit. Това е цената на по-високата сигурност.\n\nЧеста грешка е да мислиш, че Read Committed е „достатъчно“ за всички случаи. В банковата система, където балансът се променя често, non-repeatable read може да доведе до грешни изчисления. Ако приложението прочете баланса, изчисли такса и после запише новия баланс, а между четенето и записването друг процес промени баланса, резултатът ще е грешен. За такива критични операции използвай Serializable или Repeatable Read с внимателна обработка на блокирането. За обикновени уеб приложения, където четенето е по-често от писането, Read Committed е баланс между производителност и сигурност.",
+     "text": "Да разгледаме конкретен сценарий с две паралелни транзакции в PostgreSQL. Имаме таблица accounts с ред, където account_id е 1 и balance е 100. Отвори два терминала и свържи се с базата данни. В първия терминал започни транзакция с BEGIN. Изпълни SELECT balance FROM accounts WHERE id = 1. Получаваш 100. Сега, без да затваряш тази транзакция, отвори втория терминал. Там също стартираш транзакция с BEGIN. Изпълни UPDATE accounts SET balance = 50 WHERE id = 1. После COMMIT. Върни се в първия терминал и изпълни отново SELECT balance FROM accounts WHERE id = 1. Ако използваш Read Committed, ще видиш 50. Това е non-repeatable read. Първото четене даде 100, второто – 50, въпреки че транзакцията не е променяла нищо сама.\n\nАко искаш да избегнеш това, трябва да промениш нивото на изолация. В PostgreSQL можеш да го зададш при стартиране на транзакцията. Използвай SET TRANSACTION ISOLATION LEVEL REPEATABLE READ. Сега повтори опита. В първия терминал: BEGIN; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ; SELECT balance FROM accounts WHERE id = 1; Получаваш 100. Във втория терминал: BEGIN; UPDATE accounts SET balance = 50 WHERE id = 1; COMMIT. Върни се в първия: SELECT balance FROM accounts WHERE id = 1; Сега пак виждаш 100. Транзакцията „замръзна“ в състоянието от момента на началото си. Това е Repeatable Read. Но внимавай: ако в първия терминал опиташ да направиш UPDATE на същия ред, след като вторият е commit-нал, веднага ще получиш грешка за конфликт при самия UPDATE. Това е цената на по-високата сигурност.\n\nЧеста грешка е да мислиш, че Read Committed е „достатъчно“ за всички случаи. В банковата система, където балансът се променя често, non-repeatable read може да доведе до грешни изчисления. Ако приложението прочете баланса, изчисли такса и после запише новия баланс, а между четенето и записването друг процес промени баланса, резултатът ще е грешен. За такива критични операции използвай Serializable или Repeatable Read с внимателна обработка на блокирането. За обикновени уеб приложения, където четенето е по-често от писането, Read Committed е баланс между производителност и сигурност.",
      "more": 2
     }
    ]
@@ -291,7 +291,7 @@
      "type": "bullets",
      "items": [
       "200 OK: Заявката е успешна и отговорът съдържа данните.",
-      "201 Created: Нов ресурс е успешно създаден. Използва се само за POST заявки.",
+      "201 Created: Нов ресурс е успешно създаден. Най-често се използва при POST, но и при PUT, който създава ресурс.",
       "400 Bad Request: Клиентът е изпратил невалидни данни или липсват задължителни полета.",
       "404 Not Found: Ресурсът с дадения ID не съществува в базата данни.",
       "500 Internal Server Error: Сървърът е срещнал неочаквана грешка в кода."
@@ -328,7 +328,7 @@
     },
     {
      "type": "text",
-     "text": "Ако изпратиш заявка с guests: 0, отговорът ще бъде 400 Bad Request със съобщение \"Гостите трябва да са повече от 0\". Ако изпратиш guests: 5, отговорът ще бъде 201 Created с обекта {\"id\": 1, \"date\": \"2025-12-31\", \"guests\": 5}. Това е правилното поведение. Клиентът получава ясен сигнал за резултата от операцията.\n\nПровери как изглежда отговорът в браузъра или в curl. При 201 Created, заглавието на отговора ще съдържа status: 201. При 400 Bad Request, ще съдържа status: 400. Това е критично за автоматизираните тестове. Тестът трябва да проверява не само съдържанието, но и статусния код. Ако тестът очаква 200, а ти връщаш 201, тестът ще падне, дори ако данните са верни. Затова винаги дефинирай очаквания статусен код в тестовете си.",
+     "text": "Ако изпратиш заявка с guests: 0, отговорът ще бъде 400 Bad Request със съобщение \"Гостите трябва да са повече от 0\". Ако изпратиш guests: 5, отговорът ще бъде 201 Created с обекта {\"id\": 1, \"date\": \"2025-12-31\", \"guests\": 5}. Това е правилното поведение. Клиентът получава ясен сигнал за резултата от операцията.\n\nПровери как изглежда отговорът в браузъра или в curl. При 201 Created първият ред на отговора ще бъде HTTP/1.1 201 Created. При 400 Bad Request ще бъде HTTP/1.1 400 Bad Request. Това е критично за автоматизираните тестове. Тестът трябва да проверява не само съдържанието, но и статусния код. Ако тестът очаква 200, а ти връщаш 201, тестът ще падне, дори ако данните са верни. Затова винаги дефинирай очаквания статусен код в тестовете си.",
      "more": 2
     },
     {
@@ -366,7 +366,7 @@
     },
     {
      "type": "code",
-     "text": "POST /reservations\nBody: {\"date\": \"2023-01-01\", \"guests\": 2}\n\nResponse: 400 Bad Request\nBody: {\"detail\": \"Датата трябва да е в бъдещето\"}\n\n---\n\nPOST /reservations\nBody: {\"date\": \"2025-12-31\", \"guests\": 0}\n\nResponse: 400 Bad Request\nBody: {\"detail\": \"Броят на гостите трябва да е поне 1\"}\n\n---\n\nPOST /reservations\nBody: {\"date\": \"2025-12-31\", \"guests\": 5}\n\nResponse: 200 OK\nBody: {\"message\": \"Резервацията е създадена\", \"date\": \"2025-12-31\"}"
+     "text": "POST /reservations\nBody: {\"date\": \"2023-01-01\", \"guests\": 2}\n\nResponse: 400 Bad Request\nBody: {\"detail\": \"Датата трябва да е в бъдещето\"}\n\n---\n\nPOST /reservations\nBody: {\"date\": \"2025-12-31\", \"guests\": 0}\n\nResponse: 400 Bad Request\nBody: {\"detail\": \"Броят на гостите трябва да е поне 1\"}\n\n---\n\nPOST /reservations\nBody: {\"date\": \"2099-12-31\", \"guests\": 5}\n\nResponse: 200 OK\nBody: {\"message\": \"Резервацията е създадена\", \"date\": \"2099-12-31\"}"
     },
     {
      "type": "text",
@@ -524,7 +524,7 @@
     },
     {
      "type": "code",
-     "text": "def upgrade():\n    op.create_table(\n        'users',\n        sa.Column('id', sa.Integer(), nullable=False),\n        sa.Column('username', sa.String(), nullable=False),\n        sa.Column('email', sa.String(), nullable=False),\n        sa.PrimaryKeyConstraint('id')\n    )\n\ndef downgrade():\n    op.drop_table('users')"
+     "text": "def upgrade():\n    op.create_table(\n        'users',\n        sa.Column('id', sa.Integer(), nullable=False),\n        sa.Column('username', sa.String(), nullable=False),\n        sa.Column('email', sa.String(), nullable=False),\n        sa.PrimaryKeyConstraint('id'),\n        sa.UniqueConstraint('username'),\n        sa.UniqueConstraint('email')\n    )\n\ndef downgrade():\n    op.drop_table('users')"
     },
     {
      "type": "text",
@@ -554,7 +554,7 @@
     },
     {
      "type": "text",
-     "text": "След като приложиш миграцията с alembic upgrade head, естественият следващ импулс е да добавиш ново поле в модела User, например phone, и веднага да пуснеш генериране. Често обаче генерираният файл в alembic/versions е празен или съдържа само коментари. Това се случва, защото Alembic сравнява текущата схема в базата данни с модела, но ако не си импортирал правилно Base.metadata в env.py, той вижда празна схема. В такъв случай той мисли, че базата данни е в съответствие с кода, и не генерира нищо.\n\nПроверка на този проблем е лесна. Отвори генерирания файл и потърси функцията upgrade. Ако тя е празна или съдържа само pass, проблемът е в конфигурацията. Отвори alembic/env.py. Увери се, че имаш from models import Base и target_metadata = Base.metadata. Ако липсва импортирането на модела, Alembic не знае за таблицата users. Добави импорта и пусни отново командата за генериране. Сега функцията upgrade ще съдържа op.create_table или op.add_column, в зависимост от промяната.",
+     "text": "След като приложиш миграцията с alembic upgrade head, естественият следващ импулс е да добавиш ново поле в модела User, например phone, и веднага да пуснеш генериране. Често обаче генерираният файл в alembic/versions е празен или съдържа само коментари. Това се случва, защото Alembic сравнява текущата схема в базата данни с модела, но ако не си импортирал правилно Base.metadata в env.py, той вижда празна схема. Тогава обаче файлът не излиза празен: при None командата дава грешка, а при празни метаданни предлага изтриване на таблиците.\n\nПроверка на този проблем е лесна. Отвори генерирания файл и потърси функцията upgrade. Ако тя е празна или съдържа само pass, проблемът е в конфигурацията. Отвори alembic/env.py. Увери се, че имаш from models import Base и target_metadata = Base.metadata. Ако липсва импортирането на модела, Alembic не знае за таблицата users. Добави импорта и пусни отново командата за генериране. Сега функцията upgrade ще съдържа op.create_table или op.add_column, в зависимост от промяната.",
      "more": 2
     },
     {
@@ -567,7 +567,7 @@
      "items": [
       {
        "q": "Защо Alembic не генерира миграция, ако моделът е дефиниран в отделен файл?",
-       "a": "Защото env.py не знае за този модел. Трябва да импортираш Base от файла с моделите и да го зададш като target_metadata. Без това Alembic сравнява базата с празна схема."
+       "a": "Защото env.py не знае за този модел. Трябва да импортираш Base от файла с моделите и да го зададш като target_metadata. Без това, при target_metadata = None, autogenerate спира с грешка."
       }
      ],
      "more": 2
@@ -651,7 +651,7 @@
     },
     {
      "type": "code",
-     "text": "from fastapi.testclient import TestClient\nfrom main import app\n\nclient = TestClient(app)\n\ndef test_create_reservation_valid():\n    response = client.post(\"/reservations\", json={\"date\": \"2025-12-31\", \"guests\": 4})\n    assert response.status_code == 201\n    data = response.json()\n    assert data[\"guests\"] == 4\n\ndef test_create_reservation_invalid_date():\n    response = client.post(\"/reservations\", json={\"date\": \"2020-01-01\", \"guests\": 2})\n    assert response.status_code == 400\n    assert \"date\" in response.json()[\"detail\"]",
+     "text": "from fastapi.testclient import TestClient\nfrom main import app\n\nclient = TestClient(app)\n\ndef test_create_reservation_valid():\n    response = client.post(\"/reservations\", json={\"date\": \"2099-12-31\", \"guests\": 4})\n    assert response.status_code == 201\n    data = response.json()\n    assert data[\"guests\"] == 4\n\ndef test_create_reservation_invalid_date():\n    response = client.post(\"/reservations\", json={\"date\": \"2020-01-01\", \"guests\": 2})\n    assert response.status_code == 400\n    assert \"date\" in response.json()[\"detail\"]",
      "more": 2
     },
     {

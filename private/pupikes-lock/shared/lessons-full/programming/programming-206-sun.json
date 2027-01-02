@@ -1,0 +1,233 @@
+{
+ "id": "programming-206-sun",
+ "slides": [
+  {
+   "title": "Играчите в клуба: задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще работиш с таблица за играчи и точки. Остани в папката club-tasks, където вече имаш .env и db.js. Създай seed.js. Той прави таблицата наново и слага четири реда.\nВнимание: DROP TABLE изтрива таблицата players с всичко в нея. Ако в базата club вече има твоя таблица с това име, използвай друга база."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nawait db.query(\"DROP TABLE IF EXISTS players\");\nawait db.query(`\n  CREATE TABLE players (\n    id SERIAL PRIMARY KEY,\n    name TEXT NOT NULL UNIQUE,\n    city TEXT NOT NULL,\n    points INTEGER NOT NULL DEFAULT 0\n  )\n`);\nawait db.query(`\n  INSERT INTO players(name, city, points) VALUES\n  ('Ани', 'Варна', 40), ('Боби', 'Русе', 75),\n  ('Вили', 'Варна', 90), ('Гери', 'Плевен', 20)\n`);\nconsole.log(\"Заредени са 4 играчи.\");\nawait db.end();"
+    },
+    {
+     "type": "code",
+     "text": "node --env-file=.env seed.js\n\nЗаредени са 4 играчи."
+    },
+    {
+     "type": "text",
+     "text": "Тук стойностите са написани направо в SQL, защото са твои и постоянни. Всичко, което идва отвън, подаваш с параметри.\nЗа всяка задача прави отделен файл: t1.js, t2.js и така нататък. Пускаш го с node --env-file=.env и името на файла."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 1. Отпечатай всички играчи като „име — точки“, от най-много към най-малко точки. Подсказка: ORDER BY points DESC и цикъл for...of.",
+      "Задача 2. Градът идва от командния ред: node --env-file=.env t2.js Варна. Отпечатай играчите от него, подредени по точки. Ако градът липсва, покажи как се пуска файлът. Подсказка: process.argv[2] и WHERE city = $1.",
+      "Задача 3. Отпечатай колко са играчите и колко ще станат след още един. Подсказка: COUNT(*) и провери какъв тип връща."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Напиши трите файла и чак тогава отвори решенията на следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Решения: списък, град и брой",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Заявката подрежда, а JavaScript само печата."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nconst { rows } = await db.query(\n  \"SELECT name, points FROM players ORDER BY points DESC\"\n);\nfor (const p of rows) {\n  console.log(`${p.name} — ${p.points}`);\n}\nawait db.end();"
+    },
+    {
+     "type": "code",
+     "text": "Вили — 90\nБоби — 75\nАни — 40\nГери — 20"
+    },
+    {
+     "type": "text",
+     "text": "DESC значи низходящо. Всеки елемент на rows е обект със свойства name и points, защото тези колони са избрани в SELECT.\nЗадача 2. process.argv[0] е пътят до Node, [1] е пътят до файла, а [2] е първата дума след него."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nconst city = process.argv[2];\nif (!city) {\n  console.log(\"Пусни така: node --env-file=.env t2.js Варна\");\n} else {\n  const { rows } = await db.query(\n    \"SELECT name, points FROM players WHERE city = $1 ORDER BY points DESC\",\n    [city]\n  );\n  if (rows.length === 0) console.log(\"Няма играчи от този град.\");\n  for (const p of rows) console.log(`${p.name} — ${p.points}`);\n}\nawait db.end();"
+    },
+    {
+     "type": "code",
+     "text": "Вили — 90\nАни — 40"
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни с град София. Излиза „Няма играчи от този град.“. Пусни и с варна: резултатът пак е празен, защото = различава главни и малки букви.\nЗадача 3. PostgreSQL брои с тип bigint, а пакетът pg го връща като текст."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nconst { rows } = await db.query(\"SELECT COUNT(*) AS total FROM players\");\nconst total = Number(rows[0].total);\nconsole.log(`Играчи: ${total}`);\nconsole.log(`След още един: ${total + 1}`);\nawait db.end();"
+    },
+    {
+     "type": "code",
+     "text": "Играчи: 4\nСлед още един: 5"
+    },
+    {
+     "type": "text",
+     "text": "AS total дава име на колоната с броя. Опит: махни Number( ) и остави само rows[0].total. Вторият ред става „След още един: 41“, защото текст плюс число слепва двете."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: промени, търсене и API",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Преди задача 4 пусни seed.js отново, за да започнеш с чисти данни."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 4. Добави точки на играч: node --env-file=.env t4.js Ани 15. Отпечатай новия сбор. Ако няма такъв играч, кажи го. Точките трябва да са цяло число.",
+      "Подсказка за 4: UPDATE players SET points = points + $1 ... RETURNING. Провери дължината на rows.",
+      "Задача 5. Запиши нов играч: node --env-file=.env t5.js Дани Русе. Ако името е заето, отпечатай ясно съобщение вместо дълга грешка.",
+      "Подсказка за 5: колоната name е UNIQUE. Хвани грешката с try/catch и виж error.code. За повторена стойност кодът е \"23505\".",
+      "Задача 6. Търси по част от името: node --env-file=.env t6.js ер. Без значение дали буквите са главни или малки.",
+      "Подсказка за 6: ILIKE прави такова сравнение. Знакът % означава „какъвто и да е текст“ и се слага в стойността на параметъра.",
+      "Задача 7. Направи Express маршрут GET /players с два незадължителни филтъра: city и min (минимум точки). Използвай порт 3001.",
+      "Подсказка за 7: стойностите са в req.query. Условието ($1::text IS NULL OR city = $1) пропуска филтъра, когато градът е null."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задачи 4 и 5 променят данни, а 6 и 7 само четат. Преди всяка промяна си задай въпроса: кой ред ще бъде засегнат? При UPDATE отговорът е в WHERE.\nЗа задача 7 провери три адреса: без филтри, само с min и с двата филтъра заедно. Провери и min=abc. Очакваният отговор е код 400."
+    }
+   ]
+  },
+  {
+   "title": "Решения: точки и нов играч",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Първо проверяваш входа, после пускаш заявката."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nconst name = process.argv[2];\nconst extra = Number(process.argv[3]);\n\nif (!name || !Number.isInteger(extra)) {\n  console.log(\"Пример: node --env-file=.env t4.js Ани 15\");\n} else {\n  const { rows } = await db.query(\n    \"UPDATE players SET points = points + $1 WHERE name = $2 RETURNING points\",\n    [extra, name]\n  );\n  if (rows.length === 0) console.log(\"Няма такъв играч.\");\n  else console.log(`${name} вече има ${rows[0].points} точки.`);\n}\nawait db.end();"
+    },
+    {
+     "type": "code",
+     "text": "Ани вече има 55 точки."
+    },
+    {
+     "type": "text",
+     "text": "points = points + $1 смята в самата база. Така не четеш стойността отделно, преди да я запишеш.\nРедът в масива следва номерата: extra отива на мястото на $1, а name — на $2.\nЗадача 5. Базата сама пази имената да не се повтарят."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nconst [name, city] = process.argv.slice(2);\ntry {\n  if (!name || !city) {\n    console.log(\"Пример: node --env-file=.env t5.js Дани Русе\");\n  } else {\n    const { rows } = await db.query(\n      \"INSERT INTO players(name, city) VALUES ($1, $2) RETURNING id\",\n      [name, city]\n    );\n    console.log(`Добавен: ${name} (id ${rows[0].id})`);\n  }\n} catch (error) {\n  if (error.code !== \"23505\") throw error;\n  console.log(`Името ${name} е заето.`);\n} finally {\n  await db.end();\n}"
+    },
+    {
+     "type": "code",
+     "text": "Добавен: Дани (id 5)\n\n(при второ пускане)\nИмето Дани е заето."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "slice(2) — оставя само думите, които си написал след файла.",
+      "points не се подава, затова базата слага 0.",
+      "throw error — всяка друга грешка не се скрива.",
+      "finally — връзките се затварят и при успех, и при грешка."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: търсене и филтри в API",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 6. Процентите са част от стойността, а SQL текстът остава постоянен."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nconst part = process.argv[2] ?? \"\";\nconst { rows } = await db.query(\n  \"SELECT name, points FROM players WHERE name ILIKE $1 ORDER BY name\",\n  [`%${part}%`]\n);\nif (rows.length === 0) console.log(\"Няма съвпадения.\");\nfor (const p of rows) console.log(`${p.name} — ${p.points}`);\nawait db.end();"
+    },
+    {
+     "type": "code",
+     "text": "Гери — 20"
+    },
+    {
+     "type": "text",
+     "text": "Без аргумент шаблонът е %% и излизат всички. Ако потребителят напише % или _, ILIKE ги приема като специални знаци. Това променя търсенето, но не и самата заявка.\nЗадача 7. Пусни seed.js отново и запиши кода в t7.js."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\nimport { db } from \"./db.js\";\n\nconst app = express();\n\napp.get(\"/players\", async (req, res) => {\n  const city = req.query.city ?? null;\n  const min = Number(req.query.min ?? 0);\n  if (!Number.isInteger(min)) {\n    return res.status(400).json({ error: \"min трябва да е цяло число\" });\n  }\n  const { rows } = await db.query(\n    `SELECT name, city, points FROM players\n     WHERE ($1::text IS NULL OR city = $1) AND points >= $2\n     ORDER BY points DESC`,\n    [city, min]\n  );\n  res.json(rows);\n});\n\napp.listen(3001, () => console.log(\"http://localhost:3001/players\"));"
+    },
+    {
+     "type": "code",
+     "text": "Адрес: http://localhost:3001/players?city=Варна&min=50\n\n[{\"name\":\"Вили\",\"city\":\"Варна\",\"points\":90}]"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "?? null — без city в адреса параметърът става NULL в базата.",
+      "$1::text — казва на PostgreSQL какъв е типът, дори когато стойността е NULL.",
+      "OR — ако градът е NULL, първото условие е вярно за всеки ред.",
+      "?? 0 — без min минават всички, защото точките тук не са отрицателни.",
+      "Тук db.end() няма: сървърът трябва да държи връзките, докато работи."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори /players, после /players?min=50 и /players?min=abc. Очаквай 4 играчи, след това Вили и Боби, а накрая грешка."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: заявки от Node.js",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо наум, после провери."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не слепваш името от командния ред направо в SQL текста?",
+       "a": "Входът може да промени самата заявка. Това се нарича SQL инжекция. С $1 стойността пътува отделно и остава само данни."
+      },
+      {
+       "q": "Какъв тип връща pg за COUNT(*)?",
+       "a": "Текст, например \"4\". Преди да смяташ с него, го превръщаш с Number."
+      },
+      {
+       "q": "Кога викаш db.end()?",
+       "a": "В скрипт, който си върши работата и приключва. В работещ сървър не го викаш след всяка заявка, защото Pool-ът после не приема нови."
+      },
+      {
+       "q": "Какво става при UPDATE без WHERE?",
+       "a": "Променят се всички редове в таблицата."
+      },
+      {
+       "q": "Какво значи error.code \"23505\"?",
+       "a": "Нарушено е ограничение за уникалност: такава стойност вече има в колона с UNIQUE или PRIMARY KEY."
+      },
+      {
+       "q": "Подаваш [name] към заявка с $1 и $2. Какво следва?",
+       "a": "Базата отказва заявката с грешка, че са подадени 1 параметъра, а се изискват 2. Добави липсващата стойност в масива."
+      },
+      {
+       "q": "Защо задача 2 не намира „варна“, а задача 6 може да търси без значение от буквите?",
+       "a": "В задача 2 сравнението е с =, което различава главни и малки букви. Задача 6 ползва ILIKE."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши remove.js, който приема число от командния ред и изтрива всички играчи с по-малко точки от него. Използвай DELETE с WHERE points < $1 и RETURNING name. Провери дали входът е цяло число, отпечатай изтритите имена или „Никой не е изтрит.“. Пусни seed.js, после remove.js 50: трябва да изчезнат Ани и Гери."
+}

@@ -1,0 +1,275 @@
+{
+ "id": "programming-205-sat",
+ "slides": [
+  {
+   "title": "Настройките отделно от кода: начало на проекта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко: настройките (порт, ключове) стоят във файл .env. Node ги чете с --env-file и ги слага в process.env. Кодът е разделен по роли: server.js пуска сървъра, routes приема заявките, services пази логиката.\nСега ще направиш API за събитията в един клуб. Новото е файлът config.js. Само той чете настройките на сървъра и ги проверява още при пускане. Ако нещо липсва, разбираш веднага, а не при първата заявка."
+    },
+    {
+     "type": "text",
+     "text": "Отвори PowerShell. Провери версията с node -v. За --env-file трябва Node 20.6 или по-нова. После напиши командите една по една."
+    },
+    {
+     "type": "code",
+     "text": "node -v\nmkdir klub\ncd klub\nnpm init -y\nnpm install express\nmkdir routes\nmkdir services"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmkdir klub прави папка за проекта, а cd klub влиза в нея.\nnpm init -y създава package.json с готови стойности.\nnpm install express сваля Express в node_modules и го записва в package.json.\nПоследните два реда правят папките за маршрутите и за логиката.\nНакрая npm показва ред, който започва с added. Това значи, че инсталацията е минала."
+    },
+    {
+     "type": "code",
+     "text": "klub/\n├── server.js\n├── config.js\n├── routes/events.js\n├── services/events.js\n├── test.js\n├── .env\n├── .gitignore\n└── package.json"
+    }
+   ]
+  },
+  {
+   "title": "Файлът .env и проверката в config.js",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката klub създай файл .env с два реда. Не слагай интервали около знака =. Ключът е с латински букви, защото ще пътува в HTTP заглавка."
+    },
+    {
+     "type": "code",
+     "text": "PORT=3100\nAPI_KEY=tajna-123"
+    },
+    {
+     "type": "text",
+     "text": "Създай и файл .gitignore. Той казва на Git кои неща да не качва: тайните и свалените пакети."
+    },
+    {
+     "type": "code",
+     "text": ".env\nnode_modules/"
+    },
+    {
+     "type": "text",
+     "text": "Сега напиши config.js:"
+    },
+    {
+     "type": "code",
+     "text": "const port = Number(process.env.PORT || 3000);\nconst apiKey = process.env.API_KEY;\n\nif (!Number.isInteger(port) || port <= 0) {\n  throw new Error('PORT трябва да е положително цяло число');\n}\nif (!apiKey) {\n  throw new Error('Липсва API_KEY. Провери .env');\n}\n\nmodule.exports = { port, apiKey };"
+    },
+    {
+     "type": "text",
+     "text": "Ред 1: всичко в process.env е текст. Number прави от '3100' числото 3100. Ако PORT липсва, взима се 3000.\nРед 2: ключът няма стойност по подразбиране. Тайна, записана в кода, вече не е тайна.\nПървият if спира програмата, ако портът е например abc. Number('abc') дава NaN.\nВторият if спира програмата, ако ключ няма.\nПоследният ред дава двете настройки на останалите файлове.\nМалък опит: изпълни командата долу. Тя зарежда .env, взима config.js и го отпечатва."
+    },
+    {
+     "type": "code",
+     "text": "node --env-file=.env -e \"console.log(require('./config'))\"\n\n{ port: 3100, apiKey: 'tajna-123' }"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": ".env",
+       "text": "редове ИМЕ=стойност"
+      },
+      {
+       "title": "process.env",
+       "text": "стойностите като текст"
+      },
+      {
+       "title": "config.js",
+       "text": "превръща и проверява"
+      },
+      {
+       "title": "server.js и routes",
+       "text": "ползват готовите настройки"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Логика и маршрути за събитията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Файл services/events.js. Тук няма Express, само данни и функции."
+    },
+    {
+     "type": "code",
+     "text": "const events = [\n  { id: 1, title: 'Вечер на роботите' }\n];\n\nfunction getAll() {\n  return events;\n}\n\nfunction add(title) {\n  const event = { id: events.length + 1, title };\n  events.push(event);\n  return event;\n}\n\nmodule.exports = { getAll, add };"
+    },
+    {
+     "type": "text",
+     "text": "events е масив в паметта. getAll го връща целия. add прави обект с нов номер, добавя го и го връща. При спиране на сървъра добавените събития изчезват.\nФайл routes/events.js:"
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst config = require('../config');\nconst service = require('../services/events');\nconst router = express.Router();\n\nfunction requireKey(req, res, next) {\n  if (req.get('x-api-key') !== config.apiKey) {\n    return res.status(401).json({ error: 'Грешен или липсващ ключ' });\n  }\n  next();\n}\n\nrouter.get('/', (req, res) => {\n  res.json(service.getAll());\n});\n\nrouter.post('/', requireKey, (req, res) => {\n  const { title } = req.body || {};\n  if (typeof title !== 'string' || title.trim() === '') {\n    return res.status(400).json({ error: 'Липсва title' });\n  }\n  res.status(201).json(service.add(title.trim()));\n});\n\nmodule.exports = router;"
+    },
+    {
+     "type": "text",
+     "text": "Двете точки в '../config' значат: излез една папка нагоре от routes.\nexpress.Router() прави малка група от маршрути.\nrequireKey е middleware. req.get чете заглавка от заявката. При грешен ключ връща 401 и спира. При верен вика next().\nGET е отворен за всички. POST минава първо през requireKey.\nreq.body || {} пази от грешка, когато заявката е без тяло.\nПроверката за title отхвърля числа и празен текст с 400. Успешно добавяне връща 201."
+    }
+   ]
+  },
+  {
+   "title": "Пускане и проба на API-то",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Файл server.js:"
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst config = require('./config');\nconst eventsRouter = require('./routes/events');\n\nconst app = express();\napp.use(express.json());\napp.use('/events', eventsRouter);\n\napp.listen(config.port, (error) => {\n  if (error) throw error;\n  console.log(`Слуша на http://localhost:${config.port}`);\n});"
+    },
+    {
+     "type": "text",
+     "text": "express.json() чете JSON тялото и го слага в req.body. Затова стои преди маршрутите.\napp.use('/events', ...) закача групата на адрес /events.\nВ Express 5 грешка при пускане, например зает порт, идва като error. Редът с throw я показва."
+    },
+    {
+     "type": "code",
+     "text": "node --env-file=.env server.js\n\nСлуша на http://localhost:3100"
+    },
+    {
+     "type": "text",
+     "text": "Отвори в браузъра http://localhost:3100/events. Ще видиш:"
+    },
+    {
+     "type": "code",
+     "text": "[{\"id\":1,\"title\":\"Вечер на роботите\"}]"
+    },
+    {
+     "type": "text",
+     "text": "Браузърът праща GET от адресната лента. За POST напиши файл test.js:"
+    },
+    {
+     "type": "code",
+     "text": "async function main() {\n  const res = await fetch('http://localhost:3100/events', {\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n      'x-api-key': process.env.API_KEY\n    },\n    body: JSON.stringify({ title: 'Турнир по шах' })\n  });\n  console.log(res.status, await res.json());\n}\n\nmain();"
+    },
+    {
+     "type": "text",
+     "text": "fetch праща заявката. Заглавката Content-Type казва, че тялото е JSON. JSON.stringify прави обекта на текст. await чака отговора.\nОстави сървъра да работи. Отвори втори прозорец на PowerShell, влез с cd в папката klub и пусни:"
+    },
+    {
+     "type": "code",
+     "text": "node --env-file=.env test.js\n\n201 { id: 2, title: 'Турнир по шах' }"
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни node test.js без --env-file. Ключът не се зарежда и отговорът е 401 с грешка за ключа."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: ограничен брой събития",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клубът може да побере само 3 събития. Числото трябва да се сменя без пипане на кода.\n1. Добави в .env настройка MAX_EVENTS=3.\n2. Прочети я в config.js, с 10 по подразбиране.\n3. Когато списъкът е пълен, POST да връща 409 и съобщение Няма свободни места.\nОпитай преди да погледнеш решението отдолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Нов ред в .env:"
+    },
+    {
+     "type": "code",
+     "text": "MAX_EVENTS=3"
+    },
+    {
+     "type": "text",
+     "text": "В config.js добави преди module.exports и смени последния ред:"
+    },
+    {
+     "type": "code",
+     "text": "const maxEvents = Number(process.env.MAX_EVENTS || 10);\nif (!Number.isInteger(maxEvents) || maxEvents < 1) {\n  throw new Error('MAX_EVENTS трябва да е цяло число над 0');\n}\n\nmodule.exports = { port, apiKey, maxEvents };"
+    },
+    {
+     "type": "text",
+     "text": "В routes/events.js, вътре в POST, сложи проверката след тази за title:"
+    },
+    {
+     "type": "code",
+     "text": "if (service.getAll().length >= config.maxEvents) {\n  return res.status(409).json({ error: 'Няма свободни места' });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Спри сървъра с Ctrl+C и го пусни пак. .env се чете само при стартиране. После изпълни теста три пъти:"
+    },
+    {
+     "type": "code",
+     "text": "201 { id: 2, title: 'Турнир по шах' }\n201 { id: 3, title: 'Турнир по шах' }\n409 { error: 'Няма свободни места' }"
+    },
+    {
+     "type": "text",
+     "text": "Защо така: в списъка вече има едно събитие. Влизат още две. При третия опит дължината е 3 и условието >= е вярно. Кодът 409 значи, че заявката е в конфликт със сегашното състояние на данните.\nОпит: смени числото на 5, рестартирай и пробвай пак. Кодът остава същият."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и как се оправят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: пускаш node server.js без настройките. Сред редовете на грешката стои:"
+    },
+    {
+     "type": "code",
+     "text": "Error: Липсва API_KEY. Провери .env"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: node --env-file=.env server.js\nГрешка 2: Node не намира файла."
+    },
+    {
+     "type": "code",
+     "text": "node: .env: not found"
+    },
+    {
+     "type": "text",
+     "text": "Провери дали си в папката klub. Провери с dir -Force дали файлът не се казва .env.txt. В Notepad при запис избери All files.\nГрешка 3: в routes/events.js пише './services/events' вместо '../services/events'."
+    },
+    {
+     "type": "code",
+     "text": "Error: Cannot find module './services/events'"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: стар сървър още работи на същия порт."
+    },
+    {
+     "type": "code",
+     "text": "Error: listen EADDRINUSE: address already in use :::3100"
+    },
+    {
+     "type": "text",
+     "text": "Спри стария с Ctrl+C или смени PORT.\nГрешка 5: сменяш PORT в .env, а портът остава стар и след рестарт. Възможно е PORT да е зададен в самия терминал. Тази стойност е с предимство пред файла. Махни я с Remove-Item Env:PORT.\nГрешка 6: получаваш Липсва title, макар че пращаш title. Провери заглавката Content-Type и реда app.use(express.json())."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем Number(process.env.PORT)?",
+       "a": "Стойностите в process.env са текст. Number ги прави на число, което може да се проверява и смята."
+      },
+      {
+       "q": "Защо API_KEY няма стойност по подразбиране?",
+       "a": "Тя щеше да стои в кода и да се вижда в Git. По-добре е програмата да спре с ясна грешка."
+      },
+      {
+       "q": "Смениш .env, докато сървърът работи. Какво става?",
+       "a": "Нищо, докато не го рестартираш. Файлът се чете при стартиране."
+      },
+      {
+       "q": "Какъв код връща POST без ключ и защо не стига до проверката за title?",
+       "a": "401. requireKey връща отговор и не вика next(), затова следващата функция не се изпълнява."
+      },
+      {
+       "q": "Кой файл трябва да знае за req и res: routes или services?",
+       "a": "routes. services работи само с данни и може да се ползва и без Express."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в .env настройка CLUB_NAME=Bit и я прочети в config.js, с 'Клуб' по подразбиране. Направи маршрут GET /info в server.js, който връща { club, maxEvents }. Не връщай apiKey. Рестартирай сървъра и провери в браузъра."
+}

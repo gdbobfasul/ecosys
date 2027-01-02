@@ -1,0 +1,240 @@
+{
+ "id": "programming-207-sat",
+ "slides": [
+  {
+   "title": "Гласуване на живо: идеята и нужното",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "При обикновения HTTP браузърът пита и сървърът отговаря. После разговорът за тази заявка свършва.\nПри WebSocket връзката остава отворена. Сървърът може да ти прати съобщение, без да си питал нищо в този момент.\nСега ще направиш гласуване „Пица или бургер?“. Отваряш го в два прозореца. Натискаш бутон в единия и числото се сменя веднага и в двата, без презареждане."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "new WebSocketServer({ port: 8080 }): стартира WebSocket сървър на порт 8080",
+      "connection: събитие за всеки нов клиент",
+      "message: събитие, когато клиентът прати нещо",
+      "wss.clients: всички свързани клиенти",
+      "readyState === 1: връзката е отворена и може да пращаш",
+      "send: праща съобщение (текст) по връзката"
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клик",
+       "text": "Браузърът праща \"pizza\""
+      },
+      {
+       "title": "Проверка",
+       "text": "Сървърът приема само позволени думи"
+      },
+      {
+       "title": "Броене",
+       "text": "Увеличава votes.pizza с 1"
+      },
+      {
+       "title": "Разпращане",
+       "text": "Праща резултата на всички"
+      },
+      {
+       "title": "Екран",
+       "text": "Всеки прозорец сменя числото"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготви папка. Напиши тези редове един по един в терминала:"
+    },
+    {
+     "type": "code",
+     "text": "mkdir glasuvane\ncd glasuvane\nnpm init -y\nnpm install ws"
+    },
+    {
+     "type": "text",
+     "text": "Накрая npm пише, че е добавил 1 пакет (added 1 package). Това е библиотеката ws. Провери, че в папката вече има node_modules и package.json."
+    }
+   ]
+  },
+  {
+   "title": "Сървърът, който брои гласовете",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл server.mjs в папка glasuvane. Окончанието .mjs казва на Node, че файлът ползва import."
+    },
+    {
+     "type": "code",
+     "text": "import { WebSocketServer } from \"ws\";\n\nconst wss = new WebSocketServer({ port: 8080 });\nconst votes = { pizza: 0, burger: 0 };\n\nfunction broadcast() {\n  const text = JSON.stringify(votes);\n  for (const c of wss.clients) {\n    if (c.readyState === 1) c.send(text);\n  }\n}\n\nwss.on(\"connection\", ws => {\n  console.log(\"Нова връзка. Общо:\", wss.clients.size);\n  ws.send(JSON.stringify(votes));\n  ws.on(\"message\", m => {\n    const choice = String(m);\n    if (choice !== \"pizza\" && choice !== \"burger\") return;\n    votes[choice]++;\n    broadcast();\n  });\n  ws.on(\"close\", () => console.log(\"Затворена връзка. Общо:\", wss.clients.size));\n});\nconsole.log(\"Слушам на ws://localhost:8080\");"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "votes: обект с двата брояча. Живее в паметта на сървъра и е общ за всички клиенти.",
+      "broadcast: превръща обекта в текст и го праща на всеки отворен клиент.",
+      "JSON.stringify: по връзката пращаш текст, затова обектът първо става низ.",
+      "ws.send в connection: новият клиент веднага получава текущия резултат. Без този ред ще вижда нули, докато някой не гласува.",
+      "String(m): библиотеката ws дава съобщението като Buffer. Правиш го на обикновен низ.",
+      "if ... return: всяка непозната дума се пренебрегва. Не вярвай на това, което идва отвън.",
+      "votes[choice]++: ако choice е \"pizza\", увеличава votes.pizza.",
+      "close: изпълнява се, когато клиент затвори прозореца или връзката прекъсне."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стартирай с node server.mjs. Трябва да излезе този ред, а програмата да остане да работи:"
+    },
+    {
+     "type": "code",
+     "text": "Слушам на ws://localhost:8080"
+    }
+   ]
+  },
+  {
+   "title": "Страницата с двата бутона",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В същата папка създай index.html. Запази го в кодировка UTF-8."
+    },
+    {
+     "type": "code",
+     "text": "<!doctype html>\n<meta charset=\"utf-8\">\n<h1>Пица или бургер?</h1>\n<button id=\"pizza\" disabled>Пица: <span id=\"p\">0</span></button>\n<button id=\"burger\" disabled>Бургер: <span id=\"b\">0</span></button>\n<script>\nconst ws = new WebSocket(\"ws://localhost:8080\");\nconst pizza = document.querySelector(\"#pizza\");\nconst burger = document.querySelector(\"#burger\");\nws.onopen = () => {\n  pizza.disabled = false;\n  burger.disabled = false;\n};\nws.onmessage = e => {\n  const votes = JSON.parse(e.data);\n  document.querySelector(\"#p\").textContent = votes.pizza;\n  document.querySelector(\"#b\").textContent = votes.burger;\n};\npizza.onclick = () => ws.send(\"pizza\");\nburger.onclick = () => ws.send(\"burger\");\n</script>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "disabled: бутоните са заключени, докато връзката не се отвори.",
+      "new WebSocket: вграден е в браузъра. Тук не инсталираш нищо. Адресът започва с ws://, а не с http://.",
+      "onopen: връзката е отворена, отключваш бутоните.",
+      "onmessage: идва текст от сървъра в e.data.",
+      "JSON.parse: връща текста обратно в обект.",
+      "textContent: сменя само числото в span.",
+      "onclick: праща една дума. Числото не се сменя тук. Чакаш сървърът да каже новия резултат."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори index.html с двойно щракване. Отвори го и във втори прозорец и ги сложи един до друг. Натисни „Пица“ в левия."
+    },
+    {
+     "type": "code",
+     "text": "В двата прозореца:\n[Пица: 1]  [Бургер: 0]\n\nВ терминала:\nСлушам на ws://localhost:8080\nНова връзка. Общо: 1\nНова връзка. Общо: 2"
+    }
+   ]
+  },
+  {
+   "title": "Три малки опита",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Опит 1. Гласувай няколко пъти и после отвори трети прозорец. Той показва верните числа веднага. Причината е ws.send в началото на connection.\nОпит 2. Натисни F12 в единия прозорец, отвори Console и напиши реда по-долу."
+    },
+    {
+     "type": "code",
+     "text": "ws.send(\"salad\")"
+    },
+    {
+     "type": "text",
+     "text": "Нищо не се променя. Сървърът получава думата, но проверката с if я спира. Сега напиши ws.send(\"pizza\"). Числото расте, макар че не си натискал бутона. Значи всеки може да праща каквото поиска, и затова проверката е на сървъра.\nОпит 3. Затвори един прозорец и гледай терминала. Излиза „Затворена връзка“ и по-малко число.\nОпит 4. Спри сървъра с Ctrl+C, пусни го пак и презареди страниците. Гласовете са нула. Обектът votes беше само в паметта. За да се пазят, трябва файл или база, например PostgreSQL."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо клиентът не увеличава числото веднага при клик?",
+       "a": "Защото истинският брой е на сървъра. Той събира гласовете от всички и праща общия резултат."
+      },
+      {
+       "q": "Какво става, ако махнеш реда broadcast() в message?",
+       "a": "Сървърът брои, но не казва на никого. Числата на екрана не се сменят, докато не презаредиш."
+      },
+      {
+       "q": "Защо пращаш JSON.stringify(votes), а не votes?",
+       "a": "send в ws очаква текст или двоични данни. Обикновен обект води до TypeError."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: колко прозореца са отворени",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави под бутоните ред „Свързани: 2“. Числото трябва да расте при нов прозорец и да намалява при затворен. Промени и двата файла.\nПодсказка: броят е wss.clients.size. Прати го заедно с гласовете. Помисли в кои три момента трябва да се разпраща.\nОпитай първо без да гледаш решението по-долу."
+    },
+    {
+     "type": "text",
+     "text": "Решение, server.mjs. Замени функцията broadcast и блока connection:"
+    },
+    {
+     "type": "code",
+     "text": "function broadcast() {\n  const text = JSON.stringify({ ...votes, online: wss.clients.size });\n  for (const c of wss.clients) {\n    if (c.readyState === 1) c.send(text);\n  }\n}\n\nwss.on(\"connection\", ws => {\n  broadcast();\n  ws.on(\"message\", m => {\n    const choice = String(m);\n    if (choice !== \"pizza\" && choice !== \"burger\") return;\n    votes[choice]++;\n    broadcast();\n  });\n  ws.on(\"close\", broadcast);\n});"
+    },
+    {
+     "type": "text",
+     "text": "В index.html добави първия ред преди <script>, а втория вътре в ws.onmessage:"
+    },
+    {
+     "type": "code",
+     "text": "<p>Свързани: <span id=\"n\">0</span></p>\n\n  document.querySelector(\"#n\").textContent = votes.online;"
+    },
+    {
+     "type": "text",
+     "text": "{ ...votes, online: ... } прави нов обект: копира pizza и burger и добавя online. Самият votes не се променя.\nbroadcast се вика при нова връзка, при глас и при затваряне. Новият клиент също е в wss.clients, затова не му трябва отделен send. При close библиотеката вече е махнала клиента, така че броят е верен.\nРестартирай сървъра и презареди страниците. С два прозореца виждаш „Свързани: 2“. Затвори единия и в другия става 1."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: пакетът не е инсталиран в тази папка."
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ws'\nimported from C:\\...\\glasuvane\\server.mjs"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: влез с cd в папката на проекта и пусни npm install ws.\nГрешка 2: портът е зает. Обикновено стар сървър още работи в друг терминал."
+    },
+    {
+     "type": "code",
+     "text": "Error: listen EADDRINUSE: address already in use :::8080"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: намери другия терминал и натисни Ctrl+C.\nГрешка 3: пращаш, преди връзката да е отворена. Опитай: сложи ws.send(\"pizza\"); веднага след реда с new WebSocket и отвори конзолата."
+    },
+    {
+     "type": "code",
+     "text": "Uncaught DOMException: Failed to execute 'send' on\n'WebSocket': Still in CONNECTING state."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: пращай в onopen или след него. После махни пробния ред.\nГрешка 4: няма съобщение за грешка, но бутоните са сиви. Сървърът не работи или адресът е грешен. Провери терминала, пусни node server.mjs и презареди страницата. Браузърът не се свързва наново без твоя код."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кодът на сървъра е променен, а поведението е старото. Защо?",
+       "a": "Node изпълнява кода, който е заредил при старта. Спри с Ctrl+C и пусни пак."
+      },
+      {
+       "q": "Защо страницата трябва да се презареди след рестарт на сървъра?",
+       "a": "Старата връзка е затворена. Новата се създава от new WebSocket, а този ред се изпълнява при зареждане."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави трети избор „Салата“ към гласуването. Промени обекта votes, проверката на сървъра и страницата (бутон, span, ред в onmessage и onclick). Отключи и новия бутон в onopen. Провери в два прозореца, че и трите числа се сменят на живо."
+}

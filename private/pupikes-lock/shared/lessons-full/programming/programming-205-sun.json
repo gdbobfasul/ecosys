@@ -1,0 +1,200 @@
+{
+ "id": "programming-205-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: четене на настройки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Темата е малка пицария. Направи нова папка pizza и файл .env в нея. Всяка от първите задачи е отделен файл. Пускаш го така: node --env-file=.env t1.js. Номерът се сменя според задачата.\nПърво опитай, после мини на решенията."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: име на заведението\nВ .env запиши SHOP_NAME=Луна. Файлът t1.js да отпечата Добре дошли в Луна. Ако настройката липсва, да отпечата Добре дошли в Пицария.\nПодсказка: операторът || дава дясната стойност, когато лявата липсва."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: цена с доставка\nДобави DELIVERY_FEE=4. Пицата струва 12. Файлът t2.js да отпечата общата сума: 16.\nПодсказка: първо пробвай 12 + process.env.DELIVERY_FEE и виж какво излиза."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: отворено ли е\nДобави IS_OPEN=false. Файлът t3.js да отпечата Затворено при false и Отворено при true.\nПодсказка: 'false' е непразен текст. Какво прави if с непразен текст?"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1, файл t1.js:"
+    },
+    {
+     "type": "code",
+     "text": "const shopName = process.env.SHOP_NAME || 'Пицария';\nconsole.log(`Добре дошли в ${shopName}`);"
+    },
+    {
+     "type": "code",
+     "text": "node --env-file=.env t1.js      Добре дошли в Луна\nnode t1.js                      Добре дошли в Пицария"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред взима настройката или резервната стойност. Вторият я вмъква в текста с ${...}. Обърни внимание на обратните кавички. С обикновени кавички ще излезе буквално ${shopName}."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2, файл t2.js:"
+    },
+    {
+     "type": "code",
+     "text": "const fee = Number(process.env.DELIVERY_FEE || 0);\nconsole.log(12 + fee);"
+    },
+    {
+     "type": "code",
+     "text": "16"
+    },
+    {
+     "type": "text",
+     "text": "Типичната грешка тук не дава съобщение. 12 + process.env.DELIVERY_FEE отпечатва 124, защото числото се залепя за текста. Затова превръщаш стойността с Number още при четенето."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3, файл t3.js:"
+    },
+    {
+     "type": "code",
+     "text": "const isOpen = process.env.IS_OPEN === 'true';\nconsole.log(isOpen ? 'Отворено' : 'Затворено');"
+    },
+    {
+     "type": "code",
+     "text": "Затворено"
+    },
+    {
+     "type": "text",
+     "text": "Сравнението с 'true' дава истинска булева стойност. Ако напишеш if (process.env.IS_OPEN), текстът 'false' минава за истина и пицарията излиза отворена. Смени стойността на true и пусни пак: излиза Отворено."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: списък, модули и сървър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: добавки от настройка\nДобави в .env реда TOPPINGS=сирене, шунка,гъби. Файлът t4.js да отпечата масив с трите добавки без излишни интервали и после техния брой.\nПодсказка: split, map и trim."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: сметка в отделна услуга\nЦени: margarita 10, capricciosa 13. Доставката е DELIVERY_FEE. Когато пиците струват FREE_FROM или повече, доставката е безплатна. Добави FREE_FROM=30.\nНаправи config.js, services/price.js с функция total(name, qty) и t5.js, който я вика за 2 маргарити и 3 капричози. При непозната пица функцията да хвърля грешка със статус 404.\nПодсказка: грешката е обект. Можеш да ѝ добавиш свойство status."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: цена по адрес\nНаправи Express сървър на порт 3200 с маршрут GET /price/:name?qty=2. Използвай услугата от задача 5. При qty, което не е цяло число над 0, върни 400. При непозната пица върни 404. Инсталирай Express с npm init -y и npm install express.\nПодсказка: req.params.name, req.query.qty и middleware за грешки с четири параметъра."
+    },
+    {
+     "type": "code",
+     "text": "pizza/\n├── .env\n├── config.js\n├── server.js\n├── t5.js\n├── routes/price.js\n└── services/price.js"
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4, файл t4.js. split реже по запетая, trim маха интервалите, filter(Boolean) изхвърля празните парчета."
+    },
+    {
+     "type": "code",
+     "text": "const toppings = (process.env.TOPPINGS || '')\n  .split(',')\n  .map((item) => item.trim())\n  .filter(Boolean);\n\nconsole.log(toppings);\nconsole.log(toppings.length);"
+    },
+    {
+     "type": "code",
+     "text": "[ 'сирене', 'шунка', 'гъби' ]\n3"
+    },
+    {
+     "type": "text",
+     "text": "Решение 5. Първо config.js, после services/price.js, накрая t5.js."
+    },
+    {
+     "type": "code",
+     "text": "module.exports = {\n  port: Number(process.env.PORT || 3200),\n  deliveryFee: Number(process.env.DELIVERY_FEE || 0),\n  freeFrom: Number(process.env.FREE_FROM || 30)\n};"
+    },
+    {
+     "type": "code",
+     "text": "const config = require('../config');\nconst prices = { margarita: 10, capricciosa: 13 };\n\nfunction total(name, qty) {\n  const price = prices[name];\n  if (typeof price !== 'number') {\n    const error = new Error('Няма такава пица');\n    error.status = 404;\n    throw error;\n  }\n  const sum = price * qty;\n  return sum >= config.freeFrom ? sum : sum + config.deliveryFee;\n}\n\nmodule.exports = { total };"
+    },
+    {
+     "type": "code",
+     "text": "const price = require('./services/price');\nconsole.log(price.total('margarita', 2));\nconsole.log(price.total('capricciosa', 3));"
+    },
+    {
+     "type": "text",
+     "text": "Пускане: node --env-file=.env t5.js. Излиза 24, после 39. Първата сметка е 20 и получава доставка 4. Втората е 39 и минава прага 30.\nРешение 6. Файл routes/price.js:"
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst price = require('../services/price');\nconst router = express.Router();\n\nrouter.get('/:name', (req, res) => {\n  const qty = Number(req.query.qty || 1);\n  if (!Number.isInteger(qty) || qty < 1) {\n    return res.status(400).json({ error: 'Невалиден брой' });\n  }\n  res.json({ total: price.total(req.params.name, qty) });\n});\n\nmodule.exports = router;"
+    },
+    {
+     "type": "text",
+     "text": "Файл server.js:"
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst config = require('./config');\nconst app = express();\n\napp.use('/price', require('./routes/price'));\n\napp.use((err, req, res, next) => {\n  const status = err.status || 500;\n  const message = status === 500 ? 'Грешка в сървъра' : err.message;\n  res.status(status).json({ error: message });\n});\n\napp.listen(config.port, (error) => {\n  if (error) throw error;\n  console.log(`Порт ${config.port}`);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Пусни node --env-file=.env server.js. Грешката от услугата стига до последния middleware. При неочаквана грешка клиентът не получава вътрешни подробности."
+    },
+    {
+     "type": "code",
+     "text": "/price/margarita?qty=2   {\"total\":24}\n/price/hawaii            {\"error\":\"Няма такава пица\"}\n/price/margarita?qty=0   {\"error\":\"Невалиден брой\"}"
+    }
+   ]
+  },
+  {
+   "title": "Преговор: настройки и структура",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист и чак после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата и смени нещо в кода, за да видиш разликата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв тип е process.env.DELIVERY_FEE, когато в .env пише 4?",
+       "a": "Текст: '4'. За смятане го превръщаш с Number."
+      },
+      {
+       "q": "Защо if (process.env.IS_OPEN) е грешно при IS_OPEN=false?",
+       "a": "'false' е непразен текст и минава за истина. Сравни с 'true'."
+      },
+      {
+       "q": "Какво прави --env-file=.env?",
+       "a": "Зарежда редовете от файла в process.env при стартиране на програмата."
+      },
+      {
+       "q": "Къде отива смятането на цената и защо?",
+       "a": "В services. Така го ползваш и от сървъра, и от обикновен скрипт като t5.js."
+      },
+      {
+       "q": "Защо middleware за грешки стои след маршрутите?",
+       "a": "Express минава по реда на регистриране. Грешка от маршрут отива към обработчика, записан след него."
+      },
+      {
+       "q": "По какво Express познава middleware за грешки?",
+       "a": "По четирите параметъра: err, req, res, next."
+      },
+      {
+       "q": "Кой файл не качваш в Git и кой пакет от файлове се сваля наново?",
+       "a": "Не качваш .env. Папката node_modules също не се качва: npm install я сваля наново по package.json."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в .env настройка MAX_QTY=10 и я прочети в config.js. Ако qty е над нея, маршрутът /price/:name да връща 400 с ясно съобщение. Провери с qty=10 и qty=11, после смени настройката на 20 и рестартирай."
+}

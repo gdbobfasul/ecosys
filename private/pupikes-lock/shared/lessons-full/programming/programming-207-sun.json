@@ -1,0 +1,192 @@
+{
+ "id": "programming-207-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: първи съобщения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка и инсталирай ws. За проверка ще ползваш малък клиент в Node вместо страница."
+    },
+    {
+     "type": "code",
+     "text": "mkdir zadachi\ncd zadachi\nnpm init -y\nnpm install ws"
+    },
+    {
+     "type": "text",
+     "text": "Създай test.mjs. Той праща всяка дума след името си и печата всичко получено:"
+    },
+    {
+     "type": "code",
+     "text": "import WebSocket from \"ws\";\nconst ws = new WebSocket(\"ws://localhost:8080\");\nws.on(\"message\", m => console.log(\"Получено:\", String(m)));\nws.on(\"open\", () => {\n  for (const text of process.argv.slice(2)) ws.send(text);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Сървъра пускаш в един терминал, а test.mjs в друг, в същата папка. Клиентът спираш с Ctrl+C. Преди всяка нова задача спри стария сървър."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 1 (z1.mjs). Всеки нов клиент получава „Здравей! Ти си номер N“. Първият е 1, вторият 2. Подсказка: брояч извън connection.",
+      "Задача 2 (z2.mjs). Сървърът връща текста с главни букви само на подателя. Подсказка: toUpperCase и ws.send, без цикъл.",
+      "Задача 3 (z3.mjs). Всеки клиент получава 1, 2, 3... по едно число в секунда. Когато клиентът излезе, таймерът му спира. Подсказка: setInterval, clearInterval и събитието close."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3: поздрав, ехо, брояч",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1:"
+    },
+    {
+     "type": "code",
+     "text": "import { WebSocketServer } from \"ws\";\nconst wss = new WebSocketServer({ port: 8080 });\nlet number = 0;\nwss.on(\"connection\", ws => {\n  number++;\n  ws.send(`Здравей! Ти си номер ${number}`);\n});"
+    },
+    {
+     "type": "text",
+     "text": "number е извън connection, затова е общ и помни предишните клиенти. Ако го сложиш вътре, всеки ще бъде номер 1. Пусни node test.mjs два пъти в два терминала. Получаваш номер 1 и номер 2."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "import { WebSocketServer } from \"ws\";\nconst wss = new WebSocketServer({ port: 8080 });\nwss.on(\"connection\", ws => {\n  ws.on(\"message\", m => ws.send(String(m).toUpperCase()));\n});"
+    },
+    {
+     "type": "text",
+     "text": "ws е връзката точно с този клиент, затова отговорът отива само при него. node test.mjs котка куче извежда „Получено: КОТКА“ и „Получено: КУЧЕ“."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3:"
+    },
+    {
+     "type": "code",
+     "text": "import { WebSocketServer } from \"ws\";\nconst wss = new WebSocketServer({ port: 8080 });\nwss.on(\"connection\", ws => {\n  let seconds = 0;\n  const timer = setInterval(() => {\n    seconds++;\n    ws.send(String(seconds));\n  }, 1000);\n  ws.on(\"close\", () => clearInterval(timer));\n});"
+    },
+    {
+     "type": "text",
+     "text": "seconds и timer са вътре в connection, значи всеки клиент има свои. Сървърът праща без никаква заявка. clearInterval спира таймера. Без него таймерите на излезлите клиенти се трупат и работят напразно.\nС node test.mjs виждаш по един нов ред всяка секунда. Пусни втори клиент: той започва от 1."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: кой какво получава",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук решаваш кои клиенти да получат съобщението. Пробвай с два или три терминала."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 4 (z4.mjs). Съобщението стига до всички освен до подателя. Подсказка: в цикъла сравни c с ws.",
+      "Задача 5 (z5.mjs). Сървърът пази последните 3 съобщения. Новият клиент ги получава веднага при свързване. Всяко ново съобщение стига до всички. Подсказка: масив, push и shift.",
+      "Задача 6 (z6.mjs). Стаи. Съобщение join:име те слага в стая. Другите съобщения стигат само до клиентите в същата стая. Без стая получаваш напомняне. Подсказка: можеш да добавиш свое свойство към връзката, например ws.room. За проверка на началото ползвай startsWith."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Как да провериш задача 6: пусни три клиента с редовете по-долу, всеки в отделен терминал. Последният праща съобщение в стая a."
+    },
+    {
+     "type": "code",
+     "text": "node test.mjs join:a\nnode test.mjs join:b\nnode test.mjs join:a Здрасти"
+    },
+    {
+     "type": "text",
+     "text": "Очакваш „Здрасти“ при първия и третия клиент. Вторият не получава нищо освен потвърждението за своята стая."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6: другите, история, стаи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "import { WebSocketServer } from \"ws\";\nconst wss = new WebSocketServer({ port: 8080 });\nwss.on(\"connection\", ws => {\n  ws.on(\"message\", m => {\n    for (const c of wss.clients) {\n      if (c !== ws && c.readyState === 1) c.send(String(m));\n    }\n  });\n});"
+    },
+    {
+     "type": "text",
+     "text": "c !== ws прескача подателя. Пусни node test.mjs в единия терминал и node test.mjs ехо в другия. Само първият печата „Получено: ехо“."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5:"
+    },
+    {
+     "type": "code",
+     "text": "import { WebSocketServer } from \"ws\";\nconst wss = new WebSocketServer({ port: 8080 });\nconst history = [];\nwss.on(\"connection\", ws => {\n  for (const old of history) ws.send(old);\n  ws.on(\"message\", m => {\n    const text = String(m);\n    history.push(text);\n    if (history.length > 3) history.shift();\n    for (const c of wss.clients) if (c.readyState === 1) c.send(text);\n  });\n});"
+    },
+    {
+     "type": "text",
+     "text": "push добавя накрая, shift маха най-старото. Пусни node test.mjs едно две три четири. После нов клиент получава „две“, „три“, „четири“."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6:"
+    },
+    {
+     "type": "code",
+     "text": "import { WebSocketServer } from \"ws\";\nconst wss = new WebSocketServer({ port: 8080 });\nwss.on(\"connection\", ws => {\n  ws.on(\"message\", m => {\n    const text = String(m);\n    if (text.startsWith(\"join:\")) {\n      ws.room = text.slice(5);\n      ws.send(`Влезе в стая ${ws.room}`);\n      return;\n    }\n    if (!ws.room) return ws.send(\"Първо влез в стая: join:име\");\n    for (const c of wss.clients) {\n      if (c.room === ws.room && c.readyState === 1) c.send(text);\n    }\n  });\n});"
+    },
+    {
+     "type": "text",
+     "text": "slice(5) маха петте знака „join:“ и оставя името. Проверката за липсваща стая е важна: без нея всички клиенти без стая щяха да си пишат, защото undefined === undefined е вярно."
+    }
+   ]
+  },
+  {
+   "title": "Преговор и чести спънки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ако test.mjs се пусне, докато сървърът не работи, ще видиш грешка с ECONNREFUSED. Това значи, че никой не слуша на порта. Пусни сървъра и опитай пак.\nАко получаваш отговори от стара задача, старият сървър още работи. Спри го с Ctrl+C.\nОтговори наум, преди да отвориш отговора."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между ws и wss.clients?",
+       "a": "ws е връзката с един клиент. wss.clients съдържа всички свързани клиенти."
+      },
+      {
+       "q": "Как пращаш на всички освен на подателя?",
+       "a": "Обхождаш wss.clients и пращаш само ако c !== ws и c.readyState === 1."
+      },
+      {
+       "q": "Защо проверяваш readyState?",
+       "a": "Някоя връзка може да се отваря или затваря. Стойност 1 значи отворена."
+      },
+      {
+       "q": "Къде слагаш променлива, която е обща за всички клиенти?",
+       "a": "Извън функцията за connection. Вътре в нея всеки клиент получава свое копие."
+      },
+      {
+       "q": "Кога викаш clearInterval?",
+       "a": "При close на клиента, ако за него работи таймер. Иначе таймерът продължава."
+      },
+      {
+       "q": "Какъв тип е m в събитието message на сървъра с ws?",
+       "a": "По подразбиране е Buffer. Със String(m) получаваш текста."
+      },
+      {
+       "q": "Остава ли историята от задача 5 след рестарт?",
+       "a": "Не. Масивът е в паметта. За трайно пазене трябва файл или база данни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи z7.mjs: чат с имена. Съобщение name:Иво задава името на връзката (ws.username). Всяко друго съобщение стига до всички във вида „Иво: текст“. Ако името липсва, ползвай „Гост“. Провери с node test.mjs в единия терминал и node test.mjs name:Иво Здрасти в другия."
+}

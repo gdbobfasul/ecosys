@@ -1,0 +1,311 @@
+{
+ "id": "programming-206-sat",
+ "slides": [
+  {
+   "title": "Списък със задачи, който не изчезва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малко API за задачи за деня. То ще пази всичко в PostgreSQL. Спираш сървъра, пускаш го пак и задачите са си там.\nПрипомни си най-важното в четирите точки отдолу. После подготви проекта."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Pool: набор от връзки към базата. Създаваш го веднъж и го ползваш навсякъде.",
+      "db.query връща обещание (Promise), затова пред него пишеш await.",
+      "Редовете от отговора са в масива rows.",
+      "Стойностите от потребителя се подават отделно: $1, $2 в текста и масив след него."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Клиент",
+       "text": "праща заявка, например POST /tasks"
+      },
+      {
+       "title": "Express",
+       "text": "проверява данните"
+      },
+      {
+       "title": "pg Pool",
+       "text": "праща SQL и параметрите"
+      },
+      {
+       "title": "PostgreSQL",
+       "text": "записва или чете редове"
+      },
+      {
+       "title": "Отговор",
+       "text": "JSON обратно към клиента"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Трябват ти Node.js 20.6 или по-нов и работещ PostgreSQL. Провери версията с node -v.\nСъздай база с име club. Можеш да го направиш от pgAdmin или от терминала с psql. Ако терминалът не познава командата psql, използвай pgAdmin."
+    },
+    {
+     "type": "code",
+     "text": "psql -U postgres -h 127.0.0.1\nCREATE DATABASE club;\n\\q"
+    },
+    {
+     "type": "text",
+     "text": "След това направи папка за проекта и инсталирай двата пакета. Командата npm pkg set type=module позволява да пишеш import."
+    },
+    {
+     "type": "code",
+     "text": "mkdir club-tasks\ncd club-tasks\nnpm init -y\nnpm pkg set type=module\nnpm install express pg"
+    }
+   ]
+  },
+  {
+   "title": "Връзка с базата и нова таблица",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката създай три файла. Първият се казва .env и пази адреса на базата. Смени parola с твоята парола за потребителя postgres.\nАко паролата съдържа знаци като @ или #, те трябва да се кодират в адреса: @ става %40, а # става %23. Не качвай файла .env в Git."
+    },
+    {
+     "type": "code",
+     "text": "DATABASE_URL=postgres://postgres:parola@127.0.0.1:5432/club"
+    },
+    {
+     "type": "text",
+     "text": "Вторият файл е db.js. Той създава връзката и я изнася, за да я ползват другите файлове."
+    },
+    {
+     "type": "code",
+     "text": "import pg from \"pg\";\n\nexport const db = new pg.Pool({\n  connectionString: process.env.DATABASE_URL,\n});"
+    },
+    {
+     "type": "text",
+     "text": "Третият файл е setup.js. Пуска се веднъж и създава таблицата."
+    },
+    {
+     "type": "code",
+     "text": "import { db } from \"./db.js\";\n\nawait db.query(`\n  CREATE TABLE IF NOT EXISTS tasks (\n    id SERIAL PRIMARY KEY,\n    title TEXT NOT NULL,\n    done BOOLEAN NOT NULL DEFAULT false\n  )\n`);\nconsole.log(\"Таблицата tasks е готова.\");\nawait db.end();"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "import { db } — взима връзката от db.js.",
+      "id SERIAL PRIMARY KEY — базата сама дава номер на всеки ред.",
+      "title TEXT NOT NULL — заглавието е задължително.",
+      "done ... DEFAULT false — новата задача не е свършена.",
+      "IF NOT EXISTS — ако таблицата вече я има, няма грешка.",
+      "db.end() — затваря връзките, за да приключи скриптът веднага."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "node --env-file=.env setup.js\n\nТаблицата tasks е готова."
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни същата команда още веднъж. Излиза същият ред, без грешка. После махни IF NOT EXISTS и пусни пак. Ще видиш relation \"tasks\" already exists. Върни думите на мястото им."
+    }
+   ]
+  },
+  {
+   "title": "Сървърът: четене и добавяне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега създай server.js. Той има два маршрута: единият връща всички задачи, другият добавя нова."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\nimport { db } from \"./db.js\";\n\nconst app = express();\napp.use(express.json());\n\napp.get(\"/tasks\", async (req, res) => {\n  const { rows } = await db.query(\"SELECT * FROM tasks ORDER BY id\");\n  res.json(rows);\n});\n\napp.post(\"/tasks\", async (req, res) => {\n  const { title } = req.body ?? {};\n  if (typeof title !== \"string\" || title.trim() === \"\") {\n    return res.status(400).json({ error: \"Липсва title\" });\n  }\n  const { rows } = await db.query(\n    \"INSERT INTO tasks(title) VALUES ($1) RETURNING *\",\n    [title.trim()]\n  );\n  res.status(201).json(rows[0]);\n});\n\napp.listen(3000, () => console.log(\"http://localhost:3000\"));"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "express.json() — превръща JSON тялото на заявката в req.body.",
+      "async — позволява да ползваш await в маршрута.",
+      "ORDER BY id — без него базата не обещава никакъв ред на резултата.",
+      "req.body ?? {} — ако няма тяло, взимаш празен обект и кодът не гърми.",
+      "Проверката спира празно заглавие и стойност, която не е текст. Отговорът е 400.",
+      "$1 — на това място отива title.trim().",
+      "RETURNING * — INSERT връща записания ред, заедно с новия id.",
+      "rows[0] — редът е един, затова взимаш първия. Код 201 значи „създадено“."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "node --env-file=.env server.js\n\nhttp://localhost:3000"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:3000/tasks в браузъра. Виждаш [] — таблицата още е празна. Остави сървъра да работи."
+    }
+   ]
+  },
+  {
+   "title": "Проверка с малък клиент",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Браузърът лесно прави GET. За POST ще напишеш файл test.js. Той ползва fetch."
+    },
+    {
+     "type": "code",
+     "text": "const url = \"http://localhost:3000/tasks\";\n\nconst created = await fetch(url, {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ title: \"Да полея цветята\" }),\n});\nconsole.log(created.status, await created.json());\n\nconst list = await fetch(url);\nconsole.log(list.status, await list.json());"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "method: \"POST\" — без него fetch прави GET.",
+      "Content-Type — казва на сървъра, че тялото е JSON.",
+      "JSON.stringify — превръща обекта в текст за изпращане.",
+      "status — кодът на отговора. json() чете тялото и също иска await."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори втори терминал в същата папка и пусни файла."
+    },
+    {
+     "type": "code",
+     "text": "node test.js\n\n201 { id: 1, title: 'Да полея цветята', done: false }\n200 [ { id: 1, title: 'Да полея цветята', done: false } ]"
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: спри сървъра с Ctrl+C, пусни го пак и отвори /tasks. Задачата е там, защото е записана в базата.\nОпит 2: в test.js смени заглавието с три интервала и пусни. Първият ред вече е 400 { error: 'Липсва title' }, а в списъка няма нов запис.\nОпит 3: напиши заглавие Робот'); DROP TABLE tasks; -- и пусни. Записва се като обикновен текст. Таблицата остава, защото стойността пътува отделно от SQL заявката."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо задачата остава след рестарт на сървъра?",
+       "a": "Пази се в таблица в PostgreSQL. Масив в паметта на Node.js щеше да се изпразни при спиране."
+      },
+      {
+       "q": "Какво щеше да липсва в отговора без RETURNING *?",
+       "a": "rows щеше да е празен масив. rows[0] щеше да е undefined и клиентът нямаше да получи новата задача."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: задачата е свършена",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави маршрут PATCH /tasks/:id/done. Той прави done равно на true за задачата с този id.\nТри изисквания:\n• id, който не е положително цяло число, дава 400;\n• id, който го няма в таблицата, дава 404;\n• при успех връщаш променения ред.\nПодсказка: UPDATE също приема RETURNING *. Ако няма променен ред, rows е празен. Опитай, преди да продължиш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави го в server.js над app.listen:"
+    },
+    {
+     "type": "code",
+     "text": "app.patch(\"/tasks/:id/done\", async (req, res) => {\n  const id = Number(req.params.id);\n  if (!Number.isInteger(id) || id < 1) {\n    return res.status(400).json({ error: \"Невалиден id\" });\n  }\n  const { rows } = await db.query(\n    \"UPDATE tasks SET done = true WHERE id = $1 RETURNING *\",\n    [id]\n  );\n  if (rows.length === 0) {\n    return res.status(404).json({ error: \"Няма такава задача\" });\n  }\n  res.json(rows[0]);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "req.params.id е текст, затова го превръщаш с Number.",
+      "Number(\"abc\") дава NaN и проверката го спира преди базата.",
+      "WHERE id = $1 — без WHERE щяха да се отбележат всички задачи.",
+      "rows.length === 0 — заявката е минала, но няма такъв ред."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Рестартирай сървъра, за да зареди новия код. Създай patch.js и го пусни с node patch.js."
+    },
+    {
+     "type": "code",
+     "text": "const url = \"http://localhost:3000/tasks/1/done\";\nconst res = await fetch(url, { method: \"PATCH\" });\nconsole.log(res.status, await res.json());"
+    },
+    {
+     "type": "code",
+     "text": "200 { id: 1, title: 'Да полея цветята', done: true }"
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени 1 с 999 и после с abc. Очаквай 404 с „Няма такава задача“ и 400 с „Невалиден id“."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Чети първия ред на грешката в терминала. Той обикновено казва точно какво липсва."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Съобщение",
+      "Причина",
+      "Оправяне"
+     ],
+     "rows": [
+      [
+       "connect ECONNREFUSED 127.0.0.1:5432",
+       "PostgreSQL не работи или портът е друг",
+       "пусни услугата, провери порта в .env"
+      ],
+      [
+       "password authentication failed for user \"postgres\"",
+       "грешна парола",
+       "поправи DATABASE_URL"
+      ],
+      [
+       "client password must be a string",
+       "няма парола, често DATABASE_URL не е зареден",
+       "пусни с --env-file=.env"
+      ],
+      [
+       "database \"club\" does not exist",
+       "базата не е създадена",
+       "CREATE DATABASE club;"
+      ],
+      [
+       "relation \"tasks\" does not exist",
+       "няма такава таблица в тази база",
+       "пусни setup.js"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Една грешка е тиха: забравен await. В GET маршрута махни await пред db.query и рестартирай. Тогава db.query връща Promise, той няма свойство rows и rows е undefined."
+    },
+    {
+     "type": "code",
+     "text": "const { rows } = db.query(\"SELECT * FROM tasks ORDER BY id\"); // грешно\nres.json(rows); // праща празен отговор\n\nconst { rows } = await db.query(\"SELECT * FROM tasks ORDER BY id\"); // вярно\nres.json(rows);"
+    },
+    {
+     "type": "text",
+     "text": "Отвори /tasks, докато await липсва: страницата е празна, а в терминала няма грешка. Върни await и провери пак."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сървърът тръгва, но първата заявка дава 500 и relation \"tasks\" does not exist. Какво правиш?",
+       "a": "Пускаш setup.js със същия .env. Ако таблицата пак липсва, провери дали адресът сочи към правилната база."
+      },
+      {
+       "q": "Защо id се проверява преди заявката?",
+       "a": "Текст като abc не може да стане число в базата. Без проверка ще получиш грешка 500 вместо ясен отговор 400."
+      },
+      {
+       "q": "Какво значи празен rows след UPDATE ... RETURNING *?",
+       "a": "Условието в WHERE не е намерило ред, затова нищо не е променено. Връщаш 404."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави маршрут DELETE /tasks/:id в server.js. При невалиден id върни 400, при липсваща задача 404, а при успешно изтриване 204 без тяло. Използвай DELETE FROM tasks WHERE id = $1 RETURNING id и провери дали rows е празен. Тествай с fetch: изтрий една задача два пъти и виж, че вторият път получаваш 404."
+}
