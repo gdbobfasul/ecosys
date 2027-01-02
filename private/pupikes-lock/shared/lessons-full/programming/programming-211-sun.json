@@ -1,0 +1,240 @@
+{
+ "id": "programming-211-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: скриптове в контейнер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделна празна папка. Така файловете от една задача няма да попаднат в друга. Първо опитай с подсказката. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Обратно броене\nНапиши скрипт countdown.py, който отпечатва числата от 5 до 1, всяко на нов ред, и накрая Start!. Пусни го в контейнер. След края контейнерът трябва да се изтрие без твоя помощ.\nПодсказка: тук няма сървър, библиотеки и портове. Стъпката на range може да е отрицателна. Виж опцията --rm."
+    },
+    {
+     "type": "code",
+     "text": "5\n4\n3\n2\n1\nStart!"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Таблица за умножение по избор\nСкриптът table.py отпечатва умножението на числото N по числата от 1 до 5. Ако N не е зададено, ползва 2. С един и същ образ покажи таблицата за 7.\nПодсказка: os.getenv връща текст. Стойността при пускане се подава с -e."
+    },
+    {
+     "type": "code",
+     "text": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Скритите файлове остават вън\nВ папката има app.py, secret.txt и подпапка notes с файл draft.md. Dockerfile копира всичко с COPY . . , но secret.txt и notes не трябва да влизат в образа.\nСкриптът app.py да отпечатва списъка с файловете в работната папка, за да провериш резултата.\nПодсказка: нужен е още един файл, чието име започва с точка. За списъка ползвай os.listdir."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Файл countdown.py:"
+    },
+    {
+     "type": "code",
+     "text": "for n in range(5, 0, -1):\n    print(n)\nprint(\"Start!\")"
+    },
+    {
+     "type": "text",
+     "text": "Dockerfile и команди:"
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY countdown.py .\nCMD [\"python\", \"countdown.py\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t countdown .\ndocker run --rm countdown"
+    },
+    {
+     "type": "text",
+     "text": "range(5, 0, -1) брои надолу и спира преди 0. Скриптът свършва и контейнерът спира. --rm го изтрива веднага след това.\nЗадача 2. Файл table.py:"
+    },
+    {
+     "type": "code",
+     "text": "import os\n\nn = int(os.getenv(\"N\", \"2\"))\nfor i in range(1, 6):\n    print(f\"{n} x {i} = {n * i}\")"
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY table.py .\nCMD [\"python\", \"table.py\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t table .\ndocker run --rm -e N=7 table"
+    },
+    {
+     "type": "text",
+     "text": "int() превръща текста в число. Без него n * i би повтаряло текста: \"7\" * 3 дава 777. range(1, 6) дава числата от 1 до 5.\nЗадача 3. Файл app.py, Dockerfile и .dockerignore:"
+    },
+    {
+     "type": "code",
+     "text": "import os\n\nprint(sorted(os.listdir(\".\")))"
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY . .\nCMD [\"python\", \"app.py\"]"
+    },
+    {
+     "type": "code",
+     "text": "secret.txt\nnotes"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t hidden .\ndocker run --rm hidden\n\n['.dockerignore', 'Dockerfile', 'app.py']"
+    },
+    {
+     "type": "text",
+     "text": "Редовете в .dockerignore спират файла и цялата папка, преди COPY да ги види. Dockerfile и .dockerignore се копират, защото не са в списъка."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: кеш, мрежа и Node.js",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Бавният build\nТози Dockerfile работи. Но след всяка малка промяна в main.py библиотеките се инсталират отначало. Пренареди го."
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY . .\nRUN pip install --no-cache-dir -r requirements.txt\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+    },
+    {
+     "type": "text",
+     "text": "В requirements.txt са fastapi и uvicorn. За main.py стигат тези редове:"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI\n\napp = FastAPI()"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Docker преизползва пластовете, докато стигне до първия променен. Кое се променя рядко и кое често?\nЗадача 5: Зарът не отговаря\nПриложението трябва да се отваря на http://localhost:9000/roll. Контейнерът работи, но браузърът дава грешка. Намери двете грешки."
+    },
+    {
+     "type": "code",
+     "text": "# main.py\nimport random\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get(\"/roll\")\ndef roll():\n    return {\"dice\": random.randint(1, 6)}"
+    },
+    {
+     "type": "code",
+     "text": "# Dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nRUN pip install --no-cache-dir fastapi uvicorn\nCOPY . .\nCMD [\"uvicorn\", \"main:app\", \"--port\", \"5000\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t dice .\ndocker run -d --name dice1 -p 5000:9000 dice"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: на кой адрес слуша uvicorn, ако не му кажеш? И кое число в -p е за компютъра?\nЗадача 6: Express в контейнер\nНаправи Express сървър на порт 3000. Адресът /hello/robot трябва да връща Hello, robot!. Напиши Dockerfile за него.\nПодсказка: редът е същият като при Python. Базовият образ е node:22-slim, а вместо requirements.txt имаш package.json."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Първо копирай само списъка с библиотеки, инсталирай и чак тогава копирай кода:"
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+    },
+    {
+     "type": "text",
+     "text": "Провери: построй с docker build -t fast . , добави коментар в main.py и построй пак. До стъпката с pip install ще пише CACHED. Тя се изпълнява наново само ако се промени requirements.txt или нещо преди нея.\nЗадача 5. Без --host uvicorn слуша на 127.0.0.1, тоест само вътре в контейнера. В -p първо е портът на компютъра, после портът в контейнера. Поправеният последен ред в Dockerfile:"
+    },
+    {
+     "type": "code",
+     "text": "CMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"5000\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker rm -f dice1\ndocker build -t dice .\ndocker run -d --name dice1 -p 9000:5000 dice"
+    },
+    {
+     "type": "text",
+     "text": "На http://localhost:9000/roll излиза например {\"dice\":4}. Числото е случайно.\nЗадача 6. Файловете package.json и server.js:"
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"name\": \"hello-box\",\n  \"version\": \"1.0.0\",\n  \"dependencies\": {\n    \"express\": \"^5.1.0\"\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "const express = require(\"express\");\nconst app = express();\n\napp.get(\"/hello/:name\", (req, res) => {\n  res.send(`Hello, ${req.params.name}!`);\n});\n\napp.listen(3000, () => console.log(\"Listening on 3000\"));"
+    },
+    {
+     "type": "text",
+     "text": "Dockerfile, а в .dockerignore напиши node_modules:"
+    },
+    {
+     "type": "code",
+     "text": "FROM node:22-slim\nWORKDIR /app\nCOPY package.json .\nRUN npm install\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t hello-box .\ndocker run -d --name hello1 -p 3000:3000 hello-box"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:3000/hello/robot и ще видиш Hello, robot!. Параметърът :name взема частта от адреса. node_modules остава вън, защото библиотеките се инсталират вътре в образа. Накрая почисти: docker rm -f dice1 hello1"
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговорите. При колебание повтори опита на компютъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между RUN и CMD?",
+       "a": "RUN се изпълнява по време на docker build и резултатът остава в образа. CMD задава какво да се пусне, когато контейнерът стартира."
+      },
+      {
+       "q": "Какво прави WORKDIR /app?",
+       "a": "Задава работната папка за следващите редове и за контейнера. Ако я няма, Docker я създава."
+      },
+      {
+       "q": "Защо requirements.txt се копира преди останалия код?",
+       "a": "За да се преизползва кешът: библиотеките не се инсталират наново при промяна само в кода."
+      },
+      {
+       "q": "Какво означава -p 9000:5000?",
+       "a": "Порт 9000 на компютъра води към порт 5000 в контейнера."
+      },
+      {
+       "q": "Отваря ли EXPOSE 3000 порта към компютъра?",
+       "a": "Не. То само описва кой порт ползва приложението. Връзката се прави с -p."
+      },
+      {
+       "q": "Защо сървърът в контейнер трябва да слуша на 0.0.0.0?",
+       "a": "127.0.0.1 приема връзки само отвътре в контейнера. Заявките от компютъра идват по друг мрежов интерфейс."
+      },
+      {
+       "q": "Какво прави --rm?",
+       "a": "Изтрива контейнера, след като спре. Образът остава."
+      },
+      {
+       "q": "Защо .env и node_modules са в .dockerignore?",
+       "a": ".env може да съдържа тайни. node_modules се създава наново в образа с npm install, а локалното копие може да не пасва на Linux."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши скрипт greet.py, който чете променливите NAME и TIMES и отпечатва Hi, <име>! толкова пъти, колкото е TIMES. По подразбиране NAME е friend, а TIMES е 1. Направи Dockerfile с двете стойности в ENV и построй образа greet. Пусни го веднъж без настройки и веднъж с -e NAME=Sam -e TIMES=3. Ползвай --rm."
+}

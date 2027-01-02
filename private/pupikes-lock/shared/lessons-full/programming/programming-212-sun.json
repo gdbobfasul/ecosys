@@ -1,0 +1,263 @@
+{
+ "id": "programming-212-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: визитка и сбъркано име",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача прави отделна папка. Първо опитай, после отвори решението на следващия екран. Всички файлове са в UTF-8.\nЗадача 1. Направи образ card:1, който показва визитка на кръжок по роботика: едно заглавие и един абзац. Няма нищо за строене, файлът е готов HTML. Пусни го на порт 8081.\nПодсказка: нужен ли е етап с Node, когато няма какво да се построи?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Колега ти праща проект, който не се строи. Създай файловете и открий грешката.\nФайл package.json:"
+    },
+    {
+     "type": "code",
+     "text": "{ \"name\": \"quote\", \"version\": \"1.0.0\",\n  \"scripts\": { \"build\": \"node build.js\" } }"
+    },
+    {
+     "type": "text",
+     "text": "Файл build.js:"
+    },
+    {
+     "type": "code",
+     "text": "const fs = require('fs');\nfs.mkdirSync('dist', { recursive: true });\nfs.writeFileSync('dist/index.html',\n  '<meta charset=\"utf-8\"><h1>Мисъл на деня</h1>');"
+    },
+    {
+     "type": "text",
+     "text": "Файл Dockerfile:"
+    },
+    {
+     "type": "code",
+     "text": "FROM node:20 AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html"
+    },
+    {
+     "type": "text",
+     "text": "Пусни npm install и после docker build -t quote:1 . и прочети грешката.\nПодсказка: сравни думата след AS с думата след --from."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1 и 2",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Файл index.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"utf-8\">\n<title>Роботика</title>\n<h1>Кръжок по роботика</h1>\n<p>Всеки четвъртък от 16:00.</p>"
+    },
+    {
+     "type": "text",
+     "text": "Файл Dockerfile:"
+    },
+    {
+     "type": "code",
+     "text": "FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t card:1 .\ndocker run -d --name card -p 8081:80 card:1"
+    },
+    {
+     "type": "text",
+     "text": "На http://localhost:8081 виждаш визитката. Един етап стига, защото файлът вече е готов. Multi-stage има смисъл, когато нещо се строи с инструменти, които после не ти трябват.\nРешение 2. Етапът е кръстен builder, а COPY търси build. Такъв етап няма, затова Docker решава, че build е име на образ, и се опитва да го свали. В грешката пише:"
+    },
+    {
+     "type": "code",
+     "text": "pull access denied, repository does not exist\nor may require authorization"
+    },
+    {
+     "type": "text",
+     "text": "Съобщението звучи като проблем с вход в акаунт, а причината е име. Смени последния ред:"
+    },
+    {
+     "type": "code",
+     "text": "COPY --from=builder /app/dist /usr/share/nginx/html"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t quote:1 .\ndocker run -d --name quote -p 8082:80 quote:1"
+    },
+    {
+     "type": "text",
+     "text": "На порт 8082 виждаш „Мисъл на деня“."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: меню и проверка отвътре",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3. Направи образ menu:1 за меню на лавка. Програмата make.js чете масив с продукти и цени и записва страницата в папка site, а не в dist. Пусни го на порт 8083.\nПодсказка: две неща трябва да знаят името site: програмата и последният ред на Dockerfile. Командата за build идва от scripts в package.json."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Без да отваряш браузър, провери две неща за образа menu:1. Първо: кои файлове има в папката на nginx. Второ: има ли Node в крайния образ. Преди да пуснеш командите, запиши какво очакваш.\nПодсказка: docker run --rm име команда пуска контейнер само за тази команда и после го маха."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое определя в коя папка ще излезе построеното?",
+       "a": "Програмата или инструментът за build. Dockerfile само копира от пътя, който му посочиш."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 3 и 4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 3. Файл make.js:"
+    },
+    {
+     "type": "code",
+     "text": "const fs = require('fs');\nconst menu = [\n  { name: 'Тост', price: 2 },\n  { name: 'Чай', price: 1 }\n];\nlet rows = '';\nfor (const p of menu) {\n  rows += `<tr><td>${p.name}</td><td>${p.price} €</td></tr>`;\n}\nfs.mkdirSync('site', { recursive: true });\nfs.writeFileSync('site/index.html',\n  `<meta charset=\"utf-8\"><h1>Лавка</h1><table>${rows}</table>`);"
+    },
+    {
+     "type": "text",
+     "text": "Файл package.json:"
+    },
+    {
+     "type": "code",
+     "text": "{ \"name\": \"menu\", \"version\": \"1.0.0\",\n  \"scripts\": { \"build\": \"node make.js\" } }"
+    },
+    {
+     "type": "text",
+     "text": "Файл Dockerfile:"
+    },
+    {
+     "type": "code",
+     "text": "FROM node:20 AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/site /usr/share/nginx/html"
+    },
+    {
+     "type": "code",
+     "text": "npm install\ndocker build -t menu:1 .\ndocker run -d --name menu -p 8083:80 menu:1"
+    },
+    {
+     "type": "text",
+     "text": "На порт 8083 има таблица с два продукта. Папката в контейнера build е /app/site, защото WORKDIR е /app.\nРешение 4."
+    },
+    {
+     "type": "code",
+     "text": "docker run --rm menu:1 ls /usr/share/nginx/html\ndocker run --rm menu:1 node --version"
+    },
+    {
+     "type": "text",
+     "text": "Първата команда изписва 50x.html и index.html. Втората дава грешка, в която пише node: not found. Това е очаквано: Node остана в етапа build."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: кеш и Express",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. В папката на менюто смени първия етап с този и построй menu:2. После промени една цена и построй пак. Стъпката npm ci се изпълнява отново. Пренареди редовете така, че при промяна на цена тя да идва от кеша."
+    },
+    {
+     "type": "code",
+     "text": "FROM node:20 AS build\nWORKDIR /app\nCOPY . .\nRUN npm ci\nRUN npm run build"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: кои файлове определят какво инсталира npm ci?\nЗадача 6. Направи образ, в който крайният етап е Node с Express, а не nginx. Първият етап строи dist/index.html със страница за турнир по шах. Вторият раздава dist и има маршрут /api/status, който връща JSON. Пусни го на порт 3000.\nПодсказка: крайният етап има нужда от package.json, пакетите, server.js и папката dist. express.static раздава файловете от една папка. CMD казва какво да тръгне."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога nginx не стига за крайния етап?",
+       "a": "Когато трябва да се изпълнява твой код на сървъра, например маршрут в Express. Тук nginx само раздава готови файлове."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 5 и 6 и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Първо копирай само package*.json, инсталирай и чак тогава копирай останалото:"
+    },
+    {
+     "type": "code",
+     "text": "COPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build"
+    },
+    {
+     "type": "text",
+     "text": "След един build в новия ред смени цена и построй пак. Пред npm ci пише CACHED, защото двата файла за npm са същите.\nРешение 6. В нова папка запази package.json, после пусни npm install express."
+    },
+    {
+     "type": "code",
+     "text": "{ \"name\": \"chess\", \"version\": \"1.0.0\",\n  \"scripts\": { \"build\": \"node build.js\" } }"
+    },
+    {
+     "type": "text",
+     "text": "Файлове build.js и server.js:"
+    },
+    {
+     "type": "code",
+     "text": "// build.js\nconst fs = require('fs');\nfs.mkdirSync('dist', { recursive: true });\nfs.writeFileSync('dist/index.html',\n  '<meta charset=\"utf-8\"><h1>Турнир по шах</h1>');"
+    },
+    {
+     "type": "code",
+     "text": "// server.js\nconst express = require('express');\nconst app = express();\napp.use(express.static('dist'));\napp.get('/api/status', (req, res) => res.json({ open: true }));\napp.listen(3000, () => console.log('Порт 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "Файл Dockerfile:"
+    },
+    {
+     "type": "code",
+     "text": "FROM node:20 AS build\nWORKDIR /app\nCOPY . .\nRUN node build.js\n\nFROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY server.js .\nCOPY --from=build /app/dist ./dist\nCMD [\"node\", \"server.js\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t chess:1 .\ndocker run -d --name chess -p 3000:3000 chess:1"
+    },
+    {
+     "type": "text",
+     "text": "На localhost:3000 виждаш заглавието, а на localhost:3000/api/status излиза {\"open\":true}. Първият етап не инсталира пакети, защото build.js ползва само fs. Express се инсталира в крайния етап, където работи сървърът. Накрая изчисти: docker rm -f card quote menu chess"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави AS build?",
+       "a": "Дава име на етапа, за да можеш да копираш от него с COPY --from=build."
+      },
+      {
+       "q": "Какво става с файл от първия етап, който не копираш?",
+       "a": "Не влиза в крайния образ."
+      },
+      {
+       "q": "Защо package*.json се копира преди кода?",
+       "a": "Така при промяна само в кода стъпката npm ci идва от кеша."
+      },
+      {
+       "q": "Какво значи -p 8083:80?",
+       "a": "Порт 8083 на компютъра води към порт 80 в контейнера."
+      },
+      {
+       "q": "Променяш make.js. Какво правиш, за да видиш промяната?",
+       "a": "Нов docker build, махаш стария контейнер и пускаш нов от новия образ."
+      },
+      {
+       "q": "Грешка pull access denied за име на твой етап. Какво проверяваш?",
+       "a": "Дали името след --from съвпада с името след AS."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи нов multi-stage образ events:1: build.js чете events.json с три събития (име и дата) и записва dist/index.html. Раздай страницата с nginx на порт 8084. Провери с docker run --rm events:1 ls /usr/share/nginx/html, че events.json не е в папката на nginx."
+}

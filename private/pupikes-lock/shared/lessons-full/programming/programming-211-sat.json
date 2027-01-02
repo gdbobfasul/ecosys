@@ -1,0 +1,317 @@
+{
+ "id": "programming-211-sat",
+ "slides": [
+  {
+   "title": "Настройки отвън: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече можеш да опаковаш FastAPI приложение в образ. Накратко: Dockerfile е рецептата, docker build прави от нея образ, а docker run пуска контейнер от образа.\nДнес ще добавиш нещо ново: настройки, които сменяш при пускане, без да строиш образа наново. Това става с променливи на средата (environment variables). Променливата на средата е двойка име и стойност, която програмата получава отвън."
+    },
+    {
+     "type": "text",
+     "text": "Защо ти трябва? Представи си табло на компютърен клуб. То показва името на клуба и броя на местата. Два клуба искат едно и също приложение с различни данни. Един образ стига: всеки го пуска със своите стойности."
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "docker run -e",
+       "text": "Стойност при пускане. Печели над другите две."
+      },
+      {
+       "title": "ENV в Dockerfile",
+       "text": "Стойност по подразбиране, записана в образа."
+      },
+      {
+       "title": "os.getenv(име, резерва)",
+       "text": "Резервата в кода се ползва само ако променливата я няма."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка за проекта и влез в нея. Всички следващи файлове и команди са в тази папка."
+    },
+    {
+     "type": "code",
+     "text": "mkdir board\ncd board"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "main.py: приложението",
+      "requirements.txt: библиотеките",
+      "Dockerfile: рецептата за образа",
+      ".dockerignore: какво да не влиза в образа"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: приложението и образът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файла main.py:"
+    },
+    {
+     "type": "code",
+     "text": "import os\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\nCLUB_NAME = os.getenv(\"CLUB_NAME\", \"No name\")\nSEATS = int(os.getenv(\"SEATS\", \"0\"))\n\n@app.get(\"/\")\ndef home():\n    return {\"club\": CLUB_NAME, \"seats\": SEATS}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport os дава достъп до променливите на средата.\napp = FastAPI() създава приложението.\nos.getenv(\"CLUB_NAME\", \"No name\") чете променливата CLUB_NAME. Ако я няма, връща No name.\nСтойностите от средата винаги са текст. Затова SEATS минава през int(), за да стане число.\n@app.get(\"/\") казва коя функция отговаря на началния адрес."
+    },
+    {
+     "type": "text",
+     "text": "Сега създай requirements.txt с тези два реда:"
+    },
+    {
+     "type": "code",
+     "text": "fastapi\nuvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Следва Dockerfile (без разширение):"
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nENV CLUB_NAME=\"Code Club\"\nENV SEATS=12\nEXPOSE 8000\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+    },
+    {
+     "type": "text",
+     "text": "Новите редове са двата с ENV. Всеки записва в образа една променлива и нейната стойност. Кавичките са нужни, защото в Code Club има интервал.\nОстаналото ти е познато: базов образ, работна папка, библиотеки, код, порт и команда за старт."
+    },
+    {
+     "type": "text",
+     "text": "Накрая създай .dockerignore:"
+    },
+    {
+     "type": "code",
+     "text": "venv\n__pycache__\n.env\n.git"
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: пускане и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Построй образа. Точката накрая означава „вземи файловете от тази папка“."
+    },
+    {
+     "type": "code",
+     "text": "docker build -t board ."
+    },
+    {
+     "type": "text",
+     "text": "Пусни контейнер на заден фон:"
+    },
+    {
+     "type": "code",
+     "text": "docker run -d --name board1 -p 8000:8000 board"
+    },
+    {
+     "type": "text",
+     "text": "-d пуска контейнера на заден фон и отпечатва дълъг идентификатор. --name му дава име. -p 8000:8000 свързва порт 8000 на компютъра с порт 8000 в контейнера.\nОтвори в браузъра http://localhost:8000. Трябва да видиш:"
+    },
+    {
+     "type": "code",
+     "text": "{\"club\":\"Code Club\",\"seats\":12}"
+    },
+    {
+     "type": "text",
+     "text": "Забележи: не излиза No name. Променливата съществува, защото я зададе ENV. Резервата в кода остана неизползвана.\nПровери дневника на контейнера:"
+    },
+    {
+     "type": "code",
+     "text": "docker logs board1"
+    },
+    {
+     "type": "code",
+     "text": "INFO:     Started server process [1]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)"
+    },
+    {
+     "type": "text",
+     "text": "Под тези редове ще има и по един ред за всяка заявка от браузъра.\nМалък опит: попитай самия контейнер каква е стойността на променливата."
+    },
+    {
+     "type": "code",
+     "text": "docker exec board1 printenv CLUB_NAME"
+    },
+    {
+     "type": "code",
+     "text": "Code Club"
+    },
+    {
+     "type": "text",
+     "text": "docker exec изпълнява команда в работещ контейнер. printenv отпечатва променлива на средата."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: същият образ, други стойности",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Спри и изтрий стария контейнер. После пусни нов от същия образ, този път с -e. Не строиш нищо наново."
+    },
+    {
+     "type": "code",
+     "text": "docker rm -f board1\ndocker run -d --name board1 -p 8000:8000 -e CLUB_NAME=\"Robo Club\" -e SEATS=8 board"
+    },
+    {
+     "type": "text",
+     "text": "Презареди страницата:"
+    },
+    {
+     "type": "code",
+     "text": "{\"club\":\"Robo Club\",\"seats\":8}"
+    },
+    {
+     "type": "text",
+     "text": "Всяко -e задава една променлива. То заменя стойността от ENV само за този контейнер. Образът си остава същият.\nЗа повече настройки е по-удобен файл. Създай файл с име .env:"
+    },
+    {
+     "type": "code",
+     "text": "CLUB_NAME=Chess Club\nSEATS=20"
+    },
+    {
+     "type": "text",
+     "text": "Тук няма кавички. Docker взема всичко след знака = буквално, заедно с кавичките, ако ги има."
+    },
+    {
+     "type": "code",
+     "text": "docker rm -f board1\ndocker run -d --name board1 -p 8000:8000 --env-file .env board"
+    },
+    {
+     "type": "code",
+     "text": "{\"club\":\"Chess Club\",\"seats\":20}"
+    },
+    {
+     "type": "text",
+     "text": "Файлът .env е в .dockerignore, затова не влиза в образа. Docker го чете от компютъра ти в момента на пускане.\nОпит: добави -e SEATS=3 към последната команда (преди думата board, след изтриване на контейнера). Местата стават 3, а името остава Chess Club. Стойността от -e печели над тази от файла."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще покаже таблото, ако махнеш двата реда ENV, построиш наново и пуснеш без -e?",
+       "a": "{\"club\":\"No name\",\"seats\":0}. Променливите ги няма и os.getenv връща резервните стойности."
+      },
+      {
+       "q": "Трябва ли docker build, за да смениш SEATS с -e?",
+       "a": "Не. Стойността се подава при пускане. Трябва само нов контейнер."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отворено или затворено",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави трета настройка IS_OPEN. Таблото трябва да връща поле open със стойност true или false. По подразбиране клубът е отворен. При пускане с -e IS_OPEN=no трябва да излиза false.\nПодсказка: променливата е текст. Сравни я с \"yes\". Опитай, преди да погледнеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Промени main.py така:"
+    },
+    {
+     "type": "code",
+     "text": "import os\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\nCLUB_NAME = os.getenv(\"CLUB_NAME\", \"No name\")\nSEATS = int(os.getenv(\"SEATS\", \"0\"))\nIS_OPEN = os.getenv(\"IS_OPEN\", \"yes\") == \"yes\"\n\n@app.get(\"/\")\ndef home():\n    return {\"club\": CLUB_NAME, \"seats\": SEATS, \"open\": IS_OPEN}"
+    },
+    {
+     "type": "text",
+     "text": "В Dockerfile добави под другите ENV:"
+    },
+    {
+     "type": "code",
+     "text": "ENV IS_OPEN=yes"
+    },
+    {
+     "type": "text",
+     "text": "Кодът е променен, затова този път трябва нов образ:"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t board .\ndocker rm -f board1\ndocker run -d --name board1 -p 8000:8000 -e IS_OPEN=no board"
+    },
+    {
+     "type": "code",
+     "text": "{\"club\":\"Code Club\",\"seats\":12,\"open\":false}"
+    },
+    {
+     "type": "text",
+     "text": "Сравнението == дава True или False, а в JSON те стават true и false.\nНе пиши bool(os.getenv(\"IS_OPEN\")). В Python всеки непразен текст е True, дори \"no\" и \"false\"."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. -e след името на образа. Всичко след името се приема за команда в контейнера."
+    },
+    {
+     "type": "code",
+     "text": "docker run -p 8000:8000 board -e SEATS=5\n\n... exec: \"-e\": executable file not found in $PATH"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: сложи опциите преди името: docker run -p 8000:8000 -e SEATS=5 board\n2. Текст вместо число. Опитай нарочно с -e SEATS=ten. Контейнерът спира веднага, а docker logs показва:"
+    },
+    {
+     "type": "code",
+     "text": "ValueError: invalid literal for int() with base 10: 'ten'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: подай число. Спрелите контейнери се виждат с docker ps -a.\n3. Името е заето:"
+    },
+    {
+     "type": "code",
+     "text": "Conflict. The container name \"/board1\" is already in use"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: docker rm -f board1 и пусни пак.\n4. Портът е зает:"
+    },
+    {
+     "type": "code",
+     "text": "Bind for 0.0.0.0:8000 failed: port is already allocated"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: спри другия контейнер или използвай -p 8001:8000.\n5. Променен код, но стар резултат. Образът пази копие на файловете от момента на build. Построй наново и пусни нов контейнер."
+    },
+    {
+     "type": "text",
+     "text": "Важно за паролите: не ги пиши с ENV в Dockerfile. Всеки с достъп до образа може да ги прочете, например с docker image inspect board. Подавай ги при пускане и дръж .env извън Git и извън образа."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо -e трябва да е преди името на образа?",
+       "a": "Опциите на docker run стоят преди образа. Текстът след него се приема за команда за контейнера."
+      },
+      {
+       "q": "Какъв тип връща os.getenv, когато променливата е SEATS=8?",
+       "a": "Текст: \"8\". За число трябва int()."
+      },
+      {
+       "q": "Къде да сложиш парола за база данни: ENV в Dockerfile или --env-file при пускане?",
+       "a": "При пускане. Записаното с ENV остава в образа и може да се прочете."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към таблото настройка TEACHER. Стойността по подразбиране в Dockerfile да е Alex, а приложението да я връща в поле teacher. Построй образа и пусни два контейнера едновременно: board_a на порт 8001 с подразбиращия се учител и board_b на порт 8002 с -e TEACHER=Kim. Провери двата адреса в браузъра и накрая изтрий контейнерите с docker rm -f."
+}

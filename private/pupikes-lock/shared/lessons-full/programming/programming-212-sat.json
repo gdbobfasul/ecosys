@@ -1,0 +1,306 @@
+{
+ "id": "programming-212-sat",
+ "slides": [
+  {
+   "title": "Два етапа и какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко: Dockerfile с два FROM има два етапа. Първият има Node и строи файловете. Вторият има nginx и взима от първия само готовия резултат с COPY --from. Всичко друго остава извън крайния образ.\nДнес правиш страница с графика на компютърен клуб. Данните са в data.json. Малка Node програма ги превръща в HTML. Така виждаш целия път без React и без чужди пакети, и всеки ред е пред очите ти.\nТрябват ти Node.js и пуснат Docker. Провери с двете команди долу. Всяка трябва да изпише номер на версия."
+    },
+    {
+     "type": "code",
+     "text": "node --version\ndocker version"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "data.json",
+       "text": "Данните, които пишеш на ръка"
+      },
+      {
+       "title": "build.js в node:20",
+       "text": "Чете данните и създава dist/index.html"
+      },
+      {
+       "title": "COPY --from=build",
+       "text": "Пренася само папката dist"
+      },
+      {
+       "title": "nginx:alpine",
+       "text": "Раздава страницата на порт 80"
+      },
+      {
+       "title": "Браузър",
+       "text": "Отваряш localhost:8080"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой етап остава в крайния образ?",
+       "a": "Последният, тук nginx. От етапа с Node влиза само това, което копираш с COPY --from."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Файловете на проекта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка plan-site и влез в нея. В нея създай три файла: data.json, build.js и package.json. Запази ги с кодиране UTF-8, за да се четат буквите на кирилица."
+    },
+    {
+     "type": "code",
+     "text": "mkdir plan-site\ncd plan-site"
+    },
+    {
+     "type": "text",
+     "text": "Файл data.json:"
+    },
+    {
+     "type": "code",
+     "text": "[\n  { \"day\": \"Понеделник\", \"time\": \"17:00\", \"topic\": \"Express\" },\n  { \"day\": \"Сряда\", \"time\": \"18:00\", \"topic\": \"PostgreSQL\" },\n  { \"day\": \"Петък\", \"time\": \"17:30\", \"topic\": \"Docker\" }\n]"
+    },
+    {
+     "type": "text",
+     "text": "Файл build.js:"
+    },
+    {
+     "type": "code",
+     "text": "const fs = require('fs');\nconst items = JSON.parse(fs.readFileSync('data.json', 'utf8'));\nlet rows = '';\nfor (const item of items) {\n  rows += `<li>${item.day}, ${item.time}: ${item.topic}</li>`;\n}\nconst html = `<!DOCTYPE html>\n<html lang=\"bg\">\n<head><meta charset=\"utf-8\"><title>График</title></head>\n<body>\n<h1>Седмичен график</h1>\n<ul>${rows}</ul>\n</body>\n</html>`;\nfs.mkdirSync('dist', { recursive: true });\nfs.writeFileSync('dist/index.html', html);\nconsole.log('Редове в графика: ' + items.length);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: require('fs') дава работа с файлове. readFileSync чете data.json като текст, а JSON.parse го прави на масив. Цикълът добавя по един li за всеки запис. html е целият документ, а meta charset казва на браузъра как да чете кирилицата. mkdirSync създава папка dist, ако я няма. writeFileSync записва страницата. Последният ред съобщава колко записа са минали."
+    },
+    {
+     "type": "text",
+     "text": "Файл package.json:"
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"name\": \"plan-site\",\n  \"version\": \"1.0.0\",\n  \"scripts\": { \"build\": \"node build.js\" }\n}"
+    }
+   ]
+  },
+  {
+   "title": "Проба на компютъра и Dockerfile",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо пробвай без Docker. npm install създава package-lock.json, който npm ci изисква. После npm run build пуска build.js."
+    },
+    {
+     "type": "code",
+     "text": "npm install\nnpm run build"
+    },
+    {
+     "type": "text",
+     "text": "Накрая на изхода виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "> plan-site@1.0.0 build\n> node build.js\n\nРедове в графика: 3"
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори dist/index.html с двоен клик. Трябва да видиш заглавие и три реда. Ако тук нещо не работи, оправи го сега. Docker пуска същата програма.\nСега създай файл с име Dockerfile, без разширение:"
+    },
+    {
+     "type": "code",
+     "text": "FROM node:20 AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:alpine\nCOPY --from=build /app/dist /usr/share/nginx/html"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: FROM node:20 AS build отваря етап с име build. WORKDIR /app е работната папка вътре. COPY package*.json ./ пренася двата файла за npm. RUN npm ci инсталира точно записаното в package-lock.json. COPY . . пренася останалото. RUN npm run build създава /app/dist.\nВторият FROM започва нов, чист образ с nginx. Последният ред слага готовите файлове в папката, от която nginx раздава страници.\nТук пакети няма, затова npm ci свършва веднага. В истински проект точно тази стъпка е бавната, а отделният COPY преди нея позволява на Docker да я вземе от кеша."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо nginx не се нуждае от Node?",
+       "a": "Страницата вече е построена. nginx само изпраща готовите файлове към браузъра."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Строиш, пускаш и мериш",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "docker build -t plan-site:1 .\ndocker run -d --name plan -p 8080:80 plan-site:1\ndocker ps"
+    },
+    {
+     "type": "text",
+     "text": "-t дава име и етикет на образа. Точката накрая е папката, от която Docker взима файловете. -d пуска контейнера на заден план. --name му дава име. -p 8080:80 свързва порт 8080 на компютъра с порт 80 в контейнера.\nПри build виждаш стъпки като тези (изходът е съкратен, а времената са различни при всеки):"
+    },
+    {
+     "type": "code",
+     "text": "=> [build 4/6] RUN npm ci\n=> [build 6/6] RUN npm run build\n=> [stage-1 2/2] COPY --from=build /app/dist /usr/share/nginx/html\n=> exporting to image"
+    },
+    {
+     "type": "text",
+     "text": "docker run изписва дълъг идентификатор. docker ps показва ред с името plan. Отвори http://localhost:8080 и ще видиш графика.\nСега сравни размерите. Свали node:20 отделно, за да се появи в списъка:"
+    },
+    {
+     "type": "code",
+     "text": "docker pull node:20\ndocker images"
+    },
+    {
+     "type": "text",
+     "text": "node:20 е над 1 GB. plan-site:1 е многократно по-малък, защото в него са nginx и твоята страница. Точните числа зависят от версията на образите и на Docker.\nОпит: виж какво има в крайния образ."
+    },
+    {
+     "type": "code",
+     "text": "docker exec plan ls /usr/share/nginx/html"
+    },
+    {
+     "type": "code",
+     "text": "50x.html\nindex.html"
+    },
+    {
+     "type": "text",
+     "text": "index.html е твоят: той замени началната страница на nginx. 50x.html идва с образа на nginx. Файловете build.js и data.json ги няма."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Променяш data.json и презареждаш браузъра. Сменя ли се страницата?",
+       "a": "Не. Образът пази файловете от момента на build. Трябва нов build и нов контейнер."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: добави стил",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача: страницата да има стил от отделен файл style.css. Заглавието да е тъмносиньо, а шрифтът без серифи. Направи го като версия plan-site:2. Помисли кой файл трябва да стигне до dist и кой трябва да го спомене. Опитай, преди да прочетеш решението.\nРешение. Нов файл style.css:"
+    },
+    {
+     "type": "code",
+     "text": "body { font-family: sans-serif; }\nh1 { color: darkblue; }"
+    },
+    {
+     "type": "text",
+     "text": "В build.js замени реда с head:"
+    },
+    {
+     "type": "code",
+     "text": "<head><meta charset=\"utf-8\"><title>График</title>\n<link rel=\"stylesheet\" href=\"style.css\"></head>"
+    },
+    {
+     "type": "text",
+     "text": "Пак в build.js, след реда с writeFileSync, добави:"
+    },
+    {
+     "type": "code",
+     "text": "fs.copyFileSync('style.css', 'dist/style.css');"
+    },
+    {
+     "type": "text",
+     "text": "Построй новата версия и смени контейнера:"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t plan-site:2 .\ndocker rm -f plan\ndocker run -d --name plan -p 8080:80 plan-site:2"
+    },
+    {
+     "type": "text",
+     "text": "Защо така: nginx получава само dist. Ако style.css остане извън тази папка, браузърът ще поиска файла и ще получи 404. copyFileSync го слага до index.html. Dockerfile не се променя, защото вече копира цялата папка.\ndocker rm -f спира и маха стария контейнер. Образът plan-site:1 остава, така че можеш да се върнеш към него.\nПрезареди страницата. Заглавието вече е тъмносиньо."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не добави нов COPY в Dockerfile за style.css?",
+       "a": "COPY . . вече го внася в етапа build, а build.js го слага в dist. Крайният етап копира цялата dist."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и как се оправят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Опит: изтрий package-lock.json и пусни docker build. Стъпката npm ci спира с такова съобщение (съкратено):"
+    },
+    {
+     "type": "code",
+     "text": "npm error code EUSAGE\nnpm error The `npm ci` command can only install with an existing\nnpm error package-lock.json ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: пусни npm install, за да се създаде файлът отново, и построй пак.\nВтори опит: в последния ред на Dockerfile напиши /app/out вместо /app/dist. Получаваш грешка, в която пише:"
+    },
+    {
+     "type": "code",
+     "text": "\"/app/out\": not found"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: пътят след --from=build трябва да е папката, която build скриптът наистина създава. Върни /app/dist."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Оправяне"
+     ],
+     "rows": [
+      [
+       "port is already allocated",
+       "Порт 8080 е зает",
+       "docker rm -f plan, после нов run; или -p 8081:80"
+      ],
+      [
+       "container name \"/plan\" is already in use",
+       "Има контейнер със същото име",
+       "docker rm -f plan"
+      ],
+      [
+       "Старата страница",
+       "Няма нов build или контейнерът е стар",
+       "build, rm -f, run"
+      ],
+      [
+       "Странни знаци вместо букви",
+       "Липсва meta charset или файлът не е UTF-8",
+       "Добави meta и запази като UTF-8"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ако контейнерът не тръгва или страницата не се отваря, виж docker ps -a и docker logs plan. Там личи дали контейнерът работи и какви заявки стигат до nginx.\nКогато приключиш, изчисти с docker rm -f plan."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Docker казва, че порт 8080 е зает. Кое число в -p 8080:80 сменяш?",
+       "a": "Лявото, защото то е портът на компютъра. Дясното остава 80, защото там слуша nginx."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в data.json поле room за всяко занятие и покажи залата в списъка. Построй plan-site:3, пусни го на порт 8080 и провери в браузъра, че трите зали се виждат."
+}

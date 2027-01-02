@@ -1,0 +1,6 @@
+- Array.isArray() - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray
++ Array (data structure)  https://en.wikipedia.org/wiki/Array_%28data_structure%29
++ PHP: list - Manual  https://www.php.net/manual/en/function.list.php
++ Programming: Associative Array — Complete Guide – DodaTech  https://tutorials.dodatech.com/programming-glossary/associative-array/
++ What is the difference between lists and arrays? - GeeksforGeeks  https://www.geeksforgeeks.org/dsa/what-is-the-difference-between-lists-and-arrays/
+- array  https://en.wiktionary.org/wiki/array
