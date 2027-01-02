@@ -1,0 +1,66 @@
+{
+ "id": "programming-207",
+ "title": "Node.js: реално време с WebSocket",
+ "course": "programming",
+ "words": 1102,
+ "why": "",
+ "sources": [
+  {
+   "title": "WebSocket API (WebSockets) - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+   "used": true
+  },
+  {
+   "title": "Node.js WebSockets",
+   "url": "https://www.w3schools.com/nodejs/nodejs_websockets.asp",
+   "used": true
+  },
+  {
+   "title": "Native WebSocket Client in Node.js | Node.js Learn",
+   "url": "https://nodejs.org/learn/getting-started/websocket",
+   "used": true
+  },
+  {
+   "title": "WebSockets Tutorial for Beginners: Build a Chat in Node.js | CodeBegun",
+   "url": "https://www.codebegun.com/learn/web-apis/websockets-tutorial",
+   "used": true
+  },
+  {
+   "title": "WebSocket",
+   "url": "https://en.wikipedia.org/wiki/WebSocket",
+   "used": true
+  },
+  {
+   "title": "WebSocket in Node.js - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/web-socket-in-node-js/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "walkie-talkie",
+   "caption": "Два радиостанции, които комуникират директно помежду си без посредник, подобно на WebSocket връзката.",
+   "search": "Walkie-talkie",
+   "by": "Urban Versis 32",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Various_Radios_%26_head_unit.jpg"
+  },
+  {
+   "id": "megaphone",
+   "caption": "Устройство за разпространение на глас към множество хора едновременно, символизиращо broadcast-а на съобщение.",
+   "search": "Megaphone",
+   "by": "Nathaniel Sullivan",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HPIM0145_megaphone.jpg"
+  },
+  {
+   "id": "telephone-exchange",
+   "caption": "Централна станция, която свързва различни линии, аналог на сървъра, който управлява връзките.",
+   "search": "Telephone exchange",
+   "by": "btphotosbduk",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:BDUK_Broadband_(14626513882).jpg"
+  }
+ ],
+ "sentences": []
+}

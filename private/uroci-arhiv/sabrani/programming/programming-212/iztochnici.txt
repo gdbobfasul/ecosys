@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Building best practices | Docker Docs  https://docs.docker.com/build/building/best-practices/
++ Multi-Stage Builds | Docker  https://www.docker.com/blog/multi-stage-builds/
++ Why do we need nginx to dockerize React apps?  https://stackoverflow.com/questions/73964895/why-do-we-need-nginx-to-dockerize-react-apps
++ Best Practices for Building Docker Images | Better Stack Community  https://betterstack.com/community/guides/scaling-docker/docker-build-best-practices/
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

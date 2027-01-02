@@ -1,0 +1,6 @@
+- Text: splitText() method - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Text/splitText
++ Word Embeddings Visualization | ML Visualization  https://www.mlvisualization.com/visualizations/word-embeddings
++ Computer number format - Wikipedia  https://en.wikipedia.org/wiki/Computer_number_format
++ 2.9 Application: Representing Text  https://www.teach.cs.toronto.edu/~csc110y/fall/notes/02-functions/09-representing-text.html
++ The Illustrated Word2vec – Jay Alammar – Visualizing machine learning one concept at a time.  https://jalammar.github.io/illustrated-word2vec/
+- What is a Pythonic way for Dependency Injection?  https://stackoverflow.com/questions/31678827/what-is-a-pythonic-way-for-dependency-injection

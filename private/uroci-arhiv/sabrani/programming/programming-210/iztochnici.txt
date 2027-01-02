@@ -1,0 +1,6 @@
++ Difference between Docker Image and Container - GeeksforGeeks  https://www.geeksforgeeks.org/devops/difference-between-docker-image-and-container/
++ docker container port | Docker Docs  https://docs.docker.com/reference/cli/docker/container/port/
++ Difference Between Docker Images and Containers | Baeldung on Ops  https://www.baeldung.com/ops/docker-images-vs-containers
++ Docker (software)  https://en.wikipedia.org/wiki/Docker_%28software%29
+- Debugging with 'Docker .NET Core Attach' not working anymore  https://stackoverflow.com/questions/72288604/debugging-with-docker-net-core-attach-not-working-anymore
++ How Port Mapping Works In Docker Compose · Christian Schou Køster  https://christian-schou.com/blog/how-port-mapping-works-in-docker-compose/

@@ -1,0 +1,58 @@
+{
+ "id": "programming-227",
+ "title": "Колко е добър един езиков модел",
+ "course": "programming",
+ "words": 1296,
+ "why": "",
+ "sources": [
+  {
+   "title": "Perplexity",
+   "url": "https://en.wikipedia.org/wiki/Perplexity",
+   "used": true
+  },
+  {
+   "title": "[2612.48558] Can an Optimizer Correct Its Own Mistakes? Why Better Predictions Do Not Always Lead to Better Training",
+   "url": "https://arxiv.org/abs/2612.48558",
+   "used": false
+  },
+  {
+   "title": "Metrics for Quantized LLM Evaluation (Perplexity, Accuracy)",
+   "url": "https://apxml.com/courses/practical-llm-quantization/chapter-6-evaluating-deploying-quantized-llms/evaluating-quantized-models",
+   "used": true
+  },
+  {
+   "title": "Perplexity for LLM Evaluation - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/nlp/perplexity-for-llm-evaluation/",
+   "used": true
+  },
+  {
+   "title": "Why Does a Model Have High Training Error?",
+   "url": "https://ones.com/blog/why-does-a-model-have-high-training-error/",
+   "used": false
+  },
+  {
+   "title": "Training, validation, and test data sets",
+   "url": "https://en.wikipedia.org/wiki/Training%2C_validation%2C_and_test_data_sets",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "dice",
+   "caption": "Шестстранен зар, символизиращ случайността и вероятностите, които моделът използва за предсказване на следващата дума.",
+   "search": "Dice",
+   "by": "Diacritica",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:6sided_dice_(cropped).jpg"
+  },
+  {
+   "id": "library-books",
+   "caption": "Редове с книги в библиотека, илюстриращи огромния обем от текстове, с които моделът се учи.",
+   "search": "Library",
+   "by": "Michael Kastelic",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:20170420_Beinecke_Rare_Book_Library_Interior_Yale_University_New_Haven_Connecticut.jpg"
+  }
+ ],
+ "sentences": []
+}

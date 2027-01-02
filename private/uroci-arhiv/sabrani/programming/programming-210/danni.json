@@ -1,0 +1,66 @@
+{
+ "id": "programming-210",
+ "title": "Основни команди",
+ "course": "programming",
+ "words": 1021,
+ "why": "",
+ "sources": [
+  {
+   "title": "Difference between Docker Image and Container - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/devops/difference-between-docker-image-and-container/",
+   "used": true
+  },
+  {
+   "title": "docker container port | Docker Docs",
+   "url": "https://docs.docker.com/reference/cli/docker/container/port/",
+   "used": true
+  },
+  {
+   "title": "Difference Between Docker Images and Containers | Baeldung on Ops",
+   "url": "https://www.baeldung.com/ops/docker-images-vs-containers",
+   "used": true
+  },
+  {
+   "title": "Docker (software)",
+   "url": "https://en.wikipedia.org/wiki/Docker_%28software%29",
+   "used": true
+  },
+  {
+   "title": "Debugging with 'Docker .NET Core Attach' not working anymore",
+   "url": "https://stackoverflow.com/questions/72288604/debugging-with-docker-net-core-attach-not-working-anymore",
+   "used": false
+  },
+  {
+   "title": "How Port Mapping Works In Docker Compose · Christian Schou Køster",
+   "url": "https://christian-schou.com/blog/how-port-mapping-works-in-docker-compose/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "shipping-container",
+   "caption": "Стандартен транспортен контейнер, който символизира изолираната среда, в която работи софтуерният код.",
+   "search": "Shipping container",
+   "by": "Sandstein",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:San_Hist_WELASYS_-_Schweizer_Armee_-_Steel_Parade_2006.jpg"
+  },
+  {
+   "id": "shipping-port",
+   "caption": "Морски порт, който визуализира концепцията за мостове (ports) между вътрешната мрежа и външния свят.",
+   "search": "Port (waterway)",
+   "by": "Alchemist-hp ( talk )",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HP_L4329.JPG"
+  },
+  {
+   "id": "shipping-crane",
+   "caption": "Кран за товарене, който илюстрира процеса на стартиране и спирање на контейнери (start/stop).",
+   "search": "Gantry crane",
+   "by": "M.Minderhoud",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Portainer_(gantry_crane).jpg"
+  }
+ ],
+ "sentences": []
+}

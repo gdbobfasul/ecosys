@@ -1,0 +1,6 @@
++ Next Word Prediction with Deep Learning in NLP - GeeksforGeeks  https://www.geeksforgeeks.org/nlp/next-word-prediction-with-deep-learning-in-nlp/
++ What Is An N-Gram? | Coursera  https://www.coursera.org/articles/what-is-n-gram
++ Medium  https://medium.com/@parulsingh1074/n-gram-language-models-how-machines-predict-the-next-word-bb4782356835
++ What Exactly Is an N-Gram? | Baeldung on Computer Science  https://www.baeldung.com/cs/n-gram
++ n-gram - Wikipedia  https://en.wikipedia.org/wiki/N-gram
++ N-gram in NLP - GeeksforGeeks  https://www.geeksforgeeks.org/nlp/n-gram-in-nlp/

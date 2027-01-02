@@ -1,0 +1,6 @@
++ Building best practices | Docker Docs  https://docs.docker.com/build/building/best-practices/
++ Best practices for containerizing Python applications with Docker | Snyk  https://snyk.io/blog/best-practices-containerizing-python-docker/
++ Difference between Docker Image and Container - GeeksforGeeks  https://www.geeksforgeeks.org/devops/difference-between-docker-image-and-container/
++ Docker image vs container: Key differences and uses  https://www.hostinger.com/tutorials/docker-image-vs-container/
++ Docker Image vs Container: Differences Explained Simply | CleanStart  https://www.cleanstart.com/guide/docker-images-vs-container
+- Docker (software)  https://en.wikipedia.org/wiki/Docker_%28software%29

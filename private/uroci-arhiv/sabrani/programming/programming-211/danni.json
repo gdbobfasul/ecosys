@@ -1,0 +1,66 @@
+{
+ "id": "programming-211",
+ "title": "Dockerfile за Python приложение",
+ "course": "programming",
+ "words": 1033,
+ "why": "",
+ "sources": [
+  {
+   "title": "Building best practices | Docker Docs",
+   "url": "https://docs.docker.com/build/building/best-practices/",
+   "used": true
+  },
+  {
+   "title": "Best practices for containerizing Python applications with Docker | Snyk",
+   "url": "https://snyk.io/blog/best-practices-containerizing-python-docker/",
+   "used": true
+  },
+  {
+   "title": "Difference between Docker Image and Container - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/devops/difference-between-docker-image-and-container/",
+   "used": true
+  },
+  {
+   "title": "Docker image vs container: Key differences and uses",
+   "url": "https://www.hostinger.com/tutorials/docker-image-vs-container/",
+   "used": true
+  },
+  {
+   "title": "Docker Image vs Container: Differences Explained Simply | CleanStart",
+   "url": "https://www.cleanstart.com/guide/docker-images-vs-container",
+   "used": true
+  },
+  {
+   "title": "Docker (software)",
+   "url": "https://en.wikipedia.org/wiki/Docker_%28software%29",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "shipping-container",
+   "caption": "Стандартизиран метален контейнер, който символизира изолираната и преносима среда на Docker.",
+   "search": "Shipping container",
+   "by": "Meggar at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Drum_(container).jpg"
+  },
+  {
+   "id": "stacked-boxes",
+   "caption": "Сглобени картонови кутии, които илюстрират идеята за наслагване на слоеве (layers) при изграждането на образ.",
+   "search": "Cardboard box",
+   "by": "Tiia Monto",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:ErlebnisSennerei_Zillertal_Bergmilch.jpg"
+  },
+  {
+   "id": "port-forklift",
+   "caption": "Портален подемник, който пренася контейнери, метафорично показвайки как Docker „поднася“ приложенията в различни системи.",
+   "search": "Forklift",
+   "by": "Gillfoto",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:AML_SVETRUCK_Whittier_411_(cropped).jpg"
+  }
+ ],
+ "sentences": []
+}

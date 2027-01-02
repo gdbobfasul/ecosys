@@ -1,0 +1,66 @@
+{
+ "id": "programming-212",
+ "title": "Dockerfile за frontend (multi-stage)",
+ "course": "programming",
+ "words": 810,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Building best practices | Docker Docs",
+   "url": "https://docs.docker.com/build/building/best-practices/",
+   "used": true
+  },
+  {
+   "title": "Multi-Stage Builds | Docker",
+   "url": "https://www.docker.com/blog/multi-stage-builds/",
+   "used": true
+  },
+  {
+   "title": "Why do we need nginx to dockerize React apps?",
+   "url": "https://stackoverflow.com/questions/73964895/why-do-we-need-nginx-to-dockerize-react-apps",
+   "used": true
+  },
+  {
+   "title": "Best Practices for Building Docker Images | Better Stack Community",
+   "url": "https://betterstack.com/community/guides/scaling-docker/docker-build-best-practices/",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "assembly-line",
+   "caption": "Конвейерна линия, която символизира последователните етапи на изграждане и опаковане.",
+   "search": "Assembly line",
+   "by": "Unknown author Unknown author",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Ford_assembly_line_-_1913_(restored).jpg"
+  },
+  {
+   "id": "shipping-container",
+   "caption": "Стандартен транспортен контейнер, който илюстрира идеята за изолирана и преносима среда.",
+   "search": "Shipping container",
+   "by": "The original uploader was Mr Snrub at English Wikipedia .",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Railroad_car_with_container_loads.jpg"
+  },
+  {
+   "id": "warehouse-shelf",
+   "caption": "Полица в склад, показваща как крайният продукт се съхранява отделно от производствените инструменти.",
+   "search": "Warehouse shelf",
+   "by": "British official photographer",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Ministry_of_Information_First_World_War_Miscellaneous_Collection_Q34080.jpg"
+  }
+ ],
+ "sentences": []
+}

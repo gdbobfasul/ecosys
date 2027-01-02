@@ -1,0 +1,66 @@
+{
+ "id": "programming-225",
+ "title": "Езиков модел: следващата дума (n-грами)",
+ "course": "programming",
+ "words": 1134,
+ "why": "",
+ "sources": [
+  {
+   "title": "Next Word Prediction with Deep Learning in NLP - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/nlp/next-word-prediction-with-deep-learning-in-nlp/",
+   "used": true
+  },
+  {
+   "title": "What Is An N-Gram? | Coursera",
+   "url": "https://www.coursera.org/articles/what-is-n-gram",
+   "used": true
+  },
+  {
+   "title": "Medium",
+   "url": "https://medium.com/@parulsingh1074/n-gram-language-models-how-machines-predict-the-next-word-bb4782356835",
+   "used": true
+  },
+  {
+   "title": "What Exactly Is an N-Gram? | Baeldung on Computer Science",
+   "url": "https://www.baeldung.com/cs/n-gram",
+   "used": true
+  },
+  {
+   "title": "n-gram - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/N-gram",
+   "used": true
+  },
+  {
+   "title": "N-gram in NLP - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/nlp/n-gram-in-nlp/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "book-page",
+   "caption": "Отворена книга с текст, която илюстрира последователността на думите.",
+   "search": "Book",
+   "by": "Work: Friedrich Kellner; Scan: Professor Robert Scott Kellner",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Friedrich_Kellner_diary_Oct_6,_1939_p3.jpg"
+  },
+  {
+   "id": "puzzle-pieces",
+   "caption": "Части от пъзел, които се свързват, за да образуват цяло изречение.",
+   "search": "Jigsaw puzzle",
+   "by": "Charles Hamm",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Close_up_of_Hand_Cut_Jigsaw_Puzzle.JPG"
+  },
+  {
+   "id": "dominoes",
+   "caption": "Ред от домино кости, показващ верижната реакция на следващите елементи.",
+   "search": "Domino",
+   "by": "Liko81",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Muggins.jpg"
+  }
+ ],
+ "sentences": []
+}

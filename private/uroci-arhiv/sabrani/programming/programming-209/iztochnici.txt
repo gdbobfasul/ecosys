@@ -1,0 +1,6 @@
++ What is the difference between a Docker image and a container?  https://stackoverflow.com/questions/23735149/what-is-the-difference-between-a-docker-image-and-a-container
++ Docker (software)  https://en.wikipedia.org/wiki/Docker_%28software%29
++ Docker or Virtual Machines - Which is a Better Choice? - GeeksforGeeks  https://www.geeksforgeeks.org/devops/docker-or-virtual-machines-which-is-a-better-choice/
+- container  https://en.wiktionary.org/wiki/container
++ Why Should You Use Docker - 7 Major Reasons! - GeeksforGeeks  https://www.geeksforgeeks.org/blogs/why-should-you-use-docker-7-major-reasons/
+- Difference between links and depends_on in docker_compose.yml  https://stackoverflow.com/questions/35832095/difference-between-links-and-depends-on-in-docker-compose-yml

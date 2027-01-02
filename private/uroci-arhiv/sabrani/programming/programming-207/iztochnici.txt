@@ -1,0 +1,6 @@
++ WebSocket API (WebSockets) - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
++ Node.js WebSockets  https://www.w3schools.com/nodejs/nodejs_websockets.asp
++ Native WebSocket Client in Node.js | Node.js Learn  https://nodejs.org/learn/getting-started/websocket
++ WebSockets Tutorial for Beginners: Build a Chat in Node.js | CodeBegun  https://www.codebegun.com/learn/web-apis/websockets-tutorial
++ WebSocket  https://en.wikipedia.org/wiki/WebSocket
++ WebSocket in Node.js - GeeksforGeeks  https://www.geeksforgeeks.org/node-js/web-socket-in-node-js/

@@ -1,0 +1,66 @@
+{
+ "id": "programming-226",
+ "title": "Токени и числа вместо думи",
+ "course": "programming",
+ "words": 952,
+ "why": "",
+ "sources": [
+  {
+   "title": "Text: splitText() method - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Text/splitText",
+   "used": false
+  },
+  {
+   "title": "Word Embeddings Visualization | ML Visualization",
+   "url": "https://www.mlvisualization.com/visualizations/word-embeddings",
+   "used": true
+  },
+  {
+   "title": "Computer number format - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Computer_number_format",
+   "used": true
+  },
+  {
+   "title": "2.9 Application: Representing Text",
+   "url": "https://www.teach.cs.toronto.edu/~csc110y/fall/notes/02-functions/09-representing-text.html",
+   "used": true
+  },
+  {
+   "title": "The Illustrated Word2vec – Jay Alammar – Visualizing machine learning one concept at a time.",
+   "url": "https://jalammar.github.io/illustrated-word2vec/",
+   "used": true
+  },
+  {
+   "title": "What is a Pythonic way for Dependency Injection?",
+   "url": "https://stackoverflow.com/questions/31678827/what-is-a-pythonic-way-for-dependency-injection",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "scissors-paper",
+   "caption": "Ножици, които режат хартия, символизиращи разбиването на текст на по-малки части (токени).",
+   "search": "Scissors",
+   "by": "Anthony Appleyard at English Wikipedia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Aa_trauma_shears.jpg"
+  },
+  {
+   "id": "color-paint",
+   "caption": "Кутии с бои с различни нюанси, илюстриращи как думите се представят като вектори в многомерно пространство.",
+   "search": "Paint",
+   "by": "Tom Murphy VII",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:EWM_paint_2007.jpg"
+  },
+  {
+   "id": "magnet-iron",
+   "caption": "Магнит, привличащ железни стърготини, като аналогия за семантичната близост между думите.",
+   "search": "Magnet",
+   "by": "Omegatron",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ceramic_magnets.jpg"
+  }
+ ],
+ "sentences": []
+}

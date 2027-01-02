@@ -1,0 +1,6 @@
++ Perplexity  https://en.wikipedia.org/wiki/Perplexity
+- [2612.48558] Can an Optimizer Correct Its Own Mistakes? Why Better Predictions Do Not Always Lead to Better Training  https://arxiv.org/abs/2612.48558
++ Metrics for Quantized LLM Evaluation (Perplexity, Accuracy)  https://apxml.com/courses/practical-llm-quantization/chapter-6-evaluating-deploying-quantized-llms/evaluating-quantized-models
++ Perplexity for LLM Evaluation - GeeksforGeeks  https://www.geeksforgeeks.org/nlp/perplexity-for-llm-evaluation/
+- Why Does a Model Have High Training Error?  https://ones.com/blog/why-does-a-model-have-high-training-error/
++ Training, validation, and test data sets  https://en.wikipedia.org/wiki/Training%2C_validation%2C_and_test_data_sets
