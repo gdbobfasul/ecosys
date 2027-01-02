@@ -324,7 +324,7 @@
       [
        "Липсва : във вложено",
        "if x > 5 print(...)",
-       "SyntaxError: expected ':'",
+       "SyntaxError: invalid syntax",
        "Добави :"
       ]
      ],

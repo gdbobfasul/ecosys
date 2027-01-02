@@ -456,7 +456,7 @@
     },
     {
      "type": "code",
-     "text": "student@pc:~$ ls Documents\nreport.pdf\nstudent@pc:~$ cd Downloads\nstudent@pc:~/Downloads$ ls ../Documents\nreport.pdf\nstudent@pc:~/Downloads$ ls -l ../Documents\n-rw-r--r-- 1 student student 1024 Dec 28 10:15 report.pdf",
+     "text": "student@pc:~$ ls Documents\nreport.pdf\nstudent@pc:~$ cd Downloads\nstudent@pc:~/Downloads$ ls ../Documents\nreport.pdf\nstudent@pc:~/Downloads$ ls -l ../Documents\ntotal 4\n-rw-r--r-- 1 student student 1024 Dec 28 10:15 report.pdf",
      "more": 2
     },
     {
@@ -661,7 +661,7 @@
     },
     {
      "type": "code",
-     "text": "total 2.5M\ndrwxr-xr-x 2 student student 4.0K Dec 20 17:40 Documents\ndrwxr-xr-x 2 student student 4.0K Dec 27 19:05 Downloads\n-rw-r--r-- 1 student student   52 Dec 28 10:10 notes.txt\n-rw-r--r-- 1 student student 2.4M Dec 28 10:12 photo.jpg\ndrwxr-xr-x 2 student student 4.0K Dec 28 10:15 projects"
+     "text": "total 2.4M\ndrwxr-xr-x 2 student student 4.0K Dec 20 17:40 Documents\ndrwxr-xr-x 2 student student 4.0K Dec 27 19:05 Downloads\n-rw-r--r-- 1 student student   52 Dec 28 10:10 notes.txt\n-rw-r--r-- 1 student student 2.4M Dec 28 10:12 photo.jpg\ndrwxr-xr-x 2 student student 4.0K Dec 28 10:15 projects"
     },
     {
      "type": "text",
@@ -677,7 +677,7 @@
     },
     {
      "type": "code",
-     "text": "student@pc:~$ ls -lhS\n-rw-r--r-- 1 student student 2.4M Dec 28 10:12 photo.jpg\ndrwxr-xr-x 2 student student 4.0K Dec 20 17:40 Documents\ndrwxr-xr-x 2 student student 4.0K Dec 27 19:05 Downloads\ndrwxr-xr-x 2 student student 4.0K Dec 28 10:15 projects\n-rw-r--r-- 1 student student  52 Dec 28 10:10 notes.txt\n\nstudent@pc:~$ ls -lhS Downloads\nstudent@pc:~$",
+     "text": "student@pc:~$ ls -lhS\ntotal 2.4M\n-rw-r--r-- 1 student student 2.4M Dec 28 10:12 photo.jpg\ndrwxr-xr-x 2 student student 4.0K Dec 20 17:40 Documents\ndrwxr-xr-x 2 student student 4.0K Dec 27 19:05 Downloads\ndrwxr-xr-x 2 student student 4.0K Dec 28 10:15 projects\n-rw-r--r-- 1 student student  52 Dec 28 10:10 notes.txt\n\nstudent@pc:~$ ls -lhS Downloads\ntotal 0\nstudent@pc:~$",
      "more": 2
     },
     {

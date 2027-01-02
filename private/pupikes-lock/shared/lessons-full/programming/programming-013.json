@@ -132,7 +132,7 @@
     },
     {
      "type": "code",
-     "text": "git branch\n* main\n\ngit switch -c test\nSwitched to a new branch 'test'\n\ngit branch\n* test\n  main\n\ngit log --oneline\nb2b2b2b Добави мляко\na1a1a1a Добави палачинки",
+     "text": "git branch\n* main\n\ngit switch -c test\nSwitched to a new branch 'test'\n\ngit branch\n  main\n* test\n\ngit log --oneline\nb2b2b2b Добави мляко\na1a1a1a Добави палачинки",
      "more": 2
     },
     {

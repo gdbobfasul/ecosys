@@ -73,7 +73,7 @@
     },
     {
      "type": "code",
-     "text": "mkdir school\ntouch plan.txt\nls\n# Виждаш: plan.txt\n# Но планът е в текущата папка, не в school!\n\ncd school\ntouch math.txt\nls\n# Виждаш: math.txt\n# Сега math.txt е вътре в school.",
+     "text": "mkdir school\ntouch plan.txt\nls\n# Виждаш: plan.txt  school\n# Но планът е в текущата папка, не в school!\n\ncd school\ntouch math.txt\nls\n# Виждаш: math.txt\n# Сега math.txt е вътре в school.",
      "more": 2
     },
     {
@@ -209,7 +209,7 @@
     },
     {
      "type": "code",
-     "text": "cd ~\nmkdir -p opit/cheat/school\ncd opit/cheat\nls -F\nls -F school",
+     "text": "cd ~\nmkdir -p proba/cheat/school\ncd proba/cheat\nls -F\nls -F school\ncd ~/opit",
      "more": 2
     },
     {
@@ -376,7 +376,7 @@
     },
     {
      "type": "code",
-     "text": "cd ~/opit\necho \"Оригинал\" > notes.txt\ncp notes.txt school\nls school\ncat school/notes.txt\necho \"Променен\" > notes.txt\ncat school/notes.txt",
+     "text": "cd ~/opit\necho \"Оригинал\" > notes.txt\ncp notes.txt school\nls school\ncat school/notes.txt\necho \"Променен\" > notes.txt\ncat school/notes.txt\nrm school/notes.txt",
      "more": 2
     },
     {
@@ -396,7 +396,7 @@
     },
     {
      "type": "code",
-     "text": "echo \"Текст А\" > a.txt\necho \"Текст Б\" > b.txt\ncp a.txt b.txt\ndiff a.txt b.txt\necho \"Променен\" > a.txt\ndiff a.txt b.txt",
+     "text": "echo \"Текст А\" > a.txt\necho \"Текст Б\" > b.txt\ncp a.txt b.txt\ndiff a.txt b.txt\necho \"Променен\" > a.txt\ndiff a.txt b.txt\nrm a.txt b.txt",
      "more": 2
     },
     {
@@ -505,7 +505,7 @@
     },
     {
      "type": "code",
-     "text": "mkdir -p test/photos\necho \"data\" > test/photos/vacation.jpg\n\ncd test\ncp -r photos backup\nls -R backup\n\ncd ..\nmkdir -p test2/photos test2/backup\necho \"data\" > test2/photos/vacation.jpg\n\ncd test2\ncp -r photos backup\nls -R backup",
+     "text": "mkdir -p test/photos\necho \"data\" > test/photos/vacation.jpg\n\ncd test\ncp -r photos backup\nls -R backup\n\ncd ..\nmkdir -p test2/photos test2/backup\necho \"data\" > test2/photos/vacation.jpg\n\ncd test2\ncp -r photos backup\nls -R backup\ncd ..\nrm -r test test2",
      "more": 2
     },
     {
@@ -598,12 +598,12 @@
     },
     {
      "type": "code",
-     "text": "mkdir archive\ntouch data.txt\nmv data.txt archve\nls\nmv archve archive/data.txt\nls archive",
+     "text": "mkdir archive\ntouch data.txt\nmv data.txt archve\nls\nmv archve archive/data.txt\nls archive\nrm -r archive docs",
      "more": 2
     },
     {
      "type": "code",
-     "text": "archive  archve\narchive\n",
+     "text": "archive  archve\ndata.txt\n",
      "more": 2
     },
     {
@@ -817,7 +817,7 @@
     },
     {
      "type": "code",
-     "text": "touch keep.txt delete1.txt delete2.txt\necho \"важно\" > keep.txt\necho \"старо\" > delete1.txt\necho \"старо\" > delete2.txt\nrm -i keep.txt delete1.txt delete2.txt\n# въпрос за keep.txt: n\n# въпрос за delete1.txt: y\n# въпрос за delete2.txt: y\nls",
+     "text": "touch keep.txt delete1.txt delete2.txt\necho \"важно\" > keep.txt\necho \"старо\" > delete1.txt\necho \"старо\" > delete2.txt\nrm -i keep.txt delete1.txt delete2.txt\n# въпрос за keep.txt: n\n# въпрос за delete1.txt: y\n# въпрос за delete2.txt: y\nls\nrm keep.txt b.txt",
      "more": 2
     },
     {
@@ -1042,7 +1042,7 @@
     },
     {
      "type": "text",
-     "text": "Една от най-честите грешки при работа с тази последователност е да забравиш, че mv не оставя следа на старото място. В примера по-горе четвъртият ред премества copy.txt в папката school. Ако веднага след това опиташ да копираш този файл отново, например с cp copy.txt backup.txt, терминалът ще ти каже, че файлът не съществува. Това е така, защото copy.txt вече е в school/, а не в текущата папка. За да го намериш, трябва да посочиш пътя: cp school/copy.txt backup.txt.\n\nДруга типична ситуация е объркването между cp и mv при преименуване. Ако искаш да преименуваш a.txt на b.txt, но случайно напишеш cp a.txt b.txt, ще имаш два файла: оригиналът и копието. Ако после изтриеш a.txt с rm a.txt, ще остане само b.txt. Но ако не изтриеш оригинала, имаш дубликат. Затова преди да използваш cp за цел, която не е папка, помисли дали наистина искаш копие или преместване. Ако искаш само смяна на името, mv е правилният избор, защото не оставя излишни файлове.\n\nПровери винаги състоянието на папката след всяка команда. В примера след седмия ред (rm -r school) в папката cheat остава само notes.txt. Ако си направил грешка и си изтрил notes.txt вместо school, ls ще ти покаже празната папка. Тъй като rm не праща нищо в кошчето, трябва да си сигурен в името. Затова навикът да пишеш ls преди и след всяка промяна е критичен. Ако видиш, че липсва файл, който очакваше, провери дали не си го преместил в друга папка с mv или дали не си го изтрил с rm.",
+     "text": "Една от най-честите грешки при работа с тази последователност е да забравиш, че mv не оставя следа на старото място. В примера по-горе четвъртият ред премества copy.txt в папката school. Ако веднага след това опиташ да копираш този файл отново, например с cp copy.txt backup.txt, терминалът ще ти каже, че файлът не съществува. Това е така, защото copy.txt вече е в school/, а не в текущата папка. За да го намериш, трябва да посочиш пътя: cp school/copy.txt backup.txt.\n\nДруга типична ситуация е объркването между cp и mv при преименуване. Ако искаш да преименуваш a.txt на b.txt, но случайно напишеш cp a.txt b.txt, ще имаш два файла: оригиналът и копието. Ако после изтриеш a.txt с rm a.txt, ще остане само b.txt. Но ако не изтриеш оригинала, имаш дубликат. Затова преди да използваш cp за цел, която не е папка, помисли дали наистина искаш копие или преместване. Ако искаш само смяна на името, mv е правилният избор, защото не оставя излишни файлове.\n\nПровери винаги състоянието на папката след всяка команда. В примера след седмия ред (rm -r school) в папката cheat остава само notes.txt. Ако си направил грешка и си изтрил notes.txt вместо school, ls ще ти покаже, че notes.txt липсва, а school още е там. Тъй като rm не праща нищо в кошчето, трябва да си сигурен в името. Затова навикът да пишеш ls преди и след всяка промяна е критичен. Ако видиш, че липсва файл, който очакваше, провери дали не си го преместил в друга папка с mv или дали не си го изтрил с rm.",
      "more": 2
     },
     {
@@ -1176,7 +1176,7 @@
     },
     {
      "type": "text",
-     "text": "Друга типична грешка е да използваш cp -r без да провериш дали целта съществува. Ако имаш папка recepti и напишеш cp -r recepti recepti_copy, а recepti_copy вече съществува, резултатът ще бъде recepti_copy/recepti. Това не е грешка, но може да не е това, което искаш. Преди да копираш, винаги проверявай с ls дали целта е празна или липсва.\n\nНакрая, внимавай с пътищата. Ако си в домашната папка и напишеш mv recepti/desserts/krem.txt krem_karamel.txt, файлът ще се премести в домашната папка, а не в desserts. За да остане в същата папка, трябва да напишеш пътя и при целта: mv recepti/desserts/krem.txt recepti/desserts/krem_karamel.txt.",
+     "text": "Друга типична грешка е да използваш cp -r без да провериш дали целта съществува. Ако имаш папка recepti и напишеш cp -r recepti recepti_copy, а recepti_copy вече съществува, резултатът ще бъде recepti_copy/recepti. Това не е грешка, но може да не е това, което искаш. Преди да копираш, винаги проверявай с ls дали целта липсва.\n\nНакрая, внимавай с пътищата. Ако си в домашната папка и напишеш mv recepti/desserts/krem.txt krem_karamel.txt, файлът ще се премести в домашната папка, а не в desserts. За да остане в същата папка, трябва да напишеш пътя и при целта: mv recepti/desserts/krem.txt recepti/desserts/krem_karamel.txt.",
      "more": 2
     },
     {
@@ -1327,7 +1327,7 @@
     },
     {
      "type": "text",
-     "text": "Една от най-честите грешки при преговор е да забравиш, че rm не оставя следа на старото място и да опиташ да го върнеш с mv. Или да забравиш, че cp -r в съществуваща папка създава подпапка, а не я презаписва.\n\nЕто конкретен опит за 2 минути, който проверява и двете неща. Подготви папка opit и файл a.txt. Първо копирай a.txt в нова папка backup. После изтрий a.txt с rm. Опитай да го върнеш с mv backup/a.txt . — това работи, защото копието е отделно. Сега опитай да изтриеш backup с rmdir, без да изтриеш файла вътре. Виждаш грешка. Изтрий файла с rm, после папката с rmdir. Ако опиташ rm -r backup, когато backup я няма, виждаш No such file or directory. Това е нормално.\n\nВтори опит: създай папка games. Копирай я в games_old с cp -r games games_old. Сега опитай пак cp -r games games_old. Виждаш, че вътре в games_old се появи нова папка games. Това е защото games_old вече съществуваше. Ако искаш да презапишеш, трябва първо да изтриеш games_old с rm -r games_old, после да копираш отново. Така разбераш разликата между копиране в нова папка и копиране в съществуваща.",
+     "text": "Една от най-честите грешки при преговор е да забравиш, че rm не оставя следа на старото място и да опиташ да го върнеш с mv. Или да забравиш, че cp -r в съществуваща папка създава подпапка, а не я презаписва.\n\nЕто конкретен опит за 2 минути, който проверява и двете неща. Подготви папка opit и файл a.txt. Първо копирай a.txt в нова папка backup. После изтрий a.txt с rm. Опитай да го върнеш с cp backup/a.txt . — това работи, защото копието е отделно. Сега опитай да изтриеш backup с rmdir, без да изтриеш файла вътре. Виждаш грешка. Изтрий файла с rm, после папката с rmdir. Ако опиташ rm -r backup, когато backup я няма, виждаш No such file or directory. Това е нормално.\n\nВтори опит: създай папка games. Копирай я в games_old с cp -r games games_old. Сега опитай пак cp -r games games_old. Виждаш, че вътре в games_old се появи нова папка games. Това е защото games_old вече съществуваше. Ако искаш да презапишеш, трябва първо да изтриеш games_old с rm -r games_old, после да копираш отново. Така разбераш разликата между копиране в нова папка и копиране в съществуваща.",
      "more": 2
     },
     {
