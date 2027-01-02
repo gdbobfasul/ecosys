@@ -1,0 +1,66 @@
+{
+ "id": "programming-276",
+ "title": "pandas: филтриране и групиране",
+ "course": "programming",
+ "words": 1359,
+ "why": "",
+ "sources": [
+  {
+   "title": "How to get the first group in a groupby of multiple columns?",
+   "url": "https://stackoverflow.com/questions/49799731/how-to-get-the-first-group-in-a-groupby-of-multiple-columns",
+   "used": false
+  },
+  {
+   "title": "Filter Rows in Pandas: Conditions, isin, between, and query – PYnative",
+   "url": "https://pynative.com/python-pandas-filter-rows/",
+   "used": true
+  },
+  {
+   "title": "A Comparison of GroupBy and Pivot in Python's Pandas Module | Towards Data Science",
+   "url": "https://towardsdatascience.com/a-comparison-of-groupby-and-pivot-in-pythons-pandas-module-527909e78d6b/",
+   "used": true
+  },
+  {
+   "title": "Pandas Groupby vs Pivot_Table: Key Differences Explained for Beginners — pythontutorials.net",
+   "url": "https://www.pythontutorials.net/blog/difference-between-groupby-and-pivot-table-for-pandas-dataframes/",
+   "used": true
+  },
+  {
+   "title": "Reshaping and pivot tables — pandas 3.1.2 documentation",
+   "url": "https://pandas.pydata.org/docs/user_guide/reshaping.html",
+   "used": true
+  },
+  {
+   "title": "Summing multiple rows having duplicate columns pandas",
+   "url": "https://stackoverflow.com/questions/41464034/summing-multiple-rows-having-duplicate-columns-pandas",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "card-sorting",
+   "caption": "Картите са разпределени в купчини по масти, което илюстрира групиранието на данни по общ признак.",
+   "search": "Playing cards",
+   "by": "Ron Maijen",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:AcetoFive.JPG"
+  },
+  {
+   "id": "ledger",
+   "caption": "Счетоводна книга с редове, показваща как се филтрират и сумират записи по категории.",
+   "search": "Ledger",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Hauptbuch_Hochstetter_vor_1828.jpg"
+  },
+  {
+   "id": "filing-cabinet",
+   "caption": "Чекмеджета с папки, демонстриращи структурата на pivot таблица, където данните са подредени по редове и колони.",
+   "search": "Filing cabinet",
+   "by": "Pptudela at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+  }
+ ],
+ "sentences": []
+}

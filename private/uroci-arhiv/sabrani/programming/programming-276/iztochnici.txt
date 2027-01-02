@@ -1,0 +1,6 @@
+- How to get the first group in a groupby of multiple columns?  https://stackoverflow.com/questions/49799731/how-to-get-the-first-group-in-a-groupby-of-multiple-columns
++ Filter Rows in Pandas: Conditions, isin, between, and query – PYnative  https://pynative.com/python-pandas-filter-rows/
++ A Comparison of GroupBy and Pivot in Python's Pandas Module | Towards Data Science  https://towardsdatascience.com/a-comparison-of-groupby-and-pivot-in-pythons-pandas-module-527909e78d6b/
++ Pandas Groupby vs Pivot_Table: Key Differences Explained for Beginners — pythontutorials.net  https://www.pythontutorials.net/blog/difference-between-groupby-and-pivot-table-for-pandas-dataframes/
++ Reshaping and pivot tables — pandas 3.1.2 documentation  https://pandas.pydata.org/docs/user_guide/reshaping.html
++ Summing multiple rows having duplicate columns pandas  https://stackoverflow.com/questions/41464034/summing-multiple-rows-having-duplicate-columns-pandas

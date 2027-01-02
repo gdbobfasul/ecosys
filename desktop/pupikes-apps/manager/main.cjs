@@ -1,6 +1,7 @@
 // Version: 1.0253
 // Pupikes-Manager — страница с бутони за останалите програми Pupikes.
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');

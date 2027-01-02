@@ -6,6 +6,8 @@
 const dgram = require('dgram'), crypto = require('crypto'), os = require('os');
 const PORT = 7711;
 const sign = (key, nonce, port) => crypto.createHmac('sha256', String(key)).update(nonce + '|' + port).digest('hex');
+// Офис компютър през интернет доказва с ключа си, че е той.
+const proof = (key, nonce, code) => crypto.createHmac('sha256', String(key)).update('net|' + nonce + '|' + code).digest('hex');
 const same = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 
 // Администратор: отговаря на питащите. computers() → регистърът с компютрите.
@@ -54,4 +56,4 @@ function find({ pair, udpPort = PORT, timeout = 1500, targets } = {}) {
   });
 }
 const newPair = () => ({ id: crypto.randomBytes(8).toString('hex'), key: crypto.randomBytes(24).toString('hex') });
-module.exports = { announce, find, broadcasts, newPair, PORT };
+module.exports = { announce, find, proof, same, broadcasts, newPair, PORT };

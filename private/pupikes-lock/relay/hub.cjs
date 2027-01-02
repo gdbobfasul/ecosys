@@ -23,6 +23,8 @@ class Hub {
         if (m && m.type === 'bridge-hello') return this._admin(ws, server._checkControl(m.password, server._peer(req)), m, server._peer(req));
         if (m && m.type === 'guard') return this._guard(ws, server._peer(req), m);
         if (m && m.type === 'hello' && m.want === 'office' && this._away(server._peer(req))) return this._deny(ws, 'office-foreign', this._info(m, server._peer(req)), { type: 'denied', reason: 'foreign' });
+        // Офис компютър, чийто администратор е в друга мрежа. Ключа му проверява администраторът; без ключ се приема само от адрес на клуба.
+        if (m && m.type === 'office-net') return !m.net && this._away(server._peer(req)) ? this._deny(ws, 'office-foreign', this._info(m, server._peer(req)), { type: 'denied', reason: 'foreign' }) : this._home(ws, server._peer(req), { ...m, type: 'hello', want: 'office' });
         if (m && m.type === 'hello' && m.want === 'home') return this._home(ws, server._peer(req), m);
         old(ws, req); ws.emit('message', buf, bin);
       });
@@ -34,7 +36,7 @@ class Hub {
   }
   _alive(ws) { for (const e of ['pong', 'message']) ws.on(e, () => { ws.__dead = false; }); }
   _save() { if (!this.file) return; try { fs.writeFileSync(this.file + '.tmp', JSON.stringify(this.d)); fs.renameSync(this.file + '.tmp', this.file); } catch (e) { console.error('мост, запис:', e.message); } }
-  _away(peer) { return !!this.d.peer && !G.sameNet(peer, this.d.peer); }
+  _away(peer) { return !!this.d.peer && ![this.d.peer, ...(this.d.was || []), ...(this.d.clubs || [])].some((x) => G.sameNet(peer, x)); }      // адресът на администратора сега, предишните му и тези на залата
   _info(m, peer) { return { code: String(m.code || '-').slice(0, 40), peer, ...G.clean(m) }; }
   // Не повече от n пъти на час за един и същи ключ.
   _few(key, n) { const now = Date.now(); for (const [k, v] of this.seen) if (v.at < now - HOUR) this.seen.delete(k); const v = this.seen.get(key) || { at: now, n: 0 }; if (v.n >= n || this.seen.size > 5000) return false; v.n++; this.seen.set(key, v); return true; }
@@ -59,11 +61,12 @@ class Hub {
   _admin(ws, error, hello, peer) {
     if (error) { say(ws, { t: 'denied', error }); ws.close(); return; }
     if (this.admin) { say(this.admin, { t: 'replaced' }); this.admin.close(); }
-    this.admin = ws; this._alive(ws); say(ws, { t: 'ready' });
-    if (hello && hello.fp) { this.d.fp = G.clean(hello.fp); this.d.peer = peer; this._save(); }                 // с паролата на оператора: това е компютърът на администратора
+    this.admin = ws; this._alive(ws); say(ws, { t: 'ready', peer });
+    if (hello && hello.fp) { this.d.fp = G.clean(hello.fp); if (this.d.peer && this.d.peer !== peer) this.d.was = [this.d.peer, ...(this.d.was || []).filter((x) => x !== peer && x !== this.d.peer)].slice(0, 5); this.d.peer = peer; this._save(); }                 // с паролата на оператора: това е компютърът на администратора
     for (const ev of this.d.events) say(ws, { t: 'event', ev });
     ws.on('message', (buf) => {
       let m; try { m = JSON.parse(buf); } catch { return; } if (m && m.t === 'event-ok') { this.d.events = this.d.events.filter((e) => e.id !== m.id); this._save(); return; } 
+      if (m && m.t === 'club' && Array.isArray(m.peers)) { this.d.clubs = m.peers.filter((x) => require('net').isIP(x)).slice(0, 10); this._save(); return; }
       if (m && m.t === 'mail' && this.admin === ws) { const n = m.n, info = m.info && typeof m.info === 'object' ? m.info : {}; Promise.resolve(this._few('mail', 60) ? this.mail(String(m.kind), info) : null).then((r) => say(ws, { t: 'mailed', n, ok: !!(r && r.ok) }), () => say(ws, { t: 'mailed', n, ok: false })); return; }      // пощата приема само адреса на сървъра
       const h = m && this.homes.get(m.id); if (!h || this.admin !== ws) return;
       if (m.t === 'msg') say(h.ws, m.m); else if (m.t === 'close') h.ws.close();

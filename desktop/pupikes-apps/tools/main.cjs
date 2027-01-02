@@ -1,6 +1,7 @@
 // Version: 1.0252
 // Pupikes-Tools за компютър: същите инструменти като в телефона (web/ идва от rustore/services-toolkit при билд).
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow, Menu, protocol, net, session, shell } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');

@@ -7,7 +7,8 @@ const R = path.join(__dirname, '../master/renderer'), src = fs.readFileSync(path
 const row = cut("    $('#rnFind').oninput", '\n  }\n  drawAi(D.pcs);');
 const code = `${fs.readFileSync(path.join(R, 'i18n.js'), 'utf8')}
 const $ = (x) => document.querySelector(x), T = PLI18N.t, LANGCUR = PLI18N.cur, esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), clock = () => '18:40', pcTag = (p) => p.name, getText = (l) => (/^DOWNLOAD/.test(l || '') ? 'стъпка ' + l.split(' ')[3] : ''), grpName = (g) => g, drawAi = () => {};
-PLI18N.apply('bg'); ${cut('const pickOf = (o)', 'let runPick = pickOf')}
+PLI18N.apply('bg'); ${cut('const pgName = (s)', '\n')}
+${cut('const pickOf = (o)', 'let runPick = pickOf')}
 let runPick = pickOf({ office: true }), runAsk = null, runSeen = '', runOpen = new Set(), runAuto = false, runFlt = new Set(); const asked = [], show = () => {}, goodAsk = async (q) => { asked.push(['good', q]); return true; };
 const run = (id, title, to, auto) => ({ id, title, script: 'echo ' + id, plain: 'echo ' + id, own: !auto, auto: !!auto, at: 1, group: null, missing: [], to: to.map(([code, s]) => ({ code, s, at: 1, log: '' })) });
 let RUNS = [run(1, 'чака', [['A', 'wait']]), run(2, 'грешка', [['A', 'fail']]), run(3, 'готова', [['A', 'done']]), run(4, 'двете', [['A', 'fail'], ['B', 'wait']]), run(5, 'обновяване чака', [['B', 'need']], true), run(6, 'обновяване', [['A', 'done']], true), run(7, 'върви', [['A', 'run']])];

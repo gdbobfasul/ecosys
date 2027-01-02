@@ -1,6 +1,7 @@
 // Version: 1.0252
 // Pupikes-Chat за компютър: отваря същия чат като приложението за телефон.
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow, Menu, session, shell } = require('electron');
 const path = require('path');
 const HOME = 'https://my.girl.place/';

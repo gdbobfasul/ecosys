@@ -2,6 +2,7 @@
 // Pupikes-Authenticator за компютър: същото приложение като на телефона (web/ идва от rustore/authenticator при билд).
 // Сейфът е шифрован и стои в %APPDATA%\Pupikes-Authenticator.
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow, Menu, protocol, net, session, shell } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');

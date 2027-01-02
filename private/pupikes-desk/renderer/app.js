@@ -86,7 +86,6 @@ let lastConnPass = '';   // паролата, с която контролеръ
 let localStream = null;  // прихванатият екран на госта — спираме го при прекъсване, иначе блокира ново прихващане
 let pendingIce = [];     // ICE кандидати, пристигнали преди remoteDescription — буферираме и ги добавяме после
 async function flushIce() { if (!pc) return; for (const c of pendingIce.splice(0)) { try { await pc.addIceCandidate(c); } catch (_) {} } }
-let idBlocked = false, idTakenTries = 0;   // ако номерът е зает на друг компютър → блокираме приложението
 // „Влязъл ли си" в отдалечения екран (щракнал си върху него) → клавиатурата отива натам. Щракане в наш
 // елемент или минаване на локален прозорец → false (пишеш локално). Надеждно, не чрез крехкия DOM фокус.
 let remoteActive = false;
@@ -107,8 +106,8 @@ function showIdBlock() {
     el.style.cssText = 'position:fixed;inset:0;background:rgba(10,12,16,.97);z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;';
     el.innerHTML = '<div style="max-width:520px;text-align:center;background:#171a21;border:1px solid #272b36;border-radius:14px;padding:26px;">'
       + '<h2 style="margin:0 0 10px;color:#e3b341;">Номерът е зает</h2>'
-      + '<p style="color:#9aa3b2;">Номер <b>' + myId.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') + '</b> вече се ползва на друг компютър в момента. Този компютър не може да стартира с него.</p>'
-      + '<p style="color:#9aa3b2;font-size:13px;">Смени номера (<code>id</code>) във файла <b>pupikes-desk.json</b> до приложението, или изтрий файла (ще се даде нов номер), и стартирай пак.</p>'
+      + '<p style="color:#9aa3b2;">Номер <b>' + myId.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') + '</b> е номерът на ТОЗИ компютър, но сървърът казва, че в момента го държи друга връзка. Опитвам пак сам на всеки 5 секунди.</p>'
+      + '<p style="color:#9aa3b2;font-size:13px;">Ако не изчезне до няколко минути, същият номер има на друг компютър: смени го (<code>id</code>) във файла <b>pupikes-desk.json</b> до приложението и стартирай пак.</p>'
       + '<button id="idRetry" style="margin-top:12px;padding:10px 16px;border:0;border-radius:8px;background:#4c8bf5;color:#fff;font-weight:600;cursor:pointer;">Провери пак</button>'
       + '</div>';
     document.body.appendChild(el);
@@ -120,19 +119,22 @@ let grant = null;        // нивото, дадено на ТАЗИ връзк�
 let hostSize = null;
 
 let lockReleased = false;   // докато екранът е заключен → пускаме номера, за да го поеме нативната услуга
+// Винаги само ЕДНА връзка: след отключване или смяна на мрежата се отваряха две, сървърът отказваше втората с „номерът е зает“ и програмата се спираше сама.
+let sigTimer = null, takenAt = 0, named = false;      // takenAt: откога сървърът отказва номера; named: приет е и можем да се свързваме
 function connectSignal() {
+  clearTimeout(sigTimer);
   if (lockReleased) return;   // заключено: не се връзваме (услугата държи номера на защитения екран)
-  ws = new WebSocket(SIGNAL_URL);
-  ws.onopen = () => { $('sig').className = 'dot on'; ws.send(JSON.stringify({ type: 'hello', id: myId })); };
-  ws.onclose = () => { $('sig').className = 'dot'; if (!idBlocked && !lockReleased) setTimeout(connectSignal, 2000); };
-  ws.onerror = () => { $('sig').className = 'dot'; };
-  ws.onmessage = async (e) => {
+  named = false; const old = ws, me = ws = new WebSocket(SIGNAL_URL);
+  if (old) { old.onopen = old.onclose = old.onerror = old.onmessage = null; try { old.close(); } catch (_) {} }
+  me.onopen = () => { $('sig').className = 'dot on'; me.send(JSON.stringify({ type: 'hello', id: myId })); };
+  me.onclose = () => { $('sig').className = 'dot'; if (me === ws) named = false; if (me === ws && !lockReleased) { clearTimeout(sigTimer); sigTimer = setTimeout(connectSignal, takenAt ? 5000 : 2000); } };
+  me.onerror = () => { $('sig').className = 'dot'; };
+  me.onmessage = async (e) => {
     let m; try { m = JSON.parse(e.data); } catch (_) { return; }
-    if (m.type === 'hello-ok') { idTakenTries = 0; return; }   // регистрацията мина → номерът е наш
+    if (m.type === 'hello-ok') { takenAt = 0; named = true; const el = $('idblock'); if (el) el.style.display = 'none'; return; }   // регистрацията мина → номерът е наш
     if (m.type === 'error' && m.error === 'id-taken') {         // номерът е зает на друг компютър в момента
-      idTakenTries++;
-      try { ws.close(); } catch (_) {}
-      if (idTakenTries > 2) { idBlocked = true; showIdBlock(); }   // (2 опита за случай на презареждане) → блокирай
+      takenAt = takenAt || Date.now(); try { me.close(); } catch (_) {}
+      if (Date.now() - takenAt > 120000) showIdBlock();   // старата връзка на същия компютър изтича до минута и половина; опитите продължават и след това
       return;
     }
     if (m.type === 'error' && m.error === 'peer-offline' && assist && !secureMode) return;      // отсреща услугата я няма или още не е тръгнала
@@ -727,7 +729,8 @@ function toggleFav(id, pass) {
   setArr(LS.fav, f); renderConns();
 }
 // Свързване от Pupikes-Club-Manager-admin: изчаква сигналния сървър (до 15 сек.) и натиска „Свържи се“
-if (window.rd && window.rd.onConnect) window.rd.onConnect(async (c) => { for (let i = 0; i < 75 && !(ws && ws.readyState === 1); i++) await new Promise((r) => setTimeout(r, 200)); useConn(c.id, c.pass); });
+let lastAsk = null;
+if (window.rd && window.rd.onConnect) window.rd.onConnect(async (c) => { const me = lastAsk = {}; for (let i = 0; i < 600 && !named; i++) { if (i === 5) setStatus('Изчаквам сървъра, после се свързвам с ' + c.id.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') + '…'); await new Promise((r) => setTimeout(r, 200)); if (me !== lastAsk) return; } useConn(c.id, c.pass); });      // избран е друг компютър → старото чакане отпада
 function useConn(id, pass) { $('peerid').value = id; $('peerpass').value = pass || ''; $('connect').click(); }
 const fmtId = (id) => String(id || '').replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
 function connRow(x, where) {

@@ -1,6 +1,7 @@
 // Version: 1.0252
 // Pupikes-AI — прозорец с избор: Claude Code или изкуствен интелект без ограничения, и разговор с него.
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const E = require('./engine.cjs');

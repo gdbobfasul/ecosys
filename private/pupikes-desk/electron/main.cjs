@@ -1,4 +1,5 @@
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 // Главен процес на Pupikes Remote Desk (Electron).
 // - Създава прозореца и зарежда интерфейса.
 // - Дава списък с екрани за споделяне (desktopCapturer).

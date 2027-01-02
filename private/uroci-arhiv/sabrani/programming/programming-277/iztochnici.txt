@@ -1,0 +1,6 @@
++ matplotlib.pyplot.bar — Matplotlib 3.11.2 documentation  https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.bar.html
++ Best Practices - Data Visualization - Research Guides at George Washington University  https://libguides.gwu.edu/dataviz/best_practices
++ Best Practices - Data Visualization - Research Guides at University at Buffalo  https://research.lib.buffalo.edu/dataviz/best-practices
++ Matplotlib tight_layout -- remove extra white/empty space  https://stackoverflow.com/questions/47891830/matplotlib-tight-layout-remove-extra-white-empty-space
++ Matplotlib Bar Charts  https://zetcode.com/matplotlib/bar-charts/
+- chart  https://en.wiktionary.org/wiki/chart

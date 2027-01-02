@@ -19,5 +19,9 @@ async function make(o) {
     await test(name + ': човекът го отваря от иконата → свързва се', async () => { const s = await make(o); await s.close(); await s.pass(60); s.on = true; await s.pass(15); assert.strictEqual(s.runs, 2); s.sock.close(); });
   }
   await test('отваряне от менюто, инсталация и примерен урок го пускат пак', async () => { const s = await make({ home: true }); await s.close(); s.l.open(); await wait(150); assert.strictEqual(s.runs, 2); await s.close(); s.l.install({ id: 5, type: 'task' }); await wait(150); assert.strictEqual(s.runs, 3); await s.close(); s.l.wake(); await wait(150); assert.strictEqual(s.runs, 4); s.l.wake(); await wait(50); assert.strictEqual(s.runs, 4); s.sock.close(); });
+  await test('не се пуска, докато файловете не са сложени докрай', async () => {
+    const d = path.join(dir, 'inst'), exe = path.join(d, 'x.exe'), now = () => real(); assert.strictEqual(learn.whole(exe, now()), 'none'); fs.mkdirSync(path.join(d, 'resources'), { recursive: true }); fs.writeFileSync(exe, ''); assert.strictEqual(learn.whole(exe, now() + 60000), 'part');
+    for (const f of ['ffmpeg.dll', 'icudtl.dat', 'resources.pak', 'v8_context_snapshot.bin', 'vulkan-1.dll', 'resources/app.asar']) fs.writeFileSync(path.join(d, f), ''); assert.strictEqual(learn.whole(exe, now()), 'part'); assert.strictEqual(learn.whole(exe, now() + 60000), 'ok');
+  });
   fs.rmSync(dir, { recursive: true, force: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
 })();

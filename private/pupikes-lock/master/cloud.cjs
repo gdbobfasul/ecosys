@@ -17,13 +17,14 @@ function cloud(server, { password, url = RELAY, onState = () => {}, retry = 5000
   const mails = new Map(); let mailN = 0, state = '', stopped = false, ws = null, timer = null, beat = null; const set = (s) => { if (s !== state) { state = s; onState(s); } };
   function connect() {
     const pass = password(); if (!pass) { set('no-password'); timer = setTimeout(connect, 30000); return; }
-    const homes = new Map(), me = ws = new WebSocket(url, { handshakeTimeout: 8000 }); let wait = retry, dead = false;
+    const homes = new Map(), me = ws = new WebSocket(url, { handshakeTimeout: 8000 }); let wait = retry, dead = false, told = '';
     const send = (o) => { if (me.readyState === 1) me.send(JSON.stringify(o)); };
-    me.on('open', () => { send({ type: 'bridge-hello', password: pass, fp }); beat = setInterval(() => { if (dead) return me.terminate(); dead = true; me.ping(); }, 30000); });
+    const club = () => { const l = server.clubNets ? server.clubNets() : [], k = JSON.stringify(l); if (k !== told) { told = k; send({ t: 'club', peers: l }); } };      // адресите на залата
+    me.on('open', () => { send({ type: 'bridge-hello', password: pass, fp }); beat = setInterval(() => { if (dead) return me.terminate(); dead = true; me.ping(); if (state === 'on') club(); }, 30000); });
     me.on('pong', () => { dead = false; });
     me.on('message', (b) => {
       dead = false; let m; try { m = JSON.parse(b); } catch { return; }
-      if (m.t === 'ready') set('on');
+      if (m.t === 'ready') { server.netPeer = m.peer || null; told = ''; club(); set('on'); }
       else if (m.t === 'event' && m.ev) { try { onEvent(m.ev); } catch (e) { console.error('събитие:', e.message); } send({ t: 'event-ok', id: m.ev.id }); }
       else if (m.t === 'mailed') { const f = mails.get(m.n); if (f) f(m.ok); }
       else if (m.t === 'denied') { set('denied'); wait = 5 * 60000; }        // грешна парола: рядко, за да не се блокира адресът

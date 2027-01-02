@@ -1,6 +1,7 @@
 // Version: 1.0253
 // Pupikes-Accounting — счетоводството на клуба: данните са от Pupikes-Club-Manager-admin на същия компютър, поправките са тук.
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const fs = require('fs'), os = require('os'), path = require('path');
 const { Books } = require('./books.cjs'), { Door } = require('./door.cjs');

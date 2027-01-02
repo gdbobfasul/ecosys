@@ -1,0 +1,74 @@
+{
+ "id": "programming-287",
+ "title": "Как работи проект за клиент",
+ "course": "programming",
+ "words": 905,
+ "why": "дума със смесени латински и български букви: напisy",
+ "sources": [
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": false
+  },
+  {
+   "title": "What is the Software Development Lifecycle (SDLC)? | IBM",
+   "url": "https://www.ibm.com/think/topics/sdlc",
+   "used": true
+  },
+  {
+   "title": "Communicating with Non-Technical Stakeholders - Six Tips - QAT Global",
+   "url": "https://qat.com/how-to-communicate-with-non-technical-stakeholders/",
+   "used": true
+  },
+  {
+   "title": "Software Development Project Lifecycle: Step-by-Step Guide",
+   "url": "https://ones.com/blog/the-software-development-project-lifecycle-a-step-by-step-guide/",
+   "used": true
+  },
+  {
+   "title": "HTTP caching - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+   "used": false
+  },
+  {
+   "title": "5 Essential Software Development Communication Strategies",
+   "url": "https://ones.com/blog/essential-software-development-communication-strategies/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план, който показва, че преди да се построи сграда (или код), трябва да има ясна структура и изисквания.",
+   "search": "Blueprint",
+   "by": "Joy Oil Co Ltd",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+  },
+  {
+   "id": "contract",
+   "caption": "Подписан документ, който символизира официалното съгласие и задълженията между клиент и изпълнител.",
+   "search": "Contract",
+   "by": "Thomas Boylston",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Insurance_Contact_2.jpg"
+  },
+  {
+   "id": "whiteboard",
+   "caption": "Дъска за бележки, използвана за визуализиране на процеса и комуникацията с екипа по време на среща.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "handshake",
+   "caption": "Ръкостискане, което метафорично представя установеното доверие и партньорство в началото на проекта.",
+   "search": "Handshake",
+   "by": "Rufino",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hermandad_-_friendship.jpg"
+  }
+ ],
+ "sentences": []
+}

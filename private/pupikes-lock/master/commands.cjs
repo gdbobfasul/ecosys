@@ -6,6 +6,7 @@
      need в залата още няма разрешение за администраторски команди · stop спряна */
 'use strict';
 const crypto = require('crypto'), RS = require('../shared/run-sign.cjs');
+const POWER = new Set(['restart', 'shutdown']);      // не чакат опашката: рестартът трябва да мине точно когато друга команда е заседнала
 const OPEN = new Set(['wait', 'sent', 'run', 'need']), GOOD = new Set(['done', 'reboot']), NO_WIDE = 77;       // 77: програмата няма инсталатор за целия компютър
 const PROG = /^Pupikes[\w-]{0,60}$/;
 const APP = /^[A-Za-z0-9][\w+-]*(\.[\w+-]+)+$/;
@@ -173,7 +174,7 @@ class Commands {
   // seen: какво вече има на екрана (код → кога е прочетено); то не се праща втори път
   pcAll({ codes, seen } = {}) {
     const P = READY.pcall.parse, A = require('./has-app.cjs').parse, out = {}; for (const code of (Array.isArray(codes) ? codes : []).slice(0, 60)) { const c = this.S.store.computers[code]; if (!c) continue; const s = (seen && seen[code]) || [], go = (k) => { const t = this.lastOf(code, k); return t && { s: t.s, at: t.at, log: t.s === 'fail' ? t.log.slice(-300) : '' }; };
-      out[code] = { run: go('pcall') || null, look: go('hasapp') || null, at: c.about ? c.about.at : 0, appsAt: c.apps ? c.apps.at : 0, ...(c.about && c.about.at !== s[0] && { d: P(c.about.log) }), ...(c.apps && c.apps.at !== s[1] && { apps: A(c.apps.log) }) }; } return out;
+      out[code] = { run: go('pcall') || null, look: go('hasapp') || null, pw: this.powerOf(code), at: c.about ? c.about.at : 0, appsAt: c.apps ? c.apps.at : 0, ...(c.about && c.about.at !== s[0] && { d: P(c.about.log) }), ...(c.apps && c.apps.at !== s[1] && { apps: A(c.apps.log) }) }; } return out;
   }
   // Последното инсталиране от екрана „Инсталирай“ на този компютър
   // Последната пусната от „Добри команди“: докъде е на всеки избран компютър
@@ -200,19 +201,25 @@ class Commands {
     this._save(); return { ok: true, n, left: l.length - n };
   }
 
-  // Праща следващата чакаща команда; компютърът ги върши една по една.
+  // Праща следващата чакаща команда; компютърът ги върши една по една. Само рестартът и изключването отиват веднага.
   deliver(code) {
     for (const r of this.list) if (['shot', 'open'].includes(r.preset) && r.to[code] && ['wait', 'sent'].includes(r.to[code].s) && Date.now() - r.at > (r.to[code].s === 'sent' ? 180000 : 60000)) r.to[code].s = 'stop';
     const c = this.S.store.computers[code], l = this.S.live.get(code); if (!c || c.virtual || !l || !l.online || !l.ws || !l.run || !this.key()) return;
     for (const r of this.list) { const t = r.now && r.to[code]; if (t && OPEN.has(t.s) && this.link.get(r.id + ' ' + code) !== l.ws) { t.s = t.s === 'run' ? 'done' : 'stop'; t.at = Date.now(); this._save(); } }
-    const flying = this.sent.get(code), mine = this.list.filter((r) => r.to[code]);
+    const all = this.list.filter((r) => r.to[code]), mine = all.filter((r) => !POWER.has(r.preset)), flying = this.sent.get(code);
+    for (const r of all) { const t = r.to[code], k = r.id + ' ' + code; if (!POWER.has(r.preset) || !['wait', 'need', 'sent', 'run'].includes(t.s) || (t.s !== 'wait' && t.s !== 'need' && this.link.get(k) === l.ws) || !this._may(r, t, c, l)) continue; this._push(r, t, c); this.link.set(k, l.ws); }
     if (flying && flying.ws === l.ws && mine.some((r) => r.to[code].job === flying.job && ['sent', 'run'].includes(r.to[code].s))) return;
-    const next = mine.find((r) => ['sent', 'run'].includes(r.to[code].s)) || mine.find((r) => { const t = r.to[code]; if (!['wait', 'need'].includes(t.s)) return false;
-      if (r.free && c.kind === 'office' && l.status === 'active') return false;                                 // чака клиентът да си тръгне
-      if (this._as(r, t, c) === 'admin' && !l.run.admin) { if (t.s !== 'need') { t.s = 'need'; this._save(); } return false; } return true; });
-    if (!next) return; const t = next.to[code], now = Date.now();
-    if (!t.job) t.job = next.id + '-' + crypto.randomBytes(8).toString('hex'); if (t.s !== 'run') t.s = 'sent'; t.at = now; this.sent.set(code, { job: t.job, ws: l.ws });
-    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: c.kind === 'office' && !next.preset && !next.app && this._as(next, t, c) === 'admin' ? noInput(next.script) : next.preset === 'deskwin' ? DW.script() : next.script, ...(next.tool && { tool: next.tool, auth: this.gate() }), ...(next.apps && { apps: next.apps }), ...(next.bring && { bring: true }), ...(next.inst && { inst: next.inst }), ...(next.ai && { ai: next.ai }), ...(next.work && { work: next.work }), ...(next.files && { files: next.files }), as: this._as(next, t, c), exp: now + (next.now ? 3600000 : RS.DAY) }) }); this._save();
+    const next = mine.find((r) => ['sent', 'run'].includes(r.to[code].s)) || mine.find((r) => ['wait', 'need'].includes(r.to[code].s) && this._may(r, r.to[code], c, l));
+    if (!next) return; this._push(next, next.to[code], c); this.sent.set(code, { job: next.to[code].job, ws: l.ws });
+  }
+  _may(r, t, c, l) {
+    if (r.free && c.kind === 'office' && l.status === 'active') return false;                                 // чака клиентът да си тръгне
+    if (this._as(r, t, c) === 'admin' && !l.run.admin) { if (t.s !== 'need') { t.s = 'need'; this._save(); } return false; } return true;
+  }
+  _push(next, t, c) {
+    const code = c.code, now = Date.now();
+    if (!t.job) t.job = next.id + '-' + crypto.randomBytes(8).toString('hex'); if (t.s !== 'run') t.s = 'sent'; t.at = now;
+    this.S._send(code, { type: 'run', job: t.job, ...RS.sign(this.key(), { v: 1, job: t.job, code, title: next.title, script: c.kind === 'office' && !next.preset && !next.app && this._as(next, t, c) === 'admin' ? noInput(next.script) : next.preset === 'deskwin' ? DW.script() : next.script, ...(POWER.has(next.preset) && { power: next.preset }), ...(next.tool && { tool: next.tool, auth: this.gate() }), ...(next.apps && { apps: next.apps }), ...(next.bring && { bring: true }), ...(next.inst && { inst: next.inst }), ...(next.ai && { ai: next.ai }), ...(next.work && { work: next.work }), ...(next.files && { files: next.files }), as: this._as(next, t, c), exp: now + (next.now ? 3600000 : RS.DAY) }) }); this._save();
   }
   _as(run, t, c) { return t.as || (run.app && c.kind === 'home' ? 'user' : run.as); }
   result(code, m) {

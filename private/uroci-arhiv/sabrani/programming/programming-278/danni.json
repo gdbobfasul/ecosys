@@ -1,0 +1,66 @@
+{
+ "id": "programming-278",
+ "title": "Справки за екипния проект",
+ "course": "programming",
+ "words": 1165,
+ "why": "",
+ "sources": [
+  {
+   "title": "GET request method - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET",
+   "used": true
+  },
+  {
+   "title": "pandas.DataFrame.to_csv — pandas 3.1.2 documentation",
+   "url": "https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.to_csv.html",
+   "used": true
+  },
+  {
+   "title": "Data analysis",
+   "url": "https://en.wikipedia.org/wiki/Data_analysis",
+   "used": true
+  },
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": true
+  },
+  {
+   "title": "pandas.DataFrame.to_excel — pandas 3.1.2 documentation",
+   "url": "https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.to_excel.html",
+   "used": true
+  },
+  {
+   "title": "Pandas (software)",
+   "url": "https://en.wikipedia.org/wiki/Pandas_%28software%29",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ledger-book",
+   "caption": "Отворена счетоводствена книга с ръкописни записи, символизираща изходните данни за експорт.",
+   "search": "Ledger (accounting)",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Hauptbuch_Hochstetter_vor_1828.jpg"
+  },
+  {
+   "id": "calculator",
+   "caption": "Калкулатор на работния плот, представящ изчислителната част на агрегирането на данни.",
+   "search": "Calculator",
+   "by": "MaltaGC at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:AnitaMk8-01.jpg"
+  },
+  {
+   "id": "filing-cabinet",
+   "caption": "Архивен шкаф с папки, илюстриращ структурното съхранение и търсене на отчети.",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  }
+ ],
+ "sentences": []
+}

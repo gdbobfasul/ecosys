@@ -611,6 +611,22 @@ function cancelRoom(store, { room, id } = {}, now) {
   store[k] = store[k].filter(x => x !== b);
   return { ok: true, booking: b };
 }
+// Администраторът поправя записване (бъдещо или започнало): име, начало, край, цена и колко е платено. Застъпване с друг човек не се допуска.
+// Влязлото вече в счетоводството се поправя само в Pupikes-Accounting. hold: остатък, който администраторът е оставил нарочно, не проваля записването.
+function editBooking(store, { room, id, name, fromTs, endTs, amount, paid } = {}, now, usedUntil) {
+  ensureStore(store); now = now || Date.now(); const b = roomList(store, String(room || '')).find(x => x.id === Number(id)); if (!b || b.posted) return { ok: false, error: 'no-booking' };
+  name = String(name || '').trim().slice(0, 80); fromTs = Number(fromTs); endTs = Number(endTs); amount = Number(amount); paid = Number(paid); const len = endTs - fromTs;
+  if (!name || ![amount, paid].every(Number.isInteger) || amount < 0 || amount > 1e6 || paid < 0 || paid > amount) return { ok: false, error: 'bad-sum' };
+  if (!(fromTs > 0) || (fromTs % 60000 && fromTs !== b.fromTs) || (endTs % 60000 && Math.abs(endTs - b.fromTs - b.hours * HOUR_MS) >= 1000) || !(len >= 300000 && len <= 24 * HOUR_MS) || endTs <= now || tooFar(fromTs, now)) return { ok: false, error: 'bad-time' };
+  const moved = fromTs !== b.fromTs || Math.abs(len - b.hours * HOUR_MS) >= 1000;
+  if (moved && (roomList(store, b.slot != null ? 'hall' : b.room).some(x => x !== b && !x.posted && (b.slot == null || x.slot === b.slot) && (b.room !== 'wash' || x.machine === b.machine) && overlaps(x, fromTs, endTs))
+    || (b.slot != null && (trainingsOn(store, b.slot, fromTs, endTs).length || (fromTs > now && usedUntil > fromTs)))
+    || (b.room === 'wash' && (store.washes || []).some(w => !w.done && w.machine === b.machine && w.id !== b.washId && w.until > now && w.fromTs < endTs && fromTs < w.until)))) return { ok: false, error: 'busy' };
+  const was = { name: b.name, fromTs: b.fromTs, hours: b.hours, amount: b.amount, paid: b.amount - (b.due || 0) };
+  if (moved) { b.fromTs = fromTs; b.hours = len / HOUR_MS; delete b.pack; } b.name = name; b.amount = amount; b.due = amount - paid; if (b.due) b.hold = true; else { delete b.due; delete b.hold; }
+  const w = b.washId && (store.washes || []).find(x => x.id === b.washId && !x.done); if (w) { w.name = name; if (moved) { w.fromTs = fromTs; w.until = endTs; } }
+  return { ok: true, booking: b, was };
+}
 const unposted = (store) => [...store.reservations, ...store.roomBookings].filter(b => b.amount != null && !b.posted);
 const bookRef = (b) => (b.slot != null ? 'hall' : b.room) + ':' + b.id + ':' + b.fromTs;
 const bookEntry = (b) => ({ item: b.slot != null ? 'reservation' : b.room === 'wash' ? 'laundry' : b.room, slot: b.slot, room: b.slot != null || b.room === 'wash' ? null : b.room, name: b.name });
@@ -627,13 +643,13 @@ function refundLapsed(store, { room, id, fromTs } = {}, now) {
 function payRest(store, { room, id, sum } = {}, now) {
   ensureStore(store); now = now || Date.now(); const b = roomList(store, room).find(x => x.id === Number(id)); if (!b || b.posted) return { ok: false, error: 'no-booking' };
   if (!(b.due > 0) || Number(sum) !== b.due) return { ok: false, error: 'not-paid' };
-  if (!keeps(b.amount) && b.fromTs - DUE_MS <= now) return { ok: false, error: 'late' };
+  if (!keeps(b.amount) && !b.hold && b.fromTs - DUE_MS <= now) return { ok: false, error: 'late' };
   b.due = 0; return { ok: true, booking: b };
 }
 // Пропадналите излизат от записванията (и по-стара версия вижда часа свободен) и остават в lapsed. Платеното капаро е приход.
 // Общо правило за всички услуги: над BIG сом резервацията не пропада. Ако и след края не е доплатена, капарото се пази (refund) и може да се върне.
 function lapseUnpaid(store, now) {
-  ensureStore(store); now = now || Date.now(); const out = [...store.reservations, ...store.roomBookings].filter(b => b.due > 0 && !b.posted && (keeps(b.amount) ? b.fromTs + b.hours * HOUR_MS : b.fromTs - DUE_MS) <= now);
+  ensureStore(store); now = now || Date.now(); const out = [...store.reservations, ...store.roomBookings].filter(b => b.due > 0 && !b.posted && !b.hold && (keeps(b.amount) ? b.fromTs + b.hours * HOUR_MS : b.fromTs - DUE_MS) <= now);
   for (const b of out) {
     const ref = bookRef(b); if (!store.ledger.some(e => e.ref === ref)) recordPayment(store, { ...bookEntry(b), ts: keeps(b.amount) ? b.fromTs + b.hours * HOUR_MS - 1 : b.fromTs - DUE_MS, amount: b.amount - b.due, ref }).lapsed = true;
     (store.lapsed = store.lapsed || []).push({ ...b, room: b.slot != null ? 'hall' : b.room, paid: b.amount - b.due, lapsedAt: now, ...(keeps(b.amount) ? { refund: true } : {}) });
@@ -717,7 +733,7 @@ module.exports = {
   shouldLock, lockContext,
   addReservation, activeReservation, upcomingReservation, reservationWarning,
   FIXED, CLUB_ID, isFixed, setupPlaces, addComputer, takePlace, swapPlaces, currentIn, freeFrom, endRoom, payPrice, gapAfter, startWash, setWash, endWash, washState, washCheck, payJob, lapseJobs, jobItem, startBooked, payRest, refundLapsed, lapseUnpaid, halfOk, keeps, DUE_MS, startJob, setJob, endJob, setWorker, serviceState, jobPrice,
-  overlaps, trainingsOn, ROOMS, AHEAD, tooFar, openHour, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, cancelRoom, postEndedRooms, roomsPending,
+  overlaps, trainingsOn, ROOMS, AHEAD, tooFar, openHour, ROOM_OPEN, ROOM_CLOSE, PACKS, isFeast, freeUntil, offers, roomPrice, quoteRoom, bookRoom, editBooking, cancelRoom, postEndedRooms, roomsPending,
   setNote, getNote,
   addTask, setTaskStatus, tasksForSlot, tasksForComputer,
   DEFAULT_PRICELIST, currentPricelist, setPricelist, laundryPrice, room3HourPrice, ps5Price, appServicePrice, timePrice,

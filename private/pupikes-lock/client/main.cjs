@@ -48,18 +48,24 @@ let lockWins = [], lockKind = 'waiting', uiStatus = null, tray = null, tickCount
 let agent = null, lastWarnMin = null, learn = null, runs = null, shots = null, programs = null, desk = null, watch = null, watchWin = null, work = null;
 
 /* ---------- връзка с мастера ---------- */
-let curUrl = null;
+let curUrl = null, netBad = false, hush = null;      // netBad: последният опит през сървъра не успя
 async function connect() {
   if (!WebSocket) { log('ws липсва'); return; }
-  const url = cfg.masterUrl || await LAN.find({ pair: cfg.pair }) || (cfg.pair && !HOME ? cfg.lastUrl : RELAY);   // домашният, вързан веднъж в клуба, вкъщи минава през интернет
+  // Администраторът обикновено е в друга мрежа: и домашните, и офис компютрите го намират през сървъра (relay/hub.cjs). Старият адрес е резерва, ако сървърът не отговори.
+  let url = cfg.masterUrl || await LAN.find({ pair: cfg.pair });
+  if (!url) { if (HOME || !cfg.pair || !cfg.lastUrl) url = RELAY; else { url = netBad ? cfg.lastUrl : RELAY; netBad = url === RELAY; } }
   try { ws = new WebSocket(url, { handshakeTimeout: 6000 }); curUrl = url; } catch { return scheduleReconnect(); }
-  ws.on('open', () => { lostAt = 0; log('свързан към ' + url); refreshDisks(() => sendHello()); updateLock(); });
+  // Hello тръгва най-късно след 3 секунди (при натоварен компютър питането за дисковете се бави), и едва от него се чакат 30 секунди отговор.
+  // Мълчи ли сървърът, се опитва старият адрес и веднага пак сървърът: досега го избягваше 10 минути и обновеният компютър стоеше офлайн.
+  ws.on('open', () => { const me = ws; let said = false; if (url !== RELAY) lostAt = 0; log('свързан към ' + url);
+    const hi = () => { if (said || me !== ws || me.readyState !== 1) return; said = true; sendHello(); if (url === RELAY) { clearTimeout(hush); hush = setTimeout(() => { log('сървърът не отговаря'); try { me.close(); } catch {} }, 30000); } };
+    refreshDisks(hi); setTimeout(hi, 3000); updateLock(); });
   ws.on('message', buf => { let m; try { m = JSON.parse(buf); } catch { return; } onMsg(m); });
-  ws.on('close', () => { if (learn) learn.online(false); if (shots) shots.online(false); updateLock(); scheduleReconnect(); });
+  ws.on('close', () => { clearTimeout(hush); if (learn) learn.online(false); if (shots) shots.online(false); updateLock(); scheduleReconnect(); });
   ws.on('error', () => { try { ws.close(); } catch {} });
 }
 // Закачен за сървъра в интернет, а администраторът се появи в мрежата → минава при него.
-async function lookForClub() { if (curUrl === RELAY && (HOME || !cfg.pair) && ws && ws.readyState === 1 && await LAN.find({ pair: cfg.pair }) && curUrl === RELAY) ws.close(); }
+async function lookForClub() { if (curUrl === RELAY && ws && ws.readyState === 1 && await LAN.find({ pair: cfg.pair }) && curUrl === RELAY) ws.close(); }
 let deniedAt = 0, lostAt = 0, strayAt = 0;
 function scheduleReconnect() { clearTimeout(reconnectT); lostAt = lostAt || Date.now(); lookAway(); reconnectT = setTimeout(connect, Date.now() - deniedAt < 5000 ? 60000 : 2500); }
 // Компютър от залата, който 10 минути не намира клуба, пита сървъра дали още е в мрежата му. Изнесен ли е — собственикът получава писмо.
@@ -96,12 +102,16 @@ function writeLicense(appName, dir, key) {
     log('ключ записан за ' + appName);
   } catch (e) { log('ключ-запис грешка: ' + (e.message || e)); }
 }
-function sendHello() { const s = session.snapshot(); safeSend({ type: 'hello', learn: 1, v: app.getVersion(), code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: G.machine().macs, status: s.status, remainingSec: s.remainingSec, disks: lastDisks, run: canRun(), pair: curUrl === RELAY ? undefined : !!cfg.pair }); }
+// Офис компютър през интернет се представя с ключа от първото свързване; без ключ чака администраторът да впише кода му.
+const netHello = () => (HOME || curUrl !== RELAY ? { type: 'hello', pair: curUrl === RELAY ? undefined : !!cfg.pair } : { type: 'office-net', pair: !!cfg.pair, net: cfg.pair ? { id: cfg.pair.id } : undefined });
+function sendHello() { const s = session.snapshot(); safeSend({ learn: 1, v: app.getVersion(), code: cfg.code, want: global.__plClub || undefined, host: os.hostname(), macs: G.machine().macs, status: s.status, remainingSec: s.remainingSec, disks: lastDisks, run: canRun(), ...netHello() }); }
 function report() { const s = session.snapshot(); safeSend({ type: 'status', code: cfg.code, seq, status: s.status, remainingSec: s.remainingSec, disks: lastDisks }); }
 
 // Типът се помни: и без мрежа след рестарт офис компютърът пак се заключва.
 function setKind(kind, slot) { agent.setAssign(kind, slot); cfg.assign = { kind, slot }; saveCfg(); }
 function onMsg(m) {
+  if (curUrl === RELAY && ['away', 'prove', 'welcome', 'denied'].includes(m.type)) { clearTimeout(hush); netBad = false; if (m.type !== 'denied') lostAt = 0; }
+  if (m.type === 'prove') { if (!HOME && cfg.pair && curUrl === RELAY) safeSend({ type: 'proof', sig: LAN.proof(cfg.pair.key, String(m.nonce), cfg.code) }); return; }
   if (m.type === 'programs-ask') { if (programs) programs.report(); return; }
   if (learn && learn.onMsg(m)) return; if (runs && runs.onMsg(m)) return; if (shots && shots.onMsg(m)) return;
   switch (m.type) {
@@ -120,7 +130,8 @@ function onMsg(m) {
         if (m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; tell(T(HOME ? 'linkHome' : 'linkOffice')); }
         if (cfg.pair && cfg.lastUrl !== curUrl) cfg.lastUrl = curUrl;
         saveCfg();
-      }   // надолу: общо с rename
+      } else if (!HOME && m.pair && m.pair.id && m.pair.key) { cfg.pair = m.pair; saveCfg(); tell(T('linkOffice')); }      // приет от администратора през интернет
+      // надолу: общо с rename
     case 'rename':
       seq = m.seq; if (m.kind) setKind(m.kind, m.slot); updateLock(); evalLock(); break;
     case 'assign':
@@ -150,8 +161,8 @@ function onMsg(m) {
       if (HOME || ['winget', 'choco'].includes((m.proposal || {}).method)) { agent.setTaskStatus(m.id, 'approved'); evalLock(); learn.install(m); } else runInstall(m.id, m.proposal, true, m.licenseKey, m.sig); break;
     case 'task-rejected':
       agent.setTaskStatus(m.id, 'rejected'); log('задача ' + m.id + ' отказана'); evalLock(); break;
-    case 'backup-put': case 'backup-get': case 'backup-list':      // само от мрежата на клуба
-      if (!HOME && curUrl !== RELAY) safeSend((backups = backups || require('./backup-store.cjs')())(m)); break;
+    case 'backup-put': case 'backup-get': case 'backup-list':      // само в залата
+      if (!HOME) safeSend((backups = backups || require('./backup-store.cjs')())(m)); break;
     case 'license':
       writeLicense(m.app, m.dir, m.licenseKey); break;
   }
@@ -394,8 +405,9 @@ else {
     if (!HOME) work = require('./work.cjs')({ dir: app.getPath('userData'), send: safeSend, log, ensure: programs.ensure });      // задачи за ИИ: само в залата
     runs = require('./run.cjs')({ home: HOME, code: cfg.code, pub: (!app.isPackaged && global.__plRunPub) || K, send: safeSend, log, file: path.join(app.getPath('userData'), 'run.json'), tools: { ...require('./tools.cjs')({ dir: app.getPath('userData'), log, link: desk, home: HOME }), update: programs.update, open: programs.open, ai: require('./ai.cjs')({ ensure: programs.ensure, log }), ...(work && { work: work.tool, files: require('./files.cjs')() }), shot: async () => { await new Promise((r) => setTimeout(r, 700)); const x = await shots.asked(); return { code: x === 'ok' ? 0 : 1, log: x }; } },      // 700 мс: въпросът вкъщи да се скрие преди снимката
       trusted: () => watch.until() > 0,
-      confirm: async (j) => { const F = require('./watch.cjs').free; if (!F(j, watch.until()) && !cfg.watchNever) { if (offering) return null; await offerWatch(); if (!watch.until() && !cfg.watchNever) return false; }      // един въпрос за цялата седмица, а не за всяка команда
-        const free = F(j, watch.until()); if (free) { if (j.tool !== 'shot') tell(j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : '⚙ ' + j.title); return true; } let shown = false; const v = await ask('run', (x) => { shown = true; return x === 'yes' || x === 'no'; }, { title: j.title, script: j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : j.tool === 'shot' ? T('shotAsk') : j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.inst ? T('instAsk', { name: String(j.inst.name), from: String(j.inst.from), lic: String(j.inst.lic || '—') }) + '\n\n' + j.script : j.script, admin: j.as === 'admin' ? '1' : '' }, () => { shown = true; }); return v === 'yes' ? true : shown ? false : null; } });
+      // Вкъщи без действащо седмично разрешение не се пипа нищо, и нашите програми: един въпрос за нова седмица, без „Да“ командата се отказва.
+      confirm: async (j) => { if (!watch.until()) { if (offering) return null; await offerWatch(); if (!watch.until()) return false; }
+        if (j.tool !== 'shot') tell(j.tool === 'update' ? T('upApps', { apps: (j.apps || []).join(', ') }) : j.tool === 'open' ? T('openAsk', { apps: (j.apps || []).join(', ') }) : '⚙ ' + j.title); return true; } });
     createTray();
     // Скрийншот: само по натискане на клавишите; докато екранът е заключен, не снима.
     shots = require('./shot.cjs')({ code: cfg.code, send: safeSend, tell, log, t: T, locked: () => lockWins.length > 0 });

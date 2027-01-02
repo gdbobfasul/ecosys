@@ -20,7 +20,7 @@ const NEW = { PupikesSendTo: 'Pupikes-SendTo' };      // сменено име: 
 const running = (exe) => new Promise((ok) => execFile('tasklist.exe', ['/FI', `IMAGENAME eq ${exe}.exe`, '/FO', 'csv', '/NH'], { windowsHide: true }, (_e, out) => ok(String(out).toLowerCase().includes(`"${exe.toLowerCase()}.exe"`))));
 const clean = () => { const env = { ...process.env }; for (const k of Object.keys(env)) if (/^(PORTABLE_EXECUTABLE_|ELECTRON_|NODE_OPTIONS$|PL_)/i.test(k)) delete env[k]; return env; };
 const openExe = (exe) => new Promise((ok, no) => { const p = spawn(exe, [], { detached: true, stdio: 'ignore', cwd: path.dirname(exe), env: clean() }); p.once('error', no); p.once('spawn', () => { p.unref(); ok(); }); });
-const silent = (file) => new Promise((ok, no) => { const p = spawn(file, ['/S', '--updated'], { stdio: 'ignore', cwd: path.dirname(file), env: clean() }); p.once('error', no); p.once('exit', (c) => (c ? no(new Error('инсталатор ' + c)) : ok())); });
+const silent = (file) => require('./get-learn.cjs').setup(file, 480000, ['/S', '--updated']); silent.real = true;      // и обновяването има срок: увиснал инсталатор не спира опашката
 const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 
 /** self: { exe, version, update() } — самата клиентска програма: тя се сменя последна и чрез собствения си ъпдейт. */
@@ -68,3 +68,4 @@ module.exports = ({ self, dir, send, log = () => {}, read = readWindows, get = r
   };
 };
 Object.assign(module.exports, { parse, EXE, readWindows });
+module.exports.silent = silent;

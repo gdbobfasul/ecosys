@@ -3,6 +3,7 @@
 // (Pupikes-Club-Client-office или -home) с --club=ws://127.0.0.1:…, оттам идват уроците, задачите и подписите (engine/shared/seal.cjs).
 // Уроци в програмата няма. Записването и отговорите са в Pupikes-Club-Manager-admin; старата част „преподавател“ (operator/) не влиза в билда.
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 

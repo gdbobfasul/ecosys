@@ -1,0 +1,6 @@
+- HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ What is the Software Development Lifecycle (SDLC)? | IBM  https://www.ibm.com/think/topics/sdlc
++ Communicating with Non-Technical Stakeholders - Six Tips - QAT Global  https://qat.com/how-to-communicate-with-non-technical-stakeholders/
++ Software Development Project Lifecycle: Step-by-Step Guide  https://ones.com/blog/the-software-development-project-lifecycle-a-step-by-step-guide/
+- HTTP caching - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
++ 5 Essential Software Development Communication Strategies  https://ones.com/blog/essential-software-development-communication-strategies/

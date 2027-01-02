@@ -1,6 +1,7 @@
 // Version: 1.0252
 // Pupikes-Organizer — прозорец за подреждане на еднакви и подобни файлове. Първо показва, после мести.
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app, BrowserWindow, Menu, ipcMain, dialog, nativeImage, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');

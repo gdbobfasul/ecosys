@@ -1,4 +1,4 @@
-﻿; Version: 1.0252
+﻿; Version: 1.0253
 ; Ясен край на инсталирането и деинсталирането на програмите Pupikes. При тихо пускане (/S: ъпдейт, Pupikes-Manager) няма прозорци.
 ; МАСТЕР: app-shared/installer. deploy-scripts/desktop-prebuild.cjs го копира до ъпдейтъра на програмата; копията не се редактират.
 ; Програма със свои стъпки (Desk, SendTo, Manager): преди include слага „!define PL_OWN“ и сама вика plInstalled и plRemoved последни.
@@ -42,6 +42,17 @@
   ; Инсталаторите в Pupikes-Manager се казват като самата програма: без този номер инсталаторът затваря и себе си.
   System::Call 'kernel32::GetCurrentProcessId() i .R2'
   StrCpy $R1 0
+  ; Клиентът на клуба пуска Install-n-Learn пак до 5 секунди след затварянето и старите файлове оставаха заети.
+  ; Първо се сменя името на .exe (може и докато работи), за да няма какво да пусне; после се затваря.
+  !ifndef BUILD_UNINSTALLER
+  !if "${PRODUCT_NAME}" == "Pupikes-Install-n-Learn"
+    ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+      Delete "$INSTDIR\${APP_EXECUTABLE_FILENAME}.old"
+      Rename "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "$INSTDIR\${APP_EXECUTABLE_FILENAME}.old"
+      ClearErrors
+    ${EndIf}
+  !endif
+  !endif
   ${Do}
     nsExec::Exec '"$SYSDIR\cmd.exe" /c ""$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FI "PID ne $R2" /FO csv /NH | "$SYSDIR\find.exe" /i "${APP_EXECUTABLE_FILENAME}""'
     Pop $R0
@@ -68,6 +79,26 @@
   Pop $R1
   Pop $R0
 !macroend
+
+; Старата версия не се махна: при тихо пускане няма прозорец, който да чака някой да го натисне, а само код за грешка.
+!macro plOldFailed
+  IfErrors 0 +3
+  DetailPrint "Старият деинсталатор не тръгна."
+  Return
+  ${If} $R0 != 0
+    MessageBox ${PL_TOP}|MB_ICONEXCLAMATION "$(uninstallFailed): $R0" /SD IDOK
+    SetErrorLevel 2
+    Quit
+  ${EndIf}
+!macroend
+!ifndef BUILD_UNINSTALLER
+!macro customUnInstallCheck
+  !insertmacro plOldFailed
+!macroend
+!macro customUnInstallCheckCurrentUser
+  !insertmacro plOldFailed
+!macroend
+!endif
 
 !macro plInstalled
   ${IfNot} ${Silent}

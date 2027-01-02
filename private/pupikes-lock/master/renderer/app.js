@@ -297,6 +297,15 @@ async function drawCrash() {
   $('#crBody').innerHTML = part(T('crDiag'), diag) + part(T('crEvents'), bad.map(row).join('') || '<div class="cr-e"><span>✓</span><b>' + esc(T('crNone')) + '</b></div>') + part(T('cr_off'), off.map(row).join('')) + part(T('crState'), '<pre>' + esc(of('S').join('\n')) + '</pre>') + part(T('crLog'), of('L').length ? '<pre>' + esc(of('L').join('\n')) + '</pre>' : '') + (prog.length ? '<details><summary>' + esc(T('crProgs')) + ' (' + prog.length + ')</summary>' + prog.map(row).join('') + '</details>' : '');
 }
 
+// Знаците за рестарт и изключване от самия Windows (шрифт Segoe MDL2 Assets: #rnWhat и .pwr в style.css); телефонът го няма и взима обикновените
+const PWR = window.parent.PHONE ? { restart: '↻', off: '⏻' } : { restart: '\uE777', off: '\uE7E8' };
+// Бутоните за изключване и рестарт в „Инсталирай“ и „Инсталирай всички“: само докато компютърът е включен, иначе няма кой да получи командата
+const PW_BTN = [['shutdown', PWR.off, 'inStop', 'rnOff'], ['restart', PWR.restart, 'inRst', 'rnRestart']], pwBusy = (p) => !!p && CR_GO.includes(p.s), pwNew = (p) => (pwBusy(p) || (p && Date.now() - p.at < 300000) ? p : null);      // pwNew: отговор отпреди повече от 5 минути не се показва
+const pwText = (p) => (p ? T(p.do === 'shutdown' ? 'inStop' : 'inRst') + ': ' + T({ wait: 'rnsWait', sent: 'rnsRun', run: 'rnsRun', need: 'rnsNeed', done: 'rnsDone', reboot: 'rnsDone', refused: 'rnsRefused', stop: 'rnsStop' }[p.s] || 'rnsFail') : '');
+const pwIn = (ic, k) => '<span class="pwr" aria-hidden="true">' + ic + '</span> ' + esc(T(k));
+async function pwAsk(l, pre, still = () => true) { if (!l.length || !(await uiConfirm(pre === 'shutdown' ? T('rnOffTo', { to: pcList(l) }) : sureText(T('rnRestart'), l))) || !still()) return false; await runAct('run', { preset: pre, codes: l.map((c) => c.code) }); return true; }
+// Бутоните горе са за целия отворен раздел: само включените и без №1, иначе -admin ще спре себе си по средата
+const alGroup = () => alPcs().filter((c) => c.online && !c.admin && !pwBusy((alRuns[c.code] || {}).pw));
 // „Инсталирай всички“: всички компютри по раздели (офис, домашни по 30) с частите, паметта по плочки, дисковете, Windows и какво работи сега.
 // Данните: master/pc-all.cjs; инсталираните приложения са същият списък като в „⚙ Настрой“ (master/has-app.cjs).
 const AL_STEP = 30, AL_MAX = 1000; let alTab = 'office', alGot = {}, alOpen = new Set(), alTimer = null, alSeen = '', alRuns = {};
@@ -312,43 +321,75 @@ function openAll() {
   const L = $('#alLang'); L.innerHTML = window.PLI18N.LANGS.map((l) => '<option value="' + l[0] + '">' + esc(l[1]) + '</option>').join(''); L.onchange = () => { window.PLI18N.apply(L.value); drawAll(); };
   $('#alTabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b && !b.disabled) { alTab = b.dataset.t === 'office' ? 'office' : +b.dataset.t; $('#alBody').innerHTML = ''; $('#alBody').scrollTop = 0; alStart(); } };
   $('#alRead').onclick = () => alRead(true); $('#alCopy').onclick = () => copyText(alText(), $('#alCopy'));
-  $('#alBody').onclick = (e) => { const b = e.target.closest('[data-al]'); if (!b) return; const code = b.dataset.code, c = alPcs().find((x) => x.code === code); if (!c) return; if (b.dataset.al === 'again') return void alApps(c); if (alOpen.has(code)) alOpen.delete(code); else { alOpen.add(code); if (!(alGot[code] || {}).apps) alApps(c); } drawAll(); };
+  $('#alBody').onclick = alClick;
   clearInterval(alTimer); alTimer = setInterval(alTick, 2000); alStart();
 }
 // В залата и на №1 се чете само, щом разделът се отвори; вкъщи — с бутона: там всяка команда се показва на човека
 async function alStart() { drawAll(); await alTick(); if (alTab === 'office') alRead(false); }
-async function alRead(all) { const l = alPcs().filter((c) => alMay(c) && !alGo((alRuns[c.code] || {}).run) && (all || Date.now() - ((alGot[c.code] || {}).at || 0) > 300000)).map((c) => c.code); if (l.length) { await window.api.ask({ action: 'pcall', payload: { codes: l } }); await alTick(); } }
-async function alApps(c) { if (!alMay(c) || alGo((alRuns[c.code] || {}).look)) return; await window.api.ask({ action: 'apps', code: c.code }); await alTick(); }
-async function alTick() {
-  const codes = alPcs().map((c) => c.code), seen = {}; for (const c of codes) if (alGot[c]) seen[c] = [alGot[c].at, alGot[c].appsAt];
-  const r = codes.length ? await window.api.inst({ do: 'all', codes, seen }).catch(() => null) : { ok: true, map: {} }; if (!r || !r.ok || !alTimer) return;
-  for (const [c, x] of Object.entries(r.map)) { alRuns[c] = { run: x.run, look: x.look }; const g = (alGot[c] = alGot[c] || { at: 0, appsAt: 0 }); if (x.d) { g.d = x.d; g.at = x.at; } if (x.apps) { g.apps = x.apps; g.appsAt = x.appsAt; } } drawAll();
+const alClick = (e) => { const b = e.target.closest('[data-al]'); if (!b) return; const code = b.dataset.code, c = (window.__lastList || []).find((x) => x.code === code); if (!c) return; if (b.dataset.al === 'again') return void alApps(c); if (b.dataset.al === 'shutdown' || b.dataset.al === 'restart') return void pwAsk([c], b.dataset.al).then((ok) => ok && alNow()); if (alOpen.has(code)) alOpen.delete(code); else { alOpen.add(code); if (!(alGot[code] || {}).apps) alApps(c); } drawAll(); drawInfo(); };
+async function alRead(all, pcs = alPcs()) { const l = pcs.filter((c) => alMay(c) && !alGo((alRuns[c.code] || {}).run) && (all || Date.now() - ((alGot[c.code] || {}).at || 0) > 300000)).map((c) => c.code); if (l.length) { await window.api.ask({ action: 'pcall', payload: { codes: l } }); await alNow(); } }
+async function alApps(c) { if (!alMay(c) || alGo((alRuns[c.code] || {}).look)) return; await window.api.ask({ action: 'apps', code: c.code }); await alNow(); }
+const alNow = () => Promise.all([alTimer && alTick(), inCode && inInfo()]);
+async function alTick() { if (await alPull(alPcs().map((c) => c.code)) && alTimer) drawAll(); }
+async function alPull(codes) {
+  const seen = {}; for (const c of codes) if (alGot[c]) seen[c] = [alGot[c].at, alGot[c].appsAt];
+  const r = codes.length ? await window.api.inst({ do: 'all', codes, seen }).catch(() => null) : { ok: true, map: {} }; if (!r || !r.ok) return false;
+  for (const [c, x] of Object.entries(r.map)) { alRuns[c] = { run: x.run, look: x.look, pw: pwNew(x.pw) }; const g = (alGot[c] = alGot[c] || { at: 0, appsAt: 0 }); if (x.d) { g.d = x.d; g.at = x.at; } if (x.apps) { g.apps = x.apps; g.appsAt = x.appsAt; } } return true;
 }
-// Едно и също за екрана и за „Копирай“: [заглавие, редове]
+// „Инсталирай“ на един компютър: същата информация; в залата се чете сама, вкъщи само с бутона
+async function inInfo() { const code = inCode; if (await alPull([code]) && inCode === code) drawInfo(); }
+function drawInfo() {
+  const c = inCode && inPc(), box = $('#inInfo'); if (!c || !box) return; if (!box.firstChild) { box.innerHTML = '<div class="al-top"><button id="ifCopy" class="buy ghost"></button> <button id="ifRead" class="buy ghost"></button></div><div id="ifBody"></div>'; $('#ifBody').onclick = alClick; $('#ifCopy').onclick = () => { const x = inPc(); if (x) copyText(alPcText(x), $('#ifCopy')); }; $('#ifRead').onclick = () => { const x = inPc(); if (x) alRead(true, [x]); }; }
+  if (!$('#ifCopy').textContent.startsWith('✓')) $('#ifCopy').textContent = '📋 ' + T('alCopy'); $('#ifRead').textContent = '⟳ ' + T('alRead'); $('#ifRead').disabled = !alMay(c) || alGo((alRuns[c.code] || {}).run); runPatch($('#ifBody'), [alCard(c)]);
+}
+// Едно и също за екрана и за „Копирай“: [заглавие, редове]. Ред с AL_RED отпред е червен: свободно е под 5 % от цялото
+// Дяловете с буква по азбучен ред (C: D: X:), тези без буква накрая; дисковете — по първата си буква
+const alL = (p) => (/^[A-Z]:/i.test(p.l) ? p.l.toUpperCase() : '~'), alParts = (k) => [...k.parts].sort((a, b) => (alL(a) < alL(b) ? -1 : alL(a) > alL(b) ? 1 : 0)), alDisks = (d) => [...d.disk].sort((a, b) => { const [x, y] = [a, b].map((k) => alL(alParts(k)[0] || { l: '' })); return x < y ? -1 : x > y ? 1 : 0; });
+const AL_LOW = 5, AL_RED = '\x01', alLow = (f, a) => (a > 0 && f != null && (f / a) * 100 < AL_LOW ? AL_RED : ''), alPct = (f, a) => (a > 0 && f != null ? ' (' + (f > 0 && f / a < 0.01 ? '<1' : Math.floor((f / a) * 100)) + ' %)' : '');
 function alRows(c, g) {
   const d = g && g.d, L = []; if (c.kind === 'home') L.push([T('alOwner'), [alOwner(c)]]); if (!d) return L; const J = (...a) => a.filter(Boolean).join(' · '), sn = (x) => x && T('alSn') + ' ' + x, sum = (k) => d.ram.reduce((n, r) => n + (r[k] || 0), 0), free = (a, b) => Math.round((a - b) * 10) / 10;
   L.push([T('alBoard'), [J(d.board.name, d.board.rev && 'rev. ' + d.board.rev, sn(d.board.sn)), d.board.bios && 'BIOS ' + d.board.bios]], [T('alCpu'), d.cpu.map((p) => J(p.name, p.cores && T('alCores', { c: p.cores, t: p.threads }), p.mhz && (p.mhz / 1000).toFixed(1) + ' GHz', p.socket))]);
-  L.push([T('alRam'), [d.ram.length && sum('gb') + ' GB = ' + d.ram.map((r) => alGb(r.gb)).join(' + ') + ' GB', T('alSlots', { n: d.ram.length, s: alGb(d.mem.slots), m: alGb(d.mem.max) }), T('alUse', { u: alGb(d.mem.used), a: alGb(d.mem.all), f: free(d.mem.all, d.mem.used) }), ...d.ram.map((r) => '▪ ' + J(r.slot, alGb(r.gb) + ' GB', [r.type, r.mhz && r.mhz + ' MHz'].filter(Boolean).join(' ') + (r.rated && r.rated !== r.mhz ? ' (' + r.rated + ')' : ''), [r.by, r.part].filter(Boolean).join(' '), sn(r.sn)))]]);
+  L.push([T('alRam'), [d.ram.length && sum('gb') + ' GB = ' + d.ram.map((r) => alGb(r.gb)).join(' + ') + ' GB', T('alSlots', { n: d.ram.length, s: alGb(d.mem.slots), m: alGb(d.mem.max) }), d.mem.all != null && d.mem.used != null && alLow(d.mem.all - d.mem.used, d.mem.all) + T('alUse', { u: alGb(d.mem.used), a: alGb(d.mem.all), f: free(d.mem.all, d.mem.used) }) + alPct(d.mem.all - d.mem.used, d.mem.all), ...d.ram.map((r) => '▪ ' + J(r.slot, alGb(r.gb) + ' GB', [r.type, r.mhz && r.mhz + ' MHz'].filter(Boolean).join(' ') + (r.rated && r.rated !== r.mhz ? ' (' + r.rated + ')' : ''), [r.by, r.part].filter(Boolean).join(' '), sn(r.sn)))]]);
   L.push([T('alGpu'), d.gpu.map((v) => J(v.name, v.gb && v.gb + ' GB', v.drv && T('alDrv') + ' ' + v.drv, v.res))]);
-  L.push([T('alDisk'), d.disk.flatMap((k) => { const mine = k.parts.filter((p) => p.free != null), f = Math.round(mine.reduce((n, p) => n + p.free, 0) * 10) / 10, a = mine.reduce((n, p) => n + p.gb, 0); return ['▪ ' + J(k.name, alGb(k.gb) + ' GB', k.type, mine.length && T('alPart', { u: free(a, f), f }), k.health && k.health !== 'Healthy' && '⚠ ' + k.health, sn(k.sn)), ...k.parts.map((p) => '    ' + J((p.l || '—') + (p.name ? ' „' + p.name + '“' : ''), alGb(p.gb) + ' GB', p.fs, p.free != null ? T('alPart', { u: free(p.gb, p.free), f: p.free }) : T('alNoL')))]; })]);
+  L.push([T('alDisk'), alDisks(d).flatMap((k) => { const mine = k.parts.filter((p) => p.free != null), f = Math.round(mine.reduce((n, p) => n + p.free, 0) * 10) / 10, a = mine.reduce((n, p) => n + p.gb, 0); return [(mine.length ? alLow(f, a) : '') + '▪ ' + J(k.name, alGb(k.gb) + ' GB', k.type, mine.length && T('alPart', { u: free(a, f), f }) + alPct(f, a), k.health && k.health !== 'Healthy' && '⚠ ' + k.health, sn(k.sn)), ...alParts(k).map((p) => alLow(p.free, p.gb) + '    ' + J((p.l || '—') + (p.name ? ' „' + p.name + '“' : ''), alGb(p.gb) + ' GB', p.fs, p.free != null ? T('alPart', { u: free(p.gb, p.free), f: p.free }) + alPct(p.free, p.gb) : T('alNoL')))]; })]);
   L.push(['Windows', [J([d.os.name, d.os.ver].join(' '), d.os.build, d.os.bits), J(d.os.since && T('alSince') + ' ' + d.os.since, d.os.boot && T('alBoot') + ' ' + d.os.boot)]], [T('alModel'), [J(d.pc.host, d.pc.model, sn(d.pc.sn)), d.pc.id && 'UUID ' + d.pc.id]], [T('alMon'), d.mon.map((m) => J(m.name, sn(m.sn)))], [T('alNet'), d.net.map((n) => J(n.name, 'MAC ' + n.mac, n.ip && 'IP ' + n.ip, n.mb && n.mb + ' Mbit/s'))]);
   const P = (w) => d.run.list.filter((x) => x[2] === w), pr = (l) => (l.length ? [l.map((x) => x[0] + ' ' + x[1] + ' MB').join(', ')] : ['—']), more = d.run.n - d.run.list.length; L.push([T('alRunW') + ' (' + P(true).length + ')', pr(P(true))], [T('alRunB') + ' (' + (P(false).length + more) + ')', [...pr(P(false)), more > 0 && '+ ' + more]]); return L;
 }
+// Картинки над подробностите: всяка плочка памет с размера ѝ и всеки диск с дяловете му, общо, заето и свободно (лентата е заетото; под 5 % свободно е червено)
+const AL_PIC = {
+  ram: '<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M2 4h116v10a4 4 0 0 0 0 8v12H2V22a4 4 0 0 0 0-8z" fill="#1f7a4d" stroke="#35b176"/><g fill="#10151f" stroke="#3c4a63">' + [8, 21, 34, 47, 65, 78, 91, 104].map((x) => '<rect x="' + x + '" y="9" width="9" height="15" rx="1"/>').join('') + '</g><path d="M6 31h46M62 31h52" stroke="#e7b93e" stroke-width="5" stroke-dasharray="3 1.6"/></svg>',
+  hdd: '<svg viewBox="0 0 84 60" aria-hidden="true"><rect x="2" y="2" width="80" height="56" rx="5" fill="#39455c" stroke="#7d8ca8"/><circle cx="34" cy="30" r="23" fill="#c9d2e0" stroke="#8b99b2"/><circle cx="34" cy="30" r="15" fill="none" stroke="#a7b3c6"/><circle cx="34" cy="30" r="6" fill="#5b6881"/><path d="M71 49 41 25" stroke="#e7b93e" stroke-width="4" stroke-linecap="round"/><circle cx="71" cy="49" r="5" fill="#e7b93e"/></svg>',
+  ssd: '<svg viewBox="0 0 84 60" aria-hidden="true"><rect x="2" y="2" width="80" height="56" rx="5" fill="#232c3d" stroke="#7fa8ff"/><g fill="#10151f" stroke="#4a5a78"><rect x="10" y="10" width="19" height="17" rx="2"/><rect x="33" y="10" width="19" height="17" rx="2"/><rect x="56" y="10" width="18" height="17" rx="2"/></g><text x="42" y="48" text-anchor="middle" font-size="15" font-weight="700" fill="#7fa8ff" font-family="Arial">SSD</text></svg>' };
+function alArt(g) {
+  const d = g && g.d; if (!d) return ''; const r1 = (n) => Math.round(n * 10) / 10, bar = (f, a) => '<i class="al-bar"><i style="width:' + Math.min(100, Math.max(0, Math.round((1 - f / a) * 100))) + '%"></i></i>';
+  const box = (pic, top, low, title) => '<div class="al-p' + (low ? ' low' : '') + '" title="' + esc(title) + '"><div class="al-n">' + top + '</div>' + AL_PIC[pic] + '</div>';
+  const ram = d.ram.map((r) => box('ram', '<b>' + esc(alGb(r.gb)) + ' GB</b><span>' + esc([r.type, r.mhz && r.mhz + ' MHz'].filter(Boolean).join(' ')) + '</span>', false, [r.slot, r.by, r.part].filter(Boolean).join(' '))).join(''), mf = d.mem.all != null && d.mem.used != null ? d.mem.all - d.mem.used : null;
+  // една картинка за всеки физически диск: най-горе общото на диска, а от него с линии слизат дяловете му, с наклонена черта между тях, всеки със своето общо, заето и свободно
+  const disks = alDisks(d).map((k) => { const l = alParts(k).filter((p) => alL(p) !== '~'), ssd = /SSD|NVMe/i.test(k.type + ' ' + k.name);
+    return '<div class="al-p al-k" title="' + esc(k.name) + '"><div class="al-n"><b>' + esc(alGb(k.gb)) + ' GB</b><span>' + (ssd ? 'SSD' : 'HDD') + '</span></div>' + AL_PIC[ssd ? 'ssd' : 'hdd'] + (l.length ? '<div class="al-d">' + l.map((p) => { const f = p.free == null ? null : r1(p.free), low = !!alLow(p.free, p.gb);
+      return '<div class="al-n' + (low ? ' al-low' : '') + '"><strong>' + esc(p.l + ' ' + alGb(p.gb)) + ' GB</strong>' + (p.name ? '<span>' + esc(p.name) + '</span>' : '') + (f != null && p.gb > 0 ? '<span class="al-f">' + esc(T('alPart', { u: r1(p.gb - f), f }) + alPct(f, p.gb)) + '</span>' + bar(f, p.gb) : '') + '</div>'; }).join('<i class="al-sl">/</i>') + '</div>' : '') + '</div>'; }).join('');
+  return '<div class="al-g">' + (ram ? '<div><h4>' + esc(T('alRam')) + '</h4><div class="al-ps">' + ram + '</div>' + (mf != null ? '<div class="al-u' + (alLow(mf, d.mem.all) ? ' al-low' : '') + '">' + esc(T('alUse', { u: alGb(d.mem.used), a: alGb(d.mem.all), f: r1(mf) }) + alPct(mf, d.mem.all)) + bar(mf, d.mem.all) + '</div>' : '') + '</div>' : '') + (disks ? '<div><h4>' + esc(T('alDisk')) + '</h4><div class="al-ps">' + disks + '</div></div>' : '') + '</div>';
+}
 const alState = (c, g) => { const r = (alRuns[c.code] || {}).run; return [c.online ? '● ' + T('alOn') : T('stOffline'), g && g.at ? T('alAt', { t: clock(g.at, true) }) : '', alGo(r) ? T('rnsRun') : '', r && !alGo(r) && r.s !== 'done' && r.at > ((g && g.at) || 0) ? T({ refused: 'rnsRefused', stop: 'rnsStop' }[r.s] || 'rnsFail') : '', c.online && !alMay(c) ? T('alPerm') : ''].filter(Boolean).join(' · '); };
 // Копира се целият раздел: и инсталираните приложения, но само на компютрите, на които стрелката е отворена
-function alText() {
-  const l = alPcs(); return [T('alBtn') + ' · ' + alTabName(alTab) + ' · ' + clock(Date.now(), true), ...l.map((c) => { const g = alGot[c.code]; return [alWho(c) + ' · ' + c.code + ' · ' + alState(c, g), ...alRows(c, g).map(([k, v]) => { const x = v.filter(Boolean); return k + ':' + (x.length > 1 ? '\n' + x.map((y) => '  ' + y).join('\n') : ' ' + (x[0] || '—')); }), !(g && g.d) && T('alNoData'), alOpen.has(c.code) && g && g.apps && T('alApps') + ' (' + g.apps.length + '):\n  ' + g.apps.join('\n  ')].filter(Boolean).join('\n'); })].join('\n\n');
+const alText = () => [T('alBtn') + ' · ' + alTabName(alTab) + ' · ' + clock(Date.now(), true), ...alPcs().map(alPcText)].join('\n\n');
+function alPcText(c) {
+  const g = alGot[c.code]; return [alWho(c) + ' · ' + c.code + ' · ' + alState(c, g), ...alRows(c, g).map(([k, v]) => { const x = v.filter(Boolean).map((y) => y.replace(AL_RED, '⚠ ')); return k + ':' + (x.length > 1 ? '\n' + x.map((y) => '  ' + y).join('\n') : ' ' + (x[0] || '—')); }), !(g && g.d) && T('alNoData'), alOpen.has(c.code) && g && g.apps && T('alApps') + ' (' + g.apps.length + '):\n  ' + g.apps.join('\n  ')].filter(Boolean).join('\n');
 }
 function drawAll() {
   if ($('#all').style.display === 'none') return; const n = alHomes().length, tabs = ['office', ...Array.from({ length: Math.ceil(AL_MAX / AL_STEP) }, (_, i) => i)], l = alPcs(), cnt = (i) => (i === 'office' ? (window.__lastList || []).filter((c) => c.kind === 'office' && !c.virtual).length : Math.max(0, Math.min(AL_STEP, n - i * AL_STEP)));
   $('#alName').textContent = T('alBtn'); $('#alClose').textContent = T('shClose'); if (!$('#alCopy').textContent.startsWith('✓')) $('#alCopy').textContent = '📋 ' + T('alCopy'); $('#alRead').textContent = '⟳ ' + T('alRead'); $('#alLang').value = LANGCUR();
   $('#alRead').disabled = !l.some((c) => alMay(c) && !alGo((alRuns[c.code] || {}).run)); $('#alCopy').disabled = !l.length;
   putHtml($('#alTabs'), tabs.map((i) => '<button role="tab" class="mini" data-t="' + i + '" aria-selected="' + (i === alTab) + '"' + (i !== 'office' && i > 0 && !cnt(i) ? ' disabled' : '') + '>' + esc(alTabName(i)) + (cnt(i) ? ' (' + cnt(i) + ')' : '') + '</button>').join(''));
+  const grp = alGroup(); for (const [pre, ic, k, full] of PW_BTN) { const b = $(pre === 'shutdown' ? '#alOff' : '#alRst'); putHtml(b, pwIn(ic, k) + ': ' + esc(alTabName(alTab)) + ' (' + grp.length + ')'); b.title = T(full) + (grp.length ? ': ' + pcList(grp) : ''); b.disabled = !grp.length; b.onclick = () => { const t = alTab; pwAsk(alGroup(), pre, () => t === alTab).then((ok) => ok && alNow()); }; }
   const box = $('#alBody'); if (!l.length) return void putHtml(box, '<div class="muted">' + esc(T('alNone')) + '</div>'); if (box.__h) { box.__h = ''; box.innerHTML = ''; }
-  runPatch(box, l.map((c) => { const g = alGot[c.code], R = alRuns[c.code] || {}, on = alOpen.has(c.code), k = esc(c.code), look = alGo(R.look), apps = g && g.apps;
-    return [c.code, '<section class="al-c"><h3>' + (alGo(R.run) ? '<i class="spin"></i>' : '') + esc(alWho(c)) + (c.admin ? ' ★' : '') + ' <small>' + k + '</small></h3><div class="muted">' + esc(alState(c, g)) + '</div>' + (g && g.d ? '' : '<div class="muted">' + esc(T('alNoData')) + '</div>') + '<div class="al-t">' + '<button class="mini" data-al="apps" data-code="' + k + '" aria-expanded="' + on + '">' + (on ? '▾' : '▸') + ' ' + esc(T('alApps')) + (apps ? ' (' + apps.length + ')' : '') + '</button>' + (on ? ' <button class="mini" data-al="again" data-code="' + k + '"' + (look || !alMay(c) ? ' disabled' : '') + '>⟳ ' + esc(T('alRead')) + '</button>' + (look ? ' <i class="spin"></i>' + esc(T('cfLook')) : R.look && R.look.s === 'fail' ? ' ✗ ' + esc(T('rnsFail')) : '') + (apps ? '<div class="al-a">' + apps.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div><div class="muted">' + esc(T('alAt', { t: clock(g.appsAt, true) })) + '</div>' : look ? '' : '<div class="muted">' + esc(T(alMay(c) ? 'alNoData' : c.online ? 'alPerm' : 'stOffline')) + '</div>') : '') + '</div>' +
-      '<dl>' + alRows(c, g).map(([t, v]) => '<dt>' + esc(t) + '</dt><dd>' + (v.filter(Boolean).map((x) => '<div dir="auto"' + (x.startsWith('    ') ? ' class="al-s"' : '') + '>' + esc(x.trim()) + '</div>').join('') || '—') + '</dd>').join('') + '</dl>' +
-      '</section>']; }));
+  runPatch(box, l.map((c) => alCard(c, true)));
+}
+function alCard(c, pwr) {      // pwr: „Инсталирай всички“; при един компютър бутоните са горе в прозореца
+  const g = alGot[c.code], R = alRuns[c.code] || {}, on = alOpen.has(c.code), k = esc(c.code), look = alGo(R.look), apps = g && g.apps;
+    return [c.code, '<section class="al-c"><h3>' + (alGo(R.run) ? '<i class="spin"></i>' : '') + esc(alWho(c)) + (c.admin ? ' ★' : '') + ' <small>' + k + '</small></h3>' + (pwr ? '<div class="al-w">' + PW_BTN.map(([pre, ic, t, full]) => '<button class="mini" data-al="' + pre + '" data-code="' + k + '" title="' + esc(T(full)) + '"' + (!c.online || pwBusy(R.pw) ? ' disabled' : '') + '>' + pwIn(ic, t) + '</button>').join(' ') + ' <span class="muted" role="status">' + esc(pwText(R.pw)) + '</span></div>' : '') + '<div class="muted">' + esc(alState(c, g)) + '</div>' + (g && g.d ? '' : '<div class="muted">' + esc(T('alNoData')) + '</div>') + '<div class="al-t">' + '<button class="mini" data-al="apps" data-code="' + k + '" aria-expanded="' + on + '">' + (on ? '▾' : '▸') + ' ' + esc(T('alApps')) + (apps ? ' (' + apps.length + ')' : '') + '</button>' + (on ? ' <button class="mini" data-al="again" data-code="' + k + '"' + (look || !alMay(c) ? ' disabled' : '') + '>⟳ ' + esc(T('alRead')) + '</button>' + (look ? ' <i class="spin"></i>' + esc(T('cfLook')) : R.look && R.look.s === 'fail' ? ' ✗ ' + esc(T('rnsFail')) : '') + (apps ? '<div class="al-a">' + apps.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div><div class="muted">' + esc(T('alAt', { t: clock(g.appsAt, true) })) + '</div>' : look ? '' : '<div class="muted">' + esc(T(alMay(c) ? 'alNoData' : c.online ? 'alPerm' : 'stOffline')) + '</div>') : '') + '</div>' +
+      alArt(g) + '<dl>' + alRows(c, g).map(([t, v]) => '<dt>' + esc(t) + '</dt><dd>' + (v.filter(Boolean).map((x) => { const low = x[0] === AL_RED, y = low ? x.slice(1) : x; return '<div dir="auto" class="' + (y.startsWith('    ') ? 'al-s' : '') + (low ? ' al-low' : '') + '">' + esc(y.trim()) + '</div>'; }).join('') || '—') + '</dd>').join('') + '</dl>' +
+      '</section>'];
 }
 if ($('#alBtn')) $('#alBtn').onclick = openAll;
 // „Инсталирай“ на един компютър: какво има → търсене → версия → лиценз и команда → пускане. Търси -admin (master/install.cjs), нищо не тръгва без бутона долу.
@@ -360,14 +401,14 @@ let inHas = null, inHwAt = 0, inRead = null, inFinds = [], inFresh = 0;      // 
 function closeInst() { inCode = null; inTurn++; clearInterval(inTimer); $('#inst').style.display = 'none'; $('#inBody').innerHTML = ''; document.removeEventListener('keydown', inKey, true); }
 function openInst(code, old) {
   inCode = code; inPw = null; inOld = old; inEdit = null; inTo = new Set([code]); gdGrp = ((window.__lastList || []).find((x) => x.code === code) || {}).kind === 'home' ? 'home' : 'office'; goodAsk({ do: 'list' }).then(() => { if (inCode) drawTabs(); }); inList = inPick = inState = inHas = inRead = null; inFinds = []; inHwAt = 0; inFresh = Date.now(); inSay = inBusy = inSeen = ''; $('#inst').style.display = 'flex'; $('#inClose').onclick = closeInst; document.addEventListener('keydown', inKey, true); $('#inClose').focus();
-  $('#inBody').innerHTML = '<div id="inTop"></div><div id="inTabs" role="tablist"></div><div id="inNote" class="muted"></div><div id="inPane"></div><div class="in-find"><input id="inQ" maxlength="80"><button class="buy" id="inFind"></button></div><div id="inList"></div><div id="inOne"></div><button class="mini" id="inOld"></button>';
+  $('#inBody').innerHTML = '<div id="inTop"></div><div id="inInfo"></div><div id="inTabs" role="tablist"></div><div id="inNote" class="muted"></div><div id="inPane"></div><div class="in-find"><input id="inQ" maxlength="80"><button class="buy" id="inFind"></button></div><div id="inList"></div><div id="inOne"></div><button class="mini" id="inOld"></button>';
   $('#inQ').onkeydown = (e) => { if (e.key === 'Enter') $('#inFind').click(); }; $('#inFind').onclick = () => { const q = $('#inQ').value.trim(), g = inCard(); if (q) inDo(/nvidia|geforce/i.test(q) && g ? { kind: 'nvidia', k: 'qkGpu', x: g.name } : { kind: 'find', q }); };
   $('#inTabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { inTab = b.dataset.t; inEdit = null; if (isGood() && !inGood) goodAsk({ do: 'list' }).then(drawTabs); drawTabs(); } };
   $('#inPane').onchange = async (e) => { const m = e.target.dataset.gdtab; if (m) { const v = e.target.value; e.target.blur(); await goodAsk({ do: 'tab', id: m, tab: v }); inTabSeen = ''; return drawTabs(); } const k = e.target.dataset.to; if (k == null) return; for (const c of k ? [k] : goodPcs().map((x) => x.code)) if (e.target.checked) inTo.add(c); else inTo.delete(c); inTabSeen = ''; drawTabs(); };
   $('#inPane').onclick = (e) => { const gd = e.target.closest('[data-gd]'); if (gd) return void goodDo(gd); const b = e.target.closest('[data-i], [data-w], [data-h]'); if (!b) return; if (b.dataset.i) return inDo(inRows[+b.dataset.i]); const r = inRows[+(b.dataset.w || b.dataset.h)]; if (b.dataset.w) return inDo({ kind: 'web', k: r.k, x: r.code || r.x || '', q: r.q }); const p = r.pk[+b.dataset.n]; inDo(p[1] ? { kind: 'winget', id: p[1], title: p[0] } : { kind: 'mfp' }); };
-  $('#inOld').onclick = () => { closeInst(); old(); }; clearInterval(inTimer); inTimer = setInterval(inTick, 2000); inTick();
+  $('#inOld').onclick = () => { closeInst(); old(); }; clearInterval(inTimer); inTimer = setInterval(() => { inTick(); inInfo(); }, 2000); inTick(); drawInfo(); inInfo().then(() => { const c = inPc(); if (c && inCode === code && c.kind === 'office') alRead(false, [c]); });
 }
-async function inTick() { const code = inCode, r = code && await window.api.ask({ action: 'instState', code }); if (!r || inCode !== code) return; const c = inPc(); if (!c) return closeInst(); inState = r.last || null; inRead = r.read || null; inFinds = r.finds || []; inPw = r.pw && (CR_GO.includes(r.pw.s) || Date.now() - r.pw.at < 300000) ? r.pw : null; inGoodRun = r.good || null;
+async function inTick() { const code = inCode, r = code && await window.api.ask({ action: 'instState', code }); if (!r || inCode !== code) return; const c = inPc(); if (!c) return closeInst(); inState = r.last || null; inRead = r.read || null; inFinds = r.finds || []; inPw = pwNew(r.pw); inGoodRun = r.good || null;
   // В залата и на №1 описанието се взима само, ако го няма или е от повече от ден; вкъщи човекът дава съгласие, затова е само с бутона
   if (inFresh && c.online) { const old = (!r.rev || Date.now() - (r.hw || 0) > 86400000) && !inReading(); inFresh = 0; if (old && c.kind === 'office') { await window.api.ask({ action: 'pcinfo', code }); return inTick(); } }
   const at = r.hw && r.hw + '/' + (r.cr || 0); if (at && at !== inHwAt) { const q = await window.api.inst({ do: 'quick', code }).catch(() => null); if (inCode !== code) return; if (q && q.ok) { inHwAt = at; inHas = q.quick; } } drawInst(); }
@@ -495,9 +536,8 @@ function drawInst() {
   const c = inPc(); if (!c) return; drawTabs(); const g = inCard(), key = JSON.stringify([c.online, c.name, c.slot, inRead, inHwAt, inState, inPw, inSay, inBusy, inList && inList.length, inTurn, inPick && [inPick.x, inPick.sure, inPick.free, !!inPick.script, !!inPick.d], LANGCUR()]); if (key === inSeen) return; inSeen = key;
   const who = c.kind === 'office' ? '№' + c.slot : (c.name && c.name !== String(c.seq) ? c.name : c.host) || c.code, reading = inReading(), st = inState, link = (u, t) => (u ? '<a href="' + esc(u) + '" target="_blank" rel="noreferrer">' + esc(t || u) + '</a>' : '');
   $('#inName').textContent = '⬇ ' + T('aInstall') + ' · ' + (c.kind === 'office' && c.name && c.name !== String(c.seq) ? who + ' ' + c.name : who); $('#inWhen').textContent = c.code + (c.online ? '' : ' · ' + T('stOffline')); $('#inClose').textContent = T('shClose');
-  // „Стоп“ изключва компютъра, „Рестарт“ го пуска наново; само докато е включен, иначе няма кой да получи командата
-  for (const [id, pre, ic, k, full] of [['#inOff', 'shutdown', '■', 'inStop', 'rnOff'], ['#inRst', 'restart', '⟳', 'inRst', 'rnRestart']]) { const b = $(id); b.textContent = ic + ' ' + T(k); b.title = T(full); b.disabled = !c.online || !!(inPw && CR_GO.includes(inPw.s)); b.onclick = async () => { const code = inCode, x = inPc(); if (x && await uiConfirm(pre === 'shutdown' ? T('rnOffTo', { to: pcList([x]) }) : sureText(T(full), [x])) && code === inCode) { await runAct('run', { preset: pre, codes: [code] }); inTick(); } }; }
-  $('#inPwr').textContent = inPw ? T(inPw.do === 'shutdown' ? 'inStop' : 'inRst') + ': ' + T({ wait: 'rnsWait', sent: 'rnsRun', run: 'rnsRun', need: 'rnsNeed', done: 'rnsDone', reboot: 'rnsDone', refused: 'rnsRefused', stop: 'rnsStop' }[inPw.s] || 'rnsFail') : '';
+  for (const [pre, ic, k, full] of PW_BTN) { const b = $(pre === 'shutdown' ? '#inOff' : '#inRst'); putHtml(b, pwIn(ic, k)); b.title = T(full); b.disabled = !c.online || pwBusy(inPw); b.onclick = async () => { const code = inCode, x = inPc(); if (x && await pwAsk([x], pre, () => code === inCode)) inTick(); }; }
+  $('#inPwr').textContent = pwText(inPw);
   $('#inMsg').innerHTML = inBusy ? '<i class="spin"></i>' + esc(inBusy) : esc(inSay);
   const S = (inHas && inHas.lines) || [];
   $('#inTop').innerHTML = (st ? '<div class="cr-d' + (['done', 'reboot'].includes(st.s) || inGo() ? ' ok' : '') + '">' + (inGo() ? '<i class="spin"></i>' : '') + '<b>' + esc(st.title) + '</b> · ' + clock(st.at, true) + ' · ' + esc(inGo() ? (c.online ? getText(st.log) || T(st.s === 'run' ? 'inRun' : st.s === 'need' ? 'rnsNeed' : 'rnsWait') : T('crOff')) : T({ done: 'rnsDone', reboot: 'inBoot', refused: 'rnsRefused', stop: 'rnsStop' }[st.s] || 'rnsFail')) + (st.s === 'reboot' ? ' <button class="buy" id="inBoot">⟳ ' + esc(T('rnRestart')) + '</button>' : '') + (!inGo() && /^WARNING: (the file is not signed|signed by another)/m.test(st.log || '') ? '<div class="in-w">⚠ ' + esc(T('inSign')) + '</div>' : '') + (!inGo() && st.log ? '<pre>' + esc(st.log.trim()) + '</pre>' : '') + '</div>' : '') +
@@ -648,8 +688,9 @@ function fillActions(td, c) {
   const wrap = document.createElement('div'); wrap.className = 'acts';
   const MODS = [T('aLock'), T('aNote'), T('xtBtn')];                                  // само това е разрешено на модератора (виж shared/access.cjs)
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; if (!MODS.includes(label)) b.dataset.adm = ''; b.onclick = fn; return b; };
+  const sit = () => { if (['active', 'expired'].includes(c.status)) wrap.appendChild(mk('✎ ' + T('edBtn'), '', () => editSitting(c.code))); };      // час, име и платено на човека сега (само администратор)
   if (c.admin) {                                                          // №1 не се заключва: само още време и освобождаване по-рано
-    if (c.status !== 'admin') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
+    if (c.status !== 'admin') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code }))); sit();
     if (c.status !== 'admin') { const b = mk(T('rmEnd'), 'danger', async () => { if (await uiConfirm(T('rmEndAsk'))) cmd({ action: 'lock', code: c.code }); }); delete b.dataset.adm; wrap.appendChild(b); }
     if (c.status !== 'active') { const b = mk(T(c.busy ? 'pcSetFree' : 'pcSetWork'), '', () => cmd({ action: 'ownBusy', value: !c.busy })); delete b.dataset.adm; wrap.appendChild(b); }
     if (!LEARN) wrap.appendChild(mk('🎓 ' + T('aDemo'), '', () => demoFlow(c)));
@@ -657,7 +698,7 @@ function fillActions(td, c) {
     td.appendChild(wrap); taskRows(td, c); return;
   }
   if (c.virtual) { if (!c.fixed) { wrap.appendChild(mk(T('aRemove'), 'danger', () => cmd({ action: 'forget', code: c.code }))); td.appendChild(wrap); } studentsOf(td, c); return; }
-  if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code })));
+  if (!LEARN && c.online && c.kind !== 'unassigned') wrap.appendChild(mk(T('xtBtn'), '', () => moreTime({ code: c.code }))); if (!LEARN && c.online) sit();
   if (!LEARN) {      // един бутон: отключеният се заключва, заключеният се отключва (модераторът само заключва)
     const open = laOpen(c), b = open ? mk(T('aLock'), 'lock', () => cmd({ action: 'lock', code: c.code })) : mk(T('aUnlock'), 'unlock', () => unlockPc(c.code)); b.prepend(open ? '🔒 ' : '🔓 '); wrap.appendChild(b);
   }
@@ -908,7 +949,7 @@ async function refreshRooms() {
           const rows = Math.max(1, Math.min(last - hr, Math.ceil((b.fromTs + b.hours * H - ts) / H))); c.skip = rows - 1;
           const extra = b.kind === 'training' ? '🎓 ' + courseName(b.course) + (b.waiting ? ' (' + T('tfWaiting') + ')' : '') + (b.whole ? '' : ' · ' + mark(b)) : b.kind === 'now' ? T('rmNow') + ' · ' + mark(b) : b.kind === 'wash' ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + (b.note ? ' · ' + b.note : '') + ' · ' + mark(b) : (wash ? clock(b.fromTs) + '–' + clock(b.fromTs + b.hours * H) + ' · ' + (b.note ? b.note + ' · ' : '') : hall ? '' : b.people + ' 👤 · ') + (b.pack ? plLabel(b.pack) + ' · ' : '') + b.amount + ' ' + T('unitSom') + ' · ' + mark(b) + (b.posted ? ' ✓' : '');
           h += '<td class="bk' + (b.kind === 'training' ? ' tr' : b.kind === 'now' || b.kind === 'wash' ? ' use' : b.posted ? ' done' : b.due > 0 ? ' half' : '') + '" rowspan="' + rows + '"><b>' + esc(b.name) + '</b> · ' + esc(extra) +
-            (!b.kind ? restBtn(rmRoom, b) : '') + (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-adm data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
+            (!b.kind ? restBtn(rmRoom, b) : '') + editBtn(b) + (b.kind === 'now' ? ' <button class="mini" data-adm data-sit="' + b.slot + '" title="' + esc(T('edBtn')) + '">✎</button>' : '') + (!b.kind && b.fromTs > now ? ' <button class="mini danger" data-adm data-cancel="' + b.id + '" title="' + esc(T('mCancel')) + '">✕</button>' : '') + '</td>';
         } else if (ts + H <= now || hr < open || hr >= D.close || ts >= far || (wash && ts <= now)) h += '<td class="past"></td>';
         else {
           h += '<td class="free"><button data-ts="' + ts + '" data-slot="' + (c.slot || '') + '" data-mach="' + (c.machine || '') + '" title="' + esc(T('bReserve')) + '">+</button></td>';
@@ -937,6 +978,8 @@ async function refreshRooms() {
     else if (b.dataset.back) await giveBack(b.dataset.back);
     else if (b.dataset.ts && b.dataset.mach) await washFlow(Number(b.dataset.mach), Number(b.dataset.ts));
     else if (b.dataset.ts) await timeForm({ room: rmRoom, slot: Number(b.dataset.slot) || null, fromTs: Number(b.dataset.ts) });
+    else if (b.dataset.edit) { const room = rmRoom, x = [...D.bookings.filter(y => !y.kind && y.room === room), ...Object.values(D.state).flatMap(s => [s.current, s.next]).filter(y => y && y.room === room)].find(y => y.id === Number(b.dataset.edit)); if (x) await editBooking(room, x.id, x); }
+    else if (b.dataset.sit) { const c = (await window.api.getClients()).find(x => x.kind === 'office' && x.slot === Number(b.dataset.sit)); if (c) await editSitting(c.code); }
     else if (b.dataset.cancel) {
       const room = rmRoom, x = D.bookings.find(y => !y.kind && y.room === room && y.id === Number(b.dataset.cancel));
       if (x && await uiConfirm(T('rmCancel', { name: x.name, sum: x.amount - (x.due || 0) }))) { const r = await window.api.ask({ action: 'cancelRoom', payload: { room, id: x.id } }); if (!r.ok) await uiConfirm(T('rmError')); }
@@ -946,7 +989,7 @@ async function refreshRooms() {
 }
 // Платена е само част: колко остава и бутон за доплащане.
 const keeps = (sum) => sum > 1000;                          // над 1000 сом резервацията не пропада, без значение от услугата
-const restBtn = (room, b) => (b.due > 0 ? ' <button class="mini rest" data-rest="' + esc(JSON.stringify([room, b.id, b.due, b.name])) + '">' + esc(T('hpDue', { sum: b.due }) + (b.fromTs && !keeps(b.amount || (b.paid || 0) + b.due) ? ' ' + T('hpBy', { time: clock(b.fromTs - 3600e3) }) : '')) + '</button>' : '');
+const restBtn = (room, b) => (b.due > 0 ? ' <button class="mini rest" data-rest="' + esc(JSON.stringify([room, b.id, b.due, b.name])) + '">' + esc(T('hpDue', { sum: b.due }) + (b.fromTs && !b.hold && !keeps(b.amount || (b.paid || 0) + b.due) ? ' ' + T('hpBy', { time: clock(b.fromTs - 3600e3) }) : '')) + '</button>' : '');
 const giveBack = async (json) => { const [room, id, fromTs, sum, name] = JSON.parse(json); if (await uiConfirm(T('hpBackAsk', { name, sum })) && !(await window.api.ask({ action: 'refundLapsed', payload: { room, id, fromTs } })).ok) await uiConfirm(T('rmError')); };
 const payRest = async (json) => { const [room, id, sum, name] = JSON.parse(json); if (!(await uiConfirm(T('hpPaid', { name, sum })))) return; const r = await window.api.ask({ action: 'payRest', payload: { room, id, sum } }); if (!r.ok) await uiConfirm(T(r.error === 'late' || r.error === 'no-booking' ? 'hpLate' : 'rmError')); };
 // Знакът при всяко записване: катинар = платено изцяло, пари = резервирано с част от сумата.
@@ -957,9 +1000,9 @@ const ADMIN = () => document.body.dataset.role !== 'mod';
 function roomNow(s) {
   const c = s.current, n = s.next, end = (b) => b.fromTs + b.hours * 3600e3, card = (cls, t) => '<div class="state ' + cls + '">' + t + '</div>', pay = '<button class="buy p" data-now="1">' + esc(T('bPay')) + '</button>';
   return card(c ? 'taken' : 'open', '<b>' + T(c ? 'rmTaken' : 'rmFree') + '</b>' +
-    (c ? '<span class="who">' + esc(c.name) + '</span><span>' + c.people + ' 👤</span><span>' + clock(c.fromTs) + ' — <b>' + T('rmUntil', { time: clock(end(c)) }) + '</b></span><span>' + T('rmLeft', { n: minsLeft(end(c)) }) + '</span><span>' + c.amount + ' ' + T('unitSom') + ' · ' + mark(c) + '</span>' + restBtn(rmRoom, c) : '') +
+    (c ? '<span class="who">' + esc(c.name) + '</span><span>' + c.people + ' 👤</span><span>' + clock(c.fromTs) + ' — <b>' + T('rmUntil', { time: clock(end(c)) }) + '</b></span><span>' + T('rmLeft', { n: minsLeft(end(c)) }) + '</span><span>' + c.amount + ' ' + T('unitSom') + ' · ' + mark(c) + '</span>' + restBtn(rmRoom, c) : '') + (c ? editBtn(c).replace('✎<', '✎ ' + esc(T('edBtn')) + '<') : '') +
     pay + (c ? '<button class="mini" data-more="1">' + esc(T('xtBtn')) + '</button><button class="mini danger" data-end="1">' + esc(T('rmEnd')) + '</button>' : '')) +
-    (n ? '<div class="rrow muted">' + T('rmNext') + ': <b>' + esc(n.name) + '</b> · ' + clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())) + '–' + clock(end(n)) + ' · ' + n.people + ' 👤 · ' + mark(n) + restBtn(rmRoom, n) + '</div>' : '');
+    (n ? '<div class="rrow muted">' + T('rmNext') + ': <b>' + esc(n.name) + '</b> · ' + clock(n.fromTs, isoDay(new Date(n.fromTs)) !== isoDay(new Date())) + '–' + clock(end(n)) + ' · ' + n.people + ' 👤 · ' + mark(n) + restBtn(rmRoom, n) + editBtn(n) + '</div>' : '');
 }
 function washHtml(list) {
   return list.map(m => {
@@ -1027,6 +1070,20 @@ async function moreTime(where) {
   const d = await ask('extend', h ? { hours: n, paid: r.paid, sum: i.prices[n] } : { min: n, reason: r.reason });
   if (!d.ok) await uiConfirm(T({ reason: 'xtNeedWhy', 'not-paid': 'xtNeedPaid', 'too-long': 'xtNone', busy: 'rmBusy', taken: 'rmBusy' }[d.error] || 'rmError'));
 }
+// Администраторът променя името, часовете и плащането: на записване (стая, PS5, компютър, пералня) или на човека, който е на компютъра сега
+const dtVal = (ts) => { const d = new Date(ts); return isoDay(d) + 'T' + two(d.getHours()) + ':' + two(d.getMinutes()); };
+async function editBooking(room, id, b) {
+  const end = b.fromTs + b.hours * 3600e3, f0 = dtVal(b.fromTs), e0 = dtVal(end), r = await uiForm('✎ ' + T('edBtn') + ' — ' + b.name, [{ key: 'name', label: T('phUser'), value: b.name }, { key: 'from', label: T('edFrom'), type: 'datetime-local', value: f0 }, { key: 'end', label: T('edEnd'), type: 'datetime-local', value: e0 },
+    { key: 'amount', label: T('edSum'), type: 'number', min: 0, value: b.amount }, { key: 'paid', label: T('edPaid'), type: 'number', min: 0, value: b.amount - (b.due || 0) }, { key: 'info', type: 'info', text: () => T('edNote') }]); if (!r) return;
+  const d = await window.api.ask({ action: 'editBooking', payload: { room, id, name: r.name, fromTs: r.from === f0 ? b.fromTs : new Date(r.from).getTime(), endTs: r.end === e0 ? end : new Date(r.end).getTime(), amount: Number(r.amount), paid: Number(r.paid) } });
+  if (!d.ok) await uiConfirm(T({ busy: 'rmBusy', 'bad-sum': 'edBadSum', 'no-booking': 'edPosted' }[d.error] || 'rmError'));
+}
+async function editSitting(code) {
+  const i = await window.api.ask({ action: 'sitting', code }); if (!i.ok) return uiConfirm(T(i.error === 'offline' ? 'pyOffline' : 'xtNobody')); if (i.booking) return editBooking('hall', i.booking.id, i.booking);
+  const e0 = dtVal(i.until), r = await uiForm('✎ ' + T('edBtn') + (i.name ? ' — ' + i.name : ''), [{ key: 'name', label: T('phUser'), value: i.name }, { key: 'end', label: T('edEnd'), type: 'datetime-local', value: e0 }, { key: 'paid', label: T('edPaidNow'), type: 'number', min: 0, value: i.paid }]); if (!r) return;
+  const d = await window.api.ask({ action: 'editSitting', code, payload: { name: r.name, until: r.end === e0 ? i.until : new Date(r.end).getTime(), paid: Number(r.paid) } }); if (!d.ok) await uiConfirm(T({ busy: 'rmBusy', 'bad-sum': 'edBadSum' }[d.error] || 'rmError'));
+}
+const editBtn = (b) => (!b.kind && !b.posted && b.amount != null ? ' <button class="mini" data-adm data-edit="' + b.id + '" title="' + esc(T('edBtn')) + '">✎</button>' : '');
 async function payAnd(payload, from) {
   const q = await window.api.ask({ action: 'quotePay', payload }); if (!q.ok) { await uiConfirm(T(q.error === 'far' ? 'hpFar' : q.error === 'busy' ? 'rmBusy' : 'rmError')); return false; }
   let deposit; if (from) { deposit = await halfPaid(payload.name, q.amount, from); if (deposit == null) return false; } else if (!(await paid(payload.name || '—', q.amount))) return false;
@@ -1267,16 +1324,20 @@ async function filesDo(what) {
   flBusy = true; $('#flSend').disabled = $('#flTake').disabled = true; let r; try { r = await window.api.files({ do: what, codes: l.map((p) => p.code) }); } finally { flBusy = false; }
   if (!r || !r.ok) await flSay(r); runSeen = ''; refreshRun();
 }
+// ИИ на самия компютър на администратора (меню 100) няма задача от -admin: показва се докъде е по файловете му
+let aiSelf = false; const lessonT = (t) => (t ? ' „' + t + '“' : '');
+const hereHtml = (p) => { const h = p.here; if (!h) return ''; const v = { id: h.now, t: lessonT(h.title), a: h.step === 'write' ? Math.min(h.page + 1, h.pages) : h.page, b: h.pages }; return '<div class="wk"><b>🧠 ' + esc(T('iiHere')) + '</b> ' + (h.on ? '<i class="spin"></i> ' + esc(h.step === 'tr' ? T('iiTr') : !h.now ? T('iiIdle') : T({ write: 'iiWrite', long: 'iiLong', gather: 'iiGather' }[h.step], v)) : '<span class="bad">' + esc(T('iiOff')) + '</span>') + (h.last ? '<div class="muted">' + esc(T('iiDone', { n: h.today, id: h.last.id, t: lessonT(h.last.title), h: clock(h.last.at, true) })) + '</div>' : '') + '</div>'; };
 function drawAi(pcs) { aiPcs = pcs;
-  const box = $('#rnAiList'); if (!box || $('#rnAiBox').hidden) return; const l = aiTo(pcs), key = JSON.stringify([LANGCUR(), l.map((p) => [p.code, p.name, p.online, p.ai, p.work]), aiPick, wkPick, aiCourses]); if (box.dataset.seen === key || picked(box) || (document.activeElement && ['SELECT', 'INPUT'].includes(document.activeElement.tagName) && box.contains(document.activeElement) && box.dataset.open)) return; box.dataset.seen = key;
+  const box = $('#rnAiList'); if (!box || $('#rnAiBox').hidden) return; const on = aiTo(pcs), l = [...pcs.filter((p) => p.admin && !on.includes(p) && p.here), ...on], own = l.find((p) => p.admin); if (own && own.online && !own.ai.info && !own.ai.run && !aiSelf) { aiSelf = true; window.api.ask({ action: 'run', payload: { preset: 'aiask', codes: [own.code] } }); }
+  const key = JSON.stringify([LANGCUR(), l.map((p) => [p.code, p.name, p.online, p.ai, p.work, p.here]), aiPick, wkPick, aiCourses]); if (box.dataset.seen === key || picked(box) || (document.activeElement && ['SELECT', 'INPUT'].includes(document.activeElement.tagName) && box.contains(document.activeElement) && box.dataset.open)) return; box.dataset.seen = key;
   box.innerHTML = l.map((p) => {
     const a = p.ai.info, r = p.ai.run, go = r && AI_GO.includes(r.s), c = aiChoice(p), opt = (v, t, on) => '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(t) + '</option>';
     const state = !r ? '' : go ? '<span class="going">' + (p.online ? '<i class="spin"></i>' : '⏳ ') + esc(p.online ? getText(r.log) || T(r.s === 'run' ? (r.do === 'aiask' ? 'aiLook' : 'rnsRun') : 'rnsWait') : T('rnsWait')) + '</span>' : ['fail', 'refused'].includes(r.s) ? '<span class="bad">✗ ' + esc(/OLD VERSION/.test(r.log) ? T('rnOld') : badText(r.s === 'fail' ? 'rnsFail' : 'rnsRefused', r, 'Pupikes-AI')) + '</span>' : r.do === 'aiset' && r.s === 'done' ? '✓ ' + esc(r.title.replace(/^Pupikes-AI · /, '')) : '';
-    const facts = a ? esc((a.gpu ? a.gpu + ' ' + a.vram + ' GB' : T('aiNoGpu')) + ' · RAM ' + a.ram + ' GB · ' + T('aiFree') + ': ' + a.disks.map((d) => aiDisk(d, a) + ' ' + d[1] + ' GB').join(', ')) + (a.have.length ? '<br>✓ ' + esc(T('aiHas') + ': ' + a.have.map((id) => (a.models.find((m) => m[0] === id) || [0, id])[1]).join(', ')) : '') : esc(T('aiNone'));
+    const facts = a ? esc((a.gpu ? a.gpu + ' ' + a.vram + ' GB' : T('aiNoGpu')) + ' · RAM ' + a.ram + ' GB · ' + T('aiFree') + ': ' + a.disks.map((d) => aiDisk(d, a) + ' ' + d[1] + ' GB').join(', ')) + (a.have.length ? '<br>✓ ' + esc(T('aiHas') + ': ' + a.have.map((id) => (a.models.find((m) => m[0] === id) || [0, id])[1]).join(', ')) : '') : p.here ? '' : esc(T('aiNone'));
     const form = a && c ? '<div class="ai-c"><select data-ai="model" data-code="' + esc(p.code) + '" aria-label="' + esc(T('aiModel')) + '">' + a.models.map((m) => opt(m[0], (a.best[aiUse] === m[0] ? '★ ' : '') + m[1] + ' · ' + m[2] + ' GB · ' + T(m[4] ? 'aiFast' : 'aiSlow') + (a.have.includes(m[0]) ? ' · ✓' : ''), m[0] === c.model)).join('') + '</select><select data-ai="drive" data-code="' + esc(p.code) + '" aria-label="' + esc(T('aiDrive')) + '"' + (a.fixed ? ' disabled' : '') + '>' + a.disks.map((d) => opt(d[0], aiDisk(d, a) + ' ' + d[1] + ' GB', d[0] === c.drive)).join('') + '</select><button class="mini" data-aiset="' + esc(p.code) + '"' + (go || a.have.includes(c.model) ? ' disabled' : '') + '>' + esc(T('aiOne')) + '</button></div>' : a ? '<div class="bad">' + esc(T('aiNoFit')) + '</div>' : '';
-    return pcRow(p, '<span class="muted">' + facts + '</span> ' + state + form + workHtml(p), p.work && p.work.ready && a ? '<button class="buy p" data-wk="give" data-code="' + esc(p.code) + '">🧠 ' + esc(T('wkGive')) + '</button>' : '');
+    return pcRow(p, '<span class="muted">' + facts + '</span> ' + state + hereHtml(p) + form + workHtml(p), p.work && p.work.ready && a ? '<button class="buy p" data-wk="give" data-code="' + esc(p.code) + '">🧠 ' + esc(T('wkGive')) + '</button>' : '');
   }).join('') || '<div class="muted">' + esc(T('rnNobody')) + '</div>';
-  const n = l.filter((p) => { const c = aiChoice(p), r = p.ai.run; return c && !p.ai.info.have.includes(c.model) && !(r && AI_GO.includes(r.s)); }).length; $('#rnAiAll').textContent = T('aiAll', { n }); $('#rnAiAll').disabled = !n;
+  const n = on.filter((p) => { const c = aiChoice(p), r = p.ai.run; return c && !p.ai.info.have.includes(c.model) && !(r && AI_GO.includes(r.s)); }).length; $('#rnAiAll').textContent = T('aiAll', { n }); $('#rnAiAll').disabled = !n;
 }
 // Един и същ модел на един и същ диск за няколко компютъра е една команда
 async function aiInstall(codes) {
@@ -1313,8 +1374,6 @@ const askOn = (r, D) => { const l = askRest(r, D); return new Set((l.length ? l 
 const runSteps = (D) => { for (const x of document.querySelectorAll('#rnList [data-step]')) { const r = D.runs.find((y) => y.id === Number(x.dataset.step)), t = r && r.to.find((y) => y.code === x.dataset.code), s = (t && getText(t.log)) || T('rnsRun'); if (x.textContent !== s) x.textContent = s; } };
 const fltPass = (r) => { const st = ['wait', 'bad', 'ok'].filter((f) => runFlt.has(f)); return (!st.length || st.some((f) => RUN_FLT[f](r))) && (!runFlt.has('auto') || RUN_FLT.auto(r)); };
 const fltSet = (f, on) => { if (!f) return runFlt.clear(); if (!on) return void runFlt.delete(f); for (const x of { ok: ['wait', 'bad'], wait: ['ok'], bad: ['ok'] }[f] || []) runFlt.delete(x); runFlt.add(f); };
-// Знаците за рестарт и изключване от самия Windows (шрифт Segoe MDL2 Assets, style.css #rnWhat); телефонът го няма и взима обикновените
-const PWR = window.parent.PHONE ? { restart: '↻', off: '⏻' } : { restart: '\uE777', off: '\uE7E8' };
 async function refreshRun() {
   const box = $('#run'), D = await window.api.getRuns(); if (!box || !D) return; aiCourses = D.courses || [];
   if (!runForm || runForm !== LANGCUR() || !box.firstChild) {
@@ -1451,8 +1510,8 @@ async function openPhones() {
   await fresh(); await draw(); clearInterval(phT); phT = setInterval(draw, 2000);
 }
 async function addPcFlow() {
-  const r = await uiForm(T('bAddPc'), [{ key: 'kind', label: T('thType'), type: 'select', options: [{ value: 'office', label: T('kOffice') }, { value: 'home', label: T('kHome') }] }, { key: 'name', label: T('phName') }, { key: 'code', label: T('kHome') + ' 🌐 ' + T('thCode') + ' (PK-…)' }]);
-  if (!r) return; const a = await window.api.ask({ action: 'addComputer', kind: r.kind, name: r.name, code: r.kind === 'home' ? r.code : '' }); if (!a.ok) await uiConfirm(T('rmError') + ' ' + T('thCode') + ': ' + r.code);
+  const r = await uiForm(T('bAddPc'), [{ key: 'kind', label: T('thType'), type: 'select', options: [{ value: 'office', label: T('kOffice') }, { value: 'home', label: T('kHome') }] }, { key: 'name', label: T('phName') }, { key: 'code', label: '🌐 ' + T('thCode') + ' (PK-…)' }]);
+  if (!r) return; const a = await window.api.ask({ action: 'addComputer', kind: r.kind, name: r.name, code: r.code }); if (!a.ok) await uiConfirm(T('rmError') + ' ' + T('thCode') + ': ' + r.code);
 }
 let schYear = null, schMonth = null;
 async function refreshSched() {

@@ -11,6 +11,7 @@ const { cloud } = require('./cloud.cjs'), ENV = require('../shared/env-file.cjs'
 const { Shots } = require('./shots.cjs'), { Backup } = require('./backup.cjs'), PH = require('./phones.cjs'), NEW = require('./new-version.cjs');
 
 const PORT = 7711;
+const iiHere = require('./ii-tuk.cjs')({ title: (id) => (work ? work.title(id) : '') });      // докъде е ИИ на този компютър (меню 100)
 let win = null, server = null, access = null, net = null, work = null, pcFiles = null;
 // Паролите: D:\Pupikes\private\configs\.env (пътят се записва при билда; програмата е само за този компютър).
 const SECRETS = (!app.isPackaged && process.env.PL_SECRETS) || require('../package.json').clubSecrets || path.join(__dirname, '../../configs/.env');
@@ -58,7 +59,7 @@ get('get-latest', async () => {
   return { ok: Date.now() - latestAt < 120000, map: latest };
 }, true);
 get('pressed', (q, who) => require('./press-log.cjs')(app.getPath('userData'))(q, who), true);
-get('get-runs', (q, who) => { const v = server.runs.view(), all = { ...v, courses: work ? work.courses() : [], pcs: v.pcs.map((p) => ({ ...p, work: work && work.view(p.code) })) }; return who.phone ? require('./commands.cjs').pack(all, q && q.rev) : all; }, true);
+get('get-runs', (q, who) => { const v = server.runs.view(), all = { ...v, courses: work ? work.courses() : [], pcs: v.pcs.map((p) => ({ ...p, work: work && work.view(p.code), ...(p.admin && { here: iiHere.view() }) })) }; return who.phone ? require('./commands.cjs').pack(all, q && q.rev) : all; }, true);
 get('work', async (q, who) => (!work ? { ok: false, error: 'busy' } : { askCfg: () => work.askCfg(), give: () => work.give(who.phone ? { ...q, here: undefined } : q),      // от телефона не се избират папки на този компютър
   stop: () => work.halt(q), take: () => work.take(q), files: async () => { if (who.phone) return { ok: false }; const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'] }); return work.attach(r.canceled ? [] : r.filePaths); }, open: async () => { const d = !who.phone && work.folder(q); if (d) await shell.openPath(d); return { ok: !!d }; }, count: () => { const p = work.pick(q); return { ok: true, n: p ? p.ids.length : 0 }; } }[q.do] || (() => ({ ok: false })))(), true);      // задачи за ИИ в залата
 // Файлове между папките на ИИ тук и на компютрите в залата: do = cfg | set | base | put | take | show | open

@@ -12,5 +12,5 @@ module.exports = ({ get, set, changed = () => {}, now = Date.now }) => {
   return { until, stop, start() { set(now() + MAX); arm(); changed(until()); return until(); }, resume() { if (until()) { arm(); changed(until()); } else stop(); } };
 };
 module.exports.HOURS = HOURS;
-// Кои команди вкъщи не питат: нашите програми се обновяват и пускат винаги, всичко друго — докато разрешението важи (1 седмица).
-module.exports.free = (job, on) => !!on || ['update', 'open'].includes(job && job.tool);
+// Изтекло разрешение = изтекъл договор: нито една команда не минава, и обновяването на нашите програми.
+module.exports.free = (job, on) => !!on;

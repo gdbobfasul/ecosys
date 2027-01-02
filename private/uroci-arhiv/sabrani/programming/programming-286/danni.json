@@ -1,0 +1,74 @@
+{
+ "id": "programming-286",
+ "title": "Ретроспектива на екипния проект",
+ "course": "programming",
+ "words": 1397,
+ "why": "",
+ "sources": [
+  {
+   "title": "Documenting Group Projects for Your Portfolio: Showcasing Collaboration AND Individual Contribution - Cirkled In",
+   "url": "https://www.cirkledin.com/library/resume-and-portfolio-building/group-project-resume-portfolio-contribution/",
+   "used": true
+  },
+  {
+   "title": "How to Write a Portfolio Project Description: Format and Examples (2027)",
+   "url": "https://fueler.io/blog/how-to-write-a-project-description-for-your-portfolio-examples",
+   "used": true
+  },
+  {
+   "title": "9 retrospective techniques that won't bore your team to tears - Inside Atlassian",
+   "url": "https://www.atlassian.com/blog/teamwork/revitalize-retrospectives-fresh-techniques",
+   "used": true
+  },
+  {
+   "title": "How to describe your contribution to a team project in a portfolio | MySkillsSpace",
+   "url": "https://myskillsspace.com/knowledge/was-it-me-or-the-team-how-to-describe-your-contribution-in-a-portfolio",
+   "used": true
+  },
+  {
+   "title": "retrospective",
+   "url": "https://en.wiktionary.org/wiki/retrospective",
+   "used": false
+  },
+  {
+   "title": "How to Run a Good Retrospective Meeting: 5 Strategies",
+   "url": "https://ones.com/blog/how-to-run-good-retrospective-meeting-5-strategies/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "whiteboard",
+   "caption": "Бяла дъска с написани точки за обсъждане, символизираща колективното събиране на идеи и обратна връзка.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "sticky-notes",
+   "caption": "Цветни лепкави бележки, използвани за визуализиране на отделните приноси и проблеми на екипа.",
+   "search": "Sticky note",
+   "by": "Roland zh",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%27Occupy_Paradeplatz%27_in_Z%C3%BCrich_2011-10-22_14-52-16.JPG"
+  },
+  {
+   "id": "marker",
+   "caption": "Маркер за писане, инструментът, с който членовете на екипа фиксират мислите си по време на ретроспективата.",
+   "search": "Marker (pen)",
+   "by": "Prosthetic Head",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Felt_Tip.jpg"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Табла за документи, на което се събират записите и резюме от приноса на всеки участник за портфолиото.",
+   "search": "Clipboard",
+   "by": "Evan-amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+  }
+ ],
+ "sentences": []
+}

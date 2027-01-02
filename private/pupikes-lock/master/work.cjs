@@ -25,6 +25,7 @@ class Work {
   _full(k, id) { return path.join(this.root, 'private/pupikes-lock/shared/lessons-full', k, id + '.json'); }
   _pc(code) { const c = this.S.store.computers[code]; return c && !c.admin && !c.virtual && c.kind === 'office' ? c : null; }
   _of(code, id) { const c = this.S.store.computers[code]; return ((c && c.works) || []).find((w) => w.id === String(id)); }
+  title(id) { try { return (this._plan().flatMap((c) => c.lessons).find((l) => l.id === id) || {}).title || ''; } catch { return ''; } }
   courses() { try { return this._plan().map((c) => ({ key: c.key, title: c.title, n: c.lessons.length, long: LONG.includes(c.key) })); } catch { return []; } }
   /** Уроците от… до…, които още са за вършене: не са написани и не са дадени на друг компютър. */
   pick({ kind, course, from, to }) {

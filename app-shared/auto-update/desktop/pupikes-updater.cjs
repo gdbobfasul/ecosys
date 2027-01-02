@@ -154,8 +154,16 @@ const PS = `
 $ErrorActionPreference='Stop'
 $log=Join-Path (Split-Path $env:PU_NEW) 'update.log'
 function L($m){ try{ Add-Content -LiteralPath $log -Value ((Get-Date).ToString('s')+' '+$m) -Encoding UTF8 }catch{} }
-foreach($p in $env:PU_PIDS.Split(',')){ try{ Wait-Process -Id ([int]$p) -Timeout 60 -ErrorAction Stop }catch{} }
 $run=$env:PU_TARGET
+function Mine{ @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $run }) }
+# увисналото старо копие не пуска новото (работи само едно) -> след 60 секунди се затваря насила
+foreach($p in $env:PU_PIDS.Split(',')){ try{ Wait-Process -Id ([int]$p) -Timeout ([int]$env:PU_WAIT) -ErrorAction Stop }catch{} }
+foreach($p in (Mine)){ try{ Stop-Process -Id $p.Id -Force -ErrorAction Stop; L ('old copy closed '+$p.Id) }catch{} }
+function Setup{
+  $x=Start-Process -FilePath $env:PU_NEW -ArgumentList '/S','--updated' -PassThru; $null=$x.Handle
+  if(-not $x.WaitForExit([int]$env:PU_LIMIT)){ & "$env:SystemRoot\\System32\\taskkill.exe" /F /T /PID $x.Id | Out-Null; throw 'setup timeout' }
+  if($x.ExitCode -ne 0){ throw ('setup '+$x.ExitCode) }
+}
 try{
   if($env:PU_KIND -eq 'portable'){
     $t=$env:PU_TARGET; $old=$t+'.old'; $new=$t+'.new'
@@ -169,20 +177,24 @@ try{
     Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
   } else {
     if((Get-FileHash -LiteralPath $env:PU_NEW -Algorithm SHA256).Hash -ne $env:PU_SHA){ throw 'sha256' }
-    $x=Start-Process -FilePath $env:PU_NEW -ArgumentList '/S','--updated' -PassThru -Wait
-    if($x.ExitCode -ne 0){ throw ('setup '+$x.ExitCode) }
+    try{ Setup }catch{ if(Test-Path -LiteralPath $run){ throw }; L ('again: '+$_); Start-Sleep 3; Setup }   # програмата е останала без файла си -> още един опит
   }
   L 'ok'
 }catch{ L ('fail: '+$_); Remove-Item -LiteralPath ($env:PU_TARGET+'.new') -Force -ErrorAction SilentlyContinue }
-if($env:PU_RESTART -eq '1' -and (Test-Path -LiteralPath $run)){
-  $a=@("$env:PU_ARGS".Split('|') | Where-Object { $_ })
-  if($a.Count){ Start-Process -FilePath $run -ArgumentList $a } else { Start-Process -FilePath $run }
+if($env:PU_RESTART -eq '1'){
+  $a=@("$env:PU_ARGS".Split('|') | Where-Object { $_ }); $up=$false
+  # пуска се, докато наистина заработи: антивирусът понякога държи новия файл
+  for($i=0;$i -lt 6 -and -not $up;$i++){
+    try{ if($a.Count){ Start-Process -FilePath $run -ArgumentList $a } else { Start-Process -FilePath $run } }catch{ L ('start: '+$_) }
+    Start-Sleep 8; $up=(Mine).Count -gt 0
+  }
+  L $(if($up){'started'}else{'NOT STARTED'})
 }
 `;
 function spawnSwap({ ready, target, restart, pids, args, kind: k }) {
   const env = Object.assign({}, process.env, {
     PU_NEW: ready.path, PU_SHA: ready.sha256, PU_TARGET: target, PU_KIND: k, PU_RESTART: restart ? '1' : '0',
-    PU_PIDS: pids.join(','), PU_ARGS: (args || []).join('|'),
+    PU_WAIT: process.env.PU_WAIT || '60', PU_LIMIT: process.env.PU_LIMIT || '480000', PU_PIDS: pids.join(','), PU_ARGS: (args || []).join('|'),
   });
   // Новото копие да не наследи пътищата на старото (portable обвивката ги задава сама).
   for (const n of Object.keys(env)) if (/^PORTABLE_EXECUTABLE/.test(n) || n === 'ELECTRON_RUN_AS_NODE') delete env[n];

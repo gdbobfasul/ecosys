@@ -20,6 +20,14 @@ const getLearn = require('./get-learn.cjs'), auth = () => { try { return fs.read
 const launch = (exe, args, env, bad) => { try { const p = spawn(exe, args, { detached: true, stdio: 'ignore', cwd: path.dirname(exe), env }); p.on('error', bad); p.unref(); } catch (e) { bad(e); } };
 // Пуснат ли е Install-n-Learn (отворен от иконата или след обновяване): тогава трябва само да се свърже с нас.
 const isRunning = (cb) => execFile('tasklist', ['/FI', 'IMAGENAME eq ' + path.basename(EXE), '/NH', '/FO', 'CSV'], { windowsHide: true, timeout: 10000 }, (e, out) => cb(!e && String(out).includes('"Pupikes-Install-n-Learn')));
+// Докато инсталаторът още слага файловете, програмата не се пуска: на №7 излезе „ffmpeg.dll was not found“. 'none' = няма я, 'part' = не е цяла или току-що е сложена, 'ok'.
+const PARTS = ['ffmpeg.dll', 'icudtl.dat', 'resources.pak', 'v8_context_snapshot.bin', 'vulkan-1.dll', 'resources/app.asar'];
+// Обикновеното fs на Electron отваря app.asar още при statSync и го държи, докато програмата на клуба работи: инсталаторът не можеше да махне старата версия (код 2). original-fs само гледа.
+const plain = process.versions.electron ? require('original-fs') : fs;
+function whole(exe, now = Date.now()) {
+  if (!exe || !plain.existsSync(exe)) return 'none';
+  try { return [exe, ...PARTS.map((f) => path.join(path.dirname(exe), f))].every((f) => now - plain.statSync(f).ctimeMs > 15000) ? 'ok' : 'part'; } catch { return 'part'; }
+}
 module.exports = function learn({ home, own = false, running = isRunning, code, send, log, tell, t = (k) => k, onResult, start }) {
   let watching = 0;      // докога е режимът „Инсталация и наблюдение“: Install-n-Learn не пита преди инсталиране
   const token = crypto.randomBytes(18).toString('hex'); let ws = null, online = false, wantShow = false, busy = false, told = false, startedAt = 0, lesson = null, last = Date.now();
@@ -62,11 +70,11 @@ module.exports = function learn({ home, own = false, running = isRunning, code, 
   }, 5000);
   setInterval(() => { report(); const old = Date.now() - 60 * 86400000; for (const k in times) if (times[k].sent === times[k].sec && Date.parse(times[k].date) < old) delete times[k]; try { fs.writeFileSync(timeFile, JSON.stringify(times)); } catch {} keepCourses(); }, 30000);
   const run = start || ((args) => {
-    if (!fs.existsSync(EXE)) return false;
+    const w = whole(EXE); if (w !== 'ok') return w === 'part' ? 'part' : false;
     const env = { ...process.env }; for (const k of Object.keys(env)) if (/^(PORTABLE_EXECUTABLE_|ELECTRON_|NODE_OPTIONS$|PL_)/i.test(k)) delete env[k];
     launch(EXE, args, env, (e) => log('Install-n-Learn: ' + e.message)); return true;      // зает файл: keep() опитва пак след 25 секунди
   });
-  let goneAt = 0, saidAt = 0, getting = false, tryAt = 0, closed = 0;                            // липсва от кога; тегли ли се; кога е следващият опит
+  let partAt = 0, goneAt = 0, saidAt = 0, getting = false, tryAt = 0, closed = 0;                            // липсва от кога; тегли ли се; кога е следващият опит
   function fetchIt() {
     if (getting || Date.now() < tryAt || Date.now() - goneAt < 30000) return; getting = true; log('тегля Pupikes-Install-n-Learn');   // половин минута: може Pupikes-Manager точно сега да я слага
     getLearn({ dir: app.getPath('userData'), auth: auth() }).then(() => { log('Pupikes-Install-n-Learn е сложена'); getting = false; goneAt = startedAt = 0; keep(); }, (e) => { log('Pupikes-Install-n-Learn: ' + e.message); getting = false; tryAt = Date.now() + 600000; failJobs(); });
@@ -76,7 +84,9 @@ module.exports = function learn({ home, own = false, running = isRunning, code, 
     if (ws || getting || !wss.address() || Date.now() - startedAt < 25000) return;
     if (closed) { if (Date.now() - closed > 10000) running((on) => { if (on && closed && !ws) { closed = 0; keep(); } }); return; }      // затворен от човека: не го пускаме, само се свързваме, ако пак е отворен
     startedAt = Date.now();
-    if (run(['--hidden', '--club=ws://127.0.0.1:' + wss.address().port + '/' + token])) return;
+    const r = run(['--hidden', '--club=ws://127.0.0.1:' + wss.address().port + '/' + token]); if (r !== 'part') partAt = 0;
+    if (r === 'part') { startedAt = 0; partAt = partAt || Date.now(); if (Date.now() - partAt < 180000) return; }      // след три минути още не е цяла: инсталирането е прекъснато и се слага наново
+    else if (r) return;
     if (!told) { told = true; log('Pupikes-Install-n-Learn липсва'); }
     goneAt = goneAt || Date.now(); if (wantShow && Date.now() - saidAt > 600000) { saidAt = Date.now(); tell(t('learn')); }
     fetchIt(); if (!getting && Date.now() < tryAt) failJobs();
@@ -100,4 +110,4 @@ module.exports = function learn({ home, own = false, running = isRunning, code, 
     missing: () => !ws && !fs.existsSync(EXE)                                 // още я няма на компютъра: тегля се сама
   };
 };
-module.exports.launch = launch;
+module.exports.launch = launch; module.exports.whole = whole;

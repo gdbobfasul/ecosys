@@ -1,0 +1,6 @@
++ GET request method - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/GET
++ pandas.DataFrame.to_csv — pandas 3.1.2 documentation  https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.to_csv.html
++ Data analysis  https://en.wikipedia.org/wiki/Data_analysis
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ pandas.DataFrame.to_excel — pandas 3.1.2 documentation  https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.to_excel.html
++ Pandas (software)  https://en.wikipedia.org/wiki/Pandas_%28software%29

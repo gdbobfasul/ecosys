@@ -25,6 +25,15 @@ test('PlayStation: по брой играчи; пакетите са с обща
   assert.deepStrictEqual([1, 2, 3, 4, 5].map(h => price('ps5', 1, 10, h)), [150, 300, 450, 600, 750]);
   assert.deepStrictEqual([1, 2, 3].map(n => pack({ room: 'ps5', people: n, from: at(11, 10) })), [[], [['pack3h', 700], ['pack5h', 1000]], []]);
 });
+test('администраторът поправя записване: име, часове, цена, платено', () => {
+  const s = {}, H = 3600000, b = book(s, { room: 'ps5', people: 2, fromTs: at(11, 10), hours: 2 }).booking, c = book(s, { room: 'ps5', people: 1, fromTs: at(11, 14) }).booking, E = (o, now = NOW) => M.editBooking(s, { room: 'ps5', id: b.id, name: 'Анна', fromTs: b.fromTs, endTs: b.fromTs + b.hours * H, amount: b.amount, paid: b.amount - (b.due || 0), ...o }, now);
+  assert(E({ name: 'Борис', fromTs: at(11, 11, 30), endTs: at(11, 13, 45) }).ok); assert.deepStrictEqual([b.name, b.fromTs, b.hours, b.amount], ['Борис', at(11, 11, 30), 2.25, 500]);
+  assert.strictEqual(E({ endTs: at(11, 14, 30) }).error, 'busy'); assert.strictEqual(E({ fromTs: at(11, 13), endTs: at(11, 12) }).error, 'bad-time'); assert.strictEqual(E({ fromTs: at(16, 10), endTs: at(16, 11) }).error, 'bad-time');
+  for (const o of [{ paid: 501 }, { amount: -1 }, { amount: 1.5 }, { name: ' ' }, { paid: NaN }]) assert.strictEqual(E(o).error, 'bad-sum');
+  assert(E({ amount: 400, paid: 100 }).ok); assert.deepStrictEqual([b.amount, b.due], [400, 300]); M.lapseUnpaid(s, at(11, 11, 29)); assert(s.roomBookings.includes(b), 'нарочно оставен остатък не проваля записването');
+  assert(M.payRest(s, { room: 'ps5', id: b.id, sum: 300 }, at(11, 12)).ok); assert(E({ amount: 450, paid: 450 }, at(11, 12)).ok, 'и когато вече е започнало'); assert(!b.due && !b.hold);
+  M.postEndedRooms(s, at(11, 13, 46)); assert.deepStrictEqual(s.ledger.map(e => [e.item, e.amount, e.name]), [['ps5', 450, 'Анна']]); assert.strictEqual(E({ amount: 1, paid: 1 }, at(11, 13, 46)).error, 'no-booking'); assert(c.fromTs);
+});
 test('резервира се най-много 5 дни напред', () => {
   for (const o of [{}, { room: 'ps5' }]) { assert(book({}, { ...o, fromTs: at(15, 21) }).ok); assert.strictEqual(book({}, { ...o, fromTs: at(16, 10) }).error, 'far'); }
   const w = { room: 'wash', machine: 1, minutes: 60 }; assert(M.quoteRoom({}, { ...w, name: 'А', fromTs: at(15, 12) }, NOW).ok); assert.strictEqual(M.quoteRoom({}, { ...w, name: 'А', fromTs: at(16, 12) }, NOW).error, 'far');

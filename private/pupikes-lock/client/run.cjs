@@ -36,7 +36,10 @@ Save-Club $r ${q(res)}; Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction
   try { return c === DECLINED ? { declined: true } : read(res) || LOST; } finally { gone(d); }
 }
 
-module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, trusted = () => false, base = BASE, start = () => run(path.join(SYS, 'schtasks.exe'), ['/run', '/tn', TASK]), lift = asAdminHome, tools = null, poll = 2000, pick = 180000 }) => {
+// Рестарт и изключване: веднага, без опашката и без задачата на Windows; всеки потребител може да рестартира своя компютър. 1190 = вече е насрочено.
+const POWER = { restart: '/r', shutdown: '/s' }, turn = async (what) => { const c = await run(path.join(SYS, 'shutdown.exe'), [POWER[what], '/f', '/t', '60', '/c', 'Pupikes-Club: ' + what]); return { code: c === 1190 ? 0 : c, log: c && c !== 1190 ? 'shutdown.exe ' + c : '' }; };
+
+module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, trusted = () => false, base = BASE, start = () => run(path.join(SYS, 'schtasks.exe'), ['/run', '/tn', TASK]), lift = asAdminHome, tools = null, poll = 2000, pick = 180000, power = turn, holdMs = 300000 }) => {
   // st.todo: { job → съобщението, както е дошло }, st.out: неприети резултати, st.done: приключени номера
   const st = Object.assign({ todo: {}, going: null, out: {}, done: [] }, read(file) || {}); let busy = false;
   const save = () => { try { fs.writeFileSync(file + '.tmp', JSON.stringify(st)); fs.renameSync(file + '.tmp', file); } catch (e) { log('команди, запис: ' + e.message); } };
@@ -60,10 +63,12 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, truste
       if (!taken) { if (!fs.existsSync(file)) taken = true; else if (tick() - t0 > pick) { try { fs.unlinkSync(file); return { code: 1, log: 'NOT STARTED' }; } catch { taken = true; } } }
       await new Promise((r) => setTimeout(r, poll)); } return { code: 1, late: true, log: '' };
   }
+  // Насрочен е рестарт: следващата команда чака компютъра да се върне, за да не бъде прекъсната инсталация по средата. Отменен ли е рестартът, продължава след 5 минути.
+  let hold = false; const holdOn = () => { hold = true; setTimeout(() => { hold = false; work(); }, holdMs).unref(); };
   async function work() {
-    if (busy) return; busy = true;
+    if (busy || hold) return; busy = true;
     try {
-      for (let job; (job = Object.keys(st.todo)[0]);) {
+      for (let job; !hold && (job = Object.keys(st.todo)[0]);) {
         const m = st.todo[job], again = st.going === job, r = RS.open(pub, code, m), office = !home;
         if (again && r.job && ['update', 'ai', 'work', 'files'].includes(r.job.tool) && !((st.more = st.more || {})[job] >= 2)) st.more = { [job]: (st.more[job] || 0) + 1 };      // обновяването е безопасно да продължи: вече сменените програми се прескачат, а моделът на ИИ се сваля оттам, докъдето е стигнал
         else if (again && !(office && r.job && r.job.as === 'admin')) { finish(job, verdict(LOST)); continue; }        // програмата е спряла по средата: не се пуска втори път сама
@@ -75,6 +80,15 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, truste
       }
     } finally { busy = false; }
   }
+  // Връща true, ако командата е рестарт или изключване и вече е поета. Заседналата команда отпред остава и продължава след рестарта.
+  const now = new Set();
+  function urgent(job, m) {
+    if (now.has(job)) return true; const r = RS.open(pub, code, m); if (r.error || !r.job || !Object.hasOwn(POWER, String(r.job.power))) return false; now.add(job);
+    (async () => {
+      try { if (home) { let yes; while ((yes = await confirm(r.job)) === null) await new Promise((ok) => setTimeout(ok, 60000).unref()); if (!yes) return finish(job, { state: 'refused', log: '' }); }
+        send({ type: 'run-result', job, state: 'run' }); const x = await power(r.job.power); if (x.code === 0) holdOn(); finish(job, verdict(x)); } catch (e) { finish(job, verdict({ code: 1, log: e.message })); } finally { now.delete(job); }
+    })(); return true;
+  }
   if (Object.keys(st.todo).length) setTimeout(work, 3000);
   return {
     can: () => ({ v: 1, admin: home || setupOk() }), ready: () => home || setupOk(), busy: () => busy,
@@ -83,7 +97,7 @@ module.exports = ({ home, code, pub, send, log = () => {}, file, confirm, truste
       if (m.type === 'run-ok') { if (st.out[m.job] && st.out[m.job].state === m.state) { delete st.out[m.job]; save(); } return true; }
       if (m.type !== 'run') return false; const job = String(m.job || ''); if (!RS.JOB.test(job)) return true;
       if (st.out[job]) say(job, st.out[job]); else if (st.done.includes(job)) send({ type: 'run-result', job, state: 'fail', log: 'ALREADY RUN' }); else if (st.going === job) { st.todo[job] = { p: m.p, sig: m.sig }; send({ type: 'run-result', job, state: 'run' }); }
-      else { st.todo[job] = { p: m.p, sig: m.sig }; save(); work(); } return true;
+      else if (!urgent(job, m)) { st.todo[job] = { p: m.p, sig: m.sig }; save(); work(); } return true;
     },
     // Едно „Да“ на компютър в залата. Връща true, ако вече е разрешено.
     async setup(until) {

@@ -1,6 +1,7 @@
 /* Единна входна точка. Готовите програми са три (build-variants.cjs) и всяка знае коя е: clubApp = admin | office | home.
    При пускане от кода ролята е „мастер" (администратор) или „клиент", по ред: --role= / PL_ROLE → запомненият избор → по старите данни → въпрос при първото пускане. */
 'use strict';
+process.env.TZ = 'Asia/Bishkek';      // часовете навсякъде са по Бишкек, каквото и да показва часовникът на Windows
 const { app } = require('electron'), fs = require('fs'), path = require('path');
 // Програмата се казваше Pupikes-Lock: данните (клиенти, кодове, платено време) остават в старата папка.
 app.setPath('userData', path.join(app.getPath('appData'), 'Pupikes-Lock'));

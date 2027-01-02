@@ -1,0 +1,17 @@
+// Version: 1.0253
+/* Напредъкът на ИИ на компютъра на администратора. Пусни: node test/ii-tuk.test.cjs */
+'use strict';
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), make = require('../master/ii-tuk.cjs'), { LockServer } = require('../master/server.cjs');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-iit-')), put = (f, d) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), JSON.stringify(d)); }; let passed = 0, failed = 0;
+const test = async (n, f) => { try { await f(); passed++; console.log('  ✓ ' + n); } catch (e) { failed++; console.log('  ✗ ' + n + ' — ' + e.message); } };
+(async () => {
+  const I = make(), main = 'node "D:\\a b\\ii-uroci.mjs" "' + dir + '"';
+  await test('познава работещата програма, не и проверката', () => { assert.strictEqual(I.parse([]), null); assert.strictEqual(I.parse(['node ii-uroci.mjs X:\\II --check']), null); assert.deepStrictEqual(I.parse([main, 'node expand-lessons.mjs --only programming-7']), { dir, step: 'long', only: 'programming-7' }); });
+  put('uroci-kopie/programming/programming-5.json', { slides: [] }); put('uroci-kopie/.pisane/programming-6.json', { pages: Array(14).fill({}), slides: [{}, {}, {}] });
+  await test('пише: страници от готовите', () => { const v = I.look(I.parse([main, 'node gather-lessons.mjs X --write'])); assert.deepStrictEqual([v.step, v.now, v.page, v.pages, v.today, v.last.id], ['write', 'programming-6', 3, 14, 1, 'programming-5']); });
+  await test('удължава: страници с добавеното', () => { put('uroci-kopie/programming/programming-7.json', { slides: [{ blocks: [{ more: 2 }] }, { blocks: [] }] }); const v = I.look(I.parse([main, 'node expand-lessons.mjs --only programming-7'])); assert.deepStrictEqual([v.step, v.page, v.pages, v.today], ['long', 1, 2, 1]); });
+  await test('събира материал за нов урок', () => { fs.rmSync(path.join(dir, 'uroci-kopie/.pisane'), { recursive: true }); put('programming/programming-8/danni.json', {}); const v = I.look(I.parse([main, 'node gather-lessons.mjs X --write'])); assert.deepStrictEqual([v.step, v.now], ['gather', 'programming-8']); });
+  await test('спрян ИИ се казва, заглавията се добавят', async () => { let l = []; const J = make({ ask: async () => l, wait: 0, title: (id) => 'Т ' + id }); J.view(); await new Promise((r) => setTimeout(r, 20)); assert.deepStrictEqual(J.view(), { on: false }); l = [main]; await new Promise((r) => setTimeout(r, 20)); J.view(); await new Promise((r) => setTimeout(r, 20)); assert.match(J.view().last.title, /^Т programming-/); });
+  await test('на компютъра на администратора също се променят часът и платеното', () => { const s = new LockServer({ store: {}, lessons: false, places: true }), q = (action, payload) => s.cmd({ action, code: 'ADMIN', payload }); const b = s.cmd({ action: 'buyTime', code: 'ADMIN', hours: 1, name: 'Бек' }); assert(b.ok, b.error); const i = q('sitting'); assert(i.ok, i.error); assert.strictEqual(i.paid, 80); const e = q('editSitting', { name: 'Бек', until: Date.now() + 2 * 3600000, paid: 160 }); assert(e.ok, e.error); const j = q('sitting'); assert(Math.abs(j.until - Date.now() - 7200000) < 3000); assert.strictEqual(j.paid, 160); });
+  fs.rmSync(dir, { recursive: true, force: true }); console.log(`\n== Общо: ${passed} успешни, ${failed} провалени ==`); process.exit(failed ? 1 : 0);
+})();
