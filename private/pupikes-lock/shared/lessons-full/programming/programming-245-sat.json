@@ -1,0 +1,243 @@
+{
+ "id": "programming-245-sat",
+ "slides": [
+  {
+   "title": "Какво пази един тест",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тестът е малък метод. Той вика твоя код и проверява дали резултатът е очакваният. Ако е, тестът минава. Ако не е, тестът пада и казва какво не съвпада.\nВсеки тест има три стъпки: подготвяш обекта, викаш метода, проверяваш резултата."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Подготовка",
+       "text": "Създаваш обекта и входните данни"
+      },
+      {
+       "title": "Действие",
+       "text": "Викаш метода, който проверяваш"
+      },
+      {
+       "title": "Проверка",
+       "text": "assertEquals или assertThrows"
+      },
+      {
+       "title": "Резултат",
+       "text": "Зелено: минава. Червено: четеш съобщението"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "@Test: отбелязва метод, който JUnit трябва да изпълни.",
+      "assertEquals(очаквано, получено): първо пишеш очакваното.",
+      "assertThrows(ТипИзключение.class, () -> ...): минава, ако кодът в ламбдата хвърли изключение от този тип."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега ще направиш проект за цена на билет за музей. Кодът ще има скрита грешка и тестовете ще я хванат. Ще пускаш всичко от терминала, за да се вижда всяка стъпка.\nОпит 1: направи папка museum. Свали в нея файла junit-platform-console-standalone-1.10.2.jar от адреса долу. Постави адреса в браузъра."
+    },
+    {
+     "type": "code",
+     "text": "https://repo1.maven.org/maven2/org/junit/platform/\njunit-platform-console-standalone/1.10.2/\njunit-platform-console-standalone-1.10.2.jar"
+    },
+    {
+     "type": "text",
+     "text": "Адресът е разделен на три реда, за да се чете. В браузъра го напиши като един ред, без интервали. Този jar съдържа JUnit и програма, която пуска тестове."
+    }
+   ]
+  },
+  {
+   "title": "Кодът, който ще проверяваш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правилата на музея са четири:\nДеца под 7 години влизат безплатно.\nОт 7 до 17 години включително билетът е 5 лв.\nОт 18 години нагоре билетът е 10 лв.\nОтрицателна възраст е грешка.\nВ папката museum направи файл TicketPrice.java. Препиши кода точно, заедно с грешката в него."
+    },
+    {
+     "type": "code",
+     "text": "public class TicketPrice {\n    public int priceFor(int age) {\n        if (age < 0) {\n            throw new IllegalArgumentException(\"Bad age: \" + age);\n        }\n        if (age <= 7) {\n            return 0;\n        }\n        if (age < 18) {\n            return 5;\n        }\n        return 10;\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "public class TicketPrice: класът е в едноименен файл TicketPrice.java.",
+      "public int priceFor(int age): получава възраст и връща цена като цяло число.",
+      "if (age < 0): първо се отхвърлят невъзможните стойности.",
+      "throw new IllegalArgumentException: методът спира и съобщава, че аргументът е лош.",
+      "if (age <= 7): тук се решава кой влиза безплатно. Сравни реда с правилата.",
+      "if (age < 18): стига се дотук само ако горните условия не са изпълнени.",
+      "return 10: всички останали плащат пълна цена."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Този клас няма метод main и това е нормално. Тестовете ще го викат вместо него.\nОпит 2: преди да продължиш, кажи на глас каква цена връща кодът за дете на точно 7 години. После сравни с второто правило."
+    }
+   ]
+  },
+  {
+   "title": "Тестове по границите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешките често се крият на границата между две правила. Тук границите са 7 и 18. Затова проверяваш числата от двете им страни: 6 и 7, 17 и 18. Добавяш и един тест за невалиден вход.\nВ същата папка направи файл TicketPriceTest.java."
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass TicketPriceTest {\n    private final TicketPrice prices = new TicketPrice();\n\n    @Test void sixIsFree() {\n        assertEquals(0, prices.priceFor(6));\n    }\n    @Test void sevenPaysChildPrice() {\n        assertEquals(5, prices.priceFor(7));\n    }\n    @Test void seventeenPaysChildPrice() {\n        assertEquals(5, prices.priceFor(17));\n    }\n    @Test void eighteenPaysFullPrice() {\n        assertEquals(10, prices.priceFor(18));\n    }\n    @Test void negativeAgeThrows() {\n        assertThrows(IllegalArgumentException.class,\n            () -> prices.priceFor(-1));\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първият import дава анотацията @Test.",
+      "import static ... Assertions.*: позволява да пишеш assertEquals без име на клас отпред.",
+      "class TicketPriceTest: името завършва на Test. По това програмата за пускане намира класа.",
+      "private final TicketPrice prices: обектът, който се проверява. JUnit прави нов обект от тестовия клас за всеки тест, значи и нов prices.",
+      "assertEquals(0, prices.priceFor(6)): очаква 0, а получава каквото върне методът.",
+      "() -> prices.priceFor(-1): ламбда. assertThrows я изпълнява и лови изключението."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Имената на методите казват какъв случай се проверява. Когато нещо падне, името ти показва къде да гледаш."
+    }
+   ]
+  },
+  {
+   "title": "Пускане, червено и после зелено",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори терминал в папката museum. Първата команда компилира двата файла и слага резултата в папка out. Втората пуска всички тестове от нея."
+    },
+    {
+     "type": "code",
+     "text": "javac -encoding UTF-8 -d out -cp junit-platform-console-standalone-1.10.2.jar *.java\njava -jar junit-platform-console-standalone-1.10.2.jar execute --class-path out --scan-class-path"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "-encoding UTF-8: файловете с код се четат като UTF-8.",
+      "-d out: компилираните класове отиват в папка out.",
+      "-cp ...jar: компилаторът търси JUnit в този файл.",
+      "execute --class-path out --scan-class-path: намери тестовете в out и ги изпълни."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ще видиш дърво с тестовете. Четири са отбелязани като успешни, а един като паднал. Ето важните редове, съкратено. Видът на дървото и редът на тестовете може да са различни."
+    },
+    {
+     "type": "code",
+     "text": "sevenPaysChildPrice()\n  => org.opentest4j.AssertionFailedError: expected: <5> but was: <0>\n\n[         5 tests found           ]\n[         4 tests successful      ]\n[         1 tests failed          ]"
+    },
+    {
+     "type": "text",
+     "text": "Прочети съобщението отляво надясно. expected: <5> е каквото иска тестът. but was: <0> е каквото върна кодът. Дете на 7 години е минало безплатно.\nПричината е условието age <= 7. Знакът <= включва и самата седмица. Правилото казва „под 7“, значи трябва строго по-малко. Поправи реда в TicketPrice.java:"
+    },
+    {
+     "type": "code",
+     "text": "        if (age < 7) {\n            return 0;\n        }"
+    },
+    {
+     "type": "text",
+     "text": "Пусни отново двете команди. Първо javac, после java. Ако прескочиш javac, ще се изпълни старият компилиран код."
+    },
+    {
+     "type": "code",
+     "text": "[         5 tests successful      ]\n[         0 tests failed          ]"
+    },
+    {
+     "type": "text",
+     "text": "Опит 3: върни за малко <= и пусни тестовете. Провери, че пак пада същият тест. После поправи реда отново."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отстъпка над 65",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Музеят добавя ново правило: хората на 65 и повече години плащат 6 лв.\nНаправи го в този ред. Първо напиши два теста за новата граница. Пусни ги, преди да пипнеш TicketPrice. Единият трябва да падне. Това показва, че тестът наистина проверява нещо. Чак тогава промени кода.\nСпри тук и опитай. Решението е отдолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение, стъпка 1. Добави двата метода в TicketPriceTest, преди последната скоба на класа:"
+    },
+    {
+     "type": "code",
+     "text": "    @Test void sixtyFourPaysFullPrice() {\n        assertEquals(10, prices.priceFor(64));\n    }\n    @Test void sixtyFivePaysSeniorPrice() {\n        assertEquals(6, prices.priceFor(65));\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Пускаш и получаваш 6 успешни и 1 паднал. Тестът за 64 минава още сега, защото старият код връща 10. Тестът за 65 пада:"
+    },
+    {
+     "type": "code",
+     "text": "expected: <6> but was: <10>"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. В TicketPrice.java добави условието преди последния return:"
+    },
+    {
+     "type": "code",
+     "text": "        if (age >= 65) {\n            return 6;\n        }\n        return 10;"
+    },
+    {
+     "type": "text",
+     "text": "Тук знакът е >=, защото самите 65 години влизат в отстъпката. След javac и java всичките 7 теста са успешни. Старите пет тестове пазят предишните правила: ако новият ред беше развалил нещо, щеше да се види веднага."
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се спъва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: jar файлът липсва в командата javac или името му е сбъркано. Съобщението е такова:"
+    },
+    {
+     "type": "code",
+     "text": "error: package org.junit.jupiter.api does not exist"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери, че файлът е в папката и че името след -cp съвпада буква по буква.\nГрешка 2: липсва редът import org.junit.jupiter.api.Test. Компилаторът пише cannot find symbol и посочва class Test. Оправяне: добави import реда най-горе.\nГрешка 3: забравено @Test. Няма съобщение за грешка. Методът просто не се изпълнява и броят на тестовете е по-малък. Затова винаги поглеждай реда tests found.\nГрешка 4: разменени аргументи в assertEquals. Тестът пак работи, но съобщението при падане подвежда: очакваното и полученото са разменени.\nГрешка 5: класът се казва TicketChecks. При --scan-class-path с настройките по подразбиране той се пропуска. Завършвай името на Test."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо се проверяват и 6, и 7 години?",
+       "a": "Те са от двете страни на границата. Грешка като <= вместо < се вижда точно там."
+      },
+      {
+       "q": "Какво значи expected: <5> but was: <0>?",
+       "a": "Тестът очаква 5, а методът е върнал 0."
+      },
+      {
+       "q": "Тестовете са 7, а в изхода пише 6 tests found. Какво да провериш?",
+       "a": "Дали някой метод е без @Test и дали файлът е записан и компилиран отново."
+      },
+      {
+       "q": "Кога минава assertThrows(IllegalArgumentException.class, ...)?",
+       "a": "Когато кодът в ламбдата хвърли IllegalArgumentException или негов наследник. Ако не хвърли нищо или хвърли друг тип, тестът пада."
+      },
+      {
+       "q": "Защо първо пускаш новия тест, преди да промениш кода?",
+       "a": "За да видиш, че пада. Тест, който не може да падне, не пази нищо."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави правило: възраст над 120 години е невалидна и priceFor хвърля IllegalArgumentException. Напиши два теста: за 120 (цена 6) и за 121 (изключение). Пусни ги преди промяната, за да видиш кой пада. После промени кода, докато всичките 9 теста минат."
+}

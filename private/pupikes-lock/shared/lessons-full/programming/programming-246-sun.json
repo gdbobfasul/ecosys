@@ -1,0 +1,195 @@
+{
+ "id": "programming-246-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: стойност, поръчки и откази",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук има седем задачи, от лесна към трудна. Всяка е отделна програма. Изтрий съдържанието на Main.java, напиши своето решение и пусни:"
+    },
+    {
+     "type": "code",
+     "text": "javac -encoding UTF-8 Main.java\njava Main"
+    },
+    {
+     "type": "text",
+     "text": "Опитай сам по себе си всяка задача, преди да отвориш следващия екран. Не е нужно кодът ти да съвпада с решението. Важно е да излиза същият резултат.\nЗадача 1: Стойност на частите за колела\nИмаш три артикула: Гума (18.50, 4 бр.), Верига (12.00, 3 бр.) и Звънец (4.25, 0 бр.). Отпечатай стойността на всеки и общата стойност.\nПодсказка: направи record Item с метод value(), който умножава цена по брой.\nЗадача 2: Какво да поръча цветарският магазин\nНаличности: Роза 40, Лале 3, Ирис 0. Когато от нещо има под 5 бройки, отпечатай колко да се поръчат, за да станат 20.\nПодсказка: нужният брой е 20 минус наличните. Ползвай цикъл и if.\nЗадача 3: Продажба с изключение\nВ зоомагазина има 6 пакета котешка храна. Опитай да продадеш 2, после 10, после 0. Методът sell трябва да хвърля IllegalArgumentException при невалиден брой или недостиг. Програмата не бива да спира.\nПодсказка: сложи try и catch вътре в цикъла, за да продължиш със следващия опит."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "record Item(String name, double price, int quantity) {\n    double value() { return price * quantity; }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Item[] items = {\n            new Item(\"Гума\", 18.50, 4),\n            new Item(\"Верига\", 12.00, 3),\n            new Item(\"Звънец\", 4.25, 0)\n        };\n        double total = 0;\n        for (Item i : items) {\n            System.out.println(i.name() + \": \" + i.value());\n            total += i.value();\n        }\n        System.out.println(\"Общо: \" + total);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза: Гума: 74.0, Верига: 36.0, Звънец: 0.0 и Общо: 110.0, всяко на отделен ред. Record сам дава методите name(), price() и quantity(). Променливата total е double, за да не се губят стотинките.\nРешение 2"
+    },
+    {
+     "type": "code",
+     "text": "record Flower(String name, int quantity) {}\n\npublic class Main {\n    public static void main(String[] args) {\n        Flower[] flowers = {\n            new Flower(\"Роза\", 40),\n            new Flower(\"Лале\", 3),\n            new Flower(\"Ирис\", 0)\n        };\n        for (Flower f : flowers) {\n            if (f.quantity() < 5) {\n                System.out.println(f.name() + \": поръчай \" + (20 - f.quantity()));\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза Лале: поръчай 17 и Ирис: поръчай 20. Скобите около 20 - f.quantity() са задължителни. Без тях Java първо долепя 20 към текста и после не може да извади число от текст.\nРешение 3"
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    static int stock = 6;\n\n    static void sell(int n) {\n        if (n <= 0) {\n            throw new IllegalArgumentException(\"Броят трябва да е над 0\");\n        }\n        if (n > stock) {\n            throw new IllegalArgumentException(\"Няма достатъчно. Налични: \" + stock);\n        }\n        stock -= n;\n    }\n    public static void main(String[] args) {\n        for (int n : new int[] {2, 10, 0}) {\n            try {\n                sell(n);\n                System.out.println(\"Остават: \" + stock);\n            } catch (IllegalArgumentException e) {\n                System.out.println(\"Отказ: \" + e.getMessage());\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Остават: 4\nОтказ: Няма достатъчно. Налични: 4\nОтказ: Броят трябва да е над 0"
+    },
+    {
+     "type": "text",
+     "text": "Когато sell хвърли изключение, редът stock -= n не се изпълнява. Изпълнението отива право в catch, после цикълът продължава."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–5: без дубликати и прехвърляне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Железария без повторени артикули\nПриемаш доставки: Пирон 100, Болт 20 и после още Пирон 50. Всяко име трябва да се пази само веднъж, а бройките да се събират. Отпечатай колко вида стоки има и по колко е от всяка.\nПодсказка: Map<String, Integer> не допуска два еднакви ключа. Преди put вземи старата стойност с getOrDefault.\nОпит преди решението: напиши put(\"Пирон\", 100) и после put(\"Пирон\", 50), без да събираш. Отпечатай get(\"Пирон\"). Ще видиш 50, защото новата стойност заменя старата. Точно това трябва да избегнеш.\nЗадача 5: Прехвърляне от база към магазин\nВ базата има 10 каски, а в магазина няма нито една. Напиши метод transfer, който мести бройки от единия склад в другия. Опитай да преместиш 4, после 7. Методът връща true или false. При отказ и двата склада остават без промяна.\nПодсказка: първо провери дали в източника има достатъчно. Чак тогава променяй двете Map-ове.\nПомисли и за това: какво става с общия брой каски след прехвърлянето? Той трябва да остане 10. Това е добра проверка за всяко решение."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Проверка",
+       "text": "Броят положителен ли е и стига ли стоката"
+      },
+      {
+       "title": "Изваждане",
+       "text": "Намали в базата"
+      },
+      {
+       "title": "Добавяне",
+       "text": "Увеличи в магазина"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    static Map<String, Integer> stock = new HashMap<>();\n\n    static void receive(String name, int n) {\n        stock.put(name, stock.getOrDefault(name, 0) + n);\n    }\n\n    public static void main(String[] args) {\n        receive(\"Пирон\", 100);\n        receive(\"Болт\", 20);\n        receive(\"Пирон\", 50);\n        System.out.println(\"Видове: \" + stock.size());\n        System.out.println(\"Пирон: \" + stock.get(\"Пирон\"));\n        System.out.println(\"Болт: \" + stock.get(\"Болт\"));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Видове: 2\nПирон: 150\nБолт: 20"
+    },
+    {
+     "type": "text",
+     "text": "Първото receive за пироните взема 0 и добавя 100. Второто взема 100 и добавя 50. size() брои ключовете, а не бройките, затова дава 2.\nПитаме за всяко име поотделно, защото HashMap не гарантира ред при обхождане.\nРешение 5"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    static boolean transfer(Map<String, Integer> from,\n            Map<String, Integer> to, String name, int n) {\n        int have = from.getOrDefault(name, 0);\n        if (n <= 0 || n > have) return false;\n        from.put(name, have - n);\n        to.put(name, to.getOrDefault(name, 0) + n);\n        return true;\n    }\n\n    public static void main(String[] args) {\n        Map<String, Integer> base = new HashMap<>();\n        Map<String, Integer> shop = new HashMap<>();\n        base.put(\"Каска\", 10);\n        System.out.println(transfer(base, shop, \"Каска\", 4));\n        System.out.println(transfer(base, shop, \"Каска\", 7));\n        System.out.println(\"База: \" + base.get(\"Каска\"));\n        System.out.println(\"Магазин: \" + shop.get(\"Каска\"));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "true\nfalse\nБаза: 6\nМагазин: 4"
+    },
+    {
+     "type": "text",
+     "text": "Вторият опит иска 7, а в базата са останали 6. Методът излиза още при проверката и нищо не се променя. Сборът 6 + 4 е 10, значи няма изгубени каски.\nАко провериш след изваждането, можеш да оставиш складовете в грешно състояние. Затова проверката е първа."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 6–7: отчет и четене от файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 6: Отчет за чайовете със streams\nАртикули: Мента (2.50, 10 бр.), Лайка (3.00, 0 бр.), Липа (4.00, 12 бр.), Шипка (1.50, 6 бр.). Покажи само наличните, подредени по стойност от най-голямата към най-малката. Накрая отпечатай общата стойност. Не променяй данните.\nПодсказка: filter, после sorted с Comparator.comparingDouble(...).reversed(), после forEach. За сбора ползвай mapToDouble и sum.\nПреди да пишеш, сметни на ръка стойностите. Така ще знаеш какъв резултат търсиш.\nЗадача 7: Зареждане на склад от файл\nПрограмата записва във файл stock.txt тези редове: Мед;12, Сладко;много, Компот, Оцет;-3 и Сок;8. После ги чете. Добрите редове се отпечатват и се събират. Лошите се пропускат, като се показва номерът на реда. Лош е ред без брой, с текст вместо число или с отрицателно число.\nПодсказка: line.split(\";\") дава масив от части. Провери дължината му. Integer.parseInt хвърля NumberFormatException, когато текстът не е число.\nРаздели работата: един метод проверява реда и връща броя или -1. В main остава само обхождането."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 6–7 и проверка на знанията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 6"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.Comparator;\nimport java.util.List;\n\nrecord Tea(String name, double price, int quantity) {\n    double value() { return price * quantity; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        List<Tea> teas = List.of(\n            new Tea(\"Мента\", 2.50, 10), new Tea(\"Лайка\", 3.00, 0),\n            new Tea(\"Липа\", 4.00, 12), new Tea(\"Шипка\", 1.50, 6));\n        teas.stream()\n            .filter(t -> t.quantity() > 0)\n            .sorted(Comparator.comparingDouble(Tea::value).reversed())\n            .forEach(t -> System.out.println(t.name() + \": \" + t.value()));\n        double total = teas.stream().mapToDouble(Tea::value).sum();\n        System.out.println(\"Общо: \" + total);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза Липа: 48.0, Мента: 25.0, Шипка: 9.0 и Общо: 82.0. Лайката е отсята от filter. Stream не променя списъка teas.\nРешение 7: двата блока са един файл."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.List;\n\npublic class Main {\n    static int readQuantity(String line) {\n        String[] parts = line.split(\";\");\n        if (parts.length != 2) return -1;\n        try {\n            int n = Integer.parseInt(parts[1]);\n            return n >= 0 ? n : -1;\n        } catch (NumberFormatException e) {\n            return -1;\n        }\n    }"
+    },
+    {
+     "type": "code",
+     "text": "    public static void main(String[] args) throws IOException {\n        Path file = Path.of(\"stock.txt\");\n        Files.write(file, List.of(\"Мед;12\", \"Сладко;много\",\n                \"Компот\", \"Оцет;-3\", \"Сок;8\"));\n        int total = 0;\n        int row = 0;\n        for (String line : Files.readAllLines(file)) {\n            row++;\n            int n = readQuantity(line);\n            if (n < 0) {\n                System.out.println(\"Пропуснат ред \" + row + \": \" + line);\n            } else {\n                System.out.println(line.split(\";\")[0] + \": \" + n);\n                total += n;\n            }\n        }\n        System.out.println(\"Общо: \" + total);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Мед: 12\nПропуснат ред 2: Сладко;много\nПропуснат ред 3: Компот\nПропуснат ред 4: Оцет;-3\nСок: 8\nОбщо: 20"
+    },
+    {
+     "type": "text",
+     "text": "Един лош ред не спира зареждането. Методът връща -1 като знак за грешка, защото валидният брой никога не е отрицателен."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 4 Map е по-удобен от списък?",
+       "a": "Ключът е уникален и по него стигаш направо до стойността. Не пишеш цикъл за търсене на повторения."
+      },
+      {
+       "q": "Какво прави put, когато ключът вече съществува?",
+       "a": "Заменя старата стойност. Не я събира с новата."
+      },
+      {
+       "q": "Защо в задача 5 проверката е преди промените?",
+       "a": "При отказ двата склада трябва да останат непокътнати."
+      },
+      {
+       "q": "Какво става, ако в задача 3 махнеш try и catch?",
+       "a": "При опита за 10 изключението не се хваща. Програмата спира и опитът за 0 не се изпълнява."
+      },
+      {
+       "q": "Защо в задача 7 проверяваме parts.length, преди да четем parts[1]?",
+       "a": "Редът „Компот“ дава масив с един елемент. Достъпът до parts[1] би хвърлил ArrayIndexOutOfBoundsException."
+      },
+      {
+       "q": "Какво прави reversed() в задача 6?",
+       "a": "Обръща подредбата, така че най-голямата стойност да е първа."
+      },
+      {
+       "q": "Защо main в задача 7 има throws IOException?",
+       "a": "Files.write и Files.readAllLines могат да хвърлят IOException. Java изисква то да бъде хванато или обявено."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Разшири задача 4 с метод take(name, n), който изважда бройки и връща false при липсващ артикул, брой под 1 или недостатъчна наличност. Опитай take(\"Болт\", 5), take(\"Болт\", 100) и take(\"Гайка\", 1). Очакваш true, false, false, а болтовете накрая да са 15."
+}

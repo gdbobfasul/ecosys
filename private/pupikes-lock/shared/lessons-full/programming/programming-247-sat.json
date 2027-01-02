@@ -1,0 +1,253 @@
+{
+ "id": "programming-247-sat",
+ "slides": [
+  {
+   "title": "Какво вече имаш и какво ще добавиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Проектът „Склад“ пази стоки, чете ги от файл, записва ги обратно и показва кои са малко. Дотук справката излиза на екрана и изчезва, щом затвориш терминала.\nСега ще направиш нещо практично: заявка за доставка. Програмата чете наличностите, избира стоките на минимума или под него и смята колко бройки да се поръчат. Накрая записва резултата във файл, който можеш да пратиш на доставчика."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Files.readAllLines връща всички редове на файл като List<String>.",
+      "split(\";\") разделя реда на части, а trim() маха излишните интервали.",
+      "Integer.parseInt превръща текст в число. При лош текст хвърля NumberFormatException.",
+      "try-with-resources затваря FileWriter автоматично.",
+      "Проверката quantity <= минимум включва и самата граница.",
+      "Форматът при запис и при четене трябва да е един и същ."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тук всеки ред има вида Име;Количество. Изборът на разделител е твой, но веднъж избран, той важи навсякъде в програмата. Всички примери по-долу са с точка и запетая.\nЩе ти трябва JDK 17 или по-нов, текстов редактор и терминал. Направи нова празна папка с име order и работи само в нея. Така файловете на проекта „Склад“ остават непокътнати."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Стока има точно 100 бройки, а минимумът е 100. Влиза ли в заявката при условие quantity <= 100?",
+       "a": "Да. Изразът 100 <= 100 е true. При < стоката щеше да бъде пропусната."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Данните и пътят им до заявката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката order създай файл stock.txt. Напиши в него точно тези пет реда и го запази. Не оставяй празни редове между тях."
+    },
+    {
+     "type": "code",
+     "text": "Keyboard;40\nMonitor;250\nMouse;100\nWebcam;15\nCable;300"
+    },
+    {
+     "type": "text",
+     "text": "Правилата на заявката са две. Стока с 100 или по-малко бройки трябва да се поръча. Поръчваш толкова, че наличността да стигне 300.\nЗа Keyboard сметката е 300 - 40 = 260. Monitor има 250, това е над минимума, и затова не влиза."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "stock.txt",
+       "text": "Редове Име;Количество"
+      },
+      {
+       "title": "load",
+       "text": "Всеки ред става обект Item"
+      },
+      {
+       "title": "filter",
+       "text": "Остават стоките с количество <= 100"
+      },
+      {
+       "title": "Сметка",
+       "text": "300 минус наличното"
+      },
+      {
+       "title": "order.txt",
+       "text": "Редове Име;Бройки за поръчка"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит преди кода: сметни на лист колко ще се поръча от Mouse и от Webcam. Събери трите числа. След малко програмата трябва да покаже същия сбор. Навикът да знаеш очаквания резултат предварително ти помага да хванеш грешка, при която програмата тръгва, но смята грешно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Колко бройки се поръчват от Mouse и от Webcam и какъв е общият сбор с Keyboard?",
+       "a": "Mouse: 300 - 100 = 200. Webcam: 300 - 15 = 285. Общо: 260 + 200 + 285 = 745."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Цялата програма OrderApp",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл OrderApp.java в същата папка. Препиши двата блока един след друг в този файл. Първият съдържа импортите, record-а и четенето. Вторият съдържа main и затваря класа."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.FileWriter;\nimport java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Paths;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class OrderApp {\n    record Item(String name, int quantity) {}\n\n    static final int MINIMUM = 100;\n    static final int TARGET = 300;\n\n    static List<Item> load(String file) throws IOException {\n        List<Item> items = new ArrayList<>();\n        for (String line : Files.readAllLines(Paths.get(file))) {\n            String[] parts = line.split(\";\");\n            String name = parts[0].trim();\n            int quantity = Integer.parseInt(parts[1].trim());\n            items.add(new Item(name, quantity));\n        }\n        return items;\n    }"
+    },
+    {
+     "type": "code",
+     "text": "    public static void main(String[] args) {\n        try {\n            List<Item> low = load(\"stock.txt\").stream()\n                    .filter(i -> i.quantity() <= MINIMUM)\n                    .toList();\n            try (FileWriter writer = new FileWriter(\"order.txt\")) {\n                int total = 0;\n                for (Item i : low) {\n                    int need = TARGET - i.quantity();\n                    writer.write(i.name() + \";\" + need + \"\\n\");\n                    System.out.println(i.name() + \": поръчай \" + need);\n                    total += need;\n                }\n                System.out.println(\"Общо бройки: \" + total);\n            }\n        } catch (IOException e) {\n            System.out.println(\"Грешка с файла: \" + e.getMessage());\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Компилирай и стартирай от папката order:"
+    },
+    {
+     "type": "code",
+     "text": "javac -encoding UTF-8 OrderApp.java\njava OrderApp"
+    },
+    {
+     "type": "text",
+     "text": "Ако на Windows вместо български букви излизат въпросителни или странни знаци, изпълни chcp 65001 и стартирай с java \"-Dstdout.encoding=UTF-8\" OrderApp. Кавичките са нужни в PowerShell."
+    }
+   ]
+  },
+  {
+   "title": "Ред по ред и резултат на екрана",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Импортите казват откъде идват FileWriter, IOException, Files, Paths, ArrayList и List.",
+      "record Item пази име и количество. Четеш ги с name() и quantity().",
+      "MINIMUM и TARGET са константи. Числата стоят на едно място и имат ясни имена.",
+      "load връща списък. throws IOException значи, че грешката при четене се поема от main.",
+      "readAllLines дава редовете. Цикълът минава през всеки от тях.",
+      "split(\";\") прави масив: parts[0] е името, parts[1] е количеството.",
+      "filter оставя само стоките на минимума или под него. toList събира резултата.",
+      "new FileWriter(\"order.txt\") създава файла или заменя стария.",
+      "need е разликата до 300, а total трупа общия брой.",
+      "catch показва съобщение, ако файл не може да се прочете или запише."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Keyboard: поръчай 260\nMouse: поръчай 200\nWebcam: поръчай 285\nОбщо бройки: 745"
+    },
+    {
+     "type": "text",
+     "text": "В папката вече има и нов файл order.txt. Отвори го в редактора:"
+    },
+    {
+     "type": "code",
+     "text": "Keyboard;260\nMouse;200\nWebcam;285"
+    },
+    {
+     "type": "text",
+     "text": "Защо има два цикъла на мислене: първо избираш стоките, после работиш с избраните. Така условието за минимума стои само на едно място.\nОпит 1: смени MINIMUM на 99, компилирай и пусни пак. Mouse изчезва и сборът става 545.\nОпит 2: върни MINIMUM на 100 и смени TARGET на 150. Бройките стават 110, 50 и 135, а сборът е 295. Накрая върни TARGET на 300.\nСлед всяка промяна в .java файла компилирай отново. Иначе java пуска стария .class файл."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Променяш само stock.txt и пускаш пак. Трябва ли да компилираш?",
+       "a": "Не. Файлът с данни се чете по време на изпълнение. Компилиране трябва само след промяна в кода."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твоя промяна: най-спешните първи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега редът в заявката следва реда във файла. Доставчикът обаче трябва да види първо стоката, от която има най-малко.\nПромени програмата така, че списъкът low да е подреден по наличност от най-малката към най-голямата. Опитай за пет минути, преди да погледнеш решението.\nПодсказка: между filter и toList може да стои още една стъпка от stream. Ще ти трябва Comparator."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави един импорт при другите:"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.Comparator;"
+    },
+    {
+     "type": "text",
+     "text": "После замени създаването на low с това:"
+    },
+    {
+     "type": "code",
+     "text": "List<Item> low = load(\"stock.txt\").stream()\n        .filter(i -> i.quantity() <= MINIMUM)\n        .sorted(Comparator.comparingInt(Item::quantity))\n        .toList();"
+    },
+    {
+     "type": "text",
+     "text": "sorted подрежда елементите. Comparator.comparingInt казва по кое число да ги сравнява. Item::quantity значи „вземи quantity() от всеки Item“. Подреждането е възходящо, затова най-малката наличност идва първа.\nОстаналият код не се пипа. Цикълът получава вече подреден списък и записва в същия ред. Файлът stock.txt също не се променя."
+    },
+    {
+     "type": "code",
+     "text": "Webcam: поръчай 285\nKeyboard: поръчай 260\nMouse: поръчай 200\nОбщо бройки: 745"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо общият брой остава 745 след подреждането?",
+       "a": "Стоките са същите, сменен е само редът им. Сборът не зависи от реда на събиране."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави празен ред в средата на stock.txt и пусни програмата. Първият ред на грешката е:"
+    },
+    {
+     "type": "code",
+     "text": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException:\n    Index 1 out of bounds for length 1"
+    },
+    {
+     "type": "text",
+     "text": "Празният ред дава масив с един елемент, а кодът иска parts[1]. Същото става, ако напишеш Mouse,100 със запетая.\nДруга грешка: 4O с буква O вместо 40. Тогава съобщението е java.lang.NumberFormatException: For input string: \"4O\".\nПоправка за трите случая: замени тялото на цикъла в load с този код."
+    },
+    {
+     "type": "code",
+     "text": "if (line.isBlank()) continue;\nString[] parts = line.split(\";\");\nif (parts.length != 2) {\n    System.out.println(\"Пропуснат ред: \" + line);\n    continue;\n}\ntry {\n    int quantity = Integer.parseInt(parts[1].trim());\n    items.add(new Item(parts[0].trim(), quantity));\n} catch (NumberFormatException e) {\n    System.out.println(\"Лошо число: \" + line);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Празните редове се прескачат тихо. За лошите редове излиза съобщение, а останалите стоки се обработват. Чети тези съобщения: пропуснат ред значи стока, която липсва в заявката.\nАко изтриеш stock.txt, ще видиш „Грешка с файла: stock.txt“. Провери в коя папка стартираш програмата. Относителният път се търси в текущата папка на терминала."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверката parts.length != 2 стои преди parts[1]?",
+       "a": "Ако масивът има един елемент, достъпът до parts[1] спира програмата. Проверката прескача реда преди това."
+      },
+      {
+       "q": "Какво прави continue в цикъла?",
+       "a": "Прекъсва обработката на текущия ред и преминава към следващия. Цикълът продължава."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в края на order.txt ред TOTAL;745, като числото идва от променливата total, а не е написано на ръка. Пиши реда след цикъла, но вътре в try блока с FileWriter, за да е още отворен файлът. Компилирай, пусни и отвори order.txt. После смени количеството на Cable на 20 и провери, че Cable се появява в заявката с 280 бройки, а TOTAL става 1025."
+}

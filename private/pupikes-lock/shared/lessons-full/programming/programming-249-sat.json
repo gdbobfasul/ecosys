@@ -1,0 +1,243 @@
+{
+ "id": "programming-249-sat",
+ "slides": [
+  {
+   "title": "Припомняне: липсваща стойност и функции",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма за ветеринарен кабинет. Тя пази пациенти и техните стопани. Някои данни липсват: телефон, стопанин, понякога целият запис.\nПреди да започнеш, припомни си четирите инструмента по-долу."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "String не приема null. String? приема null.",
+      "?. (safe call): ако отляво е null, резултатът е null и нищо не се извиква.",
+      "?: (Elvis): ако отляво е null, взема стойността отдясно.",
+      "Параметър по подразбиране: fun f(x: Int = 1). При извикване можеш да го пропуснеш."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "pet.owner?.phone",
+       "text": "Има ли стопанин?"
+      },
+      {
+       "title": "Няма стопанин",
+       "text": "Веригата спира и дава null."
+      },
+      {
+       "title": "Има стопанин",
+       "text": "Чете phone. Той също може да е null."
+      },
+      {
+       "title": "?: \"няма\"",
+       "text": "Ако дотук имаш null, взема резервния текст."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит за загрявка. Отвори IntelliJ IDEA, създай Kotlin файл Warmup.kt, напиши кода и го пусни със зелената стрелка до main.\nПреди да натиснеш стрелката, познай какво ще излезе."
+    },
+    {
+     "type": "code",
+     "text": "fun main() {\n    val color: String? = null\n    println(color?.length)\n    println(color?.length ?: -1)\n    println(color ?: \"без цвят\")\n}"
+    },
+    {
+     "type": "code",
+     "text": "null\n-1\nбез цвят"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред печата null, защото safe call не измисля стойност. Вторият и третият имат резервна стойност след ?:, затова null не стига до екрана.\nСега смени null с \"кафяв\" и пусни пак. Трябва да видиш 5, 5 и кафяв."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: пациенти и стопани",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай нов файл Vet.kt. Първо описваш данните с два класа. Owner е стопанинът: име и телефон. Pet е животното: име и стопанин.\nТелефонът е String?, защото може да не е записан. Стопанинът е Owner?, защото животното може да е намерено на улицата."
+    },
+    {
+     "type": "code",
+     "text": "data class Owner(val name: String, val phone: String?)\ndata class Pet(val name: String, val owner: Owner?)\n\nfun main() {\n    val rex = Pet(\"Рекс\", Owner(\"Мария\", \"0888111222\"))\n    val luna = Pet(\"Луна\", Owner(\"Петър\", null))\n    val tom = Pet(\"Том\", null)\n\n    println(rex.owner?.phone)\n    println(luna.owner?.phone)\n    println(tom.owner?.phone)\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nПървите два реда описват класовете. val значи, че полето не се сменя след създаването.\nrex има стопанин с телефон.\nluna има стопанин, но телефонът е null.\ntom няма стопанин.\nВ трите println пишеш ?. след owner, защото owner е от тип Owner?."
+    },
+    {
+     "type": "code",
+     "text": "0888111222\nnull\nnull"
+    },
+    {
+     "type": "text",
+     "text": "Вторият и третият ред изглеждат еднакво, но причините са различни. При luna липсва телефонът. При tom липсва стопанинът и веригата спира по-рано.\nОпит: добави ?: \"няма телефон\" в трите println. Пусни пак. Първият ред остава номерът, другите два стават „няма телефон“."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: функция за картон",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Искаш един ред текст за всеки пациент. Пишеш функция card. Тя приема Pet?, тоест може да получи и липсващ запис.\nПараметрите title и showPhone имат стойности по подразбиране. Замени целия файл с този код."
+    },
+    {
+     "type": "code",
+     "text": "data class Owner(val name: String, val phone: String?)\ndata class Pet(val name: String, val owner: Owner?)\n\nfun card(pet: Pet?, title: String = \"Пациент\", showPhone: Boolean = true): String {\n    if (pet == null) return \"$title: няма запис\"\n    val owner = pet.owner?.name ?: \"неизвестен\"\n    var text = \"$title: ${pet.name}, стопанин: $owner\"\n    if (showPhone) {\n        val phone = pet.owner?.phone ?: \"няма\"\n        text += \", тел.: $phone\"\n    }\n    return text\n}\n\nfun main() {\n    val rex = Pet(\"Рекс\", Owner(\"Мария\", \"0888111222\"))\n    val luna = Pet(\"Луна\", Owner(\"Петър\", null))\n    val tom = Pet(\"Том\", null)\n    println(card(rex))\n    println(card(luna, \"Преглед\"))\n    println(card(tom, showPhone = false))\n    println(card(null))\n}"
+    },
+    {
+     "type": "code",
+     "text": "Пациент: Рекс, стопанин: Мария, тел.: 0888111222\nПреглед: Луна, стопанин: Петър, тел.: няма\nПациент: Том, стопанин: неизвестен\nПациент: няма запис"
+    }
+   ]
+  },
+  {
+   "title": "Как работи картонът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ред if (pet == null) връща кратък текст и функцията спира дотук. След този ред компилаторът знае, че pet не е null. Затова пишеш pet.name с обикновена точка.\nПолето pet.owner още е Owner?. Проверката за pet не казва нищо за стопанина. Затова там остава ?.\nРедът с owner дава String, а не String?, защото след ?: стои обикновен текст.\nvar text се променя по-късно с +=, затова е var."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Извикване",
+      "title",
+      "showPhone"
+     ],
+     "rows": [
+      [
+       "card(rex)",
+       "Пациент",
+       "true"
+      ],
+      [
+       "card(luna, \"Преглед\")",
+       "Преглед",
+       "true"
+      ],
+      [
+       "card(tom, showPhone = false)",
+       "Пациент",
+       "false"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "В card(luna, \"Преглед\") вторият аргумент отива по позиция в title.\nВ card(tom, showPhone = false) прескачаш title, затова казваш името на параметъра.\nОпит: извикай card(rex, showPhone = false, title = \"Архив\"). С имена редът може да е разменен."
+    },
+    {
+     "type": "code",
+     "text": "Архив: Рекс, стопанин: Мария"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо след if (pet == null) return … можеш да пишеш pet.name без ?.",
+       "a": "Кодът стига до следващите редове само ако pet не е null. Компилаторът следи това и третира pet като Pet."
+      },
+      {
+       "q": "Какво ще върне card(null, \"Спешно\")?",
+       "a": "„Спешно: няма запис“. title получава „Спешно“, а първата проверка връща резултата веднага."
+      },
+      {
+       "q": "Защо в card(tom, showPhone = false) се пише името showPhone?",
+       "a": "Без име false ще отиде във втория параметър title. Той е String и кодът няма да се компилира."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: добави възраст",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега променяш програмата самостоятелно. Отдели около 8 минути, преди да погледнеш решението.\nУсловие:\n1. Добави в Pet поле age от тип Int? със стойност по подразбиране null.\n2. Напиши функция ageText(age: Int?): String. За null връща „възраст неизвестна“, за 1 връща „1 година“, иначе „N години“.\n3. Добави в card параметър showAge: Boolean = true. Когато е true, картонът завършва с възрастта.\nПодсказка: when може да има клон null ->."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Двата блока са един файл: напиши ги един под друг."
+    },
+    {
+     "type": "code",
+     "text": "data class Owner(val name: String, val phone: String?)\ndata class Pet(val name: String, val owner: Owner?, val age: Int? = null)\n\nfun ageText(age: Int?): String = when (age) {\n    null -> \"възраст неизвестна\"\n    1 -> \"1 година\"\n    else -> \"$age години\"\n}\n\nfun card(pet: Pet?, title: String = \"Пациент\",\n         showPhone: Boolean = true, showAge: Boolean = true): String {\n    if (pet == null) return \"$title: няма запис\"\n    val owner = pet.owner?.name ?: \"неизвестен\"\n    var text = \"$title: ${pet.name}, стопанин: $owner\"\n    if (showPhone) text += \", тел.: ${pet.owner?.phone ?: \"няма\"}\"\n    if (showAge) text += \", ${ageText(pet.age)}\"\n    return text\n}"
+    },
+    {
+     "type": "code",
+     "text": "fun main() {\n    val rex = Pet(\"Рекс\", Owner(\"Мария\", \"0888111222\"), 3)\n    val luna = Pet(\"Луна\", Owner(\"Петър\", null), 1)\n    println(card(rex))\n    println(card(luna, showPhone = false))\n    println(card(Pet(\"Том\", null)))\n}"
+    },
+    {
+     "type": "code",
+     "text": "Пациент: Рекс, стопанин: Мария, тел.: 0888111222, 3 години\nПациент: Луна, стопанин: Петър, 1 година\nПациент: Том, стопанин: неизвестен, тел.: няма, възраст неизвестна"
+    },
+    {
+     "type": "text",
+     "text": "Pet(\"Том\", null) не подава възраст, затова age е null от стойността по подразбиране. Клонът null в when поема този случай.\nВъзраст 0 не е null. За нея функцията ще върне „0 години“."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Предизвикай всяка грешка нарочно в main, прочети съобщението и я поправи. Точният текст може леко да се различава според версията на Kotlin.\nГрешка 1: обикновена точка след стойност, която може да е null."
+    },
+    {
+     "type": "code",
+     "text": "println(rex.owner.phone)\n// Only safe (?.) or non-null asserted (!!.) calls are allowed\n// on a nullable receiver of type 'Owner?'.\n\nprintln(rex.owner?.phone)   // поправка"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: safe call в началото, а после обикновена точка. Резултатът от rex.owner?.phone е String?, затова и след него трябва ?."
+    },
+    {
+     "type": "code",
+     "text": "println(rex.owner?.phone.length)      // не се компилира\nprintln(rex.owner?.phone?.length ?: 0) // поправка: 10"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: !! върху null. Кодът се компилира, но програмата спира при изпълнение."
+    },
+    {
+     "type": "code",
+     "text": "val tom = Pet(\"Том\", null)\nprintln(tom.owner!!.name)\n// Exception in thread \"main\" java.lang.NullPointerException\n\nprintln(tom.owner?.name ?: \"неизвестен\") // поправка"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: пропуснат параметър без име."
+    },
+    {
+     "type": "code",
+     "text": "println(card(rex, false))\n// Argument type mismatch: actual type is 'Boolean',\n// but 'String' was expected.\n\nprintln(card(rex, showPhone = false))  // поправка"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя от грешките се вижда чак при пускане на програмата?",
+       "a": "Грешката с !!. Другите три ги спира компилаторът, преди програмата да тръгне."
+      },
+      {
+       "q": "Защо rex.owner?.phone.length не се компилира?",
+       "a": "rex.owner?.phone може да даде null. След израз, който може да е null, пак трябва ?. или проверка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в Owner поле city: String? със стойност по подразбиране null. Напиши функция cityText(pet: Pet?): String, която връща „град: …“ или „град: непосочен“. Използвай ?. и ?:. Пробвай я с четири случая: има град, няма град, няма стопанин и pet е null."
+}

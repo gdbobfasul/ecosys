@@ -1,0 +1,230 @@
+{
+ "id": "programming-250-sat",
+ "slides": [
+  {
+   "title": "Музикален плейлист: какво ще правиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка конзолна програма за плейлист. Тя пази песни, показва времето им като минути и секунди, вади любимите и смята колко траят общо. Накрая я променяш самостоятелно.\nОтвори IntelliJ IDEA с нов файл Main.kt или страницата play.kotlinlang.org. Пиши кода на ръка, на части. След всяка част пускай програмата и сравнявай изхода с този тук. Така грешките излизат рано и се намират лесно.\nПримерите са пълни програми. Всяка започва изпълнението си от fun main(). Без тази функция Kotlin няма откъде да тръгне."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "data class: клас за данни. Получаваш наготово toString(), equals(), hashCode() и copy().",
+      "val: свойство или променлива, на която не се присвоява втори път.",
+      "filter: нов списък само с елементите, за които условието е вярно.",
+      "sortedBy: нов списък, подреден по избрана стойност.",
+      "map: нов списък, в който всеки елемент е преобразуван.",
+      "groupBy: Map, в който всеки ключ пази списък с елементи."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Данни",
+       "text": "data class Song и списък с песни"
+      },
+      {
+       "title": "Формат",
+       "text": "Секунди към минути:секунди"
+      },
+      {
+       "title": "Избор",
+       "text": "Само любимите, подредени"
+      },
+      {
+       "title": "Сбор",
+       "text": "Общо време на избраните"
+      },
+      {
+       "title": "Промяна",
+       "text": "Нов списък с copy и групиране"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Променя ли filter списъка, върху който го извикваш?",
+       "a": "Не. Той връща нов списък. Ако резултатът не се запази или отпечата, от него няма полза."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: клас и списък с песни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка песен има заглавие, изпълнител, дължина в секунди и отметка дали е любима. Дължината е едно цяло число. Така лесно се сравнява и събира. Напиши това и пусни."
+    },
+    {
+     "type": "code",
+     "text": "data class Song(val title: String, val artist: String, val seconds: Int, val liked: Boolean = false)\n\nfun main() {\n    val songs = listOf(\n        Song(\"Море\", \"Вълна\", 185, true),\n        Song(\"Изгрев\", \"Комета\", 242),\n        Song(\"Дъжд\", \"Вълна\", 128, true),\n        Song(\"Път\", \"Комета\", 305, true),\n        Song(\"Зима\", \"Искра\", 200)\n    )\n    println(songs.size)\n    println(songs[0])\n    println(songs[1].liked)\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ndata class Song(...) описва какво има всяка песен. liked = false е стойност по подразбиране. Затова при „Изгрев“ и „Зима“ четвъртият аргумент липсва.\nfun main() е началото на програмата.\nval songs = listOf(...) създава списък, в който не се добавя и не се маха.\nsongs.size е броят на елементите.\nsongs[0] е първата песен, защото броенето започва от 0.\nsongs[1].liked чете свойството на втората песен."
+    },
+    {
+     "type": "code",
+     "text": "5\nSong(title=Море, artist=Вълна, seconds=185, liked=true)\nfalse"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави ред println(songs[4].title). Преди да пуснеш, кажи на глас какво очакваш. Трябва да излезе Зима. После пробвай songs[5]. Програмата ще спре с грешка IndexOutOfBoundsException, защото индексите са от 0 до 4. Изтрий този ред."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо songs[1].liked е false, щом при „Изгрев“ не е написано нищо за него?",
+       "a": "Параметърът liked има стойност по подразбиране false. Тя се използва, когато аргументът липсва."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: секунди към минути",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "185 секунди не се четат удобно. По-ясно е 3:05. За това ти трябва функция. Деленето на цели числа с / дава целите минути: 185 / 60 е 3. Операторът % дава остатъка: 185 % 60 е 5. Ако остатъкът е под 10, отпред се слага нула."
+    },
+    {
+     "type": "code",
+     "text": "data class Song(val title: String, val artist: String, val seconds: Int, val liked: Boolean = false)\n\nfun formatTime(total: Int): String {\n    val rest = total % 60\n    val zero = if (rest < 10) \"0\" else \"\"\n    return \"${total / 60}:$zero$rest\"\n}\nfun main() {\n    val songs = listOf(\n        Song(\"Море\", \"Вълна\", 185, true),\n        Song(\"Изгрев\", \"Комета\", 242),\n        Song(\"Дъжд\", \"Вълна\", 128, true),\n        Song(\"Път\", \"Комета\", 305, true),\n        Song(\"Зима\", \"Искра\", 200)\n    )\n    for (song in songs) {\n        println(\"${song.title} - ${song.artist} (${formatTime(song.seconds)})\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nfun formatTime(total: Int): String приема цяло число и връща текст.\nval rest пази секундите, които не стигат за цяла минута.\nval zero е „0“ или празен текст. Тук if връща стойност.\nreturn сглобява резултата. В ${...} може да стои израз, например деление.\nfor минава през песните една по една. Във всеки ред изходът съдържа заглавие, изпълнител и време."
+    },
+    {
+     "type": "code",
+     "text": "Море - Вълна (3:05)\nИзгрев - Комета (4:02)\nДъжд - Вълна (2:08)\nПът - Комета (5:05)\nЗима - Искра (3:20)"
+    },
+    {
+     "type": "text",
+     "text": "Опит: в началото на main напиши println(formatTime(59)) и println(formatTime(600)). Очакваш 0:59 и 10:00. После временно замени $zero$rest с $rest и пусни пак. Виждаш 3:5 вместо 3:05 и 10:0 вместо 10:00. Върни $zero."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: любимите и общото им време",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега сглобяваш отчета. Първо остават само любимите. После се подреждат от най-кратката към най-дългата. Накрая се събират секундите им. Замени тялото на main според пълния код."
+    },
+    {
+     "type": "code",
+     "text": "data class Song(val title: String, val artist: String, val seconds: Int, val liked: Boolean = false)\n\nfun formatTime(total: Int): String {\n    val rest = total % 60\n    val zero = if (rest < 10) \"0\" else \"\"\n    return \"${total / 60}:$zero$rest\"\n}\nfun main() {\n    val songs = listOf(\n        Song(\"Море\", \"Вълна\", 185, true),\n        Song(\"Изгрев\", \"Комета\", 242),\n        Song(\"Дъжд\", \"Вълна\", 128, true),\n        Song(\"Път\", \"Комета\", 305, true),\n        Song(\"Зима\", \"Искра\", 200)\n    )\n    val favorites = songs.filter { it.liked }.sortedBy { it.seconds }\n    val lines = favorites.map { \"${it.title} (${formatTime(it.seconds)})\" }\n    println(\"Любими: ${favorites.size}\")\n    for (line in lines) println(line)\n    var total = 0\n    for (song in favorites) total += song.seconds\n    println(\"Общо: ${formatTime(total)}\")\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nfilter { it.liked } оставя песните с true. Не е нужно да пишеш == true.\nsortedBy { it.seconds } подрежда по числото, а не по текста с времето.\nmap превръща всяка песен в готов ред за екрана.\nvar total = 0 е var, защото стойността расте.\ntotal += song.seconds добавя секундите: 128, после 313, после 618.\nСъбирай секунди и форматирай накрая. Готови текстове като „2:08“ не се събират като време."
+    },
+    {
+     "type": "code",
+     "text": "Любими: 3\nДъжд (2:08)\nМоре (3:05)\nПът (5:05)\nОбщо: 10:18"
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени sortedBy със sortedByDescending. Редът на трите песни се обръща, а общото време остава 10:18. Сборът не зависи от реда."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо total е var, а favorites е val?",
+       "a": "На total се присвоява нова стойност при всяко добавяне. favorites сочи към един и същ списък до края."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: нова любима и сбор по изпълнител",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Използвай същите песни и функцията formatTime. Направи две неща:\n1. Създай нов списък updated, в който „Изгрев“ е любима. Старият списък songs остава същият.\n2. За всеки изпълнител с любими песни отпечатай броя им и общото им време.\nОчакван изход:"
+    },
+    {
+     "type": "code",
+     "text": "Вълна: 2 песни, 5:13\nКомета: 2 песни, 9:07"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: map и copy за първото, filter и groupBy за второто. Опитай поне 5 минути и тогава чети решението."
+    },
+    {
+     "type": "code",
+     "text": "data class Song(val title: String, val artist: String, val seconds: Int, val liked: Boolean = false)\n\nfun formatTime(total: Int): String {\n    val rest = total % 60\n    val zero = if (rest < 10) \"0\" else \"\"\n    return \"${total / 60}:$zero$rest\"\n}\nfun main() {\n    val songs = listOf(\n        Song(\"Море\", \"Вълна\", 185, true),\n        Song(\"Изгрев\", \"Комета\", 242),\n        Song(\"Дъжд\", \"Вълна\", 128, true),\n        Song(\"Път\", \"Комета\", 305, true),\n        Song(\"Зима\", \"Искра\", 200)\n    )\n    val updated = songs.map { if (it.title == \"Изгрев\") it.copy(liked = true) else it }\n    val byArtist = updated.filter { it.liked }.groupBy { it.artist }\n    byArtist.forEach { (artist, list) ->\n        var total = 0\n        for (song in list) total += song.seconds\n        println(\"$artist: ${list.size} песни, ${formatTime(total)}\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "map минава през всички песни. Само „Изгрев“ се заменя с копие, останалите се връщат без промяна.\ngroupBy прави ключове по изпълнител, в реда на първата им поява. „Искра“ няма любима песен и затова липсва.\nВъв forEach всяка двойка дава име и списък. total се нулира за всеки изпълнител, защото е обявена вътре в блока."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще покаже println(songs[1].liked) след реда с updated?",
+       "a": "false. map създава нов списък, а copy нов обект. Старият списък и старата песен не се променят."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се бърка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пробвай всяка грешка в своята програма, прочети съобщението и я оправи. Точният текст може леко да се различава според версията на Kotlin.\nГрешка 1: промяна на val свойство."
+    },
+    {
+     "type": "code",
+     "text": "songs[1].liked = true\n// 'val' cannot be reassigned.\n\n// Оправяне: нов списък с копие\nval updated = songs.map { if (it.title == \"Изгрев\") it.copy(liked = true) else it }"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: свойство, което не съществува. Класът Song има title, а не name."
+    },
+    {
+     "type": "code",
+     "text": "val titles = songs.map { it.name }\n// Unresolved reference 'name'.\n\n// Оправяне\nval titles = songs.map { it.title }"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: липсва задължителен аргумент. seconds няма стойност по подразбиране."
+    },
+    {
+     "type": "code",
+     "text": "Song(\"Зима\", \"Искра\")\n// No value passed for parameter 'seconds'.\n\n// Оправяне\nSong(\"Зима\", \"Искра\", 200)"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: няма съобщение, но резултатът е грешен. Редът songs.sortedBy { it.seconds } създава подреден списък и той веднага се губи. После songs си е в стария ред. Запази го: val sorted = songs.sortedBy { it.seconds }.\nКогато изходът изненадва, отпечатай списъка след всяка стъпка. Така се вижда къде се появява разликата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Компилаторът не показва грешка, а списъкът не е подреден. Какво проверяваш първо?",
+       "a": "Дали резултатът от sortedBy е запазен в променлива и дали точно тя се отпечатва."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в плейлиста две свои песни, които не са любими. Отпечатай всички нелюбими песни от най-дългата към най-кратката, всяка с време във формат минути:секунди. Накрая отпечатай общото им време."
+}

@@ -1,0 +1,240 @@
+{
+ "id": "programming-246-sat",
+ "slides": [
+  {
+   "title": "Склад, който помни какво се е случило",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече имаш трите основни части на склада. Product пази стоката. Movement прави приход (IN) или разход (OUT). Warehouse държи списъка с продукти и търси по име.\nСега ще добавиш нещо практично: дневник на движенията. Всеки опит за приход или продажба ще оставя ред. Записват се успешните опити и отказаните.\nЗащо е полезно? Представи си, че химикалите в склада са по-малко, отколкото очакваш. Само с крайното число не знаеш какво е станало. С дневника виждаш всяка стъпка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Полетата са private. Отвън работиш само с методи.",
+      "Сравняваш текст с equals(), а не с ==.",
+      "find връща null, когато няма такъв продукт.",
+      "Складът и движението сочат към един и същ обект Product."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Има една промяна спрямо познатия модел. Там apply() е void и при отказ просто не прави нищо. Тук apply() ще връща boolean: true при успех и false при отказ. Така складът разбира какво е станало и го записва.\nЕто пътя на една заявка:"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "move()",
+       "text": "Получава име, брой и тип"
+      },
+      {
+       "title": "find()",
+       "text": "Търси продукта; ако липсва, записва отказ"
+      },
+      {
+       "title": "apply()",
+       "text": "Променя количеството и връща true или false"
+      },
+      {
+       "title": "history",
+       "text": "Пази ред с резултата"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи си нова папка и в нея файл Main.java. Следващите пет блока с код се слагат един под друг в този файл, в същия ред. Не пускай нищо, докато не поставиш и петте."
+    }
+   ]
+  },
+  {
+   "title": "Стока и движение, което отговаря",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Блок 1 е най-горе във файла. Там са и двата import реда. Тук Product е съкратен: пази само име и количество, защото цената не ни трябва за дневника."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Product {\n    private String name;\n    private int quantity;\n\n    Product(String name, int quantity) {\n        this.name = name;\n        this.quantity = quantity;\n    }\n\n    String getName() { return name; }\n    int getQuantity() { return quantity; }\n\n    void setQuantity(int q) {\n        if (q >= 0) {\n            quantity = q;\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Блок 2 е движението."
+    },
+    {
+     "type": "code",
+     "text": "class Movement {\n    private Product product;\n    private int amount;\n    private String type;\n    Movement(Product product, int amount, String type) {\n        this.product = product;\n        this.amount = amount;\n        this.type = type;\n    }\n    boolean apply() {\n        if (amount <= 0) return false;\n        if (type.equals(\"IN\")) {\n            product.setQuantity(product.getQuantity() + amount);\n            return true;\n        }\n        if (type.equals(\"OUT\") && product.getQuantity() >= amount) {\n            product.setQuantity(product.getQuantity() - amount);\n            return true;\n        }\n        return false;\n    }\n    String describe() {\n        return type + \" \" + product.getName() + \" x \" + amount;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред за apply():\nif (amount <= 0) спира веднага движения с нула или отрицателен брой. Без тази проверка „приход“ от -5 би намалил стоката.\nПри \"IN\" броят се добавя и методът връща true. След return нищо друго в метода не се изпълнява.\nПри \"OUT\" има две условия, свързани с &&. Типът трябва да е OUT и наличността трябва да стига.\nПоследният return false хваща всичко останало: недостатъчна стока или непознат тип.\ndescribe() сглобява кратък текст за дневника. Той само чете и не променя нищо."
+    }
+   ]
+  },
+  {
+   "title": "Складът получава дневник",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Блок 3 е началото на Warehouse. Имаш два списъка: един с продуктите и един с редовете от дневника. И двата се създават още при декларацията, затова не ти трябва конструктор."
+    },
+    {
+     "type": "code",
+     "text": "class Warehouse {\n    private List<Product> products = new ArrayList<>();\n    private List<String> history = new ArrayList<>();\n\n    void add(Product p) {\n        products.add(p);\n    }\n\n    Product find(String name) {\n        for (Product p : products) {\n            if (p.getName().equals(name)) {\n                return p;\n            }\n        }\n        return null;\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Блок 4 довършва класа. Последната скоба затваря Warehouse."
+    },
+    {
+     "type": "code",
+     "text": "    boolean move(String name, int amount, String type) {\n        Product p = find(name);\n        if (p == null) {\n            history.add(\"ОТКАЗ: няма продукт \" + name);\n            return false;\n        }\n        Movement m = new Movement(p, amount, type);\n        boolean ok = m.apply();\n        history.add((ok ? \"OK: \" : \"ОТКАЗ: \") + m.describe());\n        return ok;\n    }\n\n    void printHistory() {\n        for (int i = 0; i < history.size(); i++) {\n            System.out.println((i + 1) + \". \" + history.get(i));\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Какво прави move():\nПърво намира продукта. Ако го няма, записва отказ и излиза. Така никога не подаваш null на Movement.\nПосле създава ново движение и го прилага. Резултатът отива в ok.\nИзразът ok ? \"OK: \" : \"ОТКАЗ: \" избира единия от двата текста. Скобите около него са важни.\nНакрая връща ok, за да знае и този, който вика метода.\nВ printHistory() броим от 0, защото така са номерирани елементите в списъка. На екрана показваме i + 1, за да започва от 1. Скобите карат Java първо да събере числата и после да долепи точката."
+    }
+   ]
+  },
+  {
+   "title": "Пускаме склада за канцеларски стоки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Блок 5 е най-долу във файла. Тук е main."
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    public static void main(String[] args) {\n        Warehouse w = new Warehouse();\n        w.add(new Product(\"Тетрадка\", 20));\n        w.add(new Product(\"Химикал\", 5));\n\n        w.move(\"Тетрадка\", 8, \"OUT\");\n        w.move(\"Химикал\", 9, \"OUT\");\n        w.move(\"Химикал\", 30, \"IN\");\n        w.move(\"Гума\", 1, \"OUT\");\n\n        w.printHistory();\n        System.out.println(\"Тетрадка: \" + w.find(\"Тетрадка\").getQuantity());\n        System.out.println(\"Химикал: \" + w.find(\"Химикал\").getQuantity());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал в папката и напиши двата реда. Първият компилира, вторият пуска програмата."
+    },
+    {
+     "type": "code",
+     "text": "javac -encoding UTF-8 Main.java\njava Main"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "1. OK: OUT Тетрадка x 8\n2. ОТКАЗ: OUT Химикал x 9\n3. OK: IN Химикал x 30\n4. ОТКАЗ: няма продукт Гума\nТетрадка: 12\nХимикал: 35"
+    },
+    {
+     "type": "text",
+     "text": "Защо е така:\nРед 1: имаме 20 тетрадки и продаваме 8. Остават 12.\nРед 2: искаме 9 химикала, а има 5. Отказ, количеството не се пипа.\nРед 3: идват 30 химикала. 5 + 30 = 35.\nРед 4: гума никога не е добавяна, затова find връща null.\nАко вместо кирилица виждаш въпросителни знаци, проблемът е в кодировката на терминала. Логиката на програмата е наред. Пусни я от средата за разработка.\nМалък опит 1: смени 9 на 5. Преди да пуснеш, кажи на глас какво очакваш. Ред 2 става OK, а накрая химикалите са 30.\nМалък опит 2: добави w.move(\"Тетрадка\", -3, \"IN\"); преди printHistory(). Ще видиш отказ и тетрадките пак ще са 12. След опитите върни main в първия вид."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: колко бройки са продадени",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега разшири склада. Искаш метод soldCount(name), който казва колко бройки от даден продукт са продадени. Броят се само успешните продажби.\nПодсказка: използвай Map<String, Integer>. Ключът е името, а стойността е сборът. Опитай около пет минути, преди да погледнеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение, стъпка 1. Добави два import реда най-горе и едно поле в Warehouse:"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.HashMap;\nimport java.util.Map;\n\n// вътре в Warehouse, до другите полета:\nprivate Map<String, Integer> sold = new HashMap<>();"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. В move() добави проверката точно преди return ok:"
+    },
+    {
+     "type": "code",
+     "text": "if (ok && type.equals(\"OUT\")) {\n    sold.put(name, sold.getOrDefault(name, 0) + amount);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. Добави метода в Warehouse и два реда в края на main:"
+    },
+    {
+     "type": "code",
+     "text": "// в Warehouse:\nint soldCount(String name) {\n    return sold.getOrDefault(name, 0);\n}\n\n// в main:\nSystem.out.println(\"Продадени тетрадки: \" + w.soldCount(\"Тетрадка\"));\nSystem.out.println(\"Продадени химикали: \" + w.soldCount(\"Химикал\"));"
+    },
+    {
+     "type": "text",
+     "text": "Под познатите шест реда излизат още два:"
+    },
+    {
+     "type": "code",
+     "text": "Продадени тетрадки: 8\nПродадени химикали: 0"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: getOrDefault връща записаната стойност, а ако ключът липсва, връща 0. Затова първата продажба не изисква отделна проверка.\nХимикалите дават 0, защото опитът за 9 бройки е отказан. Приходът от 30 не е продажба.\nОпит: добави още w.move(\"Тетрадка\", 2, \"OUT\"); преди отпечатването. Продадените тетрадки стават 10."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо се обърка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: ползваш резултата от find без проверка. Добави в края на main този ред:"
+    },
+    {
+     "type": "code",
+     "text": "System.out.println(w.find(\"Гума\").getQuantity());"
+    },
+    {
+     "type": "text",
+     "text": "Програмата се компилира, но спира по време на работа:"
+    },
+    {
+     "type": "code",
+     "text": "Exception in thread \"main\" java.lang.NullPointerException:\nCannot invoke \"Product.getQuantity()\" because the return value\nof \"Warehouse.find(String)\" is null"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: запази резултата в променлива и провери if (p != null), преди да викаш метод.\nГрешка 2: пипаш private поле от друг клас. Ред като w.find(\"Химикал\").quantity = 100; не се компилира:"
+    },
+    {
+     "type": "code",
+     "text": "error: quantity has private access in Product"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: използвай setQuantity или, още по-добре, move(). Само move() оставя следа в дневника.\nГрешка 3: забравен import. Без import java.util.HashMap; компилаторът пише error: cannot find symbol и под него посочва class HashMap. Добави реда най-горе.\nГрешка 4: тип с малки букви. w.move(\"Тетрадка\", 1, \"out\") не дава съобщение за грешка. В дневника обаче се появява ОТКАЗ: out Тетрадка x 1, защото \"out\" и \"OUT\" са различни текстове. Пиши типа с главни букви."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо apply() връща boolean, а не void?",
+       "a": "За да разбере move() дали движението е минало и да запише OK или ОТКАЗ."
+      },
+      {
+       "q": "Какво ще стане с количеството, ако поискаш повече, отколкото има?",
+       "a": "Остава същото. apply() връща false и в дневника се записва отказ."
+      },
+      {
+       "q": "Защо в printHistory() пишем (i + 1) в скоби?",
+       "a": "За да се съберат числата, преди да се долепи текстът. Без скоби при i = 0 редът би започнал с 01."
+      },
+      {
+       "q": "Защо soldCount(\"Гума\") връща 0, а не гърми?",
+       "a": "Методът не търси продукт, а чете от Map с getOrDefault. За липсващ ключ се връща 0."
+      },
+      {
+       "q": "Кога трябва да ползваш move(), а не setQuantity()?",
+       "a": "Винаги когато промяната е реален приход или продажба. setQuantity() не записва нищо в дневника."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в склада брояч на отказите и метод rejectedCount(). Брой и двата вида отказ: липсващ продукт и неуспешно apply(). Отпечатай резултата в края на main. С първоначалните четири движения трябва да излезе 2."
+}

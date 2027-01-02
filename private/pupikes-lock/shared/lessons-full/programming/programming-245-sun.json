@@ -1,0 +1,227 @@
+{
+ "id": "programming-245-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: числа, думи, масиви",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка practice и копирай в нея jar файла на JUnit. За всяка задача ще имаш два файла: клас и тест. Пускаш ги със същите две команди:"
+    },
+    {
+     "type": "code",
+     "text": "javac -encoding UTF-8 -d out -cp junit-platform-console-standalone-1.10.2.jar *.java\njava -jar junit-platform-console-standalone-1.10.2.jar execute --class-path out --scan-class-path"
+    },
+    {
+     "type": "text",
+     "text": "Първо напиши решението си. Чак после гледай следващия екран.\nЗадача 1. Квадрат на число.\nКлас MathUtil със статичен метод square(int n), който връща n по n. Напиши три теста: за положително число, за отрицателно и за нула."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: статичен метод се вика с името на класа: MathUtil.square(3). Квадратът на отрицателно число е положителен.\nЗадача 2. Палиндром.\nКлас Words със статичен метод isPalindrome(String word). Връща true, ако думата се чете еднакво отляво и отдясно. Главни и малки букви са без значение. Провери дума, която е палиндром, дума, която не е, и дума с главна буква."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: assertTrue(израз) минава при true, а assertFalse(израз) при false. Сравнявай символите с charAt от двата края към средата.\nЗадача 3. Най-голямо число.\nКлас Stats със статичен метод max(int[] numbers). Връща най-голямото число в масива. При празен масив хвърля IllegalArgumentException. Провери обикновен масив, масив само с отрицателни числа и празен масив."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: не започвай търсенето от 0. Помисли какво ще стане, ако всички числа са под нулата."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Файлове MathUtil.java и MathUtilTest.java."
+    },
+    {
+     "type": "code",
+     "text": "public class MathUtil {\n    public static int square(int n) {\n        return n * n;\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass MathUtilTest {\n    @Test void positive() { assertEquals(9, MathUtil.square(3)); }\n    @Test void negative() { assertEquals(16, MathUtil.square(-4)); }\n    @Test void zero() { assertEquals(0, MathUtil.square(0)); }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Три отделни теста дават три отделни отговора. Ако падне само negative, веднага знаеш кой случай е счупен.\nЗадача 2. Файлове Words.java и WordsTest.java."
+    },
+    {
+     "type": "code",
+     "text": "public class Words {\n    public static boolean isPalindrome(String word) {\n        String text = word.toLowerCase();\n        int left = 0;\n        int right = text.length() - 1;\n        while (left < right) {\n            if (text.charAt(left) != text.charAt(right)) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass WordsTest {\n    @Test void palindrome() { assertTrue(Words.isPalindrome(\"level\")); }\n    @Test void notPalindrome() { assertFalse(Words.isPalindrome(\"java\")); }\n    @Test void ignoresCase() { assertTrue(Words.isPalindrome(\"Anna\")); }\n}"
+    },
+    {
+     "type": "text",
+     "text": "toLowerCase прави всички букви малки, затова Anna минава. Двата индекса вървят един към друг. При първата разлика методът връща false.\nЗадача 3. Файлове Stats.java и StatsTest.java."
+    },
+    {
+     "type": "code",
+     "text": "public class Stats {\n    public static int max(int[] numbers) {\n        if (numbers.length == 0) {\n            throw new IllegalArgumentException(\"Empty array\");\n        }\n        int best = numbers[0];\n        for (int n : numbers) {\n            if (n > best) {\n                best = n;\n            }\n        }\n        return best;\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass StatsTest {\n    @Test void mixed() { assertEquals(8, Stats.max(new int[]{3, 8, 1})); }\n    @Test void allNegative() { assertEquals(-2, Stats.max(new int[]{-7, -2, -9})); }\n    @Test void empty() {\n        assertThrows(IllegalArgumentException.class, () -> Stats.max(new int[]{}));\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Типична грешка: int best = 0. Тогава тестът allNegative пада с expected: <-2> but was: <0>. Оправяне: започни от първия елемент на масива."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: double, списъци, интерфейс",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Градуси.\nКлас Temperature със статичен метод toFahrenheit(double celsius). Формулата е celsius * 9 / 5 + 32. Провери 0, 100 и 36.6 градуса."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: числата от тип double се пазят приближено. Дай на assertEquals трети аргумент: допустимата разлика, например 0.001.\nЗадача 5. Издържали изпита.\nRecord Student(String name, int grade). Клас Exam със статичен метод passed(List<Student> students). Връща имената на хората с оценка поне 3, в същия ред. Провери смесен списък и списък, в който никой не е издържал."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: stream, filter, map и toList. Два списъка са равни, ако имат равни елементи в същия ред. Затова assertEquals работи с List.of.\nЗадача 6. Поздрав според часа.\nИнтерфейс HourSource с метод int hour(). Клас Greeter получава HourSource в конструктора си. Методът greet() връща \"Good morning\" преди 12 часа, \"Good afternoon\" от 12 до 17 и \"Good evening\" от 18 нататък. Тествай границите 11, 12, 17 и 18."
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: ако Greeter чете истинския часовник, резултатът зависи от това кога пускаш теста. Интерфейсът ти позволява да подадеш измислен час. Интерфейс с един метод може да се зададе с ламбда: () -> 11."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Файлове Temperature.java и TemperatureTest.java."
+    },
+    {
+     "type": "code",
+     "text": "public class Temperature {\n    public static double toFahrenheit(double celsius) {\n        return celsius * 9 / 5 + 32;\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass TemperatureTest {\n    @Test void freezing() { assertEquals(32.0, Temperature.toFahrenheit(0), 0.001); }\n    @Test void boiling() { assertEquals(212.0, Temperature.toFahrenheit(100), 0.001); }\n    @Test void body() { assertEquals(97.88, Temperature.toFahrenheit(36.6), 0.001); }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Третото число 0.001 казва колко може да се различават двете стойности. Без него сравнението е точно. Например assertEquals(0.3, 0.1 + 0.2) пада с expected: <0.3> but was: <0.30000000000000004>.\nЗадача 5. Файлове Student.java, Exam.java и ExamTest.java."
+    },
+    {
+     "type": "code",
+     "text": "public record Student(String name, int grade) {}"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.List;\n\npublic class Exam {\n    public static List<String> passed(List<Student> students) {\n        return students.stream()\n            .filter(s -> s.grade() >= 3)\n            .map(s -> s.name())\n            .toList();\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.List;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass ExamTest {\n    @Test void keepsPassedInOrder() {\n        var list = List.of(new Student(\"Ani\", 5),\n            new Student(\"Bobi\", 2), new Student(\"Vili\", 3));\n        assertEquals(List.of(\"Ani\", \"Vili\"), Exam.passed(list));\n    }\n    @Test void nobodyPassed() {\n        var list = List.of(new Student(\"Bobi\", 2));\n        assertEquals(List.of(), Exam.passed(list));\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Оценка 3 е на границата и е включена в теста.\nЗадача 6. Файлове HourSource.java, Greeter.java и GreeterTest.java."
+    },
+    {
+     "type": "code",
+     "text": "public interface HourSource {\n    int hour();\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Greeter {\n    private final HourSource source;\n\n    public Greeter(HourSource source) {\n        this.source = source;\n    }\n\n    public String greet() {\n        int h = source.hour();\n        if (h < 12) return \"Good morning\";\n        if (h < 18) return \"Good afternoon\";\n        return \"Good evening\";\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\nclass GreeterTest {\n    private String at(int hour) {\n        return new Greeter(() -> hour).greet();\n    }\n    @Test void eleven() { assertEquals(\"Good morning\", at(11)); }\n    @Test void twelve() { assertEquals(\"Good afternoon\", at(12)); }\n    @Test void seventeen() { assertEquals(\"Good afternoon\", at(17)); }\n    @Test void eighteen() { assertEquals(\"Good evening\", at(18)); }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Помощният метод at няма @Test. Той само спестява повторение. Ламбдата () -> hour играе ролята на часовник, който показва каквото ти трябва."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на проверките",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ако всичките шест задачи са в папката practice, изходът накрая трябва да показва 18 успешни теста и 0 паднали. Задачи 1 до 5 дават 14 теста, а задача 6 дава 4.\nЕдна подробност: javac компилира всички файлове заедно. Грешка в един файл спира всички тестове. Прочети първия ред с error: там пише името на файла и номерът на реда.\nОпит: нарочно смени >= 3 с > 3 в Exam. Пусни тестовете и познай предварително кой ще падне. После върни реда."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво проверяваш",
+      "С какво",
+      "Пример"
+     ],
+     "rows": [
+      [
+       "Точна стойност",
+       "assertEquals",
+       "цяло число, текст, списък"
+      ],
+      [
+       "Дробно число",
+       "assertEquals с допуск",
+       "градуси"
+      ],
+      [
+       "Вярно или невярно",
+       "assertTrue, assertFalse",
+       "палиндром"
+      ],
+      [
+       "Изключение",
+       "assertThrows",
+       "празен масив"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой тест от задача 5 пада, ако filter е s.grade() > 3?",
+       "a": "keepsPassedInOrder. Vili има 3 и отпада от списъка. nobodyPassed продължава да минава."
+      },
+      {
+       "q": "Защо при double се дава допуск?",
+       "a": "Дробните числа се пазят приближено и точното сравнение може да падне заради много малка разлика."
+      },
+      {
+       "q": "Защо тестът за Greeter не използва истинския часовник?",
+       "a": "Тестът трябва да дава един и същ резултат по всяко време. С измислен час това е гарантирано."
+      },
+      {
+       "q": "Как проверяваш, че метод хвърля изключение?",
+       "a": "С assertThrows. Първо даваш класа на изключението, после ламбда, която вика метода."
+      },
+      {
+       "q": "Кои случаи си струва да тестваш освен обичайния?",
+       "a": "Границите, празните данни, нулата, отрицателните числа и невалидния вход."
+      },
+      {
+       "q": "Всички тестове минават. Значи ли, че кодът няма грешки?",
+       "a": "Не. Значи само, че проверените случаи работят. Непроверен случай може да крие грешка."
+      },
+      {
+       "q": "Кое се пише първо в assertEquals?",
+       "a": "Очакваната стойност. Втора е получената от кода."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи клас Password със статичен метод isValid(String password). Паролата е валидна, ако има поне 8 символа и поне една цифра. Цифра се разпознава с Character.isDigit(c). Напиши PasswordTest с поне 5 теста: валидна парола, 7 символа с цифра, точно 8 символа с цифра, дълга парола без цифра и празен текст."
+}

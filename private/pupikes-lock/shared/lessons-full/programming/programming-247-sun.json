@@ -1,0 +1,216 @@
+{
+ "id": "programming-247-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: редове, списъци и числа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделна малка програма. Създай нова папка и сложи всяко решение в собствен файл с името на класа. Компилираш с javac -encoding UTF-8 Task1.java и стартираш с java Task1. За другите задачи смени номера.\nПърво опитай по условието и подсказката. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: хляб от текстов ред\nДаден е редът \" Rye ; 12 \" с излишни интервали. Направи record Loaf с име и брой. Напиши метод parse, който връща Loaf. Отпечатай „Rye: 12 бр.“ и после самия обект."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: раздели по \";\" и приложи trim() към двете части."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: свършили инструменти\nИмаш списък: Hammer 4, Saw 0, Drill 2, Tape 0. С stream извади имената на инструментите с нула бройки. Отпечатай списъка и колко са."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: filter, после map към името, после toList."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: безопасно четене на брой\nНапиши метод parseQty(String), който връща числото от текста. Ако текстът не е цяло число или числото е отрицателно, методът връща -1. Провери го с \" 7 \", \"abc\", \"-3\" и \"0\"."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: хвани NumberFormatException. Нулата е валидна стойност."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 3 връщаме -1, а не 0 при лош текст?",
+       "a": "Нулата е истинска наличност. Отрицателно число не може да бъде наличност, затова -1 ясно означава грешка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "public class Task1 {\n    record Loaf(String name, int quantity) {}\n\n    static Loaf parse(String line) {\n        String[] parts = line.split(\";\");\n        return new Loaf(parts[0].trim(), Integer.parseInt(parts[1].trim()));\n    }\n\n    public static void main(String[] args) {\n        Loaf loaf = parse(\" Rye ; 12 \");\n        System.out.println(loaf.name() + \": \" + loaf.quantity() + \" бр.\");\n        System.out.println(loaf);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Rye: 12 бр.\nLoaf[name=Rye, quantity=12]"
+    },
+    {
+     "type": "text",
+     "text": "parse събира разделянето и превръщането на едно място. record сам дава name(), quantity() и четим toString, затова вторият ред изглежда така."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.List;\n\npublic class Task2 {\n    record Tool(String name, int quantity) {}\n\n    public static void main(String[] args) {\n        List<Tool> tools = List.of(new Tool(\"Hammer\", 4), new Tool(\"Saw\", 0),\n                new Tool(\"Drill\", 2), new Tool(\"Tape\", 0));\n        List<String> empty = tools.stream()\n                .filter(t -> t.quantity() == 0)\n                .map(Tool::name)\n                .toList();\n        System.out.println(\"Изчерпани: \" + empty);\n        System.out.println(\"Брой: \" + empty.size());\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Изчерпани: [Saw, Tape]\nБрой: 2"
+    },
+    {
+     "type": "text",
+     "text": "filter избира, map превръща всеки Tool в неговото име, toList събира имената. Редът от началния списък се запазва."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.List;\n\npublic class Task3 {\n    static int parseQty(String text) {\n        try {\n            int value = Integer.parseInt(text.trim());\n            if (value < 0) return -1;\n            return value;\n        } catch (NumberFormatException e) {\n            return -1;\n        }\n    }\n\n    public static void main(String[] args) {\n        for (String t : List.of(\" 7 \", \"abc\", \"-3\", \"0\")) {\n            System.out.println(\"[\" + t + \"] -> \" + parseQty(t));\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "[ 7 ] -> 7\n[abc] -> -1\n[-3] -> -1\n[0] -> 0"
+    },
+    {
+     "type": "text",
+     "text": "Квадратните скоби в изхода показват интервалите. \"-3\" е число и parseInt го приема, затова отрицателните се проверяват отделно."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: отказ, дневник и меню",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: продажба с отказ\nКлас Shelf пази брой стоки и започва с 10. Метод sell(int count) намалява броя. Ако count не е положителен или е по-голям от наличното, методът хвърля IllegalArgumentException и броят не се променя. Продай 4, после опитай да продадеш 7. Накрая отпечатай остатъка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: първо направи проверките, после изваждането."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: дневник на движенията\nВсяка доставка и всяко изписване се добавят като нов ред в log.txt, без старите редове да се губят. Запиши IN;Flour;20 и OUT;Flour;5. После прочети целия файл и изчисли наличността: IN добавя, OUT изважда."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: вторият аргумент true в new FileWriter(\"log.txt\", true) добавя в края.",
+      "Подсказка: parts[0] е видът на движението, parts[2] е броят."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: малко меню\nМеню с три избора: 1 добавя стока, 2 показва всичко, 0 спира. Ако добавиш стока, която вече я има, бройките се събират. Лош избор, празно име или грешно число не спират програмата."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: използвай Map<String, Integer> и getOrDefault.",
+      "Подсказка: чети всичко с nextLine() и превръщай с Integer.parseInt. Така в буфера не остава нов ред."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще се случи в задача 5, ако пропуснеш true при FileWriter?",
+       "a": "Всяко отваряне на файла изтрива старото съдържание. В log.txt ще остане само последният ред."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "public class Task4 {\n    static class Shelf {\n        private int quantity = 10;\n        void sell(int count) {\n            if (count <= 0) throw new IllegalArgumentException(\"Лош брой\");\n            if (count > quantity) throw new IllegalArgumentException(\"Налични са \" + quantity);\n            quantity -= count;\n        }\n    }\n    public static void main(String[] args) {\n        Shelf shelf = new Shelf();\n        try {\n            shelf.sell(4);\n            shelf.sell(7);\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"Отказ: \" + e.getMessage());\n        }\n        System.out.println(\"Остатък: \" + shelf.quantity);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Изходът е „Отказ: Налични са 6“ и „Остатък: 6“. Първата продажба минава. Втората хвърля изключение преди изваждането, затова броят остава 6."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.*;\nimport java.nio.file.*;\n\npublic class Task5 {\n    static void log(String entry) throws IOException {\n        try (FileWriter w = new FileWriter(\"log.txt\", true)) {\n            w.write(entry + \"\\n\");\n        }\n    }\n    public static void main(String[] args) throws IOException {\n        log(\"IN;Flour;20\");\n        log(\"OUT;Flour;5\");\n        int balance = 0;\n        for (String line : Files.readAllLines(Paths.get(\"log.txt\"))) {\n            String[] p = line.split(\";\");\n            int count = Integer.parseInt(p[2]);\n            if (p[0].equals(\"IN\")) balance += count;\n            else balance -= count;\n        }\n        System.out.println(\"Наличност: \" + balance);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Първото пускане дава „Наличност: 15“, второто дава 30, защото редовете се трупат. throws в main пуска грешката нагоре и кодът остава кратък. За задача 6 препиши двата блока в Task6.java."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\npublic class Task6 {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        Map<String, Integer> stock = new TreeMap<>();\n        while (true) {\n            System.out.println(\"1 добави, 2 списък, 0 изход\");\n            String choice = in.nextLine().trim();\n            if (choice.equals(\"0\")) break;\n            if (choice.equals(\"1\")) add(in, stock);\n            else if (choice.equals(\"2\")) System.out.println(stock);\n            else System.out.println(\"Невалиден избор\");\n        }\n    }"
+    },
+    {
+     "type": "code",
+     "text": "    static void add(Scanner in, Map<String, Integer> stock) {\n        System.out.println(\"Име:\");\n        String name = in.nextLine().trim();\n        System.out.println(\"Брой:\");\n        try {\n            int count = Integer.parseInt(in.nextLine().trim());\n            if (name.isEmpty() || count <= 0) {\n                System.out.println(\"Невалидни данни\");\n                return;\n            }\n            stock.put(name, stock.getOrDefault(name, 0) + count);\n        } catch (NumberFormatException e) {\n            System.out.println(\"Това не е число\");\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Добави Nails с 50, после пак Nails с 25 и избери 2. Излиза {Nails=75}. TreeMap пази ключовете подредени по азбучен ред на кодовете на знаците, затова главните латински букви са преди малките."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и промени кода, за да провериш какво става."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави trim() и защо е нужен преди parseInt?",
+       "a": "Маха интервалите в началото и края. parseInt(\" 12 \") хвърля NumberFormatException, а parseInt(\"12\") връща 12."
+      },
+      {
+       "q": "Каква е разликата между filter и map в stream?",
+       "a": "filter решава кои елементи остават. map превръща всеки елемент в нещо друго, например Tool в неговото име."
+      },
+      {
+       "q": "Защо проверките в sell са преди изваждането?",
+       "a": "Ако методът хвърли изключение преди промяната, обектът остава в правилно състояние."
+      },
+      {
+       "q": "Какво прави try-with-resources с FileWriter?",
+       "a": "Затваря го автоматично в края на блока, дори при изключение. Така записаното стига до файла."
+      },
+      {
+       "q": "Какво връща stock.getOrDefault(\"Glue\", 0), ако няма такъв ключ?",
+       "a": "Връща 0. Картата не се променя, докато не извикаш put."
+      },
+      {
+       "q": "Защо в менюто сравняваме текст с equals, а не с ==?",
+       "a": "== проверява дали това е един и същ обект. equals сравнява съдържанието на двата низа."
+      },
+      {
+       "q": "Потребителят въвежда abc за брой в задача 6. Какво става?",
+       "a": "parseInt хвърля NumberFormatException. catch отпечатва „Това не е число“ и менюто се показва пак."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Разшири Task6 с избор 3 „изпиши“. Програмата пита за име и брой. Ако стоката липсва, броят не е положителен или наличното не стига, тя показва съобщение и не променя нищо. Ако след изписването останат 0 бройки, махни стоката с remove. Обнови текста на менюто и провери с Nails: добави 10, изпиши 12 (отказ), изпиши 10 и покажи списъка, който трябва да е {}."
+}
