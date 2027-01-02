@@ -887,6 +887,7 @@ class LockServer {
     if (action === 'apps') return !(this.live.get(code) || {}).online ? { ok: false, error: 'offline' } : this.runs.send({ codes: [code] }, require('./has-app.cjs').run());      // пита компютъра какво е инсталирано на него
     if (action === 'appsGot') { const r = this.runs.list.find((x) => x.id === Number((payload || {}).id) && x.preset === 'hasapp'), t = r && r.to[code]; if (!t) return { ok: false, error: '' }; if (['wait', 'sent', 'run', 'need'].includes(t.s)) return { ok: true, wait: true }; const list = t.s === 'done' && require('./has-app.cjs').parse(t.log); return list ? { ok: true, list } : { ok: false, error: t.log || t.s }; }
     if (action === 'pcinfo') return by === 'admin' ? this.runs.pcinfo({ code }) : { ok: false, error: 'denied' };
+    if (action === 'pcall') return by === 'admin' ? this.runs.pcall(payload || {}) : { ok: false, error: 'denied' };
     if (action === 'instFind') return by === 'admin' ? this._instFind(code, payload) : { ok: false, error: 'denied' };
     if (action === 'good') { if (by !== 'admin') return { ok: false, error: 'denied' }; const r = require('./good.cjs').act(this.store, payload || {}); if (r.ok && ['save', 'drop', 'back'].includes((payload || {}).do)) this.saveStore(); return r; }      // „Добри команди“
     if (action === 'instState') return by === 'admin' ? this._instState(code) : { ok: false, error: 'denied' };

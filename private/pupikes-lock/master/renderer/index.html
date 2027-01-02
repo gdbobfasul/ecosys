@@ -43,7 +43,7 @@
 <div id="run" class="roster" style="display:none"></div>
 
 <main>
-  <div id="updAll" data-adm><button id="caBtn" class="buy ghost" data-i18n="caBtn"></button><button id="uaOffice" class="buy ghost"></button><button id="uaHome" class="buy ghost"></button><button id="laBtn" class="buy ghost"></button><span id="uaMsg" role="status"></span></div>
+  <div id="updAll" data-adm><button id="caBtn" class="buy ghost" data-i18n="caBtn"></button><button id="alBtn" class="buy ghost" data-i18n="alBtn"></button><button id="uaOffice" class="buy ghost"></button><button id="uaHome" class="buy ghost"></button><button id="laBtn" class="buy ghost"></button><span id="uaMsg" role="status"></span></div>
   <table id="tbl">
     <thead>
       <tr>
@@ -94,6 +94,12 @@
   <div class="shots-top"><b id="inName"></b><span id="inWhen"></span><span class="spacer"></span><button id="inClose" class="buy ghost"></button></div>
   <div id="inMsg" role="status"></div>
   <div id="inBody"></div>
+</div>
+<div id="all" class="shots" style="display:none" role="dialog" aria-modal="true" aria-labelledby="alName">
+  <div class="shots-top"><b id="alName"></b><span class="spacer"></span><select id="alLang"></select><button id="alClose" class="buy ghost"></button></div>
+  <div id="alTabs" role="tablist"></div>
+  <div class="al-top"><button id="alCopy" class="buy"></button> <button id="alRead" class="buy ghost"></button><span id="alMsg" role="status"></span></div>
+  <div id="alBody"></div>
 </div>
 <div id="desk" class="shots" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dkName">
   <div class="shots-top"><b id="dkName"></b><span id="dkWhen"></span><span class="spacer"></span><button id="dkClose" class="buy ghost"></button></div>

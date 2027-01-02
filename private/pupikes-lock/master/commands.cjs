@@ -75,11 +75,11 @@ if ($st.Count -gt 1) { for ($i = $st.Count - 1; $i -ge 0; $i--) { if ($st[$i] -i
 $null | & "$env:SystemRoot\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'wrap.ps1') $f | ForEach-Object { ("$_" -replace "\0", '') -split "\r" } | ForEach-Object -Begin { $pk = ''; $pl = '' } -Process { if ($_.Trim()) { $k = if ($_ -match '%') { '%' + ($_ -replace '[\\d\\s.,:=]', '') } else { '' }; if ($pk -and $k -ne $pk) { $pl }; $pk = $k; $pl = $_; if (-not $k) { $_ } } } -End { if ($pk) { $pl } }
 exit $LASTEXITCODE`;
 
-READY.crash = require('./crash-log.cjs'); READY.pcinfo = require('./quick.cjs');
+READY.crash = require('./crash-log.cjs'); READY.pcinfo = require('./quick.cjs'); READY.pcall = require('./pc-all.cjs');
 const DW = require('./desk-service.cjs'), FW = require('./firewall.cjs'), INST = require('./install.cjs'), STUDY = require('./study.cjs');
 // Само за компютрите, за които са дадени: таен код, избран модел или въпрос към точно този компютър. Другите могат да се пуснат и на останалите.
-const OWNED = new Set(['work', 'files', 'aiset', 'aiask', 'hasapp', 'ls', 'pcinfo', 'crash', 'shot', 'open', 'update']), wide = (r) => !OWNED.has(r.preset);
-const AUTO = new Set(['update', 'shot', 'open', 'deskwin', 'fw', 'crash', 'pcinfo', 'aiask', 'work', 'hasapp', 'ls']);
+const OWNED = new Set(['work', 'files', 'aiset', 'aiask', 'hasapp', 'ls', 'pcinfo', 'pcall', 'crash', 'shot', 'open', 'update']), wide = (r) => !OWNED.has(r.preset);
+const AUTO = new Set(['update', 'shot', 'open', 'deskwin', 'fw', 'crash', 'pcinfo', 'pcall', 'aiask', 'work', 'hasapp', 'ls']);
 // Какво точно тръгва на компютъра: за готовите команди се показва истинското, а не само името им
 const shown = (r) => (r.preset === 'update' ? 'Pupikes update:\n' + r.apps.join('\n') : r.preset === 'open' || r.preset === 'start' ? 'start ' + r.apps.join(', ') : r.preset === 'deskwin' ? r.script + '\n\n' + DW.script().replace(/'[A-Za-z0-9+\/=]{500,}'/, "'…'") : r.script);
 // Отговорът на Pupikes-AI идва от друг компютър: взима се само каквото е с очаквания вид
@@ -165,6 +165,16 @@ class Commands {
   crash({ code } = {}) { const was = this.lastOf(code, 'crash'); return was && OPEN.has(was.s) ? { ok: true, id: was.id } : this.send({ preset: 'crash', codes: [code] }); }
   // Какво има на компютъра: за прозореца „Инсталирай“. Последният отчет остава при компютъра и след изчистване на списъка с команди.
   pcinfo({ code } = {}) { const was = this.lastOf(code, 'pcinfo'); return was && OPEN.has(was.s) ? { ok: true, id: was.id } : this.send({ preset: 'pcinfo', codes: [code] }); }
+  // „Инсталирай всички“: характеристиките и какво работи сега. Само включените; вкъщи — само докато човекът е разрешил „Инсталация и наблюдение“.
+  pcall({ codes } = {}) {
+    const to = [...new Set(Array.isArray(codes) ? codes : [])].filter((c) => { const pc = this.S.store.computers[c], l = this.S.live.get(c), was = this.lastOf(c, 'pcall'); return pc && this._on(c) && l.run && !(was && OPEN.has(was.s)) && (pc.kind !== 'home' || l.run.watch > Date.now()); });
+    return to.length ? this.send({ preset: 'pcall', codes: to }) : { ok: false, error: 'nobody' };
+  }
+  // seen: какво вече има на екрана (код → кога е прочетено); то не се праща втори път
+  pcAll({ codes, seen } = {}) {
+    const P = READY.pcall.parse, A = require('./has-app.cjs').parse, out = {}; for (const code of (Array.isArray(codes) ? codes : []).slice(0, 60)) { const c = this.S.store.computers[code]; if (!c) continue; const s = (seen && seen[code]) || [], go = (k) => { const t = this.lastOf(code, k); return t && { s: t.s, at: t.at, log: t.s === 'fail' ? t.log.slice(-300) : '' }; };
+      out[code] = { run: go('pcall') || null, look: go('hasapp') || null, at: c.about ? c.about.at : 0, appsAt: c.apps ? c.apps.at : 0, ...(c.about && c.about.at !== s[0] && { d: P(c.about.log) }), ...(c.apps && c.apps.at !== s[1] && { apps: A(c.apps.log) }) }; } return out;
+  }
   // Последното инсталиране от екрана „Инсталирай“ на този компютър
   // Последната пусната от „Добри команди“: докъде е на всеки избран компютър
   lastGood() { const r = this.list.filter((x) => x.good).pop(); return r ? { id: r.id, title: r.title, at: r.at, to: Object.entries(r.to).map(([code, t]) => ({ code, s: t.s, at: t.at, log: t.log })) } : null; }
@@ -210,6 +220,7 @@ class Commands {
     if (m.state === 'fail' && Number(m.code) === NO_WIDE && run.app && !t.as) { t.as = 'user'; t.job = null; t.s = 'wait'; }      // само за един потребител: слага се при влезлия
     else t.s = m.state;
     if (run.preset === 'pcinfo' && t.s === 'done' && this.S.store.computers[code]) this.S.store.computers[code].hw = { at: t.at, log: t.log };
+    if (t.s === 'done' && { pcall: 1, hasapp: 1 }[run.preset] && this.S.store.computers[code]) { const P = run.preset === 'pcall' ? READY.pcall : require('./has-app.cjs'); if (P.parse(t.log)) this.S.store.computers[code][run.preset === 'pcall' ? 'about' : 'apps'] = { at: t.at, log: t.log }; else t.s = 'fail'; }
     if (run.preset === 'aiask' && t.s === 'done') { const a = aiInfo(t.log), c = this.S.store.computers[code]; if (a && c) c.ai = { at: t.at, ...a }; else t.s = 'fail'; }
     if (run.preset === 'aiset' && t.s === 'done') { const a = (this.S.store.computers[code] || {}).ai; if (a && !a.have.includes(run.ai.model)) a.have.push(run.ai.model); }
     this._save(); if (t.s !== 'run') this.deliver(code);

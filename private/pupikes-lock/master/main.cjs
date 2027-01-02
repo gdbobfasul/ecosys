@@ -125,6 +125,7 @@ get('inst', async (q, who) => {
   try {
     if (q.do === 'nvidia') return { ok: true, list: await I.nvidia(q.card, q.win11), lic: I.NVLIC };
     if (q.do === 'quick') return { ok: true, quick: server.quickOf(String(q.code || '')) };
+    if (q.do === 'all') return { ok: true, map: server.runs.pcAll(q) };      // „Инсталирай всички“
     if (q.do === 'find') return { ok: true, list: await I.find(q.q) };
     if (q.do === 'details') return { ok: true, ...await I.details(q.id, q.ver) };
     if (q.do === 'preview') { const r = require('./commands.cjs').preview(q.item); return r ? { ok: true, ...r } : { ok: false, error: 'bad-app' }; }
