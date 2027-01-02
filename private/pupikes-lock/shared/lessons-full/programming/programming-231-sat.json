@@ -246,7 +246,7 @@
        "http://app:8000 и 0.0.0.0"
       ],
       [
-       "ModuleNotFoundError: No module named 'model'",
+       "ModuleNotFoundError: No module named 'test_unit'",
        "командата е пусната от друга папка",
        "влез в sledvasht"
       ],
