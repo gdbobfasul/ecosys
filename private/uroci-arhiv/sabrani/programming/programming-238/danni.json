@@ -1,0 +1,66 @@
+{
+ "id": "programming-238",
+ "title": "Java: класове и обекти",
+ "course": "programming",
+ "words": 1203,
+ "why": "",
+ "sources": [
+  {
+   "title": "Object-oriented programming",
+   "url": "https://en.wikipedia.org/wiki/Object-oriented_programming",
+   "used": true
+  },
+  {
+   "title": "Objects and Classes in Java: Real World Analogies That Actually Make Sense",
+   "url": "https://jamilxt.com/blog/objects-and-classes-in-java-real-world-analogies-that-actually-make-sense",
+   "used": true
+  },
+  {
+   "title": "Java Class and Objects (With Example)",
+   "url": "https://www.programiz.com/java-programming/class-objects",
+   "used": true
+  },
+  {
+   "title": "Encapsulation in Java — Private Fields and Getters/Setters | Java With Us",
+   "url": "https://www.javawithus.com/learn/oop/encapsulation/",
+   "used": true
+  },
+  {
+   "title": "Java Encapsulation: private Fields, Access Modifiers, Getters, and Setters | Qyubie Learn",
+   "url": "https://learn.qyubie.com/guides/programming/java-encapsulation",
+   "used": true
+  },
+  {
+   "title": "Describe the architecture you use for Java web applications?",
+   "url": "https://stackoverflow.com/questions/286846/describe-the-architecture-you-use-for-java-web-applications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план, който служи като шаблон за изграждане на конкретна сграда, аналогично на класа като шаблон за обекти.",
+   "search": "Blueprint",
+   "by": "Joy Oil Co Ltd",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+  },
+  {
+   "id": "car",
+   "caption": "Конкретен автомобил, който притежава определени характеристики и функции, подобно на инстанция на клас.",
+   "search": "Car",
+   "by": "IFCAR",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:2011_Nissan_Leaf_SL_--_10-28-2011.jpg"
+  },
+  {
+   "id": "padlock",
+   "caption": "Катинар, който пази съдържанието си вътре, илюстрирайки концепцията за инкапсулация и скриване на данни.",
+   "search": "Padlock",
+   "by": "Dennis van Zuijlekom from Ermelo, The Netherlands",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Double_Ball_Cutaway_Padlock_(open).jpg"
+  }
+ ],
+ "sentences": []
+}

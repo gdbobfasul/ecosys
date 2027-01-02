@@ -1,0 +1,6 @@
++ How to Write Good API Documentation  https://www.freecodecamp.org/news/how-to-write-good-api-docs/
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ What are Software Team Collaboration Best Practices?  https://ones.com/blog/software-team-collaboration-best-practices/
++ API Documentation: How to Write, Examples & Best Practices | Postman  https://www.postman.com/api-platform/api-documentation/
++ API documentation: How to write + examples | Zapier  https://zapier.com/blog/api-documentation/
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

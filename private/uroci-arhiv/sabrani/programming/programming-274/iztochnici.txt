@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Understanding GitHub Actions - GitHub Docs  https://docs.github.com/en/actions/get-started/understand-github-actions
++ Stand Up Meeting: Format, 6 Steps, and Remote Tips [2026] • Asana  https://asana.com/resources/stand-up-meeting
++ Daily Standup Meeting: Format, Agenda and Free Template  https://knowtworthy.com/blog/how-to-run-a-daily-standup-meeting/
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications
++ Continuous integration - GitHub Docs  https://docs.github.com/en/actions/get-started/continuous-integration

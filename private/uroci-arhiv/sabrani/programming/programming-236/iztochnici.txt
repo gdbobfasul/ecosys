@@ -1,0 +1,6 @@
+- JavaScript reference - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference
++ Difference between for loop and for-each loop in Java  https://beginnersbook.com/2024/06/difference-between-for-loop-and-for-each-loop-in-java/
++ Java (programming language)  https://en.wikipedia.org/wiki/Java_%28programming_language%29
++ Java  https://bg.wikipedia.org/wiki/Java
+- if...else - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else
++ Outline of the Java programming language  https://en.wikipedia.org/wiki/Outline_of_the_Java_programming_language

@@ -1,0 +1,6 @@
+- Accessibility in React - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/React_accessibility
++ How Docker Containers Work – Explained for Beginners  https://www.freecodecamp.org/news/how-docker-containers-work/
++ What is the difference between state and props in React?  https://stackoverflow.com/questions/27991366/what-is-the-difference-between-state-and-props-in-react
++ Cross-site scripting  https://en.wikipedia.org/wiki/Cross-site_scripting
++ React interactivity: Events and state - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/React_interactivity_events_state
++ Continuous integration  https://en.wikipedia.org/wiki/Continuous_integration

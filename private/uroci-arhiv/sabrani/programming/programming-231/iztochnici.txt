@@ -1,0 +1,6 @@
++ Continuous Integration and Deployment for Python With GitHub Actions – Real Python  https://realpython.com/github-actions-python/
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Docker (software)  https://en.wikipedia.org/wiki/Docker_%28software%29
++ What benefits does Docker Compose have over Docker Swarm and Docker Stack?  https://stackoverflow.com/questions/43875117/what-benefits-does-docker-compose-have-over-docker-swarm-and-docker-stack
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications
++ Continuous integration  https://en.wikipedia.org/wiki/Continuous_integration

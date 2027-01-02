@@ -1,0 +1,58 @@
+{
+ "id": "programming-239",
+ "title": "Java: наследяване и полиморфизъм",
+ "course": "programming",
+ "words": 1310,
+ "why": "",
+ "sources": [
+  {
+   "title": "Difference Between Interface and Abstract Class in Java",
+   "url": "https://howtodoinjava.com/java/oops/exploring-interfaces-and-abstract-classes-in-java/",
+   "used": true
+  },
+  {
+   "title": "Using an Interface vs. Abstract Class in Java | Baeldung",
+   "url": "https://www.baeldung.com/java-interface-vs-abstract-class",
+   "used": true
+  },
+  {
+   "title": "Polymorphism (computer science)",
+   "url": "https://en.wikipedia.org/wiki/Polymorphism_%28computer_science%29",
+   "used": true
+  },
+  {
+   "title": "what is the advantage of interface over abstract classes?",
+   "url": "https://stackoverflow.com/questions/5835311/what-is-the-advantage-of-interface-over-abstract-classes",
+   "used": true
+  },
+  {
+   "title": "Learn Java: Inheritance and Polymorphism: Inheritance and Polymorphism Cheatsheet | Codecademy",
+   "url": "https://www.codecademy.com/learn/learn-java-inheritance-and-polymorphism/modules/inheritance-and-polymorphism-apcs/cheatsheet",
+   "used": true
+  },
+  {
+   "title": "Learn Java: Inheritance and Polymorphism Cheatsheet | Codecademy",
+   "url": "https://www.codecademy.com/learn/learn-java/modules/learn-java-inheritance-and-polymorphism/cheatsheet",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "car-model",
+   "caption": "Различни модели автомобили, които споделят обща структура (коляна, врати), но имат различни функции – аналогия на наследяване.",
+   "search": "Car",
+   "by": "IFCAR",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:2011_Nissan_Leaf_SL_--_10-28-2011.jpg"
+  },
+  {
+   "id": "remote-control",
+   "caption": "Един бутон, който изпълнява различни действия в зависимост от устройството – аналогия на полиморфизъм.",
+   "search": "Remote control",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Nuon-N2000-Remote-Control.jpg"
+  }
+ ],
+ "sentences": []
+}

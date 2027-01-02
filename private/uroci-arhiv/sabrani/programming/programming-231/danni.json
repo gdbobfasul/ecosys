@@ -1,0 +1,58 @@
+{
+ "id": "programming-231",
+ "title": "Проект 5: тестове и Docker",
+ "course": "programming",
+ "words": 1231,
+ "why": "",
+ "sources": [
+  {
+   "title": "Continuous Integration and Deployment for Python With GitHub Actions – Real Python",
+   "url": "https://realpython.com/github-actions-python/",
+   "used": true
+  },
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Docker (software)",
+   "url": "https://en.wikipedia.org/wiki/Docker_%28software%29",
+   "used": true
+  },
+  {
+   "title": "What benefits does Docker Compose have over Docker Swarm and Docker Stack?",
+   "url": "https://stackoverflow.com/questions/43875117/what-benefits-does-docker-compose-have-over-docker-swarm-and-docker-stack",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  },
+  {
+   "title": "Continuous integration",
+   "url": "https://en.wikipedia.org/wiki/Continuous_integration",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "shipping-container",
+   "caption": "Стандартен метален контейнер, който символизира изолираната среда в Docker.",
+   "search": "Shipping container",
+   "by": "Wikideas1",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:40_foot_container.png"
+  },
+  {
+   "id": "checklist",
+   "caption": "Списък с задачи, който визуализира систематичното изпълнение на тестове.",
+   "search": "Checklist",
+   "by": "SuSanA Secretariat",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:The_checklist_for_the_composting_(6881977059).jpg"
+  }
+ ],
+ "sentences": []
+}

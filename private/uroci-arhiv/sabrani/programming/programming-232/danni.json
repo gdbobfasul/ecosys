@@ -1,0 +1,50 @@
+{
+ "id": "programming-232",
+ "title": "Проект 5: представяне",
+ "course": "programming",
+ "words": 1145,
+ "why": "",
+ "sources": [
+  {
+   "title": "Software project management",
+   "url": "https://en.wikipedia.org/wiki/Software_project_management",
+   "used": true
+  },
+  {
+   "title": "Software Architecture for Beginners: A Practical Start",
+   "url": "https://skills.visual-paradigm.com/docs/from-zero-to-c4-beginner-modeling-blueprint/introduction-to-software-architecture-basics/software-architecture-for-beginners/",
+   "used": true
+  },
+  {
+   "title": "Chapter 14: Project Presentation [Practical Tips for Software-Intensive Student Projects]",
+   "url": "https://www.comp.nus.edu.sg/~damithch/guide3e/Ch14.html",
+   "used": true
+  },
+  {
+   "title": "architecture",
+   "url": "https://en.wiktionary.org/wiki/architecture",
+   "used": false
+  },
+  {
+   "title": "Microsoft Office/Preparing to Deliver a Presentation",
+   "url": "https://en.wikibooks.org/wiki/Microsoft_Office/Preparing_to_Deliver_a_Presentation",
+   "used": false
+  },
+  {
+   "title": "Project management software",
+   "url": "https://en.wikipedia.org/wiki/Project_management_software",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "whiteboard",
+   "caption": "Дъска с диаграми, използвана за визуализиране на сложни процеси и идеи по време на обсъждане.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  }
+ ],
+ "sentences": []
+}

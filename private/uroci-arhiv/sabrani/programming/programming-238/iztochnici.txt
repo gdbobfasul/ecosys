@@ -1,0 +1,6 @@
++ Object-oriented programming  https://en.wikipedia.org/wiki/Object-oriented_programming
++ Objects and Classes in Java: Real World Analogies That Actually Make Sense  https://jamilxt.com/blog/objects-and-classes-in-java-real-world-analogies-that-actually-make-sense
++ Java Class and Objects (With Example)  https://www.programiz.com/java-programming/class-objects
++ Encapsulation in Java — Private Fields and Getters/Setters | Java With Us  https://www.javawithus.com/learn/oop/encapsulation/
++ Java Encapsulation: private Fields, Access Modifiers, Getters, and Setters | Qyubie Learn  https://learn.qyubie.com/guides/programming/java-encapsulation
+- Describe the architecture you use for Java web applications?  https://stackoverflow.com/questions/286846/describe-the-architecture-you-use-for-java-web-applications

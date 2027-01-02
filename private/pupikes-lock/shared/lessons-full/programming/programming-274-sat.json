@@ -1,0 +1,241 @@
+{
+ "id": "programming-274-sat",
+ "slides": [
+  {
+   "title": "Табло за напредъка: какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Екипът работи в спринт и всеки ден трябва да знае докъде е стигнал. Днес ще направиш малко табло в Python. То показва задачите и смята какъв процент са готови. После ще му напишеш тестове и ще накараш GitHub Actions да ги пуска при всеки push.\nЗа 25 минути ще минеш по целия път: код, тест, commit, push, зелен статус."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Статусите на задачите са To Do, In Progress и Done.",
+      "Done значи: кодът е тестван, прегледан и слят в основния клон.",
+      "Проблем: можеш да го решиш самостоятелно.",
+      "Пречка: спира работата ти и чакаш друг човек или ресурс.",
+      "CI: тестовете се пускат автоматично при промяна в хранилището."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Данни",
+       "text": "Списък със задачи и статуси"
+      },
+      {
+       "title": "Функции",
+       "text": "Процент напредък и отчет"
+      },
+      {
+       "title": "Тестове",
+       "text": "assert проверява точните стойности"
+      },
+      {
+       "title": "Push",
+       "text": "Кодът отива в GitHub"
+      },
+      {
+       "title": "CI",
+       "text": "Зелен или червен статус"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка: направи нова папка sprint-board и я отвори в редактора си. Всички файлове от днес са в нея. Записвай ги с кодиране UTF-8, защото вътре има кирилица.\nПровери дали Python работи с командата долу. На някои компютри командата е python3."
+    },
+    {
+     "type": "code",
+     "text": "python --version"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза Python и номер на версия, например Python 3.12 с още една цифра накрая. Ако номерът започва с 3, можеш да продължиш."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: задачите и процентът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл sprint.py и напиши този код. Това е пълната програма."
+    },
+    {
+     "type": "code",
+     "text": "tasks = [\n    {\"id\": 41, \"title\": \"Страница за профил\", \"status\": \"Done\"},\n    {\"id\": 42, \"title\": \"API за профил\", \"status\": \"In Progress\"},\n    {\"id\": 43, \"title\": \"Тестове за API\", \"status\": \"To Do\"},\n    {\"id\": 44, \"title\": \"Качване на снимка\", \"status\": \"Done\"},\n]\n\ndef progress(tasks):\n    if not tasks:\n        return 0\n    done = 0\n    for task in tasks:\n        if task[\"status\"] == \"Done\":\n            done += 1\n    return round(done * 100 / len(tasks))\n\ndef report(tasks):\n    for task in tasks:\n        print(f\"#{task['id']} [{task['status']}] {task['title']}\")\n    print(f\"Напредък: {progress(tasks)}%\")\n\nif __name__ == \"__main__\":\n    report(tasks)"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ntasks е списък. Всяка задача е речник с номер, заглавие и статус.\nprogress получава списък. Първата проверка пази от празен списък. Без нея len(tasks) е 0 и делението дава ZeroDivisionError.\ndone брои задачите със статус точно Done. Задача In Progress не се брои, дори да е почти завършена.\nПоследният ред на progress превръща бройката в процент и го закръгля до цяло число.\nreport печата по един ред за всяка задача и накрая процента.\nПроверката с __name__ пуска отчета само когато стартираш този файл. Когато друг файл го внесе с import, нищо не се печата."
+    },
+    {
+     "type": "code",
+     "text": "python sprint.py"
+    },
+    {
+     "type": "code",
+     "text": "#41 [Done] Страница за профил\n#42 [In Progress] API за профил\n#43 [To Do] Тестове за API\n#44 [Done] Качване на снимка\nНапредък: 50%"
+    },
+    {
+     "type": "text",
+     "text": "Две от четирите задачи са Done, затова излиза 50%.\nМалък опит: смени статуса на задача 42 на Done и пусни пак. Трябва да видиш 75%. После върни In Progress."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: тестове, които хващат грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега създай втори файл test_sprint.py в същата папка. Той проверява progress с малки, ясни данни."
+    },
+    {
+     "type": "code",
+     "text": "from sprint import progress\n\ndef test_half_done():\n    tasks = [{\"status\": \"Done\"}, {\"status\": \"To Do\"}]\n    assert progress(tasks) == 50\n\ndef test_empty():\n    assert progress([]) == 0\n\ndef test_one_of_three():\n    tasks = [{\"status\": \"Done\"}, {\"status\": \"To Do\"}, {\"status\": \"To Do\"}]\n    assert progress(tasks) == 33\n\nif __name__ == \"__main__\":\n    test_half_done()\n    test_empty()\n    test_one_of_three()\n    print(\"Всички тестове минаха.\")"
+    },
+    {
+     "type": "code",
+     "text": "python test_sprint.py"
+    },
+    {
+     "type": "code",
+     "text": "Всички тестове минаха."
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nfrom sprint import progress взима функцията от първия файл.\ntest_half_done дава две задачи, едната готова. Очакваме точно 50.\ntest_empty проверява граничния случай: спринт без задачи.\ntest_one_of_three проверява закръглянето. Една от три задачи е 33.33..., а round връща 33.\nНакрая тестовете се извикват един по един. Ако някой assert не е верен, Python спира и съобщението за успех не се печата."
+    },
+    {
+     "type": "text",
+     "text": "Опит: в sprint.py смени \"Done\" в условието на if с \"done\" и пусни тестовете. Малката буква прави низа различен, progress връща 0 и първият тест пада. Виждаш това (номерата на редовете са заменени с многоточие):"
+    },
+    {
+     "type": "code",
+     "text": "Traceback (most recent call last):\n  File \"...test_sprint.py\", line ..., in <module>\n    test_half_done()\n  File \"...test_sprint.py\", line ..., in test_half_done\n    assert progress(tasks) == 50\nAssertionError"
+    },
+    {
+     "type": "text",
+     "text": "Чети отдолу нагоре: AssertionError казва, че проверка не е вярна. Редът над него показва коя. Върни \"Done\" и пусни тестовете отново, докато минат."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: CI пуска тестовете вместо теб",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката на проекта създай папка .github, а в нея папка workflows. Там създай файл ci.yml. Отстъпът е с по 2 интервала, без табулации."
+    },
+    {
+     "type": "code",
+     "text": "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: python test_sprint.py"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nname е името, което ще виждаш в раздела Actions.\non: [push] пуска процеса при всеки push.\njobs съдържа задачите на CI. Тук е една, с име test.\nruns-on избира виртуална машина с Ubuntu.\ncheckout изтегля кода ти на машината.\nsetup-python подготвя Python 3.12.\nrun изпълнява същата команда, която пускаш у дома."
+    },
+    {
+     "type": "text",
+     "text": "В GitHub създай празно хранилище sprint-board, без README. После в терминала пиши командите една по една. Смени USER с потребителското си име в GitHub."
+    },
+    {
+     "type": "code",
+     "text": "git init\ngit add sprint.py test_sprint.py .github\ngit commit -m \"feat: sprint board with tests\"\ngit branch -M main\ngit remote add origin https://github.com/USER/sprint-board.git\ngit push -u origin main"
+    },
+    {
+     "type": "text",
+     "text": "Отвори раздела Actions в хранилището. Появява се изпълнение с името на твоя commit. Докато работи, значката е жълта. После става зелена отметка."
+    },
+    {
+     "type": "text",
+     "text": "Опит с червен статус: в test_sprint.py смени 33 на 34, направи commit и push. Изпълнението става червено. В лога виждаш AssertionError и ред Error: Process completed with exit code 1. Върни 33, направи нов commit и push. Статусът пак е зелен."
+    },
+    {
+     "type": "code",
+     "text": "git add test_sprint.py\ngit commit -m \"test: fix expected value\"\ngit push"
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: покажи блокираните задачи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Таблото показва процента, но крие пречките. Добави ги.\nУсловие:\n1. Дай на задача 42 нов ключ blocker със стойност \"липсва ключ за тестовата среда\".\n2. Напиши функция blocked(tasks), която връща списък с номерата на задачите с пречка.\n3. Накрая на отчета отпечатай този списък.\n4. Добави тест.\nПодсказка: повечето задачи нямат ключ blocker. Методът get връща None, когато ключът липсва.\nОпитай 5 минути и чак тогава виж решението долу."
+    },
+    {
+     "type": "code",
+     "text": "# sprint.py: новият ред за задача 42\n    {\"id\": 42, \"title\": \"API за профил\", \"status\": \"In Progress\",\n     \"blocker\": \"липсва ключ за тестовата среда\"},\n\n# sprint.py: нова функция над report\ndef blocked(tasks):\n    result = []\n    for task in tasks:\n        if task.get(\"blocker\"):\n            result.append(task[\"id\"])\n    return result\n\n# sprint.py: последен ред вътре в report\n    print(f\"Блокирани: {blocked(tasks)}\")"
+    },
+    {
+     "type": "code",
+     "text": "# test_sprint.py: смени първия ред\nfrom sprint import progress, blocked\n\n# test_sprint.py: нов тест\ndef test_blocked():\n    tasks = [{\"id\": 1, \"blocker\": \"няма ключ\"}, {\"id\": 2}]\n    assert blocked(tasks) == [1]\n\n# test_sprint.py: добави при другите извиквания\n    test_blocked()"
+    },
+    {
+     "type": "code",
+     "text": "#41 [Done] Страница за профил\n#42 [In Progress] API за профил\n#43 [To Do] Тестове за API\n#44 [Done] Качване на снимка\nНапредък: 50%\nБлокирани: [42]"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: task.get(\"blocker\") дава текста на пречката или None. Непразен низ се приема за вярно, а None за невярно. Празен низ също е невярно, затова изчистена пречка не се брои.\nТестът има задача с пречка и задача без пречка. Така проверява и двата случая.\nНакрая направи commit на двата файла, push и изчакай зелен статус."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: квадратни скоби за ключ, който липсва. Ако напишеш if task[\"blocker\"]: вместо get, програмата спира още на задача 41."
+    },
+    {
+     "type": "code",
+     "text": "KeyError: 'blocker'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: използвай task.get(\"blocker\").\nГрешка 2: тест, който никой не извиква. Напишеш test_blocked, но забравиш да го добавиш накрая. Излиза „Всички тестове минаха“, а новата функция не е проверена. Опит: махни извикването и развали blocked да връща празен списък. Съобщението пак е за успех. Върни и двете.\nГрешка 3: файлът не е в commit. Локално всичко работи, а CI е червен с такова съобщение:"
+    },
+    {
+     "type": "code",
+     "text": "python: can't open file '.../test_sprint.py':\n[Errno 2] No such file or directory"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери с git status, добави файла, направи commit и push. Същото съобщение излиза и когато в workflow липсва стъпката checkout.\nГрешка 4: workflow не се появява в Actions. Провери пътя. Трябва да е точно .github/workflows/ci.yml, с точка пред github."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо progress проверява първо дали списъкът е празен?",
+       "a": "При празен списък len(tasks) е 0. Делението на 0 спира програмата със ZeroDivisionError."
+      },
+      {
+       "q": "Тестът минава на твоя компютър, а CI е червен с „No such file or directory“. Какво проверяваш?",
+       "a": "Дали файлът е добавен в commit и изпратен с push и дали workflow има стъпката checkout. Машината на CI вижда само кода от хранилището."
+      },
+      {
+       "q": "Какво прави on: [push]?",
+       "a": "Пуска workflow при всеки push към хранилището."
+      },
+      {
+       "q": "Задача е In Progress и кодът ѝ е почти готов. Брои ли се в процента?",
+       "a": "Не. Функцията брои само статус Done. Почти готово още не е готово."
+      },
+      {
+       "q": "Защо тестът за една от три задачи очаква 33?",
+       "a": "100 / 3 е 33.33..., а round го закръгля до цялото число 33."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в sprint.py функция count_by_status(tasks), която връща речник с броя задачи за всеки от трите статуса: To Do, In Progress и Done. Статус без задачи трябва да има стойност 0. Напиши два теста (с празен списък и с няколко задачи), извикай ги накрая на test_sprint.py, направи push и изчакай зелен CI."
+}

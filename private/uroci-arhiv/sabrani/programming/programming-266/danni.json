@@ -1,0 +1,66 @@
+{
+ "id": "programming-266",
+ "title": "Какво е системен дизайн",
+ "course": "programming",
+ "words": 1119,
+ "why": "",
+ "sources": [
+  {
+   "title": "What is the difference between functional and non-functional requirements?",
+   "url": "https://stackoverflow.com/questions/16475979/what-is-the-difference-between-functional-and-non-functional-requirements",
+   "used": true
+  },
+  {
+   "title": "System Design Interview Questions (Beginner to Advanced) | DataCamp",
+   "url": "https://www.datacamp.com/blog/system-design-interview-questions",
+   "used": true
+  },
+  {
+   "title": "Functional vs Non-Functional Requirements: Examples",
+   "url": "https://www.simpliaxis.com/resources/functional-and-non-functional-requirements",
+   "used": true
+  },
+  {
+   "title": "Functional vs Non-Functional Requirements: 20 Examples",
+   "url": "https://reqi.io/articles/functional-and-non-functional-requirements",
+   "used": true
+  },
+  {
+   "title": "Scalability",
+   "url": "https://en.wikipedia.org/wiki/Scalability",
+   "used": true
+  },
+  {
+   "title": "Functional vs Non-Functional Requirements: 15 Examples",
+   "url": "https://ardura.consulting/blog/functional-nonfunctional-requirements-examples/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "traffic-light",
+   "caption": "Светофор, който регулира потока на трафика, аналогично на това как системите управляват потока на данни.",
+   "search": "Traffic light",
+   "by": "わいはま",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+  },
+  {
+   "id": "server-rack",
+   "caption": "Ред с сървъри в дата център, показващ физическата инфраструктура зад големите системи.",
+   "search": "Server rack",
+   "by": "Kurt Snieckus",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Amps_(QuadFest)_(edited).jpg"
+  },
+  {
+   "id": "bridge",
+   "caption": "Мост, който свързва две страни и издържа на натоварване, подобно на микросервисите, които свързват различни части на системата.",
+   "search": "Bridge",
+   "by": "Nordhordalandsbrua_4.JPG : Ovesen derivative work: Arsenikk (talk)",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nordhordalandsbrua_towards_north.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,306 @@
+{
+ "id": "programming-272-sat",
+ "slides": [
+  {
+   "title": "От решение на хартия към работеща база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Преди да пише код, екипът решава три неща: какви таблици има базата, какви API адреси има backend-ът и как изглежда JSON-ът между него и frontend-а. Решенията отиват в docs/decisions.md. Така всеки в екипа работи по една и съща картина.\nСхемата на хартия има слабост: не можеш да я изпробваш. Днес ще я превърнеш във файл schema.sql, ще го заредиш в истински PostgreSQL и нарочно ще опиташ да вкараш грешни данни. Ако базата ги откаже, правилата работят."
+    },
+    {
+     "type": "text",
+     "text": "Примерът е заемане на настолни игри в клуб. Има хора (members), игри (games) и заемания (loans). Един човек може да има много заемания. Една игра също може да се заема много пъти, на различни дати. Затова loans сочи и към двете таблици."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Изискване",
+       "text": "Искам да знам кой е взел дадена игра"
+      },
+      {
+       "title": "Таблици",
+       "text": "members, games, loans"
+      },
+      {
+       "title": "schema.sql",
+       "text": "Таблиците и правилата, записани като SQL"
+      },
+      {
+       "title": "Проверка",
+       "text": "Добри данни минават, лоши се отхвърлят"
+      },
+      {
+       "title": "API",
+       "text": "Адреси, които четат и пишат в тези таблици"
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Метод и адрес",
+      "Какво прави",
+      "Таблица"
+     ],
+     "rows": [
+      [
+       "GET /games",
+       "връща игрите",
+       "games"
+      ],
+      [
+       "POST /loans",
+       "записва ново заемане",
+       "loans"
+      ],
+      [
+       "PATCH /loans/{id}",
+       "отбелязва връщане",
+       "loans"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Трябват ти Docker (пуснат) и редактор, например VS Code. Направи нова празна папка games-club и отвори терминал в нея. Всички команди по-долу се пишат там и работят еднакво в PowerShell и в bash."
+    }
+   ]
+  },
+  {
+   "title": "Пускаме PostgreSQL и пишем schema.sql",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо стартираш база в контейнер. Паролата secret е само за упражнение на твоя компютър. Първия път Docker тегли образа и това отнема малко време."
+    },
+    {
+     "type": "code",
+     "text": "docker run --name club-db -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=club -d postgres:17\ndocker exec club-db pg_isready -h localhost -U postgres"
+    },
+    {
+     "type": "text",
+     "text": "Втората команда проверява дали сървърът приема връзки. Чакаш, докато излезе този ред. Ако пише no response, изчакай няколко секунди и я пусни пак."
+    },
+    {
+     "type": "code",
+     "text": "localhost:5432 - accepting connections"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай файл schema.sql в папката. Запиши го с кодиране UTF-8 (във VS Code то е по подразбиране)."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE members (\n    id    SERIAL PRIMARY KEY,\n    name  TEXT NOT NULL,\n    email TEXT NOT NULL UNIQUE\n);\n\nCREATE TABLE games (\n    id          SERIAL PRIMARY KEY,\n    title       TEXT NOT NULL,\n    max_players INTEGER NOT NULL CHECK (max_players > 0)\n);\n\nCREATE TABLE loans (\n    id          SERIAL PRIMARY KEY,\n    member_id   INTEGER NOT NULL REFERENCES members(id),\n    game_id     INTEGER NOT NULL REFERENCES games(id),\n    taken_on    DATE NOT NULL DEFAULT CURRENT_DATE,\n    returned_on DATE,\n    CHECK (returned_on >= taken_on)\n);"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "id SERIAL PRIMARY KEY: номерът се дава автоматично и е различен за всеки ред",
+      "NOT NULL: полето не може да остане празно",
+      "UNIQUE: два реда не могат да имат един и същ имейл",
+      "CHECK (max_players > 0): игра за нула играчи се отхвърля",
+      "REFERENCES members(id): заемането трябва да сочи към съществуващ човек",
+      "DEFAULT CURRENT_DATE: ако не дадеш дата, записва се днешната",
+      "returned_on без NOT NULL: празно поле значи, че играта още не е върната",
+      "CHECK (returned_on >= taken_on): връщането не може да е преди вземането. При празно returned_on проверката не спира реда"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Зареждаме схемата и слагаме данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Файлът е на твоя компютър, а psql работи в контейнера. Затова първо копираш файла вътре, после го изпълняваш."
+    },
+    {
+     "type": "code",
+     "text": "docker cp schema.sql club-db:/tmp/schema.sql\ndocker exec club-db psql -U postgres -d club -f /tmp/schema.sql"
+    },
+    {
+     "type": "text",
+     "text": "docker cp може да изпише кратък ред, че файлът е копиран. След втората команда трябва да видиш по един ред за всяка таблица:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE\nCREATE TABLE\nCREATE TABLE"
+    },
+    {
+     "type": "text",
+     "text": "-U е потребителят, -d е базата, -f е файлът със SQL. Редът на таблиците има значение: members и games са преди loans, защото loans сочи към тях.\nСега направи втори файл seed.sql с начални данни. Такъв файл помага на целия екип да тества с едни и същи редове."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO members (name, email) VALUES\n    ('Мария', 'maria@example.com'),\n    ('Иван', 'ivan@example.com');\n\nINSERT INTO games (title, max_players) VALUES\n    ('Шах', 2),\n    ('Не се сърди, човече', 4);\n\nINSERT INTO loans (member_id, game_id, taken_on)\nVALUES (1, 2, '2027-01-02');\n\nSELECT g.title, m.name, l.taken_on\nFROM loans l\nJOIN members m ON m.id = l.member_id\nJOIN games g ON g.id = l.game_id\nWHERE l.returned_on IS NULL;"
+    },
+    {
+     "type": "code",
+     "text": "docker cp seed.sql club-db:/tmp/seed.sql\ndocker exec club-db psql -U postgres -d club -f /tmp/seed.sql"
+    },
+    {
+     "type": "code",
+     "text": "INSERT 0 2\nINSERT 0 2\nINSERT 0 1\n        title        | name  |  taken_on\n---------------------+-------+------------\n Не се сърди, човече | Мария | 2027-01-02\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "В INSERT 0 2 второто число е броят добавени редове. Заявката отговаря на изискването „кой е взел играта“. В loans пазиш само номера. JOIN взема името и заглавието от другите таблици. Така, ако някой си смени имейла, поправяш го на едно място."
+    }
+   ]
+  },
+  {
+   "title": "Опитай да счупиш базата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Влез в интерактивния psql. Подканата става club=# и пишеш заявки направо. Всяка заявка завършва с точка и запетая."
+    },
+    {
+     "type": "code",
+     "text": "docker exec -it club-db psql -U postgres -d club"
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: заемане от човек с номер 99, какъвто няма. Преди да натиснеш Enter, познай кое правило ще го спре."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO loans (member_id, game_id) VALUES (99, 1);\n\nERROR:  insert or update on table \"loans\" violates foreign key constraint \"loans_member_id_fkey\"\nDETAIL:  Key (member_id)=(99) is not present in table \"members\"."
+    },
+    {
+     "type": "text",
+     "text": "Опит 2: втори човек със същия имейл."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO members (name, email) VALUES ('Test', 'maria@example.com');\n\nERROR:  duplicate key value violates unique constraint \"members_email_key\"\nDETAIL:  Key (email)=(maria@example.com) already exists."
+    },
+    {
+     "type": "text",
+     "text": "Опит 3: игра за нула играчи."
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO games (title, max_players) VALUES ('X', 0);\n\nERROR:  new row for relation \"games\" violates check constraint \"games_max_players_check\"\nDETAIL:  Failing row contains (3, X, 0)."
+    },
+    {
+     "type": "text",
+     "text": "Тук грешките са добра новина. Чети ги отдясно наляво: накрая е името на правилото, а в него са таблицата и колоната. Редът DETAIL показва коя стойност пречи.\nАко backend-ът има пропусната проверка, базата пак няма да приеме лошия ред. Напиши \\d loans, за да видиш колоните и правилата на таблицата. С \\q излизаш."
+    }
+   ]
+  },
+  {
+   "title": "Твоят ред: оценки на игрите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ново изискване: „Искам да давам на игра оценка от 1 до 5“. Добави таблица ratings с тези правила:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "всяка оценка е от определен човек за определена игра, и двамата съществуват",
+      "оценката stars е цяло число от 1 до 5",
+      "един човек оценява дадена игра най-много веднъж"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Напиши я във файл ratings.sql, зареди го както досега и измисли три опита: един верен и два грешни. Подсказка: UNIQUE може да обхваща две колони заедно. Опитай, преди да четеш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE ratings (\n    id        SERIAL PRIMARY KEY,\n    member_id INTEGER NOT NULL REFERENCES members(id),\n    game_id   INTEGER NOT NULL REFERENCES games(id),\n    stars     INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),\n    UNIQUE (member_id, game_id)\n);"
+    },
+    {
+     "type": "code",
+     "text": "docker cp ratings.sql club-db:/tmp/ratings.sql\ndocker exec club-db psql -U postgres -d club -f /tmp/ratings.sql\ndocker exec -it club-db psql -U postgres -d club"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO ratings (member_id, game_id, stars) VALUES (1, 1, 5);\nINSERT 0 1\n\nINSERT INTO ratings (member_id, game_id, stars) VALUES (1, 1, 4);\nERROR:  duplicate key value violates unique constraint \"ratings_member_id_game_id_key\"\nDETAIL:  Key (member_id, game_id)=(1, 1) already exists.\n\nINSERT INTO ratings (member_id, game_id, stars) VALUES (2, 1, 9);\nERROR:  new row for relation \"ratings\" violates check constraint \"ratings_stars_check\"\nDETAIL:  Failing row contains (3, 2, 1, 9)."
+    },
+    {
+     "type": "text",
+     "text": "UNIQUE (member_id, game_id) гледа двойката. Мария може да оцени много игри и една игра може да има много оценки. Забранено е само повторение на същата двойка.\nВ последния DETAIL номерът е 3, макар в таблицата да има един ред. Отхвърленият опит също е взел номер от брояча. Пропуски в id са нормални.\nНакрая допиши в docs/decisions.md един ред: „Един човек дава една оценка на игра; пази се в ratings“. Добави и адреса POST /ratings към списъка."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: таблица сочи към друга, която още я няма. Например loans е написана първа във файла."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  relation \"members\" does not exist"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: подреди таблиците така, че посочваните да са по-нагоре.\nГрешка 2: пускаш schema.sql втори път."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  relation \"members\" already exists"
+    },
+    {
+     "type": "text",
+     "text": "CREATE TABLE не променя съществуваща таблица. Докато данните са само за проба, изтрий таблиците и зареди наново. Тази команда изтрива и редовете в тях:"
+    },
+    {
+     "type": "code",
+     "text": "DROP TABLE IF EXISTS ratings, loans, games, members;"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: запетая след последната колона, точно преди затварящата скоба."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  syntax error at or near \")\""
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: махни излишната запетая.\nГрешка 4: docker run казва, че името /club-db вече се използва (is already in use). Контейнерът съществува от преди. Пусни го с docker start club-db. Ако искаш чисто начало, docker rm -f club-db го премахва заедно с базата в него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо returned_on няма NOT NULL?",
+       "a": "При вземане датата на връщане още не е известна. Празната стойност (NULL) значи, че играта не е върната."
+      },
+      {
+       "q": "Какво спира заемане с несъществуваща игра?",
+       "a": "REFERENCES games(id), тоест външният ключ. Базата отхвърля номер, който го няма в games."
+      },
+      {
+       "q": "Как се търсят невърнатите игри: = NULL или IS NULL?",
+       "a": "С IS NULL. Сравнение с = NULL не дава истина и заявката не връща редове."
+      },
+      {
+       "q": "Променяш schema.sql на компютъра. Променя ли се базата?",
+       "a": "Не. Трябва да копираш файла и да го изпълниш. Съществуваща таблица се маха или се променя с отделна команда."
+      },
+      {
+       "q": "Защо loans пази member_id, а не името?",
+       "a": "Името е записано на едно място, в members. Две лица с еднакви имена се различават по номера."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Вземи проекта на твоя екип. Напиши в schema.sql две свързани таблици с PRIMARY KEY, поне един REFERENCES и поне един CHECK или UNIQUE. Зареди ги в club-db. Добави по един верен ред и направи един опит, който базата отхвърля. Запиши в docs/decisions.md какво пази това правило."
+}

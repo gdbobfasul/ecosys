@@ -1,0 +1,58 @@
+{
+ "id": "programming-228",
+ "title": "Проект 5: планиране",
+ "course": "programming",
+ "words": 1122,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Software project management",
+   "url": "https://en.wikipedia.org/wiki/Software_project_management",
+   "used": true
+  },
+  {
+   "title": "Docker Compose Nodejs and Postgres example - BezKoder",
+   "url": "https://www.bezkoder.com/docker-compose-nodejs-postgres/",
+   "used": true
+  },
+  {
+   "title": "Introduction to Software Engineering/Project Management",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Project_Management",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  },
+  {
+   "title": "Agile software development",
+   "url": "https://en.wikipedia.org/wiki/Agile_software_development",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "sticky-notes",
+   "caption": "Цветни стикери, разположени по колони, за да се приоритизират функционалностите на приложението.",
+   "search": "Sticky note",
+   "by": "Sandra Fauconnier",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Structured_Data_on_Commons_data_modelling_session_at_the_Wikimania_2019_Hackathon_-_post_it_notes_02.jpg"
+  },
+  {
+   "id": "flowchart",
+   "caption": "Схема, описваща логическите потоци на данните между клиентската и сървърната част.",
+   "search": "Flowchart",
+   "by": "DevinCook",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Flowgorithm_Editor.png"
+  }
+ ],
+ "sentences": []
+}

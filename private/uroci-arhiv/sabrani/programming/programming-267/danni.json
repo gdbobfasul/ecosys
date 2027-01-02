@@ -1,0 +1,74 @@
+{
+ "id": "programming-267",
+ "title": "Клиент-сървър и слоеве",
+ "course": "programming",
+ "words": 1393,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": true
+  },
+  {
+   "title": "Client–server model",
+   "url": "https://en.wikipedia.org/wiki/Client%E2%80%93server_model",
+   "used": true
+  },
+  {
+   "title": "what is the difference between 3 tier architecture and a mvc?",
+   "url": "https://stackoverflow.com/questions/10739914/what-is-the-difference-between-3-tier-architecture-and-a-mvc",
+   "used": true
+  },
+  {
+   "title": "Client-server Architectures – Full Stack Web Development for Beginners",
+   "url": "https://ecampusontario.pressbooks.pub/webdev/chapter/client-server-architectures/",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  },
+  {
+   "title": "Multitier architecture",
+   "url": "https://en.wikipedia.org/wiki/Multitier_architecture",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "sandwich",
+   "caption": "Сандвич с отделни слоеве от хляб и пълнеж, илюстриращ как различните части на приложението са отделени, но работят заедно.",
+   "search": "Sandwich",
+   "by": "Tmannya",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chicken_sandwich.jpg"
+  },
+  {
+   "id": "mailbox",
+   "caption": "Пощенска кутия, която приема и предава съобщения, символизирайки ролята на API слоя като посредник между клиент и сървър.",
+   "search": "Mailbox",
+   "by": "Robert Kaufmann",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:FEMA_-_20767_-_Photograph_by_Robert_Kaufmann_taken_on_12-21-2005_in_Louisiana.jpg"
+  },
+  {
+   "id": "filing-cabinet",
+   "caption": "Архивен шкаф с чекмеджета, представляващ базата данни, където информацията е организирана и съхранява системно.",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  },
+  {
+   "id": "bridge",
+   "caption": "Мост, свързващ два бряга, като метафора за HTTP протокола, който осигурява комуникацията между клиентската и сървърната част.",
+   "search": "Bridge",
+   "by": "Siyuwj",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Anji_Bridge,_Zhao_County,_2020-09-06_05.jpg"
+  }
+ ],
+ "sentences": []
+}

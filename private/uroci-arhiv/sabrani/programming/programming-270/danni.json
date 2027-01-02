@@ -1,0 +1,74 @@
+{
+ "id": "programming-270",
+ "title": "Екипен проект: теми и екипи",
+ "course": "programming",
+ "words": 1094,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Software Development Team Structure: A 2026 Guide | YuSMP",
+   "url": "https://yusmpgroup.com/blog/software-development-team-structure",
+   "used": true
+  },
+  {
+   "title": "Software Dev Team 2026: Structure, Roles and Best Practices",
+   "url": "https://mismo.team/software-dev-team-structure-roles-best-practices/",
+   "used": true
+  },
+  {
+   "title": "How to adapt agile to different companies? An MBA thesis",
+   "url": "https://stackoverflow.com/questions/869324/how-to-adapt-agile-to-different-companies-an-mba-thesis",
+   "used": true
+  },
+  {
+   "title": "sprint",
+   "url": "https://en.wiktionary.org/wiki/sprint",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "whiteboard",
+   "caption": "Бели дъска с написани задачи и роли, символизиращ общото табло за екипа.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "sticky-notes",
+   "caption": "Цветни стикери, използвани за визуализиране на спринтовите задачи.",
+   "search": "Sticky note",
+   "by": "Sandra Fauconnier",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Structured_Data_on_Commons_data_modelling_session_at_the_Wikimania_2019_Hackathon_-_post_it_notes_02.jpg"
+  },
+  {
+   "id": "kanban-board",
+   "caption": "Физическа канбан дъска с колони за статусите на задачите.",
+   "search": "Kanban",
+   "by": "Karen Abeyasekere, U.S. Air Force",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:080527-F-0000A-001.JPG"
+  },
+  {
+   "id": "team-meeting",
+   "caption": "Хора, обсъждащи проект в екип, илюстриращи сътрудничеството.",
+   "search": "Meeting",
+   "by": "Wikiolo",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sitzung_von_Wiki_Loves_Broadcast_im_Kontor_Hamburg.jpg"
+  }
+ ],
+ "sentences": []
+}

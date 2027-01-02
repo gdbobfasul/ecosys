@@ -1,0 +1,6 @@
++ HTTP caching - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
++ Understanding cache invalidation for fast apps  https://redis.io/glossary/cache-invalidation/
++ Complete Guide to Cache Invalidation | StackPractices  https://stackpractices.com/guides/complete-guide-cache-invalidation/
++ How to Implement Cache Invalidation with Redis  https://oneuptime.com/blog/post/2026-01-25-redis-cache-invalidation/view
++ Medium  https://medium.com/@QuarkAndCode/redis-caching-pitfalls-invalidation-testing-best-practices-3950a0660f1a
+- Caching - Progressive web apps | MDN  https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching

@@ -1,0 +1,58 @@
+{
+ "id": "programming-269",
+ "title": "Кеш с Redis",
+ "course": "programming",
+ "words": 1195,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP caching - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+   "used": true
+  },
+  {
+   "title": "Understanding cache invalidation for fast apps",
+   "url": "https://redis.io/glossary/cache-invalidation/",
+   "used": true
+  },
+  {
+   "title": "Complete Guide to Cache Invalidation | StackPractices",
+   "url": "https://stackpractices.com/guides/complete-guide-cache-invalidation/",
+   "used": true
+  },
+  {
+   "title": "How to Implement Cache Invalidation with Redis",
+   "url": "https://oneuptime.com/blog/post/2026-01-25-redis-cache-invalidation/view",
+   "used": true
+  },
+  {
+   "title": "Medium",
+   "url": "https://medium.com/@QuarkAndCode/redis-caching-pitfalls-invalidation-testing-best-practices-3950a0660f1a",
+   "used": true
+  },
+  {
+   "title": "Caching - Progressive web apps | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "coffee-mug",
+   "caption": "Топла чаша кафе, която се пие веднага, за разлика от охладеното в хладилника – аналогия за бърз достъп до кеш.",
+   "search": "Coffee mug",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Lipton-mug-tea.jpg"
+  },
+  {
+   "id": "sticky-note",
+   "caption": "Бележка с напомняне, която се лепи за лесен достъп, но може да се загуби или изтрие – аналогия за TTL и изчистване на кеша.",
+   "search": "Sticky note",
+   "by": "DangApricot (Erik Breedon)",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PostItNotePad.JPG"
+  }
+ ],
+ "sentences": []
+}

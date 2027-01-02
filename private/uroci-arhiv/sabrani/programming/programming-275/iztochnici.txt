@@ -1,0 +1,6 @@
+- Error in Reading a csv file in pandas[CParserError: Error tokenizing data. C error: Buffer overflow caught - possible malformed input file.]  https://stackoverflow.com/questions/33998740/error-in-reading-a-csv-file-in-pandascparsererror-error-tokenizing-data-c-err
++ Pandas (software)  https://en.wikipedia.org/wiki/Pandas_%28software%29
++ Python pandas Tutorial for Beginners (Updated for pandas 3) | DataCamp  https://www.datacamp.com/tutorial/pandas
++ Pandas Tutorial  https://www.w3schools.com/python/pandas/default.asp
+- Medium  https://python.plainenglish.io/difference-between-array-list-series-and-dataframe-in-python-the-ultimate-guide-6e2448cd6398
++ Encoding Error in Panda read_csv  https://stackoverflow.com/questions/30462807/encoding-error-in-panda-read-csv

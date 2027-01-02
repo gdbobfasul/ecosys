@@ -1,0 +1,66 @@
+{
+ "id": "programming-274",
+ "title": "Спринт 2: напредък",
+ "course": "programming",
+ "words": 897,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Understanding GitHub Actions - GitHub Docs",
+   "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+   "used": true
+  },
+  {
+   "title": "Stand Up Meeting: Format, 6 Steps, and Remote Tips [2026] • Asana",
+   "url": "https://asana.com/resources/stand-up-meeting",
+   "used": true
+  },
+  {
+   "title": "Daily Standup Meeting: Format, Agenda and Free Template",
+   "url": "https://knowtworthy.com/blog/how-to-run-a-daily-standup-meeting/",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  },
+  {
+   "title": "Continuous integration - GitHub Docs",
+   "url": "https://docs.github.com/en/actions/get-started/continuous-integration",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "whiteboard",
+   "caption": "Бяла дъска с написани задачи, използвана за визуализация на екипния напредък.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "kanban-board",
+   "caption": "Дъска с карти, показваща състоянието на задачите (в процес, готово).",
+   "search": "Kanban board",
+   "by": "Karen Abeyasekere, U.S. Air Force",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:080527-F-0000A-001.JPG"
+  },
+  {
+   "id": "traffic-light",
+   "caption": "Светофар, символизиращ състоянието на CI (зелено/червено) и блокиращите проблеми.",
+   "search": "Traffic light",
+   "by": "Raybellrich",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Heart_shaped_traffic_signal_in_the_Indian_State_of_Tamil_Nadu.jpg"
+  }
+ ],
+ "sentences": []
+}

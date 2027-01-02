@@ -1,0 +1,74 @@
+{
+ "id": "programming-271",
+ "title": "Екипен проект: изисквания",
+ "course": "programming",
+ "words": 1141,
+ "why": "",
+ "sources": [
+  {
+   "title": "Minimum viable product",
+   "url": "https://en.wikipedia.org/wiki/Minimum_viable_product",
+   "used": true
+  },
+  {
+   "title": "Software Engineering with an Agile Development Framework/Iteration One/Planning game",
+   "url": "https://en.wikibooks.org/wiki/Software_Engineering_with_an_Agile_Development_Framework/Iteration_One/Planning_game",
+   "used": true
+  },
+  {
+   "title": "Functional vs Non-Functional Requirements: Examples",
+   "url": "https://www.simpliaxis.com/resources/functional-and-non-functional-requirements",
+   "used": true
+  },
+  {
+   "title": "MVP Feature Prioritization Framework: Build the Right MVP Features First",
+   "url": "https://gloriumtech.com/a-strategic-guide-to-mvp-feature-prioritization-with-mvp-examples/",
+   "used": true
+  },
+  {
+   "title": "Functional vs Non-Functional Requirements: 20 Examples",
+   "url": "https://reqi.io/articles/functional-and-non-functional-requirements",
+   "used": true
+  },
+  {
+   "title": "User story",
+   "url": "https://en.wikipedia.org/wiki/User_story",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план, който показва как отделните части се свързват в цялостна система.",
+   "search": "Blueprint",
+   "by": "Joy Oil Co Ltd",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+  },
+  {
+   "id": "sticky-notes",
+   "caption": "Липи за бележки, използвани за визуализиране на приоритети и задачи на табло.",
+   "search": "Sticky note",
+   "by": "DangApricot (Erik Breedon)",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PostItNotePad.JPG"
+  },
+  {
+   "id": "whiteboard",
+   "caption": "Бяла дъска с рисунки, демонстрираща колаборацията при обсъждане на изискванията.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Клипборд с документи, символизиращ официалното фиксиране на спецификациите.",
+   "search": "Clipboard",
+   "by": "Evan-amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+  }
+ ],
+ "sentences": []
+}

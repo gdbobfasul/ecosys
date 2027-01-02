@@ -1,0 +1,66 @@
+{
+ "id": "programming-237",
+ "title": "Java: методи и масиви",
+ "course": "programming",
+ "words": 741,
+ "why": "",
+ "sources": [
+  {
+   "title": "Array (data structure)",
+   "url": "https://en.wikipedia.org/wiki/Array_%28data_structure%29",
+   "used": true
+  },
+  {
+   "title": "Implementing Java Pivot table using Streams",
+   "url": "https://stackoverflow.com/questions/32556315/implementing-java-pivot-table-using-streams",
+   "used": false
+  },
+  {
+   "title": "average",
+   "url": "https://en.wiktionary.org/wiki/average",
+   "used": false
+  },
+  {
+   "title": "Java Programming/Understanding a Java Program",
+   "url": "https://en.wikibooks.org/wiki/Java_Programming/Understanding_a_Java_Program",
+   "used": true
+  },
+  {
+   "title": "List vs. ArrayList in Java | Baeldung",
+   "url": "https://www.baeldung.com/java-list-vs-arraylist",
+   "used": false
+  },
+  {
+   "title": "Method (computer programming)",
+   "url": "https://en.wikipedia.org/wiki/Method_%28computer_programming%29",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "calculator",
+   "caption": "Калкулатор, който визуализира изчислението на средно аритметично в метода average.",
+   "search": "Calculator",
+   "by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CalculatorFractions-5550x.jpg"
+  },
+  {
+   "id": "abacus",
+   "caption": "Абака, символизиращ последователното добавяне на елементи в цикъла за сумиране.",
+   "search": "Abacus",
+   "by": "Onderwijsgek",
+   "lic": "CC BY-SA 3.0 nl",
+   "page": "https://commons.wikimedia.org/wiki/File:Telraam.JPG"
+  },
+  {
+   "id": "ruler",
+   "caption": "Линейка, която илюстрира концепцията за дължина (length) на масива.",
+   "search": "Ruler",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Measuring-tape.jpg"
+  }
+ ],
+ "sentences": []
+}

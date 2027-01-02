@@ -1,0 +1,66 @@
+{
+ "id": "programming-235",
+ "title": "Java: първа програма",
+ "course": "programming",
+ "words": 978,
+ "why": "",
+ "sources": [
+  {
+   "title": "Java (programming language)",
+   "url": "https://en.wikipedia.org/wiki/Java_%28programming_language%29",
+   "used": true
+  },
+  {
+   "title": "Java Virtual Machine Technology Overview",
+   "url": "https://docs.oracle.com/en/java/javase/24/vm/java-virtual-machine-technology-overview.html",
+   "used": true
+  },
+  {
+   "title": "Java Programming/Language Fundamentals",
+   "url": "https://en.wikibooks.org/wiki/Java_Programming/Language_Fundamentals",
+   "used": false
+  },
+  {
+   "title": "Java",
+   "url": "https://bg.wikipedia.org/wiki/Java",
+   "used": true
+  },
+  {
+   "title": "What is a \"real\" programming language?",
+   "url": "https://stackoverflow.com/questions/3222316/what-is-a-real-programming-language",
+   "used": false
+  },
+  {
+   "title": "Java virtual machine - Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Java_virtual_machine",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "coffee-cup",
+   "caption": "Чаша с кафе, която символизира името на езика и неговата енергия за разработчиците.",
+   "search": "Coffee cup",
+   "by": "",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ge%C3%ABmailleerde_koffiekop_-_INDUS_V09046.JPG"
+  },
+  {
+   "id": "factory-gears",
+   "caption": "Механични зъбни колела, които визуализират процеса на компилация и превръщане на кода в изпълним код.",
+   "search": "Gear",
+   "by": "Arthur Clarke at English Wikipedia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Helical_Gears.jpg"
+  },
+  {
+   "id": "universal-adapter",
+   "caption": "Електрически адаптер, който показва как JVM позволява кода да работи на различни операционни системи.",
+   "search": "Electrical adapter",
+   "by": "Cuddlyable3 ( talk )",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wall_wart_opened.JPG"
+  }
+ ],
+ "sentences": []
+}

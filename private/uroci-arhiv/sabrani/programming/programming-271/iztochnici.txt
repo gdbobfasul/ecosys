@@ -1,0 +1,6 @@
++ Minimum viable product  https://en.wikipedia.org/wiki/Minimum_viable_product
++ Software Engineering with an Agile Development Framework/Iteration One/Planning game  https://en.wikibooks.org/wiki/Software_Engineering_with_an_Agile_Development_Framework/Iteration_One/Planning_game
++ Functional vs Non-Functional Requirements: Examples  https://www.simpliaxis.com/resources/functional-and-non-functional-requirements
++ MVP Feature Prioritization Framework: Build the Right MVP Features First  https://gloriumtech.com/a-strategic-guide-to-mvp-feature-prioritization-with-mvp-examples/
++ Functional vs Non-Functional Requirements: 20 Examples  https://reqi.io/articles/functional-and-non-functional-requirements
++ User story  https://en.wikipedia.org/wiki/User_story

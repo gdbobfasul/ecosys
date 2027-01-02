@@ -1,0 +1,66 @@
+{
+ "id": "programming-233",
+ "title": "Преговор: година 2, първа част",
+ "course": "programming",
+ "words": 1084,
+ "why": "",
+ "sources": [
+  {
+   "title": "Accessibility in React - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/React_accessibility",
+   "used": false
+  },
+  {
+   "title": "How Docker Containers Work – Explained for Beginners",
+   "url": "https://www.freecodecamp.org/news/how-docker-containers-work/",
+   "used": true
+  },
+  {
+   "title": "What is the difference between state and props in React?",
+   "url": "https://stackoverflow.com/questions/27991366/what-is-the-difference-between-state-and-props-in-react",
+   "used": true
+  },
+  {
+   "title": "Cross-site scripting",
+   "url": "https://en.wikipedia.org/wiki/Cross-site_scripting",
+   "used": true
+  },
+  {
+   "title": "React interactivity: Events and state - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/React_interactivity_events_state",
+   "used": true
+  },
+  {
+   "title": "Continuous integration",
+   "url": "https://en.wikipedia.org/wiki/Continuous_integration",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "security-gate",
+   "caption": "Входна врата, която контролира достъпа, аналогично на това как CI/CD и сигурностните проверки филтрират кода преди да стигне до потребителите.",
+   "search": "Security gate",
+   "by": "Ildar Sagdejev ( Specious )",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2008-10-04_Security_guard_at_Beer_Fest.jpg"
+  },
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план, който визуализира структурата на сградата, подобно на как моделите и схемите дефинират логиката на софтуера.",
+   "search": "Blueprint",
+   "by": "Joy Oil Co Ltd",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+  },
+  {
+   "id": "sorting-machine",
+   "caption": "Машина за сортиране на обекти, която автоматизира процеса на класификация, като метафора за автоматизираните тестове и CI пайплайните.",
+   "search": "Sorting machine",
+   "by": "trekphiler",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:1902_Monitor_seed_drill_detail.jpg"
+  }
+ ],
+ "sentences": []
+}

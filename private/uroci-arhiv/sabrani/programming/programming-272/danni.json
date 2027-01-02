@@ -1,0 +1,58 @@
+{
+ "id": "programming-272",
+ "title": "Екипен проект: архитектура и база данни",
+ "course": "programming",
+ "words": 1013,
+ "why": "",
+ "sources": [
+  {
+   "title": "How to Write Good API Documentation",
+   "url": "https://www.freecodecamp.org/news/how-to-write-good-api-docs/",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "What are Software Team Collaboration Best Practices?",
+   "url": "https://ones.com/blog/software-team-collaboration-best-practices/",
+   "used": true
+  },
+  {
+   "title": "API Documentation: How to Write, Examples & Best Practices | Postman",
+   "url": "https://www.postman.com/api-platform/api-documentation/",
+   "used": true
+  },
+  {
+   "title": "API documentation: How to write + examples | Zapier",
+   "url": "https://zapier.com/blog/api-documentation/",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "blueprint",
+   "caption": "Архитектурен план на сграда, който показва как отделните части се свързват, подобно на дизайна на софтуерната система.",
+   "search": "Blueprint",
+   "by": "Joy Oil Co Ltd",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Joy_Oil_gas_station_blueprints.jpg"
+  },
+  {
+   "id": "whiteboard",
+   "caption": "Бяла дъска с начертани диаграми, използвана за визуализиране на екипното планиране и обсъждане на решенията.",
+   "search": "Whiteboard",
+   "by": "The U.S. Food and Drug Administration",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:NCTR_Intern_Claire_Boyle_(15558843862).jpg"
+  }
+ ],
+ "sentences": []
+}

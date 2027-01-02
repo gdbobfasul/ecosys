@@ -1,0 +1,6 @@
++ Using HTML form validation and the Constraint Validation API - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation
++ Problem with protected routes, context API and firebase user authentication request  https://stackoverflow.com/questions/54586180/problem-with-protected-routes-context-api-and-firebase-user-authentication-requ
++ Custom React Form Validation: Tips, Tricks, and Code Examples | Relia Software  https://reliasoftware.com/blog/react-form-validation
++ Protected Routes and Authentication with React Router  https://fireship.dev/react-router-protected-routes-authentication
+- HTML form  https://en.wikipedia.org/wiki/HTML_form
++ Master Form Validation in React: Proven Patterns & Tips  https://codewolfy.com/mastering-form-validation-in-react-best-practices-examples/

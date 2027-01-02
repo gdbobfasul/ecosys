@@ -1,0 +1,6 @@
++ Java (programming language)  https://en.wikipedia.org/wiki/Java_%28programming_language%29
++ Java Virtual Machine Technology Overview  https://docs.oracle.com/en/java/javase/24/vm/java-virtual-machine-technology-overview.html
+- Java Programming/Language Fundamentals  https://en.wikibooks.org/wiki/Java_Programming/Language_Fundamentals
++ Java  https://bg.wikipedia.org/wiki/Java
+- What is a "real" programming language?  https://stackoverflow.com/questions/3222316/what-is-a-real-programming-language
++ Java virtual machine - Wikipedia  https://en.wikipedia.org/wiki/Java_virtual_machine

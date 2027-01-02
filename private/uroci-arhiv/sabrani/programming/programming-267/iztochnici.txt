@@ -1,0 +1,6 @@
++ HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Client–server model  https://en.wikipedia.org/wiki/Client%E2%80%93server_model
++ what is the difference between 3 tier architecture and a mvc?  https://stackoverflow.com/questions/10739914/what-is-the-difference-between-3-tier-architecture-and-a-mvc
++ Client-server Architectures – Full Stack Web Development for Beginners  https://ecampusontario.pressbooks.pub/webdev/chapter/client-server-architectures/
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers
++ Multitier architecture  https://en.wikipedia.org/wiki/Multitier_architecture

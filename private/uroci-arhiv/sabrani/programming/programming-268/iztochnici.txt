@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Stateful vs Stateless Architecture – Explained for Beginners  https://www.freecodecamp.org/news/stateful-vs-stateless-architectures-explained/
++ Load balancing (computing)  https://en.wikipedia.org/wiki/Load_balancing_%28computing%29
+- scale  https://en.wiktionary.org/wiki/scale
++ NGINX Load Balancer: Setup Guide with Examples [2027]  https://www.getpagespeed.com/server-setup/nginx/nginx-load-balancing
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

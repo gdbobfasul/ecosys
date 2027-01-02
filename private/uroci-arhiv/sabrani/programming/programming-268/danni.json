@@ -1,0 +1,74 @@
+{
+ "id": "programming-268",
+ "title": "Мащабиране",
+ "course": "programming",
+ "words": 949,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Stateful vs Stateless Architecture – Explained for Beginners",
+   "url": "https://www.freecodecamp.org/news/stateful-vs-stateless-architectures-explained/",
+   "used": true
+  },
+  {
+   "title": "Load balancing (computing)",
+   "url": "https://en.wikipedia.org/wiki/Load_balancing_%28computing%29",
+   "used": true
+  },
+  {
+   "title": "scale",
+   "url": "https://en.wiktionary.org/wiki/scale",
+   "used": false
+  },
+  {
+   "title": "NGINX Load Balancer: Setup Guide with Examples [2027]",
+   "url": "https://www.getpagespeed.com/server-setup/nginx/nginx-load-balancing",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "water-pipe",
+   "caption": "Тръба с вода, която илюстрира вертикалното мащабиране – увеличаване на диаметъра на същия канал.",
+   "search": "Piping",
+   "by": "Tomasz Zugaj",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kszta%C5%82tki_hydrauliczne.jpg"
+  },
+  {
+   "id": "multiple-hoses",
+   "caption": "Няколко отделни маркуча, подаващи вода едновременно, което символизира хоризонталното мащабиране чрез добавяне на нови възли.",
+   "search": "Garden hose",
+   "by": "Tomwsulcer",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Great_Swamp_Greenhouse_photos_coiled_watering_hose_close_in.JPG"
+  },
+  {
+   "id": "traffic-light",
+   "caption": "Светофар, който регулира потока на превозните средства, като аналогия на балансировката на натоварването.",
+   "search": "Traffic light",
+   "by": "わいはま",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+  },
+  {
+   "id": "server-rack",
+   "caption": "Редове със сървъри в машинно помещение, показващи физическата инфраструктура, която се разширява.",
+   "search": "Server room",
+   "by": "Eclipse55",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Datove_centrum_TCP.jpg"
+  }
+ ],
+ "sentences": []
+}

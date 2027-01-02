@@ -1,0 +1,220 @@
+{
+ "id": "programming-272-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: таблица, адреси, връзка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задачите вървят от лесна към по-трудна. Първо опитай, после отвори решението на следващия екран. За SQL задачите пусни отделна база за упражнения:"
+    },
+    {
+     "type": "code",
+     "text": "docker run --name practice-db -e POSTGRES_PASSWORD=secret -d postgres:17\ndocker exec practice-db pg_isready -h localhost -U postgres\ndocker exec -it practice-db psql -U postgres"
+    },
+    {
+     "type": "text",
+     "text": "Третата команда я пусни, след като втората покаже accepting connections. Заявките пиши в psql. Данните са на латиница, за да ги въвеждаш лесно в терминала."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Кино пази филми.\nНаправи таблица films: номер, задължително заглавие и продължителност в минути, по-голяма от нула. Добави един верен филм. После опитай да добавиш филм с 0 минути и прочети грешката.\nПодсказка: CHECK се пише след типа на колоната."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Приложение за рецепти.\nНапиши списък с API адреси за пет действия: всички рецепти, една рецепта, нова рецепта, промяна на заглавието, изтриване. За всяко дай метод, адрес и код на отговора при успех. Какъв код връщаш, ако рецептата липсва?\nПодсказка: адресът назовава нещото (recipes), а действието е в метода."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Ветеринарен кабинет.\nЕдин собственик има много животни, а всяко животно има точно един собственик. Направи таблиците owners и pets. Добави двама собственици и три животни. Напиши заявка, която показва колко животни има всеки. Накрая опитай да изтриеш собственик, който има животни.\nПодсказка: външният ключ стои в таблицата от страната „много“. За броенето ползвай COUNT и GROUP BY."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE films (\n    id      SERIAL PRIMARY KEY,\n    title   TEXT NOT NULL,\n    minutes INTEGER NOT NULL CHECK (minutes > 0)\n);\nINSERT INTO films (title, minutes) VALUES ('Robots', 91);\nINSERT INTO films (title, minutes) VALUES ('Empty', 0);\n\nERROR:  new row for relation \"films\" violates check constraint \"films_minutes_check\"\nDETAIL:  Failing row contains (2, Empty, 0)."
+    },
+    {
+     "type": "text",
+     "text": "NOT NULL и CHECK пазят различни неща. Само с CHECK празна продължителност би минала, защото проверка с NULL не отхвърля реда. Затова стоят и двете.\nЗадача 2:"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Метод",
+      "Адрес",
+      "При успех"
+     ],
+     "rows": [
+      [
+       "GET",
+       "/recipes",
+       "200"
+      ],
+      [
+       "GET",
+       "/recipes/{id}",
+       "200"
+      ],
+      [
+       "POST",
+       "/recipes",
+       "201"
+      ],
+      [
+       "PATCH",
+       "/recipes/{id}",
+       "200"
+      ],
+      [
+       "DELETE",
+       "/recipes/{id}",
+       "204"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "201 значи, че е създадено нещо ново. 204 значи успех без съдържание в отговора. Ако рецептата с този номер липсва, връщаш 404.\nЗадача 3:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE owners (id SERIAL PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE pets (\n    id       SERIAL PRIMARY KEY,\n    name     TEXT NOT NULL,\n    owner_id INTEGER NOT NULL REFERENCES owners(id)\n);\nINSERT INTO owners (name) VALUES ('Ana'), ('Boris');\nINSERT INTO pets (name, owner_id) VALUES ('Rex', 1), ('Tom', 1), ('Max', 2);\n\nSELECT o.name, COUNT(p.id) AS pets\nFROM owners o\nLEFT JOIN pets p ON p.owner_id = o.id\nGROUP BY o.id, o.name\nORDER BY o.name;"
+    },
+    {
+     "type": "code",
+     "text": " name  | pets\n-------+------\n Ana   |    2\n Boris |    1\n(2 rows)"
+    },
+    {
+     "type": "code",
+     "text": "DELETE FROM owners WHERE id = 1;\n\nERROR:  update or delete on table \"owners\" violates foreign key constraint \"pets_owner_id_fkey\" on table \"pets\"\nDETAIL:  Key (id)=(1) is still referenced from table \"pets\"."
+    },
+    {
+     "type": "text",
+     "text": "LEFT JOIN запазва и собственик без животни, с брой 0. Изтриването е отказано, за да не останат животни, които сочат към несъществуващ човек."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: много към много, JSON, compose",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Работилници в клуб.\nЕдин курсист се записва в много работилници и една работилница има много курсисти. Никой не може да се запише два пъти в една и съща. Направи нужните таблици, запиши двама души и покажи имената на записаните за Robotics.\nПодсказка: трябва трета, свързваща таблица. Първичният ѝ ключ може да е от две колони."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Договорка за JSON.\nВашият екип прави календар със събития. Frontend-ът праща title (непразен текст), starts_on (дата) и seats (цяло число над нула). Backend-ът връща същите полета плюс id. Напиши с FastAPI адресите POST /events и GET /events. Пази събитията в списък в паметта. Грешните данни трябва да се отхвърлят.\nПодсказка: два Pydantic модела, един за входа и един за изхода. Ограниченията се задават с Field."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Базата тръгва с таблиците.\nНов човек в екипа трябва с една команда да получи база с готова таблица products (id, name). Напиши compose.yaml и schema.sql в нова папка. Данните трябва да остават след спиране.\nПодсказка: образът postgres изпълнява файловете в /docker-entrypoint-initdb.d, когато базата се създава за първи път. За данните ползвай именуван том."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE students (id SERIAL PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE workshops (id SERIAL PRIMARY KEY, title TEXT NOT NULL);\nCREATE TABLE enrollments (\n    student_id  INTEGER NOT NULL REFERENCES students(id),\n    workshop_id INTEGER NOT NULL REFERENCES workshops(id),\n    PRIMARY KEY (student_id, workshop_id)\n);\nINSERT INTO students (name) VALUES ('Eva'), ('Niki');\nINSERT INTO workshops (title) VALUES ('Robotics'), ('Design');\nINSERT INTO enrollments VALUES (1, 1), (2, 1), (1, 2);\n\nSELECT s.name FROM enrollments e\nJOIN students s ON s.id = e.student_id\nJOIN workshops w ON w.id = e.workshop_id\nWHERE w.title = 'Robotics'\nORDER BY s.name;"
+    },
+    {
+     "type": "text",
+     "text": "Излизат Eva и Niki. Всеки ред в enrollments е едно записване. Повторен INSERT на (1, 1) дава грешка duplicate key за enrollments_pkey.\nЗадача 5: инсталирай с pip install \"fastapi[standard]\", запиши кода в main.py и пусни fastapi dev main.py."
+    },
+    {
+     "type": "code",
+     "text": "from datetime import date\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nevents = []\n\nclass EventIn(BaseModel):\n    title: str = Field(min_length=1)\n    starts_on: date\n    seats: int = Field(gt=0)\n\nclass EventOut(EventIn):\n    id: int\n\n@app.post(\"/events\", status_code=201, response_model=EventOut)\ndef create_event(event: EventIn):\n    saved = {\"id\": len(events) + 1, **event.model_dump()}\n    events.append(saved)\n    return saved\n\n@app.get(\"/events\", response_model=list[EventOut])\ndef list_events():\n    return events"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://127.0.0.1:8000/docs и прати първия JSON. Получаваш 201 и втория. Със seats равно на 0 получаваш 422 и съобщение Input should be greater than 0. Списъкът се губи при рестарт, в проекта на негово място стои PostgreSQL."
+    },
+    {
+     "type": "code",
+     "text": "{\"title\": \"LAN party\", \"starts_on\": \"2027-03-15\", \"seats\": 20}\n\n{\"title\": \"LAN party\", \"starts_on\": \"2027-03-15\", \"seats\": 20, \"id\": 1}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: първо schema.sql, после compose.yaml."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE products (id SERIAL PRIMARY KEY, name TEXT NOT NULL);"
+    },
+    {
+     "type": "code",
+     "text": "services:\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD: secret\n      POSTGRES_DB: shop\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql\nvolumes:\n  pgdata:"
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d\ndocker compose exec db psql -U postgres -d shop -c \"\\d products\""
+    },
+    {
+     "type": "text",
+     "text": "Втората команда показва колоните id и name. Ако базата още се създава, изчакай малко и опитай пак.\nЧеста грешка: променяш schema.sql, пускаш пак и таблицата си е старата. Томът вече има база и файлът се прескача. За пробни данни изпълни docker compose down -v и после docker compose up -d. Внимавай: -v изтрива тома с всички данни."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: схема, адреси, JSON",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде стои външният ключ при връзка едно към много?",
+       "a": "В таблицата от страната „много“. Например pets.owner_id сочи към owners.id."
+      },
+      {
+       "q": "Как се прави връзка много към много?",
+       "a": "С трета таблица, която има външен ключ към всяка от двете. Всеки неин ред свързва една двойка."
+      },
+      {
+       "q": "Защо правило се слага в базата, след като backend-ът проверява данните?",
+       "a": "Базата пази данните, откъдето и да дойдат: от грешка в кода, от скрипт или от ръчна заявка."
+      },
+      {
+       "q": "Какъв код връща успешно създаване и какъв липсващ запис?",
+       "a": "201 за създаване и 404 за липсващ запис."
+      },
+      {
+       "q": "Какво значи 422 във FastAPI?",
+       "a": "Данните в заявката не минават проверката, например липсва поле или числото е извън границите."
+      },
+      {
+       "q": "Кога се изпълняват файловете в /docker-entrypoint-initdb.d?",
+       "a": "Само когато папката с данни на PostgreSQL е празна, тоест при първото създаване на базата."
+      },
+      {
+       "q": "Какво записваш в docs/decisions.md?",
+       "a": "Какво е решено и защо. Например: „Записването е отделна таблица, защото връзката е много към много“."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Когато приключиш, можеш да махнеш контейнера за упражнения с docker rm -f practice-db. Командата изтрива и пробните таблици в него."
+    }
+   ]
+  }
+ ],
+ "task": "Библиотека с ръководства за клуба: всяко ръководство има един автор и може да има няколко етикета, а един етикет стои на много ръководства. Начертай таблиците, напиши ги в SQL с нужните ключове и изброй четири API адреса с метод и код при успех. Провери SQL-а в practice-db."
+}

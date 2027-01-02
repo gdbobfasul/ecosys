@@ -1,0 +1,6 @@
++ Scrum Board Examples: Physical & Online Boards  https://www.smartsheet.com/content/scrum-board-examples
++ Introduction to Software Engineering/Process/Agile Model  https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Process/Agile_Model
++ Scrum (project management)  https://en.wikipedia.org/wiki/Scrum_%28project_management%29
++ Stand Up Meeting: Format, 6 Steps, and Remote Tips [2026] • Asana  https://asana.com/resources/stand-up-meeting
++ Effective Daily Standups Best Practices | 2026  https://docs.gitscrum.com/en/best-practices/effective-daily-standups
+- sprint  https://en.wiktionary.org/wiki/sprint

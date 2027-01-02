@@ -1,0 +1,6 @@
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Software project management  https://en.wikipedia.org/wiki/Software_project_management
++ Docker Compose Nodejs and Postgres example - BezKoder  https://www.bezkoder.com/docker-compose-nodejs-postgres/
++ Introduction to Software Engineering/Project Management  https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Project_Management
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers
++ Agile software development  https://en.wikipedia.org/wiki/Agile_software_development

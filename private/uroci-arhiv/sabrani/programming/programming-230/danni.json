@@ -1,0 +1,66 @@
+{
+ "id": "programming-230",
+ "title": "Проект 5: frontend",
+ "course": "programming",
+ "words": 1395,
+ "why": "",
+ "sources": [
+  {
+   "title": "Using HTML form validation and the Constraint Validation API - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation",
+   "used": true
+  },
+  {
+   "title": "Problem with protected routes, context API and firebase user authentication request",
+   "url": "https://stackoverflow.com/questions/54586180/problem-with-protected-routes-context-api-and-firebase-user-authentication-requ",
+   "used": true
+  },
+  {
+   "title": "Custom React Form Validation: Tips, Tricks, and Code Examples | Relia Software",
+   "url": "https://reliasoftware.com/blog/react-form-validation",
+   "used": true
+  },
+  {
+   "title": "Protected Routes and Authentication with React Router",
+   "url": "https://fireship.dev/react-router-protected-routes-authentication",
+   "used": true
+  },
+  {
+   "title": "HTML form",
+   "url": "https://en.wikipedia.org/wiki/HTML_form",
+   "used": false
+  },
+  {
+   "title": "Master Form Validation in React: Proven Patterns & Tips",
+   "url": "https://codewolfy.com/mastering-form-validation-in-react-best-practices-examples/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "padlock",
+   "caption": "Катинар, който символизира защитените страници и необходимостта от ключ (токен) за достъп.",
+   "search": "Padlock",
+   "by": "Togaboy ( talk ) ( Uploads )",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Bilock.JPG"
+  },
+  {
+   "id": "signpost",
+   "caption": "Пътни указатели, които илюстрират ролята на React Router при насочването към различни страници.",
+   "search": "Signpost",
+   "by": "Vassia Atanassova - Spiritia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:BG-road-sign-mistake.jpg"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Клипборд с чеклист, представляващ процесите на валидация и проверка на данните преди изпращане.",
+   "search": "Clipboard",
+   "by": "Shawn from Airdrie, Canada",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nav_Log_(4869722785).jpg"
+  }
+ ],
+ "sentences": []
+}

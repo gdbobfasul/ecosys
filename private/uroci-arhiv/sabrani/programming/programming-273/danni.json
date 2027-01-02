@@ -1,0 +1,66 @@
+{
+ "id": "programming-273",
+ "title": "Спринт 1: планиране",
+ "course": "programming",
+ "words": 1300,
+ "why": "",
+ "sources": [
+  {
+   "title": "Scrum Board Examples: Physical & Online Boards",
+   "url": "https://www.smartsheet.com/content/scrum-board-examples",
+   "used": true
+  },
+  {
+   "title": "Introduction to Software Engineering/Process/Agile Model",
+   "url": "https://en.wikibooks.org/wiki/Introduction_to_Software_Engineering/Process/Agile_Model",
+   "used": true
+  },
+  {
+   "title": "Scrum (project management)",
+   "url": "https://en.wikipedia.org/wiki/Scrum_%28project_management%29",
+   "used": true
+  },
+  {
+   "title": "Stand Up Meeting: Format, 6 Steps, and Remote Tips [2026] • Asana",
+   "url": "https://asana.com/resources/stand-up-meeting",
+   "used": true
+  },
+  {
+   "title": "Effective Daily Standups Best Practices | 2026",
+   "url": "https://docs.gitscrum.com/en/best-practices/effective-daily-standups",
+   "used": true
+  },
+  {
+   "title": "sprint",
+   "url": "https://en.wiktionary.org/wiki/sprint",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "sticky-notes",
+   "caption": "Цветни стикери, които отговарят на отделните задачи или истории в екипа.",
+   "search": "Sticky note",
+   "by": "New editing editor",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wall_of_sticky_note_are_seen_in_cafe.png"
+  },
+  {
+   "id": "timer",
+   "caption": "Кулинарен таймер, символизиращ ограничението от 15 минути за ежедневните срещи.",
+   "search": "Kitchen timer",
+   "by": "Carnby",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Egg_timer_digital.jpg"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Клипборд с отпечатан план, показващ как се фиксира отговорността за конкретни задачи.",
+   "search": "Clipboard",
+   "by": "Shawn from Airdrie, Canada",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nav_Log_(4869722785).jpg"
+  }
+ ],
+ "sentences": []
+}

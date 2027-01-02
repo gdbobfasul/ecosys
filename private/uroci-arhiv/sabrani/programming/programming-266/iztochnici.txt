@@ -1,0 +1,6 @@
++ What is the difference between functional and non-functional requirements?  https://stackoverflow.com/questions/16475979/what-is-the-difference-between-functional-and-non-functional-requirements
++ System Design Interview Questions (Beginner to Advanced) | DataCamp  https://www.datacamp.com/blog/system-design-interview-questions
++ Functional vs Non-Functional Requirements: Examples  https://www.simpliaxis.com/resources/functional-and-non-functional-requirements
++ Functional vs Non-Functional Requirements: 20 Examples  https://reqi.io/articles/functional-and-non-functional-requirements
++ Scalability  https://en.wikipedia.org/wiki/Scalability
++ Functional vs Non-Functional Requirements: 15 Examples  https://ardura.consulting/blog/functional-nonfunctional-requirements-examples/

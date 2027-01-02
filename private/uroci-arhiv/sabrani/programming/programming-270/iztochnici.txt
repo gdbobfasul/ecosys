@@ -1,0 +1,6 @@
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Software Development Team Structure: A 2026 Guide | YuSMP  https://yusmpgroup.com/blog/software-development-team-structure
++ Software Dev Team 2026: Structure, Roles and Best Practices  https://mismo.team/software-dev-team-structure-roles-best-practices/
++ How to adapt agile to different companies? An MBA thesis  https://stackoverflow.com/questions/869324/how-to-adapt-agile-to-different-companies-an-mba-thesis
++ sprint  https://en.wiktionary.org/wiki/sprint
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers

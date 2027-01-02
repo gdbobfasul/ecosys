@@ -1,0 +1,66 @@
+{
+ "id": "programming-275",
+ "title": "Анализ на данни с pandas",
+ "course": "programming",
+ "words": 919,
+ "why": "",
+ "sources": [
+  {
+   "title": "Error in Reading a csv file in pandas[CParserError: Error tokenizing data. C error: Buffer overflow caught - possible malformed input file.]",
+   "url": "https://stackoverflow.com/questions/33998740/error-in-reading-a-csv-file-in-pandascparsererror-error-tokenizing-data-c-err",
+   "used": false
+  },
+  {
+   "title": "Pandas (software)",
+   "url": "https://en.wikipedia.org/wiki/Pandas_%28software%29",
+   "used": true
+  },
+  {
+   "title": "Python pandas Tutorial for Beginners (Updated for pandas 3) | DataCamp",
+   "url": "https://www.datacamp.com/tutorial/pandas",
+   "used": true
+  },
+  {
+   "title": "Pandas Tutorial",
+   "url": "https://www.w3schools.com/python/pandas/default.asp",
+   "used": true
+  },
+  {
+   "title": "Medium",
+   "url": "https://python.plainenglish.io/difference-between-array-list-series-and-dataframe-in-python-the-ultimate-guide-6e2448cd6398",
+   "used": false
+  },
+  {
+   "title": "Encoding Error in Panda read_csv",
+   "url": "https://stackoverflow.com/questions/30462807/encoding-error-in-panda-read-csv",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ledger-book",
+   "caption": "Традиционна счетоводствена книга с редове и колони, която визуализира структурата на таблица.",
+   "search": "Ledger (accounting)",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Hauptbuch_Hochstetter_vor_1828.jpg"
+  },
+  {
+   "id": "spreadsheet-paper",
+   "caption": "Квадратна хартия, която наподобява клетките в електронна таблица или DataFrame.",
+   "search": "Graph paper",
+   "by": "Mikus",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Graph-paper-10sqsm-5sqin-4sqin.jpg"
+  },
+  {
+   "id": "filing-cabinet",
+   "caption": "Архивен шкаф с папки, символизиращ организирането и сортирането на големи масиви от данни.",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  }
+ ],
+ "sentences": []
+}

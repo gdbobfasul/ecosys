@@ -1,0 +1,6 @@
++ Array (data structure)  https://en.wikipedia.org/wiki/Array_%28data_structure%29
+- Implementing Java Pivot table using Streams  https://stackoverflow.com/questions/32556315/implementing-java-pivot-table-using-streams
+- average  https://en.wiktionary.org/wiki/average
++ Java Programming/Understanding a Java Program  https://en.wikibooks.org/wiki/Java_Programming/Understanding_a_Java_Program
+- List vs. ArrayList in Java | Baeldung  https://www.baeldung.com/java-list-vs-arraylist
++ Method (computer programming)  https://en.wikipedia.org/wiki/Method_%28computer_programming%29

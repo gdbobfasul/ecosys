@@ -1,0 +1,58 @@
+{
+ "id": "programming-236",
+ "title": "Java: типове, условия и цикли",
+ "course": "programming",
+ "words": 879,
+ "why": "",
+ "sources": [
+  {
+   "title": "JavaScript reference - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference",
+   "used": false
+  },
+  {
+   "title": "Difference between for loop and for-each loop in Java",
+   "url": "https://beginnersbook.com/2024/06/difference-between-for-loop-and-for-each-loop-in-java/",
+   "used": true
+  },
+  {
+   "title": "Java (programming language)",
+   "url": "https://en.wikipedia.org/wiki/Java_%28programming_language%29",
+   "used": true
+  },
+  {
+   "title": "Java",
+   "url": "https://bg.wikipedia.org/wiki/Java",
+   "used": true
+  },
+  {
+   "title": "if...else - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else",
+   "used": false
+  },
+  {
+   "title": "Outline of the Java programming language",
+   "url": "https://en.wikipedia.org/wiki/Outline_of_the_Java_programming_language",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "traffic-light",
+   "caption": "Светофар, който илюстрира логиката на if-else условията (красно/зелено).",
+   "search": "Traffic light",
+   "by": "わいはま",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_signal_aokibashi.jpg"
+  },
+  {
+   "id": "conveyor-belt",
+   "caption": "Транспонтерна лента, която визуализира последователното изпълнение на цикли.",
+   "search": "Conveyor belt",
+   "by": "Visitor7",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sushiland.jpg"
+  }
+ ],
+ "sentences": []
+}
