@@ -30,7 +30,7 @@
     },
     {
      "type": "text",
-     "text": "Разгледай конкретния проблем с несъответствие на имената. Сървърът изпраща JSON обект с ключ \"bookTitle\", а в твоя Kotlin клас полето се казва \"title\". Ако не използваш анотацията @SerializedName, Gson по подразбиране търси ключ \"title\" в JSON-а. Тъй като го няма, стойността остава null. В Kotlin, ако полето е от тип String (non-null), това води до NullPointerException при първото опитване да прочетеш book.title. Ако полето е String? (nullable), ще получиш null, което също е грешка за логиката ти.\n\nЕто как изглежда грешният код и резултатът. JSON-ът е {\"id\": 1, \"bookTitle\": \"Котка\"}. Класът е data class Book(val id: Int, val title: String). При десериализация, book.id е 1, а book.title е null. Ако напишеш println(book.title), екранът ще покаже null. Ако опиташ да извикаш book.title.length, приложението ще се счупи с NullPointerException. Това е типична грешка за начинаещи, защото компилаторът не знае за JSON-а и не те предупреждава.\n\nРешението е да добавиш @SerializedName(\"bookTitle\") пред полето title. Сега Gson знае, че трябва да търси ключа \"bookTitle\" в JSON-а и да сложи стойността му в полето title. Резултатът е book.title = \"Котка\". Това е критично за стабилността на приложението. Винаги проверявай имената на ключовете в документацията на API-то и ги съпоставяй с имената на полетата в твоите класове.",
+     "text": "Разгледай конкретния проблем с несъответствие на имената. Сървърът изпраща JSON обект с ключ \"bookTitle\", а в твоя Kotlin клас полето се казва \"title\". Ако не използваш анотацията @SerializedName, Gson по подразбиране търси ключ \"title\" в JSON-а. Тъй като го няма, стойността остава null. В Kotlin, ако полето е от тип String (non-null), това води до NullPointerException, когато извикаш метод или свойство върху book.title. Ако полето е String? (nullable), ще получиш null, което също е грешка за логиката ти.\n\nЕто как изглежда грешният код и резултатът. JSON-ът е {\"id\": 1, \"bookTitle\": \"Котка\"}. Класът е data class Book(val id: Int, val title: String). При десериализация, book.id е 1, а book.title е null. Ако напишеш println(book.title), екранът ще покаже null. Ако опиташ да извикаш book.title.length, приложението ще се счупи с NullPointerException. Това е типична грешка за начинаещи, защото компилаторът не знае за JSON-а и не те предупреждава.\n\nРешението е да добавиш @SerializedName(\"bookTitle\") пред полето title. Сега Gson знае, че трябва да търси ключа \"bookTitle\" в JSON-а и да сложи стойността му в полето title. Резултатът е book.title = \"Котка\". Това е критично за стабилността на приложението. Винаги проверявай имената на ключовете в документацията на API-то и ги съпоставяй с имената на полетата в твоите класове.",
      "more": 2
     },
     {
@@ -51,7 +51,7 @@
       },
       {
        "q": "Какво става, ако полето в JSON отговора се казва title, а в твоя Kotlin клас го наречеш name?",
-       "a": "Библиотеката за десериализация (като Gson) няма да намери съвпадение между името в JSON и името в класа. Полето title в обекта Book ще остане с начална стойност (null или 0), вместо да съдържа стойността от сървъра."
+       "a": "Библиотеката за десериализация (като Gson) няма да намери съвпадение между името в JSON и името в класа. Полето name в обекта Book ще остане с начална стойност (null или 0), вместо да съдържа стойността от сървъра."
       }
      ]
     },
@@ -60,7 +60,7 @@
      "items": [
       {
        "q": "Какво се случва, ако JSON ключът е \"bookTitle\", а Kotlin полето е \"title\" без @SerializedName?",
-       "a": "Gson не намира съвпадение и полето title остава null. При достъп до него в non-null String, хвърля се NullPointerException."
+       "a": "Gson не намира съвпадение и полето title остава null. При извикване на метод върху него (например title.length) се хвърля NullPointerException."
       }
      ],
      "more": 2
@@ -170,7 +170,7 @@
     },
     {
      "type": "text",
-     "text": "Погледни внимателно как се сглобява пълният адрес на заявката. Това е мястото, където най-често се губи връзката със сървъра. В кода, който видя по-горе, базовият URL е https://api.example.com/. В анотацията пише @GET(\"books\"). Когато Retrofit изпрати заявката, той просто конкатенира (слепва) тези две части. Резултатът е https://api.example.com/books. Това работи перфектно, защото в края на базовия адрес има наклонена черта.\n\nСега си представяй, че си забравил тази черта. Базовият URL става https://api.example.com. Пътят в анотацията остава books. Retrofit пак ги слива, но този път без разделител. Получава се https://api.example.combooks. Сървърът получава този адрес и търси ресурс с име books, но го намира в корена на домейна, а не в подпапката. Обикновено връща статус код 404 Not Found. На екрана виждаш грешка, но причината не е в мрежата, а в начина, по който си сглобил адреса.\n\nВторият критичен момент е конверторът. В кода добавяме .addConverterFactory(GsonConverterFactory.create()). Ако махнеш този ред, Retrofit все още ще изпрати заявката и ще получи отговора. Но отговорът е суров текст (String), а функцията ти връща List<Book>. Retrofit няма инструмент да превърне текста в обекти. Той ще хвърли изключение от тип IllegalArgumentException или подобно, защото не знае как да десериализира JSON-а. Трябва да имаш ясен механизъм за превръщане на данните в обекти, преди да ги подадеш на кода си.",
+     "text": "Погледни внимателно как се сглобява пълният адрес на заявката. Това е мястото, където най-често се губи връзката със сървъра. В кода, който видя по-горе, базовият URL е https://api.example.com/. В анотацията пише @GET(\"books\"). Когато Retrofit изпрати заявката, той просто конкатенира (слепва) тези две части. Резултатът е https://api.example.com/books. Това работи перфектно, защото в края на базовия адрес има наклонена черта.\n\nСега си представяй, че си забравил тази черта. Базовият URL става https://api.example.com. Пътят в анотацията остава books. Тук обаче OkHttp сам добавя / след домейна и адресът пак е https://api.example.com/books. Проблем има при базов URL с път, например https://api.example.com/v1: тогава baseUrl() хвърля IllegalArgumentException. На екрана виждаш грешка, но причината не е в мрежата, а в начина, по който си сглобил адреса.\n\nВторият критичен момент е конверторът. В кода добавяме .addConverterFactory(GsonConverterFactory.create()). Ако махнеш този ред, Retrofit изобщо няма да изпрати заявката: още при извикването на функцията търси конвертор за List<Book>. Retrofit няма инструмент да превърне текста в обекти. Той ще хвърли изключение от тип IllegalArgumentException или подобно, защото не знае как да десериализира JSON-а. Трябва да имаш ясен механизъм за превръщане на данните в обекти, преди да ги подадеш на кода си.",
      "more": 2
     },
     {
@@ -180,7 +180,7 @@
     },
     {
      "type": "text",
-     "text": "Ако пуснеш приложението с горния код и извикаш api.books(), Retrofit ще опита да стигне до https://api.example.combooks. Това е валиден URL, но сървърът вероятно няма да го разпознае като списък с книги. Ще получиш грешка. Оправянето е едно: добави / в края на константата BASE_URL. Сега адресът става https://api.example.com/books. Сървърът го разпознава и връща JSON. Gson го превръща в списък от обекти Book. Всичко работи.\n\nПровери още веднъж реда с addConverterFactory. Без него, дори с правилния URL, ще получиш грешка при опит да прочетеш данните. Конверторът е мостът между суровия текст и твоята програма. Не го пропускай.",
+     "text": "Ако пуснеш приложението с горния код и извикаш api.books(), Retrofit пак ще стигне до https://api.example.com/books, защото към домейн без път наклонената черта се добавя автоматично. Оправянето е едно: добави / в края на константата BASE_URL. Сега адресът става https://api.example.com/books. Сървърът го разпознава и връща JSON. Gson го превръща в списък от обекти Book. Всичко работи.\n\nПровери още веднъж реда с addConverterFactory. Без него, дори с правилния URL, ще получиш грешка при опит да прочетеш данните. Конверторът е мостът между суровия текст и твоята програма. Не го пропускай.",
      "more": 2
     }
    ]
@@ -206,11 +206,11 @@
     },
     {
      "type": "text",
-     "text": "Какво точно се случва тук? Когато напишеш @GET(\"books\"), Retrofit знае, че трябва да добави този път към базовия URL. Ако базовият URL е https://api.example.com/, пълният адрес става https://api.example.com/books. Ако забравиш да сложиш наклонена черта в края на базовия URL, пътят може да се слее грешно. Например, ако базовият URL е https://api.example.com и пътят е books, адресът става https://api.example.combooks, което е грешно. Затова винаги проверявай, че базовият URL завършва с /.\n\nАнотацията @GET е само един от многото. Ако искаш да изпращаш данни, ще използваш @POST. Ако искаш да вземеш конкретна книга по ID, ще използваш @GET(\"books/{id}\") и ще добавиш параметър с @Path(\"id\"). Но за сега се фокусираме върху прост списък.\n\nВажно е да разбереш, че интерфейсът не съдържа логика. Той е само декларация. Логиката за изпращане на заявката е скрита вътре в Retrofit. Ние просто казваме „искам данни от този адрес“ и „връхни ги като този клас“."
+     "text": "Какво точно се случва тук? Когато напишеш @GET(\"books\"), Retrofit знае, че трябва да добави този път към базовия URL. Ако базовият URL е https://api.example.com/, пълният адрес става https://api.example.com/books. Ако забравиш да сложиш наклонена черта в края на базовия URL, при базов URL с път Retrofit хвърля IllegalArgumentException. Например, ако базовият URL е https://api.example.com и пътят е books, адресът пак става https://api.example.com/books, защото към домейн без път / се добавя автоматично. Затова винаги проверявай, че базовият URL завършва с /.\n\nАнотацията @GET е само един от многото. Ако искаш да изпращаш данни, ще използваш @POST. Ако искаш да вземеш конкретна книга по ID, ще използваш @GET(\"books/{id}\") и ще добавиш параметър с @Path(\"id\"). Но за сега се фокусираме върху прост списък.\n\nВажно е да разбереш, че интерфейсът не съдържа логика. Той е само декларация. Логиката за изпращане на заявката е скрита вътре в Retrofit. Ние просто казваме „искам данни от този адрес“ и „връхни ги като този клас“."
     },
     {
      "type": "text",
-     "text": "Разгледай внимателно анотацията @Path. Тя е мостът между статичния текст в URL-а и динамичните данни, които имаш в променливите. Когато дефинираш @GET(\"books/{id}\"), Retrofit очаква да намери параметър с име id в сигнатурата на функцията. Ако извикаш bookById(5), библиотеката замества текста {id} с числото 5 и изпраща заявка към /books/5. Това е стандартният начин за работа с ресурси, които имат уникален идентификатор.\n\nЧеста грешка тук е несъответствието между името в анотацията и името на параметъра. Ако в @Path напишеш \"id\", а параметърът се казва bookId, Retrofit няма да направи връзката. Заявката ще отиде към /books/{id}, като буквално ще изпрати текста {id}, вместо стойността. Сървърът ще върне 404 Not Found, защото търси книга с име \"{id}\". Провери винаги, че имената съвпадат точно, буква по буква.\n\nДруг проблем е типът на данните. Ако id е Int, а в URL-а очакваш String, или обратно, може да има проблеми при форматиране. Но най-критичното е логиката. Ако искаш да вземеш книга по заглавие, не използвай @Path за целия текст, ако той съдържа специални символи като & или ?. По-добре е да използваш @Query за филтриране, но за сега се придържай към ID-та, които са числа или прости низове без интервали.",
+     "text": "Разгледай внимателно анотацията @Path. Тя е мостът между статичния текст в URL-а и динамичните данни, които имаш в променливите. Когато дефинираш @GET(\"books/{id}\"), Retrofit очаква да намери параметър с анотация @Path(\"id\") в сигнатурата на функцията. Ако извикаш bookById(5), библиотеката замества текста {id} с числото 5 и изпраща заявка към /books/5. Това е стандартният начин за работа с ресурси, които имат уникален идентификатор.\n\nЧеста грешка тук е несъответствието между името в анотацията и името на параметъра. Ако в пътя пише {id}, а анотацията е @Path(\"bookId\"), Retrofit хвърля IllegalArgumentException и не изпраща заявка. До сървъра не стига нищо, затова отговор от него няма. Провери винаги, че имената съвпадат точно, буква по буква.\n\nДруг проблем е типът на данните. Ако id е Int, а в URL-а очакваш String, или обратно, може да има проблеми при форматиране. Но най-критичното е логиката. Ако искаш да вземеш книга по заглавие, не използвай @Path за целия текст, ако той съдържа специални символи като & или ?. По-добре е да използваш @Query за филтриране, но за сега се придържай към ID-та, които са числа или прости низове без интервали.",
      "more": 2
     },
     {
@@ -234,7 +234,7 @@
     },
     {
      "type": "text",
-     "text": "За да създадем клиента, ни трябват две неща: базовият URL на сървъра и конвертор за JSON. Базовият URL е кореновият адрес, например https://api.example.com/. Винаги трябва да завършва с наклонена черта /, ако след него добавяме относителни пътища като books. Ако липсва чертата, адресът може да се склее грешно. Конверторът е необходим, защото сървърът връща текст във формат JSON, а ние искаме Kotlin обекти. Gson е стандартната библиотека за това. Тя чете JSON и автоматично попълва полетата на нашите data класове."
+     "text": "За да създадем клиента, ни трябват две неща: базовият URL на сървъра и конвертор за JSON. Базовият URL е кореновият адрес, например https://api.example.com/. Винаги трябва да завършва с наклонена черта /, ако след него добавяме относителни пътища като books. Ако базовият URL има път и чертата липсва, Retrofit хвърля IllegalArgumentException. Конверторът е необходим, защото сървърът връща текст във формат JSON, а ние искаме Kotlin обекти. Gson е стандартната библиотека за това. Тя чете JSON и автоматично попълва полетата на нашите data класове."
     },
     {
      "type": "code",
@@ -246,7 +246,7 @@
     },
     {
      "type": "text",
-     "text": "Вътре в lazy блока използваме Retrofit.Builder(). Това е конструкторът за построяване на клиента. Методът baseUrl(BASE_URL) задава адреса. Методът addConverterFactory(GsonConverterFactory.create()) регистрира Gson като инструмент за превръщане на JSON в обекти. Без този ред Retrofit не би знаел как да обработи отговора и би върнал суров текст или би хвърлил изключение. Накрая build() създава инстанцията на Retrofit, а create(Api::class.java) връща обект, който имплементира нашия интерфейс Api. Сега api.books() вече е реална функция, която изпраща HTTP GET заявка."
+     "text": "Вътре в lazy блока използваме Retrofit.Builder(). Това е конструкторът за построяване на клиента. Методът baseUrl(BASE_URL) задава адреса. Методът addConverterFactory(GsonConverterFactory.create()) регистрира Gson като инструмент за превръщане на JSON в обекти. Без този ред Retrofit не би знаел как да обработи отговора и би хвърлил изключение. Накрая build() създава инстанцията на Retrofit, а create(Api::class.java) връща обект, който имплементира нашия интерфейс Api. Сега api.books() вече е реална функция, която изпраща HTTP GET заявка."
     },
     {
      "type": "bullets",
@@ -286,7 +286,7 @@
     },
     {
      "type": "text",
-     "text": "Най-честата грешка при конфигуриране на Retrofit клиент е неправилното задаване на базовия URL. Ако напишеш baseUrl(\"https://api.example.com\") без наклонена черта в края, Retrofit ще опита да слее този адрес с пътя от анотацията. Например, ако анотацията е @GET(\"books\"), пълният адрес става https://api.example.combooks. Това води до грешка 404 Not Found, защото сървърът не разпознава такъв път. Провери винаги дали константата BASE_URL завършва с /. Ако липсва, добави я. Това е проста, но критична стъпка.\n\nВторият проблем е забравянето на GsonConverterFactory. Без него Retrofit не знае как да превърне JSON текста в Kotlin обекти. Той ще върне суров текст или ще хвърли изключение, ако очакваш обект. Винаги добавяй .addConverterFactory(GsonConverterFactory.create()) във веригата на Builder-а. Ако пропуснеш този ред, кодът ще компилира, но при изпълнение ще падне с грешка за конвертиране.\n\nТретият момент е използването на by lazy. Ако не използваш lazy, клиентът се създава веднага при стартиране на приложението, дори ако не е необходим. Това консумира памет и време. С lazy, създаването се отлага до първото достъпване на api. Това е по-ефективно. Провери дали имаш by lazy след декларацията на свойството api. Ако го няма, добави го. Това гарантира, че ресурсите се използват само когато са нужни.",
+     "text": "Най-честата грешка при конфигуриране на Retrofit клиент е неправилното задаване на базовия URL. Ако напишеш baseUrl(\"https://api.example.com\") без наклонена черта в края, OkHttp сам добавя / след домейна. Например, ако анотацията е @GET(\"books\"), пълният адрес пак е https://api.example.com/books. Проблем има само при базов URL с път без /: тогава baseUrl() хвърля IllegalArgumentException. Провери винаги дали константата BASE_URL завършва с /. Ако липсва, добави я. Това е проста, но критична стъпка.\n\nВторият проблем е забравянето на GsonConverterFactory. Без него Retrofit не знае как да превърне JSON текста в Kotlin обекти. Той ще хвърли изключение, ако очакваш обект. Винаги добавяй .addConverterFactory(GsonConverterFactory.create()) във веригата на Builder-а. Ако пропуснеш този ред, кодът ще компилира, но при изпълнение ще падне с грешка за конвертиране.\n\nТретият момент е използването на by lazy. Ако не използваш lazy, клиентът се създава веднага при стартиране на приложението, дори ако не е необходим. Това консумира памет и време. С lazy, създаването се отлага до първото достъпване на api. Това е по-ефективно. Провери дали имаш by lazy след декларацията на свойството api. Ако го няма, добави го. Това гарантира, че ресурсите се използват само когато са нужни.",
      "more": 2
     },
     {
@@ -299,7 +299,7 @@
      "items": [
       {
        "q": "Какво ще се случи, ако базовият URL не завършва с наклонена черта, а анотацията е @GET(\"books\")?",
-       "a": "Пълният адрес ще стане https://api.example.combooks, което е грешка. Сървърът ще върне 404 Not Found, защото не намира такъв ресурс."
+       "a": "За https://api.example.com адресът пак е https://api.example.com/books. При базов URL с път без / baseUrl() хвърля IllegalArgumentException."
       }
      ],
      "more": 2
@@ -333,7 +333,7 @@
     },
     {
      "type": "code",
-     "text": "object RetrofitClient {\n    private const val BASE_URL = \"https://jsonplaceholder.typicode.com/\"\n    \n    val api: BookApi by lazy {\n        Retrofit.Builder()\n            .baseUrl(BASE_URL)\n            .addConverterFactory(GsonConverterFactory.create())\n            .build()\n            .create(BookApi::class.java)\n    }\n}"
+     "text": "object RetrofitClient {\n    private const val BASE_URL = \"https://api.example.com/\"\n    \n    val api: BookApi by lazy {\n        Retrofit.Builder()\n            .baseUrl(BASE_URL)\n            .addConverterFactory(GsonConverterFactory.create())\n            .build()\n            .create(BookApi::class.java)\n    }\n}"
     },
     {
      "type": "text",
@@ -345,7 +345,7 @@
     },
     {
      "type": "code",
-     "text": "@Composable\nfun BookListScreen(viewModel: BookViewModel = viewModel()) {\n    val state by viewModel.state.collectAsState()\n    \n    when (val current = state) {\n        is State.Loading -> Text(\"Зареждане...\")\n        is State.Success -> {\n            LazyColumn {\n                items(current.books) { book ->\n                    Text(book.title)\n                }\n            }\n        }\n        is State.Error -> Text(\"Грешка: ${current.message}\")\n    }\n}"
+     "text": "@Composable\nfun BookListScreen(viewModel: BookViewModel = viewModel()) {\n    val state by viewModel.state.collectAsState()\n    LaunchedEffect(Unit) { viewModel.loadBooks() }\n    \n    when (val current = state) {\n        is State.Loading -> Text(\"Зареждане...\")\n        is State.Success -> {\n            LazyColumn {\n                items(current.books) { book ->\n                    Text(book.title)\n                }\n            }\n        }\n        is State.Error -> Text(\"Грешка: ${current.message}\")\n    }\n}"
     },
     {
      "type": "text",
@@ -391,7 +391,7 @@
     },
     {
      "type": "code",
-     "text": "class MainViewModel : ViewModel() {\n    private val api = RetrofitClient.api\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message)\n            }\n        }\n    }\n}"
+     "text": "class MainViewModel : ViewModel() {\n    private val api = RetrofitClient.api\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message ?: \"Мрежова грешка\")\n            }\n        }\n    }\n}"
     },
     {
      "type": "text",
@@ -416,7 +416,7 @@
     },
     {
      "type": "code",
-     "text": "class MainViewModel : ViewModel() {\n    private val api = RetrofitClient.api\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message)\n            }\n        }\n    }\n}",
+     "text": "class MainViewModel : ViewModel() {\n    private val api = RetrofitClient.api\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message ?: \"Мрежова грешка\")\n            }\n        }\n    }\n}",
      "more": 2
     },
     {
@@ -472,7 +472,7 @@
      "items": [
       "HttpException се хвърля при HTTP статусни кодове извън обхвата 200-299.",
       "IOException се хвърля при проблеми с мрежата или таймаут.",
-      "Винаги улавяй HttpException преди IOException, защото е по-специфичен.",
+      "Улавяй HttpException отделно от IOException; редът им няма значение, защото не се наследяват.",
       "Използвай e.code() за да провериш конкретния HTTP статусен код.",
       "Показвай смислени съобщения за всеки тип грешка, вместо общо \"Грешка\"."
      ],
@@ -531,12 +531,12 @@
     },
     {
      "type": "code",
-     "text": "@Composable\nfun BooksScreen(viewModel: BooksViewModel = viewModel()) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n\n    LaunchedEffect(Unit) {\n        viewModel.loadBooks()\n    }\n\n    when (state) {\n        is BooksState.Loading -> CircularProgressIndicator()\n        is BooksState.Success -> {\n            LazyColumn {\n                items(state.books) { book ->\n                    Text(book.title)\n                }\n            }\n        }\n        is BooksState.Error -> Text(state.message)\n    }\n}",
+     "text": "@Composable\nfun BooksScreen(viewModel: BooksViewModel = viewModel()) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n\n    LaunchedEffect(Unit) {\n        viewModel.loadBooks()\n    }\n\n    when (val state = state) {\n        is BooksState.Loading -> CircularProgressIndicator()\n        is BooksState.Success -> {\n            LazyColumn {\n                items(state.books) { book ->\n                    Text(book.title)\n                }\n            }\n        }\n        is BooksState.Error -> Text(state.message)\n    }\n}",
      "more": 2
     },
     {
      "type": "code",
-     "text": "@Composable\nfun BooksScreen(viewModel: BooksViewModel = viewModel()) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n    var refreshTrigger by remember { mutableIntStateOf(0) }\n\n    LaunchedEffect(refreshTrigger) {\n        viewModel.loadBooks()\n    }\n\n    when (state) {\n        is BooksState.Loading -> CircularProgressIndicator()\n        is BooksState.Success -> LazyColumn { items(state.books) { Text(it.title) } }\n        is BooksState.Error -> Column {\n            Text(state.message)\n            Button(onClick = { refreshTrigger++ }) { Text(\"Опитай отново\") }\n        }\n    }\n}",
+     "text": "@Composable\nfun BooksScreen(viewModel: BooksViewModel = viewModel()) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n    var refreshTrigger by remember { mutableIntStateOf(0) }\n\n    LaunchedEffect(refreshTrigger) {\n        viewModel.loadBooks()\n    }\n\n    when (val state = state) {\n        is BooksState.Loading -> CircularProgressIndicator()\n        is BooksState.Success -> LazyColumn { items(state.books) { Text(it.title) } }\n        is BooksState.Error -> Column {\n            Text(state.message)\n            Button(onClick = { refreshTrigger++ }) { Text(\"Опитай отново\") }\n        }\n    }\n}",
      "more": 2
     },
     {
@@ -566,7 +566,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Когато приложението ти опита да изтегли данни от интернет, най-честата причина за провал не е лош код, а липса на разрешение. Android е строга система: тя не позволява на приложение да използва мрежата, ако не е изрично поискано. Ако забравиш да добавиш разрешенията в AndroidManifest.xml, заявката ще се провали мълчаливо или ще хвърли изключение, което може да не видиш веднага. Това е първата и най-критична грешка.\n\nВторият проблем е изпълнението на мрежови операции в главния поток (UI поток). Android забранява блокиращи операции в главния поток, за да не замразява интерфейса. Ако опиташ да извикаш синхронна HTTP заявка директно във функцията onClick или в Compose екрана, ще получиш NetworkOnMainThreadException. Това изключение крашва приложението, ако не е уловено. Решението е винаги да използваш корутини с viewModelScope.launch или да работиш в отделен поток.\n\nТретият често срещан проблем е несъответствието между JSON структурата и Kotlin класа. Ако сървърът изпраща поле с име user_name, а в твоя data class имаш userName, Gson по подразбиране може да не направи връзката, освен ако не си конфигурирал правилно конвертора или не си използвал анотации. Резултатът е, че полето в обекта ти ще бъде null или 0, въпреки че данните са дошли. Това води до грешки при рендиране на UI, като например празни полета или NumberFormatException.\n\nНакрая, много начинаещи забравят да обработят грешките. Ако мрежата падне или сървърът върне 500 грешка, а ти нямаш try-catch блок, приложението ще се срути. Винаги трябва да улавяш изключенията и да показваш на потребителя съобщение за грешка, вместо да оставяш екрана празен или да крашнеш."
+     "text": "Когато приложението ти опита да изтегли данни от интернет, най-честата причина за провал не е лош код, а липса на разрешение. Android е строга система: тя не позволява на приложение да използва мрежата, ако не е изрично поискано. Ако забравиш да добавиш разрешенията в AndroidManifest.xml, заявката ще се провали мълчаливо или ще хвърли изключение, което може да не видиш веднага. Това е първата и най-критична грешка.\n\nВторият проблем е изпълнението на мрежови операции в главния поток (UI поток). Android забранява блокиращи операции в главния поток, за да не замразява интерфейса. Ако опиташ да извикаш синхронна HTTP заявка директно във функцията onClick или в Compose екрана, ще получиш NetworkOnMainThreadException. Това изключение крашва приложението, ако не е уловено. Решението е да използваш suspend функции на Retrofit, Dispatchers.IO или отделен поток.\n\nТретият често срещан проблем е несъответствието между JSON структурата и Kotlin класа. Ако сървърът изпраща поле с име user_name, а в твоя data class имаш userName, Gson по подразбиране може да не направи връзката, освен ако не си конфигурирал правилно конвертора или не си използвал анотации. Резултатът е, че полето в обекта ти ще бъде null или 0, въпреки че данните са дошли. Това води до грешки при рендиране на UI, като например празни полета или NumberFormatException.\n\nНакрая, много начинаещи забравят да обработят грешките. Ако мрежата падне или сървърът върне 500 грешка, а ти нямаш try-catch блок, приложението ще се срути. Винаги трябва да улавяш изключенията и да показваш на потребителя съобщение за грешка, вместо да оставяш екрана празен или да крашнеш."
     },
     {
      "type": "code",
@@ -582,7 +582,7 @@
     },
     {
      "type": "text",
-     "text": "Разгледай конкретен сценарий, в който приложението краши с NetworkOnMainThreadException. Това се случва, когато извикаш suspend функцията за зареждане на данни директно от Composable функция или от onClick handler, без да я обвиеш в корутина. На екрана виждаш черен екран или съобщение за грешка в Logcat, което казва, че мрежовата операция се изпълнява в главния поток. За да го поправиш, трябва да се увериш, че всяко извикване на API е вътре в viewModelScope.launch или LaunchedEffect. Ако имаш код като val books = api.getBooks() директно в @Composable функцията, той ще блокира UI-то. Премести го в ViewModel и извикай го чрез корутина. След това екранът ще остане отзивчив, докато данните се зареждат.\n\nВтори често срещан проблем е несъответствието между имената на полетата в JSON и в Kotlin класа. Представяме си, че сървърът изпраща JSON обект с ключа user_name, а в твоя data class Book имаш поле userName. Gson по подразбиране търси точно съвпадение на имената. Ако не намери user_name, той ще остави полето userName със стойност null или 0, ако е числово. Резултатът е, че в списъка с книги авторът е празен или показва 0. За да решиш това, добави анотацията @SerializedName(\"user_name\") над полето userName в класа. Сега Gson ще знае, че трябва да търси ключа user_name в JSON и да го сложи в полето userName. Провери внимателно всички полета, особено ако API-то използва snake_case, а ти използваш camelCase.\n\nТрети проблем е липсата на обработка на грешки при таймаут. Ако сървърът не отговори в рамките на зададеното време, заявката ще хвърли IOException. Ако не уловиш това изключение, приложението ще се срути. Винаги добавяй catch блок за IOException и показвай съобщение като „Няма интернет връзка“ или „Сървърът не отговаря“. Това дава на потребителя ясна обратна връзка, вместо да гледа празен екран. Можеш също така да добавиш таймаут в конфигурацията на Retrofit, за да ограничиш времето за изчакване. По подразбиране OkHttp има таймаут от 10 секунди, но може да го промениш, ако е нужно.",
+     "text": "Разгледай конкретен сценарий, в който приложението краши с NetworkOnMainThreadException. Това се случва, когато извикаш синхронна мрежова заявка (например OkHttp execute()) директно от Composable функция или от onClick handler. На екрана виждаш черен екран или съобщение за грешка в Logcat, което казва, че мрежовата операция се изпълнява в главния поток. За да го поправиш, трябва да се увериш, че всяка синхронна заявка е в withContext(Dispatchers.IO) или API функцията е suspend. Ако имаш код като val books = api.getBooks() директно в @Composable функцията и getBooks е suspend, кодът няма да се компилира. Премести го в ViewModel и извикай го чрез корутина. След това екранът ще остане отзивчив, докато данните се зареждат.\n\nВтори често срещан проблем е несъответствието между имената на полетата в JSON и в Kotlin класа. Представяме си, че сървърът изпраща JSON обект с ключа user_name, а в твоя data class Book имаш поле userName. Gson по подразбиране търси точно съвпадение на имената. Ако не намери user_name, той ще остави полето userName със стойност null или 0, ако е числово. Резултатът е, че в списъка с книги авторът е празен или показва 0. За да решиш това, добави анотацията @SerializedName(\"user_name\") над полето userName в класа. Сега Gson ще знае, че трябва да търси ключа user_name в JSON и да го сложи в полето userName. Провери внимателно всички полета, особено ако API-то използва snake_case, а ти използваш camelCase.\n\nТрети проблем е липсата на обработка на грешки при таймаут. Ако сървърът не отговори в рамките на зададеното време, заявката ще хвърли IOException. Ако не уловиш това изключение, приложението ще се срути. Винаги добавяй catch блок за IOException и показвай съобщение като „Няма интернет връзка“ или „Сървърът не отговаря“. Това дава на потребителя ясна обратна връзка, вместо да гледа празен екран. Можеш също така да добавиш таймаут в конфигурацията на Retrofit, за да ограничиш времето за изчакване. По подразбиране OkHttp има таймаут от 10 секунди, но може да го промениш, ако е нужно.",
      "more": 2
     },
     {
@@ -609,7 +609,7 @@
     },
     {
      "type": "text",
-     "text": "Тук дефинираме интерфейс BookRepository. Той декларира метод getBooks, който връща Result<List<Book>>. Result е стандартен тип в Kotlin, който носи или успешен резултат, или грешка. BookRepositoryImpl е конкретната имплементация. Тя получава Api инстанцията в конструктора. В метода getBooks викаме api.books(). Ако има изключение, го улавяме и връщаме Result.failure. Ако е успешно, връщаме Result.success. Така грешките се изолират тук."
+     "text": "Тук дефинираме интерфейс BookRepository. Той декларира метод getBooks, който връща Result<List<Book>>. Result е стандартен тип в Kotlin, който носи или успешен резултат, или грешка. BookRepositoryImpl е конкретната имплементация. Тя получава Api инстанцията в конструктора. В метода getBooks викаме api.books(). Ако има IOException, го улавяме и връщаме Result.failure. Ако е успешно, връщаме Result.success. Така грешките се изолират тук."
     },
     {
      "type": "text",
@@ -617,7 +617,7 @@
     },
     {
      "type": "code",
-     "text": "class MainViewModel(private val repository: BookRepository) : ViewModel() {\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            _state.value = State.Loading\n            repository.getBooks()\n                .onSuccess { books -> _state.value = State.Ok(books) }\n                .onFailure { e -> _state.value = State.Error(e.message) }\n        }\n    }\n}"
+     "text": "class MainViewModel(private val repository: BookRepository) : ViewModel() {\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            _state.value = State.Loading\n            repository.getBooks()\n                .onSuccess { books -> _state.value = State.Ok(books) }\n                .onFailure { e -> _state.value = State.Error(e.message ?: \"Неизвестна грешка\") }\n        }\n    }\n}"
     },
     {
      "type": "text",
@@ -735,7 +735,7 @@
     },
     {
      "type": "code",
-     "text": "val errorApi = object : Api {\n    override suspend fun books(): List<Book> {\n        throw IOException(\"Мрежов проблем\")\n    }\n    override suspend fun bookById(id: Int): Book {\n        throw NotImplementedError()\n    }\n}\n\n@Test\nfun testLoadBooksError() = runTest {\n    val viewModel = MainViewModel(errorApi)\n    viewModel.loadBooks()\n    \n    val state = viewModel.state.value\n    assertTrue(state is State.Error)\n}"
+     "text": "val errorApi = object : Api {\n    override suspend fun books(): List<Book> {\n        throw IOException(\"Мрежов проблем\")\n    }\n    override suspend fun bookById(id: Int): Book {\n        throw NotImplementedError()\n    }\n}\n\n@Test\nfun testLoadBooksError() = runTest {\n    Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))\n    val viewModel = MainViewModel(errorApi)\n    viewModel.loadBooks()\n    \n    val state = viewModel.state.value\n    assertTrue(state is State.Error)\n}"
     },
     {
      "type": "text",
@@ -743,7 +743,7 @@
     },
     {
      "type": "text",
-     "text": "Най-честата грешка при тестване на мрежови заявки е да се остави ViewModel-ът да създава сам инстанцията на API-то. Ако в конструктора на MainViewModel имаш private val api = RetrofitClient.api, ти не можеш да замениш този обект с mock. Тестът ще опита да изпрати реална HTTP заявка към https://api.example.com/. Ако сървърът е достъпен, тестът минава, но ако е спрян, тестът пада. Това прави теста нестабилен и бавен. За да го поправиш, трябва да промениш конструктора на ViewModel-а, така че да приема Api като параметър. Това е Dependency Injection. Сега в теста можеш да създадеш обект, който имплементира интерфейса Api, но връща фиксирани данни. Този обект няма да прави мрежови заявки. Той просто връща списъка, който ти си дефинирал в кода на теста.\n\nВтори проблем е използването на Thread.sleep() или delay() в теста, за да изчакаш отговора. Ако пишеш Thread.sleep(1000) след извикването на loadBooks(), ти блокираш главния поток на тестовата среда. По-добре е да използваш runTest от библиотеката kotlinx-coroutines-test. Тя управлява времето виртуално. Когато корутината извика api.books(), runTest знае, че това е suspend функция и чака нея да завърши, преди да продължи с твърденията (assertTrue). Това е по-бързо и по-надеждно от ръчно чакане.\n\nТрети проблем е да се тества само успешният сценарий. Ако имаш тест, който проверява дали state е State.Ok, ти не знаеш какво става при грешка. Добави втори тест, в който mock-ът хвърля IOException. В този случай очакваш state да бъде State.Error. Ако ViewModel-ът не улови изключението, тестът ще покаже, че състоянието е останало Loading или че приложението е крашнало. Това е по-добре от това да откриеш проблема при потребителите.",
+     "text": "Най-честата грешка при тестване на мрежови заявки е да се остави ViewModel-ът да създава сам инстанцията на API-то. Ако в конструктора на MainViewModel имаш private val api = RetrofitClient.api, ти не можеш да замениш този обект с mock. Тестът ще опита да изпрати реална HTTP заявка към https://api.example.com/. Ако сървърът е достъпен, тестът минава, но ако е спрян, тестът пада. Това прави теста нестабилен и бавен. За да го поправиш, трябва да промениш конструктора на ViewModel-а, така че да приема Api като параметър. Това е Dependency Injection. Сега в теста можеш да създадеш обект, който имплементира интерфейса Api, но връща фиксирани данни. Този обект няма да прави мрежови заявки. Той просто връща списъка, който ти си дефинирал в кода на теста.\n\nВтори проблем е използването на Thread.sleep() или delay() в теста, за да изчакаш отговора. Ако пишеш Thread.sleep(1000) след извикването на loadBooks(), ти блокираш главния поток на тестовата среда. По-добре е да използваш runTest от библиотеката kotlinx-coroutines-test. Тя управлява времето виртуално. Задай тестов диспечер с Dispatchers.setMain и извикай advanceUntilIdle() преди твърденията (assertTrue). Това е по-бързо и по-надеждно от ръчно чакане.\n\nТрети проблем е да се тества само успешният сценарий. Ако имаш тест, който проверява дали state е State.Ok, ти не знаеш какво става при грешка. Добави втори тест, в който mock-ът хвърля IOException. В този случай очакваш state да бъде State.Error. Ако ViewModel-ът не улови изключението, тестът ще покаже, че състоянието е останало Loading или че приложението е крашнало. Това е по-добре от това да откриеш проблема при потребителите.",
      "more": 2
     },
     {
@@ -763,7 +763,7 @@
    "blocks": [
     {
      "type": "code",
-     "text": "interface Api { @GET(\"books\") suspend fun books(): List<Book> }\nviewModelScope.launch {\n    state = try { State.Ok(api.books()) } catch (e: IOException) { State.Error }\n}"
+     "text": "interface Api { @GET(\"books\") suspend fun books(): List<Book> }\nviewModelScope.launch {\n    state = try { State.Ok(api.books()) } catch (e: IOException) { State.Error(\"Мрежов проблем\") }\n}"
     },
     {
      "type": "bullets",
@@ -773,12 +773,12 @@
     },
     {
      "type": "code",
-     "text": "@Composable\nfun BooksScreen(viewModel: BooksViewModel = viewModel()) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n\n    LaunchedEffect(Unit) {\n        viewModel.loadBooks()\n    }\n\n    when (state) {\n        is BooksState.Loading -> Text(\"Зареждане...\")\n        is BooksState.Success -> Text(\"Книги: ${state.books.size}\")\n        is BooksState.Error -> Text(\"Грешка: ${state.message}\")\n    }\n}",
+     "text": "@Composable\nfun BooksScreen(viewModel: BooksViewModel = viewModel()) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n\n    LaunchedEffect(Unit) {\n        viewModel.loadBooks()\n    }\n\n    when (val state = state) {\n        is BooksState.Loading -> Text(\"Зареждане...\")\n        is BooksState.Success -> Text(\"Книги: ${state.books.size}\")\n        is BooksState.Error -> Text(\"Грешка: ${state.message}\")\n    }\n}",
      "more": 2
     },
     {
      "type": "code",
-     "text": "when (state) {\n    is BooksState.Loading -> ProgressIndicator()\n    is BooksState.Success -> Text(\"Книги: ${state.books.size}\")\n    is BooksState.Error -> Column {\n        Text(\"Грешка: ${state.message}\")\n        Button(onClick = { viewModel.loadBooks() }) {\n            Text(\"Опитай пак\")\n        }\n    }\n}",
+     "text": "when (val state = state) {\n    is BooksState.Loading -> CircularProgressIndicator()\n    is BooksState.Success -> Text(\"Книги: ${state.books.size}\")\n    is BooksState.Error -> Column {\n        Text(\"Грешка: ${state.message}\")\n        Button(onClick = { viewModel.loadBooks() }) {\n            Text(\"Опитай пак\")\n        }\n    }\n}",
      "more": 2
     },
     {
@@ -802,7 +802,7 @@
     },
     {
      "type": "text",
-     "text": "Нека разгледаме конкретния пример, който използвахме по време на урока. Искаме да заредим списък с книги от API. Първо, дефинираме data класа, който съответства на JSON структурата от сървъра. Имената на полетата трябва да съвпадат точно. Ако в JSON имаме \"title\", в Kotlin класа също трябва да е \"title\". След това създаваме интерфейса за API. Там декларираме функцията като suspend, защото тя ще чака отговор от мрежата. Анотацията @GET(\"books\") казва на Retrofit къде да потърси данните. Базовият URL трябва да завършва с наклонена черта, ако използваме относителни пътища. Това е често срещана грешка, която води до 404 грешка."
+     "text": "Нека разгледаме конкретния пример, който използвахме по време на урока. Искаме да заредим списък с книги от API. Първо, дефинираме data класа, който съответства на JSON структурата от сървъра. Имената на полетата трябва да съвпадат точно. Ако в JSON имаме \"title\", в Kotlin класа също трябва да е \"title\". След това създаваме интерфейса за API. Там декларираме функцията като suspend, защото тя ще чака отговор от мрежата. Анотацията @GET(\"books\") казва на Retrofit къде да потърси данните. Базовият URL трябва да завършва с наклонена черта, ако използваме относителни пътища. Ако базовият URL има път и не завършва с /, Retrofit хвърля IllegalArgumentException."
     },
     {
      "type": "code",
@@ -814,11 +814,11 @@
     },
     {
      "type": "code",
-     "text": "class MainViewModel : ViewModel() {\n    private val api = RetrofitClient.api\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message)\n            }\n        }\n    }\n}"
+     "text": "class MainViewModel : ViewModel() {\n    private val api = RetrofitClient.api\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message ?: \"Мрежова грешка\")\n            }\n        }\n    }\n}"
     },
     {
      "type": "code",
-     "text": "class MainViewModel(private val api: Api) : ViewModel() {\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message)\n            }\n        }\n    }\n}",
+     "text": "class MainViewModel(private val api: Api) : ViewModel() {\n    private val _state = MutableStateFlow<State>(State.Loading)\n    val state: StateFlow<State> = _state\n\n    fun loadBooks() {\n        viewModelScope.launch {\n            try {\n                val books = api.books()\n                _state.value = State.Ok(books)\n            } catch (e: IOException) {\n                _state.value = State.Error(e.message ?: \"Мрежова грешка\")\n            }\n        }\n    }\n}",
      "more": 2
     },
     {
@@ -841,7 +841,7 @@
      "items": [
       {
        "q": "Защо HttpException трябва да се улавя преди IOException?",
-       "a": "HttpException е подклас на IOException. Ако уловиш IOException първо, той ще улови и HttpException, защото всяко HttpException е и IOException. Тогава няма да можеш да разграничиш грешката на сървъра от мрежовия проблем."
+       "a": "Не е нужно: HttpException наследява RuntimeException, не IOException, и редът няма значение. Отделните catch блокове позволяват да разграничиш грешката на сървъра от мрежовия проблем."
       }
      ],
      "more": 2
