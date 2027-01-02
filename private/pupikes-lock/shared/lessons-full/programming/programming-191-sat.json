@@ -1,0 +1,266 @@
+{
+ "id": "programming-191-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш: записване за турнир",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малко приложение за турнира в клуба. Има форма с име и игра. Записът отива в базата PostgreSQL. Под формата стои таблица с всички записани. След това ще добавиш филтър по игра.\nПриложението събира неща, които вече познаваш: форми, проверка на входа, разделяне на файлове и PDO. Новото е, че страницата и чете от базата, и пише в нея."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "new PDO(...) отваря връзката с базата",
+      "prepare() подготвя заявката, а на мястото на стойностите стоят въпросителни",
+      "execute([...]) подава стойностите в същия ред като въпросителните",
+      "fetchAll(PDO::FETCH_ASSOC) връща редовете като масив от асоциативни масиви",
+      "htmlspecialchars() прави текста безопасен за показване в HTML"
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Форма",
+       "text": "Браузърът праща име и игра с POST"
+      },
+      {
+       "title": "Проверка",
+       "text": "PHP проверява двете стойности"
+      },
+      {
+       "title": "INSERT",
+       "text": "prepare и execute добавят реда"
+      },
+      {
+       "title": "Пренасочване",
+       "text": "Браузърът зарежда страницата наново с GET"
+      },
+      {
+       "title": "SELECT",
+       "text": "PHP чете всички записи"
+      },
+      {
+       "title": "HTML",
+       "text": "Таблицата се показва на екрана"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка turnir. В нея ще има три файла: db.php за връзката, index.php за логиката и view.php за HTML кода. Така всеки файл има една работа и грешките се намират по-лесно."
+    }
+   ]
+  },
+  {
+   "title": "Таблица и връзка с базата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо ти трябва таблица. Отвори psql или pgAdmin, свържи се с учебната база shop и изпълни тази заявка."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE signups (\n    id SERIAL PRIMARY KEY,\n    name VARCHAR(40) NOT NULL,\n    game VARCHAR(20) NOT NULL\n);"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай db.php. Замени потребителя и паролата с твоите."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$user = \"postgres\";\n$pass = \"твоята_парола\";\n$db = new PDO(\"pgsql:host=localhost;dbname=shop\", $user, $pass,\n    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "pgsql: казва на PDO, че базата е PostgreSQL",
+      "host и dbname сочат къде е базата и как се казва",
+      "ERRMODE_EXCEPTION: при грешка PDO хвърля изключение и виждаш какво не е наред",
+      "Файлът няма затварящ таг ?>, за да не изпрати случайно празни редове към браузъра"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: провери връзката, преди да продължиш. Създай test.php в същата папка."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\n$st = $db->prepare(\"SELECT COUNT(*) AS total FROM signups\");\n$st->execute();\n$rows = $st->fetchAll(PDO::FETCH_ASSOC);\necho \"Записани: \" . $rows[0][\"total\"];"
+    },
+    {
+     "type": "text",
+     "text": "В терминала влез в папката turnir и пусни сървъра. После отвори http://localhost:8000/test.php в браузъра."
+    },
+    {
+     "type": "code",
+     "text": "php -S localhost:8000\n\n# на екрана в браузъра:\nЗаписани: 0"
+    },
+    {
+     "type": "text",
+     "text": "COUNT(*) брои редовете. Резултатът е един ред, затова взимаш $rows[0]. Името total идва от AS total в заявката."
+    }
+   ]
+  },
+  {
+   "title": "Логиката: приемане и запис",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай index.php. Той приема формата, проверява входа, записва и чете. Не го отваряй още в браузъра, защото view.php липсва."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\n$games = [\"Шах\", \"Тенис на маса\", \"Дама\"];\n$error = \"\";\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $name = trim($_POST[\"name\"] ?? \"\");\n    $game = $_POST[\"game\"] ?? \"\";\n    if ($name === \"\" || mb_strlen($name) > 40) {\n        $error = \"Напиши име до 40 знака.\";\n    } elseif (!in_array($game, $games, true)) {\n        $error = \"Избери игра от списъка.\";\n    } else {\n        $st = $db->prepare(\"INSERT INTO signups (name, game) VALUES (?, ?)\");\n        $st->execute([$name, $game]);\n        header(\"Location: index.php\");\n        exit;\n    }\n}\n$st = $db->prepare(\"SELECT name, game FROM signups ORDER BY id\");\n$st->execute();\n$rows = $st->fetchAll(PDO::FETCH_ASSOC);\nrequire \"view.php\";"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ред 3: позволените игри са на едно място и служат и за менюто, и за проверката",
+      "Редове 5–7: кодът за запис тръгва само при изпратена форма; ?? дава празен низ, ако полето липсва",
+      "trim() маха интервалите в краищата, така че име само от интервали става празно",
+      "mb_strlen() брои знаци; strlen() брои байтове, а една буква на кирилица е 2 байта в UTF-8",
+      "in_array(..., true) приема само точно съвпадение с игра от списъка; менюто в браузъра може да се подмени",
+      "INSERT с две въпросителни: стойностите пътуват отделно от SQL кода",
+      "header() пренасочва, а exit спира скрипта веднага",
+      "ORDER BY id подрежда записите по реда на добавяне"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо има пренасочване? Без него презареждането на страницата праща формата още веднъж. Тогава един човек се записва два пъти. След пренасочването последната заявка е GET и презареждането само чете."
+    }
+   ]
+  },
+  {
+   "title": "Изгледът и първото пускане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега създай view.php. Тук има само показване. Променливите $error, $games и $rows идват от index.php, защото require вмъква файла на това място."
+    },
+    {
+     "type": "code",
+     "text": "<!doctype html>\n<meta charset=\"utf-8\">\n<title>Записване за турнир</title>\n<h1>Записване за турнир</h1>\n<p><?= htmlspecialchars($error) ?></p>\n<form method=\"post\">\n  <input name=\"name\" placeholder=\"Име\">\n  <select name=\"game\">\n  <?php foreach ($games as $g): ?>\n    <option><?= htmlspecialchars($g) ?></option>\n  <?php endforeach; ?>\n  </select>\n  <button>Запиши ме</button>\n</form>\n<table border=\"1\">\n  <tr><th>Име</th><th>Игра</th></tr>\n  <?php foreach ($rows as $row): ?>\n  <tr>\n    <td><?= htmlspecialchars($row[\"name\"]) ?></td>\n    <td><?= htmlspecialchars($row[\"game\"]) ?></td>\n  </tr>\n  <?php endforeach; ?>\n</table>\n<p>Общо записани: <?= count($rows) ?></p>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "<?= ... ?> е кратък запис за echo",
+      "name=\"name\" и name=\"game\" са ключовете, които четеш от $_POST",
+      "foreach с двоеточие и endforeach е удобен, когато вътре има HTML",
+      "count($rows) дава броя на върнатите редове"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:8000/index.php. Запиши Мира за Шах и Алекс за Дама."
+    },
+    {
+     "type": "code",
+     "text": "Записване за турнир\n[ Име ] [ Шах ] [ Запиши ме ]\n\nИме    | Игра\nМира   | Шах\nАлекс  | Дама\n\nОбщо записани: 2"
+    },
+    {
+     "type": "text",
+     "text": "Три бързи опита:\n1. Натисни бутона с празно име. Над формата излиза „Напиши име до 40 знака.“\n2. Запиши име Д'Артанян. Апострофът се записва нормално, защото не е част от SQL кода.\n3. Запиши име <b>Тест</b>. В таблицата се виждат самите тагове, а текстът не става удебелен. Това е работата на htmlspecialchars()."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: филтър по игра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави връзки над таблицата: „Всички“, „Шах“, „Тенис на маса“, „Дама“. При натискане на игра таблицата показва само записаните за нея. Изборът идва от адреса, например index.php?game=Шах, тоест чрез $_GET.\nОпитай първо без да гледаш решението. Подсказка: трябва ти WHERE game = ? и проверка с in_array()."
+    },
+    {
+     "type": "text",
+     "text": "Решение, част 1. В index.php замени трите реда за SELECT (тези преди require \"view.php\") с този код."
+    },
+    {
+     "type": "code",
+     "text": "$filter = $_GET[\"game\"] ?? \"\";\nif (in_array($filter, $games, true)) {\n    $st = $db->prepare(\n        \"SELECT name, game FROM signups WHERE game = ? ORDER BY id\");\n    $st->execute([$filter]);\n} else {\n    $st = $db->prepare(\"SELECT name, game FROM signups ORDER BY id\");\n    $st->execute();\n}\n$rows = $st->fetchAll(PDO::FETCH_ASSOC);"
+    },
+    {
+     "type": "text",
+     "text": "Част 2. Във view.php сложи това точно преди <table>. Смени и „Общо записани“ на „Показани“, защото при филтър броят вече не е общият."
+    },
+    {
+     "type": "code",
+     "text": "<p>\n  <a href=\"index.php\">Всички</a>\n  <?php foreach ($games as $g): ?>\n    | <a href=\"index.php?game=<?= urlencode($g) ?>\">\n      <?= htmlspecialchars($g) ?></a>\n  <?php endforeach; ?>\n</p>"
+    },
+    {
+     "type": "text",
+     "text": "urlencode() подготвя текста за адрес. Интервалите в „Тенис на маса“ и кирилицата стават позволени знаци. PHP ги връща обратно, когато четеш $_GET."
+    },
+    {
+     "type": "code",
+     "text": "# след натискане на „Шах“:\nВсички | Шах | Тенис на маса | Дама\n\nИме    | Игра\nМира   | Шах\n\nПоказани: 1"
+    },
+    {
+     "type": "text",
+     "text": "Опит: напиши в адреса ?game=Футбол. Играта не е в списъка, затова се показват всички записи."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Типична грешка: таблицата не е създадена, създадена е в друга база или името в заявката е сгрешено. Тогава виждаш това:"
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Uncaught PDOException: SQLSTATE[42P01]:\nUndefined table: 7 ERROR:  relation \"signups\" does not exist"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери, че dbname в db.php е базата, в която изпълни CREATE TABLE. После сравни името на таблицата буква по буква."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "could not find driver: в php.ini махни точката и запетаята пред extension=pdo_pgsql и рестартирай сървъра",
+      "Call to undefined function mb_strlen(): по същия начин включи extension=mbstring",
+      "password authentication failed for user: грешен потребител или парола в db.php",
+      "Warning: Undefined array key \"Name\": ключът трябва да е \"name\", защото PostgreSQL връща имената на колоните с малки букви, ако не са в кавички",
+      "Cannot modify header information - headers already sent: има изход преди header(), например празен ред преди <?php"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "На истински сайт посетителят не бива да вижда подробната грешка. Тя издава имена на таблици и пътища до файлове. Докато учиш на своя компютър, тя ти помага."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо стойностите се подават през execute(), а не се слепват в низа на заявката?",
+       "a": "Така базата получава SQL кода и данните отделно. Входът не може да промени смисъла на заявката и това пази от SQL injection."
+      },
+      {
+       "q": "За какво служи пренасочването след INSERT?",
+       "a": "Презареждането на страницата повтаря GET заявка, а не изпращането на формата. Така записът не се дублира."
+      },
+      {
+       "q": "Защо играта се проверява с in_array(), щом идва от падащо меню?",
+       "a": "Заявката към сървъра може да се изпрати и без твоята форма, с каквато и да е стойност."
+      },
+      {
+       "q": "Пази ли prepare() от XSS?",
+       "a": "Не. prepare() пази SQL заявката. При показване в HTML ползваш htmlspecialchars()."
+      },
+      {
+       "q": "Какво връща fetchAll(), когато няма нито един ред?",
+       "a": "Празен масив. foreach не се изпълнява нито веднъж, а count() дава 0."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави ниво на играча. Изпълни в базата: ALTER TABLE signups ADD COLUMN level VARCHAR(20) NOT NULL DEFAULT 'начинаещ'; Сложи във формата меню с „начинаещ“ и „напреднал“, провери стойността с in_array(), запиши я с INSERT и я покажи в трета колона на таблицата."
+}

@@ -1,0 +1,213 @@
+{
+ "id": "programming-189-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: функция и настройки в отделен файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Има шест задачи, от лесна към трудна. За всяка направи нова папка: z1, z2 и така нататък. В терминала влез в папката на задачата и пусни php -S localhost:8000. Преди следващата задача спри сървъра с Ctrl+C.\nПърво опитай с подсказката. Решението е на следващия екран. Записвай файловете с кодиране UTF-8."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: поздрав\nВ lib/greet.php напиши функция greet($name), която връща низа „Здравей, ИМЕ!“. Страницата hello.php зарежда файла и поздравява Мира и Калоян, всеки на отделен ред.\nПодсказка: функцията връща стойност с return. Изписва я страницата с echo. Нов ред в браузъра правиш с <br>."
+    },
+    {
+     "type": "code",
+     "text": "Очакван изход:\nЗдравей, Мира!\nЗдравей, Калоян!"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: данни за работилница\nВ settings.php задай три променливи: име на работилницата, град и брой места. Страницата about.php ги показва в едно заглавие и един абзац. Промяна в settings.php трябва да се вижда на страницата, без да пипаш about.php.\nПодсказка: файлът с настройки няма echo. В него има само присвоявания. Зареди го най-горе в страницата."
+    },
+    {
+     "type": "code",
+     "text": "Очакван изход:\nРоботика за начинаещи          ← заглавие\nГрад: Пловдив. Места: 12."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1 и 2",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Два файла: функцията и страницата."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/greet.php\nfunction greet($name) {\n    return \"Здравей, \" . $name . \"!\";\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// hello.php\nrequire_once \"lib/greet.php\";\necho greet(\"Мира\") . \"<br>\";\necho greet(\"Калоян\");"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:8000/hello.php. require_once прави функцията достъпна. Всяко извикване връща нов низ, а echo го изписва. Имената тук са написани от теб в кода. Ако идваха от човек, щеше да ги минеш през htmlspecialchars.\nОпит: смени return с echo във функцията и махни <br>. Двата поздрава пак излизат, но слепени. С return страницата решава какво да прави с текста."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Настройките стоят отделно от вида на страницата."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// settings.php\n$workshop = \"Роботика за начинаещи\";\n$city = \"Пловдив\";\n$seats = 12;"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// about.php\nrequire \"settings.php\";\n?>\n<h1><?= htmlspecialchars($workshop) ?></h1>\n<p>Град: <?= htmlspecialchars($city) ?>. Места: <?= $seats ?>.</p>"
+    },
+    {
+     "type": "text",
+     "text": "След require трите променливи съществуват в about.php. $seats е число, записано от теб, затова се изписва направо. Смени 12 на 8, запиши и презареди: страницата показва новия брой."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: списък от данни и повтарящ се блок",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3: ценоразпис на бюфет\nВ data/products.php сложи масив: „Сок“ струва 1.5, „Сандвич“ 3, „Вафла“ 0.8 евро. В lib/price.php напиши функция priceLine($name, $price), която връща ред от вида „Сок: 1.5 €“. Страницата prices.php показва всички продукти като списък.\nПодсказка: ключът на масива е името, а стойността е цената. Ползвай foreach с $name => $price."
+    },
+    {
+     "type": "code",
+     "text": "Очакван изход:\n• Сок: 1.5 €\n• Сандвич: 3 €\n• Вафла: 0.8 €"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: картички за книги\nИмаш масив с три книги. Всяка има заглавие и автор. Направи файл parts/card.php, който показва една книга. Страницата books.php го зарежда веднъж за всяка книга.\nПодсказка: зареждането е вътре в foreach. Помисли дали ти трябва require или require_once. Пробвай и двете и сравни."
+    },
+    {
+     "type": "code",
+     "text": "Очакван изход:\nПод игото\nАвтор: Иван Вазов\n\nБай Ганьо\nАвтор: Алеко Константинов\n\nТютюн\nАвтор: Димитър Димов"
+    }
+   ]
+  },
+  {
+   "title": "Решения 3 и 4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3. Данните, функцията и страницата са в три файла."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// data/products.php\n$products = [\n    \"Сок\" => 1.5,\n    \"Сандвич\" => 3,\n    \"Вафла\" => 0.8,\n];"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/price.php\nfunction priceLine($name, $price) {\n    return $name . \": \" . $price . \" €\";\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// prices.php\nrequire_once \"lib/price.php\";\nrequire \"data/products.php\";\n?>\n<ul>\n<?php foreach ($products as $name => $price): ?>\n  <li><?= htmlspecialchars(priceLine($name, $price)) ?></li>\n<?php endforeach; ?>\n</ul>"
+    },
+    {
+     "type": "text",
+     "text": "Нов продукт се добавя с един ред в data/products.php. Функцията определя как изглежда редът, а страницата го слага в <li>.\nЗадача 4. Малкият файл ползва променливата $book, която foreach задава на всяка стъпка."
+    },
+    {
+     "type": "code",
+     "text": "<?php // parts/card.php ?>\n<h2><?= htmlspecialchars($book[\"title\"]) ?></h2>\n<p>Автор: <?= htmlspecialchars($book[\"author\"]) ?></p>"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// books.php\n$books = [\n    [\"title\" => \"Под игото\", \"author\" => \"Иван Вазов\"],\n    [\"title\" => \"Бай Ганьо\", \"author\" => \"Алеко Константинов\"],\n    [\"title\" => \"Тютюн\", \"author\" => \"Димитър Димов\"],\n];\nforeach ($books as $book) {\n    require \"parts/card.php\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "Тук е нужен require, защото искаш блокът да се изпълни три пъти. С require_once виждаш само „Под игото“: на втората и третата стъпка файлът вече се брои за зареден."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: вход от човек",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: филтър по цена\nСтраницата menu.php показва продуктите от задача 3. При адрес menu.php?max=2 остават само тези с цена до 2 евро. Без max се виждат всички. При max=abc излиза „Въведи число.“ и пълният списък. Копирай папката data от z3 в z5. Филтърът е функция в lib/filter.php.\nПодсказка: провери с isset дали има $_GET[\"max\"], после с is_numeric дали е число. Функцията връща нов масив."
+    },
+    {
+     "type": "code",
+     "text": "menu.php?max=2 показва:\nСок: 1.5 €\nВафла: 0.8 €"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: записване за турнир\nСтраницата signup.php има форма с прякор и възраст, изпратена с POST. Проверките са в lib/validate.php, а формата е в parts/form.php. Прякорът не може да е празен. Възрастта е цяло число от 10 до 99. При грешка покажи съобщенията и запази написаното в полетата. При успех покажи „Записване: ПРЯКОР (ВЪЗРАСТ г.)“.\nПодсказка: функцията validateSignup връща масив с грешки. Празен масив значи, че всичко е наред. За цяло число ползвай filter_var с FILTER_VALIDATE_INT."
+    },
+    {
+     "type": "code",
+     "text": "Вход: прякор „ “, възраст „7“\nИзход:\n• Напиши прякор.\n• Възрастта е цяло число от 10 до 99."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5 и 6 и преговор",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "<?php\n// lib/filter.php\nfunction filterByMax($products, $max) {\n    $result = [];\n    foreach ($products as $name => $price) {\n        if ($price <= $max) {\n            $result[$name] = $price;\n        }\n    }\n    return $result;\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// menu.php\nrequire_once \"lib/filter.php\";\nrequire \"data/products.php\";\nif (isset($_GET[\"max\"])) {\n    if (is_numeric($_GET[\"max\"])) {\n        $products = filterByMax($products, (float) $_GET[\"max\"]);\n    } else {\n        echo \"<p>Въведи число.</p>\";\n    }\n}\nforeach ($products as $name => $price) {\n    echo htmlspecialchars($name) . \": \" . $price . \" €<br>\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: функцията сглобява нов масив само с подходящите продукти. Входът от адреса се проверява, преди да се ползва.\nЗадача 6: трите файла са по-долу. Проверките не изписват нищо, а само връщат грешки."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/validate.php\nfunction validateSignup($nick, $age) {\n    $errors = [];\n    if ($nick === \"\") {\n        $errors[] = \"Напиши прякор.\";\n    }\n    $number = filter_var($age, FILTER_VALIDATE_INT);\n    if ($number === false || $number < 10 || $number > 99) {\n        $errors[] = \"Възрастта е цяло число от 10 до 99.\";\n    }\n    return $errors;\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php // parts/form.php ?>\n<form method=\"post\" action=\"signup.php\">\n  Прякор: <input name=\"nick\" value=\"<?= htmlspecialchars($nick) ?>\">\n  Възраст: <input name=\"age\" value=\"<?= htmlspecialchars($age) ?>\">\n  <button>Запиши</button>\n</form>"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// signup.php\nrequire_once \"lib/validate.php\";\n$nick = \"\";\n$age = \"\";\nif (isset($_POST[\"nick\"], $_POST[\"age\"])) {\n    $nick = trim($_POST[\"nick\"]);\n    $age = trim($_POST[\"age\"]);\n    $errors = validateSignup($nick, $age);\n    foreach ($errors as $error) {\n        echo \"<p>\" . $error . \"</p>\";\n    }\n    if (count($errors) === 0) {\n        echo \"<p>Записване: \" . htmlspecialchars($nick) . \" (\" . htmlspecialchars($age) . \" г.)</p>\";\n    }\n}\nrequire \"parts/form.php\";"
+    },
+    {
+     "type": "text",
+     "text": "trim маха интервалите в краищата, затова прякор само от интервали се брои за празен. При първото отваряне няма POST данни и се вижда само формата. Стойностите в полетата минават през htmlspecialchars, за да не може въведен текст да счупи HTML кода."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между return и echo във функция?",
+       "a": "return дава стойността обратно на кода, който е извикал функцията. echo я изписва веднага в страницата."
+      },
+      {
+       "q": "Кога в цикъл ти трябва require, а не require_once?",
+       "a": "Когато файлът трябва да се изпълни на всяка стъпка, например по една картичка за книга."
+      },
+      {
+       "q": "Защо lib файловете се зареждат с require_once?",
+       "a": "Функция с едно и също име не може да се декларира два пъти. require_once пази от това."
+      },
+      {
+       "q": "Какво прави require, ако файлът липсва?",
+       "a": "Показва грешка и спира скрипта. Кодът след него не се изпълнява."
+      },
+      {
+       "q": "Защо $_GET[\"max\"] се проверява с is_numeric?",
+       "a": "Стойността идва от адреса и всеки може да напише там какъвто и да е текст."
+      },
+      {
+       "q": "Кои данни минават през htmlspecialchars преди изписване?",
+       "a": "Всичко, което идва от човек или от външен източник. Така текстът не се изпълнява като HTML или скрипт."
+      },
+      {
+       "q": "Файл вижда ли променливите на страницата, която го зарежда извън функция?",
+       "a": "Да. Затова parts/form.php може да ползва $nick и $age."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи страница events.php с три събития в клуба. Данните (име и ден) сложи в data/events.php. Един блок за събитие сложи в parts/event.php и го зареди с require във foreach. Добави функция в lib/days.php, която получава масива и ден и връща само събитията в този ден. Денят идва от адреса, например events.php?day=събота. Ако няма такива събития, покажи „Няма събития.“"
+}

@@ -1,0 +1,278 @@
+{
+ "id": "programming-194-sat",
+ "slides": [
+  {
+   "title": "API за книги: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "API е адрес, на който програма праща заявка и получава данни. Браузърът не получава готова HTML страница, а JSON. Ти решаваш какво прави сървърът според метода на заявката.\nДнес правиш API за списък с книги. То ще дава всички книги, ще дава една книга по номер и ще добавя нова. Ако нещо липсва, ще връща ясна грешка и правилен код."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "GET чете данни. POST създава нов запис. PATCH променя част от запис.",
+      "$_SERVER[\"REQUEST_METHOD\"] казва кой метод е дошъл.",
+      "JSON тялото се чете от php://input и се превръща в масив с json_decode(..., true).",
+      "json_encode превръща PHP масив в JSON.",
+      "Кодове: 200 добре, 201 създадено, 400 грешни данни, 404 няма такова, 405 методът не е позволен."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "fetch праща метод, адрес и понякога JSON"
+      },
+      {
+       "title": "Метод",
+       "text": "PHP гледа дали е GET, POST или друг"
+      },
+      {
+       "title": "Проверка",
+       "text": "Пълни ли са данните? Има ли такъв номер?"
+      },
+      {
+       "title": "База",
+       "text": "PDO чете или записва с подготвена заявка"
+      },
+      {
+       "title": "Отговор",
+       "text": "Код за състояние и JSON"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опитай веднага. Създай папка knigi, отвори терминал в нея и провери дали PHP работи и дали има драйвер за SQLite."
+    },
+    {
+     "type": "code",
+     "text": "mkdir knigi\ncd knigi\nphp -v\nphp -m"
+    },
+    {
+     "type": "text",
+     "text": "php -v показва версията. Примерите са за PHP 8.1 или по-нова. php -m изрежда включените разширения. Потърси pdo_sqlite в списъка. Ако го няма, виж последния екран.\nSQLite пази цялата база в един файл. Не ти трябва отделен сървър за бази данни, а PDO работи с нея по познатия начин."
+    }
+   ]
+  },
+  {
+   "title": "Базата и четенето на книги",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката knigi създай файл db.php. Той само отваря базата и прави таблицата."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$db = new PDO(\"sqlite:\" . __DIR__ . \"/books.db\");\n$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);\n$db->exec(\"CREATE TABLE IF NOT EXISTS books (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    title TEXT NOT NULL,\n    author TEXT NOT NULL,\n    finished INTEGER NOT NULL DEFAULT 0\n)\");"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ред 2: отваря файла books.db до скрипта. Ако го няма, той се създава.",
+      "Ред 3: грешките от базата стават изключения и се виждат веднага.",
+      "Ред 4: всеки ред от базата идва като асоциативен масив.",
+      "Редове 5–10: таблицата се прави само ако още я няма. finished пази дали книгата е прочетена: 0 или 1."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега създай books.php. Това е първата половина. Втората идва на следващия екран."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . \"/db.php\";\nheader(\"Content-Type: application/json; charset=utf-8\");\n$method = $_SERVER[\"REQUEST_METHOD\"];\n$id = (int)($_GET[\"id\"] ?? 0);\n\nfunction send($code, $data) {\n    http_response_code($code);\n    echo json_encode($data, JSON_UNESCAPED_UNICODE);\n    exit;\n}\n\nif ($method === \"GET\" && !isset($_GET[\"id\"])) {\n    send(200, $db->query(\"SELECT * FROM books ORDER BY id\")->fetchAll());\n}\nif ($method === \"GET\") {\n    $stmt = $db->prepare(\"SELECT * FROM books WHERE id = ?\");\n    $stmt->execute([$id]);\n    $book = $stmt->fetch();\n    if (!$book) send(404, [\"error\" => \"Няма такава книга\"]);\n    send(200, $book);\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "require включва db.php, така че $db е наличен тук.",
+      "header казва на клиента, че отговорът е JSON на UTF-8.",
+      "$id е номерът от адреса. (int) го прави цяло число.",
+      "send задава кода, праща JSON и спира скрипта с exit. JSON_UNESCAPED_UNICODE оставя кирилицата четима.",
+      "Без id в адреса връщаш всички книги.",
+      "С id търсиш една. Въпросителният знак и execute пазят от SQL инжекция. Ако няма ред, fetch връща false и отговорът е 404."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Добавяне на книга и първа проба",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави този код в края на books.php, под първата половина. Не пиши второ <?php."
+    },
+    {
+     "type": "code",
+     "text": "if ($method === \"POST\") {\n    $body = json_decode(file_get_contents(\"php://input\"), true);\n    $title = $body[\"title\"] ?? \"\";\n    $author = $body[\"author\"] ?? \"\";\n    if (!is_string($title) || !is_string($author)\n        || trim($title) === \"\" || trim($author) === \"\") {\n        send(400, [\"error\" => \"Трябват title и author\"]);\n    }\n    $stmt = $db->prepare(\"INSERT INTO books (title, author) VALUES (?, ?)\");\n    $stmt->execute([trim($title), trim($author)]);\n    send(201, [\"id\" => (int)$db->lastInsertId(), \"title\" => trim($title),\n        \"author\" => trim($author), \"finished\" => 0]);\n}\n\nsend(405, [\"error\" => \"Методът не е позволен\"]);"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "json_decode чете тялото. При невалиден JSON връща null.",
+      "?? \"\" дава празен текст, ако ключът липсва.",
+      "is_string и trim спират числа, масиви и празни полета.",
+      "INSERT записва книгата с подготвена заявка.",
+      "lastInsertId дава новия номер. Връщаш 201 и създадения запис.",
+      "Последният ред се стига само ако никой if не е отговорил."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стартирай сървъра от папката knigi и остави терминала отворен."
+    },
+    {
+     "type": "code",
+     "text": "php -S localhost:8000"
+    },
+    {
+     "type": "text",
+     "text": "Отвори в браузъра http://localhost:8000/books.php. Виждаш [] , защото още няма книги. Натисни F12 и отвори Console. Постави помощната функция. Ако браузърът не позволи поставяне, напиши allow pasting и натисни Enter."
+    },
+    {
+     "type": "code",
+     "text": "async function call(url, method = \"GET\", data = null) {\n  const options = { method };\n  if (data !== null) {\n    options.headers = { \"Content-Type\": \"application/json\" };\n    options.body = JSON.stringify(data);\n  }\n  const res = await fetch(url, options);\n  console.log(res.status, await res.text());\n}"
+    },
+    {
+     "type": "text",
+     "text": "Функцията праща заявка и показва кода и текста на отговора. JSON.stringify превръща JavaScript обекта в JSON текст. Ако презаредиш страницата, постави функцията отново."
+    }
+   ]
+  },
+  {
+   "title": "Заявките една по една",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пиши редовете в конзолата един по един. Преди всеки познай какъв код ще дойде."
+    },
+    {
+     "type": "code",
+     "text": "await call(\"books.php\", \"POST\", {title: \"Под игото\", author: \"Иван Вазов\"})\nawait call(\"books.php\")\nawait call(\"books.php?id=1\")\nawait call(\"books.php?id=99\")\nawait call(\"books.php\", \"POST\", {title: \"Тютюн\"})\nawait call(\"books.php\", \"DELETE\")"
+    },
+    {
+     "type": "text",
+     "text": "Ето какво излиза при празна база в началото:"
+    },
+    {
+     "type": "code",
+     "text": "201 {\"id\":1,\"title\":\"Под игото\",\"author\":\"Иван Вазов\",\"finished\":0}\n200 [{\"id\":1,\"title\":\"Под игото\",\"author\":\"Иван Вазов\",\"finished\":0}]\n200 {\"id\":1,\"title\":\"Под игото\",\"author\":\"Иван Вазов\",\"finished\":0}\n404 {\"error\":\"Няма такава книга\"}\n400 {\"error\":\"Трябват title и author\"}\n405 {\"error\":\"Методът не е позволен\"}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първият ред създава книга, затова кодът е 201.",
+      "Списъкът е в квадратни скоби, дори когато книгата е една.",
+      "Заявката за една книга връща обект в къдрави скоби.",
+      "Номер 99 не съществува: 404.",
+      "Липсва author: 400 и нищо не се записва.",
+      "DELETE още не е написан: 405."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Браузърът може да покаже и червен ред за кодовете 400, 404 и 405. Това е очаквано. Сървърът нарочно връща грешка.\nПрезареди страницата books.php. Книгата е още там, защото е записана във файла books.db."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при добавяне кодът е 201, а не 200?",
+       "a": "201 означава, че е създаден нов запис. 200 казва само, че заявката е успешна."
+      },
+      {
+       "q": "Защо тялото не се чете от $_POST?",
+       "a": "$_POST се пълни при данни от HTML форма. При JSON тяло той е празен. Затова четеш php://input."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твоя промяна: отбележи книга като прочетена",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави метод PATCH. Заявката books.php?id=1 с тяло {\"finished\": true} трябва да смени полето finished.\nИзисквания: ако finished не е true или false, върни 400. Ако няма такава книга, върни 404. При успех върни 200 и обновената книга.\nПодсказка: is_bool проверява дали стойността е true или false. Новият блок стои преди реда със send(405, ...). Опитай 10 минути, после сравни."
+    },
+    {
+     "type": "code",
+     "text": "if ($method === \"PATCH\") {\n    $body = json_decode(file_get_contents(\"php://input\"), true);\n    $finished = $body[\"finished\"] ?? null;\n    if (!is_bool($finished)) {\n        send(400, [\"error\" => \"finished трябва да е true или false\"]);\n    }\n    $stmt = $db->prepare(\"SELECT * FROM books WHERE id = ?\");\n    $stmt->execute([$id]);\n    $book = $stmt->fetch();\n    if (!$book) send(404, [\"error\" => \"Няма такава книга\"]);\n\n    $book[\"finished\"] = $finished ? 1 : 0;\n    $stmt = $db->prepare(\"UPDATE books SET finished = ? WHERE id = ?\");\n    $stmt->execute([$book[\"finished\"], $id]);\n    send(200, $book);\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първо проверяваш данните, после дали книгата съществува.",
+      "true става 1, false става 0.",
+      "UPDATE има WHERE. Без него щяха да се сменят всички книги.",
+      "Отговорът показва новото състояние."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "await call(\"books.php?id=1\", \"PATCH\", {finished: true})\n200 {\"id\":1,\"title\":\"Под игото\",\"author\":\"Иван Вазов\",\"finished\":1}\n\nawait call(\"books.php?id=1\", \"PATCH\", {finished: \"да\"})\n400 {\"error\":\"finished трябва да е true или false\"}"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще върне PATCH към books.php?id=50 с {finished: true}?",
+       "a": "404. Данните са верни, но SELECT не намира ред с номер 50."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Липсва драйверът за SQLite. Съобщението е:"
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Uncaught PDOException: could not find driver"
+    },
+    {
+     "type": "text",
+     "text": "Напиши php --ini, за да видиш кой php.ini се ползва. В него махни точката и запетаята пред extension=pdo_sqlite. Под Windows провери и реда extension_dir = \"ext\". После спри сървъра с Ctrl+C и го пусни пак.\n2. Четеш JSON с $_POST[\"title\"]. Получаваш предупреждение:"
+    },
+    {
+     "type": "code",
+     "text": "Warning: Undefined array key \"title\""
+    },
+    {
+     "type": "text",
+     "text": "Поправката е да четеш php://input и json_decode, както в books.php.\n3. PHP грешка или случаен echo попада в отговора. Ако после извикаш res.json(), JavaScript не успява да го прочете:"
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: Unexpected token '<', \"<br />\"... is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "Виж суровия отговор с res.text() или в раздел Network на F12. Там пише кой файл и кой ред са виновни.\n4. Сървърът е спрян. В Chrome излиза TypeError: Failed to fetch. Пусни отново php -S localhost:8000.\n5. Пишеш patch с малки букви. fetch не го прави с главни, PHP сравнява точно и връща 405. Пиши PATCH."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "API-то връща 405 на заявка, която очакваш да работи. Какво проверяваш?",
+       "a": "Дали методът е изписан с главни букви и дали има if блок за него преди send(405, ...)."
+      },
+      {
+       "q": "Защо exit е важен във функцията send?",
+       "a": "Без него скриптът продължава. Може да изпрати втори JSON и отговорът става невалиден."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави филтър по автор: GET books.php?author=Иван Вазов връща само книгите на този автор. Ползвай подготвена заявка с WHERE author = ?. Без параметъра author връщай всички книги. Добави поне три книги от двама автори и провери и двата случая в конзолата. Провери и с автор, когото го няма: трябва да получиш 200 и []."
+}

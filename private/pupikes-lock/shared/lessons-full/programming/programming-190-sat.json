@@ -1,0 +1,269 @@
+{
+ "id": "programming-190-sat",
+ "slides": [
+  {
+   "title": "Клас и обект: бързо припомняне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Класът е чертеж. Обектът е конкретното нещо, направено по този чертеж. От един клас можеш да направиш много обекти и всеки пази свои данни.\nДнес ще направиш списък със задачи. Той ще добавя задачи, ще отбелязва свършените и ще ги показва на екрана. Всяка стъпка се пуска и проверява, преди да продължиш."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Свойство: променлива, която принадлежи на обекта.",
+      "Метод: функция, която принадлежи на класа.",
+      "$this: обектът, върху който методът работи в момента.",
+      "new: създава нов обект.",
+      "->: достъп до свойство или метод на обект.",
+      "private: достъпно е само в класа. public: достъпно е и отвън."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и напиши php -v. Трябва да видиш версия 8.0 или по-нова. Направи нова папка, а в нея файл plan.php с кода по-долу."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass TaskList {\n    private array $tasks = [];\n}\n$list = new TaskList();\nvar_dump($list);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\n<?php казва, че следва PHP код.\nclass TaskList обявява нов клас.\nprivate array $tasks = []; е свойство. То е масив и в началото е празен.\nnew TaskList() създава обект и го слага в $list.\nvar_dump показва какво има вътре в обекта.\nПусни файла с php plan.php. Ще видиш:"
+    },
+    {
+     "type": "code",
+     "text": "object(TaskList)#1 (1) {\n  [\"tasks\":\"TaskList\":private]=>\n  array(0) {\n  }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Обектът има едно свойство, то е private и е празен масив.\nМалък опит: добави накрая ред $other = new TaskList(); и var_dump($other);. Вторият обект има друг номер, #2. Това са два отделни списъка."
+    }
+   ]
+  },
+  {
+   "title": "Добавяне и броене на задачи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Празен списък не върши работа. Трябват два метода: add добавя задача, а count казва колко са. Замени съдържанието на plan.php с това:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass TaskList {\n    private array $tasks = [];\n\n    public function add(string $title): void {\n        $this->tasks[] = [\"title\" => $title, \"done\" => false];\n    }\n\n    public function count(): int {\n        return count($this->tasks);\n    }\n}\n$list = new TaskList();\n$list->add(\"Прочети бележките\");\n$list->add(\"Напиши клас\");\necho $list->count() . \"\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nadd(string $title): void приема текст и не връща нищо.\n$this->tasks[] = ... добавя нов елемент в края на масива на този обект.\nВсяка задача е малък масив с два ключа: title е текстът, done казва дали е свършена. Новата задача не е свършена, затова е false.\ncount(): int връща цяло число.\ncount($this->tasks) е вградената функция на PHP за броене. Методът ни има същото име, но няма объркване: методът се вика с $list->count(), а функцията с count(...).\n\"\\n\" минава на нов ред в терминала."
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "2"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: добави трета задача преди echo и пусни пак. Трябва да излезе 3. После премести echo над двата реда с add. Излиза 0, защото PHP изпълнява редовете отгоре надолу."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо add е void, а count е int?",
+       "a": "add само променя списъка и не връща стойност. count връща броя, който е цяло число."
+      },
+      {
+       "q": "Защо пишем $this->tasks, а не $tasks?",
+       "a": "$this->tasks е свойството на обекта. $tasks би било нова местна променлива, която изчезва, щом методът свърши."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Отбелязване и показване на списъка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега добави още два метода в класа, преди последната му скоба }. markDone отбелязва задача като свършена. show прави текст с всички задачи."
+    },
+    {
+     "type": "code",
+     "text": "public function markDone(int $index): bool {\n    if (!isset($this->tasks[$index])) {\n        return false;\n    }\n    $this->tasks[$index][\"done\"] = true;\n    return true;\n}\n\npublic function show(): string {\n    $out = \"\";\n    foreach ($this->tasks as $i => $task) {\n        $mark = $task[\"done\"] ? \"[x]\" : \"[ ]\";\n        $out .= ($i + 1) . \". {$mark} {$task['title']}\\n\";\n    }\n    return $out;\n}"
+    },
+    {
+     "type": "text",
+     "text": "markDone ред по ред:\nПриема номер на позиция. Масивът брои от 0, затова първата задача е с индекс 0.\nisset проверява дали има такава задача. Знакът ! означава „не“. Ако няма, методът връща false и спира.\nАко има, слага done на true и връща true.\nshow ред по ред:\n$out започва като празен текст.\nforeach минава през задачите. $i е индексът, $task е самата задача.\nУсловният оператор ?: избира [x] за свършена задача и [ ] за несвършена.\n.= долепя нов ред в края на $out.\n$i + 1 прави номерата за човек: 1, 2, 3.\nМетодът връща текста. Печатането става отвън с echo."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "add",
+       "text": "Задачата влиза в масива с done = false"
+      },
+      {
+       "title": "markDone",
+       "text": "Проверява индекса и слага done = true"
+      },
+      {
+       "title": "show",
+       "text": "Обхожда масива и сглобява текст"
+      },
+      {
+       "title": "echo",
+       "text": "Текстът излиза на екрана"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя задача отбелязва markDone(1)?",
+       "a": "Втората. Индексите в този масив започват от 0."
+      },
+      {
+       "q": "Защо show връща текст, а не печата направо?",
+       "a": "Така ти решаваш какво да правиш с него: да го покажеш, да го запишеш или да го сложиш в HTML."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Класът в отделен файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Класът расте. Сложи го в собствен файл TaskList.php. В plan.php остава само използването. Двата файла са в една и съща папка. Ето целия TaskList.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass TaskList {\n    private array $tasks = [];\n    public function add(string $title): void {\n        $this->tasks[] = [\"title\" => $title, \"done\" => false];\n    }\n    public function count(): int {\n        return count($this->tasks);\n    }\n    public function markDone(int $index): bool {\n        if (!isset($this->tasks[$index])) {\n            return false;\n        }\n        $this->tasks[$index][\"done\"] = true;\n        return true;\n    }\n    public function show(): string {\n        $out = \"\";\n        foreach ($this->tasks as $i => $task) {\n            $mark = $task[\"done\"] ? \"[x]\" : \"[ ]\";\n            $out .= ($i + 1) . \". {$mark} {$task['title']}\\n\";\n        }\n        return $out;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "А това е целият plan.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire_once __DIR__ . \"/TaskList.php\";\n\n$list = new TaskList();\n$list->add(\"Прочети бележките\");\n$list->add(\"Напиши клас\");\n$list->add(\"Пусни кода\");\n$list->markDone(0);\necho $list->show();\n\nif (!$list->markDone(7)) {\n    echo \"Няма такава задача\\n\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "require_once зарежда файла с класа само веднъж. __DIR__ е папката на текущия файл, така пътят е верен, откъдето и да пуснеш програмата.\nmarkDone(0) отбелязва първата задача. markDone(7) не намира нищо, връща false и затова се изписва съобщението.\nПусни php plan.php:"
+    },
+    {
+     "type": "code",
+     "text": "1. [x] Прочети бележките\n2. [ ] Напиши клас\n3. [ ] Пусни кода\nНяма такава задача"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: добави $list->markDone(2); преди echo. Третият ред трябва да получи [x]."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: колко задачи остават",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави метод pending(), който връща броя на несвършените задачи. После под списъка изпиши ред от вида „Остават: 2 от 3“.\nОпитай първо без да гледаш решението. Подсказки:\nМетодът връща int.\nЗапочни с брояч, равен на 0.\nМини през задачите с foreach и увеличавай брояча, когато done е false."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Този метод отива в TaskList.php, вътре в класа:"
+    },
+    {
+     "type": "code",
+     "text": "public function pending(): int {\n    $left = 0;\n    foreach ($this->tasks as $task) {\n        if (!$task[\"done\"]) {\n            $left++;\n        }\n    }\n    return $left;\n}"
+    },
+    {
+     "type": "text",
+     "text": "А този ред отива в plan.php, веднага след echo $list->show();"
+    },
+    {
+     "type": "code",
+     "text": "echo \"Остават: {$list->pending()} от {$list->count()}\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение:\n$left брои само несвършените задачи.\n!$task[\"done\"] е истина, когато done е false.\n$left++ увеличава брояча с 1.\nВ двойни кавички можеш да извикаш метод, ако го сложиш в фигурни скоби: {$list->count()}."
+    },
+    {
+     "type": "code",
+     "text": "1. [x] Прочети бележките\n2. [ ] Напиши клас\n3. [ ] Пусни кода\nОстават: 2 от 3\nНяма такава задача"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не пазим броя на несвършените в отделно свойство?",
+       "a": "Можем, но тогава add и markDone трябва да го обновяват. Ако пропуснеш нещо, числото ще е грешно. Броенето при поискване винаги отговаря на масива."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и поправките им",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Предизвикай всяка грешка нарочно, прочети съобщението и върни кода. PHP показва и файла и реда, където е спрял.\nГрешка 1: четеш private свойство отвън."
+    },
+    {
+     "type": "code",
+     "text": "echo count($list->tasks);\n\nFatal error: Uncaught Error: Cannot access private property TaskList::$tasks"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: ползвай публичен метод, тук $list->count().\nГрешка 2: пропуснат $this-> в метода count."
+    },
+    {
+     "type": "code",
+     "text": "return count($tasks);\n\nWarning: Undefined variable $tasks\nFatal error: Uncaught TypeError: count(): Argument #1 ($value)\nmust be of type Countable|array, null given"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: напиши count($this->tasks). Внимавай и в add: $tasks[] = ... не дава грешка, но списъкът остава празен.\nГрешка 3: викаш метод, който не съществува."
+    },
+    {
+     "type": "code",
+     "text": "$list->done(0);\n\nFatal error: Uncaught Error: Call to undefined method TaskList::done()"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: провери името в класа. Тук е markDone.\nГрешка 4: печаташ целия обект."
+    },
+    {
+     "type": "code",
+     "text": "echo $list;\n\nFatal error: Uncaught Error: Object of class TaskList\ncould not be converted to string"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: извикай метод, който връща текст: echo $list->show();"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Видяно е „Cannot access private property“. Какво правиш?",
+       "a": "Не сменяш веднага private с public. Първо търсиш или пишеш метод, който дава нужната информация."
+      },
+      {
+       "q": "Списъкът е празен след add, а грешка няма. Къде гледаш?",
+       "a": "В add. Най-вероятно пише $tasks[] вместо $this->tasks[]."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи клас Playlist във файл Playlist.php. Метод add(string $title, int $seconds) добавя песен. Метод totalSeconds() връща общото време, а show() връща номериран списък с песните. Във файл music.php добави 3 песни, покажи списъка и изпиши общото време като минути и секунди (ползвай intdiv и %)."
+}

@@ -1,0 +1,283 @@
+{
+ "id": "programming-192-sat",
+ "slides": [
+  {
+   "title": "Редактиране на контакт: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече можеш да добавяш, показваш, отмяташ и изтриваш. Сега ще направиш телефонен указател, в който запис се поправя. Потребителят натиска „Редактирай“, вижда формата с попълнени стари данни, променя ги и ги записва.\nТова е полезно, защото хората грешат. Ако един телефон е с една грешна цифра, не е нужно да триеш контакта и да го пишеш наново."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "CRUD означава Create, Read, Update, Delete: добавяне, четене, промяна, изтриване",
+      "Стойностите от потребителя влизат в SQL само през prepare и execute, с въпросителни",
+      "Промените стават с POST, а след тях има пренасочване към списъка",
+      "Всичко от потребителя минава през htmlspecialchars, преди да се покаже в HTML"
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Списък",
+       "text": "index.php показва контактите"
+      },
+      {
+       "title": "Клик",
+       "text": "GET edit.php?id=1"
+      },
+      {
+       "title": "Четене",
+       "text": "SELECT по id"
+      },
+      {
+       "title": "Форма",
+       "text": "Полетата са попълнени"
+      },
+      {
+       "title": "Запис",
+       "text": "POST и UPDATE"
+      },
+      {
+       "title": "Обратно",
+       "text": "Пренасочване към index.php"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка contacts. В нея ще има три файла: db.php, index.php и edit.php. Отвори терминал в тази папка и провери, че PHP работи."
+    },
+    {
+     "type": "code",
+     "text": "php -v\nphp -S localhost:8000"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред показва версията на PHP. Вторият пуска малък сървър за текущата папка. Остави този прозорец отворен. Спираш сървъра с Ctrl+C."
+    }
+   ]
+  },
+  {
+   "title": "Връзката с базата: db.php",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще ползваш SQLite. Цялата база е един файл и не ти трябва отделен сървър за бази данни. Напиши това в db.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$db = new PDO('sqlite:' . __DIR__ . '/club.db');\n$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n$db->exec(\"CREATE TABLE IF NOT EXISTS contacts (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    name TEXT NOT NULL,\n    phone TEXT NOT NULL\n)\");\n\nfunction e($text) {\n    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "new PDO(...) отваря файла club.db в същата папка. Ако го няма, SQLite го създава",
+      "__DIR__ е папката, в която се намира този PHP файл",
+      "ERRMODE_EXCEPTION кара PDO да съобщава всяка SQL грешка с изключение",
+      "CREATE TABLE IF NOT EXISTS създава таблицата само ако още я няма",
+      "id се попълва от базата и е различен за всеки контакт",
+      "e() е кратко име за htmlspecialchars. ENT_QUOTES защитава и двата вида кавички"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори http://localhost:8000/db.php. Страницата е празна, защото файлът не извежда нищо. В папката обаче вече има файл club.db.\nЗабележи, че файлът няма затварящ таг ?>. Така след кода не остават случайни празни редове, които да се изпратят към браузъра."
+    },
+    {
+     "type": "text",
+     "text": "Този сървър е за упражнения на твоя компютър. В истински сайт файлът с базата стои извън публичната папка, за да не може никой да го свали."
+    }
+   ]
+  },
+  {
+   "title": "Списък и добавяне: index.php",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В index.php напиши първо логиката. Тя стои най-отгоре, преди какъвто и да е HTML."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\nif ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    $name = trim($_POST['name'] ?? '');\n    $phone = trim($_POST['phone'] ?? '');\n    if ($name !== '' && $phone !== '') {\n        $stmt = $db->prepare(\"INSERT INTO contacts(name, phone) VALUES (?, ?)\");\n        $stmt->execute([$name, $phone]);\n    }\n    header('Location: index.php');\n    exit;\n}\n$rows = $db->query(\"SELECT * FROM contacts ORDER BY id\")->fetchAll(PDO::FETCH_ASSOC);\n?>"
+    },
+    {
+     "type": "text",
+     "text": "Точно под нея, в същия файл, сложи изгледа:"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"utf-8\">\n<form method=\"post\">\n  Име: <input name=\"name\">\n  Телефон: <input name=\"phone\">\n  <button>Добави</button>\n</form>\n<ul>\n<?php foreach ($rows as $row): ?>\n  <li><?= e($row['name']) ?>, <?= e($row['phone']) ?>\n      <a href=\"edit.php?id=<?= (int)$row['id'] ?>\">Редактирай</a></li>\n<?php endforeach; ?>\n</ul>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "require зарежда връзката и функцията e()",
+      "trim маха интервалите в началото и в края. ?? '' дава празен текст, ако полето липсва",
+      "Записът става само когато и двете полета са попълнени",
+      "header и exit връщат браузъра към списъка. Така F5 не добавя контакта втори път",
+      "query е достатъчно за SELECT, защото в него няма данни от потребителя",
+      "foreach минава през редовете, а <?= ... ?> извежда стойност",
+      "(int) гарантира, че в адреса влиза число"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:8000/index.php. Добави Мария с телефон 0888 111 222. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Име: [        ]  Телефон: [        ]  [Добави]\n\n• Мария, 0888 111 222  Редактирай"
+    },
+    {
+     "type": "text",
+     "text": "Опит: натисни F5. Контактът остава един. После добави име само от интервали. Нищо не се записва."
+    }
+   ]
+  },
+  {
+   "title": "Формата с попълнени стойности: edit.php",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега идва новото. edit.php първо намира контакта по id от адреса. Това е началото на файла:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\n$id = (int)($_GET['id'] ?? 0);\n$stmt = $db->prepare(\"SELECT * FROM contacts WHERE id = ?\");\n$stmt->execute([$id]);\n$contact = $stmt->fetch(PDO::FETCH_ASSOC);\nif (!$contact) {\n    http_response_code(404);\n    exit('Няма такъв контакт.');\n}\n$name = $contact['name'];\n$phone = $contact['phone'];\n$error = '';"
+    },
+    {
+     "type": "text",
+     "text": "Продължи под него с обработката на формата и с изгледа:"
+    },
+    {
+     "type": "code",
+     "text": "if ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    $name = trim($_POST['name'] ?? '');\n    $phone = trim($_POST['phone'] ?? '');\n    if ($name === '' || $phone === '') {\n        $error = 'Попълни и двете полета.';\n    } else {\n        $stmt = $db->prepare(\"UPDATE contacts SET name = ?, phone = ? WHERE id = ?\");\n        $stmt->execute([$name, $phone, $id]);\n        header('Location: index.php');\n        exit;\n    }\n}\n?>\n<meta charset=\"utf-8\">\n<p><?= e($error) ?></p>\n<form method=\"post\">\n  Име: <input name=\"name\" value=\"<?= e($name) ?>\">\n  Телефон: <input name=\"phone\" value=\"<?= e($phone) ?>\">\n  <button>Запази</button>\n</form>\n<a href=\"index.php\">Назад</a>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "fetch връща един ред или false, ако няма такъв id",
+      "При липсващ контакт отговорът е 404 и скриптът спира",
+      "$name и $phone първо идват от базата. При POST ги заменят новите от формата",
+      "При грешка формата се показва пак, с написаното от потребителя",
+      "UPDATE има три въпросителни. Редът в execute е същият: име, телефон, id",
+      "Формата няма action, затова праща към същия адрес, заедно с ?id=1",
+      "value слага текущия текст в полето"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Натисни „Редактирай“ до Мария. Виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "Име: [Мария]  Телефон: [0888 111 222]  [Запази]\nНазад"
+    },
+    {
+     "type": "text",
+     "text": "Смени телефона на 0888 333 444 и натисни „Запази“. Връщаш се в списъка с новия номер.\nОпит 1: изтрий името и запази. Излиза „Попълни и двете полета.“\nОпит 2: отвори edit.php?id=999. Излиза „Няма такъв контакт.“"
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: добави град",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави трето поле: град. То не е задължително. Трябва да се въвежда при добавяне, да се вижда в списъка и да се редактира. Опитай за около 8 минути и тогава погледни решението.\nПодсказка: промяната минава през базата, INSERT, UPDATE и двете форми. Таблицата вече съществува, а IF NOT EXISTS няма да ѝ добави колона. Спри и изтрий club.db. Пробните контакти ще се загубят."
+    },
+    {
+     "type": "text",
+     "text": "Решение. В db.php добави колоната (сложи запетая след реда за phone):"
+    },
+    {
+     "type": "code",
+     "text": "    phone TEXT NOT NULL,\n    city TEXT NOT NULL DEFAULT ''"
+    },
+    {
+     "type": "text",
+     "text": "В index.php промени четенето и записа, а после изгледа:"
+    },
+    {
+     "type": "code",
+     "text": "// при другите полета\n$city = trim($_POST['city'] ?? '');\n// новият INSERT\n$stmt = $db->prepare(\"INSERT INTO contacts(name, phone, city) VALUES (?, ?, ?)\");\n$stmt->execute([$name, $phone, $city]);\n\n// във формата\nГрад: <input name=\"city\">\n// в <li>, след телефона\n<?= e($row['city']) ?>"
+    },
+    {
+     "type": "text",
+     "text": "В edit.php направи същото:"
+    },
+    {
+     "type": "code",
+     "text": "// след $phone = $contact['phone'];\n$city = $contact['city'];\n// в POST блока\n$city = trim($_POST['city'] ?? '');\n// новият UPDATE\n$stmt = $db->prepare(\"UPDATE contacts SET name = ?, phone = ?, city = ? WHERE id = ?\");\n$stmt->execute([$name, $phone, $city, $id]);\n\n// във формата\nГрад: <input name=\"city\" value=\"<?= e($city) ?>\">"
+    },
+    {
+     "type": "text",
+     "text": "Редовете с // показват къде отива всяка част. Не копирай коментарите в HTML, защото там ще се виждат като обикновен текст.\nПроверка: добави Петър от Русе. После смени града на Велико Търново. Списъкът трябва да покаже целия нов град."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгне",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: старата таблица е останала, а кодът вече иска колоната city."
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Uncaught PDOException: SQLSTATE[HY000]: General error: 1\ntable contacts has no column named city"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: изтрий club.db и презареди. Таблицата се създава наново.\nГрешка 2: липсва драйверът за SQLite."
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Uncaught PDOException: could not find driver"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: с php --ini виж кой php.ini се зарежда. В него махни точката и запетаята пред extension=pdo_sqlite и рестартирай сървъра. Ако няма зареден файл, под Windows копирай php.ini-development като php.ini и включи и реда extension_dir = \"ext\".\nГрешка 3: value без кавички. Няма съобщение, но данните се развалят."
+    },
+    {
+     "type": "code",
+     "text": "грешно:  <input name=\"name\" value=<?= e($name) ?>>\nвярно:   <input name=\"name\" value=\"<?= e($name) ?>\">"
+    },
+    {
+     "type": "text",
+     "text": "При „Иван Петров“ грешният вариант показва само „Иван“. Ако натиснеш „Запази“, фамилията изчезва и от базата.\nГрешка 4: UPDATE без WHERE. Пак няма съобщение, а всички контакти стават еднакви. Преди да пуснеш UPDATE, провери дали има WHERE id = ?.\nГрешка 5: HTML или празен ред преди <?php. Може да видиш „Cannot modify header information - headers already sent“. Дръж логиката най-отгоре."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо edit.php първо прави SELECT?",
+       "a": "За да провери, че контактът съществува, и да попълни формата със старите стойности."
+      },
+      {
+       "q": "Откъде идва id при натискане на „Запази“?",
+       "a": "От адреса. Формата няма action и праща към edit.php?id=..., затова id е в $_GET."
+      },
+      {
+       "q": "Какво става, ако UPDATE няма WHERE?",
+       "a": "Променят се всички редове в таблицата."
+      },
+      {
+       "q": "Защо след успешен запис има header и exit?",
+       "a": "Браузърът отива в списъка с нова GET заявка и F5 не праща формата повторно. exit спира останалия код."
+      },
+      {
+       "q": "Защо се ползва e() и вътре в value?",
+       "a": "Кавичка или таг в данните могат да излязат от атрибута и да променят страницата. Това отваря път за XSS."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в указателя бутон „Изтрий“ до всеки контакт. Използвай форма с method=\"post\" и скрито поле id в нов файл delete.php. Изтривай с подготвена заявка DELETE с WHERE id = ?, после пренасочи към index.php. Провери, че другите контакти остават и че отварянето на delete.php с GET не трие нищо."
+}

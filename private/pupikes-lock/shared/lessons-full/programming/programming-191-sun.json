@@ -1,0 +1,212 @@
+{
+ "id": "programming-191-sun",
+ "slides": [
+  {
+   "title": "Библиотека: задачи 1 – 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес работиш с малка библиотека. Направи нова папка library и копирай в нея файла db.php за връзка с базата shop. После изпълни заявките отдолу в psql или pgAdmin. Пусни сървъра от новата папка с php -S localhost:8000. Ако старият сървър още работи, спри го с Ctrl+C."
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE books (\n    id SERIAL PRIMARY KEY,\n    title VARCHAR(100) NOT NULL,\n    author VARCHAR(60) NOT NULL,\n    year INTEGER NOT NULL\n);\nINSERT INTO books (title, author, year) VALUES\n    ('Под игото', 'Иван Вазов', 1894),\n    ('Бай Ганьо', 'Алеко Константинов', 1895),\n    ('Тютюн', 'Димитър Димов', 1951),\n    ('Железният светилник', 'Димитър Талев', 1952),\n    ('Време разделно', 'Антон Дончев', 1964);"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Всички книги. Направи list.php, който показва книгите в HTML списък, подредени по година. Всеки ред изглежда така: заглавие, автор и година в скоби.\nПодсказка: ORDER BY year, после foreach и по един елемент <li> за всяка книга."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. След година. Направи after.php, който приема ?from=1950 и показва заглавията от тази година нататък, а накрая и броя им. Ако from липсва или не е цяло число, покажи кратко указание.\nПодсказка: filter_var() с FILTER_VALIDATE_INT връща false при невалидна стойност. В заявката ползвай >= и въпросителна."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Търсене по заглавие. Направи search.php с GET форма с едно поле q. Покажи книгите, чието заглавие съдържа написания текст. Ако няма такива, напиши „Няма намерени книги“.\nПодсказка: ILIKE ? в заявката, а знаците % се добавят към стойността в PHP."
+    },
+    {
+     "type": "text",
+     "text": "Реши трите задачи на компютъра и чак тогава отвори следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1 – 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1: list.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\n$st = $db->prepare(\"SELECT title, author, year FROM books ORDER BY year\");\n$st->execute();\necho \"<meta charset='utf-8'><ul>\";\nforeach ($st->fetchAll(PDO::FETCH_ASSOC) as $b) {\n    echo \"<li>\" . htmlspecialchars($b[\"title\"]) . \" – \"\n        . htmlspecialchars($b[\"author\"]) . \" (\" . $b[\"year\"] . \")</li>\";\n}\necho \"</ul>\";"
+    },
+    {
+     "type": "text",
+     "text": "Заявката няма вход от потребителя, затова execute() е без стойности. Текстовете минават през htmlspecialchars(). Годината е от колона INTEGER и в нея не може да има HTML. На екрана излизат пет точки, а първата е „Под игото – Иван Вазов (1894)“."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: after.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\necho \"<meta charset='utf-8'>\";\n$from = filter_var($_GET[\"from\"] ?? \"\", FILTER_VALIDATE_INT);\nif ($from === false) {\n    echo \"Добави в адреса година, например ?from=1950\";\n    exit;\n}\n$st = $db->prepare(\"SELECT title FROM books WHERE year >= ? ORDER BY year\");\n$st->execute([$from]);\n$rows = $st->fetchAll(PDO::FETCH_ASSOC);\nforeach ($rows as $b) {\n    echo htmlspecialchars($b[\"title\"]) . \"<br>\";\n}\necho \"Намерени: \" . count($rows);"
+    },
+    {
+     "type": "text",
+     "text": "Сравнението е с ===, защото 0 е валидно цяло число, но при == би се приело за равно на false. При ?from=1950 излизат „Тютюн“, „Железният светилник“, „Време разделно“ и „Намерени: 3“."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: search.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\n$q = trim($_GET[\"q\"] ?? \"\");\n$st = $db->prepare(\"SELECT title FROM books WHERE title ILIKE ? ORDER BY title\");\n$st->execute([\"%\" . $q . \"%\"]);\n$rows = $st->fetchAll(PDO::FETCH_ASSOC);\n?>\n<meta charset=\"utf-8\">\n<form>\n  <input name=\"q\" value=\"<?= htmlspecialchars($q) ?>\">\n  <button>Търси</button>\n</form>\n<?php\nif (!$rows) echo \"Няма намерени книги\";\nforeach ($rows as $b) echo htmlspecialchars($b[\"title\"]) . \"<br>\";"
+    },
+    {
+     "type": "text",
+     "text": "% означава произволен брой знаци. Затова %игот% намира „Под игото“. Празно поле дава %%, тоест всички книги. Форма без method праща с GET. ILIKE не различава главни и малки букви, но при кирилица това зависи от настройките на базата.\nТипична грешка е да напишеш '%?%' в заявката. Въпросителна в кавички е обикновен текст, а не място за стойност, и execute() дава грешка SQLSTATE[HY093]: Invalid parameter number. Оправяне: ILIKE ? в заявката и % в PHP."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4 – 6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Една книга. Направи book.php, който приема ?id=3 и показва заглавието, автора и годината на тази книга. Ако номерът е невалиден или такава книга няма, върни код 404 и съобщение „Няма такава книга“.\nПодсказка: fetchAll() пак връща масив. При липсваща книга той е празен. Кодът се задава с http_response_code(404)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Нова книга. Направи add.php с POST форма за заглавие, автор и година. Заглавието е до 100 знака, авторът е до 60, а годината е между 1450 и текущата. След успешен запис пренасочи към list.php. При грешка покажи съобщение.\nПодсказка: filter_var() приема min_range и max_range. Текущата година се взима с date(\"Y\")."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Подреждане по избор. Направи sort.php, който приема ?by=title, ?by=author или ?by=year и подрежда книгите по тази колона. При друга стойност подрежда по заглавие.\nПодсказка: въпросителна може да замести стойност, но не и име на колона. Затова ти трябва списък с позволените имена."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Откъде идва",
+      "Как се подава",
+      "Защита"
+     ],
+     "rows": [
+      [
+       "Стойност (id, година, текст)",
+       "? и execute()",
+       "prepare()"
+      ],
+      [
+       "Име на колона за ORDER BY",
+       "Слепва се в заявката",
+       "Само от позволен списък"
+      ],
+      [
+       "Текст към HTML",
+       "echo",
+       "htmlspecialchars()"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Таблицата показва трите различни случая. Провери за всяка задача в кой от тях попада входът ти."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4 – 6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: book.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\necho \"<meta charset='utf-8'>\";\n$id = filter_var($_GET[\"id\"] ?? \"\", FILTER_VALIDATE_INT);\n$rows = [];\nif ($id !== false) {\n    $st = $db->prepare(\"SELECT title, author, year FROM books WHERE id = ?\");\n    $st->execute([$id]);\n    $rows = $st->fetchAll(PDO::FETCH_ASSOC);\n}\nif (!$rows) {\n    http_response_code(404);\n    echo \"Няма такава книга\";\n    exit;\n}\n$b = $rows[0];\necho \"<h1>\" . htmlspecialchars($b[\"title\"]) . \"</h1>\";\necho htmlspecialchars($b[\"author\"]) . \", \" . $b[\"year\"];"
+    },
+    {
+     "type": "text",
+     "text": "Колоната id е първичен ключ, затова редът е най-много един. При ?id=3 на нова таблица излиза „Тютюн“ и „Димитър Димов, 1951“. При ?id=99 или ?id=abc излиза съобщението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: add.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\n$error = \"\";\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $title = trim($_POST[\"title\"] ?? \"\");\n    $author = trim($_POST[\"author\"] ?? \"\");\n    $year = filter_var($_POST[\"year\"] ?? \"\", FILTER_VALIDATE_INT,\n        [\"options\" => [\"min_range\" => 1450, \"max_range\" => (int)date(\"Y\")]]);\n    if ($title === \"\" || mb_strlen($title) > 100 || $author === \"\"\n        || mb_strlen($author) > 60 || $year === false) {\n        $error = \"Провери трите полета.\";\n    } else {\n        $st = $db->prepare(\n            \"INSERT INTO books (title, author, year) VALUES (?, ?, ?)\");\n        $st->execute([$title, $author, $year]);\n        header(\"Location: list.php\");\n        exit;\n    }\n}\n?>\n<meta charset=\"utf-8\"><p><?= $error ?></p>\n<form method=\"post\">Заглавие <input name=\"title\"> Автор <input name=\"author\">\nГодина <input name=\"year\"> <button>Добави</button></form>"
+    },
+    {
+     "type": "text",
+     "text": "$error съдържа само текст, написан от теб, затова тук няма вход за екраниране. След успешен запис виждаш списъка с новата книга на мястото ѝ по година."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: sort.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire \"db.php\";\n$by = $_GET[\"by\"] ?? \"title\";\nif (!in_array($by, [\"title\", \"author\", \"year\"], true)) {\n    $by = \"title\";\n}\n$st = $db->prepare(\"SELECT title, author, year FROM books ORDER BY \" . $by);\n$st->execute();\necho \"<meta charset='utf-8'>\";\nforeach ($st->fetchAll(PDO::FETCH_ASSOC) as $b) {\n    echo htmlspecialchars($b[\"title\"] . \" | \" . $b[\"author\"]\n        . \" | \" . $b[\"year\"]) . \"<br>\";\n}"
+    },
+    {
+     "type": "text",
+     "text": "Слепването тук е безопасно, защото $by може да е само една от трите думи, написани в кода. При ?by=author първи е редът „Бай Ганьо | Алеко Константинов | 1895“."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: PDO в практиката",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Връзката стои в един файл и се вмъква с require",
+      "Стойностите от потребителя минават през ? и execute()",
+      "Входът се проверява преди заявката",
+      "Текстът се екранира при показване",
+      "След успешен POST следва пренасочване и exit"
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой метод подава стойностите към подготвената заявка?",
+       "a": "execute() с масив. Редът на елементите отговаря на реда на въпросителните."
+      },
+      {
+       "q": "Какво прави PDO::ERRMODE_EXCEPTION?",
+       "a": "При грешка в базата PDO хвърля PDOException, вместо проблемът да мине незабелязано."
+      },
+      {
+       "q": "Как търсиш заглавие, което съдържа дадена дума?",
+       "a": "WHERE title ILIKE ? и стойност \"%\" . $q . \"%\"."
+      },
+      {
+       "q": "Защо ORDER BY ? не подрежда по колоната, чието име подадеш?",
+       "a": "Въпросителната замества стойност. Името на колоната е част от SQL кода, затова се избира от позволен списък."
+      },
+      {
+       "q": "Как разбираш, че няма книга с този номер?",
+       "a": "fetchAll() връща празен масив и проверката !$rows е истина."
+      },
+      {
+       "q": "Защо след header(\"Location: ...\") пишеш exit?",
+       "a": "header() само добавя заглавка към отговора. Скриптът продължава, докато не го спреш."
+      },
+      {
+       "q": "Какво пази htmlspecialchars() и какво пази prepare()?",
+       "a": "htmlspecialchars() пази HTML страницата от XSS. prepare() със стойности в execute() пази заявката от SQL injection."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави изтриване на книга. В list.php сложи до всяка книга малка форма с method=\"post\", action=\"delete.php\", скрито поле id и бутон „Изтрий“ (вземи id и в SELECT). В delete.php приеми само POST, провери id с filter_var(), изпълни DELETE FROM books WHERE id = ? и пренасочи към list.php."
+}

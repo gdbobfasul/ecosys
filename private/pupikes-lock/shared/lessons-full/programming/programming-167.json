@@ -257,8 +257,12 @@
      "more": 2
     },
     {
+     "type": "code",
+     "text": "import time\nfrom fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\n\ndef sync_task():\n    time.sleep(2)\n\nasync def async_task():\n    time.sleep(2)  # грешно: спира целия event loop\n\n@app.get(\"/test-sync\")\nasync def test_sync(tasks: BackgroundTasks):\n    tasks.add_task(sync_task)\n    return {\"ok\": \"sync\"}\n\n@app.get(\"/test-async\")\nasync def test_async(tasks: BackgroundTasks):\n    tasks.add_task(async_task)\n    return {\"ok\": \"async\"}\n\n@app.get(\"/ping\")\nasync def ping():\n    return {\"pong\": True}"
+    },
+    {
      "type": "text",
-     "text": "За да провериш разликата, пусни сървъра. Отвори два терминала. В първия изпрати заявка към /test-async. Веднага след това, във втория терминал, изпрати GET заявка към /ping (добави такъв ендпоинт, който просто връща текст).\n\nАко използваш /test-async, GET /ping ще отговори със закъснение от около 2 секунди. Това е защото event loop-ът е зает да „спи“ в time.sleep вътре в async_task. Всички други асинхронни операции чакат в опашка.\n\nСега изпрати заявка към /test-sync. Веднага след това изпрати GET /ping. Този път /ping ще отговори мигновено. Защо? Защото sync_task се изпълнява в отделна нишка. Тази нишка „спи“, но event loop-ът остава свободен да обработи /ping. Това е ключовата разлика между синхронни и асинхронни фонови задачи.",
+     "text": "За да провериш разликата, пусни сървъра. Отвори два терминала. В първия изпрати заявка към /test-async. Веднага след това, във втория терминал, изпрати GET заявка към /ping.\n\nАко използваш /test-async, GET /ping ще отговори със закъснение от около 2 секунди. Това е защото event loop-ът е зает да „спи“ в time.sleep вътре в async_task. Всички други асинхронни операции чакат в опашка.\n\nСега изпрати заявка към /test-sync. Веднага след това изпрати GET /ping. Този път /ping ще отговори мигновено. Защо? Защото sync_task се изпълнява в отделна нишка. Тази нишка „спи“, но event loop-ът остава свободен да обработи /ping. Това е ключовата разлика между синхронни и асинхронни фонови задачи.",
      "more": 2
     },
     {

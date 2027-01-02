@@ -1,0 +1,204 @@
+{
+ "id": "programming-192-sun",
+ "slides": [
+  {
+   "title": "Клуб за настолни игри: подготовка и задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще правиш малки страници за игрите в един клуб. Направи нова папка igri и в нея файл db.php. Всички задачи ползват този файл."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$db = new PDO('sqlite:' . __DIR__ . '/games.db');\n$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n$db->exec(\"CREATE TABLE IF NOT EXISTS games (\n    id INTEGER PRIMARY KEY,\n    title TEXT NOT NULL,\n    players INTEGER NOT NULL,\n    loaned INTEGER NOT NULL DEFAULT 0\n)\");\nif ((int)$db->query(\"SELECT COUNT(*) FROM games\")->fetchColumn() === 0) {\n    $db->exec(\"INSERT INTO games(title, players) VALUES\n        ('Chess', 2), ('Dobble', 8), ('Carcassonne', 5)\");\n}\nfunction e($text) {\n    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');\n}"
+    },
+    {
+     "type": "text",
+     "text": "Файлът създава таблицата и слага три игри, ако тя е празна. players е най-големият брой играчи. loaned е 0 за свободна игра и 1 за заета.\nАко още работи друг сървър на порт 8000, спри го с Ctrl+C. После пусни php -S localhost:8000 в папката igri. Всяка задача е отделен файл: t1.php, t2.php и така нататък."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 1 (t1.php): покажи колко са всички игри и колко са свободни. Подсказка: SELECT COUNT(*) връща едно число, а fetchColumn() го взема.",
+      "Задача 2 (t2.php): направи търсене по част от заглавието. Подсказка: формата е с GET, а в SQL има LIKE ?. Знаците % се добавят към стойността в PHP.",
+      "Задача 3 (t3.php): покажи всяка игра с бутон „Заеми“ или „Върни“. Подсказка: POST със скрито поле id. Изразът 1 - loaned обръща 0 в 1 и 1 в 0."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Напиши и трите, преди да продължиш. Пробвай всяка в браузъра."
+    }
+   ]
+  },
+  {
+   "title": "Решения: броене, търсене, заемане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\n$total = $db->query(\"SELECT COUNT(*) FROM games\")->fetchColumn();\n$free = $db->query(\"SELECT COUNT(*) FROM games WHERE loaned = 0\")->fetchColumn();\necho \"Игри: $total, свободни: $free\";"
+    },
+    {
+     "type": "text",
+     "text": "В началото излиза „Игри: 3, свободни: 3“. Броенето става в базата, затова не е нужно да четеш всички редове.\nЗадача 2:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\n$q = trim($_GET['q'] ?? '');\n$stmt = $db->prepare(\"SELECT title FROM games WHERE title LIKE ? ORDER BY title\");\n$stmt->execute(['%' . $q . '%']);\n$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);\n?>\n<meta charset=\"utf-8\">\n<form method=\"get\">\n  <input name=\"q\" value=\"<?= e($q) ?>\">\n  <button>Търси</button>\n</form>\n<?php foreach ($rows as $row): ?>\n  <p><?= e($row['title']) ?></p>\n<?php endforeach; ?>\n<?php if (!$rows): ?><p>Няма резултати.</p><?php endif; ?>"
+    },
+    {
+     "type": "text",
+     "text": "Търсене на ss показва Carcassonne и Chess. Празно поле показва всичко, защото %% съвпада с всеки текст. GET е подходящ, защото търсенето нищо не променя. В SQLite LIKE не различава малки и главни букви при латиница, но ги различава при кирилица.\nЗадача 3:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\nif ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    $stmt = $db->prepare(\"UPDATE games SET loaned = 1 - loaned WHERE id = ?\");\n    $stmt->execute([(int)($_POST['id'] ?? 0)]);\n    header('Location: t3.php');\n    exit;\n}\n$rows = $db->query(\"SELECT * FROM games ORDER BY id\")->fetchAll(PDO::FETCH_ASSOC);\n?>\n<meta charset=\"utf-8\">\n<?php foreach ($rows as $row): ?>\n  <form method=\"post\">\n    <?= e($row['title']) ?>: <?= $row['loaned'] ? 'заета' : 'свободна' ?>\n    <input type=\"hidden\" name=\"id\" value=\"<?= (int)$row['id'] ?>\">\n    <button><?= $row['loaned'] ? 'Върни' : 'Заеми' ?></button>\n  </form>\n<?php endforeach; ?>"
+    },
+    {
+     "type": "text",
+     "text": "Всяка игра има своя форма, така че се праща само нейното id. Условието с ? и : избира текста според loaned. Заеми Chess и отвори t1.php: свободните вече са 2."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: проверка, защита и подреждане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи са по-трудни. Помисли какво може да изпрати потребител, който не спазва правилата."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Задача 4 (t4.php): форма за нова игра със заглавие и брой играчи. Броят трябва да е цяло число от 1 до 20. При грешка покажи съобщение и запази написаното. Подсказка: filter_var с FILTER_VALIDATE_INT, min_range и max_range. При невалидна стойност връща false.",
+      "Задача 5 (t5.php): бутон „Изтрий“ за всяка игра, но заета игра не може да се изтрие. Покажи дали изтриването е успяло. Подсказка: добави второ условие в WHERE и провери rowCount().",
+      "Задача 6 (t6.php): списък с две връзки за подреждане, по име и по играчи. Подсказка: име на колона не може да се подаде с въпросителна. Направи списък с позволените имена и провери с in_array."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Проверки за задача 4: пробвай с празно заглавие, с 0, с 21, с „пет“ и с 2.5. Всяко от тези трябва да бъде отказано.\nПроверка за задача 5: заеми една игра от t3.php и опитай да я изтриеш. Тя трябва да остане.\nПроверка за задача 6: напиши в адреса ?sort=abc. Страницата трябва да работи и да подреди по име."
+    },
+    {
+     "type": "text",
+     "text": "Съвет: проверката в PHP пази базата, дори когато някой заобиколи формата. Затова не разчитай, че бутон, който не се вижда, спира действието."
+    }
+   ]
+  },
+  {
+   "title": "Решения: нова игра, изтриване, подреждане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4, логика и после изглед в един файл:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\n$error = $title = $players = '';\nif ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    $title = trim($_POST['title'] ?? '');\n    $players = trim($_POST['players'] ?? '');\n    $range = ['options' => ['min_range' => 1, 'max_range' => 20]];\n    $n = filter_var($players, FILTER_VALIDATE_INT, $range);\n    if ($title === '' || $n === false) {\n        $error = 'Въведи заглавие и брой от 1 до 20.';\n    } else {\n        $stmt = $db->prepare(\"INSERT INTO games(title, players) VALUES (?, ?)\");\n        $stmt->execute([$title, $n]);\n        header('Location: t3.php');\n        exit;\n    }\n}\n?>"
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"utf-8\">\n<p><?= e($error) ?></p>\n<form method=\"post\">\n  Игра: <input name=\"title\" value=\"<?= e($title) ?>\">\n  Играчи: <input name=\"players\" value=\"<?= e($players) ?>\">\n  <button>Добави</button>\n</form>"
+    },
+    {
+     "type": "text",
+     "text": "Сравнението е === false, за да се различи неуспешната проверка от число. След успех виждаш новата игра в t3.php.\nЗадача 5:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\nif ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    $stmt = $db->prepare(\"DELETE FROM games WHERE id = ? AND loaned = 0\");\n    $stmt->execute([(int)($_POST['id'] ?? 0)]);\n    $result = $stmt->rowCount() === 1 ? 'ok' : 'no';\n    header(\"Location: t5.php?result=$result\");\n    exit;\n}\n$texts = ['ok' => 'Изтрита.', 'no' => 'Не е изтрита: заета е или я няма.'];\n$message = $texts[$_GET['result'] ?? ''] ?? '';\n$rows = $db->query(\"SELECT * FROM games\")->fetchAll(PDO::FETCH_ASSOC);\n?>\n<meta charset=\"utf-8\">\n<p><?= e($message) ?></p>\n<?php foreach ($rows as $row): ?>\n  <form method=\"post\">\n    <?= e($row['title']) ?>\n    <input type=\"hidden\" name=\"id\" value=\"<?= (int)$row['id'] ?>\">\n    <button>Изтрий</button>\n  </form>\n<?php endforeach; ?>"
+    },
+    {
+     "type": "text",
+     "text": "Условието loaned = 0 пази заетите игри в самата заявка. rowCount() казва колко реда са изтрити. В адреса пътува само кратък код, а текстът се избира от твоя масив.\nЗадача 6:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . '/db.php';\n$sort = $_GET['sort'] ?? 'title';\nif (!in_array($sort, ['title', 'players'], true)) {\n    $sort = 'title';\n}\n$sql = \"SELECT title, players FROM games ORDER BY $sort\";\n$rows = $db->query($sql)->fetchAll(PDO::FETCH_ASSOC);\n?>\n<meta charset=\"utf-8\">\n<a href=\"?sort=title\">По име</a> | <a href=\"?sort=players\">По играчи</a>\n<?php foreach ($rows as $row): ?>\n  <p><?= e($row['title']) ?>: <?= (int)$row['players'] ?></p>\n<?php endforeach; ?>"
+    },
+    {
+     "type": "text",
+     "text": "Тук $sort влиза в SQL, но може да бъде само title или players. С трите начални игри редът по име е Carcassonne, Chess, Dobble. По играчи е Chess (2), Carcassonne (5), Dobble (8)."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: кое как се прави",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Действие",
+      "SQL",
+      "Заявка",
+      "След това"
+     ],
+     "rows": [
+      [
+       "Показване и търсене",
+       "SELECT",
+       "GET",
+       "Показва страницата"
+      ],
+      [
+       "Добавяне",
+       "INSERT",
+       "POST",
+       "Пренасочване"
+      ],
+      [
+       "Промяна",
+       "UPDATE",
+       "POST",
+       "Пренасочване"
+      ],
+      [
+       "Изтриване",
+       "DELETE",
+       "POST",
+       "Пренасочване"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо търсенето е с GET, а заемането с POST?",
+       "a": "Търсенето само чете и адресът може да се запази. Заемането променя данни, затова е с POST."
+      },
+      {
+       "q": "Къде се слагат знаците % при LIKE?",
+       "a": "В стойността, подадена на execute: '%' . $q . '%'. В SQL остава само въпросителна."
+      },
+      {
+       "q": "Какво връща filter_var с FILTER_VALIDATE_INT за „пет“?",
+       "a": "false, защото текстът не е цяло число."
+      },
+      {
+       "q": "Какво показва rowCount() след DELETE?",
+       "a": "Броя на изтритите редове. Ако е 0, нито един ред не е отговорил на условието."
+      },
+      {
+       "q": "Защо ORDER BY ? не върши работа за избор на колона?",
+       "a": "Въпросителната замества стойност, а не име на колона. Името се проверява по списък с позволени имена."
+      },
+      {
+       "q": "Какво прави SET loaned = 1 - loaned?",
+       "a": "Обръща състоянието: 0 става 1, а 1 става 0."
+      },
+      {
+       "q": "Защо e() е нужна за заглавие, което идва от базата?",
+       "a": "То първоначално е въведено от потребител и може да съдържа HTML или JavaScript."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи t7.php, който показва игрите с поне толкова играчи, колкото са зададени в адреса, например t7.php?min=4. Провери min с filter_var и при липсваща или грешна стойност ползвай 1. Чети с подготвена заявка с WHERE players >= ? и показвай „Няма такива игри.“ при празен резултат. Добави и форма с method=\"get\" за избор на броя."
+}

@@ -1,0 +1,257 @@
+{
+ "id": "programming-190-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: размери, брояч и оценки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделен файл и го пусни с php име.php. Пиши първо своя вариант. Подсказката е за момента, в който не знаеш как да продължиш. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Правоъгълник.\nНаправи клас Rectangle с ширина и височина, подадени в конструктора. Методите area() и perimeter() връщат лицето и обиколката. Провери с 4 и 3."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: обяви свойствата направо в конструктора с private.",
+      "Лицето е ширина × височина, обиколката е 2 × (ширина + височина)."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Брояч на вход.\nКлас Turnstile помни колко души са вътре. enter() добавя човек. leave() вади човек и връща true. Ако вътре няма никого, връща false и броят не става отрицателен. inside() връща броя."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: свойството започва от 0.",
+      "В leave() първо провери за 0, после намали."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Дневник с оценки.\nКлас Student има име и списък с оценки. addGrade(int $grade) приема само числа от 2 до 6 и връща true или false. average() връща средното, закръглено до 2 знака. Без оценки връща 0."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: събери оценките с foreach.",
+      "Провери за празен масив, преди да делиш. Закръглянето става с round($число, 2)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass Rectangle {\n    public function __construct(\n        private int $width, private int $height) {}\n    public function area(): int {\n        return $this->width * $this->height;\n    }\n    public function perimeter(): int {\n        return 2 * ($this->width + $this->height);\n    }\n}\n$r = new Rectangle(4, 3);\necho \"Лице: {$r->area()}\\n\";\necho \"Обиколка: {$r->perimeter()}\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "Конструкторът получава 4 и 3 и ги пази в обекта. Двата метода смятат от свойствата, затова не им трябват параметри.\nНа екрана: Лице: 12 и на нов ред Обиколка: 14."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass Turnstile {\n    private int $people = 0;\n    public function enter(): void { $this->people++; }\n    public function leave(): bool {\n        if ($this->people === 0) {\n            return false;\n        }\n        $this->people--;\n        return true;\n    }\n    public function inside(): int { return $this->people; }\n}\n$t = new Turnstile();\n$t->enter();\n$t->enter();\n$t->leave();\necho \"Вътре: {$t->inside()}\\n\";\n$t->leave();\nif (!$t->leave()) { echo \"Вече е празно\\n\"; }"
+    },
+    {
+     "type": "text",
+     "text": "Двама влизат и един излиза, затова пише Вътре: 1. После излиза и вторият. Третото leave() връща false и се изписва Вече е празно."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass Student {\n    private array $grades = [];\n    public function __construct(private string $name) {}\n    public function addGrade(int $grade): bool {\n        if ($grade < 2 || $grade > 6) { return false; }\n        $this->grades[] = $grade;\n        return true;\n    }\n    public function average(): float {\n        if (count($this->grades) === 0) { return 0; }\n        $sum = 0;\n        foreach ($this->grades as $g) { $sum += $g; }\n        return round($sum / count($this->grades), 2);\n    }\n    public function label(): string {\n        return \"{$this->name}: {$this->average()}\\n\";\n    }\n}\n$s = new Student(\"Айгерим\");\nforeach ([6, 5, 9, 5] as $g) {\n    if (!$s->addGrade($g)) { echo \"Невалидна оценка: {$g}\\n\"; }\n}\necho $s->label();"
+    },
+    {
+     "type": "text",
+     "text": "Числото 9 е извън границите и не влиза в масива. Остават 6, 5 и 5: сборът е 16, а 16 / 3 се закръгля до 5.33.\nНа екрана: Невалидна оценка: 9 и после Айгерим: 5.33."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: пари, книги и форма",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук обектите работят заедно и приемат данни отвън."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Прехвърляне на пари.\nКлас Account има собственик и баланс (по подразбиране 0). deposit и withdraw приемат само положителна сума. withdraw отказва, ако парите не стигат. Напиши функция transfer($from, $to, $sum), която мести пари между две сметки."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: двата метода връщат bool.",
+      "transfer първо тегли. Внася само ако тегленето е успяло."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Мини библиотека.\nКлас Book пази заглавие и дали книгата е заета. Клас Library пази масив от обекти Book. Метод borrow(string $title) връща едно от три съобщения: взета, вече заета или няма такава."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: масивът може да съдържа обекти.",
+      "Book сам пази състоянието си. Library само търси по заглавие."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Проверка на форма.\nНаправи страница с полета за име и възраст. Клас Signup проверява данните: името не е празно, а възрастта е цяло число, поне 7. Покажи грешките или поздрав."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: пази грешките в private масив.",
+      "Числото се проверява с filter_var и FILTER_VALIDATE_INT.",
+      "Преди да изпишеш въведен текст, мини го през htmlspecialchars."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass Account {\n    public function __construct(\n        private string $owner, private int $balance = 0) {}\n    public function deposit(int $sum): bool {\n        if ($sum <= 0) { return false; }\n        $this->balance += $sum;\n        return true;\n    }\n    public function withdraw(int $sum): bool {\n        if ($sum <= 0 || $sum > $this->balance) { return false; }\n        $this->balance -= $sum;\n        return true;\n    }\n    public function label(): string { return \"{$this->owner}: {$this->balance} сом\\n\"; }\n}\nfunction transfer(Account $from, Account $to, int $sum): bool {\n    if (!$from->withdraw($sum)) { return false; }\n    return $to->deposit($sum);\n}\n$a = new Account(\"Алия\", 500);\n$b = new Account(\"Тимур\");\ntransfer($a, $b, 200);\necho $a->label() . $b->label();\nif (!transfer($a, $b, 1000)) { echo \"Отказано\\n\"; }"
+    },
+    {
+     "type": "text",
+     "text": "Функцията получава самите обекти, затова промените остават и след нея. Изходът е Алия: 300 сом, Тимур: 200 сом и Отказано."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass Book {\n    private bool $taken = false;\n    public function __construct(private string $title) {}\n    public function title(): string { return $this->title; }\n    public function borrow(): bool {\n        if ($this->taken) { return false; }\n        return $this->taken = true;\n    }\n}\nclass Library {\n    private array $books = [];\n    public function add(Book $book): void { $this->books[] = $book; }\n    public function borrow(string $title): string {\n        foreach ($this->books as $book) {\n            if ($book->title() !== $title) { continue; }\n            return $book->borrow() ? \"Взета: {$title}\\n\" : \"Вече е заета: {$title}\\n\";\n        }\n        return \"Няма такава книга\\n\";\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "$lib = new Library();\n$lib->add(new Book(\"Тютюн\"));\necho $lib->borrow(\"Тютюн\");\necho $lib->borrow(\"Тютюн\");\necho $lib->borrow(\"Под игото\");"
+    },
+    {
+     "type": "text",
+     "text": "Вторият блок се добавя в края на същия файл. continue прескача книгите с друго заглавие. Изходът е: Взета: Тютюн, Вече е заета: Тютюн, Няма такава книга."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6, файл Signup.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass Signup {\n    private array $errors = [];\n    public function __construct(private string $name, private string $age) {}\n    public function isValid(): bool {\n        $this->errors = [];\n        if ($this->name === \"\") { $this->errors[] = \"Напиши име.\"; }\n        $age = filter_var($this->age, FILTER_VALIDATE_INT);\n        if ($age === false || $age < 7) { $this->errors[] = \"Възрастта е цяло число, поне 7.\"; }\n        return count($this->errors) === 0;\n    }\n    public function errors(): array { return $this->errors; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Файл signup.php в същата папка"
+    },
+    {
+     "type": "code",
+     "text": "<?php require_once __DIR__ . \"/Signup.php\"; ?>\n<meta charset=\"utf-8\">\n<form method=\"post\">\n  Име: <input name=\"name\">\n  Възраст: <input name=\"age\">\n  <button>Запиши</button>\n</form>\n<?php\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $name = is_string($_POST[\"name\"] ?? null) ? trim($_POST[\"name\"]) : \"\";\n    $age = is_string($_POST[\"age\"] ?? null) ? trim($_POST[\"age\"]) : \"\";\n    $form = new Signup($name, $age);\n    if ($form->isValid()) {\n        echo \"<p>Здравей, \" . htmlspecialchars($name) . \"!</p>\";\n    } else {\n        foreach ($form->errors() as $error) { echo \"<p>{$error}</p>\"; }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Пусни php -S localhost:8000 в папката и отвори http://localhost:8000/signup.php. При празно име и възраст 5 виждаш двете грешки. При Нурлан и 16 виждаш Здравей, Нурлан!\nis_string пази от заявка, в която вместо текст идва масив. htmlspecialchars пази от XSS. Спираш сървъра с Ctrl+C."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на класовете и обектите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата, която го показва."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Идея",
+      "Къде я ползва"
+     ],
+     "rows": [
+      [
+       "Свойства в конструктора",
+       "Rectangle, Account"
+      ],
+      [
+       "Свойство с начална стойност",
+       "Turnstile, Book"
+      ],
+      [
+       "Метод, който връща bool",
+       "leave, addGrade, withdraw"
+      ],
+      [
+       "Обекти в масив",
+       "Library"
+      ],
+      [
+       "Клас в отделен файл",
+       "Signup"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между клас и обект?",
+       "a": "Класът описва какви данни и методи има. Обектът е конкретен екземпляр, създаден с new, със свои стойности."
+      },
+      {
+       "q": "Кога се изпълнява __construct?",
+       "a": "Автоматично, в момента на създаване на обекта с new."
+      },
+      {
+       "q": "Защо балансът в Account е private?",
+       "a": "За да се променя само през deposit и withdraw. Така проверките не могат да бъдат заобиколени отвън."
+      },
+      {
+       "q": "Защо методът leave връща bool?",
+       "a": "За да разбере извикващият дали действието е успяло и да реагира."
+      },
+      {
+       "q": "Функция получава обект и вика негов метод, който променя свойство. Вижда ли се промяната отвън?",
+       "a": "Да. Функцията работи със същия обект, а не с копие."
+      },
+      {
+       "q": "Може ли масив да съдържа обекти?",
+       "a": "Да. В Library всеки елемент е обект Book и на него можеш да викаш методи."
+      },
+      {
+       "q": "Какво прави require_once?",
+       "a": "Зарежда файла само веднъж. Така класът не се обявява втори път."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи клас Parking с брой места, подаден в конструктора. park(string $plate) записва номера на колата и връща false, ако няма свободно място или колата вече е вътре. leave(string $plate) я маха и връща false, ако я няма. free() връща свободните места. Провери с паркинг с 2 места и 3 коли. Подсказка: пази номерата като ключове в масив и ползвай isset и unset."
+}

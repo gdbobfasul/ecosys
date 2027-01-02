@@ -1,0 +1,190 @@
+{
+ "id": "programming-194-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: четене на данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка api2 и пусни в нея php -S localhost:8000. Ако на този порт вече работи сървър, първо го спри с Ctrl+C.\nВсяка задача е в отделен файл. Решенията са на следващия екран. Опитай по всяка, преди да ги отвориш. За проба отвори някой от файловете в браузъра, натисни F12 и постави в Console тази функция:"
+    },
+    {
+     "type": "code",
+     "text": "async function call(url, method = \"GET\", data = null) {\n  const options = { method };\n  if (data !== null) {\n    options.headers = { \"Content-Type\": \"application/json\" };\n    options.body = JSON.stringify(data);\n  }\n  const res = await fetch(url, options);\n  console.log(res.status, await res.text());\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Поздрав (hello.php)\nПри hello.php?name=Мира върни {\"message\":\"Здравей, Мира!\"}. Без име поздрави „гост“.\nПодсказка: $_GET[\"name\"] ?? \"\" и проверка за празен текст.\nЗадача 2: Градуси (temp.php)\nПри temp.php?c=25 върни градусите по Целзий и по Фаренхайт. Формулата е F = C × 9 / 5 + 32. Ако c липсва или не е число, върни 400.\nПодсказка: is_numeric приема и текст, който изглежда като число.\nЗадача 3: Планети (planets.php)\nДръж в масив Меркурий (номер 1, тип rock), Венера (2, rock) и Юпитер (5, gas). planets.php връща всички. ?type=gas филтрира по тип. ?id=2 връща една планета, а при непознат номер идва 404.\nПодсказка: направи номерата ключове на масива и провери с isset."
+    }
+   ]
+  },
+  {
+   "title": "Решения: поздрав, градуси, планети",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "hello.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nheader(\"Content-Type: application/json; charset=utf-8\");\n$name = trim($_GET[\"name\"] ?? \"\");\nif ($name === \"\") $name = \"гост\";\necho json_encode([\"message\" => \"Здравей, $name!\"], JSON_UNESCAPED_UNICODE);"
+    },
+    {
+     "type": "text",
+     "text": "trim маха интервалите в краищата. Двойните кавички слагат стойността на $name в текста. Без параметър излиза {\"message\":\"Здравей, гост!\"}.\ntemp.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nheader(\"Content-Type: application/json; charset=utf-8\");\n$c = $_GET[\"c\"] ?? \"\";\nif (!is_numeric($c)) {\n    http_response_code(400);\n    echo json_encode([\"error\" => \"Подай число в c\"], JSON_UNESCAPED_UNICODE);\n    exit;\n}\n$c = (float)$c;\necho json_encode([\"celsius\" => $c, \"fahrenheit\" => round($c * 9 / 5 + 32, 2)]);"
+    },
+    {
+     "type": "text",
+     "text": "Първо спираш лошия вход, после смяташ. round оставя до два знака след запетаята. При c=25 излиза {\"celsius\":25,\"fahrenheit\":77}. При c=abc идва 400.\nplanets.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nheader(\"Content-Type: application/json; charset=utf-8\");\n$planets = [1 => [\"name\" => \"Меркурий\", \"type\" => \"rock\"],\n    2 => [\"name\" => \"Венера\", \"type\" => \"rock\"],\n    5 => [\"name\" => \"Юпитер\", \"type\" => \"gas\"]];\nif (isset($_GET[\"id\"])) {\n    $id = (int)$_GET[\"id\"];\n    if (!isset($planets[$id])) {\n        http_response_code(404);\n        echo json_encode([\"error\" => \"Няма такава планета\"], JSON_UNESCAPED_UNICODE);\n        exit;\n    }\n    echo json_encode($planets[$id], JSON_UNESCAPED_UNICODE);\n    exit;\n}\n$type = $_GET[\"type\"] ?? \"\";\n$result = [];\nforeach ($planets as $id => $planet) {\n    $planet[\"id\"] = $id;\n    if ($type === \"\" || $planet[\"type\"] === $type) $result[] = $planet;\n}\necho json_encode($result, JSON_UNESCAPED_UNICODE);"
+    },
+    {
+     "type": "text",
+     "text": "С id отговорът е един обект или 404. Без id цикълът събира подходящите планети в нов масив с поредни ключове. Затова в JSON излиза списък. За ?type=gas виждаш [{\"name\":\"Юпитер\",\"type\":\"gas\",\"id\":5}]. За непознат тип излиза [] с код 200."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: запис и права",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Следващите три задачи ползват обща функция. Създай send.php и го включвай с require."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nheader(\"Content-Type: application/json; charset=utf-8\");\nfunction send($code, $data) {\n    http_response_code($code);\n    echo json_encode($data, JSON_UNESCAPED_UNICODE);\n    exit;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Калкулатор (calc.php)\nПриема само POST с тяло като {\"a\": 6, \"b\": 7, \"op\": \"*\"}. Операциите са +, * и /. Връща {\"result\": 42}. Друг метод дава 405. Лоши числа, непозната операция и деление на нула дават 400.\nПодсказка: числото от JSON идва като int или float. Провери с is_int и is_float.\nЗадача 5: Любими песни (songs.php)\nGET връща списъка. POST с {\"song\": \"...\"} добавя песен и връща 201. DELETE изчиства списъка и връща 204. Пази песните в сесията.\nПодсказка: session_start() е в началото, списъкът е в $_SESSION[\"songs\"].\nЗадача 6: Отчет само за администратор (login.php и report.php)\nlogin.php приема POST с user и pass. Потребителите са mira (парола kotka123, роля admin) и bobi (парола riba456, роля user). Грешни данни дават 401.\nreport.php връща {\"visitors\": 128} само на admin. Без вход дава 401, а с друга роля дава 403.\nПодсказка: password_hash и password_verify. Ролята се пази в сесията."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Код",
+      "Кога го връщаш"
+     ],
+     "rows": [
+      [
+       "201",
+       "Създаден е нов запис"
+      ],
+      [
+       "204",
+       "Успех без тяло на отговора"
+      ],
+      [
+       "401",
+       "Няма вход или данните за вход са грешни"
+      ],
+      [
+       "403",
+       "Има вход, но няма право"
+      ],
+      [
+       "405",
+       "Методът не е позволен"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: калкулатор, песни, отчет",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "calc.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nrequire __DIR__ . \"/send.php\";\nif ($_SERVER[\"REQUEST_METHOD\"] !== \"POST\") {\n    header(\"Allow: POST\");\n    send(405, [\"error\" => \"Само POST\"]);\n}\n$body = json_decode(file_get_contents(\"php://input\"), true);\n$a = $body[\"a\"] ?? null;\n$b = $body[\"b\"] ?? null;\n$op = $body[\"op\"] ?? \"\";\nif (!(is_int($a) || is_float($a)) || !(is_int($b) || is_float($b))) {\n    send(400, [\"error\" => \"a и b трябва да са числа\"]);\n}\nif ($op === \"/\" && $b == 0) send(400, [\"error\" => \"Деление на нула\"]);\nif ($op === \"+\") send(200, [\"result\" => $a + $b]);\nif ($op === \"*\") send(200, [\"result\" => $a * $b]);\nif ($op === \"/\") send(200, [\"result\" => $a / $b]);\nsend(400, [\"error\" => \"Непозната операция\"]);"
+    },
+    {
+     "type": "text",
+     "text": "Проверките са преди сметките. Allow казва на клиента кой метод се приема.\nsongs.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nsession_start();\nrequire __DIR__ . \"/send.php\";\n$method = $_SERVER[\"REQUEST_METHOD\"];\n$songs = $_SESSION[\"songs\"] ?? [];\nif ($method === \"GET\") send(200, $songs);\nif ($method === \"POST\") {\n    $body = json_decode(file_get_contents(\"php://input\"), true);\n    $song = $body[\"song\"] ?? \"\";\n    if (!is_string($song) || trim($song) === \"\") send(400, [\"error\" => \"Няма песен\"]);\n    $songs[] = trim($song);\n    $_SESSION[\"songs\"] = $songs;\n    send(201, $songs);\n}\nif ($method === \"DELETE\") {\n    $_SESSION[\"songs\"] = [];\n    http_response_code(204);\n    exit;\n}\nsend(405, [\"error\" => \"Методът не е позволен\"]);"
+    },
+    {
+     "type": "text",
+     "text": "Сесията помни списъка между заявките, защото браузърът праща бисквитката ѝ. При 204 не пращаш JSON.\nlogin.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nsession_start();\nrequire __DIR__ . \"/send.php\";\nif ($_SERVER[\"REQUEST_METHOD\"] !== \"POST\") send(405, [\"error\" => \"Само POST\"]);\n$users = [\n    \"mira\" => [\"hash\" => password_hash(\"kotka123\", PASSWORD_DEFAULT), \"role\" => \"admin\"],\n    \"bobi\" => [\"hash\" => password_hash(\"riba456\", PASSWORD_DEFAULT), \"role\" => \"user\"]];\n$body = json_decode(file_get_contents(\"php://input\"), true);\n$user = $body[\"user\"] ?? \"\";\n$pass = $body[\"pass\"] ?? \"\";\nif (!is_string($user) || !is_string($pass) || !isset($users[$user])\n    || !password_verify($pass, $users[$user][\"hash\"])) {\n    send(401, [\"error\" => \"Грешно име или парола\"]);\n}\nsession_regenerate_id(true);\n$_SESSION[\"role\"] = $users[$user][\"role\"];\nsend(200, [\"role\" => $_SESSION[\"role\"]]);"
+    },
+    {
+     "type": "text",
+     "text": "report.php"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nsession_start();\nrequire __DIR__ . \"/send.php\";\nif (!isset($_SESSION[\"role\"])) send(401, [\"error\" => \"Първо влез\"]);\nif ($_SESSION[\"role\"] !== \"admin\") send(403, [\"error\" => \"Нямаш право\"]);\nsend(200, [\"visitors\" => 128]);"
+    },
+    {
+     "type": "text",
+     "text": "Тук паролите са в кода само за упражнението. В истински проект в базата стои готовият хеш.\nПроби: извикай report.php преди вход (401). Влез като bobi и опитай пак (403). Влез като mira (200)."
+    },
+    {
+     "type": "code",
+     "text": "await call(\"report.php\")\nawait call(\"login.php\", \"POST\", {user: \"bobi\", pass: \"riba456\"})\nawait call(\"report.php\")\nawait call(\"login.php\", \"POST\", {user: \"mira\", pass: \"kotka123\"})\nawait call(\"report.php\")"
+    }
+   ]
+  },
+  {
+   "title": "Преговор: методи, кодове и JSON",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после отвори отговорите. Ако някой въпрос те затрудни, върни се към съответната задача и пусни заявката още веднъж. Смени нещо в кода и виж как се променя отговорът."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави вторият аргумент true в json_decode?",
+       "a": "JSON обектите стават асоциативни масиви. Така пишеш $body[\"song\"]."
+      },
+      {
+       "q": "Какво връща json_decode при счупен JSON?",
+       "a": "null. Затова проверяваш стойностите, преди да ги ползваш."
+      },
+      {
+       "q": "Каква е разликата между 401 и 403?",
+       "a": "401: сървърът не знае кой си, защото няма вход или данните са грешни. 403: знае кой си, но ролята ти няма право."
+      },
+      {
+       "q": "Търсене без резултати: 404 или 200 с []?",
+       "a": "200 с []. Списъкът съществува, просто е празен. 404 е за конкретен запис, който го няма."
+      },
+      {
+       "q": "Защо след send не следват други редове от скрипта?",
+       "a": "Вътре има exit. Той спира скрипта веднага след отговора."
+      },
+      {
+       "q": "Защо session_start() стои в началото?",
+       "a": "Той зарежда $_SESSION и може да праща бисквитка. Бисквитката е заглавка и трябва да тръгне преди тялото на отговора."
+      },
+      {
+       "q": "Защо скриването на бутон в страницата не пази отчета?",
+       "a": "Всеки може да прати заявка направо към report.php. Правата се проверяват на сървъра."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи quotes.php за цитати или любими реплики, пазени в сесията. GET връща всички. GET с ?random=1 връща една случайна (array_rand дава случаен ключ), а при празен списък връща 404. POST с {\"text\": \"...\"} добавя реплика и връща 201. Празен текст дава 400, а друг метод дава 405. Провери всеки от тези случаи в конзолата."
+}

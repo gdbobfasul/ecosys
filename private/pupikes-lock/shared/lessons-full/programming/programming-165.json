@@ -525,11 +525,11 @@
     },
     {
      "type": "text",
-     "text": "Сега създаваме endpoint. В декоратора @app.get добавяме параметъра response_model=Product. Това казва на FastAPI: „Валидирай изходните данни спрямо модела Product и използвай го в документацията“. Функцията връща обикновен dict. FastAPI автоматично го конвертира в инстанция на Product и след това в JSON."
+     "text": "Сега създаваме endpoint. В декоратора @app.get добавяме параметъра response_model=Product. Това казва на FastAPI: „Валидирай изходните данни спрямо модела Product и използвай го в документацията“. Функцията връща обикновен dict. FastAPI автоматично го конвертира в обект от класа Product и след това в JSON."
     },
     {
      "type": "code",
-     "text": "@app.get(\"/products/1\", response_model=Product)\ndef get_product():\n    return {\n        \"name\": \"Лaptop\",\n        \"price\": 1500.50,\n        \"extra_field\": \"This will be hidden\"\n    }"
+     "text": "@app.get(\"/products/1\", response_model=Product)\ndef get_product():\n    return {\n        \"name\": \"Лаптоп\",\n        \"price\": 1500.50,\n        \"extra_field\": \"This will be hidden\"\n    }"
     },
     {
      "type": "text",
@@ -537,7 +537,7 @@
     },
     {
      "type": "code",
-     "text": "{\n  \"name\": \"Лaptop\",\n  \"price\": 1500.5\n}"
+     "text": "{\n  \"name\": \"Лаптоп\",\n  \"price\": 1500.5\n}"
     },
     {
      "type": "text",

@@ -1,0 +1,267 @@
+{
+ "id": "programming-189-sat",
+ "slides": [
+  {
+   "title": "Меню от един списък: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече знаеш, че повтарящите се части отиват в отделни файлове, а страницата ги взема с require. require спира скрипта, ако файлът липсва. require_once пропуска файл, който вече е зареден.\nСега ще добавиш нещо ново. Менюто няма да е написано на ръка в HTML. То ще се прави от масив, който стои в собствен файл. Текущата страница ще се показва с удебелен текст и без връзка. Така нова страница в менюто струва един ред.\nВажно правило: файл, зареден с require извън функция, вижда променливите на страницата. Ако зададеш $title преди require на горната част, тя може да го изпише. Функцията е друго нещо: тя не вижда външните променливи. Затова ѝ ги подаваш като параметри."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Функции",
+       "text": "lib/functions.php"
+      },
+      {
+       "title": "Данни",
+       "text": "data/menu.php дава $menu"
+      },
+      {
+       "title": "Настройки",
+       "text": "$title и $current"
+      },
+      {
+       "title": "Горна част",
+       "text": "parts/header.php"
+      },
+      {
+       "title": "Съдържание",
+       "text": "текстът на страницата"
+      },
+      {
+       "title": "Долна част",
+       "text": "parts/footer.php"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папките. Отвори терминал там, където държиш проектите си, и напиши командите една по една. После отвори папката club в редактора. Записвай всички файлове с кодиране UTF-8, за да излиза кирилицата правилно."
+    },
+    {
+     "type": "code",
+     "text": "mkdir club\ncd club\nmkdir parts\nmkdir lib\nmkdir data"
+    },
+    {
+     "type": "code",
+     "text": "club/\n├── index.php\n├── schedule.php\n├── data/menu.php\n├── lib/functions.php\n├── parts/header.php\n└── parts/footer.php"
+    }
+   ]
+  },
+  {
+   "title": "Данните и функциите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо създай data/menu.php. В него има само данни. Ключът е името на файла, а стойността е надписът, който човек вижда в менюто."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// data/menu.php\n$menu = [\n    \"index.php\" => \"Начало\",\n    \"schedule.php\" => \"График\",\n];"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай lib/functions.php. Тук ще има две функции: една за безопасен изход и една за менюто."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// lib/functions.php\nfunction e($text) {\n    return htmlspecialchars($text, ENT_QUOTES, \"UTF-8\");\n}\n\nfunction renderMenu($menu, $current) {\n    echo \"<nav>\";\n    foreach ($menu as $file => $label) {\n        if ($file === $current) {\n            echo \"<strong>\" . e($label) . \"</strong> \";\n        } else {\n            echo '<a href=\"' . e($file) . '\">' . e($label) . '</a> ';\n        }\n    }\n    echo \"</nav>\";\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "function e($text): кратко име за htmlspecialchars. Знаци като < и \" стават обикновен текст и не се изпълняват като HTML.",
+      "function renderMenu($menu, $current): получава списъка и името на текущия файл.",
+      "echo \"<nav>\": отваря блока на менюто.",
+      "foreach ($menu as $file => $label): минава по двойките ключ и стойност.",
+      "if ($file === $current): проверява дали това е отворената страница.",
+      "Първият echo изписва удебелен надпис без връзка.",
+      "Вторият echo прави връзка. Низът е в единични кавички, за да стоят двойните кавички на href вътре в него.",
+      "Последният echo затваря менюто."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Двата файла започват с <?php и нямат затварящ таг накрая. Така след кода не остават случайни празни редове, които да отидат в страницата."
+    }
+   ]
+  },
+  {
+   "title": "Горна част, долна част и две страници",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Горната част очаква три променливи: $title, $current и $menu. Тя не ги създава. Дава ги страницата, която я зарежда. Записът <?= ... ?> е кратък начин да напишеш echo."
+    },
+    {
+     "type": "code",
+     "text": "<?php // parts/header.php ?>\n<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title><?= e($title) ?></title>\n</head>\n<body>\n<?php renderMenu($menu, $current); ?>\n<h1><?= e($title) ?></h1>"
+    },
+    {
+     "type": "code",
+     "text": "<?php // parts/footer.php ?>\n<hr>\n<footer>Компютърен клуб</footer>\n</body>\n</html>"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// index.php\nrequire_once \"lib/functions.php\";\nrequire \"data/menu.php\";\n$title = \"Начало\";\n$current = \"index.php\";\nrequire \"parts/header.php\";\n?>\n<p>Добре дошли в клуба.</p>\n<?php require \"parts/footer.php\"; ?>"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// schedule.php\nrequire_once \"lib/functions.php\";\nrequire \"data/menu.php\";\n$title = \"График\";\n$current = \"schedule.php\";\nrequire \"parts/header.php\";\n$hours = [\"Събота\" => \"10:00\", \"Неделя\" => \"11:00\"];\n?>\n<ul>\n<?php foreach ($hours as $day => $hour): ?>\n  <li><?= e($day) ?>: <?= e($hour) ?></li>\n<?php endforeach; ?>\n</ul>\n<?php require \"parts/footer.php\"; ?>"
+    },
+    {
+     "type": "text",
+     "text": "Редът в страницата има значение. Първо идват функциите, защото горната част ги вика. После идват данните и двете настройки. Чак тогава се зарежда горната част. Накрая е съдържанието и долната част.\nЗаписът foreach (...): и endforeach; прави същото като foreach с фигурни скоби. Удобен е, когато между тях има HTML."
+    }
+   ]
+  },
+  {
+   "title": "Пускане и резултат",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В терминала застани в папката club и пусни вградения сървър на PHP. Прозорецът трябва да остане отворен. Спираш сървъра с Ctrl+C."
+    },
+    {
+     "type": "code",
+     "text": "php -S localhost:8000"
+    },
+    {
+     "type": "text",
+     "text": "Отвори в браузъра адреса http://localhost:8000/index.php. Трябва да видиш това:"
+    },
+    {
+     "type": "code",
+     "text": "Начало  График          ← „Начало“ е удебелено, „График“ е връзка\n\nНачало                  ← голямо заглавие\nДобре дошли в клуба.\n─────────────\nКомпютърен клуб"
+    },
+    {
+     "type": "text",
+     "text": "Щракни върху „График“. Сега „График“ е удебелено, а „Начало“ е връзка. Под заглавието има списък с два реда: „Събота: 10:00“ и „Неделя: 11:00“.\nНатисни Ctrl+U на началната страница, за да отвориш изходния код. Ще намериш този ред:"
+    },
+    {
+     "type": "code",
+     "text": "<nav><strong>Начало</strong> <a href=\"schedule.php\">График</a> </nav>"
+    },
+    {
+     "type": "text",
+     "text": "В кода няма require, foreach или променливи. Сървърът е изпълнил PHP, сглобил е файловете и е пратил само готов HTML.\nСега три малки опита. След всеки презареди страницата, а после върни кода."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "В index.php смени $current на \"abc.php\". И двата надписа стават връзки, защото нито един ключ не съвпада.",
+      "В data/menu.php смени „График“ с „Часове“. Надписът в менюто се сменя и на двете страници. Заглавието остава „График“, защото идва от $title.",
+      "В data/menu.php размени двата реда. Менюто показва надписите в новия ред."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: страница „Екип“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави трета страница team.php. Тя трябва да е в менюто, да има заглавие „Екип“ и да показва списък с три имена от масив. Не променяй header.php, footer.php и functions.php. Опитай, преди да погледнеш решението.\nПодсказка: трябват ти един нов ред в data/menu.php и един нов файл. За основа вземи schedule.php."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// data/menu.php\n$menu = [\n    \"index.php\" => \"Начало\",\n    \"schedule.php\" => \"График\",\n    \"team.php\" => \"Екип\",\n];"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// team.php\nrequire_once \"lib/functions.php\";\nrequire \"data/menu.php\";\n$title = \"Екип\";\n$current = \"team.php\";\nrequire \"parts/header.php\";\n$names = [\"Ани\", \"Борис\", \"Вики\"];\n?>\n<ul>\n<?php foreach ($names as $name): ?>\n  <li><?= e($name) ?></li>\n<?php endforeach; ?>\n</ul>\n<?php require \"parts/footer.php\"; ?>"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:8000/team.php. Менюто показва „Начало График Екип“, като „Екип“ е удебелено. Под заглавието стоят трите имена.\nЗабележи колко малко пипна. Трите страници взеха новата връзка от един и същ масив. Ако менюто беше написано на ръка във всяка страница, щеше да редактираш три файла и лесно да пропуснеш един.\nОще един опит: добави към имената \"<b>Гост</b>\". На екрана се вижда целият текст заедно със скобите. Това е работата на e(): входът се показва като текст."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: сбъркано име на файл. Напиши нарочно parts/heder.php в index.php."
+    },
+    {
+     "type": "code",
+     "text": "Warning: require(parts/heder.php): Failed to open stream:\nNo such file or directory in … on line …\nFatal error: … Failed opening required 'parts/heder.php' …"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: сравни пътя в кавичките с името на файла и папката, буква по буква. Номерът на реда показва къде е require.\nГрешка 2: файл с функции, зареден два пъти с require. Добави втори ред require \"lib/functions.php\"; в index.php."
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Cannot redeclare … e() (previously declared in …)"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: за файлове с функции ползвай require_once.\nГрешка 3: изтрий реда $title = \"Начало\"; и презареди. Излиза Warning: Undefined variable $title. Може да видиш и още съобщения от e(), защото тя получава празна стойност. Поправка: задай променливата преди require на горната част."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Поправка"
+     ],
+     "rows": [
+      [
+       "PHP кодът личи като текст",
+       "Липсва <?php в началото",
+       "Добави <?php на първи ред"
+      ],
+      [
+       "Call to undefined function e()",
+       "functions.php не е зареден навреме",
+       "require_once най-отгоре"
+      ],
+      [
+       "Not Found в браузъра",
+       "Сървърът е пуснат от друга папка или адресът е грешен",
+       "cd club и пусни пак"
+      ],
+      [
+       "Undefined variable $menu",
+       "data/menu.php не е зареден преди горната част",
+       "require преди header.php"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо renderMenu получава $menu като параметър?",
+       "a": "Функцията не вижда променливите извън себе си. Стойността трябва да ѝ се подаде."
+      },
+      {
+       "q": "Защо parts/header.php вижда $title?",
+       "a": "Заредeн с require извън функция, файлът работи със същите променливи като страницата."
+      },
+      {
+       "q": "Колко файла пипаш, за да смениш надпис в менюто?",
+       "a": "Един: data/menu.php."
+      },
+      {
+       "q": "Какво става, ако $title се зададе след require на горната част?",
+       "a": "Горната част се изпълнява веднага, когато я заредиш. В този момент $title още няма стойност и излиза предупреждение."
+      },
+      {
+       "q": "Кога require_once е важен?",
+       "a": "Когато файлът декларира функции и може да бъде поискан повече от веднъж. Повторно деклариране спира скрипта."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл data/club.php с променливи $clubName и $city. Зареди го в трите страници с require преди горната част. Промени parts/footer.php, така че да изписва името на клуба и града през e(). После смени града само в data/club.php и провери и трите страници."
+}
