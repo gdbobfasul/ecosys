@@ -1,0 +1,246 @@
+{
+ "id": "programming-208-sat",
+ "slides": [
+  {
+   "title": "Игрите в клуба: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В практикума за стаята сървърът пазеше записи във файл и отказваше двойно записване с код 409. Сега ще приложиш същите идеи върху друга задача: заемане на настолни игри в клуба.\nСървърът ще прави три неща. Показва кои игри са свободни. Записва, че някой взима игра. Отбелязва, че играта е върната."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "express.json() чете JSON тялото на заявката и го слага в req.body",
+      "req.params съдържа частите от адреса, например :game",
+      "201: създаден нов запис. 204: успех без тяло",
+      "400: грешни данни. 404: няма такова нещо. 409: конфликт с това, което вече е записано",
+      "Файлът пази данните и след спиране на сървъра"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и създай нов проект. Пиши командите една по една. Трябва ти Node.js 18 или по-нова версия, защото проверката по-нататък ползва вградения fetch."
+    },
+    {
+     "type": "code",
+     "text": "node -v\nmkdir games\ncd games\nnpm init -y\nnpm install express"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред показва версията на Node.js. mkdir прави папка, а cd влиза в нея. npm init -y създава package.json с настройки по подразбиране. npm install express сваля Express в папката node_modules."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "POST /loans с game и name"
+      },
+      {
+       "title": "Проверка на данните",
+       "text": "Има ли такава игра и име? Ако не: 400"
+      },
+      {
+       "title": "Проверка за конфликт",
+       "text": "Заета ли е играта? Ако да: 409"
+      },
+      {
+       "title": "Запис",
+       "text": "Новото заемане отива в loans.json"
+      },
+      {
+       "title": "Отговор",
+       "text": "201 и записаният обект"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Основата: настройки и файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката games създай файл app.js. Напиши в него първата част. Още не го пускай, защото няма маршрути."
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst fs = require('fs');\nconst path = require('path');\n\nconst app = express();\napp.use(express.json());\n\nconst FILE = path.join(__dirname, 'loans.json');\nconst GAMES = ['шах', 'домино', 'табла'];\n\nfunction readLoans() {\n  if (!fs.existsSync(FILE)) return [];\n  return JSON.parse(fs.readFileSync(FILE, 'utf8'));\n}\n\nfunction saveLoans(loans) {\n  fs.writeFileSync(FILE, JSON.stringify(loans, null, 2));\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първите три реда зареждат Express и два вградени модула: fs за файлове и path за пътища",
+      "const app = express() създава приложението",
+      "app.use(express.json()) е middleware. Минава преди маршрутите и разчита JSON тялото",
+      "path.join(__dirname, 'loans.json') сочи файла до app.js, без значение от коя папка пускаш програмата",
+      "GAMES е списъкът с игрите, които клубът има",
+      "readLoans: ако файлът още го няма, връща празен масив. Иначе чете текста и го превръща в масив с JSON.parse",
+      "saveLoans: превръща масива в текст и презаписва файла. Числото 2 прави отстъпи, за да се чете лесно"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тук четенето и писането са синхронни (readFileSync и writeFileSync). Докато един маршрут проверява и записва, друга заявка не може да се вмъкне по средата. За малко приложение с един сървър това е просто и надеждно решение. При голям трафик синхронните операции бавят всички и тогава се ползва база данни."
+    }
+   ]
+  },
+  {
+   "title": "Трите маршрута",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави под функциите маршрутите за списък и за заемане."
+    },
+    {
+     "type": "code",
+     "text": "app.get('/games', (req, res) => {\n  const loans = readLoans();\n  res.json(GAMES.map(game => {\n    return { game, free: !loans.some(l => l.game === game) };\n  }));\n});\n\napp.post('/loans', (req, res) => {\n  const { game, name } = req.body ?? {};\n  if (!GAMES.includes(game)) {\n    return res.status(400).json({ error: 'Няма такава игра' });\n  }\n  if (typeof name !== 'string' || name.trim() === '') {\n    return res.status(400).json({ error: 'Липсва име' });\n  }\n  const loans = readLoans();\n  if (loans.some(l => l.game === game)) {\n    return res.status(409).json({ error: 'Играта е заета' });\n  }\n  const loan = { game, name: name.trim() };\n  loans.push(loan);\n  saveLoans(loans);\n  res.status(201).json(loan);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "GET /games минава през всички игри с map. some връща true, ако има заемане за играта, а ! обръща отговора в free",
+      "req.body ?? {} дава празен обект, ако тялото липсва, и кодът не гърми",
+      "includes проверява дали играта е в списъка",
+      "typeof и trim спират липсващо име, число или само интервали",
+      "return спира функцията, за да не се изпрати втори отговор",
+      "push добавя записа, saveLoans го пази, после идва 201"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Накрая добави връщането и пускането на сървъра."
+    },
+    {
+     "type": "code",
+     "text": "app.delete('/loans/:game', (req, res) => {\n  const loans = readLoans();\n  const rest = loans.filter(l => l.game !== req.params.game);\n  if (rest.length === loans.length) {\n    return res.status(404).json({ error: 'Тази игра не е заета' });\n  }\n  saveLoans(rest);\n  res.status(204).end();\n});\n\napp.listen(3000, (error) => {\n  if (error) throw error;\n  console.log('Сървърът слуша на http://localhost:3000');\n});"
+    },
+    {
+     "type": "text",
+     "text": "filter оставя всички заемания без това за върнатата игра. Ако дължината не се е променила, нищо не е махнато и отговорът е 404. Иначе записваме остатъка и връщаме 204. end() приключва отговора без тяло. В app.listen проверката за error показва ясно проблема, ако портът не може да се отвори."
+    }
+   ]
+  },
+  {
+   "title": "Пускане и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни сървъра с node app.js. Отвори в браузъра http://localhost:3000/games. Трите игри трябва да са с free: true.\nБраузърът праща лесно само GET. За POST и DELETE създай втори файл test.js в същата папка."
+    },
+    {
+     "type": "code",
+     "text": "async function call(method, url, body) {\n  const options = { method, headers: {} };\n  if (body) {\n    options.headers['Content-Type'] = 'application/json';\n    options.body = JSON.stringify(body);\n  }\n  const res = await fetch('http://localhost:3000' + url, options);\n  console.log(method, url, res.status, await res.text());\n}\n\nasync function main() {\n  await call('GET', '/games');\n  await call('POST', '/loans', { game: 'шах', name: 'Мира' });\n  await call('POST', '/loans', { game: 'шах', name: 'Иво' });\n  await call('DELETE', '/loans/шах');\n  await call('DELETE', '/loans/шах');\n}\n\nmain();"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "call е помощна функция, която праща една заявка",
+      "Content-Type казва на сървъра, че тялото е JSON. Без този ред express.json() го пропуска",
+      "JSON.stringify превръща обекта в текст",
+      "await изчаква отговора, преди да тръгне следващата заявка",
+      "res.status е кодът, res.text() е тялото като текст"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Остави сървъра да работи. Отвори втори терминал, влез в папката games и напиши node test.js. Ще излезе:"
+    },
+    {
+     "type": "code",
+     "text": "GET /games 200 [{\"game\":\"шах\",\"free\":true},{\"game\":\"домино\",\"free\":true},{\"game\":\"табла\",\"free\":true}]\nPOST /loans 201 {\"game\":\"шах\",\"name\":\"Мира\"}\nPOST /loans 409 {\"error\":\"Играта е заета\"}\nDELETE /loans/шах 204 \nDELETE /loans/шах 404 {\"error\":\"Тази игра не е заета\"}"
+    },
+    {
+     "type": "text",
+     "text": "Виж реда с 409: Иво не може да вземе шаха, докато е при Мира. Вторият DELETE дава 404, защото играта вече е върната.\nМалък опит: изтрий последните два реда с DELETE и пусни теста. После спри сървъра с Ctrl+C, пусни го отново и отвори /games. Шахът остава зает, защото записът е във файла. Отвори loans.json и го прочети. Накрая върни двата реда и пусни теста още веднъж. Тогава първият GET ще покаже шаха като зает, двата POST ще дадат 409, а DELETE ще върне играта."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: най-много две игри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ново правило: един човек може да държи най-много 2 игри наведнъж. При опит за трета сървърът връща 409 с текст „Вече имаш 2 игри“.\nОпитай без да гледаш надолу. Помисли къде е мястото на проверката и кой метод на масив ще преброи игрите на човека.\nЗа проверка увери се, че в loans.json има само [] и замени main в test.js с тази:"
+    },
+    {
+     "type": "code",
+     "text": "async function main() {\n  await call('POST', '/loans', { game: 'шах', name: 'Мира' });\n  await call('POST', '/loans', { game: 'домино', name: 'Мира' });\n  await call('POST', '/loans', { game: 'табла', name: 'Мира' });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение: в app.post добави тези редове след проверката за заета игра и преди const loan."
+    },
+    {
+     "type": "code",
+     "text": "const mine = loans.filter(l => l.name === name.trim());\nif (mine.length >= 2) {\n  return res.status(409).json({ error: 'Вече имаш 2 игри' });\n}"
+    },
+    {
+     "type": "text",
+     "text": "filter събира заеманията с това име. Сравняваме с name.trim(), защото така пазим имената във файла. Ако вече са 2, спираме с return. Проверката трябва да е преди push и saveLoans, иначе третата игра ще бъде записана въпреки отказа.\nСпри сървъра с Ctrl+C и го пусни пак. Node не презарежда променения код без нова команда. После пусни node test.js:"
+    },
+    {
+     "type": "code",
+     "text": "POST /loans 201 {\"game\":\"шах\",\"name\":\"Мира\"}\nPOST /loans 201 {\"game\":\"домино\",\"name\":\"Мира\"}\nPOST /loans 409 {\"error\":\"Вече имаш 2 игри\"}"
+    },
+    {
+     "type": "text",
+     "text": "Още един опит: смени името в третата заявка на Иво и изтрий записите в loans.json, като оставиш []. Трите заявки ще минат с 201, защото правилото брои игрите на всеки човек отделно."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Липсва app.use(express.json()). Тогава req.body е undefined. Нашият код връща 400 „Няма такава игра“, макар играта да е вярна. Без ?? {} в терминала на сървъра излиза:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Cannot destructure property 'game' of 'req.body' as it is undefined."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави реда преди маршрутите.\n2. Портът 3000 вече е зает, най-често от сървър в друг терминал:"
+    },
+    {
+     "type": "code",
+     "text": "Error: listen EADDRINUSE: address already in use :::3000"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: намери другия терминал и спри сървъра с Ctrl+C.\n3. Пускаш test.js, а сървърът не работи. Излиза TypeError: fetch failed, а по-надолу пише ECONNREFUSED. Пусни node app.js в отделен терминал.\n4. loans.json е празен или развален след ръчна редакция. JSON.parse хвърля SyntaxError, например Unexpected end of JSON input при празен файл. Напиши в него [] и запази.\n5. Проверка и запис с await между тях. Ако четеш с fs/promises, две заявки могат да прочетат файла, преди някоя да е записала. И двете виждат свободна игра и получават 201. Затова тук ползваме синхронните функции."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо втората заявка за шах получава 409, а не 400?",
+       "a": "Данните са правилни. Пречи това, което вече е записано: играта е заета. Това е конфликт."
+      },
+      {
+       "q": "Какво става със заеманията, ако спреш и пуснеш сървъра?",
+       "a": "Остават. Записани са в loans.json и се четат при всяка заявка."
+      },
+      {
+       "q": "Защо има return пред res.status(409)?",
+       "a": "За да спре функцията. Без него кодът продължава, записва играта и опитва да прати втори отговор, което дава грешка ERR_HTTP_HEADERS_SENT."
+      },
+      {
+       "q": "Какъв код връща DELETE за свободна игра?",
+       "a": "404, защото няма заемане, което да се махне."
+      },
+      {
+       "q": "Защо след промяна в app.js спираш и пускаш сървъра?",
+       "a": "Работещият процес ползва кода, зареден при пускането. Новият код влиза при ново пускане."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави маршрут GET /loans/:name, който връща масив с имената на игрите при даден човек, например [\"шах\",\"домино\"]. Ако човекът няма игри, връща празен масив с код 200. Използвай filter и map. Провери с браузъра на адрес http://localhost:3000/loans/Мира."
+}
