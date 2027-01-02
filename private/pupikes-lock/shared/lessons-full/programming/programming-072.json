@@ -241,7 +241,7 @@
      "items": [
       {
        "q": "Имаш файл os.py в папката си. В друг файл пишеш import os и после os.getcwd(). Какво се случва, ако в твоя os.py няма функция getcwd?",
-       "a": "Python зарежда твоя os.py, защото той е в текущата папка и има приоритет. Търси getcwd в него. Тъй като го няма, излиза AttributeError: module 'os' has no attribute 'getcwd'. За да ползваш стандартния os, преименувай файла си или го премести в подпапка."
+       "a": "Модулът os вече е зареден при стартирането на Python, затова import os взима стандартния модул, а не твоя файл. os.getcwd() работи нормално. Все пак преименувай файла си, за да няма объркване."
       }
      ],
      "more": 2
@@ -445,7 +445,7 @@
      "items": [
       {
        "q": "Защо int(4.9) дава 4, а round(4.9) дава 5?",
-       "a": "int() отрязва дробната част и винаги връща цялото число, което е по-малко или равно от входа. round() закръгля до най-близкото цяло число, затова 4.9 става 5."
+       "a": "int() отрязва дробната част, тоест закръгля към нулата. round() закръгля до най-близкото цяло число, затова 4.9 става 5."
       }
      ],
      "more": 2
@@ -511,7 +511,7 @@
      "items": [
       {
        "q": "Коя функция превръща JSON текст в речник: json.dumps или json.loads?",
-       "a": "json.loads. Буквата s идва от string. load чете от низ, а dump записва в низ."
+       "a": "json.loads. Буквата s идва от string. loads чете от низ, а dumps записва в низ; load и dump работят с файлове."
       },
       {
        "q": "Кой модул ще ползваш, за да провериш дали файлът scores.txt съществува?",
@@ -592,7 +592,7 @@
     },
     {
      "type": "text",
-     "text": "Нека разгледаме грешка, която начинаещите правят тук: забравят, че импортирането в cart.py трябва да сочи към правилния пакет. Ако в cart.py напишеш from prices import with_vat, Python ще търси файл prices.py в същата папка, където е cart.py. Но with_vat е в shop/prices.py. Затова импортирането трябва да е from shop.prices import with_vat.\n\nАко сгрешиш и напишеш from prices import with_vat, при пускане на app.py ще видиш:\n\nModuleNotFoundError: No module named 'prices'\n\nПоправката е да добавиш shop. пред prices. Така Python знае, че търси в папката shop.",
+     "text": "Нека разгледаме грешка, която начинаещите правят тук: забравят, че импортирането в cart.py трябва да сочи към правилния пакет. Ако в cart.py напишеш from prices import with_vat, Python ще търси файл prices.py в папката на стартирания app.py, а не в shop. Но with_vat е в shop/prices.py. Затова импортирането трябва да е from shop.prices import with_vat.\n\nАко сгрешиш и напишеш from prices import with_vat, при пускане на app.py ще видиш:\n\nModuleNotFoundError: No module named 'prices'\n\nПоправката е да добавиш shop. пред prices. Така Python знае, че търси в папката shop.",
      "more": 2
     },
     {
@@ -623,7 +623,7 @@
      "items": [
       {
        "q": "Защо from prices import with_vat не работи в shop/cart.py, а from shop.prices import with_vat работи?",
-       "a": "Първото търси файл prices.py в папката shop, а второто търси в папката shop файла prices.py като част от пакета shop. Пълният път е необходим, защото Python не знае автоматично, че prices е в shop."
+       "a": "Първото търси prices.py в папката на стартирания app.py (lesson72), а второто търси prices.py в пакета shop. Пълният път е необходим, защото Python не знае автоматично, че prices е в shop."
       }
      ],
      "more": 2
@@ -673,7 +673,7 @@
     },
     {
      "type": "text",
-     "text": "Провери коя версия на Python се ползва с python --version и коя е версията на pip с python -m pip --version. Те трябва да сочат към една и съща папка. Ако не е така, използвай винаги формата python -m pip install requests, за да се увериш, че пакетът отива точно в средата, която е активна в момента.\n\nАко вече си инсталирал пакета и все пак виждаш ModuleNotFoundError, провери дали не си сменил папката. Пакетите се търсят в site-packages на съответната среда. Ако си активирал виртуалната среда, пакетът трябва да е в нея. Ако не, той е в системната папка и Python от виртуалната среда не го намира.",
+     "text": "Провери коя папка на Python се ползва с python -c \"import sys; print(sys.prefix)\" и къде е pip с pip --version. Те трябва да сочат към една и съща папка. Ако не е така, използвай винаги формата python -m pip install requests, за да се увериш, че пакетът отива точно в средата, която е активна в момента.\n\nАко вече си инсталирал пакета и все пак виждаш ModuleNotFoundError, провери дали не си сменил папката. Пакетите се търсят в site-packages на съответната среда. Ако си активирал виртуалната среда, пакетът трябва да е в нея. Ако не, той е в системната папка и Python от виртуалната среда не го намира.",
      "more": 2
     },
     {
@@ -855,7 +855,7 @@
     },
     {
      "type": "code",
-     "text": "# Пример за грешка и поправка в Linux/Mac\n\n# 1. Нов терминал, влезли си в lesson72\n$ python rate.py\nTraceback (most recent call last):\n  File \"rate.py\", line 1, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'\n\n# 2. Активираш средата\n$ source venv/bin/activate\n\n# 3. Проверяваш дали пакетът е в средата\n(venv) $ python -m pip list\nPackage    Version\n---------- -------\npip        24.0\nrequests   2.32.3\n\n# 4. Пускаш пак програмата\n(venv) $ python rate.py\n1 EUR = 1.1 USD\nДата на курса: 2026-12-01",
+     "text": "# Пример за грешка и поправка в Linux/Mac\n\n# 1. Нов терминал, влезли си в lesson72\n$ python rate.py\nTraceback (most recent call last):\n  File \"rate.py\", line 1, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'\n\n# 2. Активираш средата\n$ source venv/bin/activate\n\n# 3. Проверяваш дали пакетът е в средата\n(venv) $ python -m pip list\nPackage    Version\n---------- -------\npip        24.0\nrequests   2.32.3\ncertifi    2024.8.30\ncharset-normalizer 3.4.0\nidna       3.10\nurllib3    2.2.3\n\n# 4. Пускаш пак програмата\n(venv) $ python rate.py\n1 EUR = 1.1 USD\nДата на курса: 2026-12-01",
      "more": 2
     },
     {
@@ -924,7 +924,7 @@
     },
     {
      "type": "code",
-     "text": "# Проверка на съдържанието на файла\n(venv) > cat requirements.txt\nrequests==2.32.3\n\n# Инсталиране на нов пакет\n(venv) > pip install beautifulsoup4\nSuccessfully installed beautifulsoup4-4.12.2\n\n# Обновяване на списъка\n(venv) > pip freeze > requirements.txt\n\n# Проверка отново\n(venv) > cat requirements.txt\nbeautifulsoup4==4.12.2\nrequests==2.32.3",
+     "text": "# Проверка на съдържанието на файла\n(venv) > cat requirements.txt\nrequests==2.32.3\n\n# Инсталиране на нов пакет\n(venv) > pip install beautifulsoup4\nSuccessfully installed beautifulsoup4-4.12.2\n\n# Обновяване на списъка\n(venv) > pip freeze > requirements.txt\n\n# Проверка отново\n(venv) > cat requirements.txt\nbeautifulsoup4==4.12.2\ncertifi==2024.8.30\ncharset-normalizer==3.4.0\nidna==3.10\nrequests==2.32.3\nsoupsieve==2.6\nurllib3==2.2.3",
      "more": 2
     },
     {
@@ -1116,7 +1116,7 @@
      "items": [
       {
        "q": "Защо в URL пишем symbols=USD,GBP, а не symbols=USD GBP?",
-       "a": "В URL адресите параметрите се разделят със запетая, без интервали. Интервалът трябва да се кодира като %20, но запетаята е по-стандартна за списъци от стойности в такъв контекст. Ако напишете интервал, някои сървъри може да го разберат, но други да го третират като част от името или да го отхвърлят."
+       "a": "В URL параметрите се разделят с &, а стойностите в списъка symbols този API очаква със запетая, без интервали. Интервалът трябва да се кодира като %20, но запетаята е по-стандартна за списъци от стойности в такъв контекст. Ако напишете интервал, някои сървъри може да го разберат, но други да го третират като част от името или да го отхвърлят."
       }
      ],
      "more": 2

@@ -383,7 +383,7 @@
     },
     {
      "type": "code",
-     "text": "def trace_sort(a, depth=0):\n    pad = \"  \" * depth\n    print(pad + \"разделя: \" + str(a))\n    if len(a) <= 1:\n        print(pad + \"базов: \" + str(a))\n        return a\n    mid = len(a) // 2\n    left = trace_sort(a[:mid], depth + 1)\n    right = trace_sort(a[mid:], depth + 1)\n    # Тук пропускаме сливането за яснота, само следим разделянето\n    print(pad + \"слива: \" + str(left) + \" и \" + str(right))\n    # Проста имитация на сливане за примера\n    res = []\n    i, j = 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            res.append(left[i]); i += 1\n        else:\n            res.append(right[j]); j += 1\n    res += left[i:] + right[j:]\n    return res\n\ntrace_sort([6, 2, 7, 4])",
+     "text": "def trace_sort(a, depth=0):\n    pad = \"  \" * depth\n    print(pad + \"разделя: \" + str(a))\n    if len(a) <= 1:\n        print(pad + \"базов: \" + str(a))\n        return a\n    mid = len(a) // 2\n    left = trace_sort(a[:mid], depth + 1)\n    right = trace_sort(a[mid:], depth + 1)\n    # След разделянето следим и какво се слива\n    print(pad + \"слива: \" + str(left) + \" и \" + str(right))\n    # Проста имитация на сливане за примера\n    res = []\n    i, j = 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            res.append(left[i]); i += 1\n        else:\n            res.append(right[j]); j += 1\n    res += left[i:] + right[j:]\n    return res\n\ntrace_sort([6, 2, 7, 4])",
      "more": 2
     },
     {
@@ -439,7 +439,7 @@
     },
     {
      "type": "code",
-     "text": "def trace_sort(a, depth=0):\n    pad = \"  \" * depth\n    print(pad + \"start:\", a)\n    if len(a) <= 1:\n        print(pad + \"end:\", a)\n        return a\n    mid = len(a) // 2\n    print(pad + \"left part:\", a[:mid])\n    left = trace_sort(a[:mid], depth + 1)\n    print(pad + \"right part:\", a[mid:])\n    right = trace_sort(a[mid:], depth + 1)\n    merged = merge(left, right)\n    print(pad + \"merged:\", merged)\n    return merged\n\nprint(trace_sort([5, 2, 8, 1]))",
+     "text": "def merge(left, right):\n    result, i, j = [], 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]: result.append(left[i]); i += 1\n        else: result.append(right[j]); j += 1\n    return result + left[i:] + right[j:]\n\ndef trace_sort(a, depth=0):\n    pad = \"  \" * depth\n    print(pad + \"start:\", a)\n    if len(a) <= 1:\n        print(pad + \"end:\", a)\n        return a\n    mid = len(a) // 2\n    print(pad + \"left part:\", a[:mid])\n    left = trace_sort(a[:mid], depth + 1)\n    print(pad + \"right part:\", a[mid:])\n    right = trace_sort(a[mid:], depth + 1)\n    merged = merge(left, right)\n    print(pad + \"merged:\", merged)\n    return merged\n\nprint(trace_sort([5, 2, 8, 1]))",
      "more": 2
     },
     {
@@ -576,7 +576,7 @@
      "type": "check",
      "items": [
       {
-       "q": "Защо редът „Сливахме, връщаме: [1, 2]“ има по-малък отстъп от редовете за [1] и [2], но по-голям от първия ред?",
+       "q": "Защо редът „връща [1, 2]“ има по-малък отстъп от редовете за [1] и [2], но по-голям от първия ред?",
        "a": "Защото той принадлежи на извикването за [1, 2], което е на по-високо ниво от базовите случаи [1] и [2], но на по-ниско ниво от първоначалното извикване за [3, 1, 2]. Отстъпът показва дълбочината на вложението."
       }
      ],
@@ -732,7 +732,7 @@
      "items": [
       {
        "q": "Какво се случва, ако забравиш да увеличиш индекса след вземане на елемент?",
-       "a": "Цикълът сравнява същите елементи отново и отново. Това води до безкраен цикъл или до грешен резултат, попълнен само с елементи от единия списък."
+       "a": "Цикълът сравнява същите елементи отново и отново. Това води до безкраен цикъл: един и същ елемент се добавя, докато паметта свърши."
       }
      ],
      "more": 2
@@ -904,7 +904,7 @@
        "a": "За n=16, нивата са 4. Ниво 1 (сливане на 1 с 1): 8 сливания * 1 сравнение = 8. Ниво 2 (сливане на 2 с 2): 4 сливания * 3 сравнения = 12. Ниво 3 (сливане на 4 с 4): 2 сливания * 7 сравнения = 14. Ниво 4 (сливане на 8 с 8): 1 сливане * 15 сравнения = 15. Общо: 8 + 12 + 14 + 15 = 49 сравнения."
       },
       {
-       "q": "Защо формулата n log n е по-малка от реалния брой сравнения в горния пример (49 > 16 * 4 = 64? Не, 16 * log2(16) = 16 * 4 = 64). 49 е по-малко от 64. Защо?",
+       "q": "Защо формулата n log n дава повече от реалния брой сравнения в горния пример (64 срещу 49)?",
        "a": "Понеже формулата n log n е асимптотична оценка, която игнорира константите и по-малките членове. В реалността броят сравнения зависи от конкретната структура на сливанията. За степен на 2, точният брой е n log2(n) - n + 1. За n=16: 16*4 - 16 + 1 = 64 - 16 + 1 = 49. Формулата n log n е по-голяма от точния брой, защото не изважда n-1."
       }
      ],
@@ -1028,7 +1028,7 @@
     },
     {
      "type": "code",
-     "text": "bubble_sort: 0.000012 s\nmerge_sort:  0.000045 s\nЕднакъв резултат: True",
+     "text": "bubble_sort: 1.250 s\nmerge_sort:  0.012 s\nЕднакъв резултат: True",
      "more": 2
     },
     {
