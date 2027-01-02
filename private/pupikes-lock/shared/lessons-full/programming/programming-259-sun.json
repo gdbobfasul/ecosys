@@ -1,0 +1,201 @@
+{
+ "id": "programming-259-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: логиката на списък за пазаруване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези четири задачи са чист Kotlin. Пиши ги в Kotlin Playground (play.kotlinlang.org). Всяка е отделна програма с fun main. Първо опитай, после отвори решението на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: етикет на продукт.\nНаправи data class Item с id, name, quantity и bought (по подразбиране false). Напиши функция label, която връща текст като [ ] Мляко x2, а за купен продукт [x] Мляко x2. Покажи и двата варианта, без да променяш оригиналния обект.\nПодсказка: copy прави нов обект с една сменена стойност."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: проверка на количество.\nНапиши parseQuantity(text: String): Int?. Тя приема само цяло число от 1 до 99. Интервалите около числото не пречат. За всичко друго връща null.\nПодсказка: toIntOrNull и диапазонът 1..99."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: отмятане по id.\nИмаш списък с три продукта. Напиши toggle(items, id), която връща нов списък с обърната стойност bought само за продукта с това id. Изведи имената на некупените и техния брой.\nПодсказка: map и copy."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: добавяне без празни и повторени.\nНапиши addItem(items, name). Празно име не се добавя. Име, което вече го има (без значение от главни букви), също не се добавя. Новото id е най-голямото плюс 1. Накрая изведи списъка така, че купените да са най-долу.\nПодсказка: any, maxOfOrNull, sortedBy."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Функцията избира знака с if и сглобява низа. copy не пипа milk, затова последният ред е false. Излиза: [ ] Мляко x2, после [x] Мляко x2, после false."
+    },
+    {
+     "type": "code",
+     "text": "data class Item(val id: Int, val name: String, val quantity: Int, val bought: Boolean = false)\n\nfun label(item: Item): String {\n    val mark = if (item.bought) \"[x]\" else \"[ ]\"\n    return \"$mark ${item.name} x${item.quantity}\"\n}\n\nfun main() {\n    val milk = Item(1, \"Мляко\", 2)\n    println(label(milk))\n    println(label(milk.copy(bought = true)))\n    println(milk.bought)\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. ?: return null спира веднага, ако текстът не е цяло число. После остава проверката на границите. Резултатите по ред са: 3, 12, null, null, null, null, null."
+    },
+    {
+     "type": "code",
+     "text": "fun parseQuantity(text: String): Int? {\n    val number = text.trim().toIntOrNull() ?: return null\n    return if (number in 1..99) number else null\n}\n\nfun main() {\n    val inputs = listOf(\"3\", \" 12 \", \"0\", \"100\", \"две\", \"2.5\", \"\")\n    for (input in inputs) println(\"'$input' -> ${parseQuantity(input)}\")\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. map минава през всеки продукт. Само търсеният се заменя с копие. Излиза [Мляко, Яйца], после Остават: 2, после false, защото старият списък е непроменен."
+    },
+    {
+     "type": "code",
+     "text": "data class Item(val id: Int, val name: String, val bought: Boolean = false)\n\nfun toggle(items: List<Item>, id: Int) = items.map {\n    if (it.id == id) it.copy(bought = !it.bought) else it\n}\n\nfun main() {\n    val start = listOf(Item(1, \"Мляко\"), Item(2, \"Хляб\"), Item(3, \"Яйца\"))\n    val after = toggle(start, 2)\n    println(after.filter { !it.bought }.map { it.name })\n    println(\"Остават: ${after.count { !it.bought }}\")\n    println(start[1].bought)\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Двата ранни return пазят списъка чист. sortedBy нарежда false преди true. Излиза: 2 Хляб, 3 Яйца, 1 Мляко."
+    },
+    {
+     "type": "code",
+     "text": "data class Item(val id: Int, val name: String, val bought: Boolean = false)\n\nfun addItem(items: List<Item>, name: String): List<Item> {\n    val clean = name.trim()\n    if (clean.isEmpty()) return items\n    if (items.any { it.name.equals(clean, ignoreCase = true) }) return items\n    val nextId = (items.maxOfOrNull { it.id } ?: 0) + 1\n    return items + Item(nextId, clean)\n}\n\nfun main() {\n    var list = listOf(Item(1, \"Мляко\", bought = true))\n    list = addItem(list, \"  Хляб \")\n    list = addItem(list, \"хляб\")\n    list = addItem(list, \"   \")\n    list = addItem(list, \"Яйца\")\n    for (item in list.sortedBy { it.bought }) println(\"${item.id} ${item.name}\")\n}"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: екраните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега отиваш в Android Studio. Направи нов проект Empty Activity и го кръсти Shop. В MainActivity.kt остави реда package и изтрий останалото."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: списък с отметки.\nПокажи три продукта с Checkbox пред всеки. Над тях стои „Остават: N“. Числото трябва да се сменя веднага при отмятане.\nПодсказка: пази целия списък в mutableStateOf. При отмятане му давай нов списък с map и copy."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: форма с грешка.\nНаправи функция AddForm(onAdd) с поле „Продукт“ и бутон „Добави“. При празно поле покажи „Напиши име“ в червено. Съобщението изчезва, щом започнеш да пишеш. След успешно добавяне полето се изчиства. Под формата покажи последно добавеното.\nПодсказка: две състояния, text и error. Полето има параметър isError."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: два екрана с общи данни.\nПървият екран показва броя и имената на продуктите и има бутон „Нов продукт“. Вторият е формата от задача 6. След добавяне се връщаш назад и новото име е в списъка. Данните са във ViewModel.\nПодсказка: създай ViewModel веднъж в MainActivity с by viewModels() и го подай на екраните. За навигацията добави този ред в dependencies на модула app и натисни Sync Now."
+    },
+    {
+     "type": "code",
+     "text": "implementation(\"androidx.navigation:navigation-compose:2.8.9\")"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5 и 6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сложи тези импорти под реда package. Те стигат и за трите задачи без навигацията."
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp"
+    },
+    {
+     "type": "code",
+     "text": "class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme {\n                Scaffold { inner ->\n                    Box(Modifier.padding(inner)) { ShoppingScreen() }\n                }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Добави това под MainActivity. Ново значение на products кара Compose да прерисува и реда, и брояча. В началото пише „Остават: 3“. След една отметка пише „Остават: 2“. Тук се ползва remember, затова при завъртане отметките се губят."
+    },
+    {
+     "type": "code",
+     "text": "data class Item(val id: Int, val name: String, val bought: Boolean = false)\n\n@Composable\nfun ShoppingScreen() {\n    var products by remember {\n        mutableStateOf(listOf(Item(1, \"Мляко\"), Item(2, \"Хляб\"), Item(3, \"Яйца\")))\n    }\n    Column(Modifier.padding(16.dp)) {\n        Text(\"Остават: ${products.count { !it.bought }}\")\n        LazyColumn {\n            items(products, key = { it.id }) { item ->\n                Row(verticalAlignment = Alignment.CenterVertically) {\n                    Checkbox(checked = item.bought, onCheckedChange = { checked ->\n                        products = products.map {\n                            if (it.id == item.id) it.copy(bought = checked) else it\n                        }\n                    })\n                    Text(item.name)\n                }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Добави двете функции най-отдолу и в MainActivity смени ShoppingScreen() с AddDemo(). AddForm не знае къде отива името. Тя само го подава чрез onAdd, затова ще я ползваш пак в задача 7."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun AddForm(onAdd: (String) -> Unit) {\n    var text by rememberSaveable { mutableStateOf(\"\") }\n    var error by rememberSaveable { mutableStateOf(false) }\n    Column(Modifier.padding(16.dp)) {\n        OutlinedTextField(value = text, onValueChange = { text = it; error = false },\n            label = { Text(\"Продукт\") }, isError = error, singleLine = true)\n        if (error) Text(\"Напиши име\", color = MaterialTheme.colorScheme.error)\n        Button(onClick = {\n            if (text.isBlank()) {\n                error = true\n            } else {\n                onAdd(text.trim())\n                text = \"\"\n            }\n        }) { Text(\"Добави\") }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun AddDemo() {\n    var last by rememberSaveable { mutableStateOf(\"нищо\") }\n    Column {\n        AddForm(onAdd = { last = it })\n        Text(\"Последно добавено: $last\", Modifier.padding(16.dp))\n    }\n}"
+    }
+   ]
+  },
+  {
+   "title": "Решение на задача 7: списък и форма",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остави всичко от предишните задачи. Добави тези импорти."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.activity.viewModels\nimport androidx.lifecycle.ViewModel\nimport androidx.navigation.compose.NavHost\nimport androidx.navigation.compose.composable\nimport androidx.navigation.compose.rememberNavController"
+    },
+    {
+     "type": "text",
+     "text": "В класа MainActivity, над onCreate, добави първия ред по-долу. После замени AddDemo() с ShopApp(shop)."
+    },
+    {
+     "type": "code",
+     "text": "private val shop: ShoppingViewModel by viewModels()\n\n// в setContent:\nBox(Modifier.padding(inner)) { ShopApp(shop) }"
+    },
+    {
+     "type": "code",
+     "text": "class ShoppingViewModel : ViewModel() {\n    var products by mutableStateOf(listOf<String>())\n        private set\n\n    fun add(name: String) { products = products + name }\n}\n\n@Composable\nfun ShopApp(shop: ShoppingViewModel) {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"list\") {\n        composable(\"list\") {\n            Column(Modifier.padding(16.dp)) {\n                Button(onClick = { nav.navigate(\"add\") }) { Text(\"Нов продукт\") }\n                Text(\"Брой: ${shop.products.size}\")\n                for (name in shop.products) Text(name)\n            }\n        }\n        composable(\"add\") {\n            AddForm(onAdd = { shop.add(it); nav.popBackStack() })\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "private set означава, че екраните четат списъка, а го променя само ViewModel чрез add. popBackStack връща към предишния екран. Имената остават при завъртане, защото ViewModel преживява пресъздаването на Activity. След пълно затваряне на приложението се губят. За трайно запазване служи Room.\nВ началото виждаш бутона и „Брой: 0“. Добавяш „Сирене“ и се връщаш при „Брой: 1“ и ред „Сирене“. Списъкът тук е кратък, затова стига for. За дълъг списък ползвай LazyColumn.\nЧеста грешка: редът за navigation-compose липсва и редовете с NavHost светят с Unresolved reference. Добави зависимостта и натисни Sync Now."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: от полето до списъка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговорите. Ако някой въпрос те затрудни, върни се към задачата с него и я напиши отново без подсказката."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо toggle връща нов списък, вместо да променя стария?",
+       "a": "Compose разбира за промяната, когато състоянието получи нова стойност. Освен това старият списък остава непокътнат и кодът се проверява лесно."
+      },
+      {
+       "q": "Какво връща \"2.5\".toIntOrNull()?",
+       "a": "null, защото низът не е цяло число. Програмата не спира с грешка."
+      },
+      {
+       "q": "Как sortedBy { it.bought } нарежда продуктите?",
+       "a": "Първо тези с false (некупени), после тези с true (купени). Редът вътре във всяка група се запазва."
+      },
+      {
+       "q": "Защо AddForm получава onAdd като параметър?",
+       "a": "Формата само събира името. Какво се прави с него, решава този, който я вика. Така тя работи и в задача 6, и в задача 7."
+      },
+      {
+       "q": "Защо text в AddForm е в rememberSaveable?",
+       "a": "За да остане написаното при завъртане на екрана."
+      },
+      {
+       "q": "Какво ще стане, ако всеки екран си създаде отделен ViewModel за списъка?",
+       "a": "Формата ще добавя в един обект, а списъкът ще чете от друг. Новото име няма да се покаже. Затова подаваме един и същ shop."
+      },
+      {
+       "q": "Защо key в LazyColumn е id, а не позицията?",
+       "a": "Позицията се сменя при добавяне и триене. id остава свързано със същия продукт."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В приложението Shop добави на първия екран бутон „Махни“ до всяко име. За целта напиши в ShoppingViewModel функция remove(name), която дава на products нов списък без това име (използвай filter или products - name), и я извикай от бутона. Провери, че „Брой“ намалява. Помисли какво става, когато две имена са еднакви, и как id би решил проблема."
+}

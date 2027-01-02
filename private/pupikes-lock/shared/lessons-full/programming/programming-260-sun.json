@@ -1,0 +1,200 @@
+{
+ "id": "programming-260-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: числа, текст и бутон",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук упражняваш решенията около една нова версия: номерата, текстовете за магазина, размера и екраните, свързани с издаването. Първо опитай всяка задача. Решенията са на следващия екран.\nЗа задача 2 е достатъчен Kotlin Playground в браузъра или .kt файл с функция main. За задача 4 ти трябва проектът в Android Studio."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: следващата версия.\nПриложението „Разходи“ в магазина е с versionCode 7 и versionName \"2.3\". Поправяш една малка грешка. Какви стойности ще сложиш? Може ли versionCode да бъде 6?\nПодсказка: едното число е за системата, другото е за хората."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: побира ли се описанието.\nКраткото описание в Google Play е до 80 символа. Напиши функция fitsShort, която връща true, когато текстът не е празен и е до 80 символа. Провери я с три текста: „Моите разходи“, празен текст и 81 букви.\nПодсказка: String има свойство length и метод isNotBlank(). Дълъг текст се прави с repeat."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: колко се изтегля.\nПриемаме опростен модел. Кодът и общите ресурси са 9 MB. Има картинки за 4 плътности на екрана, по 1,5 MB всяка. Има текстове на 5 езика, по 0,3 MB всеки. Колко тежи файл с всичко? Колко изтегля телефон, на който трябват една плътност и един език? Колко се спестяват?\nПодсказка: сметни поотделно двата случая и извади."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: бутон за поверителност.\nСтраницата в магазина иска адрес на политика за лични данни. Добави и в приложението бутон „Поверителност“, който отваря адреса https://example.com/privacy в браузъра.\nПодсказка: в Compose има LocalUriHandler."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. versionCode става 8, а versionName например \"2.3.1\". versionCode е цяло число, по което се разбира коя версия е по-нова. Трябва да расте при всяко качване, затова 6 не става. versionName е текст за хората. Третата цифра показва, че промяната е малка поправка."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2."
+    },
+    {
+     "type": "code",
+     "text": "fun fitsShort(text: String): Boolean {\n    return text.isNotBlank() && text.length <= 80\n}\n\nfun main() {\n    println(fitsShort(\"Моите разходи\"))\n    println(fitsShort(\"\"))\n    println(fitsShort(\"а\".repeat(81)))\n}"
+    },
+    {
+     "type": "code",
+     "text": "true\nfalse\nfalse"
+    },
+    {
+     "type": "text",
+     "text": "fitsShort приема текст и връща Boolean. isNotBlank() отхвърля празен текст и текст само от интервали. && иска и двете условия да са верни. \"Моите разходи\" е 13 символа с интервала, затова е true. Третият текст е с един символ над границата."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Файл с всичко: 9 + 4 × 1,5 + 5 × 0,3 = 9 + 6 + 1,5 = 16,5 MB. За един телефон: 9 + 1,5 + 0,3 = 10,8 MB. Спестяват се 5,7 MB. Затова в магазина се качва AAB: Google Play подбира частите за всяко устройство. Кодът от 9 MB се тегли и в двата случая."
+    },
+    {
+     "type": "diagram",
+     "kind": "bars",
+     "unit": "MB",
+     "text": "Размер на изтеглянето в опростения модел",
+     "items": [
+      {
+       "title": "Всичко в един файл",
+       "value": 16.5
+      },
+      {
+       "title": "Само нужните части",
+       "value": 10.8
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.platform.LocalUriHandler\n\n@Composable\nfun PrivacyButton() {\n    val uriHandler = LocalUriHandler.current\n    Button(onClick = { uriHandler.openUri(\"https://example.com/privacy\") }) {\n        Text(\"Поверителност\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "LocalUriHandler.current дава обекта, който отваря адреси. Взимаш го в тялото на функцията, а не вътре в onClick. openUri подава адреса на системата. Извикай PrivacyButton() на някой екран. Виждаш бутон „Поверителност“, а при натискане се отваря браузърът. В истинско приложение сложи адреса на твоята политика."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: проверки и екрани",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: проверка преди качване.\nНапиши data class Release с три полета: versionCode, targetSdk и debugKey. Напиши функция problems, която получава последния качен versionCode и един Release. Тя връща списък с проблемите:\nversionCode не е по-голям от последния;\ntargetSdk е под 36;\nподписът е с debug ключ.\nПри последен код 4 провери три версии: (5, 36, false), (4, 35, false) и (6, 36, true). За версия без проблеми отпечатай „готово“.\nПодсказка: mutableListOf, три отделни if и joinToString."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: брояч за краткото описание.\nНаправи екран с поле за писане. Под него стои брояч от вида 13/80. Когато текстът мине 80 символа, полето и броячът стават червени.\nПодсказка: пази текста в състояние. OutlinedTextField има параметър isError. Цветът за грешка е MaterialTheme.colorScheme.error."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: екран „Какво ново“.\nНаправи екран със списък на версиите. Всяка има versionCode, versionName и кратък текст. Най-новата е най-отгоре, дори да си ги написал в друг ред. Данните стоят във ViewModel, а екранът ги показва с LazyColumn.\nПодсказка: sortedByDescending подрежда от голямо към малко."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5."
+    },
+    {
+     "type": "code",
+     "text": "data class Release(val versionCode: Int, val targetSdk: Int, val debugKey: Boolean)\n\nfun problems(lastCode: Int, r: Release): List<String> {\n    val result = mutableListOf<String>()\n    if (r.versionCode <= lastCode) result.add(\"versionCode трябва да е над $lastCode\")\n    if (r.targetSdk < 36) result.add(\"targetSdk трябва да е поне 36\")\n    if (r.debugKey) result.add(\"подписът е с debug ключ\")\n    return result\n}\n\nfun main() {\n    val releases = listOf(Release(5, 36, false), Release(4, 35, false), Release(6, 36, true))\n    for (r in releases) {\n        val found = problems(4, r)\n        val message = if (found.isEmpty()) \"готово\" else found.joinToString(\"; \")\n        println(\"${r.versionCode}: $message\")\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "5: готово\n4: versionCode трябва да е над 4; targetSdk трябва да е поне 36\n6: подписът е с debug ключ"
+    },
+    {
+     "type": "text",
+     "text": "Трите if са без else, за да се съберат всички проблеми, а не само първият. joinToString слепва списъка в един ред. Типична грешка: ако напишеш listOf вместо mutableListOf, получаваш Unresolved reference за add, защото този списък не може да се променя."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6. Импортите (Column, padding, MaterialTheme, OutlinedTextField, Text, Modifier, dp, remember, mutableStateOf, getValue, setValue) добави с Alt+Enter."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun DescriptionEditor() {\n    var text by remember { mutableStateOf(\"\") }\n    val tooLong = text.length > 80\n    Column(modifier = Modifier.padding(16.dp)) {\n        OutlinedTextField(\n            value = text,\n            onValueChange = { text = it },\n            label = { Text(\"Кратко описание\") },\n            isError = tooLong\n        )\n        Text(\n            \"${text.length}/80\",\n            color = if (tooLong) MaterialTheme.colorScheme.error\n                    else MaterialTheme.colorScheme.onSurface\n        )\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "text е състоянието. Всяка буква вика onValueChange, стойността се сменя и екранът се прерисува. tooLong се смята от текста, затова не му трябва отделно състояние. Ако липсват импортите getValue и setValue, редът с by дава грешка."
+    },
+    {
+     "type": "text",
+     "text": "Решение 7. Данни и ViewModel:"
+    },
+    {
+     "type": "code",
+     "text": "data class ReleaseNote(val versionCode: Int, val versionName: String, val text: String)\n\nclass NotesViewModel : ViewModel() {\n    val notes = listOf(\n        ReleaseNote(1, \"1.0\", \"Първа версия.\"),\n        ReleaseNote(3, \"1.2\", \"Добавено търсене.\"),\n        ReleaseNote(2, \"1.1\", \"Поправен запис на суми.\")\n    ).sortedByDescending { it.versionCode }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Екранът:"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun WhatsNewScreen(vm: NotesViewModel = viewModel()) {\n    LazyColumn(modifier = Modifier.padding(16.dp)) {\n        items(vm.notes) { note ->\n            Text(\"Версия ${note.versionName}\", style = MaterialTheme.typography.titleMedium)\n            Text(note.text, modifier = Modifier.padding(bottom = 12.dp))\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "На екрана отгоре надолу излизат версии 1.2, 1.1 и 1.0 с текстовете им. Подреждането е по versionCode, защото е число. Сред импортите трябва да е androidx.compose.foundation.lazy.items. Без него items(vm.notes) дава грешка за несъвпадащ тип. Текстът „Какво ново“ в Google Play е до 500 символа за един език, така че пиши кратко."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към съответната задача и я напиши още веднъж без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между versionCode и versionName?",
+       "a": "versionCode е цяло число, по което системата сравнява версиите. Трябва да расте. versionName е текстът, който виждат хората."
+      },
+      {
+       "q": "Защо AAB обикновено води до по-малко изтегляне?",
+       "a": "Google Play прави от него APK части според устройството. Телефонът получава само нужните плътност, език и архитектура."
+      },
+      {
+       "q": "Колко символа може да е краткото описание?",
+       "a": "До 80. Дългото описание е до 4000, а името на приложението до 30."
+      },
+      {
+       "q": "Защо в problems има три отделни if, а не if и else if?",
+       "a": "Искаш всички проблеми наведнъж. С else if проверката спира при първия намерен."
+      },
+      {
+       "q": "Защо броячът в DescriptionEditor се обновява, докато пишеш?",
+       "a": "text е състояние. Когато се смени, Compose прерисува частите, които го четат."
+      },
+      {
+       "q": "Защо списъкът с версии е във ViewModel?",
+       "a": "Данните са отделно от екрана. Екранът само ги показва, а ViewModel преживява завъртането на телефона."
+      },
+      {
+       "q": "Кога приложение трябва да има политика за лични данни в Google Play?",
+       "a": "Google Play я иска за всяко приложение, дори когато то не събира данни. Тогава в нея пишеш точно това."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Избери свое приложение. Напиши в текстов файл: име до 30 символа, кратко описание до 80 символа, дълго описание от поне 5 изречения и текст „Какво ново“ до 500 символа. Провери краткото описание с екрана DescriptionEditor или с функцията fitsShort. Направи 3 екранни снимки с истински, измислени за теста данни. Накрая сравни: всяко обещание в описанието трябва да се вижда в приложението."
+}

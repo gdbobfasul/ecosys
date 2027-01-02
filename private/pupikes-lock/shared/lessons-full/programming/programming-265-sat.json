@@ -1,0 +1,321 @@
+{
+ "id": "programming-265-sat",
+ "slides": [
+  {
+   "title": "Какво помним и какво ще правим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Конфликт има, когато Git не може да реши как да събере две промени. Най-често двата клона пипат едни и същи редове. Git спира сливането, записва двете версии във файла и чака решение от теб.\nРедът на работа е кратък: git status, отваряш файла, редактираш, пускаш програмата, git add, git commit. Ако искаш да се откажеш преди commit, има git merge --abort.\nДнес правиш нещо, при което изборът „едната или другата версия“ е грешен. Двама души добавят различни ястия в менюто на училищен бюфет. И двете ястия трябва да останат. После правиш същото с цени, където едно и също нещо се появява два пъти."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Ред във файла",
+      "Какво значи"
+     ],
+     "rows": [
+      [
+       "<<<<<<< HEAD",
+       "Отдолу е версията от клона, в който си"
+      ],
+      [
+       "=======",
+       "Граница между двете версии"
+      ],
+      [
+       ">>>>>>> add-juice",
+       "Отгоре е версията от клона add-juice"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Трябват ти Git, Python и текстов редактор, например VS Code с вградения му терминал. Преди да почнеш, провери дали Git знае кой прави commit-ите. Двете команди отдолу трябва да отпечатат име и имейл."
+    },
+    {
+     "type": "code",
+     "text": "git config user.name\ngit config user.email"
+    },
+    {
+     "type": "text",
+     "text": "Ако някоя не отпечата нищо, задай стойността. Замени примерните данни със свои:"
+    },
+    {
+     "type": "code",
+     "text": "git config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\""
+    }
+   ]
+  },
+  {
+   "title": "Подготовка: менюто на бюфета",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова празна папка и хранилище в нея. Опцията -b main задава името на първия клон, за да съвпадат командите ти с тези тук."
+    },
+    {
+     "type": "code",
+     "text": "mkdir bufet\ncd bufet\ngit init -b main"
+    },
+    {
+     "type": "text",
+     "text": "В редактора създай файл menu.py в папката bufet, напиши това и запази с Ctrl+S:"
+    },
+    {
+     "type": "code",
+     "text": "menu = [\n    \"toast\",\n    \"salad\",\n]\n\nfor item in menu:\n    print(item)\nprint(\"Items:\", len(menu))"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmenu = [ отваря списък с името menu.\n\"toast\", и \"salad\", са двата елемента. Всеки е на отделен ред и след всеки има запетая. Запетаята след последния е позволена в Python и улеснява добавянето на нови редове.\n] затваря списъка.\nfor item in menu: минава през елементите един по един.\nprint(item) печата текущия елемент.\nПоследният ред печата броя на елементите с len(menu)."
+    },
+    {
+     "type": "code",
+     "text": "python menu.py"
+    },
+    {
+     "type": "text",
+     "text": "На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "toast\nsalad\nItems: 2"
+    },
+    {
+     "type": "text",
+     "text": "Сега запиши началното състояние:"
+    },
+    {
+     "type": "code",
+     "text": "git add menu.py\ngit commit -m \"Start menu\""
+    },
+    {
+     "type": "code",
+     "text": "[main (root-commit) 0f9e8d7] Start menu\n 1 file changed, 8 insertions(+)\n create mode 100644 menu.py"
+    },
+    {
+     "type": "text",
+     "text": "Буквите и цифрите 0f9e8d7 са кратък номер на commit-а. При теб ще са други, и това е нормално. Малък опит: напиши git status. Трябва да видиш nothing to commit, working tree clean."
+    }
+   ]
+  },
+  {
+   "title": "Два клона и един сблъсък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първият човек добавя супа. Направи клон:"
+    },
+    {
+     "type": "code",
+     "text": "git checkout -b add-soup"
+    },
+    {
+     "type": "text",
+     "text": "В menu.py добави ред \"soup\", точно под \"salad\", и запази. Отстъпът е 4 интервала, както при другите редове. После:"
+    },
+    {
+     "type": "code",
+     "text": "git add menu.py\ngit commit -m \"Add soup\"\ngit checkout main"
+    },
+    {
+     "type": "text",
+     "text": "Погледни файла в редактора: супата я няма. Тя живее в клона add-soup, а ти пак си в main. Сега вторият човек добавя сок, като тръгва от същото начало:"
+    },
+    {
+     "type": "code",
+     "text": "git checkout -b add-juice"
+    },
+    {
+     "type": "text",
+     "text": "Добави \"juice\", под \"salad\", запази и запиши. После се върни в main и слей двата клона един след друг:"
+    },
+    {
+     "type": "code",
+     "text": "git add menu.py\ngit commit -m \"Add juice\"\ngit checkout main\ngit merge add-soup\ngit merge add-juice"
+    },
+    {
+     "type": "text",
+     "text": "Първото сливане минава без спор. Git пише Fast-forward: main не се е променял, затова просто се премества напред до add-soup. Второто спира:"
+    },
+    {
+     "type": "code",
+     "text": "Auto-merging menu.py\nCONFLICT (content): Merge conflict in menu.py\nAutomatic merge failed; fix conflicts and then commit the result."
+    },
+    {
+     "type": "text",
+     "text": "Двата клона добавят ред на едно и също място. Git не знае дали искаш супа, сок, или двете, нито в какъв ред. Отвори menu.py. Горната му част изглежда така:"
+    },
+    {
+     "type": "code",
+     "text": "menu = [\n    \"toast\",\n    \"salad\",\n<<<<<<< HEAD\n    \"soup\",\n=======\n    \"juice\",\n>>>>>>> add-juice\n]"
+    },
+    {
+     "type": "text",
+     "text": "Редовете извън маркерите са общи и Git не ги оспорва. Спорът е само за частта между <<<<<<< и >>>>>>>.\nОпит: пусни python menu.py сега, преди да поправиш нещо. Ще получиш SyntaxError, защото <<<<<<< не е Python код."
+    }
+   ]
+  },
+  {
+   "title": "Запази и двете, провери и запиши",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук никоя страна не е грешна. Изтрий трите реда с маркери и остави двата реда с ястия. Запази файла. Целият menu.py вече е такъв:"
+    },
+    {
+     "type": "code",
+     "text": "menu = [\n    \"toast\",\n    \"salad\",\n    \"soup\",\n    \"juice\",\n]\n\nfor item in menu:\n    print(item)\nprint(\"Items:\", len(menu))"
+    },
+    {
+     "type": "text",
+     "text": "Новите редове са \"soup\", и \"juice\",. Всеки си има запетая, така че списъкът вече има 4 отделни елемента. Цикълът и len не се променят, защото работят със списък с произволна дължина. Пусни python menu.py:"
+    },
+    {
+     "type": "code",
+     "text": "toast\nsalad\nsoup\njuice\nItems: 4"
+    },
+    {
+     "type": "text",
+     "text": "Провери броя: 2 стари и по 1 от всеки клон правят 4. Такава сметка наум бързо хваща изгубен ред. Сега кажи на Git, че файлът е решен, и потърси забравени маркери:"
+    },
+    {
+     "type": "code",
+     "text": "git add menu.py\ngit diff --cached --check"
+    },
+    {
+     "type": "text",
+     "text": "Ако втората команда мълчи, всичко е чисто. Ако има забравен маркер, тя пише файла, номера на реда и leftover conflict marker. Довърши сливането и разгледай историята:"
+    },
+    {
+     "type": "code",
+     "text": "git commit -m \"Merge add-juice: keep both\"\ngit log --oneline --graph"
+    },
+    {
+     "type": "code",
+     "text": "*   9c8b7a6 (HEAD -> main) Merge add-juice: keep both\n|\\  \n| * 5d4e3f2 (add-juice) Add juice\n* | 1a2b3c4 (add-soup) Add soup\n|/  \n* 0f9e8d7 Start menu"
+    },
+    {
+     "type": "text",
+     "text": "Чети отдолу нагоре. От Start menu тръгват две линии, по една за всеки клон. Най-горният commit ги събира и затова има два родителя."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Прочети",
+       "text": "Какво е добавила всяка страна"
+      },
+      {
+       "title": "Реши",
+       "text": "Едната, другата или двете"
+      },
+      {
+       "title": "Пусни",
+       "text": "python menu.py и провери изхода"
+      },
+      {
+       "title": "Запиши",
+       "text": "git add, проверка, git commit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: цени с двоен запис",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остани в папката bufet, в клона main. Създай prices.py, запази го и го запиши с git add prices.py и git commit -m \"Add prices\"."
+    },
+    {
+     "type": "code",
+     "text": "prices = {\n    \"toast\": 3,\n    \"salad\": 4,\n}\n\nfor name, price in prices.items():\n    print(name, price)\nprint(\"Total:\", sum(prices.values()))"
+    },
+    {
+     "type": "text",
+     "text": "Задача:\n1. Направи клон add-hot. Под \"salad\" добави два реда: \"soup\": 3, и \"tea\": 1, . Запиши с commit и се върни в main.\n2. Направи клон add-cold. Под \"salad\" добави \"juice\": 2, и \"tea\": 2, . Запиши с commit и се върни в main.\n3. Слей add-hot, после add-cold.\n4. Реши конфликта. Отговорникът на бюфета казва, че чаят струва 2.\nОпитай, преди да четеш надолу.\n\nРешение. Командите са:"
+    },
+    {
+     "type": "code",
+     "text": "git checkout -b add-hot\n# редактирай prices.py и запази\ngit add prices.py\ngit commit -m \"Add soup and tea\"\ngit checkout main\ngit checkout -b add-cold\n# редактирай prices.py и запази\ngit add prices.py\ngit commit -m \"Add juice and tea\"\ngit checkout main\ngit merge add-hot\ngit merge add-cold"
+    },
+    {
+     "type": "text",
+     "text": "Оставяш супата, сока и само един ред за чая. Маркерите изчезват. Ето целия файл:"
+    },
+    {
+     "type": "code",
+     "text": "prices = {\n    \"toast\": 3,\n    \"salad\": 4,\n    \"soup\": 3,\n    \"juice\": 2,\n    \"tea\": 2,\n}\n\nfor name, price in prices.items():\n    print(name, price)\nprint(\"Total:\", sum(prices.values()))"
+    },
+    {
+     "type": "code",
+     "text": "toast 3\nsalad 4\nsoup 3\njuice 2\ntea 2\nTotal: 14"
+    },
+    {
+     "type": "text",
+     "text": "Накрая: git add prices.py и git commit -m \"Merge add-cold: tea is 2\".\nОпит: добави временно втори ред \"tea\": 1, най-отдолу и пусни файла. Грешка няма, но чаят вече е 1 и сборът е 13. В речника един ключ има една стойност и последният запис печели. Изтрий пробния ред."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Забравен маркер. Python спира още преди да отпечата нещо. Съобщението изглежда приблизително така, а точният текст зависи от версията:"
+    },
+    {
+     "type": "code",
+     "text": "  File \"menu.py\", line 4\n    <<<<<<< HEAD\n    ^^\nSyntaxError: invalid syntax"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: отиди на посочения ред, после потърси с Ctrl+F и останалите маркери.\n\n2. Изгубена запетая при ръчно подреждане. Тази грешка е коварна, защото програмата тръгва:"
+    },
+    {
+     "type": "code",
+     "text": "menu = [\n    \"toast\",\n    \"salad\",\n    \"soup\"\n    \"juice\",\n]\nprint(menu)\nprint(\"Items:\", len(menu))"
+    },
+    {
+     "type": "code",
+     "text": "['toast', 'salad', 'soupjuice']\nItems: 3"
+    },
+    {
+     "type": "text",
+     "text": "Python слепва два текста, които стоят един до друг без нищо между тях. Оправяне: сложи запетая след \"soup\". Пробвай и двата варианта на компютъра.\n\n3. Файлът е редактиран, но не е запазен. Git чете файла от диска, а не текста в прозореца на редактора. Натисни Ctrl+S преди git add.\n\n4. git commit без git add. Git отказва с error: Committing is not possible because you have unmerged files. Добави решения файл и повтори commit."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Два клона добавят различни ястия на едно и също място. Кое остава?",
+       "a": "И двете, ако и двете са нужни. Махаш само маркерите и проверяваш запетаите."
+      },
+      {
+       "q": "Защо първото сливане мина без конфликт?",
+       "a": "main не се беше променял след отделянето на add-soup. Git само премести main напред (Fast-forward)."
+      },
+      {
+       "q": "Какво става при два еднакви ключа в речник?",
+       "a": "Python не дава грешка. Остава стойността от последния запис."
+      },
+      {
+       "q": "Какво означава, че git diff --cached --check не отпечата нищо?",
+       "a": "В подготвените за commit промени не са открити забравени маркери или проблеми с интервали. Това не доказва, че логиката е вярна, затова пусни и програмата."
+      },
+      {
+       "q": "Защо списък с \"soup\" и \"juice\" без запетая помежду им има по-малко елементи?",
+       "a": "Двата съседни текста се слепват в един: 'soupjuice'."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В нова папка направи файл playlist.py със списък от 2 песни, цикъл, който ги печата, и ред с броя им. Запиши го в main. В два отделни клона, тръгнали от main, добави по една различна песен на едно и също място. Слей двата клона, реши конфликта така, че да останат и четирите песни, пусни файла, провери с git diff --cached --check след git add и направи commit. Накрая покажи историята с git log --oneline --graph."
+}

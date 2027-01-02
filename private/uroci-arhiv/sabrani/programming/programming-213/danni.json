@@ -1,0 +1,66 @@
+{
+ "id": "programming-213",
+ "title": "docker compose",
+ "course": "programming",
+ "words": 1114,
+ "why": "",
+ "sources": [
+  {
+   "title": "How to Debug Docker Compose Network Issues",
+   "url": "https://oneuptime.com/blog/post/2026-01-25-debug-docker-compose-network-issues/view",
+   "used": true
+  },
+  {
+   "title": "Cannot get my docker-compose file to work with roots' bedrock",
+   "url": "https://stackoverflow.com/questions/56931022/cannot-get-my-docker-compose-file-to-work-with-roots-bedrock",
+   "used": true
+  },
+  {
+   "title": "Docker (software)",
+   "url": "https://en.wikipedia.org/wiki/Docker_%28software%29",
+   "used": false
+  },
+  {
+   "title": "Docker vs. Docker Compose: What is the Difference?",
+   "url": "https://phoenixnap.com/kb/docker-vs-docker-compose",
+   "used": true
+  },
+  {
+   "title": "Continuous integration",
+   "url": "https://en.wikipedia.org/wiki/Continuous_integration",
+   "used": false
+  },
+  {
+   "title": "How to Debug Docker Network Connectivity Issues",
+   "url": "https://oneuptime.com/blog/post/2026-01-22-debug-docker-network-connectivity/view",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "orchestra-conductor",
+   "caption": "Диригентът координира оркестъра, подобно на Docker Compose, който управлява взаимодействието между контейнерите.",
+   "search": "Conductor (music)",
+   "by": "U.S. Navy photo by Chief Photographer's Mate Johnny Bivera",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:US_Navy_060529-N-2383B-123_The_U.S._Navy_band_performs_during_Memorial_Day_ceremonies_held_in_the_amphitheater_of_Arlington_National_Cemetery.jpg"
+  },
+  {
+   "id": "shipping-container",
+   "caption": "Стандартният контейнер символизира унифицираната среда, в която приложението се опакова за пренасяне.",
+   "search": "Shipping container",
+   "by": "en:User:Rotor DB",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:IBC_on_pallet.jpg"
+  },
+  {
+   "id": "train-station",
+   "caption": "Гарата е възел, където различни влакове (услуги) се срещат и синхронизират графика си.",
+   "search": "Railway station",
+   "by": "Diliff",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gare_Du_Nord_Interior,_Paris,_France_-_Diliff_(cropped).jpg"
+  }
+ ],
+ "sentences": []
+}

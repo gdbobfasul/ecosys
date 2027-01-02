@@ -1,0 +1,201 @@
+{
+ "id": "programming-264-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: клон, игнориране, преместване, отлагане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всички задачи са в нова учебна папка. Работи в Git Bash или в терминала на Linux и macOS. Първо я подготви."
+    },
+    {
+     "type": "code",
+     "text": "mkdir zadachi\ncd zadachi\ngit init -b main\ngit config user.name \"Az\"\ngit config user.email \"az@example.com\"\nprintf 'Начален екран\\n' > app.txt\ngit add app.txt\ngit commit -m \"chore: начало на проекта\""
+    },
+    {
+     "type": "text",
+     "text": "Реши задачите поред, защото всяка ползва състоянието след предишната. Решенията са на следващия екран. Първо опитай.\nЗадача 1. Приложение за библиотека дава книги за грешен брой дни. Верният срок е 14. Направи подходящ клон, запиши реда „срок: 14 дни“ във файл loans.txt и направи commit по стандарта.\nПодсказка: това поправка ли е, или нова функция?\nЗадача 2. Мини в main. Създай notes.tmp и папка exports с файл data.csv. Git не трябва да ги предлага за commit. Докажи кое правило ги спира.\nПодсказка: .gitignore и git check-ignore -v.\nЗадача 3. В main добави в app.txt реда „тъмна тема“, без commit. Сетиш се, че мястото му е в отделен клон. Премести го, без да губиш нищо.\nПодсказка: незаписаните промени пътуват с теб към нов клон.\nЗадача 4. От main направи клон feat/profile и добави в app.txt „профил - недовършен“, без commit. Идва спешна поправка: в клон от main създай title.txt с текст „Моята библиотека“. После се върни и довърши профила.\nПодсказка: отложи работата, после я извади обратно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да почнеш: с коя команда проверяваш в кой клон си и има ли незаписани промени?",
+       "a": "git status. Първият ред казва клона, а отдолу са променените и новите файлове."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Поправка е, затова клонът започва с fix/, а съобщението с fix."
+    },
+    {
+     "type": "code",
+     "text": "git switch -c fix/loan-period\nprintf 'срок: 14 дни\\n' > loans.txt\ngit add loans.txt\ngit commit -m \"fix(loans): срок 14 дни\""
+    },
+    {
+     "type": "text",
+     "text": "loans.txt е нов файл, затова трябва git add. commit -am нямаше да го хване.\nЗадача 2. Първо правилата, после проверката."
+    },
+    {
+     "type": "code",
+     "text": "git switch main\nprintf 'бележки\\n' > notes.tmp\nmkdir exports\nprintf 'a,b\\n' > exports/data.csv\nprintf '*.tmp\\nexports/\\n' > .gitignore\ngit check-ignore -v notes.tmp exports/data.csv\ngit add .gitignore\ngit commit -m \"chore: игнориране на временни файлове\""
+    },
+    {
+     "type": "code",
+     "text": ".gitignore:1:*.tmp\tnotes.tmp\n.gitignore:2:exports/\texports/data.csv"
+    },
+    {
+     "type": "text",
+     "text": "Изходът показва файла с правилата, номера на реда, правилото и засегнатия файл. Тук commit-ът е направо в main, защото папката е само за упражнение.\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "printf 'тъмна тема\\n' >> app.txt\ngit switch -c feat/dark-theme\ngit add app.txt\ngit commit -m \"feat(ui): тъмна тема\""
+    },
+    {
+     "type": "text",
+     "text": "Промяна без commit не принадлежи на клон. Затова идва с теб в новия, а main остава чист.\nЗадача 4."
+    },
+    {
+     "type": "code",
+     "text": "git switch main\ngit switch -c feat/profile\nprintf 'профил - недовършен\\n' >> app.txt\ngit stash\ngit switch main\ngit switch -c fix/title\nprintf 'Моята библиотека\\n' > title.txt\ngit add title.txt\ngit commit -m \"fix(ui): заглавие на приложението\"\ngit switch feat/profile\ngit stash pop\ngit commit -am \"feat(profile): екран за профил\""
+    },
+    {
+     "type": "text",
+     "text": "git stash прибира промяната настрана и чисти файла. git stash pop я връща. Поправката тръгва от main, за да не повлече недовършения профил."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: секрет, отхвърлен push, конфликт в код",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Мини в main и направи нарочно грешката: запиши ключ във файл и го комитни."
+    },
+    {
+     "type": "code",
+     "text": "git switch main\nprintf 'KEY=test123\\n' > api_key.txt\ngit add api_key.txt\ngit commit -m \"feat: настройки\""
+    },
+    {
+     "type": "text",
+     "text": "Сега спри следенето на файла, без да го триеш от диска. Направи така, че да не се добави пак.\nПодсказка: една опция на git rm и един ред в .gitignore.\nЗадача 6. Направи си сървър и изпрати клон. После main се променя и ти правиш rebase. Обикновеният push ще бъде отхвърлен. Разбери защо и изпрати безопасно."
+    },
+    {
+     "type": "code",
+     "text": "git init --bare ../z-server.git\ngit remote add origin ../z-server.git\ngit push -u origin main\ngit switch -c feat/search\nprintf 'търсене по автор\\n' > search.txt\ngit add search.txt\ngit commit -m \"feat(search): по автор\"\ngit push -u origin feat/search\ngit switch main\nprintf 'помощ\\n' > help.txt\ngit add help.txt\ngit commit -m \"docs: помощ\"\ngit switch feat/search\ngit rebase main\ngit push"
+    },
+    {
+     "type": "text",
+     "text": "git remote add origin свързва папката с новия сървър под името origin.\nПодсказка: rebase дава на твоя commit нов код.\nЗадача 7. В друг клон main преименува recipes на allRecipes, а ти филтрираш любимите рецепти. Реши конфликта така, че да останат и двете промени."
+    },
+    {
+     "type": "code",
+     "text": "git switch main\nprintf 'val shown = recipes\\n' > Screen.kt\ngit add Screen.kt\ngit commit -m \"chore: екран с рецепти\"\ngit switch -c feat/favorites\nprintf 'val shown = recipes.filter { it.isFavorite }\\n' > Screen.kt\ngit commit -am \"feat: само любими\"\ngit switch main\nprintf 'val shown = allRecipes\\n' > Screen.kt\ngit commit -am \"refactor: ново име на списъка\"\ngit switch feat/favorites\ngit rebase main"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: не избирай една страна. Вземи новото име от едната и филтъра от другата."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5."
+    },
+    {
+     "type": "code",
+     "text": "git rm --cached api_key.txt\nprintf 'api_key.txt\\n' >> .gitignore\ngit add .gitignore\ngit commit -m \"chore: спиране на следенето на ключа\"\ngit ls-files api_key.txt\ncat api_key.txt"
+    },
+    {
+     "type": "code",
+     "text": "rm 'api_key.txt'\n...\nKEY=test123"
+    },
+    {
+     "type": "text",
+     "text": "--cached маха файла от следенето, а на диска той остава. git ls-files не извежда нищо, значи Git вече не го следи. Важно: ключът още стои в стария commit. Ако е истински и е изпратен, смени го в услугата, която го издава.\nЗадача 6. Push-ът от условието дава това:"
+    },
+    {
+     "type": "code",
+     "text": " ! [rejected]        feat/search -> feat/search (non-fast-forward)"
+    },
+    {
+     "type": "text",
+     "text": "На сървъра стои старият твой commit. След rebase локално имаш копие с друг код, затова двете истории се разминават."
+    },
+    {
+     "type": "code",
+     "text": "git push --force-with-lease"
+    },
+    {
+     "type": "text",
+     "text": "Командата заменя клона на сървъра, само ако там е това, което Git помни от последната връзка. Ползвай я за твой клон, не за main. Не прави тук git pull --rebase по навик: нужно е да замениш стария си commit.\nЗадача 7. Конфликтът изглежда така:"
+    },
+    {
+     "type": "code",
+     "text": "<<<<<<< HEAD\nval shown = allRecipes\n=======\nval shown = recipes.filter { it.isFavorite }\n>>>>>>> 4e8f1a2 (feat: само любими)"
+    },
+    {
+     "type": "code",
+     "text": "printf 'val shown = allRecipes.filter { it.isFavorite }\\n' > Screen.kt\ngit diff --check\ngit add Screen.kt\ngit rebase --continue"
+    },
+    {
+     "type": "text",
+     "text": "Горната част е от main с новото име. Долната носи твоя филтър. Верният ред ги събира. Ако беше останало старото recipes, приложението нямаше да се компилира, защото такъв списък вече няма. git diff --check не извежда нищо, когато маркерите са махнати. Накрая се отваря редактор: запази и затвори (във Vim: Esc, :wq, Enter)."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери се",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата тема и я повтори в нова папка. Повторението с написани от теб команди помага повече от четенето.\nНакрая пусни в учебната папка git log --oneline --all --graph. Опцията --all показва всички клонове, а --graph ги рисува като линии. Намери клоновете от задачите и виж откъде тръгва всеки."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Променяш текст на бутон, защото е сгрешен. Какъв тип е commit-ът?",
+       "a": "fix, защото поправяш грешка. feat е за нова функционалност, а docs за документация."
+      },
+      {
+       "q": "Добавяш правило в .gitignore за файл, който вече е комитнат. Достатъчно ли е?",
+       "a": "Не. Git продължава да го следи. Нужни са git rm --cached за файла и commit."
+      },
+      {
+       "q": "Какво прави git stash и кога помага?",
+       "a": "Прибира незаписаните промени в следените файлове настрана. Помага, когато трябва за малко да минеш към друга работа с чиста папка. git stash pop ги връща."
+      },
+      {
+       "q": "При rebase върху main чия версия е под HEAD в конфликта?",
+       "a": "Версията от main (плюс вече преместените commit-и). Под разделителя ======= е commit-ът, който се прилага в момента."
+      },
+      {
+       "q": "Решаваш конфликт и Git казва needs merge. Какво липсва?",
+       "a": "git add за решения файл. След него пускаш git rebase --continue."
+      },
+      {
+       "q": "Защо push след rebase на вече изпратен клон се отхвърля?",
+       "a": "Rebase създава нови commit-и с нови кодове. Клонът на сървъра съдържа старите, затова обикновеният push отказва. За твой клон ползваш --force-with-lease."
+      },
+      {
+       "q": "Защо спешната поправка тръгва от main, а не от клона, в който работиш?",
+       "a": "Клонът ти може да има недовършени промени. Ако поправката тръгне от него, те ще отидат в PR-а заедно с нея."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи нова папка recepti с git init -b main и един начален commit. Без да гледаш решенията: добави .gitignore за файлове *.log и провери правилото с git check-ignore -v; направи клон feat/timer и commit в него; в main промени същия файл и го комитни; направи rebase на feat/timer върху main, реши конфликта и покажи резултата с git log --oneline."
+}

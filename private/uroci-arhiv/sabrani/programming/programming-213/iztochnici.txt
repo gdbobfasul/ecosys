@@ -1,0 +1,6 @@
++ How to Debug Docker Compose Network Issues  https://oneuptime.com/blog/post/2026-01-25-debug-docker-compose-network-issues/view
++ Cannot get my docker-compose file to work with roots' bedrock  https://stackoverflow.com/questions/56931022/cannot-get-my-docker-compose-file-to-work-with-roots-bedrock
+- Docker (software)  https://en.wikipedia.org/wiki/Docker_%28software%29
++ Docker vs. Docker Compose: What is the Difference?  https://phoenixnap.com/kb/docker-vs-docker-compose
+- Continuous integration  https://en.wikipedia.org/wiki/Continuous_integration
++ How to Debug Docker Network Connectivity Issues  https://oneuptime.com/blog/post/2026-01-22-debug-docker-network-connectivity/view

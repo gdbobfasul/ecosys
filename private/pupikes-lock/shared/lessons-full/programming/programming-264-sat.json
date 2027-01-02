@@ -1,0 +1,254 @@
+{
+ "id": "programming-264-sat",
+ "slides": [
+  {
+   "title": "Двама души, един ред: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко най-важното. Всяка задача върви в отделен клон. В main се влиза през преглед. Преди да изпратиш клона си, го нагаждаш към новия main с git pull --rebase origin main.\nСега ще изиграеш цял екип на своя компютър. Ще имаш „сървър“ и две копия на проекта: твоето и на колегата. Двете копия ще променят един и същи ред. Ще получиш истински конфликт, ще го решиш и ще доведеш промяната до main.\nНе ти трябват интернет и акаунт. Сървърът е обикновена папка, създадена с git init --bare. Такова хранилище пази само историята. В него няма файлове за редактиране, точно като копието на проекта в GitHub. Pull Request там обаче няма, затова прегледа и сливането ще ги изиграеш с команди."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Подготовка",
+       "text": "сървър и две копия"
+      },
+      {
+       "title": "Два клона на работа",
+       "text": "двете копия сменят един ред"
+      },
+      {
+       "title": "Rebase",
+       "text": "Git спира с конфликт"
+      },
+      {
+       "title": "Решаване",
+       "text": "избираш верния текст и продължаваш"
+      },
+      {
+       "title": "Преглед и сливане",
+       "text": "колегата гледа разликата и слива в main"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Работи в Git Bash (на Windows идва заедно с Git) или в терминала на Linux и macOS. Командите с printf са писани за тези терминали, не за PowerShell.\nПърво провери версията. Трябва ти Git 2.31 или по-нов."
+    },
+    {
+     "type": "code",
+     "text": "git --version"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква роля играе папката server.git в това упражнение?",
+       "a": "Ролята на отдалеченото хранилище (като GitHub). Двете копия изпращат към нея и теглят от нея. Тя е bare, тоест пази историята, без работни файлове."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Подготовка: сървър, твоето копие и копието на колегата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши командите една по една. Името az е твоята папка, а kolega е папката на другия човек."
+    },
+    {
+     "type": "code",
+     "text": "mkdir git-praktika\ncd git-praktika\ngit init --bare -b main server.git\ngit clone server.git az\ncd az\ngit config user.name \"Az\"\ngit config user.email \"az@example.com\"\nprintf 'Кафе - 2.00\\nЧай - 1.50\\nСок - 3.00\\n' > menu.txt\ngit add menu.txt\ngit commit -m \"chore: начално меню\"\ngit push -u origin main\ncd ..\ngit clone server.git kolega\ncd kolega\ngit config user.name \"Kolega\"\ngit config user.email \"kolega@example.com\"\ncd .."
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nmkdir и cd създават работна папка и влизат в нея.\ngit init --bare -b main прави сървъра, а -b main задава името на основния клон.\ngit clone прави копие. Първия път Git предупреждава, че хранилището е празно. Това е нормално.\ngit config без --global важи само за тази папка. Така двете копия имат различни автори.\nprintf записва три реда във файла. Всяко \\n е нов ред.\ngit push -u изпраща main и запомня с кой клон на сървъра е свързан."
+    },
+    {
+     "type": "code",
+     "text": "warning: You appear to have cloned an empty repository.\n...\n[main (root-commit) 3f1a2b4] chore: начално меню\n 1 file changed, 3 insertions(+)\n create mode 100644 menu.txt\n...\n * [new branch]      main -> main"
+    },
+    {
+     "type": "text",
+     "text": "Твоите кодове като 3f1a2b4 ще са различни. На Windows може да излезе и предупреждение, че LF ще стане CRLF. То засяга краищата на редовете и тук не пречи.\nМалък опит: напиши cat kolega/menu.txt. Виждаш ли същите три реда? Значи копието на колегата получи менюто от сървъра."
+    }
+   ]
+  },
+  {
+   "title": "Два клона, един ред и конфликтът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Твоята задача: нова цена на кафето, 2.20. Правиш я в отделен клон."
+    },
+    {
+     "type": "code",
+     "text": "cd az\ngit switch -c fix/coffee-price\nprintf 'Кафе - 2.20\\nЧай - 1.50\\nСок - 3.00\\n' > menu.txt\ngit commit -am \"fix(menu): нова цена на кафето\"\ncd ../kolega\nprintf 'Кафе - 2.50\\nЧай - 1.50\\nСок - 3.00\\n' > menu.txt\ngit commit -am \"fix(menu): кафето става 2.50\"\ngit push origin main\ncd ../az\ngit pull --rebase origin main"
+    },
+    {
+     "type": "text",
+     "text": "git switch -c създава клона и минава в него.\ncommit -am добавя всички променени следени файлове и прави commit. Нови файлове не добавя.\nКолегата променя същия ред. Изпращането направо в main тук заменя одобрен и слят PR. В истински екип не пушваш така.\nПоследната команда тегли новия main и опитва да сложи твоя commit върху него."
+    },
+    {
+     "type": "code",
+     "text": "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nerror: could not apply 8c2d1e0... fix(menu): нова цена на кафето"
+    },
+    {
+     "type": "text",
+     "text": "Git спря, защото един ред има две различни стойности и не може да избере вместо теб. Отвори файла."
+    },
+    {
+     "type": "code",
+     "text": "cat menu.txt\n\n<<<<<<< HEAD\nКафе - 2.50\n=======\nКафе - 2.20\n>>>>>>> 8c2d1e0 (fix(menu): нова цена на кафето)\nЧай - 1.50\nСок - 3.00"
+    },
+    {
+     "type": "text",
+     "text": "Между <<<<<<< HEAD и ======= е версията, върху която се нареждаш. При rebase това е новият main, тоест редът на колегата. Между ======= и >>>>>>> е твоят commit. Чай и сок са извън маркерите, защото по тях няма спор."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "При този rebase чий ред стои под HEAD?",
+       "a": "Редът от main, тоест на колегата (2.50). При rebase Git застава върху новата основа и прилага твоите commit-и един по един върху нея."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решаване, преглед и сливане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Разбирате се цената да е 2.40. Файлът трябва да изглежда така, сякаш маркери никога не е имало. Можеш да го поправиш в редактор или с printf."
+    },
+    {
+     "type": "code",
+     "text": "printf 'Кафе - 2.40\\nЧай - 1.50\\nСок - 3.00\\n' > menu.txt\ngit add menu.txt\ngit rebase --continue"
+    },
+    {
+     "type": "text",
+     "text": "git add казва на Git, че конфликтът в този файл е решен. rebase --continue довършва commit-а. Отваря се редактор със съобщението. Запази и затвори. Ако е Vim, натисни Esc, напиши :wq и натисни Enter."
+    },
+    {
+     "type": "code",
+     "text": "[detached HEAD 5b9e7a1] fix(menu): нова цена на кафето\n 1 file changed, 1 insertion(+), 1 deletion(-)\nSuccessfully rebased and updated refs/heads/fix/coffee-price."
+    },
+    {
+     "type": "text",
+     "text": "Сега изпрати клона. После мини в копието на колегата, който прави прегледа."
+    },
+    {
+     "type": "code",
+     "text": "git push -u origin fix/coffee-price\ncd ../kolega\ngit fetch\ngit diff main...origin/fix/coffee-price"
+    },
+    {
+     "type": "code",
+     "text": "-Кафе - 2.50\n+Кафе - 2.40\n Чай - 1.50\n Сок - 3.00"
+    },
+    {
+     "type": "text",
+     "text": "git fetch тегли новините от сървъра, без да пипа файловете. Командата diff с три точки показва какво добавя клонът спрямо общата точка с main. Това е нещото, което виждаш във „Files changed“. Изходът горе е съкратен до редовете от файла.\nПромяната е наред, затова колегата я слива. Тези две команди играят ролята на бутона „Merge pull request“."
+    },
+    {
+     "type": "code",
+     "text": "git merge origin/fix/coffee-price\ngit push origin main\ncat menu.txt"
+    },
+    {
+     "type": "text",
+     "text": "Ще видиш Fast-forward: main просто се придвижва напред, защото твоят клон вече стъпва върху него. Накрая в менюто пише Кафе - 2.40. Цикълът е затворен."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: две нови напитки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега има промяна в правилата. Ти добавяш ред „Фреш - 4.00“ в края на менюто, в клон feat/fresh. Междувременно колегата добавя „Айрян - 1.20“ пак в края и го изпраща в main.\nОпитай без да гледаш решението. Двете напитки трябва да останат. Тръгни от папката kolega, където си в момента.\nПодсказки: първо обнови main в az. За добавяне на ред се ползва >> (с един знак > файлът се презаписва)."
+    },
+    {
+     "type": "code",
+     "text": "cd ../az\ngit switch main\ngit pull origin main\ngit switch -c feat/fresh\nprintf 'Фреш - 4.00\\n' >> menu.txt\ngit commit -am \"feat(menu): добавяне на фреш\"\ncd ../kolega\nprintf 'Айрян - 1.20\\n' >> menu.txt\ngit commit -am \"feat(menu): добавяне на айрян\"\ngit push origin main\ncd ../az\ngit pull --rebase origin main"
+    },
+    {
+     "type": "text",
+     "text": "Това е първата половина на решението. Пак има конфликт, защото двата commit-а добавят различен ред на едно и също място."
+    },
+    {
+     "type": "code",
+     "text": "Кафе - 2.40\nЧай - 1.50\nСок - 3.00\n<<<<<<< HEAD\nАйрян - 1.20\n=======\nФреш - 4.00\n>>>>>>> 2a7c9d3 (feat(menu): добавяне на фреш)"
+    },
+    {
+     "type": "text",
+     "text": "Този път не избираш страна. Вярното решение пази и двата реда и маха трите маркера."
+    },
+    {
+     "type": "code",
+     "text": "printf 'Кафе - 2.40\\nЧай - 1.50\\nСок - 3.00\\nАйрян - 1.20\\nФреш - 4.00\\n' > menu.txt\ngit add menu.txt\ngit rebase --continue\ngit push -u origin feat/fresh"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще стане, ако тук запазиш само своя ред „Фреш“?",
+       "a": "Айрянът на колегата ще изчезне от менюто след сливането. Git ще приеме файла без възражение, защото не знае кое е нужно. Затова преди git add прочети целия файл."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Продължаваш без git add. Файлът е поправен, но Git още го брои за нерешен."
+    },
+    {
+     "type": "code",
+     "text": "menu.txt: needs merge\nYou must edit all merge conflicts and then\nmark them as resolved using git add"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: git add menu.txt и пак git rebase --continue.\n2. Маркерите остават във файла. Преди git add пусни git diff --check. Ако има забравен маркер, ще видиш ред с leftover conflict marker и номера на реда. Изтрий го и провери пак.\n3. Изпращаш, а на сървъра има нещо, което ти нямаш."
+    },
+    {
+     "type": "code",
+     "text": " ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to '...'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: git pull --rebase и после пак git push. Не ползвай --force, защото ще изтриеш чужда работа.\n4. Правиш pull --rebase с незаписани промени."
+    },
+    {
+     "type": "code",
+     "text": "error: cannot pull with rebase: You have unstaged changes.\nerror: please commit or stash them."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: направи commit или git stash, тегли, после git stash pop.\n5. Обърка се по средата на rebase. git rebase --abort връща клона така, както беше преди началото.\nМалък опит: в az напиши git log --oneline. Виж, че историята е права линия и твоят commit за фреша е най-отгоре, над този за айряна."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога git rebase --abort е добър избор?",
+       "a": "Когато не разбираш конфликта или вече редактира файла грешно. Връщаш се в началото, питаш колегата какво е имал предвид в промяната и опитваш пак."
+      },
+      {
+       "q": "Защо след отхвърлен push не е решение git push --force?",
+       "a": "Защото замества историята на сървъра с твоята и commit-ите, които ти липсват, изчезват от клона. Първо ги изтегли с git pull --rebase."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи нов клон feat/price-tea в папката az от актуален main и смени цената на чая на 1.70. Преди да изпратиш, в kolega смени цената на чая на 1.60 и я пушни в main. Реши конфликта (крайна цена 1.70), изпрати клона, прегледай разликата от kolega с git diff main...origin/feat/price-tea и напиши в текстов файл едно изречение коментар към промяната."
+}

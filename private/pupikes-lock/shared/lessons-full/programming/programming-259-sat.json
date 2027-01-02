@@ -1,0 +1,271 @@
+{
+ "id": "programming-259-sat",
+ "slides": [
+  {
+   "title": "Търсене и обща сума: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече имаш частите на мобилния проект: модел с data class, списък с LazyColumn, състояние, два екрана с навигация, ViewModel и Room. Днес добавяш нещо, от което всеки списък има полза: поле за търсене и обща сума на намерените записи.\nЩе работиш в нов, отделен проект. Така нищо в проекта ти не може да се счупи. Данните са постоянен списък в кода, без база. Когато логиката тръгне, ще я пренесеш при твоите данни."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Състояние: стойност, при чиято промяна Compose прерисува частите, които я четат.",
+      "remember пази стойността между прерисуванията. rememberSaveable я пази и при завъртане на екрана.",
+      "filter връща нов списък само с елементите, които отговарят на условие. Старият списък не се променя.",
+      "sumOf събира по едно число от всеки елемент.",
+      "key в LazyColumn казва кой ред на кой запис е. Използвай id."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Най-важната идея за днес: пазиш в състояние само това, което потребителят въвежда. Тук това е текстът в полето. Намерените записи и сумата се смятат от него при всяко прерисуване. Не ги пазиш отделно, затова няма как да изостанат."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Пишеш буква",
+       "text": "OutlinedTextField вика onValueChange."
+      },
+      {
+       "title": "Сменя се query",
+       "text": "Новият текст влиза в състоянието."
+      },
+      {
+       "title": "Прерисуване",
+       "text": "Compose изпълнява екрана отново."
+      },
+      {
+       "title": "filter и sumOf",
+       "text": "Смятат се намерените записи и сумата им."
+      },
+      {
+       "title": "Нов екран",
+       "text": "Виждаш новия списък и новата сума."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое от трите трябва да е състояние: текстът за търсене, намереният списък или сумата?",
+       "a": "Само текстът за търсене. Другите две се изчисляват от него и от всички записи."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Проектът и първата половина на кода",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В Android Studio създай нов проект с шаблона Empty Activity. Кръсти го Search. Отвори MainActivity.kt. Остави първия ред, който започва с package. Изтрий всичко под него.\nСега ще поставиш три парчета код едно под друго в същия файл. Първото са импортите."
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.OutlinedTextField\nimport androidx.compose.material3.Scaffold\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp"
+    },
+    {
+     "type": "text",
+     "text": "Второто парче са данните, помощната функция и MainActivity."
+    },
+    {
+     "type": "code",
+     "text": "data class Expense(val id: Int, val title: String, val amount: Double)\n\nval allExpenses = listOf(\n    Expense(1, \"Хляб\", 1.20),\n    Expense(2, \"Кафе\", 1.50),\n    Expense(3, \"Карта за транспорт\", 20.00),\n    Expense(4, \"Книга\", 9.80),\n    Expense(5, \"Кафе на зърна\", 7.50)\n)\n\nfun money(value: Double) = \"%.2f €\".format(value)\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        enableEdgeToEdge()\n        setContent {\n            MaterialTheme {\n                Scaffold { inner -> SearchScreen(Modifier.padding(inner)) }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "data class Expense: един запис с номер, име и сума.",
+      "allExpenses: всички записи. Общата им сума е 40.00 €.",
+      "money: превръща число в текст с два знака след разделителя. %.2f означава точно това.",
+      "enableEdgeToEdge: приложението рисува по целия екран.",
+      "Scaffold дава отстъпа inner. С него текстът не отива под лентата с часа."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "SearchScreen още свети в червено. Това е очаквано, защото функцията идва на следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Екранът с търсачката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Постави третото парче най-отдолу във файла. После натисни Run."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun SearchScreen(modifier: Modifier = Modifier) {\n    var query by rememberSaveable { mutableStateOf(\"\") }\n    val visible = allExpenses.filter {\n        it.title.contains(query.trim(), ignoreCase = true)\n    }\n    val total = visible.sumOf { it.amount }\n\n    Column(modifier.fillMaxSize().padding(16.dp)) {\n        OutlinedTextField(\n            value = query,\n            onValueChange = { query = it },\n            label = { Text(\"Търси\") },\n            singleLine = true,\n            modifier = Modifier.fillMaxWidth()\n        )\n        Text(\"Намерени: ${visible.size}\")\n        Text(\"Общо: ${money(total)}\")\n        LazyColumn {\n            items(visible, key = { it.id }) { expense ->\n                Text(\"${expense.title}: ${money(expense.amount)}\")\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "query: това, което пише в полето. В началото е празен низ.",
+      "filter: минава през всички записи и оставя тези, чието име съдържа търсения текст.",
+      "trim: маха интервалите в началото и в края.",
+      "ignoreCase = true: „кафе“ и „Кафе“ се броят за едно и също.",
+      "sumOf: събира сумите само на намерените.",
+      "value и onValueChange: полето показва query и го сменя при писане.",
+      "items с key: по един ред за всеки намерен запис."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Това излиза при първото пускане. Празният низ се съдържа във всяко име, затова виждаш всичко. Ако езикът на устройството е български, вместо точка ще има запетая: 40,00 €."
+    },
+    {
+     "type": "code",
+     "text": "[ Търси                    ]\nНамерени: 5\nОбщо: 40.00 €\nХляб: 1.20 €\nКафе: 1.50 €\nКарта за транспорт: 20.00 €\nКнига: 9.80 €\nКафе на зърна: 7.50 €"
+    }
+   ]
+  },
+  {
+   "title": "Четири опита с търсачката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Данните са на кирилица. Добави българска клавиатура в емулатора или пусни приложението на телефон с такава. Прави опитите един по един и първо познай резултата."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Опит 1: напиши кафе. Остават „Кафе“ и „Кафе на зърна“. Общо: 9.00 €.",
+      "Опит 2: изтрий и напиши ка. Намерени са 3: картата, кафето и кафето на зърна. Общо: 29.00 €.",
+      "Опит 3: остави ка и завърти екрана. Текстът остава, защото е в rememberSaveable.",
+      "Опит 4: махни , ignoreCase = true, пусни пак и напиши кафе с малка буква."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "При четвъртия опит излиза това:"
+    },
+    {
+     "type": "code",
+     "text": "Намерени: 0\nОбщо: 0.00 €"
+    },
+    {
+     "type": "text",
+     "text": "Без ignoreCase сравнението различава малки и главни букви. Имената започват с главно К, а ти търсиш с малко. Върни параметъра, преди да продължиш.\nЗабележи и друго: никъде не пишеш код, който да „обнови сумата“. Сумата се смята наново при всяко прерисуване. Затова тя винаги съвпада със списъка.\nСъщата идея работи и в твоя проект. Там вместо allExpenses ще стои списъкът, който идва от ViewModel. Редовете с filter и sumOf остават същите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при празно поле се виждат всички записи?",
+       "a": "Всеки низ съдържа празния низ, затова условието във filter е вярно за всеки запис."
+      },
+      {
+       "q": "Изтрива ли filter нещо от allExpenses?",
+       "a": "Не. filter връща нов списък. Когато изчистиш полето, всички записи се показват отново."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твоя промяна: само по-големите суми",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави отметка „Само над 5 €“. Когато е включена, остават записите със сума над 5. Търсенето продължава да работи заедно с нея. Ако няма нито един резултат, покажи „Нищо не е намерено“.\nПодсказка: трябва ти още едно състояние от тип Boolean и още едно условие с && във filter. Опитай, преди да прочетеш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо добави трите импорта при другите."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.foundation.layout.Row\nimport androidx.compose.material3.Checkbox\nimport androidx.compose.ui.Alignment"
+    },
+    {
+     "type": "text",
+     "text": "В SearchScreen замени редовете с val visible с тези:"
+    },
+    {
+     "type": "code",
+     "text": "var onlyBig by rememberSaveable { mutableStateOf(false) }\nval visible = allExpenses.filter {\n    it.title.contains(query.trim(), ignoreCase = true) &&\n        (!onlyBig || it.amount > 5.0)\n}"
+    },
+    {
+     "type": "text",
+     "text": "После сложи това веднага след OutlinedTextField, вътре в Column:"
+    },
+    {
+     "type": "code",
+     "text": "Row(verticalAlignment = Alignment.CenterVertically) {\n    Checkbox(checked = onlyBig, onCheckedChange = { onlyBig = it })\n    Text(\"Само над 5 €\")\n}\nif (visible.isEmpty()) {\n    Text(\"Нищо не е намерено\")\n}"
+    },
+    {
+     "type": "text",
+     "text": "Условието !onlyBig || it.amount > 5.0 се чете така: или отметката е изключена, или сумата е над 5. Скобите са нужни. Без тях && се изпълнява преди || и търсенето няма да важи за скъпите записи.\nС включена отметка и празно поле излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Намерени: 3\nОбщо: 37.30 €\nКарта за транспорт: 20.00 €\nКнига: 9.80 €\nКафе на зърна: 7.50 €"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Отметката е включена и пишеш кафе. Какво остава?",
+       "a": "Само „Кафе на зърна“ за 7.50 €. Обикновеното кафе е 1.50 € и не минава второто условие."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва import androidx.compose.foundation.lazy.items. Тогава Kotlin намира друг вариант на items, който очаква брой. Съобщението е от този вид (думите зависят от версията):"
+    },
+    {
+     "type": "code",
+     "text": "Argument type mismatch: actual type is 'List<Expense>',\nbut 'Int' was expected."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави импорта. Изпробвай: изтрий реда, виж червеното и го върни.\nГрешка 2: липсва импортът getValue. Редът с by свети с подобно съобщение:"
+    },
+    {
+     "type": "code",
+     "text": "Type 'MutableState<String>' has no method 'getValue(...)',\nso it cannot serve as a delegate."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави import androidx.compose.runtime.getValue. За var ти трябва и setValue.\nГрешка 3 е по-коварна, защото няма съобщение. Някой слага намерения списък в remember:"
+    },
+    {
+     "type": "code",
+     "text": "// Грешно: смята се само веднъж\nval visible = remember {\n    allExpenses.filter { it.title.contains(query, ignoreCase = true) }\n}\n\n// Правилно: смята се при всяко прерисуване\nval visible = allExpenses.filter {\n    it.title.contains(query, ignoreCase = true)\n}"
+    },
+    {
+     "type": "text",
+     "text": "При грешния вариант пишеш в полето, а списъкът стои същият. remember пази първия резултат и не пуска filter отново. Оправяне: махни remember около изчислението. За пет или сто записа филтрирането е бързо."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Полето приема букви, но списъкът не се променя. Къде ще погледнеш първо?",
+       "a": "Дали намереният списък не е в remember и дали filter използва query."
+      },
+      {
+       "q": "Не можеш да пишеш в полето: буквите не се появяват. Каква е вероятната причина?",
+       "a": "onValueChange не записва новия текст в query. Полето показва value, а то остава старото."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В приложението с търсачката добави под общата сума ред „Най-скъп: име (сума)“ за най-скъпия от намерените записи. Използвай maxByOrNull. Когато няма намерени записи, редът не трябва да се показва. Провери с празно поле (картата за транспорт) и с кафе (кафето на зърна)."
+}

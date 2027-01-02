@@ -1,0 +1,290 @@
+{
+ "id": "programming-260-sat",
+ "slides": [
+  {
+   "title": "Подписана версия с една команда",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече знаеш основното за издаването. Debug версията е за тестване. Release версията е за хората и се подписва с твой ключ. Ключът е в keystore файл (.jks), а вътре има име (alias) и парола. За Google Play се качва .aab, а на телефон се инсталира .apk. Всяка нова версия има по-голям versionCode.\nДосега подписваше през менюто Build и пишеше паролите на ръка. Сега ще настроиш проекта да подписва самостоятелно. После ще пускаш една команда в терминала, ще проверяваш с кой ключ е подписан файлът и ще инсталираш release версията на телефона или емулатора.\nЗащо има смисъл: не пишеш паролите всеки път, не избираш грешен ключ и пробваш точно това, което ще получат хората. Release версията минава през R8 и понякога се държи различно от debug версията."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Ключ",
+       "text": "Учебен keystore извън проекта"
+      },
+      {
+       "title": "Пароли",
+       "text": "Файл keystore.properties, който не влиза в Git"
+      },
+      {
+       "title": "Настройка",
+       "text": "signingConfigs в app/build.gradle.kts"
+      },
+      {
+       "title": "Изграждане",
+       "text": "gradlew.bat assembleRelease"
+      },
+      {
+       "title": "Проверка",
+       "text": "apksigner показва чий е подписът"
+      },
+      {
+       "title": "Инсталиране",
+       "text": "adb install на телефона"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори проекта си в Android Studio. Отвори и прозореца Terminal долу. Командите тук са за Windows с PowerShell. Провери първия ред на терминала: трябва да си в главната папка на проекта, където е файлът gradlew.bat.\nМалък опит: напиши командата долу. Ако излезе True, мястото е правилно."
+    },
+    {
+     "type": "code",
+     "text": "Test-Path .\\gradlew.bat\n\nТрябва да излезе:\nTrue"
+    }
+   ]
+  },
+  {
+   "title": "Учебен ключ и файл с паролите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За упражнението ще направиш отделен учебен ключ. Не пипай ключа, с който издаваш истинско приложение. Инструментът keytool идва с Android Studio. Ако Android Studio е инсталиран на друго място, смени пътя в първия ред."
+    },
+    {
+     "type": "code",
+     "text": "$kt = \"C:\\Program Files\\Android\\Android Studio\\jbr\\bin\\keytool.exe\"\nNew-Item -ItemType Directory -Force \"$HOME\\keys\"\n& $kt -genkeypair -v -keystore \"$HOME\\keys\\practice.jks\" -alias practice -keyalg RSA -keysize 2048 -validity 10000"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "$kt = ... пази пътя до keytool в променлива, за да не го пишеш пак.",
+      "New-Item ... прави папка keys в твоята потребителска папка. Тя е извън проекта.",
+      "& пуска програмата, чийто път е в променливата.",
+      "-genkeypair прави двойка ключове: частен и публичен.",
+      "-keystore е файлът, -alias е името на ключа вътре.",
+      "-keyalg RSA и -keysize 2048 са видът и дължината на ключа.",
+      "-validity 10000 е срокът в дни, малко над 27 години."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "keytool пита за парола два пъти. Докато я пишеш, на екрана не се показва нищо. Това е нормално. Напиши Uchebna123 (само за упражнението). После идват въпроси за име, организация, град и код на държава (BG). Накрая пита дали всичко е вярно. Напиши yes. Отделна парола за ключа не се иска: тя е същата като паролата на файла."
+    },
+    {
+     "type": "text",
+     "text": "Сега направи нов файл keystore.properties в главната папка на проекта (до gradlew.bat). В Android Studio превключи изгледа вляво от Android на Project, за да виждаш тази папка. Смени Ivan с името на твоята потребителска папка. Можеш да го разбереш, като напишеш $HOME в терминала."
+    },
+    {
+     "type": "code",
+     "text": "storeFile=C:/Users/Ivan/keys/practice.jks\nstorePassword=Uchebna123\nkeyAlias=practice\nkeyPassword=Uchebna123"
+    },
+    {
+     "type": "text",
+     "text": "Всеки ред е двойка име=стойност. Пътят е с наклонени черти напред (/). В .properties файл обратната черта (\\) има специално значение и разваля пътя.\nВеднага след това отвори файла .gitignore в главната папка и добави двата реда долу. Така паролите и ключът няма да попаднат в Git."
+    },
+    {
+     "type": "code",
+     "text": "keystore.properties\n*.jks"
+    }
+   ]
+  },
+  {
+   "title": "Настройка на app/build.gradle.kts",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори build.gradle.kts на модула app (не този в главната папка). Най-горе, преди блока plugins, добави тези редове:"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.Properties\n\nval keyProps = Properties()\nval keyFile = rootProject.file(\"keystore.properties\")\nif (keyFile.exists()) {\n    keyFile.inputStream().use { keyProps.load(it) }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport java.util.Properties внася класа, който чете файлове от вида име=стойност.\nval keyProps = Properties() прави празен списък с такива двойки.\nrootProject.file(...) сочи файла в главната папка на проекта.\nif (keyFile.exists()) чете само ако файлът го има. Така проектът се отваря и на компютър без паролите.\nuse { ... } отваря файла, зарежда го с load и после го затваря."
+    },
+    {
+     "type": "text",
+     "text": "След това намери блока android. Добави signingConfigs над buildTypes и замени блока release вътре в buildTypes с този. Другите неща в android (namespace, compileSdk, defaultConfig) остават."
+    },
+    {
+     "type": "code",
+     "text": "    signingConfigs {\n        create(\"release\") {\n            if (keyFile.exists()) {\n                storeFile = file(keyProps.getProperty(\"storeFile\"))\n                storePassword = keyProps.getProperty(\"storePassword\")\n                keyAlias = keyProps.getProperty(\"keyAlias\")\n                keyPassword = keyProps.getProperty(\"keyPassword\")\n            }\n        }\n    }\n\n    buildTypes {\n        release {\n            signingConfig = signingConfigs.getByName(\"release\")\n            isMinifyEnabled = true\n            isShrinkResources = true\n            proguardFiles(\n                getDefaultProguardFile(\"proguard-android-optimize.txt\"),\n                \"proguard-rules.pro\"\n            )\n        }\n    }"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "create(\"release\") прави настройка за подпис с име release.",
+      "storeFile, storePassword, keyAlias, keyPassword взимат стойностите от твоя файл. Паролите ги няма в кода.",
+      "signingConfig = ... казва на release версията с коя настройка да се подпише.",
+      "isMinifyEnabled = true пуска R8, който маха неизползвания код.",
+      "isShrinkResources = true маха неизползваните ресурси. Работи заедно с горния ред.",
+      "proguardFiles са правилата какво R8 да не пипа."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Натисни Sync Now в жълтата лента горе. Ако синхронизацията мине без червени редове, настройката е прочетена."
+    }
+   ]
+  },
+  {
+   "title": "Изграждане, проверка и инсталиране",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Gradle трябва да знае къде е Java. Посочи му тази, която идва с Android Studio. Първият ред важи само за отворения прозорец на терминала."
+    },
+    {
+     "type": "code",
+     "text": "$env:JAVA_HOME = \"C:\\Program Files\\Android\\Android Studio\\jbr\"\n.\\gradlew.bat assembleRelease"
+    },
+    {
+     "type": "text",
+     "text": "assembleRelease значи „сглоби release APK“. Първият път отнема по-дълго. Накрая трябва да видиш ред като долния. Времето при теб ще е друго."
+    },
+    {
+     "type": "code",
+     "text": "BUILD SUCCESSFUL in 1m 42s"
+    },
+    {
+     "type": "text",
+     "text": "Готовият файл е app\\build\\outputs\\apk\\release\\app-release.apk. Ако името е app-release-unsigned.apk, подписът не е приложен: провери реда signingConfig.\nСега провери чий е подписът. Инструментът apksigner е в Android SDK. Първият ред избира папката с най-новите build-tools."
+    },
+    {
+     "type": "code",
+     "text": "$bt = Get-ChildItem \"$env:LOCALAPPDATA\\Android\\Sdk\\build-tools\" | Sort-Object Name | Select-Object -Last 1\n& \"$($bt.FullName)\\apksigner.bat\" verify --print-certs app\\build\\outputs\\apk\\release\\app-release.apk"
+    },
+    {
+     "type": "code",
+     "text": "Редове, подобни на тези (твоите данни и числа са други):\nSigner #1 certificate DN: CN=Ivan Ivanov, OU=Club, O=Club, L=Sofia, ST=Sofia, C=BG\nSigner #1 certificate SHA-256 digest: 3f9a...\nSigner #1 certificate SHA-1 digest: 81c2..."
+    },
+    {
+     "type": "text",
+     "text": "Гледай DN. Там трябва да са данните, които въведе в keytool. Ако пише CN=Android Debug, файлът е подписан с debug ключ.\nОстава инсталирането. Включи телефона с USB отстраняване на грешки или пусни емулатор."
+    },
+    {
+     "type": "code",
+     "text": "$adb = \"$env:LOCALAPPDATA\\Android\\Sdk\\platform-tools\\adb.exe\"\n& $adb install -r app\\build\\outputs\\apk\\release\\app-release.apk\n\nИзлиза:\nPerforming Streamed Install\nSuccess"
+    },
+    {
+     "type": "text",
+     "text": "-r значи „замени инсталираната версия и запази данните“. Отвори приложението и мини през всеки екран. Добави запис, затвори, отвори пак. Зареди данните от интернет. Така проверяваш, че R8 не е махнал нещо нужно."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: версията на екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача: направи нова версия с versionCode 2 и versionName 1.1. Покажи и двете числа на началния екран. Така, когато някой ти пише за проблем, ще знаеш коя версия ползва.\nОпитай самостоятелно, преди да прочетеш решението. Подсказка: Android може да генерира клас BuildConfig с тези стойности, но трябва да го включиш."
+    },
+    {
+     "type": "text",
+     "text": "Решение, стъпка 1. В app/build.gradle.kts смени двата реда в defaultConfig и добави buildConfig = true в buildFeatures. Редът compose = true вече е там."
+    },
+    {
+     "type": "code",
+     "text": "    defaultConfig {\n        // другите редове остават\n        versionCode = 2\n        versionName = \"1.1\"\n    }\n\n    buildFeatures {\n        compose = true\n        buildConfig = true\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. Натисни Sync Now. После направи нов файл VersionLabel.kt до MainActivity.kt. Първият ред трябва да е твоят пакет."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.myapp\n\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\n\n@Composable\nfun VersionLabel() {\n    Text(\"Версия ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\")\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: package поставя файла в същия пакет като BuildConfig, затова не трябва import за него. @Composable показва, че функцията рисува част от екран. VERSION_NAME и VERSION_CODE идват от defaultConfig. Знакът ${...} вмъква стойността в текста.\nСтъпка 3. Извикай VersionLabel() в Column на началния екран. Пусни отново assembleRelease и adb install -r."
+    },
+    {
+     "type": "code",
+     "text": "На екрана излиза:\nВерсия 1.1 (2)"
+    },
+    {
+     "type": "text",
+     "text": "Името BuildConfig може да свети в червено, докато не минат Sync и едно изграждане."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1. Gradle не намира Java. Оправяне: задай JAVA_HOME в същия прозорец и пусни пак."
+    },
+    {
+     "type": "code",
+     "text": "ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2. Грешна парола в keystore.properties. В дългото съобщение търси думите долу. Оправяне: сравни паролата буква по буква. Малки и главни букви са различни."
+    },
+    {
+     "type": "code",
+     "text": "keystore password was incorrect"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3. Пътят до ключа е грешен, например с обратни черти или с $HOME вътре във файла. Съобщението казва, че keystore файлът не е намерен (not found for signing config). Оправяне: напиши пълния път с /.\nГрешка 4. На телефона стои debug версията. Подписът е друг и Android отказва замяната."
+    },
+    {
+     "type": "code",
+     "text": "Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: ...]"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: махни старата версия и инсталирай пак. Внимание: това изтрива данните на приложението на това устройство. Смени com.example.myapp с твоя applicationId."
+    },
+    {
+     "type": "code",
+     "text": "& $adb uninstall com.example.myapp\n& $adb install app\\build\\outputs\\apk\\release\\app-release.apk"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 5. Debug версията работи, а release версията спира или не показва данните от интернет. Честа причина е R8: библиотека търси клас по име, а R8 го е преименувал. За да провериш, сложи временно false на isMinifyEnabled и isShrinkResources. Ако проблемът изчезне, върни true и добави правило в app/proguard-rules.pro за пакета с класовете за данни:"
+    },
+    {
+     "type": "code",
+     "text": "-keep class com.example.myapp.data.** { *; }"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо паролите са в keystore.properties, а не в build.gradle.kts?",
+       "a": "build.gradle.kts влиза в Git и всеки с достъп до проекта го чете. keystore.properties е вписан в .gitignore и остава само на твоя компютър."
+      },
+      {
+       "q": "Как разбираш, че APK файлът е подписан с debug ключ?",
+       "a": "Командата apksigner verify --print-certs показва DN с CN=Android Debug."
+      },
+      {
+       "q": "Коя команда прави APK и коя прави AAB?",
+       "a": "assembleRelease прави APK за инсталиране. bundleRelease прави AAB за качване в Google Play."
+      },
+      {
+       "q": "Защо adb install -r може да откаже да замени приложението?",
+       "a": "Инсталираната версия е подписана с друг ключ. Android позволява замяна само при същия подпис."
+      },
+      {
+       "q": "Защо пробваш release версията на устройство, след като debug версията работи?",
+       "a": "В release версията R8 маха и преименува код. Възможно е грешка да се появи само там."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Смени версията на versionCode 3 и versionName 1.2. Пусни .\\gradlew.bat bundleRelease. Намери app\\build\\outputs\\bundle\\release\\app-release.aab. Провери подписа му с: & $kt -printcert -jarfile app\\build\\outputs\\bundle\\release\\app-release.aab. На реда Owner трябва да са данните от учебния ти ключ. Накрая запиши на лист трите команди, които ти трябват за нова версия."
+}
