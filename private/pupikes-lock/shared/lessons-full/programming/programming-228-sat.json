@@ -1,0 +1,267 @@
+{
+ "id": "programming-228-sat",
+ "slides": [
+  {
+   "title": "От план към база, която пази правилата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Планът на един проект има четири части: user stories, схема на базата, API адреси и скици на екраните. Те трябва да се връзват помежду си. Всяка история има нужда от данни, от адрес, през който данните минават, и от екран, на който се виждат.\nСега ще вземеш малка част от план и ще я провериш в истинска база. Примерът е клуб за настолни игри, в който членовете заемат игри за вкъщи."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "История 1: Като член искам да видя свободните игри, за да си избера.",
+      "История 2: Като отговорник искам да запиша заемане, за да знам кой държи играта.",
+      "Правило: една игра не може да е при двама души едновременно.",
+      "Правило: датата на връщане не може да е преди датата на заемане."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "История",
+       "text": "кой какво иска и защо"
+      },
+      {
+       "title": "Таблици",
+       "text": "какви данни пазим"
+      },
+      {
+       "title": "API адрес",
+       "text": "как се четат и променят"
+      },
+      {
+       "title": "Екран",
+       "text": "какво вижда човекът"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: преди да продължиш, напиши на лист кои таблици са нужни за двете истории. После сравни с файла на следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Схемата: три таблици и първи данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка game-club. В нея създай файл schema.sql, запиши го с кодиране UTF-8 и постави това:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE members (\n  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT NOT NULL UNIQUE\n);\nCREATE TABLE games (\n  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  title TEXT NOT NULL\n);\nCREATE TABLE loans (\n  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  game_id INTEGER NOT NULL REFERENCES games(id),\n  taken_on DATE NOT NULL DEFAULT CURRENT_DATE,\n  returned_on DATE,\n  CHECK (returned_on >= taken_on)\n);\nCREATE UNIQUE INDEX one_active_loan\n  ON loans (game_id) WHERE returned_on IS NULL;\nINSERT INTO members (name, email) VALUES\n  ('Мария', 'maria@example.com'),\n  ('Петър', 'petar@example.com');\nINSERT INTO games (title) VALUES ('Шах'), ('Домино');\nINSERT INTO loans (member_id, game_id) VALUES (1, 1);"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "GENERATED ALWAYS AS IDENTITY: базата раздава номерата 1, 2, 3 вместо теб.",
+      "PRIMARY KEY: номерът е уникален и сочи точно един ред.",
+      "NOT NULL: полето не може да остане празно. UNIQUE: два еднакви имейла не се приемат.",
+      "REFERENCES: заемането сочи към съществуващ член и съществуваща игра.",
+      "DEFAULT CURRENT_DATE: ако не подадеш дата, влиза днешната.",
+      "returned_on няма NOT NULL. Празна стойност (NULL) значи, че играта още не е върната.",
+      "CHECK: връщането не е преди заемането. При NULL проверката минава.",
+      "one_active_loan: game_id е уникален само сред редовете без дата на връщане. Това е правилото за двамата души.",
+      "Трите INSERT добавят двама членове, две игри и едно заемане: Мария взема шаха."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пускане в Docker и какво излиза",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стартирай Docker Desktop. Отвори терминал в папката game-club и пусни командите една по една. Първия път изтеглянето на образа отнема повече време."
+    },
+    {
+     "type": "code",
+     "text": "docker run --name plan-db -e POSTGRES_PASSWORD=secret -d postgres:17\ndocker exec plan-db pg_isready -h 127.0.0.1 -U postgres\ndocker cp schema.sql plan-db:/schema.sql\ndocker exec plan-db psql -U postgres -f /schema.sql"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ред 1: създава контейнер plan-db с PostgreSQL 17. -e задава паролата, -d го пуска на заден план. Паролата secret е само за опити на твоя компютър.",
+      "Ред 2: пита дали сървърът приема връзки. Ако още не, изчакай няколко секунди и повтори.",
+      "Ред 3: копира файла от компютъра в контейнера.",
+      "Ред 4: psql изпълнява файла. -U е потребителят, -f е файлът."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Вторият ред трябва да отговори така:"
+    },
+    {
+     "type": "code",
+     "text": "127.0.0.1:5432 - accepting connections"
+    },
+    {
+     "type": "text",
+     "text": "Четвъртият ред отговаря с по един ред за всяка заявка:"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE INDEX\nINSERT 0 2\nINSERT 0 2\nINSERT 0 1"
+    },
+    {
+     "type": "text",
+     "text": "Последното число в INSERT е броят на добавените редове. Нулата пред него можеш да пренебрегнеш.\nОпит: отвори базата с командата долу и напиши \\dt. Трябва да видиш таблиците games, loans и members. Остани вътре за следващия екран."
+    },
+    {
+     "type": "code",
+     "text": "docker exec -it plan-db psql -U postgres"
+    }
+   ]
+  },
+  {
+   "title": "Проверка на правилата и връзка с API",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо историята за свободните игри. Заявката взема всяка игра, за която няма невърнато заемане:"
+    },
+    {
+     "type": "code",
+     "text": "SELECT g.title FROM games g\nWHERE NOT EXISTS (\n  SELECT 1 FROM loans l\n  WHERE l.game_id = g.id AND l.returned_on IS NULL\n);\n\n title\n--------\n Домино\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "Ред 1 избира заглавията. NOT EXISTS оставя играта само ако вътрешната заявка не намери нищо. Шахът е при Мария, затова излиза само доминото.\nСега опитай нарочно да дадеш шаха и на Петър:"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO loans (member_id, game_id) VALUES (2, 1);\n\nERROR:  duplicate key value violates unique constraint \"one_active_loan\"\nDETAIL:  Key (game_id)=(1) already exists."
+    },
+    {
+     "type": "text",
+     "text": "Грешката е желана: базата отказва второ активно заемане. Поправката е първо да отбележиш връщането и после да запишеш новото заемане."
+    },
+    {
+     "type": "code",
+     "text": "UPDATE loans SET returned_on = CURRENT_DATE\nWHERE game_id = 1 AND returned_on IS NULL;\nINSERT INTO loans (member_id, game_id) VALUES (2, 1);\n\nUPDATE 1\nINSERT 0 1"
+    },
+    {
+     "type": "text",
+     "text": "Така всяко действие в базата получава адрес в плана. Сървърът по избор ще изпълнява тези заявки."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Действие",
+      "API адрес",
+      "Екран"
+     ],
+     "rows": [
+      [
+       "Свободни игри",
+       "GET /api/games/available",
+       "Списък с игри"
+      ],
+      [
+       "Ново заемане",
+       "POST /api/loans",
+       "Форма за заемане"
+      ],
+      [
+       "Връщане",
+       "PATCH /api/loans/{id}",
+       "Списък със заетите"
+      ],
+      [
+       "Играта вече е заета",
+       "POST отговаря с 409",
+       "Съобщение във формата"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: срок за връщане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Нова история: Като отговорник искам да виждам просрочените игри, за да напомня на хората.\nНаправи промяната без да гледаш решението:\n1. Добави колона due_on: срок 14 дни след днешната дата.\n2. Забрани срок, който е преди датата на заемане.\n3. Направи активното заемане просрочено с 6 дни, за да има какво да провериш.\n4. Напиши заявка, която показва игра, човек и дни закъснение.\nПодсказка: към дата можеш да прибавяш и от нея да вадиш цяло число дни. Една дата минус друга дава брой дни."
+    },
+    {
+     "type": "code",
+     "text": "ALTER TABLE loans\n  ADD COLUMN due_on DATE NOT NULL DEFAULT CURRENT_DATE + 14;\nALTER TABLE loans\n  ADD CONSTRAINT due_after_taken CHECK (due_on >= taken_on);\nUPDATE loans\n  SET taken_on = CURRENT_DATE - 20, due_on = CURRENT_DATE - 6\n  WHERE returned_on IS NULL;\nSELECT g.title, m.name, CURRENT_DATE - l.due_on AS days_late\nFROM loans l\nJOIN games g ON g.id = l.game_id\nJOIN members m ON m.id = l.member_id\nWHERE l.returned_on IS NULL AND l.due_on < CURRENT_DATE;"
+    },
+    {
+     "type": "code",
+     "text": "ALTER TABLE\nALTER TABLE\nUPDATE 1\n title | name  | days_late\n-------+-------+-----------\n Шах   | Петър |         6\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "ADD COLUMN попълва и старите редове със стойността по подразбиране, затова NOT NULL не пречи. ADD CONSTRAINT дава име на проверката и това име се появява в грешката. UPDATE мести двете дати назад. Двата JOIN заменят номерата с имена. WHERE оставя само невърнатите игри с минал срок.\nВ плана добави и адрес: GET /api/loans/overdue. Накрая пренеси новата колона в schema.sql, за да не остане файлът назад от базата."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пускаш файла втори път и таблиците вече съществуват:"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  relation \"members\" already exists"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне за база с опитни данни: сложи долния ред най-горе в schema.sql, копирай файла отново с docker cp и го изпълни. Внимание: този ред изтрива трите таблици с всички данни в тях."
+    },
+    {
+     "type": "code",
+     "text": "DROP TABLE IF EXISTS loans, games, members;"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Conflict. The container name \"/plan-db\" is already in use: контейнерът вече съществува. Пусни docker start plan-db вместо docker run.",
+      "relation \"members\" does not exist при CREATE TABLE loans: таблиците са в грешен ред. Първо се създава тази, към която сочи REFERENCES.",
+      "Подканата става postgres-# и нищо не се случва: липсва точка и запетая. Напиши ; и натисни Enter.",
+      "Променяш файла, а резултатът е старият: в контейнера стои старото копие. Повтори docker cp."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Изход от psql: \\q. Спиране на контейнера: docker stop plan-db. Не го изтривай, ще ти трябва за упражненията."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо returned_on може да е NULL?",
+       "a": "Докато играта не е върната, дата на връщане няма. NULL означава точно това."
+      },
+      {
+       "q": "Защо обикновено UNIQUE върху game_id не върши работа?",
+       "a": "Тогава всяка игра може да се заеме само веднъж за цялата история. Условието WHERE returned_on IS NULL ограничава правилото до активните заемания."
+      },
+      {
+       "q": "Защо правилото е в базата, след като формата може да го проверява?",
+       "a": "Две заявки могат да дойдат почти едновременно и заявки могат да се пращат и без формата. Базата проверява всеки запис."
+      },
+      {
+       "q": "Какво връща API, когато играта вече е заета?",
+       "a": "409 Conflict: заявката е разбираема, но противоречи на сегашното състояние на данните."
+      },
+      {
+       "q": "Защо към всяка история записваш адрес и екран?",
+       "a": "Така личи дали нещо липсва. История без адрес или екран не може да се използва от човек."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "За около 10 минути: добави към плана на клуба историята „Като член искам да видя какво съм вземал досега“. Запиши SQL заявката за член с номер 2, API адреса и проста скица на екрана с колоните му. Изпълни заявката в psql и провери, че показва и върнатите, и невърнатите игри."
+}

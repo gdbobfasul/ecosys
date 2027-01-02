@@ -1,0 +1,203 @@
+{
+ "id": "programming-228-sun",
+ "slides": [
+  {
+   "title": "Ветеринарен кабинет: задачи 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Кабинет иска система за часове. Стопаните имат домашни любимци, а часът е при конкретен лекар. Ще стигнеш от историите до проверки в CI. Първо реши, после отвори следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. История и критерии за приемане\nУсловие: превърни желанието „искаме записване на часове“ в една user story и три критерия, които се проверяват с „да“ или „не“.\nПодсказка: формата е „Като … искам …, за да …“. Помисли за успешен случай, зает час и липсващи данни."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Стопани и любимци\nУсловие: напиши две таблици. Един стопанин може да има много любимци, а всеки любимец има точно един стопанин. Започни файл schema.sql в нова папка vet.\nПодсказка: външният ключ е в таблицата от страната „много“."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Без двоен час\nУсловие: добави таблици за лекари и часове. Един лекар не може да има два часа с един и същ начален момент. Двама различни лекари могат.\nПодсказка: UNIQUE може да обхваща две колони заедно."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1 до 3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1\nКато стопанин искам да запиша час за любимеца си, за да не чакам на опашка.\nКритерии: при свободен час записът се появява в списъка; при зает час излиза съобщение и нищо не се записва; без избран любимец формата не се изпраща.\nВсеки критерий описва нещо видимо и става основа за тест."
+    },
+    {
+     "type": "text",
+     "text": "Задачи 2 и 3: целият файл schema.sql"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE owners (\n  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name TEXT NOT NULL,\n  phone TEXT NOT NULL\n);\nCREATE TABLE pets (\n  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  owner_id INTEGER NOT NULL REFERENCES owners(id),\n  name TEXT NOT NULL\n);\nCREATE TABLE vets (\n  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE appointments (\n  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  pet_id INTEGER NOT NULL REFERENCES pets(id),\n  vet_id INTEGER NOT NULL REFERENCES vets(id),\n  starts_at TIMESTAMP NOT NULL,\n  UNIQUE (vet_id, starts_at)\n);"
+    },
+    {
+     "type": "text",
+     "text": "owner_id свързва любимеца със стопанина. Телефонът е TEXT, защото може да започва с 0 и не се събира. UNIQUE (vet_id, starts_at) забранява повторение само на двойката лекар и момент.\nПусни файла в отделна база в същия контейнер:"
+    },
+    {
+     "type": "code",
+     "text": "docker start plan-db\ndocker exec plan-db createdb -U postgres vet\ndocker cp schema.sql plan-db:/vet.sql\ndocker exec plan-db psql -U postgres -d vet -f /vet.sql\ndocker exec -it plan-db psql -U postgres -d vet"
+    },
+    {
+     "type": "text",
+     "text": "Четвъртият ред извежда CREATE TABLE четири пъти. Ако сървърът още тръгва, изчакай малко след първия ред. В отворения psql пробвай:"
+    },
+    {
+     "type": "code",
+     "text": "INSERT INTO owners (name, phone) VALUES ('Ana', '0888000000');\nINSERT INTO pets (owner_id, name) VALUES (1, 'Rex');\nINSERT INTO vets (name) VALUES ('Dr. Iva');\nINSERT INTO appointments (pet_id, vet_id, starts_at)\n  VALUES (1, 1, '2027-01-11 10:00');\nINSERT INTO appointments (pet_id, vet_id, starts_at)\n  VALUES (1, 1, '2027-01-11 10:00');"
+    },
+    {
+     "type": "text",
+     "text": "Последната заявка дава грешка, както трябва:"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  duplicate key value violates unique constraint \"appointments_vet_id_starts_at_key\"\nDETAIL:  Key (vet_id, starts_at)=(1, 2027-01-11 10:00:00) already exists."
+    }
+   ]
+  },
+  {
+   "title": "API, типове, тест и CI: задачи 4 до 7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Списък с адреси\nУсловие: опиши четири действия с метод, адрес и код при успех: часовете за един ден, нов час, отказ на час, историята на един любимец. Добави кода при зает час.\nПодсказка: GET чете, POST създава, DELETE премахва."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Проверка на заявката с TypeScript\nУсловие: напиши тип NewAppointment и функция validate, която връща имената на грешните полета. Номерата са цели числа от 1 нагоре, а startsAt е разбираема дата.\nПодсказка: Number.isInteger и Date.parse. При неразбираем текст Date.parse връща NaN."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Припокриващи се часове\nУсловие: прегледите вече имат различна продължителност. Напиши на Python функция overlaps и три теста с pytest. Времето е в минути от началото на деня. Преглед, който започва точно когато друг свършва, е позволен.\nПодсказка: два интервала се застъпват, когато всеки започва преди другият да свърши."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Проверки при всеки push\nУсловие: напиши GitHub Actions workflow, който зарежда schema.sql в PostgreSQL и пуска тестовете. Грешка в SQL трябва да спира проверката.\nПодсказка: базата е услуга в services. Провери какво прави psql след грешна заявка и как ON_ERROR_STOP променя това."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4 до 7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Действие",
+      "Метод и адрес",
+      "Код"
+     ],
+     "rows": [
+      [
+       "Часове за ден",
+       "GET /api/appointments?date=2027-01-11",
+       "200"
+      ],
+      [
+       "Нов час",
+       "POST /api/appointments",
+       "201; зает: 409"
+      ],
+      [
+       "Отказ",
+       "DELETE /api/appointments/{id}",
+       "204; липсва: 404"
+      ],
+      [
+       "История",
+       "GET /api/pets/{id}/appointments",
+       "200; липсва: 404"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Датата е параметър, защото филтрира списък. Номерът в пътя сочи конкретен запис.\nЗадача 5: файл appt.ts в празна папка"
+    },
+    {
+     "type": "code",
+     "text": "type NewAppointment = { petId: number; vetId: number; startsAt: string };\n\nfunction validate(a: NewAppointment): string[] {\n  const errors: string[] = [];\n  if (!Number.isInteger(a.petId) || a.petId < 1) errors.push(\"petId\");\n  if (!Number.isInteger(a.vetId) || a.vetId < 1) errors.push(\"vetId\");\n  if (Number.isNaN(Date.parse(a.startsAt))) errors.push(\"startsAt\");\n  return errors;\n}\n\nconsole.log(validate({ petId: 0, vetId: 1, startsAt: \"утре\" }).join(\", \"));"
+    },
+    {
+     "type": "code",
+     "text": "npx -p typescript tsc --target es2020 appt.ts\nnode appt.js\npetId, startsAt"
+    },
+    {
+     "type": "text",
+     "text": "Типът описва формата на данните, а трите if проверяват стойностите. Последният ред подава два грешни входа и извежда имената им. Сървърът пак трябва да проверява данните, които идват отвън.\nЗадача 6: файл test_overlap.py в папката vet, пуска се с pytest"
+    },
+    {
+     "type": "code",
+     "text": "def overlaps(start_a, end_a, start_b, end_b):\n    return start_a < end_b and start_b < end_a\n\ndef test_overlap():\n    assert overlaps(600, 630, 615, 645)\n\ndef test_back_to_back():\n    assert not overlaps(600, 630, 630, 660)\n\ndef test_inside():\n    assert overlaps(600, 660, 615, 630)"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 3 passed. Типична грешка е <= вместо <. Тогава test_back_to_back пада с AssertionError, защото два съседни часа се броят за застъпени. Върни строгото <.\nЗадача 7: файл .github/workflows/checks.yml"
+    },
+    {
+     "type": "code",
+     "text": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    services:\n      db:\n        image: postgres:17\n        env:\n          POSTGRES_PASSWORD: ci_password\n        ports: [\"5432:5432\"]\n        options: >-\n          --health-cmd \"pg_isready -h 127.0.0.1 -U postgres\"\n          --health-interval 5s --health-retries 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -f schema.sql\n        env:\n          PGPASSWORD: ci_password\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.13\"\n      - run: pip install pytest\n      - run: pytest"
+    },
+    {
+     "type": "text",
+     "text": "Качи папката vet като корен на хранилище. services пуска временна база, а health-cmd кара стъпките да я изчакат. checkout взема кода, psql зарежда схемата, после се инсталира pytest и тръгват тестовете. Без ON_ERROR_STOP=1 psql продължава след грешна заявка във файл и може да завърши успешно."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: планът като едно цяло",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Провери плана си по веригата: история, данни, адрес, екран, тест. Отговори на всеки въпрос, преди да отвориш отговора.\nОпит: добави в appointments колона duration_minutes и запиши кой адрес и кой тест трябва да се променят заради нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога един критерий за приемане е добър?",
+       "a": "Когато може да се провери с „да“ или „не“. „Да е удобно“ не може, а „при зает час излиза съобщение“ може."
+      },
+      {
+       "q": "Къде стои външният ключ при връзка едно към много?",
+       "a": "В таблицата от страната „много“. Тук pets пази owner_id."
+      },
+      {
+       "q": "Достатъчно ли е UNIQUE (vet_id, starts_at) при прегледи с различна продължителност?",
+       "a": "Не. Спира само еднакво начало. Часове от 10:00 и 10:15 могат да се застъпят, затова е нужна и проверка за припокриване."
+      },
+      {
+       "q": "Каква е разликата между 404 и 409 в този план?",
+       "a": "404 значи, че търсеният запис липсва. 409 значи, че заявката противоречи на сегашните данни, например часът е зает."
+      },
+      {
+       "q": "Щом има TypeScript тип, защо сървърът пак проверява входа?",
+       "a": "Типовете се проверяват при компилиране и изчезват от JavaScript кода. Данните от мрежата пристигат по време на изпълнение."
+      },
+      {
+       "q": "Защо тестът с два съседни часа е важен?",
+       "a": "Той проверява границата. Точно там се различават < и <=."
+      },
+      {
+       "q": "Какво печелиш от CI още в началото на проекта?",
+       "a": "Грешка в схемата или в тестовете се вижда още при push, докато промяната е малка и лесна за намиране."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "За около 10 минути: стопанинът иска да вижда предстоящите часове на всичките си любимци. Напиши user story с два критерия, един API адрес и SQL заявка за стопанин с номер 1, която връща име на любимец, лекар и начален момент, подредени по време. Изпълни я в базата vet."
+}
