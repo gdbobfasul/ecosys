@@ -290,7 +290,7 @@
     },
     {
      "type": "text",
-     "text": "В горния пример дефинираме външен ключ директно при създаването на таблицата orders. Колона customer_id позовава customers(id). Сега нека тестваме. Първо вписваме клиент с ID 1.\n\nINSERT INTO customers (name) VALUES ('Иван');\n\nСега вписваме поръчка за този клиент:\n\nINSERT INTO orders (customer_id) VALUES (1);\n\nТова излиза успешно. Сега опитаме да впишем поръчка за клиент с ID 5, който не съществува:\n\nINSERT INTO orders (customer_id) VALUES (5);\n\nБазата данни връща грешка: foreign key constraint failed. Това е точно това, което искаме. Данните остават чисти."
+     "text": "В горния пример дефинираме външен ключ директно при създаването на таблицата orders. Колона customer_id позовава customers(id). Сега нека тестваме. Първо вписваме клиент с ID 1.\n\nINSERT INTO customers (name) VALUES ('Иван');\n\nСега вписваме поръчка за този клиент:\n\nINSERT INTO orders (customer_id) VALUES (1);\n\nТова излиза успешно. Сега опитаме да впишем поръчка за клиент с ID 5, който не съществува:\n\nINSERT INTO orders (customer_id) VALUES (5);\n\nБазата данни връща грешка: insert or update on table \"orders\" violates foreign key constraint \"orders_customer_id_fkey\". Това е точно това, което искаме. Данните остават чисти."
     },
     {
      "type": "text",
@@ -347,7 +347,7 @@
     },
     {
      "type": "code",
-     "text": "INSERT 0 1\nINSERT 0 1\nINSERT 0 1\nERROR:  insert or update on table \"products\" violates foreign key constraint \"products_category_id_fkey\"\nDETAIL:  Key (category_id)=(99) is not present in table \"categories\"."
+     "text": "INSERT 0 1\nINSERT 0 1\nINSERT 0 1\nINSERT 0 1\nERROR:  insert or update on table \"products\" violates foreign key constraint \"products_category_id_fkey\"\nDETAIL:  Key (category_id)=(99) is not present in table \"categories\"."
     },
     {
      "type": "code",
@@ -508,7 +508,7 @@
     },
     {
      "type": "code",
-     "text": "-- Текуща цена в products\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Лаптоп | 1200.00 (след промяна)\n\n-- Запис в order_items от преди промяната\nSELECT product_id, qty, unit_price FROM order_items WHERE id = 5;\n-- Резултат: 1 | 2 | 1500.00\n\n-- Коректно изчисление на стойността на поръчката\nSELECT qty * unit_price AS total FROM order_items WHERE id = 5;\n-- Резултат: 3000.00"
+     "text": "-- Текуща цена в products\nSELECT name, price FROM products WHERE id = 1;\n-- Резултат: Лаптоп | 1200.00 (след промяна)\n\n-- Запис в order_items от преди промяната\nSELECT product_id, qty, unit_price FROM order_items WHERE order_id = 100 AND product_id = 1;\n-- Резултат: 1 | 2 | 1500.00\n\n-- Коректно изчисление на стойността на поръчката\nSELECT qty * unit_price AS total FROM order_items WHERE order_id = 100 AND product_id = 1;\n-- Резултат: 3000.00"
     },
     {
      "type": "text",
@@ -673,7 +673,7 @@
     },
     {
      "type": "code",
-     "text": "-- Грешка: Продукт с несъществуваща категория\nINSERT INTO products (name, price, stock, category_id) \nVALUES ('Нов продукт', 10.00, 5, 99);\n\n-- Резултат:\n-- ERROR: insert or update on table \"products\" violates foreign key constraint\n-- DETAIL: Key (category_id)=(99) is not present in table \"categories\".\n\n-- Оправяне: Първо създай категорията\nINSERT INTO categories (name) VALUES ('Друго');\n\n-- Сега добави продукта с валиден category_id\nINSERT INTO products (name, price, stock, category_id) \nVALUES ('Нов продукт', 10.00, 5, 3);",
+     "text": "-- Грешка: Продукт с несъществуваща категория\nINSERT INTO products (name, price, stock, category_id) \nVALUES ('Нов продукт', 10.00, 5, 99);\n\n-- Резултат:\n-- ERROR: insert or update on table \"products\" violates foreign key constraint\n-- DETAIL: Key (category_id)=(99) is not present in table \"categories\".\n\n-- Оправяне: Първо създай категорията\nINSERT INTO categories (id, name) VALUES (3, 'Друго');\n\n-- Сега добави продукта с валиден category_id\nINSERT INTO products (name, price, stock, category_id) \nVALUES ('Нов продукт', 10.00, 5, 3);",
      "more": 2
     }
    ]
@@ -797,7 +797,7 @@
       },
       {
        "q": "Какво ще се случи, ако опиташ да впишеш поръчка с customer_id 99, а клиент 99 не съществува?",
-       "a": "Базата данни ще върне грешка за нарушение на референтната целост (Foreign key constraint failed). Това предотвратява вписването на данни, които не могат да бъдат свързани с валиден запис."
+       "a": "Базата данни ще върне грешка за нарушение на референтната целост (violates foreign key constraint). Това предотвратява вписването на данни, които не могат да бъдат свързани с валиден запис."
       },
       {
        "q": "Защо цената в order_items е отделна от цената в products?",

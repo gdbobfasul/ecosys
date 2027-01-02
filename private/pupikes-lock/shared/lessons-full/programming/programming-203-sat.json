@@ -1,0 +1,231 @@
+{
+ "id": "programming-203-sat",
+ "slides": [
+  {
+   "title": "Веригата преди отговора",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Middleware е функция, която стои между заявката и отговора. Получава три неща: req (заявката), res (отговора) и next (продължи нататък).\nВсяка такава функция трябва да направи едно от две неща. Или вика next() и предава заявката на следващата. Или сама изпраща отговор и веригата спира дотук.\nАко не направи нито едното, клиентът чака и не получава нищо.\nРедът в кода е редът на изпълнение. app.use важи за всички заявки, които стигнат до него. Middleware, написан в самия маршрут, важи само за този маршрут."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "POST /notes"
+      },
+      {
+       "title": "Дневник",
+       "text": "записва и вика next()"
+      },
+      {
+       "title": "express.json()",
+       "text": "чете тялото в req.body"
+      },
+      {
+       "title": "Проверка",
+       "text": "спира с 400 или вика next()"
+      },
+      {
+       "title": "Маршрут",
+       "text": "записва обявата и отговаря"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит за начало. Направи папка board и отвори терминал в нея. Изпълни двете команди от първия блок. После създай файл chain.js с кода от втория блок."
+    },
+    {
+     "type": "code",
+     "text": "npm init -y\nnpm install express"
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\napp.use((req, res, next) => { console.log('1'); next(); });\napp.use((req, res, next) => { console.log('2'); next(); });\napp.get('/', (req, res) => { console.log('3'); res.send('ok'); });\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "Пусни го с node chain.js и отвори http://localhost:3000/ в браузъра. В терминала излизат 1, 2, 3 на отделни редове, а в браузъра виждаш ok.\nБраузърът може да поиска и /favicon.ico. Тогава ще видиш още веднъж 1 и 2. Това е нормално: app.use важи за всяка заявка.\nСега размени местата на двата реда с app.use, спри сървъра с Ctrl+C и го пусни пак. Излиза 2, 1, 3."
+    }
+   ]
+  },
+  {
+   "title": "Табло за обяви с проверка на входа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направим табло за обяви в клуба. Всеки може да чете обявите и да добавя нова. Празна обява не бива да влиза. Проверката ще е отделен middleware, за да остане маршрутът кратък.\nСпри chain.js с Ctrl+C. В същата папка създай board.js:"
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\nconst notes = [];\napp.use((req, res, next) => {\n  console.log(req.method, req.url);\n  next();\n});\napp.use(express.json());\nconst checkNote = (req, res, next) => {\n  const text = req.body?.text;\n  if (typeof text !== 'string' || text.trim() === '') {\n    return res.status(400).json({ error: 'Липсва text' });\n  }\n  req.cleanText = text.trim();\n  next();\n};\napp.get('/notes', (req, res) => res.json(notes));\napp.post('/notes', checkNote, (req, res) => {\n  const note = { id: notes.length + 1, text: req.cleanText };\n  notes.push(note);\n  res.status(201).json(note);\n});\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра с node board.js. Трябва да видиш: Слушам на 3000.\nОтвори http://localhost:3000/notes в браузъра. Излиза [] , тоест празен списък. В терминала се появява GET /notes."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "const notes = [] : обявите стоят в паметта. Спреш ли сървъра, изчезват.",
+      "Първият app.use : дневник. Записва метода и адреса и пуска заявката нататък.",
+      "app.use(express.json()) : превръща JSON тялото в обект req.body.",
+      "req.body?.text : ако req.body липсва, ?. връща undefined и няма грешка.",
+      "typeof text !== 'string' : спира липсващо поле, число или масив.",
+      "text.trim() === '' : спира текст само от интервали.",
+      "return res.status(400)... : изпраща отказ и излиза от функцията. next() не се вика.",
+      "req.cleanText : слагаме изчистения текст върху req, за да го вземе маршрутът.",
+      "app.post('/notes', checkNote, ...) : checkNote пази само този маршрут.",
+      "res.status(201) : код за успешно създаден запис."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Изпращаме обяви и гледаме отговорите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Браузърът прави лесно GET заявки. За POST ще напишем малък клиент. Остави сървъра да работи. Отвори втори терминал в същата папка и създай test.js. fetch е вграден в Node от версия 18."
+    },
+    {
+     "type": "code",
+     "text": "async function send(body) {\n  const res = await fetch('http://localhost:3000/notes', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body)\n  });\n  console.log(res.status, await res.text());\n}\nasync function main() {\n  await send({ text: '  Турнир в петък  ' });\n  await send({ text: '   ' });\n  await send({});\n  const res = await fetch('http://localhost:3000/notes');\n  console.log(res.status, await res.text());\n}\nmain();"
+    },
+    {
+     "type": "text",
+     "text": "Изпълни node test.js. Във втория терминал излиза:"
+    },
+    {
+     "type": "code",
+     "text": "201 {\"id\":1,\"text\":\"Турнир в петък\"}\n400 {\"error\":\"Липсва text\"}\n400 {\"error\":\"Липсва text\"}\n200 [{\"id\":1,\"text\":\"Турнир в петък\"}]"
+    },
+    {
+     "type": "text",
+     "text": "В терминала на сървъра има три реда POST /notes и един GET /notes.\nФункцията send прави една POST заявка и печата кода и отговора. Заглавката Content-Type казва на express.json(), че тялото е JSON. JSON.stringify превръща обекта в текст. await чака отговора, затова заявките минават една след друга.\nПървата обява влиза без излишните интервали. Втората е само от интервали и получава 400. Третата няма поле text и също получава 400. Накрая в списъка има само един запис."
+    },
+    {
+     "type": "text",
+     "text": "Опит: изпрати { text: 123 }. Познай кода, преди да пуснеш файла. Трябва да е 400, защото 123 не е низ.\nАко пуснеш test.js втори път без рестарт на сървъра, новата обява получава id 2. Списъкът помни старите записи."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: ограничение на дължината",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Таблото е малко и дългите обяви пречат. Добави втора проверка: обява с повече от 40 знака получава код 400 и съобщение Най-много 40 знака.\nИзисквания:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Проверката е нов middleware с име checkLength.",
+      "Не променяй кода вътре в checkNote.",
+      "Точно 40 знака се приемат, 41 се отказват.",
+      "Брои се изчистеният текст, без интервалите в двата края."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: маршрутът приема няколко middleware един след друг, разделени със запетая. Когато checkLength се изпълни, req.cleanText вече съществува, ако е на правилното място.\nЗа проба добави тези два реда в main() на test.js, преди заявката за списъка:"
+    },
+    {
+     "type": "code",
+     "text": "  await send({ text: 'а'.repeat(40) });\n  await send({ text: 'а'.repeat(41) });"
+    },
+    {
+     "type": "text",
+     "text": "'а'.repeat(40) прави низ от 40 букви. Така не ги пишеш на ръка.\nОпитай 5 минути, преди да погледнеш решението. Не забравяй: след всяка промяна в board.js спри сървъра с Ctrl+C и го пусни пак."
+    }
+   ]
+  },
+  {
+   "title": "Решение с две проверки подред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави тази функция след checkNote:"
+    },
+    {
+     "type": "code",
+     "text": "const checkLength = (req, res, next) => {\n  if (req.cleanText.length > 40) {\n    return res.status(400).json({ error: 'Най-много 40 знака' });\n  }\n  next();\n};"
+    },
+    {
+     "type": "text",
+     "text": "После замени само първия ред на POST маршрута. Тялото му остава същото:"
+    },
+    {
+     "type": "code",
+     "text": "app.post('/notes', checkNote, checkLength, (req, res) => {"
+    },
+    {
+     "type": "text",
+     "text": "Рестартирай сървъра и пусни node test.js. Излиза:"
+    },
+    {
+     "type": "code",
+     "text": "201 {\"id\":1,\"text\":\"Турнир в петък\"}\n400 {\"error\":\"Липсва text\"}\n400 {\"error\":\"Липсва text\"}\n201 {\"id\":2,\"text\":\"аааааааааааааааааааааааааааааааааааааааа\"}\n400 {\"error\":\"Най-много 40 знака\"}"
+    },
+    {
+     "type": "text",
+     "text": "Следва и ред с код 200 и списъка с двете приети обяви.\nОбяснение ред по ред. req.cleanText.length дава броя на знаците. Условието > 40 пропуска точно 40. return изпраща отказа и спира функцията. Ако текстът е наред, next() предава заявката на маршрута.\nРедът checkNote, checkLength е важен. Размениш ли ги, req.cleanText още не съществува. Тогава получаваш TypeError: Cannot read properties of undefined (reading 'length') и код 500.\nПробвай го нарочно, прочети съобщението в терминала на сървъра и върни правилния ред."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и поправките им",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Забравен next(). Махни next() от дневника и пусни test.js. Сървърът записва първата заявка, а клиентът стои и чака. Съобщение за грешка няма. Поправка: всеки клон на функцията вика next() или изпраща отговор. Спри клиента с Ctrl+C.\n2. Липсва return пред отказа. Махни return в checkNote. Обявата само от интервали получава 400, но кодът продължава към next(). Маршрутът опитва втори отговор и в терминала на сървъра излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client"
+    },
+    {
+     "type": "text",
+     "text": "Внимавай: празната обява все пак влиза в списъка. Поправка: return res.status(400).json(...).\n3. Липсва express.json() или е написан след маршрута. Тогава req.body е undefined и всяка обява получава Липсва text. Ако напишеш req.body.text без въпросителна, излиза код 500 и това съобщение:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Cannot read properties of undefined (reading 'text')"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: app.use(express.json()) стои над маршрутите.\n4. Промяната „не работи“. Старият сървър още върви със стария код. Поправка: Ctrl+C и пак node board.js.\nСлед всеки опит върни кода в работещ вид."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога middleware не трябва да вика next()?",
+       "a": "Когато сам изпраща отговор, например отказ с код 400. Тогава веригата спира."
+      },
+      {
+       "q": "Защо checkNote не е сложен с app.use?",
+       "a": "Защото щеше да важи и за GET /notes. GET заявката няма text и щеше да получи 400."
+      },
+      {
+       "q": "Как checkLength получава изчистения текст?",
+       "a": "През req.cleanText. Всички функции във веригата на една заявка виждат един и същ обект req."
+      },
+      {
+       "q": "Дневникът стои най-отгоре. Записва ли отказаните заявки?",
+       "a": "Да. Изпълнява се преди проверките, затова вижда всяка заявка."
+      },
+      {
+       "q": "Какво става, ако преместиш дневника под двата маршрута?",
+       "a": "Заявките към /notes получават отговор в маршрута и не стигат до дневника. Те не се записват."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към обявите поле author. Напиши middleware checkAuthor: ако author липсва, не е низ или е празен след trim(), върни код 400 и { error: 'Липсва author' }. Ако е наред, запази изчистеното име в req.cleanAuthor и го запиши в обявата. Сложи checkAuthor в POST маршрута и провери с test.js три случая: с автор, без автор и с автор само от интервали."
+}

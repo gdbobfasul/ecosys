@@ -1,0 +1,275 @@
+{
+ "id": "programming-204-sat",
+ "slides": [
+  {
+   "title": "Резервации за компютри: план и подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко API за резервации в компютърен клуб. Всяка резервация има име, номер на компютър (от 1 до 10) и брой часове (от 1 до 4).\nНакрая сървърът ще отказва грешни данни, зает компютър, счупен JSON и непознат адрес. Всеки отказ ще е с ясен отговор в JSON."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Проверявай всичко, което идва от клиента: тип, празен текст, граници.",
+      "При грешни данни върни статус 400 и спри с return.",
+      "Middleware с четири параметъра (err, req, res, next) лови грешките.",
+      "Клиентът получава кратко съобщение. Подробностите остават в конзолата на сървъра."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "express.json()",
+       "text": "чете тялото; при счупен JSON подава грешка"
+      },
+      {
+       "title": "Проверка",
+       "text": "грешни данни: 400"
+      },
+      {
+       "title": "Маршрут",
+       "text": "зает компютър: 409, успех: 201"
+      },
+      {
+       "title": "404",
+       "text": "никой маршрут не съвпада"
+      },
+      {
+       "title": "Обработка на грешки",
+       "text": "получава грешките от горните стъпки"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка и пусни командите в нея. Нужен ти е Node.js 18 или по-нов, за да работят fetch и Express 5."
+    },
+    {
+     "type": "code",
+     "text": "npm init -y\nnpm install express"
+    }
+   ]
+  },
+  {
+   "title": "Сървър с проверка на данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл server.js. Препиши първата част, а веднага под нея, в същия файл, и втората."
+    },
+    {
+     "type": "code",
+     "text": "// server.js, част 1\nconst express = require(\"express\");\nconst app = express();\napp.use(express.json());\nconst reservations = [];\n\nfunction checkReservation(req, res, next) {\n  const { name, pc, hours } = req.body ?? {};\n  const errors = [];\n  if (typeof name !== \"string\" || !name.trim()) errors.push(\"name е задължително\");\n  if (!Number.isInteger(pc) || pc < 1 || pc > 10) errors.push(\"pc е цяло число от 1 до 10\");\n  if (!Number.isInteger(hours) || hours < 1 || hours > 4) errors.push(\"hours е цяло число от 1 до 4\");\n  if (errors.length) return res.status(400).json({ errors });\n  next();\n}"
+    },
+    {
+     "type": "code",
+     "text": "// server.js, част 2\napp.post(\"/reservations\", checkReservation, (req, res) => {\n  const { name, pc, hours } = req.body;\n  if (reservations.some(r => r.pc === pc)) {\n    return res.status(409).json({ error: `Компютър ${pc} е зает` });\n  }\n  const reservation = { id: reservations.length + 1, name: name.trim(), pc, hours };\n  reservations.push(reservation);\n  res.status(201).json(reservation);\n});\n\napp.listen(3000, () => console.log(\"http://localhost:3000\"));"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "express.json() превръща JSON тялото в обект req.body.",
+      "reservations е масив в паметта. При спиране на сървъра той се изпразва.",
+      "req.body ?? {} пази от срив, когато изобщо няма тяло.",
+      "typeof name !== \"string\" спира числа и други типове, преди да извикаш trim().",
+      "Всяко if добавя своя грешка. Така клиентът вижда всички проблеми наведнъж.",
+      "next() се вика само при верни данни и пуска заявката към маршрута.",
+      "some() пита дали поне една резервация е за същия компютър.",
+      "409 означава конфликт: данните са верни, но компютърът вече е зает.",
+      "201 означава, че е създаден нов запис."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Изпращане на заявки и четене на отговорите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай втори файл test.js. Той изпраща заявки и печата статуса и отговора. Така не се бориш с кавички в терминала."
+    },
+    {
+     "type": "code",
+     "text": "// test.js\nasync function send(body) {\n  const res = await fetch(\"http://localhost:3000/reservations\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body,\n  });\n  console.log(res.status, await res.text());\n}\n\nasync function main() {\n  await send(JSON.stringify({ name: \"Мими\", pc: 3, hours: 2 }));\n  await send(JSON.stringify({ name: \"Иво\", pc: 3, hours: 1 }));\n  await send(JSON.stringify({ name: \"  \", pc: 15, hours: \"2\" }));\n}\nmain();"
+    },
+    {
+     "type": "text",
+     "text": "В първия терминал пусни node server.js и го остави да работи. Във втори терминал, в същата папка, пусни node test.js."
+    },
+    {
+     "type": "code",
+     "text": "201 {\"id\":1,\"name\":\"Мими\",\"pc\":3,\"hours\":2}\n409 {\"error\":\"Компютър 3 е зает\"}\n400 {\"errors\":[\"name е задължително\",\"pc е цяло число от 1 до 10\",\"hours е цяло число от 1 до 4\"]}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първият ред в main() минава всички проверки и записва резервацията.",
+      "Вторият е с верни данни, но компютър 3 вече е зает.",
+      "Третият има три грешки: име само от интервали, pc извън границите и hours като текст.",
+      "\"2\" в кавички е текст. Number.isInteger(\"2\") връща false."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: пусни node test.js още веднъж, без да спираш сървъра. Първият ред вече ще е 409, защото резервацията още е в паметта. Спри сървъра с Ctrl+C, пусни го пак и ще видиш отново 201."
+    }
+   ]
+  },
+  {
+   "title": "Счупен JSON и непознат адрес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Опит: в main() добави този ред и пусни test.js."
+    },
+    {
+     "type": "code",
+     "text": "  await send('{\"name\": ');"
+    },
+    {
+     "type": "text",
+     "text": "Статусът е 400, но отговорът е HTML страница със SyntaxError и пътища до файлове. Клиентът чака JSON, а и не бива да вижда вътрешността на сървъра.\nСега добави този код в server.js, след маршрута и преди app.listen."
+    },
+    {
+     "type": "code",
+     "text": "app.use((req, res) => {\n  res.status(404).json({ error: \"Няма такъв адрес\" });\n});\n\napp.use((err, req, res, next) => {\n  if (err.type === \"entity.parse.failed\") {\n    return res.status(400).json({ error: \"Невалиден JSON\" });\n  }\n  console.error(err);\n  res.status(500).json({ error: \"Вътрешна грешка\" });\n});"
+    },
+    {
+     "type": "text",
+     "text": "Рестартирай сървъра и пусни test.js. Последният ред вече е:"
+    },
+    {
+     "type": "code",
+     "text": "400 {\"error\":\"Невалиден JSON\"}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Първото app.use няма адрес. То хваща всичко, на което никой маршрут не е отговорил. Затова стои след маршрутите.",
+      "Второто има четири параметъра. По това Express разбира, че е за грешки.",
+      "express.json() слага err.type = \"entity.parse.failed\", когато не може да прочете JSON.",
+      "Това е грешка на клиента, затова отговорът е 400.",
+      "Всичко друго е неочакван проблем: записваш го в конзолата и връщаш 500."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори в браузъра http://localhost:3000/nothing. Ще видиш {\"error\":\"Няма такъв адрес\"}."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Статус",
+      "Кога тук"
+     ],
+     "rows": [
+      [
+       "201",
+       "резервацията е записана"
+      ],
+      [
+       "400",
+       "грешни данни или счупен JSON"
+      ],
+      [
+       "404",
+       "няма такъв адрес"
+      ],
+      [
+       "409",
+       "компютърът е зает"
+      ],
+      [
+       "500",
+       "неочакван проблем в сървъра"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отказване на резервация",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави маршрут DELETE /reservations/:id. Първо опитай без да гледаш решението.\nПравила: ако id не е положително цяло число, върни 400. Ако няма такава резервация, върни 404. При успех изтрий я и върни 204 без тяло.\nПодсказка: findIndex връща -1, когато не намери нищо. Помисли и как се дават номерата: след триене reservations.length + 1 може да повтори съществуващ id."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Под масива добави let nextId = 1; и в POST маршрута смени id: reservations.length + 1 с id: nextId++. После сложи новия маршрут преди middleware за 404."
+    },
+    {
+     "type": "code",
+     "text": "app.delete(\"/reservations/:id\", (req, res) => {\n  const id = Number(req.params.id);\n  if (!Number.isInteger(id) || id < 1) {\n    return res.status(400).json({ error: \"id е положително цяло число\" });\n  }\n  const index = reservations.findIndex(r => r.id === id);\n  if (index === -1) {\n    return res.status(404).json({ error: \"Няма такава резервация\" });\n  }\n  reservations.splice(index, 1);\n  res.status(204).end();\n});"
+    },
+    {
+     "type": "text",
+     "text": "req.params.id винаги е текст, затова го превръщаш с Number. splice(index, 1) маха един елемент. end() приключва отговора без тяло.\nЗа проба направи файл test-delete.js, рестартирай сървъра и го пусни."
+    },
+    {
+     "type": "code",
+     "text": "// test-delete.js\nasync function send(method, path, body) {\n  const res = await fetch(\"http://localhost:3000\" + path, {\n    method,\n    headers: { \"Content-Type\": \"application/json\" },\n    body: body && JSON.stringify(body),\n  });\n  console.log(res.status, await res.text());\n}\nasync function main() {\n  await send(\"POST\", \"/reservations\", { name: \"Ани\", pc: 5, hours: 1 });\n  await send(\"DELETE\", \"/reservations/1\");\n  await send(\"DELETE\", \"/reservations/1\");\n  await send(\"DELETE\", \"/reservations/abc\");\n}\nmain();"
+    },
+    {
+     "type": "code",
+     "text": "201 {\"id\":1,\"name\":\"Ани\",\"pc\":5,\"hours\":1}\n204 \n404 {\"error\":\"Няма такава резервация\"}\n400 {\"error\":\"id е положително цяло число\"}"
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и как се оправят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "1. Липсва return пред res.status(400). Опит: махни го в checkReservation и пусни test.js на чисто стартиран сървър. За третата заявка клиентът получава 400, но next() пак се изпълнява. Грешните данни се записват и маршрутът опитва да отговори втори път. В конзолата на сървъра излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни return. После рестартирай сървъра.\n2. Липсва app.use(express.json()) и четеш req.body без ?? {}. В Express 5 тогава req.body е undefined:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Cannot destructure property 'name' of 'req.body' as it is undefined."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави express.json() преди маршрутите. Провери и дали клиентът праща Content-Type: application/json. Без този хедър тялото не се чете.\n3. Обработчикът за грешки има три параметъра. Express го смята за обикновен middleware и грешките го подминават. Пиши и четирите: err, req, res, next, дори когато не ползваш next.\n4. Проверяваш само с !name?.trim(). Ако клиентът прати число, trim не е функция и получаваш 500 вместо 400. Първо провери с typeof."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв статус получава заявка с hours: 5?",
+       "a": "400. Числото е цяло, но е извън границите от 1 до 4."
+      },
+      {
+       "q": "Защо 409, а не 400, при зает компютър?",
+       "a": "Данните са верни. Пречи сегашното състояние на сървъра: компютърът вече е запазен."
+      },
+      {
+       "q": "Къде стои middleware за 404?",
+       "a": "След всички маршрути. Ако е преди тях, ще отговаря вместо тях."
+      },
+      {
+       "q": "Защо клиентът не получава err.stack?",
+       "a": "Там има пътища и подробности за кода. Те са за теб и остават в конзолата на сървъра."
+      },
+      {
+       "q": "Защо nextId е по-добро от length + 1?",
+       "a": "След триене дължината намалява и length + 1 може да даде вече зает номер. nextId само расте."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави GET /reservations/:id: 400 при невалиден id, 404 при липсваща резервация, 200 с резервацията при успех. В checkReservation добави и правило name да е най-много 20 знака (след trim). Пробвай с поне 4 заявки и запиши кой статус очакваш, преди да ги пуснеш."
+}

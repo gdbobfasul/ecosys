@@ -231,7 +231,7 @@
     },
     {
      "type": "code",
-     "text": "SyntaxError: await is only valid in async functions and\nthe top level bodies of modules"
+     "text": "SyntaxError: Unexpected reserved word"
     },
     {
      "type": "text",

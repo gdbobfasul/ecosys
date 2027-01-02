@@ -1,0 +1,202 @@
+{
+ "id": "programming-204-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: проверка на адреса",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всички задачи влизат в един файл practice.js. Започни с тази основа. Маршрутите пишеш на мястото на коментара.\nОсновата вече връща JSON за непознат адрес и за грешки. err.status идва от express.json(), например 400 при счупен JSON."
+    },
+    {
+     "type": "code",
+     "text": "// practice.js\nconst express = require(\"express\");\nconst { readFile } = require(\"fs/promises\");\nconst path = require(\"path\");\nconst app = express();\napp.use(express.json());\n\n// ТУК: маршрутите от задачите\n\napp.use((req, res) => res.status(404).json({ error: \"Няма такъв адрес\" }));\napp.use((err, req, res, next) => {\n  const status = err.status ?? 500;\n  if (status >= 500) console.error(err);\n  const error = status >= 500 ? \"Вътрешна грешка\" : \"Невалидна заявка\";\n  res.status(status).json({ error });\n});\napp.listen(3000, () => console.log(\"http://localhost:3000\"));"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. GET /square/:n връща квадрата на цяло число, например {\"result\":49} за 7. При abc или 2.5 върни 400.\nПодсказка: Number() и после Number.isInteger()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Имаш масив с двама курсисти: Ани (id 1) и Боби (id 2). GET /students/:id връща курсиста. При невалиден id върни 400, при липсващ 404.\nПодсказка: find връща undefined, когато няма съвпадение."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. GET /divide?a=10&b=4 връща {\"result\":2.5}. Ако a или b липсва, е празно или не е число, върни 400. При b равно на 0 също върни 400.\nПодсказка: стойностите в req.query тук са текст. Number(\"\") дава 0, затова провери и за празен текст."
+    },
+    {
+     "type": "text",
+     "text": "След всяка задача рестартирай сървъра с Ctrl+C и node practice.js. GET заявките можеш да пробваш направо в браузъра."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// Задача 1\napp.get(\"/square/:n\", (req, res) => {\n  const n = Number(req.params.n);\n  if (!Number.isInteger(n)) {\n    return res.status(400).json({ error: \"n е цяло число\" });\n  }\n  res.json({ result: n * n });\n});"
+    },
+    {
+     "type": "text",
+     "text": "Number(\"abc\") дава NaN, а NaN не е цяло число. 2.5 също не минава. /square/7 връща {\"result\":49}, а /square/abc връща {\"error\":\"n е цяло число\"} със статус 400."
+    },
+    {
+     "type": "code",
+     "text": "// Задача 2\nconst students = [{ id: 1, name: \"Ани\" }, { id: 2, name: \"Боби\" }];\n\napp.get(\"/students/:id\", (req, res) => {\n  const id = Number(req.params.id);\n  if (!Number.isInteger(id) || id < 1) {\n    return res.status(400).json({ error: \"Невалиден id\" });\n  }\n  const student = students.find(s => s.id === id);\n  if (!student) return res.status(404).json({ error: \"Няма такъв курсист\" });\n  res.json(student);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Редът е важен: първо дали id изобщо е смислен, после дали го има. /students/2 връща Боби, /students/9 дава 404, /students/x дава 400."
+    },
+    {
+     "type": "code",
+     "text": "// Задача 3\nfunction isNumber(s) {\n  return typeof s === \"string\" && s.trim() !== \"\" && Number.isFinite(Number(s));\n}\n\napp.get(\"/divide\", (req, res) => {\n  const { a, b } = req.query;\n  if (!isNumber(a) || !isNumber(b)) {\n    return res.status(400).json({ error: \"a и b са числа\" });\n  }\n  if (Number(b) === 0) return res.status(400).json({ error: \"Не се дели на 0\" });\n  res.json({ result: Number(a) / Number(b) });\n});"
+    },
+    {
+     "type": "text",
+     "text": "isNumber отхвърля липсваща стойност, празен текст и думи. Number.isFinite спира NaN и Infinity. Проверката за 0 е отделна, за да получи клиентът точно съобщение.\n/divide?a=10&b=4 дава {\"result\":2.5}. /divide?a=10&b=0 и /divide?a=&b=2 дават 400."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: проверка на тялото и файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За тези задачи ти трябват POST заявки. Направи файл ask.js и сменяй редовете в main(). Пускаш го с node ask.js, докато сървърът работи в друг терминал."
+    },
+    {
+     "type": "code",
+     "text": "// ask.js\nasync function send(method, path, body) {\n  const res = await fetch(\"http://localhost:3000\" + path, {\n    method,\n    headers: { \"Content-Type\": \"application/json\" },\n    body: body && JSON.stringify(body),\n  });\n  console.log(res.status, await res.text());\n}\nasync function main() {\n  await send(\"POST\", \"/pets\", { name: \"Рекс\", type: \"куче\", age: 3 });\n}\nmain();"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. POST /pets приема name (непразен текст), type (куче, котка или риба) и age (цяло число от 0 до 40). Върни всички грешки наведнъж. При успех върни 201 и записа с id.\nПодсказка: includes проверява дали стойност е в масив."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. POST /signup приема username (от 3 до 12 знака) и password (поне 8 знака). Заето име дава 409, а Maria и maria са едно и също име. Паролата не се връща в отговора.\nПодсказка: trim() и toLowerCase() преди сравнението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. GET /quote чете файла quote.txt и връща {\"quote\":\"…\"}. Ако файлът липсва, върни 404. Друга грешка подай към обработчика.\nПодсказка: async, try/catch, err.code === \"ENOENT\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. POST /orders приема items: непразен масив. Всеки елемент има product (непразен текст) и qty (цяло число от 1 до 20). Грешките казват кой елемент е проблемен. При успех върни общия брой.\nПодсказка: Array.isArray, forEach с индекс и reduce."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// Задача 4\nconst pets = [];\napp.post(\"/pets\", (req, res) => {\n  const { name, type, age } = req.body ?? {};\n  const errors = [];\n  if (typeof name !== \"string\" || !name.trim()) errors.push(\"name е задължително\");\n  if (![\"куче\", \"котка\", \"риба\"].includes(type)) errors.push(\"type е куче, котка или риба\");\n  if (!Number.isInteger(age) || age < 0 || age > 40) errors.push(\"age е от 0 до 40\");\n  if (errors.length) return res.status(400).json({ errors });\n  const pet = { id: pets.length + 1, name: name.trim(), type, age };\n  pets.push(pet);\n  res.status(201).json(pet);\n});"
+    },
+    {
+     "type": "text",
+     "text": "includes приема само трите позволени думи. Проверката age < 0 пуска 0, защото бебе животно е на 0 години. Заявката от ask.js връща 201 и {\"id\":1,\"name\":\"Рекс\",\"type\":\"куче\",\"age\":3}."
+    },
+    {
+     "type": "code",
+     "text": "// Задача 5\nconst users = [];\napp.post(\"/signup\", (req, res) => {\n  const { username, password } = req.body ?? {};\n  const name = typeof username === \"string\" ? username.trim().toLowerCase() : \"\";\n  const errors = [];\n  if (name.length < 3 || name.length > 12) errors.push(\"username е от 3 до 12 знака\");\n  if (typeof password !== \"string\" || password.length < 8) errors.push(\"password е поне 8 знака\");\n  if (errors.length) return res.status(400).json({ errors });\n  if (users.some(u => u.username === name)) return res.status(409).json({ error: \"Името е заето\" });\n  users.push({ username: name, password });\n  res.status(201).json({ username: name });\n});"
+    },
+    {
+     "type": "text",
+     "text": "Името се изчиства веднъж и после се ползва навсякъде. Тук паролата стои в паметта само за упражнението. В истинско приложение се пази хеш, никога самата парола."
+    },
+    {
+     "type": "code",
+     "text": "// Задача 6\napp.get(\"/quote\", async (req, res, next) => {\n  try {\n    const text = await readFile(path.join(__dirname, \"quote.txt\"), \"utf8\");\n    res.json({ quote: text.trim() });\n  } catch (err) {\n    if (err.code === \"ENOENT\") return res.status(404).json({ error: \"Няма цитат\" });\n    next(err);\n  }\n});"
+    },
+    {
+     "type": "text",
+     "text": "Без quote.txt получаваш 404. Създай файла с един ред текст и същият адрес връща 200. Не е нужен рестарт, защото файлът се чете при всяка заявка."
+    },
+    {
+     "type": "code",
+     "text": "// Задача 7\napp.post(\"/orders\", (req, res) => {\n  const { items } = req.body ?? {};\n  if (!Array.isArray(items) || items.length === 0) {\n    return res.status(400).json({ errors: [\"items е непразен масив\"] });\n  }\n  const errors = [];\n  items.forEach((item, i) => {\n    const { product, qty } = item ?? {};\n    if (typeof product !== \"string\" || !product.trim()) errors.push(`items[${i}]: липсва product`);\n    if (!Number.isInteger(qty) || qty < 1 || qty > 20) errors.push(`items[${i}]: qty е от 1 до 20`);\n  });\n  if (errors.length) return res.status(400).json({ errors });\n  const total = items.reduce((sum, item) => sum + item.qty, 0);\n  res.status(201).json({ total });\n});"
+    },
+    {
+     "type": "text",
+     "text": "Първо проверяваш дали items е масив, иначе forEach ще гръмне. item ?? {} пази от null в масива. За [{product:\"чай\",qty:2},{product:\"сок\",qty:3}] отговорът е {\"total\":5}."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: проверки и грешки",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Проблем",
+      "Статус"
+     ],
+     "rows": [
+      [
+       "грешни или липсващи данни",
+       "400"
+      ],
+      [
+       "няма такъв запис или адрес",
+       "404"
+      ],
+      [
+       "конфликт със записаното",
+       "409"
+      ],
+      [
+       "неочаквана грешка в сървъра",
+       "500"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Добрата проверка върви в един ред: тип, после съдържание и граници, накрая сравнение със записаните данни. Преди да отвориш отговорите, кажи своя на глас."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво дава Number(\"\") и защо е важно?",
+       "a": "Дава 0. Празна стойност може да мине за число, затова провери първо дали текстът не е празен."
+      },
+      {
+       "q": "Защо \"5\" не минава Number.isInteger?",
+       "a": "Number.isInteger не превръща текст в число. \"5\" е текст и резултатът е false."
+      },
+      {
+       "q": "Какъв тип е req.params.id?",
+       "a": "Текст. Превърни го с Number, преди да сравняваш с числов id чрез ===."
+      },
+      {
+       "q": "Заявка за /students/50, а такъв курсист няма. Кой статус?",
+       "a": "404. Адресът и id са смислени, но записът липсва."
+      },
+      {
+       "q": "Какво прави next(err)?",
+       "a": "Прескача обикновените middleware и подава грешката към обработчика с четири параметъра."
+      },
+      {
+       "q": "Защо проверяваш с Array.isArray преди forEach?",
+       "a": "Ако клиентът прати текст или число, forEach не съществува. Ще получиш 500 вместо ясен 400."
+      },
+      {
+       "q": "Защо в задача 6 не връщаш err.message на клиента?",
+       "a": "Съобщението може да съдържа пътища до файлове. Записваш го в конзолата, а клиентът получава общ текст."
+      },
+      {
+       "q": "Достатъчна ли е проверката във формата на страницата?",
+       "a": "Не. Заявка може да се прати и без страницата, например с ask.js. Сървърът винаги проверява."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави POST /temperatures. Тялото е { values: [...] }: масив с от 1 до 7 числа, всяко от -50 до 60. При грешка върни 400 и посочи кой елемент не е наред. При успех върни средната стойност като { average }. Пробвай с празен масив, с текст вместо число, с 8 числа и с верни данни."
+}

@@ -1,0 +1,194 @@
+{
+ "id": "programming-203-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: заглавка, брояч, ремонт",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи в папка, в която Express вече е инсталиран. Всяка задача е в отделен файл: s1.js, s2.js и така нататък. Преди нов сървър спри стария с Ctrl+C, защото всички ползват порт 3000.\nЗаявките пращай от втори терминал. В PowerShell пиши curl.exe. В Linux и macOS пиши curl. Опцията -i показва кода и заглавките на отговора. Ако кирилицата излиза като странни знаци в Windows, първо изпълни chcp 65001.\nОпитай всяка задача, преди да отвориш решението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Заглавка на клуба\nВсеки отговор на сървъра трябва да носи заглавка X-Club със стойност Pixel. Направи маршрут GET /hello, който връща Здравей.\nПодсказка: res.set('Име', 'стойност') добавя заглавка. Сложи го в app.use и не забравяй да продължиш веригата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Брояч на заявките\nБрой всички заявки към сървъра. GET /stats връща { total: брой }. GET /hello връща Здравей. Заявката към /stats също се брои.\nПодсказка: променлива извън функциите живее, докато сървърът работи."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Режим „ремонт“\nАко променливата на средата MAINTENANCE е on, всички адреси връщат код 503 и { error: 'Ремонт' }. Изключение е GET /status, който винаги връща { up: true }. Добави и маршрут GET /games, който връща масив с две игри.\nПодсказка: process.env.MAINTENANCE чете променливата, а req.path дава адреса без частта след въпросителния знак."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3 с обяснение",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// s1.js\nconst express = require('express');\nconst app = express();\napp.use((req, res, next) => {\n  res.set('X-Club', 'Pixel');\n  next();\n});\napp.get('/hello', (req, res) => res.send('Здравей'));\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "Провери с curl.exe -i http://localhost:3000/hello. Сред редовете на отговора има X-Club: Pixel, а най-долу е Здравей.\nres.set само подготвя заглавката. Отговорът тръгва по-късно, от маршрута. Затова трябва next()."
+    },
+    {
+     "type": "code",
+     "text": "// s2.js\nconst express = require('express');\nconst app = express();\nlet total = 0;\napp.use((req, res, next) => {\n  total++;\n  next();\n});\napp.get('/hello', (req, res) => res.send('Здравей'));\napp.get('/stats', (req, res) => res.json({ total }));\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "Извикай с curl.exe два пъти /hello и веднъж /stats. Последният отговор е {\"total\":3}.\nlet total стои извън функцията. Ако беше вътре, всяка заявка щеше да започва от 0. { total } е кратък запис на { total: total }."
+    },
+    {
+     "type": "code",
+     "text": "// s3.js\nconst express = require('express');\nconst app = express();\napp.use((req, res, next) => {\n  if (process.env.MAINTENANCE === 'on' && req.path !== '/status') {\n    return res.status(503).json({ error: 'Ремонт' });\n  }\n  next();\n});\napp.get('/status', (req, res) => res.json({ up: true }));\napp.get('/games', (req, res) => res.json(['шах', 'дама']));\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "code",
+     "text": "PowerShell:  $env:MAINTENANCE=\"on\"; node s3.js\ncmd:         set MAINTENANCE=on   после   node s3.js\nLinux/macOS: MAINTENANCE=on node s3.js"
+    },
+    {
+     "type": "text",
+     "text": "С режим on адресът /games връща HTTP/1.1 503 Service Unavailable и {\"error\":\"Ремонт\"}. Адресът /status връща {\"up\":true}.\nУсловието има две части, свързани с &&. Отказът се праща само ако и двете са верни. В PowerShell изключваш режима с Remove-Item Env:MAINTENANCE и рестартираш сървъра."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: проверки и ред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Търсене на играч\nИмаш масив с играчи: 1 е Мира, 2 е Алекс. Маршрутът GET /players/:id връща играча. Направи два middleware. checkId връща 400 и { error: 'Невалиден номер' }, ако id не е цяло положително число. findPlayer връща 404 и { error: 'Няма такъв играч' }, ако номерът го няма в масива.\nПодсказка: Number(), Number.isInteger() и find(). Намереният играч може да пътува в req.player."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Език на поздрава\nGET /greet връща Здравей. GET /greet?lang=en връща Hello. Всяка друга стойност на lang дава български. Езикът се определя в middleware и се записва в req.lang.\nПодсказка: стойността след въпросителния знак е в req.query.lang."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Собствен отговор за непознат адрес\nНаправи GET /about, който връща Клуб Pixel. Всеки друг адрес трябва да получава код 404 и JSON с две полета: error със стойност 'Няма такъв адрес' и path с поискания път.\nПодсказка: middleware без next(), който изпраща отговор. Помисли къде да стои в файла."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Проверка по списък от полета\nНаправи функция requireFields, на която подаваш имена на полета: requireFields('name', 'age'). Тя връща middleware. Ако някое поле липсва или е празен низ, отговорът е 400 и { missing: [имената] }. Иначе маршрутът POST /signup връща 201 и { ok: true }.\nПодсказка: стрелкова функция, която връща друга стрелкова функция. ...names събира аргументите в масив, а filter() оставя липсващите."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–7 с обяснение",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// s4.js\nconst express = require('express');\nconst app = express();\nconst players = [{ id: 1, name: 'Мира' }, { id: 2, name: 'Алекс' }];\nconst checkId = (req, res, next) => {\n  const id = Number(req.params.id);\n  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Невалиден номер' });\n  next();\n};\nconst findPlayer = (req, res, next) => {\n  req.player = players.find((p) => p.id === Number(req.params.id));\n  if (!req.player) return res.status(404).json({ error: 'Няма такъв играч' });\n  next();\n};\napp.get('/players/:id', checkId, findPlayer, (req, res) => res.json(req.player));\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "/players/2 връща {\"id\":2,\"name\":\"Алекс\"}. /players/abc дава 400, а /players/9 дава 404.\nreq.params.id е низ, затова го превръщаме в число. Number('abc') е NaN и не е цяло число. find връща undefined, когато няма съвпадение. Маршрутът се изпълнява само след двете проверки."
+    },
+    {
+     "type": "code",
+     "text": "// s5.js\nconst express = require('express');\nconst app = express();\napp.use((req, res, next) => {\n  req.lang = req.query.lang === 'en' ? 'en' : 'bg';\n  next();\n});\napp.get('/greet', (req, res) => res.send(req.lang === 'en' ? 'Hello' : 'Здравей'));\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "/greet?lang=en връща Hello. /greet и /greet?lang=fr връщат Здравей. Тернарният оператор пуска само 'en', всичко друго става 'bg'."
+    },
+    {
+     "type": "code",
+     "text": "// s6.js\nconst express = require('express');\nconst app = express();\napp.get('/about', (req, res) => res.send('Клуб Pixel'));\napp.use((req, res) => {\n  res.status(404).json({ error: 'Няма такъв адрес', path: req.path });\n});\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "text",
+     "text": "/abc връща {\"error\":\"Няма такъв адрес\",\"path\":\"/abc\"}. Функцията стои след маршрутите. До нея стигат само заявките, на които никой не е отговорил. Ако я преместиш най-отгоре, и /about ще дава 404."
+    },
+    {
+     "type": "code",
+     "text": "// s7.js\nconst express = require('express');\nconst app = express();\napp.use(express.json());\nconst requireFields = (...names) => (req, res, next) => {\n  const body = req.body || {};\n  const missing = names.filter((n) => body[n] === undefined || body[n] === '');\n  if (missing.length > 0) return res.status(400).json({ missing });\n  next();\n};\napp.post('/signup', requireFields('name', 'age'), (req, res) => {\n  res.status(201).json({ ok: true });\n});\napp.listen(3000, () => console.log('Слушам на 3000'));"
+    },
+    {
+     "type": "code",
+     "text": "// t7.js : пусни с node t7.js, докато s7.js работи\nasync function send(body) {\n  const res = await fetch('http://localhost:3000/signup', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(body)\n  });\n  console.log(res.status, await res.text());\n}\nasync function main() {\n  await send({ name: 'Ники', age: 12 });\n  await send({ name: 'Ники' });\n  await send({});\n}\nmain();"
+    },
+    {
+     "type": "code",
+     "text": "201 {\"ok\":true}\n400 {\"missing\":[\"age\"]}\n400 {\"missing\":[\"name\",\"age\"]}"
+    },
+    {
+     "type": "text",
+     "text": "requireFields('name', 'age') се изпълнява веднъж, при създаването на маршрута. Върнатата функция се изпълнява при всяка заявка и помни names. Така една проверка служи за различни маршрути с различни полета."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на веригата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после отвори отговора. Ако някой въпрос те затрудни, пусни пак съответния файл и промени по едно нещо.\nТри неща да запомниш. Всяка функция във веригата вика next() или отговаря. Редът в кода е редът на изпълнение. Данните между функциите пътуват върху req."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Искаш",
+      "Къде го слагаш"
+     ],
+     "rows": [
+      [
+       "Действие за всяка заявка",
+       "app.use над маршрутите"
+      ],
+      [
+       "Проверка за един маршрут",
+       "в самия маршрут, преди обработката"
+      ],
+      [
+       "Четене на JSON тяло",
+       "express.json() над маршрутите"
+      ],
+      [
+       "Отговор за непознат адрес",
+       "app.use след всички маршрути"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В задача 1 махаш next(). Какво вижда клиентът на /hello?",
+       "a": "Нищо. Заявката чака, защото няма отговор и веригата не продължава."
+      },
+      {
+       "q": "Защо в задача 2 total е извън функцията?",
+       "a": "За да пази стойността си между заявките. Вътре щеше да се създава наново всеки път."
+      },
+      {
+       "q": "В задача 3 MAINTENANCE не е зададена. Какво връща /games?",
+       "a": "Списъка с игрите. Стойността е undefined, тя не е равна на 'on' и се вика next()."
+      },
+      {
+       "q": "Какъв код връща /players/0 в задача 4?",
+       "a": "400. Нулата е цяло число, но е по-малка от 1."
+      },
+      {
+       "q": "Защо функцията за 404 няма нужда от next()?",
+       "a": "Тя винаги изпраща отговор. Веригата свършва при нея."
+      },
+      {
+       "q": "Какво връща requireFields('name') като резултат?",
+       "a": "Функция с параметри req, res и next, тоест middleware. Тя помни масива ['name']."
+      },
+      {
+       "q": "Ключът за админ се проверява с req.get('x-key') === process.env.ADMIN_KEY. Какво става, ако ADMIN_KEY не е зададен и заявката няма x-key?",
+       "a": "И двете страни са undefined, затова сравнението е вярно и всеки минава. Поправка: първо провери дали ADMIN_KEY има стойност, например process.env.ADMIN_KEY && req.get('x-key') === process.env.ADMIN_KEY."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи movies.js с масив от филми. Добави: дневник, който печата метода и адреса; GET /movies; POST /movies, пазен от middleware, който изисква непразен низ title; накрая отговор 404 в JSON за непознат адрес. Провери четири случая: списъка, добавяне с title, добавяне без title и заявка към /abc."
+}
