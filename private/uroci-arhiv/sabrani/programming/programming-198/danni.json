@@ -1,0 +1,66 @@
+{
+ "id": "programming-198",
+ "title": "Node.js: файлове и асинхронност",
+ "course": "programming",
+ "words": 945,
+ "why": "",
+ "sources": [
+  {
+   "title": "JavaScript Asynchronous Event Loop",
+   "url": "https://www.w3schools.com/js/js_async_event_loop.asp",
+   "used": true
+  },
+  {
+   "title": "Writing files with Node.js | Node.js Learn",
+   "url": "https://nodejs.org/learn/manipulating-files/writing-files-with-nodejs",
+   "used": true
+  },
+  {
+   "title": "Node.js fsPromises.writeFile() Method - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/node-js-fspromises-writefile-method/",
+   "used": true
+  },
+  {
+   "title": "await Promise.reject or throw error to bail out?",
+   "url": "https://stackoverflow.com/questions/50575613/await-promise-reject-or-throw-error-to-bail-out",
+   "used": true
+  },
+  {
+   "title": "JavaScript Event Loop Explained: A Beginner's Guide With Examples - DEV Community",
+   "url": "https://dev.to/buildwithgagan/javascript-event-loop-explained-a-beginners-guide-with-examples-4kae",
+   "used": true
+  },
+  {
+   "title": "Event Loop in JavaScript - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/javascript/what-is-an-event-loop-in-javascript/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "conveyor-belt",
+   "caption": "Лента, която движи предмети паралелно, илюстрирайки едновременното изпълнение на задачи.",
+   "search": "Conveyor belt",
+   "by": "NipponBill",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sushi_conyeyor_chain_3.jpg"
+  },
+  {
+   "id": "traffic-light",
+   "caption": "Светофор, който регулира потока, подобно на това как асинхронността управлява изпълнението.",
+   "search": "Traffic light",
+   "by": "Raybellrich",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Heart_shaped_traffic_signal_in_the_Indian_State_of_Tamil_Nadu.jpg"
+  },
+  {
+   "id": "hourglass",
+   "caption": "Пясъчен часовник, символизиращ очакването за завършване на асинхронна операция.",
+   "search": "Hourglass",
+   "by": "Armin Kübelbeck",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Budapest_timewheel_02.jpg"
+  }
+ ],
+ "sentences": []
+}

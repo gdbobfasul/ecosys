@@ -1,0 +1,66 @@
+{
+ "id": "programming-203",
+ "title": "Express: middleware",
+ "course": "programming",
+ "words": 1096,
+ "why": "",
+ "sources": [
+  {
+   "title": "Node.js Middleware Concept",
+   "url": "https://www.w3schools.com/nodejs/nodejs_middleware.asp",
+   "used": true
+  },
+  {
+   "title": "Using middleware · Express.js",
+   "url": "https://expressjs.com/en/guide/using-middleware/",
+   "used": true
+  },
+  {
+   "title": "Middleware",
+   "url": "https://en.wikipedia.org/wiki/Middleware",
+   "used": false
+  },
+  {
+   "title": "What is Middleware in Express.js ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/what-is-middleware-in-express-js/",
+   "used": true
+  },
+  {
+   "title": "What is next() in NodeJs?",
+   "url": "https://stackoverflow.com/questions/53137851/what-is-next-in-nodejs",
+   "used": true
+  },
+  {
+   "title": "Middleware in Express - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/middleware-in-express-js/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "conveyor-belt",
+   "caption": "Конвейерна лента, която пренася обекти последователно през различни етапи на обработка, подобно на middleware.",
+   "search": "Conveyor belt",
+   "by": "Clem Rutter, Rochester Kent",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Yo!_Sushi_conveyor_belt_restaurant_viewed_from_above,_Bluewater_Shopping_Centre,_19_December_2007.jpg"
+  },
+  {
+   "id": "water-purifier",
+   "caption": "Уред за пречистване на вода, който филтрира примесите преди да стигне до крайния потребител, като middleware филтрира заявките.",
+   "search": "Water purifier",
+   "by": "US Environmental Protection Agency",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Rapid_sand_filter_EPA.jpg"
+  },
+  {
+   "id": "security-gate",
+   "caption": "Безопасен контролен пункт, който проверява входните данни преди да позволи преминаването, подобно на автентикационен middleware.",
+   "search": "Security gate",
+   "by": "Edward",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Security_spikes_1.jpg"
+  }
+ ],
+ "sentences": []
+}

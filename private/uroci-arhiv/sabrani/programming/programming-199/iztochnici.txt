@@ -1,0 +1,6 @@
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ What Do Client-Side and Server-Side Mean? | Client Side vs. Server Side  https://www.cloudflare.com/learning/serverless/glossary/client-side-vs-server-side/
+- Difference between Server Side Scripting and Client Side Scripting - GeeksforGeeks  https://www.geeksforgeeks.org/html/difference-between-server-side-scripting-and-client-side-scripting/
++ HTTP  https://en.wikipedia.org/wiki/HTTP
++ Client Side vs. Server Side: Key Differences Explained | Toptal®  https://www.toptal.com/developers/front-end/client-side-vs-server-side-pre-rendering
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

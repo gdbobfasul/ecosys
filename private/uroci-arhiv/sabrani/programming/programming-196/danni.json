@@ -1,0 +1,66 @@
+{
+ "id": "programming-196",
+ "title": "Какво е Node.js",
+ "course": "programming",
+ "words": 1110,
+ "why": "",
+ "sources": [
+  {
+   "title": "How the Node.js Event Loop Works",
+   "url": "https://www.freecodecamp.org/news/how-the-nodejs-event-loop-works/",
+   "used": true
+  },
+  {
+   "title": "The Node.js Event Loop | Node.js Learn",
+   "url": "https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick",
+   "used": true
+  },
+  {
+   "title": "What are the functional differences between NW.js, Brackets-Shell and Electron?",
+   "url": "https://stackoverflow.com/questions/23731517/what-are-the-functional-differences-between-nw-js-brackets-shell-and-electron",
+   "used": false
+  },
+  {
+   "title": "JavaScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/JavaScript",
+   "used": true
+  },
+  {
+   "title": "Node.js",
+   "url": "https://en.wikipedia.org/wiki/Node.js",
+   "used": true
+  },
+  {
+   "title": "Differences between Node.js and the Browser | Node.js Learn",
+   "url": "https://nodejs.org/learn/getting-started/differences-between-nodejs-and-the-browser",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "water-pipe",
+   "caption": "Водопроводна тръба, която показва непрекъснат поток на данни, подобно на асинхронната обработка в Node.js.",
+   "search": "Water pipe",
+   "by": "Bidgee",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Concrete_water_pipe.jpg"
+  },
+  {
+   "id": "traffic-light",
+   "caption": "Светофар, който регулира потока на движението, аналогично на управляването на задачи в едновремението.",
+   "search": "Traffic light",
+   "by": "Unisouth",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Modern_British_LED_Traffic_Light.jpg"
+  },
+  {
+   "id": "conveyor-belt",
+   "caption": "Лента за пренос в склад, илюстрираща последователното и едновременно обработване на обекти.",
+   "search": "Conveyor belt",
+   "by": "NipponBill",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Sushi_conyeyor_chain_1.jpg"
+  }
+ ],
+ "sentences": []
+}

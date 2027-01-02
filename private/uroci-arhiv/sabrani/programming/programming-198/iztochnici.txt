@@ -1,0 +1,6 @@
++ JavaScript Asynchronous Event Loop  https://www.w3schools.com/js/js_async_event_loop.asp
++ Writing files with Node.js | Node.js Learn  https://nodejs.org/learn/manipulating-files/writing-files-with-nodejs
++ Node.js fsPromises.writeFile() Method - GeeksforGeeks  https://www.geeksforgeeks.org/node-js/node-js-fspromises-writefile-method/
++ await Promise.reject or throw error to bail out?  https://stackoverflow.com/questions/50575613/await-promise-reject-or-throw-error-to-bail-out
++ JavaScript Event Loop Explained: A Beginner's Guide With Examples - DEV Community  https://dev.to/buildwithgagan/javascript-event-loop-explained-a-beginners-guide-with-examples-4kae
++ Event Loop in JavaScript - GeeksforGeeks  https://www.geeksforgeeks.org/javascript/what-is-an-event-loop-in-javascript/

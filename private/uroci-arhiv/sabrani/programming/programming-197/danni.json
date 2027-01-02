@@ -1,0 +1,74 @@
+{
+ "id": "programming-197",
+ "title": "Node.js: модули и npm",
+ "course": "programming",
+ "words": 754,
+ "why": "",
+ "sources": [
+  {
+   "title": "What is the purpose of the 'node_modules' folder ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/what-is-the-purpose-of-the-node_modules-folder/",
+   "used": true
+  },
+  {
+   "title": "JavaScript Guide - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+   "used": false
+  },
+  {
+   "title": "package.json | npm Docs",
+   "url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-json/?v=true",
+   "used": true
+  },
+  {
+   "title": "What Is the Purpose of 'node_modules' Folder? | CodeForGeek",
+   "url": "https://codeforgeek.com/what-is-the-purpose-of-node-modules-folder/",
+   "used": true
+  },
+  {
+   "title": "What is the Node_modules Folder in NPM",
+   "url": "https://www.luisllamas.es/en/what-is-npm-node-modules-folder/",
+   "used": true
+  },
+  {
+   "title": "NodeJS require a global module/package",
+   "url": "https://stackoverflow.com/questions/15636367/nodejs-require-a-global-module-package",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "bookshelf",
+   "caption": "Полица с книги, където всяка книга е отделен модул, а цялата полица е проектът.",
+   "search": "Bookshelf",
+   "by": "Raysonho @ Open Grid Scheduler / Grid Engine",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:SteacieLibrary6.jpg"
+  },
+  {
+   "id": "toolbox",
+   "caption": "Кутия с инструменти, в която всеки инструмент (модул) се използва само когато е необходим.",
+   "search": "Toolbox",
+   "by": "Museokeskus Vapriikki",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ty%C3%B6kalulaatikko,_joka_on_ollut_ty%C3%B6ntekij%C3%A4n_matkassa_turbiinien_ja_puuhiomakoneiden_asennusteht%C3%A4viss%C3%A4_1950-luvulla._Tampellan_konepaja,_Tampere._Tampereen_museot._Kuva_Reetta_Tervakangas,_Vapriikin_kuva-arkisto._(16431673676).jpg"
+  },
+  {
+   "id": "puzzle",
+   "caption": "Сглобяема пъзел, където отделните части (модули) се комбинират за да образуват цялостно приложение.",
+   "search": "Jigsaw puzzle",
+   "by": "Charles Hamm",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Close_up_of_Hand_Cut_Jigsaw_Puzzle.JPG"
+  },
+  {
+   "id": "building-bricks",
+   "caption": "Строителни тухли, които са стандартните единици за изграждане на по-сложни структури (модули).",
+   "search": "Building brick",
+   "by": "Arne Hückelheim",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:LegoSpritzgussDetail1.JPG"
+  }
+ ],
+ "sentences": []
+}

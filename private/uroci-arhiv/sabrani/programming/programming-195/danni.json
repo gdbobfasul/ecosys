@@ -1,0 +1,50 @@
+{
+ "id": "programming-195",
+ "title": "PHP: практикум „Книга за гости“",
+ "course": "programming_m3",
+ "words": 1092,
+ "why": "",
+ "sources": [
+  {
+   "title": "<form> HTML form element - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+   "used": true
+  },
+  {
+   "title": "How to prevent XSS with HTML/PHP ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/how-to-prevent-xss-with-html-php/",
+   "used": true
+  },
+  {
+   "title": "PHP htmlspecialchars(): Escape HTML and Prevent XSS | Coddy",
+   "url": "https://coddy.tech/docs/php/htmlspecialchars",
+   "used": true
+  },
+  {
+   "title": "PHP",
+   "url": "https://en.wikipedia.org/wiki/PHP",
+   "used": false
+  },
+  {
+   "title": "PHP",
+   "url": "https://bg.wikipedia.org/wiki/PHP",
+   "used": true
+  },
+  {
+   "title": "form HTML attribute - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/form",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "wax-seal",
+   "caption": "Восъчна печатка, която се използва за автентификация и защита на съдържанието, подобно на проверката на входа.",
+   "search": "Wax seal",
+   "by": "Ealdgyth",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Britishmuseuminchaffreyabbeyseal.jpg"
+  }
+ ],
+ "sentences": []
+}

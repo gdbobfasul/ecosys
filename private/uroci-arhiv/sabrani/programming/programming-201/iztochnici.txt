@@ -1,0 +1,6 @@
+- HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ API Parameters: Path, Query, Header and Body Explained  https://treblle.com/blog/api-parameters-query-path-header-body
++ Routing · Express.js 4.x  https://expressjs.com/en/4x/guide/routing/
++ Path vs Query Parameters in REST APIs | QA Decoded  https://qadecoded.com/topics/path-vs-query-parameters
+- Safe (HTTP Methods) - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP
++ Basic routing · Express.js  https://expressjs.com/en/starter/basic-routing/

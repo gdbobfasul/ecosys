@@ -1,0 +1,66 @@
+{
+ "id": "programming-199",
+ "title": "Node.js: собствен HTTP сървър",
+ "course": "programming",
+ "words": 1103,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "What Do Client-Side and Server-Side Mean? | Client Side vs. Server Side",
+   "url": "https://www.cloudflare.com/learning/serverless/glossary/client-side-vs-server-side/",
+   "used": true
+  },
+  {
+   "title": "Difference between Server Side Scripting and Client Side Scripting - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/html/difference-between-server-side-scripting-and-client-side-scripting/",
+   "used": false
+  },
+  {
+   "title": "HTTP",
+   "url": "https://en.wikipedia.org/wiki/HTTP",
+   "used": true
+  },
+  {
+   "title": "Client Side vs. Server Side: Key Differences Explained | Toptal®",
+   "url": "https://www.toptal.com/developers/front-end/client-side-vs-server-side-pre-rendering",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "reception-desk",
+   "caption": "Репешън бюрото действа като сървър, който приема заявки и предоставя информация или услуги.",
+   "search": "Reception desk",
+   "by": "Evan Bench from paris, france",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Receptionists.jpg"
+  },
+  {
+   "id": "postbox",
+   "caption": "Кутията за поща символизира входящите HTTP заявки, които сървърът трябва да обработи.",
+   "search": "Postbox",
+   "by": "Simone Ramella , crop by Luigi Chiesa",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cassetta_posta_italiana.jpg"
+  },
+  {
+   "id": "switchboard",
+   "caption": "Телефонният комутатор показва как се маршрутизират различните заявки към правилните ресурси.",
+   "search": "Switchboard",
+   "by": "Asahi Shimbun",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:KDD_telephone_exchange_in_1960s.jpg"
+  }
+ ],
+ "sentences": []
+}

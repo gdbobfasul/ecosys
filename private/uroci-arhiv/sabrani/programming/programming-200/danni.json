@@ -1,0 +1,58 @@
+{
+ "id": "programming-200",
+ "title": "Express: първи сървър",
+ "course": "programming",
+ "words": 988,
+ "why": "",
+ "sources": [
+  {
+   "title": "Node.js Express.js",
+   "url": "https://www.w3schools.com/nodejs/nodejs_express.asp",
+   "used": true
+  },
+  {
+   "title": "Web server",
+   "url": "https://en.wikipedia.org/wiki/Web_server",
+   "used": false
+  },
+  {
+   "title": "Difference Between Web server and Application server - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/computer-networks/difference-between-web-server-and-application-server/",
+   "used": false
+  },
+  {
+   "title": "Web Server vs HTTP Server: What's the Difference? - Hostingseekers",
+   "url": "https://www.hostingseekers.com/blog/web-stories/web-server-vs-http-server-whats-the-difference/",
+   "used": false
+  },
+  {
+   "title": "Node.js",
+   "url": "https://en.wikipedia.org/wiki/Node.js",
+   "used": true
+  },
+  {
+   "title": "Express.js Installation and First Application - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/steps-to-create-an-express-js-application/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "switchboard",
+   "caption": "Телефонният комутатор маршрутизира повикванията, подобно на това как Express насочва URL-ите към различни функции.",
+   "search": "Switchboard",
+   "by": "Seattle Municipal Archives from Seattle, WA",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Telephone_operators,_1952.jpg"
+  },
+  {
+   "id": "parcel",
+   "caption": "Пакетът съдържа конкретни данни, които трябва да бъдат доставени, както HTTP отговорът връща съдържание.",
+   "search": "Parcel",
+   "by": "Robert Boyle, 1627-1691",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Sceptical_chymist_1661_Boyle_Title_page_AQ18_(3).jpg"
+  }
+ ],
+ "sentences": []
+}

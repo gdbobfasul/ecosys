@@ -1,0 +1,66 @@
+{
+ "id": "programming-201",
+ "title": "Express: маршрути и параметри",
+ "course": "programming",
+ "words": 1186,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": false
+  },
+  {
+   "title": "API Parameters: Path, Query, Header and Body Explained",
+   "url": "https://treblle.com/blog/api-parameters-query-path-header-body",
+   "used": true
+  },
+  {
+   "title": "Routing · Express.js 4.x",
+   "url": "https://expressjs.com/en/4x/guide/routing/",
+   "used": true
+  },
+  {
+   "title": "Path vs Query Parameters in REST APIs | QA Decoded",
+   "url": "https://qadecoded.com/topics/path-vs-query-parameters",
+   "used": true
+  },
+  {
+   "title": "Safe (HTTP Methods) - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP",
+   "used": false
+  },
+  {
+   "title": "Basic routing · Express.js",
+   "url": "https://expressjs.com/en/starter/basic-routing/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "postbox",
+   "caption": "Кутия за поща, която приема писма с конкретен адрес, подобно на URI с параметър.",
+   "search": "Postbox",
+   "by": "Clemensfranz",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Briefkasten_Schweden.jpg"
+  },
+  {
+   "id": "switchboard",
+   "caption": "Телефонна централа, която маршрутизира обажданията към правилния абонат.",
+   "search": "Switchboard",
+   "by": "Unknown author Unknown author",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Telefonister,_Stockholms_telefonsstation_-_Nordiska_Museet_-_NMA.0037077.jpg"
+  },
+  {
+   "id": "filter",
+   "caption": "Фильтър за вода, който пресява примесите, подобно на query параметъра, който филтрира данните.",
+   "search": "Water filter",
+   "by": "Rama",
+   "lic": "CC BY-SA 2.0 fr",
+   "page": "https://commons.wikimedia.org/wiki/File:Usine_Bret_MG_1643.jpg"
+  }
+ ],
+ "sentences": []
+}

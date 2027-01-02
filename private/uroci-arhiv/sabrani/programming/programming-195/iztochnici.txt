@@ -1,0 +1,6 @@
++ <form> HTML form element - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form
++ How to prevent XSS with HTML/PHP ? - GeeksforGeeks  https://www.geeksforgeeks.org/php/how-to-prevent-xss-with-html-php/
++ PHP htmlspecialchars(): Escape HTML and Prevent XSS | Coddy  https://coddy.tech/docs/php/htmlspecialchars
+- PHP  https://en.wikipedia.org/wiki/PHP
++ PHP  https://bg.wikipedia.org/wiki/PHP
+- form HTML attribute - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/form

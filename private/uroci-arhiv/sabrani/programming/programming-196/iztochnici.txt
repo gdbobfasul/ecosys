@@ -1,0 +1,6 @@
++ How the Node.js Event Loop Works  https://www.freecodecamp.org/news/how-the-nodejs-event-loop-works/
++ The Node.js Event Loop | Node.js Learn  https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick
+- What are the functional differences between NW.js, Brackets-Shell and Electron?  https://stackoverflow.com/questions/23731517/what-are-the-functional-differences-between-nw-js-brackets-shell-and-electron
++ JavaScript - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/JavaScript
++ Node.js  https://en.wikipedia.org/wiki/Node.js
++ Differences between Node.js and the Browser | Node.js Learn  https://nodejs.org/learn/getting-started/differences-between-nodejs-and-the-browser

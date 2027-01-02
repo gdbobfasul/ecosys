@@ -1,0 +1,66 @@
+{
+ "id": "programming-202",
+ "title": "Express: POST и JSON",
+ "course": "programming",
+ "words": 1085,
+ "why": "",
+ "sources": [
+  {
+   "title": "POST request method - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST",
+   "used": true
+  },
+  {
+   "title": "What Is HTTP 201 Status Code? Meaning, Examples, and When to Use It - SiteGround KB",
+   "url": "https://www.siteground.com/kb/201-status-code",
+   "used": true
+  },
+  {
+   "title": "JSON",
+   "url": "https://en.wikipedia.org/wiki/JSON",
+   "used": true
+  },
+  {
+   "title": "ExpressJS express.json() Function - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/web-tech/express-js-express-json-function/",
+   "used": true
+  },
+  {
+   "title": "Error: request entity too large",
+   "url": "https://stackoverflow.com/questions/19917401/error-request-entity-too-large",
+   "used": true
+  },
+  {
+   "title": "201 Created - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "envelope",
+   "caption": "Печатен конверт, който символизира изпращането на данни (payload) към сървъра.",
+   "search": "Envelope",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Envelope_-_Wood_Food_Company-000.jpg"
+  },
+  {
+   "id": "sorting-machine",
+   "caption": "Сортировъчна машина, която илюстрира обработката и маршрутизирането на входящите заявки.",
+   "search": "Sorting machine",
+   "by": "trekphiler",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:1902_Monitor_seed_drill_detail.jpg"
+  },
+  {
+   "id": "receipt",
+   "caption": "Касова бележка, представляваща структурирания JSON отговор, върнат от сървъра.",
+   "search": "Receipt",
+   "by": "Anton-kurt at German Wikipedia ( Original text: Anton-kurt 22:44, 4. Nov. 2007 (",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:2007.08.15.Kassazettel.WienerWasser.JPG"
+  }
+ ],
+ "sentences": []
+}

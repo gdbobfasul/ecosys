@@ -1,0 +1,6 @@
++ What is the purpose of the 'node_modules' folder ? - GeeksforGeeks  https://www.geeksforgeeks.org/node-js/what-is-the-purpose-of-the-node_modules-folder/
+- JavaScript Guide - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide
++ package.json | npm Docs  https://docs.npmjs.com/cli/v10/configuring-npm/package-json/?v=true
++ What Is the Purpose of 'node_modules' Folder? | CodeForGeek  https://codeforgeek.com/what-is-the-purpose-of-node-modules-folder/
++ What is the Node_modules Folder in NPM  https://www.luisllamas.es/en/what-is-npm-node-modules-folder/
+- NodeJS require a global module/package  https://stackoverflow.com/questions/15636367/nodejs-require-a-global-module-package
