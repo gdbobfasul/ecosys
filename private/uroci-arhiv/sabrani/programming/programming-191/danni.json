@@ -1,0 +1,66 @@
+{
+ "id": "programming-191",
+ "title": "PHP и база данни: PDO",
+ "course": "programming",
+ "words": 1269,
+ "why": "",
+ "sources": [
+  {
+   "title": "SQL injection - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection",
+   "used": true
+  },
+  {
+   "title": "PHP: Prepared statements and stored procedures - Manual",
+   "url": "https://www.php.net/manual/en/pdo.prepared-statements.php",
+   "used": true
+  },
+  {
+   "title": "PHP",
+   "url": "https://en.wikipedia.org/wiki/PHP",
+   "used": false
+  },
+  {
+   "title": "PHP Programming/Print version",
+   "url": "https://en.wikibooks.org/wiki/PHP_Programming/Print_version",
+   "used": false
+  },
+  {
+   "title": "PHP",
+   "url": "https://bg.wikipedia.org/wiki/PHP",
+   "used": false
+  },
+  {
+   "title": "Website security - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "water-purifier",
+   "caption": "Уред за пречистване на вода, който филтрира примесите преди да достигнат до потребителя, подобно на как PDO филтрира входните данни.",
+   "search": "Water purifier",
+   "by": "Z22",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Chemical_pumps_at_water_purification_plant.JPG"
+  },
+  {
+   "id": "funnel",
+   "caption": "Воронка, която насочва течността в тесен отвор, символизирайки как prepared statements насочват данните в сигурен канал.",
+   "search": "Funnel",
+   "by": "Einsamer Schütze",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Arch%C3%A4ologisches_Landesmuseum_Schloss_Gottorf_065.JPG"
+  },
+  {
+   "id": "sieve",
+   "caption": "Сито за пресяване на брашно, което отделя по-големите частици, аналогично на как параметрите отделят данните от логиката на заявката.",
+   "search": "Sieve",
+   "by": "User:BMK",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Laboratory_sieves_BMK.jpg"
+  }
+ ],
+ "sentences": []
+}

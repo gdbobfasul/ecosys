@@ -1,0 +1,6 @@
+- A typical HTTP session - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Session
++ Session Management - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
++ Session (computer networking)  https://en.wikipedia.org/wiki/Session_%28computer_networking%29
++ PHP Programming/Sessions  https://en.wikibooks.org/wiki/PHP_Programming/Sessions
+- HTTP guides - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides
++ PHP Configuration - OWASP Cheat Sheet Series  https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html

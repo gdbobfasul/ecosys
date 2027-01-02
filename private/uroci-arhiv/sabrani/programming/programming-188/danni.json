@@ -1,0 +1,66 @@
+{
+ "id": "programming-188",
+ "title": "PHP: проверка на входа",
+ "course": "programming_m3",
+ "words": 1128,
+ "why": "",
+ "sources": [
+  {
+   "title": "Input Validation - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+   "used": true
+  },
+  {
+   "title": "PHP Form Validation",
+   "url": "https://www.w3schools.com/php/php_form_validation.asp",
+   "used": true
+  },
+  {
+   "title": "Validate All Inputs - OWASP Developer Guide",
+   "url": "https://devguide.owasp.org/en/04-design/02-web-app-checklist/05-validate-inputs/",
+   "used": true
+  },
+  {
+   "title": "CheatSheetSeries/cheatsheets/Input_Validation_Cheat_Sheet.md at master · OWASP/CheatSheetSeries · GitHub",
+   "url": "https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Input_Validation_Cheat_Sheet.md",
+   "used": true
+  },
+  {
+   "title": "Data validation",
+   "url": "https://en.wikipedia.org/wiki/Data_validation",
+   "used": true
+  },
+  {
+   "title": "Index ASVS - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/IndexASVS.html",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "security-gate",
+   "caption": "Механичен турникет, който пропуска само валидни билети, аналог на PHP проверките.",
+   "search": "Turnstile",
+   "by": "Estormiz",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Oulu_University_Hospital_20210124_01.jpg"
+  },
+  {
+   "id": "water-filter",
+   "caption": "Филтър за вода, който премахва примесите, подобно на filter_var.",
+   "search": "Water filter",
+   "by": "melvil",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:WATER_PURIFIER.jpg"
+  },
+  {
+   "id": "quality-control",
+   "caption": "Работник инспектира продукт на конвейер за съответствие със стандарта.",
+   "search": "Quality control",
+   "by": "Eugen Nosko",
+   "lic": "CC BY-SA 3.0 de",
+   "page": "https://commons.wikimedia.org/wiki/File:Fotothek_df_n-04_0000019.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-190",
+ "title": "PHP: класове и обекти",
+ "course": "programming",
+ "words": 901,
+ "why": "",
+ "sources": [
+  {
+   "title": "PHP OOP - Object-Oriented Programming",
+   "url": "https://www.w3schools.com/php/php_oop_what_is.asp",
+   "used": true
+  },
+  {
+   "title": "JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+   "used": false
+  },
+  {
+   "title": "PHP - best way to initialize an object with a large number of parameters and default values",
+   "url": "https://stackoverflow.com/questions/5967332/php-best-way-to-initialize-an-object-with-a-large-number-of-parameters-and-def",
+   "used": false
+  },
+  {
+   "title": "PHP Tutorial - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/php-tutorial/",
+   "used": true
+  },
+  {
+   "title": "Classes in JavaScript - Learn web development | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Classes_in_JavaScript",
+   "used": false
+  },
+  {
+   "title": "PHP OOP Classes and Objects",
+   "url": "https://www.w3schools.com/php/php_oop_classes_objects.asp",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "house",
+   "caption": "Конкретна сграда, построена според плана, която представлява обект, създаден от класа.",
+   "search": "House",
+   "by": "Lemurbaby",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bamboo_House_in_Sambava_Madagascar.JPG"
+  },
+  {
+   "id": "car",
+   "caption": "Единичен автомобил, който е инстанция на модела, дефиниран в производствената линия.",
+   "search": "Car",
+   "by": "IFCAR",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:07-08_Chevrolet_Suburban_LT.jpg"
+  },
+  {
+   "id": "factory",
+   "caption": "Производствено предприятие, което генерира много идентични продукти от един и същ дизайн.",
+   "search": "Factory",
+   "by": "KUKA Roboter GmbH, Bachmann",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Factory_Automation_Robotics_Palettizing_Bread.jpg"
+  }
+ ],
+ "sentences": []
+}

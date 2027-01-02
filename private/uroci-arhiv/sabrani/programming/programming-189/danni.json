@@ -1,0 +1,74 @@
+{
+ "id": "programming-189",
+ "title": "PHP: разделяне на файлове",
+ "course": "programming_m3",
+ "words": 817,
+ "why": "",
+ "sources": [
+  {
+   "title": "PHP include and require",
+   "url": "https://www.w3schools.com/php/php_includes.asp",
+   "used": true
+  },
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "PHP: The Right Way | Reference for PHP best practices",
+   "url": "https://phptherightway.com/",
+   "used": true
+  },
+  {
+   "title": "Difference between require() and include() in PHP - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/difference-between-require-and-include-in-php/",
+   "used": true
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  },
+  {
+   "title": "Describe PHP Include and Require - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/describe-php-include-and-require/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "bookshelf",
+   "caption": "Полица с книги, подредени по категории, което символизира организирането на кода в отделни файлове.",
+   "search": "Bookshelf",
+   "by": "Tore Sætre",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:H%C3%B8yesteretts_hus_1._avdeling_rettsal_(145842).jpg"
+  },
+  {
+   "id": "filing-cabinet",
+   "caption": "Архивен шкаф с чекмеджета, илюстриращ как отделните части на сайта се съхраняват в различни \"папки\".",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  },
+  {
+   "id": "recipe-card",
+   "caption": "Карта с рецепта, която се използва като част от по-голям процес за приготвяне на ястие, подобно на включване на код.",
+   "search": "Recipe card",
+   "by": "",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Nimmatnama-i_Nasiruddin-Shahi_283.jpg"
+  },
+  {
+   "id": "stapler",
+   "caption": "Степлер, който свързва отделни листове в един документ, символизирайки свързването на PHP файлове.",
+   "search": "Stapler",
+   "by": "Alex Fuerst",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:StaplerDHS.JPG"
+  }
+ ],
+ "sentences": []
+}

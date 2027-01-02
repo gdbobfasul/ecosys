@@ -1,0 +1,74 @@
+{
+ "id": "programming-187",
+ "title": "PHP: форми (GET и POST)",
+ "course": "programming_m3",
+ "words": 1138,
+ "why": "",
+ "sources": [
+  {
+   "title": "<form> HTML form element - HTML | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+   "used": true
+  },
+  {
+   "title": "Difference between HTTP GET and POST Methods - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/difference-between-http-get-and-post-methods/",
+   "used": true
+  },
+  {
+   "title": "PHP: Dealing with Forms - Manual",
+   "url": "https://www.php.net/manual/en/tutorial.forms.php",
+   "used": true
+  },
+  {
+   "title": "GET vs POST: Understanding HTTP Request Methods",
+   "url": "https://blog.postman.com/get-vs-post/",
+   "used": true
+  },
+  {
+   "title": "What Is the Difference Between GET and POST Methods? | Baeldung on Computer Science",
+   "url": "https://www.baeldung.com/cs/http-get-vs-post",
+   "used": true
+  },
+  {
+   "title": "FormData: FormData() constructor - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/FormData/FormData",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "postal-envelope",
+   "caption": "Печатна пощенска кутия, която символизира изпращане на данни (POST) към сървъра.",
+   "search": "Envelope",
+   "by": "Kjartanisk",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Frontside_of_envelope_from_1841.jpg"
+  },
+  {
+   "id": "public-mailbox",
+   "caption": "Улична пощенска кутия, чрез която се илюстрира концепцията за изпращане на съобщения.",
+   "search": "Mailbox",
+   "by": "Anthony Inswasty",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mailbox_in_Jacksonville,_Florida.jpg"
+  },
+  {
+   "id": "postal-stamp",
+   "caption": "Пощенска марка, която служи като аналогия за метаданните или метода на изпращане.",
+   "search": "Postage stamp",
+   "by": "Bureau of Engraving and Printing ; Imaging by Gwillhickers",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Perforations_US1940_issues-2c.jpg"
+  },
+  {
+   "id": "letter",
+   "caption": "Писмо, което представлява самите данни, изпратени в тялото на HTTP заявката.",
+   "search": "Letter (correspondence)",
+   "by": "Christian Friedrich Gessner",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:A_Typesetters_Sorting_Case.jpg"
+  }
+ ],
+ "sentences": []
+}

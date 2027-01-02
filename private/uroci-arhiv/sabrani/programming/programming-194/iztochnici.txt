@@ -1,0 +1,6 @@
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ REST vs SOAP APIs: The key differences explained for beginners  https://blog.hubspot.com/website/rest-vs-soap
++ Rest Api Best Practices · Learn PHP | LearningPHP.org  https://learningphp.org/lessons/25-rest-api-best-practices
+- How do I return integer and numeric columns from MySQL as integers and numerics in PHP?  https://stackoverflow.com/questions/20079320/how-do-i-return-integer-and-numeric-columns-from-mysql-as-integers-and-numerics
++ Key Differences Between REST and SOAP APIs | Postman Blog  https://blog.postman.com/soap-vs-rest/
+- Response: status property - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Response/status

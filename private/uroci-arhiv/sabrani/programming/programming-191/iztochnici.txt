@@ -1,0 +1,6 @@
++ SQL injection - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection
++ PHP: Prepared statements and stored procedures - Manual  https://www.php.net/manual/en/pdo.prepared-statements.php
+- PHP  https://en.wikipedia.org/wiki/PHP
+- PHP Programming/Print version  https://en.wikibooks.org/wiki/PHP_Programming/Print_version
+- PHP  https://bg.wikipedia.org/wiki/PHP
++ Website security - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security

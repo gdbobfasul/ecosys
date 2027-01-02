@@ -1,0 +1,6 @@
++ PHP OOP - Object-Oriented Programming  https://www.w3schools.com/php/php_oop_what_is.asp
+- JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript
+- PHP - best way to initialize an object with a large number of parameters and default values  https://stackoverflow.com/questions/5967332/php-best-way-to-initialize-an-object-with-a-large-number-of-parameters-and-def
++ PHP Tutorial - GeeksforGeeks  https://www.geeksforgeeks.org/php/php-tutorial/
+- Classes in JavaScript - Learn web development | MDN  https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Classes_in_JavaScript
++ PHP OOP Classes and Objects  https://www.w3schools.com/php/php_oop_classes_objects.asp

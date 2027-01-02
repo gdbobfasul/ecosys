@@ -1,0 +1,6 @@
++ POST request method - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST
++ CRUD Application with PHP, PDO, and MySQL  https://codeshack.io/crud-application-php-pdo-mysql/
++ PHP MySQL CRUD Application - Tutorial Republic  https://www.tutorialrepublic.com/php-tutorial/php-mysql-crud-application.php
++ Building a Simple CRUD Application with PHP and MySQL - DEV Community  https://dev.to/abdrzqsalihu/building-a-simple-crud-application-with-php-and-mysql-eo0
++ Is it better to use a prepared Select statement when you are only doing one select?  https://stackoverflow.com/questions/671768/is-it-better-to-use-a-prepared-select-statement-when-you-are-only-doing-one-sele
+- Window: postMessage() method - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage

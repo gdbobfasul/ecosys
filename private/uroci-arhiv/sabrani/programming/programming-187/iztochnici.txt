@@ -1,0 +1,6 @@
++ <form> HTML form element - HTML | MDN  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form
++ Difference between HTTP GET and POST Methods - GeeksforGeeks  https://www.geeksforgeeks.org/php/difference-between-http-get-and-post-methods/
++ PHP: Dealing with Forms - Manual  https://www.php.net/manual/en/tutorial.forms.php
++ GET vs POST: Understanding HTTP Request Methods  https://blog.postman.com/get-vs-post/
++ What Is the Difference Between GET and POST Methods? | Baeldung on Computer Science  https://www.baeldung.com/cs/http-get-vs-post
+- FormData: FormData() constructor - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/FormData/FormData

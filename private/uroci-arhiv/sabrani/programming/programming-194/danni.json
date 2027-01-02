@@ -1,0 +1,66 @@
+{
+ "id": "programming-194",
+ "title": "PHP: REST API",
+ "course": "programming",
+ "words": 996,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "REST vs SOAP APIs: The key differences explained for beginners",
+   "url": "https://blog.hubspot.com/website/rest-vs-soap",
+   "used": true
+  },
+  {
+   "title": "Rest Api Best Practices · Learn PHP | LearningPHP.org",
+   "url": "https://learningphp.org/lessons/25-rest-api-best-practices",
+   "used": true
+  },
+  {
+   "title": "How do I return integer and numeric columns from MySQL as integers and numerics in PHP?",
+   "url": "https://stackoverflow.com/questions/20079320/how-do-i-return-integer-and-numeric-columns-from-mysql-as-integers-and-numerics",
+   "used": false
+  },
+  {
+   "title": "Key Differences Between REST and SOAP APIs | Postman Blog",
+   "url": "https://blog.postman.com/soap-vs-rest/",
+   "used": true
+  },
+  {
+   "title": "Response: status property - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Response/status",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "restaurant-menu",
+   "caption": "Меню в ресторант, което показва как клиентът избира от наличните опции, подобно на това как API-то предоставя ресурси.",
+   "search": "Menu (document)",
+   "by": "Infrogmation of New Orleans",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Belle%27s_Diner,_French_Market_Place,_New_Orleans,_24_May_2016_-_Menu_board.jpg"
+  },
+  {
+   "id": "mailbox",
+   "caption": "Кутия за поща, която символизира адресата, на който клиентът изпраща заявки (request) и получава отговори.",
+   "search": "Mailbox",
+   "by": "Janak Bhatta",
+   "lic": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Letter_Box_Nepal.jpg"
+  },
+  {
+   "id": "shipping-container",
+   "caption": "Грузов контейнер, който илюстрира стандартизираното опаковане на данни (JSON) за лесен транспорт между системи.",
+   "search": "Shipping container",
+   "by": "KMJ at German Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Container_01_KMJ.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-192",
+ "title": "PHP: CRUD приложение",
+ "course": "programming",
+ "words": 1110,
+ "why": "",
+ "sources": [
+  {
+   "title": "POST request method - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST",
+   "used": true
+  },
+  {
+   "title": "CRUD Application with PHP, PDO, and MySQL",
+   "url": "https://codeshack.io/crud-application-php-pdo-mysql/",
+   "used": true
+  },
+  {
+   "title": "PHP MySQL CRUD Application - Tutorial Republic",
+   "url": "https://www.tutorialrepublic.com/php-tutorial/php-mysql-crud-application.php",
+   "used": true
+  },
+  {
+   "title": "Building a Simple CRUD Application with PHP and MySQL - DEV Community",
+   "url": "https://dev.to/abdrzqsalihu/building-a-simple-crud-application-with-php-and-mysql-eo0",
+   "used": true
+  },
+  {
+   "title": "Is it better to use a prepared Select statement when you are only doing one select?",
+   "url": "https://stackoverflow.com/questions/671768/is-it-better-to-use-a-prepared-select-statement-when-you-are-only-doing-one-sele",
+   "used": true
+  },
+  {
+   "title": "Window: postMessage() method - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "clipboard",
+   "caption": "Доска за записване, представляваща формата за въвеждане на нови данни (Create).",
+   "search": "Clipboard",
+   "by": "Gastrotopcard Schlattner Verlag GmbH",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Klemmbrett.jpg"
+  },
+  {
+   "id": "eraser",
+   "caption": "Гумка за изтриване, визуализираща операцията за изтриване на запис (Delete).",
+   "search": "Eraser",
+   "by": "Mrs Scarborough",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Kneaded_eraser.jpg"
+  },
+  {
+   "id": "highlighter",
+   "caption": "Маркер за подчертаване, илюстриращ промяната или актуализацията на съществуваща информация (Update).",
+   "search": "Highlighter",
+   "by": "Zephyris at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Highlighter.jpg"
+  }
+ ],
+ "sentences": []
+}

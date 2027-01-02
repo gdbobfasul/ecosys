@@ -1,0 +1,321 @@
+{
+ "id": "programming-215-sat",
+ "slides": [
+  {
+   "title": "Работи ли копието? Подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече знаеш как се прави копие с pg_dump и как се връща с psql. Знаеш и правилото 3-2-1. Остава един въпрос: може ли базата наистина да се възстанови от този файл?\nФайл с име backup.sql още нищо не доказва. Може да е празен, прекъснат по средата или да е от грешна база. Сигурната проверка е пробно възстановяване: връщаш копието в отделна, тестова база и гледаш дали данните са там.\nДнес правиш скрипт, който прави тази проверка вместо теб."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "pg_dump записва базата като SQL команди в текстов файл",
+      "psql изпълнява тези команди и така възстановява",
+      "Работиш в Linux терминал или WSL, с пуснат Docker",
+      "Правиш отделен контейнер lab, за да не пипаш истински данни"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка и пусни PostgreSQL в нея. Паролата тук е само за упражнението."
+    },
+    {
+     "type": "code",
+     "text": "mkdir backup-lab\ncd backup-lab\ndocker run -d --name lab -e POSTGRES_PASSWORD=lab123 -e POSTGRES_DB=shop postgres:17\ndocker exec lab pg_isready -h localhost -U postgres"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: mkdir и cd правят папка и влизат в нея. docker run пуска контейнер на заден план (-d) с име lab. POSTGRES_DB=shop създава база shop при първото пускане. pg_isready пита дали сървърът приема връзки."
+    },
+    {
+     "type": "code",
+     "text": "localhost:5432 - accepting connections"
+    },
+    {
+     "type": "text",
+     "text": "Ако виждаш no response, изчакай няколко секунди и пусни последния ред пак. Сега добави данни:"
+    },
+    {
+     "type": "code",
+     "text": "docker exec -i lab psql -U postgres -d shop <<'SQL'\nCREATE TABLE books (id serial PRIMARY KEY, title text NOT NULL);\nINSERT INTO books (title)\nVALUES ('Под игото'), ('Тютюн'), ('Железният светилник');\nSQL"
+    },
+    {
+     "type": "code",
+     "text": "CREATE TABLE\nINSERT 0 3"
+    },
+    {
+     "type": "text",
+     "text": "Редовете между <<'SQL' и SQL отиват към входа на psql. Затова трябва -i: без него контейнерът не получава входа. INSERT 0 3 означава, че са добавени 3 реда."
+    }
+   ]
+  },
+  {
+   "title": "Пробно възстановяване на ръка",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "База shop",
+       "text": "истинските данни"
+      },
+      {
+       "title": "pg_dump",
+       "text": "прави файл shop.sql"
+      },
+      {
+       "title": "База shop_test",
+       "text": "нова и празна"
+      },
+      {
+       "title": "psql",
+       "text": "зарежда файла в нея"
+      },
+      {
+       "title": "Сравнение",
+       "text": "еднакъв ли е броят редове"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Първо направи копието и виж дали е довършено."
+    },
+    {
+     "type": "code",
+     "text": "docker exec lab pg_dump -U postgres shop > shop.sql\ngrep \"dump complete\" shop.sql"
+    },
+    {
+     "type": "code",
+     "text": "-- PostgreSQL database dump complete"
+    },
+    {
+     "type": "text",
+     "text": "Знакът > записва изхода в shop.sql на твоя компютър, извън контейнера. pg_dump пише този коментар накрая на файла. Ако го няма, копието е прекъснато.\nСега направи празна база и зареди файла в нея."
+    },
+    {
+     "type": "code",
+     "text": "docker exec lab createdb -U postgres shop_test\ndocker exec -i lab psql -U postgres -d shop_test -q -v ON_ERROR_STOP=1 < shop.sql > /dev/null"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "createdb създава нова база",
+      "< shop.sql подава файла като вход на psql",
+      "-q спира повечето съобщения",
+      "-v ON_ERROR_STOP=1 спира при първата грешка и връща код за неуспех",
+      "> /dev/null изхвърля обикновения изход; грешките пак се виждат"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ако всичко е наред, на екрана не излиза нищо. Преброй редовете в двете бази:"
+    },
+    {
+     "type": "code",
+     "text": "docker exec lab psql -U postgres -d shop -tAc \"SELECT count(*) FROM books\"\ndocker exec lab psql -U postgres -d shop_test -tAc \"SELECT count(*) FROM books\""
+    },
+    {
+     "type": "code",
+     "text": "3\n3"
+    },
+    {
+     "type": "text",
+     "text": "-c изпълнява една заявка. -t маха заглавието и броя редове под таблицата, а -A маха подравняването. Остава чисто число, удобно за скрипт.\nОпит: добави четвърта книга в shop и преброй пак. Ще получиш 4 и 3. Копието пази данните към момента, в който е направено."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо възстановяваш в shop_test, а не в shop?",
+       "a": "За да не пипаш истинските данни. В shop таблиците вече съществуват и зареждането би дало грешки."
+      },
+      {
+       "q": "Какво прави ON_ERROR_STOP=1?",
+       "a": "psql спира при първата грешка и връща код, различен от 0. Без него продължава нататък и проблемът лесно остава незабелязан."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Целият скрипт verify.sh",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега събери стъпките в един файл. Отвори го с nano verify.sh, постави кода и запиши."
+    },
+    {
+     "type": "code",
+     "text": "#!/bin/bash\nset -euo pipefail\nFILE=\"shop_$(date +%F).sql\"\ndocker exec lab pg_dump -U postgres shop > \"$FILE\"\n\ndocker exec lab dropdb -U postgres --if-exists shop_test\ndocker exec lab createdb -U postgres shop_test\ndocker exec -i lab psql -U postgres -d shop_test -q \\\n  -v ON_ERROR_STOP=1 < \"$FILE\" > /dev/null\n\nSQL=\"SELECT count(*) FROM books\"\nLIVE=$(docker exec lab psql -U postgres -d shop -tAc \"$SQL\")\nCOPY=$(docker exec lab psql -U postgres -d shop_test -tAc \"$SQL\")\n\nif [ \"$LIVE\" = \"$COPY\" ]; then\n  echo \"OK: $FILE, books: $COPY\"\nelse\n  echo \"ГРЕШКА: в базата $LIVE, в копието $COPY\"\n  exit 1\nfi"
+    },
+    {
+     "type": "code",
+     "text": "bash verify.sh"
+    },
+    {
+     "type": "code",
+     "text": "OK: shop_2027-01-02.sql, books: 4"
+    },
+    {
+     "type": "text",
+     "text": "Датата ще е твоята. Числото е 4, ако направи опита с четвъртата книга, иначе е 3."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "#!/bin/bash казва с коя програма се изпълнява файлът",
+      "set -euo pipefail спира скрипта при неуспешна команда, при липсваща променлива и при грешка в pipe",
+      "FILE получава име с днешната дата; $(…) взима изхода на команда",
+      "pg_dump прави прясно копие",
+      "dropdb --if-exists маха старата тестова база, ако я има",
+      "createdb прави нова, а psql зарежда копието; \\ в края продължава реда",
+      "LIVE и COPY пазят двата броя",
+      "if сравнява; exit 1 съобщава за неуспех"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Ако shop_test още не съществува, преди OK ще видиш NOTICE: database \"shop_test\" does not exist, skipping. Това е уведомление и не е грешка.\nЕднаквият брой е бърза проверка. Той не доказва, че всяка стойност съвпада. Ако някой пише в базата между копието и броенето, числата може да се различават и при здраво копие."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: провери две таблици",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Истинските бази имат повече от една таблица. Добави втора:"
+    },
+    {
+     "type": "code",
+     "text": "docker exec -i lab psql -U postgres -d shop <<'SQL'\nCREATE TABLE authors (id serial PRIMARY KEY, name text NOT NULL);\nINSERT INTO authors (name)\nVALUES ('Иван Вазов'), ('Димитър Димов'), ('Димитър Талев');\nSQL"
+    },
+    {
+     "type": "text",
+     "text": "Задача: промени verify.sh така, че да сравнява и books, и authors. При разлика да пише в коя таблица е и да спира с код 1.\nПодсказка: цикълът for T in books authors; do … done изпълнява едни и същи редове за всяко име. Вътре $T е името на таблицата.\nПробвай, преди да погледнеш решението отдолу. Замени всичко от реда SQL= до края с това:"
+    },
+    {
+     "type": "code",
+     "text": "for T in books authors; do\n  SQL=\"SELECT count(*) FROM $T\"\n  LIVE=$(docker exec lab psql -U postgres -d shop -tAc \"$SQL\")\n  COPY=$(docker exec lab psql -U postgres -d shop_test -tAc \"$SQL\")\n  if [ \"$LIVE\" != \"$COPY\" ]; then\n    echo \"ГРЕШКА в $T: в базата $LIVE, в копието $COPY\"\n    exit 1\n  fi\n  echo \"$T: $COPY\"\ndone\necho \"OK: $FILE\""
+    },
+    {
+     "type": "code",
+     "text": "books: 4\nauthors: 3\nOK: shop_2027-01-02.sql"
+    },
+    {
+     "type": "text",
+     "text": "Цикълът върти два пъти: първо T е books, после authors. Знакът != означава „различно“. OK се отпечатва чак след като всички таблици са минали. Нова таблица се добавя с една дума в реда с for."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо SQL се задава вътре в цикъла?",
+       "a": "Заявката съдържа името на таблицата. То се сменя на всяко завъртане, затова и заявката се сглобява наново."
+      },
+      {
+       "q": "Какво става, ако в for напишеш таблица, която не съществува?",
+       "a": "psql връща грешка relation … does not exist, а set -e спира скрипта. OK не се отпечатва."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Счупи копието нарочно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Проверка, която никога не е хващала грешка, не е изпитана. Развали копие на файла и виж какво се случва. SELEC по-долу е нарочно сгрешена команда."
+    },
+    {
+     "type": "code",
+     "text": "cp shop.sql bad.sql\necho \"SELEC 1;\" >> bad.sql\ndocker exec lab dropdb -U postgres --if-exists shop_test\ndocker exec lab createdb -U postgres shop_test\ndocker exec -i lab psql -U postgres -d shop_test -q -v ON_ERROR_STOP=1 < bad.sql > /dev/null\necho $?"
+    },
+    {
+     "type": "code",
+     "text": "ERROR:  syntax error at or near \"SELEC\"\nLINE 1: SELEC 1;\n        ^\n3"
+    },
+    {
+     "type": "text",
+     "text": "cp прави копие на файла, >> добавя ред в края му. $? е кодът на последната команда. 0 значи успех, а тук 3 показва грешка в SQL командите.\nВтори опит: сгреши нарочно името на базата."
+    },
+    {
+     "type": "code",
+     "text": "docker exec lab pg_dump -U postgres shopp > wrong.sql\nls -l wrong.sql"
+    },
+    {
+     "type": "text",
+     "text": "Ще видиш съобщение, което завършва с database \"shopp\" does not exist. Файлът wrong.sql все пак съществува и е с размер 0. Терминалът го създава още преди pg_dump да тръгне. Затова наличието на файл не значи, че има копие."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Оправяне"
+     ],
+     "rows": [
+      [
+       "the input device is not a TTY",
+       "-it заедно с < или pipe",
+       "остави само -i"
+      ],
+      [
+       "зареждането мълчи, а таблиците ги няма",
+       "липсва -i",
+       "добави -i след exec"
+      ],
+      [
+       "relation \"authors\" already exists",
+       "зареждаш в пълна база",
+       "зареди в нова, празна база"
+      ],
+      [
+       "database \"shop_test\" already exists",
+       "тестовата база е останала",
+       "dropdb преди createdb"
+      ],
+      [
+       "No such container: lab",
+       "грешно име или изтрит контейнер",
+       "виж имената с docker ps -a"
+      ],
+      [
+       "$'\\r': command not found",
+       "редове в Windows формат",
+       "запиши файла с LF, например с nano"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Най-коварен е вторият случай, защото няма съобщение за грешка. Изпробвай го: направи празна shop_test и зареди shop.sql без -i. После преброй книгите в нея. Ще получиш relation \"books\" does not exist."
+    },
+    {
+     "type": "code",
+     "text": "docker exec lab dropdb -U postgres --if-exists shop_test\ndocker exec lab createdb -U postgres shop_test\ndocker exec lab psql -U postgres -d shop_test < shop.sql\ndocker exec lab psql -U postgres -d shop_test -tAc \"SELECT count(*) FROM books\""
+    },
+    {
+     "type": "text",
+     "text": "Оправянето е едно: върни -i в третия ред и пусни четирите реда отново. Накрая ще получиш броя на книгите.\nЗапази контейнера lab за задачата. Когато приключиш, изтрий го заедно с данните му:"
+    },
+    {
+     "type": "code",
+     "text": "docker rm -f -v lab"
+    }
+   ]
+  }
+ ],
+ "task": "Направи check_old.sh, който проверява вече съществуващ файл с копие, подаден като аргумент: bash check_old.sh shop.sql. Тръгни от verify.sh, махни реда с pg_dump и задай FILE=\"$1\". Скриптът да зарежда файла в shop_test и да показва броя редове в books и authors от копието, без да сравнява с живата база. Изпробвай го с shop.sql и с bad.sql. Ако shop.sql е отпреди таблицата authors, направи първо ново копие."
+}

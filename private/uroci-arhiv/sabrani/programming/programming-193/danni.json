@@ -1,0 +1,58 @@
+{
+ "id": "programming-193",
+ "title": "PHP: вход и сесии",
+ "course": "programming",
+ "words": 1003,
+ "why": "",
+ "sources": [
+  {
+   "title": "A typical HTTP session - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Session",
+   "used": false
+  },
+  {
+   "title": "Session Management - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+   "used": true
+  },
+  {
+   "title": "Session (computer networking)",
+   "url": "https://en.wikipedia.org/wiki/Session_%28computer_networking%29",
+   "used": true
+  },
+  {
+   "title": "PHP Programming/Sessions",
+   "url": "https://en.wikibooks.org/wiki/PHP_Programming/Sessions",
+   "used": true
+  },
+  {
+   "title": "HTTP guides - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides",
+   "used": false
+  },
+  {
+   "title": "PHP Configuration - OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ticket-stub",
+   "caption": "Входен билет, който се проверява при влизане и потвърждава правото на достъп до събитието.",
+   "search": "Ticket (admission)",
+   "by": "RoyKabanlit",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Azkals_versus_Maldives_Ticket.jpg"
+  },
+  {
+   "id": "visitor-badge",
+   "caption": "Гостенска бележка, която се издава при регистрация и се връща при излизане, символизирайки временния статус на потребителя.",
+   "search": "Visitor badge",
+   "by": "Gpkp",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:EXCON_2025,_Bangalore_International_Exhibition_Centre_(580).jpg"
+  }
+ ],
+ "sentences": []
+}

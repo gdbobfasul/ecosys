@@ -509,7 +509,7 @@
     },
     {
      "type": "code",
-     "text": "Error: End tag “p” implied, but there were open elements.\nError: Unclosed element “strong”."
+     "text": "Error: End tag “p” seen, but there were open elements.\nError: Unclosed element “strong”."
     },
     {
      "type": "text",

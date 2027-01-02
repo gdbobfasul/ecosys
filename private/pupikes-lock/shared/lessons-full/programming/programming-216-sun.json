@@ -1,0 +1,219 @@
+{
+ "id": "programming-216-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: етажи, такси и пароли",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка uprazhneniya. За всяка задача с код прави два файла: един с функцията и един с тестовете, който завършва на .test.js. Пускаш с node --test. Първо опитай, после гледай решенията на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Кой етаж от пирамидата е? Приложението е за библиотека.\nа) Функция смята такса за закъснение.\nб) Заявка POST /zaemania записва ред в тестова база.\nв) Читател влиза в сайта през браузъра, търси книга, заема я и я вижда в своя списък.\nг) Функция проверява дали ISBN кодът има 13 знака.\nд) Заявка към тестовата база връща просрочените книги.\nПодсказка: питай се колко части участват."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Напиши тестове за таксата за закъснение. Таксата е 20 цента на ден, но най-много 500 цента. Запиши това в taksa.js:"
+    },
+    {
+     "type": "code",
+     "text": "// taksa.js\nfunction taksa(dni) {\n  if (dni <= 0) return 0;\n  return Math.min(dni * 20, 500);\n}\n\nmodule.exports = { taksa };"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: избери стойности за нула дни, за обикновен случай, за самата граница и за много дни."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Паролата трябва да е поне 8 знака. Във функцията има грешка. Напиши тест, който я хваща, и после я поправи."
+    },
+    {
+     "type": "code",
+     "text": "// parola.js\nfunction eSilnaParola(parola) {\n  return parola.length > 8;\n}\n\nmodule.exports = { eSilnaParola };"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: коя дължина лежи точно на границата?"
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3: етажи, такси и пароли",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1: а) unit, б) интеграционен, в) E2E, г) unit, д) интеграционен.\nПри а) и г) има само една функция. При б) и д) кодът говори с базата. При в) участват браузър, сървър и база, а пътят е целият."
+    },
+    {
+     "type": "code",
+     "text": "// taksa.test.js\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { taksa } = require('./taksa');\n\ntest('без закъснение няма такса', () => {\n  assert.equal(taksa(0), 0);\n});\n\ntest('3 дни струват 60 цента', () => {\n  assert.equal(taksa(3), 60);\n});\n\ntest('таксата спира на 500 цента', () => {\n  assert.equal(taksa(25), 500);\n  assert.equal(taksa(100), 500);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2: на 25-ия ден сметката е точно 500. На 100-ния би била 2000, но Math.min взема по-малкото число. Смятаме в цели центове и няма проблем с дробите."
+    },
+    {
+     "type": "code",
+     "text": "// parola.test.js\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { eSilnaParola } = require('./parola');\n\ntest('8 знака стигат', () => {\n  assert.equal(eSilnaParola('abcdefgh'), true);\n});\n\ntest('7 знака не стигат', () => {\n  assert.equal(eSilnaParola('abcdefg'), false);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3: първият тест пада с false !== true. Условието > 8 изисква поне 9 знака. Смени го с parola.length >= 8 и пусни пак. Двата теста минават."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: списъци, заместители и API",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Функция добавя книга в списък и връща нов списък. Напиши тестове за три неща: добавянето работи, старият списък остава същият, празно заглавие дава грешка."
+    },
+    {
+     "type": "code",
+     "text": "// knigi.js\nfunction dobaviKniga(spisak, zaglavie) {\n  if (!zaglavie.trim()) {\n    throw new Error('Празно заглавие');\n  }\n  return [...spisak, zaglavie.trim()];\n}\n\nmodule.exports = { dobaviKniga };"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: масиви се сравняват с assert.deepEqual. То гледа съдържанието."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Функция взема поръчка от базата и прави кратко описание. Тествай я без база."
+    },
+    {
+     "type": "code",
+     "text": "// porachka.js\nasync function opisanie(id, vzemiPorachka) {\n  const p = await vzemiPorachka(id);\n  if (!p) return 'Няма такава поръчка';\n  return `${p.ime}: ${p.broi} бр.`;\n}\n\nmodule.exports = { opisanie };"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: вместо истинската заявка подай своя малка async функция, която връща каквото ти трябва."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Тествай адрес на Express за проследяване на пратки: съществуваща пратка връща статус 200, а липсваща връща 404. Първо изпълни npm init -y и npm install express."
+    },
+    {
+     "type": "code",
+     "text": "// pratki.js\nconst express = require('express');\nconst app = express();\nconst pratki = { 1: 'на път', 2: 'доставена' };\n\napp.get('/pratki/:id', (req, res) => {\n  const status = pratki[req.params.id];\n  if (!status) {\n    return res.status(404).json({ greshka: 'Няма такава пратка' });\n  }\n  res.json({ status });\n});\n\nmodule.exports = app;"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: app.listen(0) пуска сървъра на свободен порт. После питаш с fetch."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6: списъци, заместители и API",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// knigi.test.js\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { dobaviKniga } = require('./knigi');\n\ntest('добавя книга, без да пипа стария списък', () => {\n  const stari = ['Под игото'];\n  const novi = dobaviKniga(stari, ' Тютюн ');\n  assert.deepEqual(novi, ['Под игото', 'Тютюн']);\n  assert.deepEqual(stari, ['Под игото']);\n});\n\ntest('празно заглавие дава грешка', () => {\n  assert.throws(() => dobaviKniga([], '   '), /Празно заглавие/);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Решение 4: trim маха интервалите в краищата. Операторът ... копира елементите в нов масив, затова stari остава с една книга."
+    },
+    {
+     "type": "code",
+     "text": "// porachka.test.js\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst { opisanie } = require('./porachka');\n\ntest('описва намерена поръчка', async () => {\n  const falshiva = async () => ({ ime: 'Пица', broi: 2 });\n  assert.equal(await opisanie(7, falshiva), 'Пица: 2 бр.');\n});\n\ntest('съобщава за липсваща поръчка', async () => {\n  const prazna = async () => null;\n  assert.equal(await opisanie(8, prazna), 'Няма такава поръчка');\n});"
+    },
+    {
+     "type": "text",
+     "text": "Решение 5: заместителят връща готови данни, така тестът е бърз и не зависи от база. Не пропускай await. Без него сравняваш Promise с текст и тестът пада."
+    },
+    {
+     "type": "code",
+     "text": "// pratki.test.js\nconst { test, before, after } = require('node:test');\nconst assert = require('node:assert/strict');\nconst app = require('./pratki');\nlet server, adres;\n\nbefore(() => {\n  server = app.listen(0);\n  adres = `http://localhost:${server.address().port}`;\n});\nafter(() => server.close());\n\ntest('намира пратка 1', async () => {\n  const res = await fetch(`${adres}/pratki/1`);\n  assert.equal(res.status, 200);\n  assert.deepEqual(await res.json(), { status: 'на път' });\n});\n\ntest('пратка 99 дава 404', async () => {\n  const res = await fetch(`${adres}/pratki/99`);\n  assert.equal(res.status, 404);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Решение 6: before пуска сървъра преди тестовете, а after го спира. Без спирането командата не приключва. Това е интеграционна проверка на адреса и кода зад него. Тук обект в паметта замества базата. В проект с PostgreSQL такъв тест работи с отделна тестова база."
+    }
+   ]
+  },
+  {
+   "title": "Задача 7: пътят на една бележка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 7. Мини по целия път през API: създай бележка, прочети списъка и провери, че тя е там. После прати празна бележка. Очаквай статус 400 и непроменен списък."
+    },
+    {
+     "type": "code",
+     "text": "// belezhki.js\nconst express = require('express');\nconst app = express();\napp.use(express.json());\nconst belezhki = [];\n\napp.post('/belezhki', (req, res) => {\n  const { tekst } = req.body ?? {};\n  if (!tekst) return res.status(400).json({ greshka: 'Липсва текст' });\n  const nova = { id: belezhki.length + 1, tekst };\n  belezhki.push(nova);\n  res.status(201).json(nova);\n});\n\napp.get('/belezhki', (req, res) => res.json(belezhki));\n\nmodule.exports = app;"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: при POST подай method, headers с Content-Type: application/json и body чрез JSON.stringify. Всички стъпки сложи в един тест, защото всяка разчита на предишната."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Създаване",
+       "text": "POST с текст, очакваш 201."
+      },
+      {
+       "title": "Четене",
+       "text": "GET, бележката е в списъка."
+      },
+      {
+       "title": "Грешен вход",
+       "text": "POST без текст, очакваш 400."
+      },
+      {
+       "title": "Проверка",
+       "text": "GET, бележката пак е една."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение 7 и преговор",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// belezhki.test.js\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst app = require('./belezhki');\n\ntest('пътят на една бележка', async () => {\n  const server = app.listen(0);\n  const url = `http://localhost:${server.address().port}/belezhki`;\n  const prati = (danni) => fetch(url, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(danni),\n  });\n  try {\n    assert.equal((await prati({ tekst: 'Купи мляко' })).status, 201);\n    const spisak = await (await fetch(url)).json();\n    assert.deepEqual(spisak, [{ id: 1, tekst: 'Купи мляко' }]);\n    assert.equal((await prati({ tekst: '' })).status, 400);\n    assert.equal((await (await fetch(url)).json()).length, 1);\n  } finally {\n    server.close();\n  }\n});"
+    },
+    {
+     "type": "text",
+     "text": "Решение 7: prati спестява повторението при двете POST заявки. Блокът finally спира сървъра и когато някоя проверка падне.\nТози тест минава по пътя на потребителя само през API. Пълен E2E тест би минал и през интерфейса в браузъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кои тестове са най-много в пирамидата и защо?",
+       "a": "Unit тестовете. Бързи са, лесни са за писане и сочат точно коя функция греши."
+      },
+      {
+       "q": "Кога използваш deepEqual вместо equal?",
+       "a": "При масиви и обекти. deepEqual сравнява съдържанието, а equal проверява дали това е един и същ обект."
+      },
+      {
+       "q": "Защо тестваме функция с подставена заявка?",
+       "a": "За да проверим логиката бързо и без база. Самата заявка се проверява с интеграционен тест."
+      },
+      {
+       "q": "Тест с await fetch минава, но командата не приключва. Какво проверяваш?",
+       "a": "Дали сървърът се спира със server.close()."
+      },
+      {
+       "q": "Защо проверяваме и грешен вход?",
+       "a": "Потребителите пращат празни и неверни данни. Тестът пази отговора при тях."
+      },
+      {
+       "q": "Всички unit тестове минават. Значи ли, че приложението работи?",
+       "a": "Не. Частите може да не си пасват, например заявка с грешно име на колона. Затова има интеграционни и E2E тестове."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши функция formatVreme(minuti), която превръща цял брой минути в текст: 125 става „2 ч 5 мин“, 45 става „0 ч 45 мин“. При отрицателно число хвърля грешка. Напиши поне четири unit теста, включително за 0, 59, 60 и отрицателно число. Пусни node --test и провери, че fail е 0."
+}
