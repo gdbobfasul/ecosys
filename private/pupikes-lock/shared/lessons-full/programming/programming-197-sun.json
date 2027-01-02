@@ -1,0 +1,250 @@
+{
+ "id": "programming-197-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: твои модули",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка за упражненията и я подготви веднъж. Всички задачи живеят в нея."
+    },
+    {
+     "type": "code",
+     "text": "mkdir modules-practice\ncd modules-practice\nnpm init -y\nnpm pkg set type=module"
+    },
+    {
+     "type": "text",
+     "text": "Пиши решението, пусни го и чак тогава отвори следващия екран. Ако получиш грешка, прочети името на файла и реда в съобщението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Градуси\nСъздай temp.js с функция toF(c), която превръща градуси по Целзий във Фаренхайт. Формулата е c * 9 / 5 + 32. В task1.js отпечатай резултата за 0, 20 и 100.\nПодсказка: export пред функцията и import с фигурни скоби."
+    },
+    {
+     "type": "code",
+     "text": "0 C = 32 F\n20 C = 68 F\n100 C = 212 F"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Дължина на парола\nВ password.js изнеси константа MIN_LENGTH със стойност 8 и функция isLongEnough(password). В task2.js провери паролите \"kotka\", \"programist2\" и \"abc12345\". Първият ред на изхода казва какъв е минимумът.\nПодсказка: от един файл можеш да вземеш две неща в едни и същи скоби. Текстът има свойство length."
+    },
+    {
+     "type": "code",
+     "text": "Минимум: 8 знака\nkotka: false\nprogramist2: true\nabc12345: true"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Оценки\nВ students.js изнеси масив с обекти: Ани 5.5, Боби 2, Вики 4.25, Гошо 6. В report.js напиши passed(list), която връща хората с оценка поне 3, и average(list) за средната оценка. В task3.js отпечатай имената с издържан изпит и средната оценка на всички с два знака след точката.\nПодсказка: filter, map, join, reduce и toFixed(2)."
+    },
+    {
+     "type": "code",
+     "text": "Издържали: Ани, Вики, Гошо\nСредна оценка: 4.44"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "// temp.js\nexport const toF = (c) => c * 9 / 5 + 32;\n\n// task1.js\nimport { toF } from \"./temp.js\";\n\nfor (const c of [0, 20, 100]) {\n  console.log(`${c} C = ${toF(c)} F`);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Това са два отделни файла. Коментарът с името показва къде започва всеки. temp.js знае само формулата. task1.js обхожда трите числа с for...of и печата по един ред. Пускаш с node task1.js."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2"
+    },
+    {
+     "type": "code",
+     "text": "// password.js\nexport const MIN_LENGTH = 8;\nexport const isLongEnough = (password) =>\n  password.length >= MIN_LENGTH;\n\n// task2.js\nimport { MIN_LENGTH, isLongEnough } from \"./password.js\";\n\nconsole.log(`Минимум: ${MIN_LENGTH} знака`);\nfor (const p of [\"kotka\", \"programist2\", \"abc12345\"]) {\n  console.log(`${p}: ${isLongEnough(p)}`);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Числото 8 стои на едно място. Ако минимумът стане 10, сменяш само password.js. Сравнението >= вече дава true или false, затова не ти трябва if. Паролата abc12345 има точно 8 знака и минава."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3"
+    },
+    {
+     "type": "code",
+     "text": "// students.js\nexport const students = [\n  { name: \"Ани\", grade: 5.5 }, { name: \"Боби\", grade: 2 },\n  { name: \"Вики\", grade: 4.25 }, { name: \"Гошо\", grade: 6 },\n];\n\n// report.js\nexport const passed = (list) => list.filter((s) => s.grade >= 3);\nexport const average = (list) =>\n  list.reduce((sum, s) => sum + s.grade, 0) / list.length;\n\n// task3.js\nimport { students } from \"./students.js\";\nimport { passed, average } from \"./report.js\";\n\nconst names = passed(students).map((s) => s.name).join(\", \");\nconsole.log(`Издържали: ${names}`);\nconsole.log(`Средна оценка: ${average(students).toFixed(2)}`);"
+    },
+    {
+     "type": "text",
+     "text": "filter оставя трима души, map взима само имената, а join ги слепва със запетая. Сборът на четирите оценки е 17.75. Разделен на 4, той е 4.4375, а toFixed(2) дава 4.44."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: добави още един човек в students.js с оценка 3. Трябва да се появи в списъка, защото условието е >=."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: вериги, пакети и грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Модул, който ползва модул\nВ round.js изнеси round2(x), която закръгля до два знака. В shapes.js внеси round2 и изнеси circleArea(r) и rectArea(a, b). В task4.js отпечатай лицата на кръг с радиус 1, кръг с радиус 2.5 и правоъгълник 3 на 4.\nПодсказка: Math.round(x * 100) / 100 и Math.PI. task4.js внася само от shapes.js."
+    },
+    {
+     "type": "code",
+     "text": "3.14\n19.63\n12"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Кодове за билети\nИнсталирай пакета nanoid. Той прави случайни кодове. Взима се така: import { nanoid } from \"nanoid\"; а nanoid(6) връща код от 6 знака. В ticket.js изнеси makeTicket(name), която връща обект с name и code. В task5.js направи билети за Ани, Боби и Вики.\nПодсказка: npm install nanoid. Скобите при този пакет са нужни."
+    },
+    {
+     "type": "code",
+     "text": "Ани: (6 случайни знака)\nБоби: (6 случайни знака)\nВики: (6 случайни знака)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Краен срок\nИнсталирай dayjs. В deadline.js изнеси daysBetween(from, to) и addWeek(date). В task6.js отпечатай колко дни има от 2027-01-02 до 2027-03-03 и коя дата е седмица след крайния срок. Пусни я с npm run deadline.\nПодсказка: dayjs(to).diff(dayjs(from), \"day\"), add(7, \"day\") и format(\"DD.MM.YYYY\")."
+    },
+    {
+     "type": "code",
+     "text": "Остават 60 дни\nСедмица по-късно: 10.03.2027"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Поправи трите грешки\nПрепиши файловете точно така. Програмата трябва да отпечата: Под игото, Бай Ганьо\nПодсказка: две грешки спират програмата със съобщение. Третата не дава съобщение, а празен ред."
+    },
+    {
+     "type": "code",
+     "text": "// books.js\nconst books = [\n  { title: \"Под игото\", available: true },\n  { title: \"Тютюн\", available: false },\n  { title: \"Бай Ганьо\", available: true },\n];\n\n// find.js\nexport const free = (list) => list.filter((b) => b.availabe);\n\n// task7.js\nimport { books } from \"./books.js\";\nimport { free } from \"./find\";\n\nconsole.log(free(books).map((b) => b.title).join(\", \"));"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4"
+    },
+    {
+     "type": "code",
+     "text": "// round.js\nexport const round2 = (x) => Math.round(x * 100) / 100;\n\n// shapes.js\nimport { round2 } from \"./round.js\";\nexport const circleArea = (r) => round2(Math.PI * r * r);\nexport const rectArea = (a, b) => round2(a * b);\n\n// task4.js\nimport { circleArea, rectArea } from \"./shapes.js\";\nconsole.log(circleArea(1));\nconsole.log(circleArea(2.5));\nconsole.log(rectArea(3, 4));"
+    },
+    {
+     "type": "text",
+     "text": "task4.js не знае за round.js. Всеки файл внася само това, което ползва самият той."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5: първо пусни npm install nanoid."
+    },
+    {
+     "type": "code",
+     "text": "// ticket.js\nimport { nanoid } from \"nanoid\";\nexport const makeTicket = (name) => ({ name, code: nanoid(6) });\n\n// task5.js\nimport { makeTicket } from \"./ticket.js\";\nfor (const name of [\"Ани\", \"Боби\", \"Вики\"]) {\n  const ticket = makeTicket(name);\n  console.log(`${ticket.name}: ${ticket.code}`);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Кръглите скоби около обекта казват на JavaScript, че връщаш обект, а не отваряш тяло на функция. Кодовете са различни при всяко пускане."
+    },
+    {
+     "type": "text",
+     "text": "Решение 6: npm install dayjs, после добави скрипта."
+    },
+    {
+     "type": "code",
+     "text": "// deadline.js\nimport dayjs from \"dayjs\";\nexport const daysBetween = (from, to) =>\n  dayjs(to).diff(dayjs(from), \"day\");\nexport const addWeek = (date) =>\n  dayjs(date).add(7, \"day\").format(\"DD.MM.YYYY\");\n\n// task6.js\nimport { daysBetween, addWeek } from \"./deadline.js\";\nconsole.log(`Остават ${daysBetween(\"2027-01-02\", \"2027-03-03\")} дни`);\nconsole.log(`Седмица по-късно: ${addWeek(\"2027-03-03\")}`);"
+    },
+    {
+     "type": "code",
+     "text": "npm pkg set scripts.deadline=\"node task6.js\"\nnpm run deadline"
+    },
+    {
+     "type": "text",
+     "text": "Дните са 29 до края на януари, 28 за февруари и 3 за март, общо 60.\nРешение 7\nПърво излиза ERR_MODULE_NOT_FOUND: в task7.js пътят трябва да е \"./find.js\". После излиза „does not provide an export named 'books'“: в books.js пиши export const books. Накрая редът е празен, защото в find.js пише availabe вместо available. Несъществуващо свойство дава undefined и filter не пропуска нищо."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: модули и пакети",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако се затрудниш, върни се към задачата, в която се ползва същото."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво трябва да има пред функция, за да я вземеш в друг файл?",
+       "a": "Думата export. Без нея функцията се вижда само в своя файл."
+      },
+      {
+       "q": "Кое е вярно за твой файл math.js в същата папка: \"math\", \"./math\" или \"./math.js\"?",
+       "a": "\"./math.js\". ./ сочи към твой файл, а разширението е задължително."
+      },
+      {
+       "q": "Каква е разликата между import dayjs from \"dayjs\" и import { nanoid } from \"nanoid\"?",
+       "a": "Без скоби вземаш основния износ на пакета и избираш името. Със скоби вземаш износ с точно това име."
+      },
+      {
+       "q": "Какво прави npm install без име на пакет?",
+       "a": "Инсталира всички зависимости, записани в package.json. Ползваш го след сваляне на проект."
+      },
+      {
+       "q": "Къде се описва командата, която пускаш с npm run deadline?",
+       "a": "В раздела scripts на package.json."
+      },
+      {
+       "q": "Защо package-lock.json се качва в Git?",
+       "a": "В него са записани точните инсталирани версии. Така на друг компютър се инсталират същите."
+      },
+      {
+       "q": "Програмата не дава грешка, но резултатът е празен. Какво проверяваш?",
+       "a": "Имената на свойствата и условието във filter. Сгрешено свойство дава undefined без съобщение. Помага console.log на междинния резултат."
+      },
+      {
+       "q": "Файл A внася от B, а B внася от C. Трябва ли A да внася от C?",
+       "a": "Само ако A ползва пряко нещо от C. Иначе B се грижи за това."
+      }
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Раздели",
+       "text": "данни, сметки и печат в отделни файлове"
+      },
+      {
+       "title": "Изнеси",
+       "text": "export пред това, което друг файл ползва"
+      },
+      {
+       "title": "Внеси",
+       "text": "import с ./ и .js за твоите файлове"
+      },
+      {
+       "title": "Инсталирай",
+       "text": "npm install за чуждите пакети"
+      },
+      {
+       "title": "Пусни",
+       "text": "node файл.js или npm run име"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тази последователност върши работа за всяка малка програма. Малък опит за край: изтрий папката node_modules, пусни node task5.js и прочети грешката. После напиши npm install и пусни задачата пак."
+    }
+   ]
+  }
+ ],
+ "task": "В папката modules-practice създай words.js с функция countVowels(word), която брои гласните а, ъ, о, у, е, и, ю, я в дума с малки букви. В task8.js отпечатай с chalk в зелено броя за думите „програмиране“, „модул“ и „пакет“ (очаквано: 5, 2, 2). Инсталирай chalk в тази папка и добави скрипт vowels, за да пускаш с npm run vowels."
+}

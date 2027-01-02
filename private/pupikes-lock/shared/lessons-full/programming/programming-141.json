@@ -566,7 +566,7 @@
     },
     {
      "type": "code",
-     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"my-secret\"\nALGORITHM = \"HS256\"\n\n# Генериране на валиден токен с изтичане\npayload = {\n    \"sub\": \"user@example.com\",\n    \"role\": \"user\",\n    \"exp\": datetime.datetime.utcnow() + datetime.timedelta(minutes=30)\n}\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n\n# Декодиране с проверка\ntry:\n    decoded = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(f\"Валиден токен за: {decoded['sub']}\")\nexcept jwt.ExpiredSignatureError:\n    print(\"Токенът е изтекъл\")\nexcept jwt.InvalidTokenError:\n    print(\"Невалиден токен\")"
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"my-secret\"\nALGORITHM = \"HS256\"\n\n# Генериране на валиден токен с изтичане\npayload = {\n    \"sub\": \"user@example.com\",\n    \"role\": \"user\",\n    \"exp\": datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)\n}\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n\n# Декодиране с проверка\ntry:\n    decoded = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(f\"Валиден токен за: {decoded['sub']}\")\nexcept jwt.ExpiredSignatureError:\n    print(\"Токенът е изтекъл\")\nexcept jwt.InvalidTokenError:\n    print(\"Невалиден токен\")"
     },
     {
      "type": "text",
@@ -718,7 +718,7 @@
     },
     {
      "type": "code",
-     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"test-key\"\nALGORITHM = \"HS256\"\n\n# Генерираме токен за обикновен потребител\npayload = {\n    \"sub\": \"user@example.com\",\n    \"role\": \"user\",\n    \"exp\": datetime.datetime.utcnow() + datetime.timedelta(minutes=30)\n}\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n\n# Опитваме се да го използваме в require_admin логика\ntry:\n    decoded = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    if decoded.get(\"role\") != \"admin\":\n        print(\"403 Forbidden: Not enough permissions\")\nexcept jwt.InvalidTokenError:\n    print(\"401 Unauthorized: Invalid token\")",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"test-key\"\nALGORITHM = \"HS256\"\n\n# Генерираме токен за обикновен потребител\npayload = {\n    \"sub\": \"user@example.com\",\n    \"role\": \"user\",\n    \"exp\": datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=30)\n}\ntoken = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)\n\n# Опитваме се да го използваме в require_admin логика\ntry:\n    decoded = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    if decoded.get(\"role\") != \"admin\":\n        print(\"403 Forbidden: Not enough permissions\")\nexcept jwt.InvalidTokenError:\n    print(\"401 Unauthorized: Invalid token\")",
      "more": 2
     },
     {

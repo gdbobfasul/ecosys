@@ -472,7 +472,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Ако в таблицата students има следните записи:\n1. Иван, 15\n2. Мария, 16\n3. Петър, 17\n\nТогава изходът на кода по-долу ще бъде:\nИме: Мария, Възраст: 16\nИме: Петър, Възраст: 17\n\nИван не излиза, защото 15 е по-малко от 16. Условието Student.age >= 16 е изпълнено само за Мария и Петър. ORM-ът генерира SQL заявката SELECT students.id, students.name, students.age FROM students WHERE students.age >= 16. Базата данни връща тези два реда. ORM-ът ги превръща в обекти Student.\n\nАко искаш да сортираш резултатите по име, добавяш .order_by(Student.name). Ако искаш обратен ред, добавяш .desc(). Например: select(Student).order_by(Student.age.desc()). Това ще върне Петър първи, после Мария, после Иван (ако Иван беше включен във филтъра).\n\nВажно е да знаеш, че filter може да се използва няколко пъти. Всеки filter добавя допълнително условие, свързано с AND. Ако напишеш .filter(Student.age >= 16).filter(Student.name == \"Мария\"), това е еквивалентно на WHERE age >= 16 AND name = 'Мария'. Ако искаш OR, трябва да използваш функцията or_ от sqlalchemy.\n\nНека разгледаме още един пример. Искаме да намерим ученика с име \"Мария\". Пишем select(Student).filter(Student.name == \"Мария\"). Резултатът ще бъде списък с един обект, ако Мария съществува. Ако не съществува, списъкът ще е празен. Винаги проверявай дължината на списъка, преди да достъпваш първия елемент, за да избегнеш грешка IndexError.\n\nАко искаш да вземеш само конкретни полета, вместо целия обект, можеш да използваш select(Student.name, Student.age). Тогава резултатът ще бъде обекти, които имат само тези два атрибута. Това е полезно, когато не ти трябва цялата информация и искаш да спестиш памет и време за трансфер.\n\nВинаги помни: сесията е транзакция. Ако четеш данни, ти не променяш нищо, но сесията все още е активна. Затварянето ѝ е задължително. В FastAPI това се прави автоматично чрез dependency injection, но в чист Python код ти трябва да го направиш ръчно или да използваш контекст мениджър.\n\nТози подход е по-безопасен от ръчното писане на SQL, защото ORM-ът се грижи за ескапирането на стойностите. Ако името на ученика съдържа кавички, ORM-ът ги обработва правилно. Ако пишеш SQL ръчно и не ескапираш кавичките, може да получиш SQL injection. Затова ORM-ът е предпочитан за повечето приложения."
+     "text": "Ако в таблицата students има следните записи:\n1. Иван, 15\n2. Мария, 16\n3. Петър, 17\n\nТогава изходът на кода по-долу ще бъде:\nИме: Мария, Възраст: 16\nИме: Петър, Възраст: 17\n\nИван не излиза, защото 15 е по-малко от 16. Условието Student.age >= 16 е изпълнено само за Мария и Петър. ORM-ът генерира SQL заявката SELECT students.id, students.name, students.age FROM students WHERE students.age >= 16. Базата данни връща тези два реда. ORM-ът ги превръща в обекти Student.\n\nАко искаш да сортираш резултатите по име, добавяш .order_by(Student.name). Ако искаш обратен ред, добавяш .desc(). Например: select(Student).order_by(Student.age.desc()). Това ще върне Петър първи, после Мария, после Иван (ако Иван беше включен във филтъра).\n\nВажно е да знаеш, че filter може да се използва няколко пъти. Всеки filter добавя допълнително условие, свързано с AND. Ако напишеш .filter(Student.age >= 16).filter(Student.name == \"Мария\"), това е еквивалентно на WHERE age >= 16 AND name = 'Мария'. Ако искаш OR, трябва да използваш функцията or_ от sqlalchemy.\n\nНека разгледаме още един пример. Искаме да намерим ученика с име \"Мария\". Пишем select(Student).filter(Student.name == \"Мария\"). Резултатът ще бъде списък с един обект, ако Мария съществува. Ако не съществува, списъкът ще е празен. Винаги проверявай дължината на списъка, преди да достъпваш първия елемент, за да избегнеш грешка IndexError.\n\nАко искаш да вземеш само конкретни полета, вместо целия обект, можеш да използваш select(Student.name, Student.age). Тогава резултатът ще бъде обекти, които имат само тези два атрибута. Това е полезно, когато не ти трябва цялата информация и искаш да спестиш памет и време за трансфер.\n\nВинаги помни: сесията е транзакция. Ако четеш данни, ти не променяш нищо, но сесията все още е активна. Затварянето ѝ е задължително. В FastAPI това се прави автоматично чрез dependency injection, но в чист Python код ти трябва да го направиш ръчно или да използваш контекст мениджър.\n\nТози подход е по-безопасен от ръчното писане на SQL, защото ORM-ът се грижи за екранирането на стойностите. Ако името на ученика съдържа кавички, ORM-ът ги обработва правилно. Ако пишеш SQL ръчно и не ескапираш кавичките, може да получиш SQL injection. Затова ORM-ът е предпочитан за повечето приложения."
     },
     {
      "type": "code",
@@ -673,11 +673,11 @@
     },
     {
      "type": "code",
-     "text": "@app.post(\"/students/\")\ndef create_student(student_in: schemas.StudentCreate, db: Session = Depends(get_db)):\n    db_student = models.Student(**student_in.dict())\n    db.add(db_student)\n    db.commit()\n    db.refresh(db_student)\n    return db_student"
+     "text": "@app.post(\"/students/\")\ndef create_student(student_in: schemas.StudentCreate, db: Session = Depends(get_db)):\n    db_student = models.Student(**student_in.model_dump())\n    db.add(db_student)\n    db.commit()\n    db.refresh(db_student)\n    return db_student"
     },
     {
      "type": "text",
-     "text": "При създаване на нов запис, първо създаваш обект от модела models.Student. Използваш student_in.dict(), за да разшириш полетата от Pydantic схемата в аргументи за конструктора. db.add(db_student) добавя обекта в сесията, но още не го записва в базата. db.commit() изпраща SQL заявката INSERT в базата данни. Ако commit() успее, транзакцията е фиксирана. db.refresh(db_student) е критична стъпка. След commit, обектът в паметта може да няма стойност за id, ако базата данни го генерира автоматично. refresh() зарежда актуалните стойности от базата, включително новия id. Без refresh, връщаният обект може да има id: null."
+     "text": "При създаване на нов запис, първо създаваш обект от модела models.Student. Използваш student_in.model_dump(), за да разшириш полетата от Pydantic схемата в аргументи за конструктора. db.add(db_student) добавя обекта в сесията, но още не го записва в базата. db.commit() изпраща SQL заявката INSERT в базата данни. Ако commit() успее, транзакцията е фиксирана. db.refresh(db_student) е критична стъпка. След commit, обектът в паметта може да няма стойност за id, ако базата данни го генерира автоматично. refresh() зарежда актуалните стойности от базата, включително новия id. Без refresh, връщаният обект може да има id: null."
     },
     {
      "type": "bullets",
@@ -778,7 +778,7 @@
     },
     {
      "type": "text",
-     "text": "Ако имаш повече полета, ръчното копиране става досадно. В такъв случай можеш да използваш метода model_validate от Pydantic v2, ако версията ти го поддържа, или да използваш .dict() метода на Pydantic v1. Но за начинаещи, ръчното копиране е най-ясното и най-безопасното. То ти позволява да контролираш точно кои полета отиват в отговора.\n\nДруга важна подробност е валидацията при създаване. Когато приемаш данни от клиента, ти използваш Pydantic модел като аргумент на функцията. FastAPI автоматично валидира данните срещу този модел. Ако клиентът изпрати JSON с поле, което не е дефинирано в модела, или с грешен тип, FastAPI ще върне грешка 422 Bad Request. Това е предимството на отделните схеми: те дефинират контракта с клиента.\n\nАко смесваш моделите и схемите, ти губиш тази ясна граница. Например, ако добавиш поле created_at в модела на базата данни, но не го искаш в отговора, ти трябва ръчно да го премахваш. Ако го имаш в схемата, но не в базата, ти трябва ръчно да го попълваш. Разделянето на отговорности прави кода по-лесен за поддръжка.",
+     "text": "Ако имаш повече полета, ръчното копиране става досадно. В такъв случай можеш да използваш метода model_validate от Pydantic v2, ако версията ти го поддържа, или да използваш student_in.model_dump() (в стария Pydantic v1 се казваше .dict()). Но за начинаещи, ръчното копиране е най-ясното и най-безопасното. То ти позволява да контролираш точно кои полета отиват в отговора.\n\nДруга важна подробност е валидацията при създаване. Когато приемаш данни от клиента, ти използваш Pydantic модел като аргумент на функцията. FastAPI автоматично валидира данните срещу този модел. Ако липсва задължително поле или типът е грешен, FastAPI връща грешка 422. Полета, които ги няма в модела, просто се пропускат. Това е предимството на отделните схеми: те дефинират контракта с клиента.\n\nАко смесваш моделите и схемите, ти губиш тази ясна граница. Например, ако добавиш поле created_at в модела на базата данни, но не го искаш в отговора, ти трябва ръчно да го премахваш. Ако го имаш в схемата, но не в базата, ти трябва ръчно да го попълваш. Разделянето на отговорности прави кода по-лесен за поддръжка.",
      "more": 2
     },
     {
@@ -806,7 +806,7 @@
     },
     {
      "type": "code",
-     "text": "from fastapi import Depends\nfrom sqlalchemy.orm import Session\n\ndef get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()\n\n@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = Student(**student.dict())\n    db.add(db_student)\n    # Тук липсва db.commit()\n    # Тук липсва db.refresh(db_student)\n    return db_student"
+     "text": "from fastapi import Depends\nfrom sqlalchemy.orm import Session\n\ndef get_db():\n    db = SessionLocal()\n    try:\n        yield db\n    finally:\n        db.close()\n\n@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = Student(**student.model_dump())\n    db.add(db_student)\n    # Тук липсва db.commit()\n    # Тук липсва db.refresh(db_student)\n    return db_student"
     },
     {
      "type": "text",
@@ -814,7 +814,7 @@
     },
     {
      "type": "code",
-     "text": "@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = Student(**student.dict())\n    db.add(db_student)\n    db.commit()\n    db.refresh(db_student)\n    return db_student"
+     "text": "@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = Student(**student.model_dump())\n    db.add(db_student)\n    db.commit()\n    db.refresh(db_student)\n    return db_student"
     },
     {
      "type": "text",
@@ -826,7 +826,7 @@
     },
     {
      "type": "code",
-     "text": "from fastapi import Depends, HTTPException\nfrom sqlalchemy.orm import Session\n\n@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = models.Student(**student.dict())\n    db.add(db_student)\n    try:\n        db.commit()\n    except Exception as e:\n        db.rollback()\n        raise HTTPException(status_code=400, detail=str(e))\n    db.refresh(db_student)\n    return db_student",
+     "text": "from fastapi import Depends, HTTPException\nfrom sqlalchemy.orm import Session\n\n@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = models.Student(**student.model_dump())\n    db.add(db_student)\n    try:\n        db.commit()\n    except Exception as e:\n        db.rollback()\n        raise HTTPException(status_code=400, detail=str(e))\n    db.refresh(db_student)\n    return db_student",
      "more": 2
     },
     {
@@ -867,7 +867,7 @@
     },
     {
      "type": "code",
-     "text": "from pydantic import BaseModel\n\nclass StudentCreate(BaseModel):\n    name: str\n    age: int\n\n@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = models.Student(**student.dict())\n    db.add(db_student)\n    db.commit()\n    db.refresh(db_student)\n    return db_student"
+     "text": "from pydantic import BaseModel\n\nclass StudentCreate(BaseModel):\n    name: str\n    age: int\n\n@app.post(\"/students/\")\ndef create_student(student: StudentCreate, db: Session = Depends(get_db)):\n    db_student = models.Student(**student.model_dump())\n    db.add(db_student)\n    db.commit()\n    db.refresh(db_student)\n    return db_student"
     },
     {
      "type": "text",

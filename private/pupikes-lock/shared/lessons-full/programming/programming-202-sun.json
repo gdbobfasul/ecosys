@@ -1,0 +1,198 @@
+{
+ "id": "programming-202-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: приемане и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка practice, изпълни в нея npm init -y и npm install express и създай app.js. Това е основата. Всеки нов маршрут добавяш на мястото на коментара. Ако друг сървър още работи на порт 3000, първо го спри с Ctrl+C."
+    },
+    {
+     "type": "code",
+     "text": "const express = require(\"express\");\nconst app = express();\napp.use(express.json());\n\n// тук добавяй маршрутите\n\napp.listen(3000, () => console.log(\"Работи на порт 3000\"));"
+    },
+    {
+     "type": "text",
+     "text": "Пускаш с node app.js. След всяка промяна спираш и пускаш отново. Заявките пращаш от втори терминал (на Windows: cmd, с chcp 65001). Всяка задача реши, преди да отвориш решенията."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Ехо\nМаршрут POST /echo връща каквото получи, в поле received. За {\"city\":\"Ruse\"} отговорът е {\"received\":{\"city\":\"Ruse\"}}.\nПодсказка: целият получен обект е в req.body."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Поздрав\nPOST /greet приема name и връща {\"message\":\"Здравей, Mira!\"}. Ако name липсва или не е текст, отговорът е 400.\nПодсказка: провери с typeof, преди да сглобиш текста."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Правоъгълник\nPOST /rectangle приема width и height. Връща area (лице) и perimeter (обиколка). И двете страни трябва да са положителни числа, иначе 400.\nПодсказка: typeof width !== \"number\" хваща и липсващата стойност."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Филмотека\nPOST /movies приема title (непразен текст) и year (цяло число), дава id и връща новия филм със статус 201. GET /movies връща всички. Данните стоят в масив.\nПодсказка: дръж брояч nextId извън маршрута."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "app.post(\"/echo\", (req, res) => {\n  res.json({ received: req.body });\n});\n\napp.post(\"/greet\", (req, res) => {\n  const { name } = req.body || {};\n  if (typeof name !== \"string\" || name === \"\") {\n    return res.status(400).json({ error: \"Липсва name\" });\n  }\n  res.json({ message: \"Здравей, \" + name + \"!\" });\n});"
+    },
+    {
+     "type": "text",
+     "text": "В първия маршрут обектът от заявката влиза направо в отговора. Във втория { name } взима свойството name от обекта. То е кратък запис на const name = body.name. Проверката пази от отговор „Здравей, undefined!“."
+    },
+    {
+     "type": "code",
+     "text": "app.post(\"/rectangle\", (req, res) => {\n  const { width, height } = req.body || {};\n  if (typeof width !== \"number\" || typeof height !== \"number\"\n      || width <= 0 || height <= 0) {\n    return res.status(400).json({ error: \"Нужни са положителни числа\" });\n  }\n  res.json({ area: width * height, perimeter: 2 * (width + height) });\n});"
+    },
+    {
+     "type": "text",
+     "text": "Първо се проверява типът, после стойността. За 4 и 5 отговорът е {\"area\":20,\"perimeter\":18}. Нищо не се създава на сървъра, затова статусът е 200."
+    },
+    {
+     "type": "code",
+     "text": "const movies = [];\nlet nextId = 1;\n\napp.get(\"/movies\", (req, res) => res.json(movies));\n\napp.post(\"/movies\", (req, res) => {\n  const { title, year } = req.body || {};\n  if (typeof title !== \"string\" || title === \"\" || !Number.isInteger(year)) {\n    return res.status(400).json({ error: \"Невалидни данни\" });\n  }\n  const movie = { id: nextId++, title, year };\n  movies.push(movie);\n  res.status(201).json(movie);\n});"
+    },
+    {
+     "type": "text",
+     "text": "nextId++ дава текущата стойност и после я увеличава с 1. Масивът и броячът са извън маршрутите, за да се пазят между заявките. При рестартиране се нулират."
+    },
+    {
+     "type": "code",
+     "text": "curl -i -X POST http://localhost:3000/movies -H \"Content-Type: application/json\" -d \"{\\\"title\\\":\\\"Up\\\",\\\"year\\\":2009}\"\n\nHTTP/1.1 201 Created\n...\n{\"id\":1,\"title\":\"Up\",\"year\":2009}"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: триене, промяна, гласуване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези задачи са по-трудни. Задачи 5 и 6 работят с масива movies от задача 4. След рестартиране той е празен, затова първо добави филм с POST."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Махане на филм\nDELETE /movies/:id маха филма и връща 204 без тяло. Ако няма такъв номер, връща 404.\nПодсказка: findIndex дава позицията или -1. splice(позиция, 1) маха един елемент."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Поправка на филм\nPUT /movies/:id сменя title, year или и двете. Полето, което не е пратено, остава същото. Непознат номер дава 404. Ако не е пратено нито едно поле или някое е невалидно, отговорът е 400 и филмът не се променя изобщо.\nПодсказка: липсващото поле е undefined. Направи всички проверки, преди да присвоиш каквото и да е.\nВ класическия REST PUT заменя целия запис. Тук го ползваме и за частична промяна, за да упражниш проверките."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Гласуване за обяд\nИма три възможности: pizza, salad и soup, всяка започва с 0 гласа. POST /votes приема option, добавя един глас и връща всички резултати. Непозната възможност дава 400. DELETE /votes нулира гласовете и връща 204.\nПодсказка: обект с три числа стига. Object.keys(votes) дава имената им, а includes проверява дали едно име е сред тях."
+    },
+    {
+     "type": "code",
+     "text": "curl -i -X DELETE http://localhost:3000/movies/1\ncurl -i -X PUT http://localhost:3000/movies/2 -H \"Content-Type: application/json\" -d \"{\\\"year\\\":2010}\"\ncurl -i -X POST http://localhost:3000/votes -H \"Content-Type: application/json\" -d \"{\\\"option\\\":\\\"soup\\\"}\""
+    },
+    {
+     "type": "text",
+     "text": "Това са примерни заявки за проверка. Смени номерата според филмите, които имаш в момента."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "app.delete(\"/movies/:id\", (req, res) => {\n  const id = Number(req.params.id);\n  const index = movies.findIndex((m) => m.id === id);\n  if (index === -1) {\n    return res.status(404).json({ error: \"Няма такъв филм\" });\n  }\n  movies.splice(index, 1);\n  res.sendStatus(204);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за -1 е важна: splice(-1, 1) маха последния елемент. Без нея грешен номер би изтрил чужд филм. Второ изтриване на същия номер дава 404."
+    },
+    {
+     "type": "code",
+     "text": "app.put(\"/movies/:id\", (req, res) => {\n  const movie = movies.find((m) => m.id === Number(req.params.id));\n  if (!movie) return res.status(404).json({ error: \"Няма такъв филм\" });\n\n  const { title, year } = req.body || {};\n  const badTitle = title !== undefined\n    && (typeof title !== \"string\" || title === \"\");\n  const badYear = year !== undefined && !Number.isInteger(year);\n  const nothing = title === undefined && year === undefined;\n  if (nothing || badTitle || badYear) {\n    return res.status(400).json({ error: \"Невалидни данни\" });\n  }\n\n  if (title !== undefined) movie.title = title;\n  if (year !== undefined) movie.year = year;\n  res.json(movie);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Трите помощни константи правят условието четимо. Присвояванията са чак накрая, затова при една грешна стойност не се записва и другата."
+    },
+    {
+     "type": "code",
+     "text": "const votes = { pizza: 0, salad: 0, soup: 0 };\n\napp.post(\"/votes\", (req, res) => {\n  const { option } = req.body || {};\n  if (!Object.keys(votes).includes(option)) {\n    return res.status(400).json({ error: \"Няма такава възможност\" });\n  }\n  votes[option]++;\n  res.json(votes);\n});\n\napp.delete(\"/votes\", (req, res) => {\n  for (const key of Object.keys(votes)) votes[key] = 0;\n  res.sendStatus(204);\n});"
+    },
+    {
+     "type": "text",
+     "text": "votes[option] стига до свойството, чието име е в променливата. Първият глас за супа връща {\"pizza\":0,\"salad\":0,\"soup\":1}. Гласът е промяна на брояч, а не нов запис с адрес, затова тук връщаме 200."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Статус",
+      "Кога го връщаш"
+     ],
+     "rows": [
+      [
+       "200",
+       "успешно четене или промяна"
+      ],
+      [
+       "201",
+       "създаден е нов запис"
+      ],
+      [
+       "204",
+       "успех без тяло в отговора"
+      ],
+      [
+       "400",
+       "данните от клиента са грешни"
+      ],
+      [
+       "404",
+       "няма такъв запис"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде стои JSON тялото на заявката в Express?",
+       "a": "В req.body, след като е включено express.json() и клиентът е пратил Content-Type: application/json."
+      },
+      {
+       "q": "Каква е разликата между req.params и req.body?",
+       "a": "req.params идва от адреса, например :id. req.body идва от тялото на заявката."
+      },
+      {
+       "q": "Защо след DELETE ползваме sendStatus(204)?",
+       "a": "Изтритото вече го няма и не е нужно тяло. sendStatus задава статуса и веднага изпраща отговора."
+      },
+      {
+       "q": "Какво връща findIndex, когато нищо не отговаря на условието?",
+       "a": "-1. Провери за него преди splice, иначе ще махнеш последния елемент."
+      },
+      {
+       "q": "Защо проверяваме данните на сървъра?",
+       "a": "Заявка може да прати всеки с curl или Postman, с каквото тяло реши. Само сървърът може да гарантира какво влиза в данните."
+      },
+      {
+       "q": "Какво дава typeof за стойността \"5\" от JSON?",
+       "a": "\"string\", защото е в кавички. Числото 5 без кавички дава \"number\"."
+      },
+      {
+       "q": "Защо масивът movies е празен след рестартиране?",
+       "a": "Стои само в паметта. За да се запази, трябва да се записва във файл или база данни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи POST /contacts и GET /contacts. Контактът има name и phone, и двете непразен текст, а id дава сървърът. Грешни данни връщат 400. Ако вече има контакт със същия phone (провери с find), също върни 400 със съобщение. Успешното добавяне връща 201. Изпробвай три случая: нов контакт, повторен телефон и липсващо име."
+}

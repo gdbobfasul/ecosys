@@ -1,0 +1,212 @@
+{
+ "id": "programming-199-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: отговори и данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка, например practice. За всяка задача пиши отделен файл: z1.mjs, z2.mjs и така нататък. Пускаш го с node z1.mjs и проверяваш в браузъра на порт 3000. Преди следващата задача спри сървъра с Ctrl+C, иначе портът остава зает.\nПърво опитай без решението. Подсказката е за момента, в който не знаеш откъде да започнеш. Всяка задача добавя по едно ново нещо към предишната."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: поздрав на български.\nАдресът /hello връща обикновен текст „Здравей от Node.js!“. Всеки друг адрес връща код 404 и текст „Няма такава страница“. Кирилицата трябва да се чете правилно.\nПодсказка: в Content-Type добави charset=utf-8. Заглавката може да се зададе веднъж, преди if."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: брояч на посещения.\nПри всяко отваряне на /visit сървърът отговаря „Посещение номер 1“, после 2, 3 и нататък. Другите адреси не увеличават брояча.\nПодсказка: променливата трябва да е извън функцията на сървъра. Иначе се нулира при всяка заявка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: книги като JSON.\nИмаш масив с три книги, всяка с title и year. Адресът /books връща целия масив. Адресът /books/count връща обект {\"count\":3}. Останалото е 404.\nПодсказка: JSON.stringify превръща масив или обект в низ. Типът е application/json."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: меню като HTML.\nИмаш масив [\"Боб\", \"Мусака\", \"Баница\"]. Адресът /menu връща HTML със заглавие и списък ul. Ако добавиш елемент в масива, той трябва да се появи в списъка, без да пипаш HTML кода.\nПодсказка: map прави от всяко ястие елемент li, а join(\"\") слепва резултата."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  res.setHeader(\"Content-Type\", \"text/plain; charset=utf-8\");\n  if (req.url === \"/hello\") {\n    res.end(\"Здравей от Node.js!\");\n  } else {\n    res.statusCode = 404;\n    res.end(\"Няма такава страница\");\n  }\n}).listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Заглавката е обща за двата отговора. Без charset=utf-8 браузърът може да покаже неразбираеми знаци вместо букви. Тук listen няма съобщение, затова терминалът мълчи. Това не е грешка.\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\n\nlet visits = 0;\n\ncreateServer((req, res) => {\n  res.setHeader(\"Content-Type\", \"text/plain; charset=utf-8\");\n  if (req.url === \"/visit\") {\n    visits++;\n    res.end(`Посещение номер ${visits}`);\n  } else {\n    res.statusCode = 404;\n    res.end(\"Няма такава страница\");\n  }\n}).listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "visits живее, докато работи програмата. След рестарт броенето почва отначало. Увеличаваш само в клона за /visit, така заявката за /favicon.ico не се брои.\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\nconst books = [\n  { title: \"Под игото\", year: 1894 },\n  { title: \"Тютюн\", year: 1951 },\n  { title: \"Бай Ганьо\", year: 1895 },\n];\ncreateServer((req, res) => {\n  res.setHeader(\"Content-Type\", \"application/json; charset=utf-8\");\n  if (req.url === \"/books\") {\n    res.end(JSON.stringify(books));\n  } else if (req.url === \"/books/count\") {\n    res.end(JSON.stringify({ count: books.length }));\n  } else {\n    res.statusCode = 404;\n    res.end(JSON.stringify({ error: \"Няма такъв адрес\" }));\n  }\n}).listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Дори грешката е JSON. Програмата отсреща очаква един и същ формат. Броят идва от books.length, а не е написан на ръка.\nЗадача 4."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\nconst dishes = [\"Боб\", \"Мусака\", \"Баница\"];\n\ncreateServer((req, res) => {\n  res.setHeader(\"Content-Type\", \"text/html; charset=utf-8\");\n  if (req.url !== \"/menu\") {\n    res.statusCode = 404;\n    res.end(\"<h1>404</h1>\");\n    return;\n  }\n  const items = dishes.map((dish) => `<li>${dish}</li>`).join(\"\");\n  res.end(`<h1>Меню</h1><ul>${items}</ul>`);\n}).listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Тук първо отсяваш грешния адрес и излизаш с return. Основният код остава без излишно влагане. Ястията са записани от теб в кода. Ако идваха от посетител, щеше да трябва да екранираш знаците < и >, както правеше с htmlspecialchars в PHP."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: адреси, методи, файлове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: квадрат на число.\nАдресът /square/7 връща {\"number\":7,\"square\":49}. Числото може да е всяко. При /square/abc върни код 400 и съобщение за грешка. При /square, /square/ и други адреси върни 404.\nПодсказка: req.url.split(\"/\") за /square/7 дава [\"\", \"square\", \"7\"]. Number превръща низ в число, а Number.isFinite проверява дали е истинско число."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: само GET.\nАдресът /status приема само метод GET и отговаря „Сървърът работи“. При друг метод на същия адрес върни код 405 и заглавка Allow: GET. Непознат адрес дава 404.\nПодсказка: провери първо адреса, после req.method. Методът е с главни букви."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: бележки от файл.\nСъздай notes.json до програмата. Адресът /notes прочита файла и връща бележките като JSON, заедно с техния брой: {\"count\":2,\"notes\":[…]}. Ако файлът липсва или JSON в него е счупен, върни код 500. Сървърът не бива да спира.\nПодсказка: readFile с \"utf8\" връща низ. JSON.parse хвърля грешка при лош JSON. Сложи двете в един try."
+    },
+    {
+     "type": "code",
+     "text": "[\n  \"Купи кабел\",\n  \"Направи архив\"\n]"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Код",
+      "Значение",
+      "Кога тук"
+     ],
+     "rows": [
+      [
+       "200",
+       "Успех",
+       "Всичко е наред"
+      ],
+      [
+       "400",
+       "Лоша заявка",
+       "/square/abc"
+      ],
+      [
+       "404",
+       "Не е намерено",
+       "Непознат адрес"
+      ],
+      [
+       "405",
+       "Методът не е позволен",
+       "POST към /status"
+      ],
+      [
+       "500",
+       "Грешка в сървъра",
+       "Счупен notes.json"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\n\nfunction send(res, code, data) {\n  res.statusCode = code;\n  res.setHeader(\"Content-Type\", \"application/json; charset=utf-8\");\n  res.end(JSON.stringify(data));\n}\n\ncreateServer((req, res) => {\n  const parts = req.url.split(\"/\");\n  if (parts.length !== 3 || parts[1] !== \"square\" || parts[2] === \"\") {\n    return send(res, 404, { error: \"Няма такъв адрес\" });\n  }\n  const number = Number(parts[2]);\n  if (!Number.isFinite(number)) {\n    return send(res, 400, { error: \"Очаква се число\" });\n  }\n  send(res, 200, { number, square: number * number });\n}).listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Функцията send събира трите повтарящи се реда. Проверката за празен низ е нужна, защото Number(\"\") дава 0. Записът { number } е кратка форма на { number: number }.\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  res.setHeader(\"Content-Type\", \"text/plain; charset=utf-8\");\n  if (req.url !== \"/status\") {\n    res.statusCode = 404;\n    res.end(\"Няма такава страница\");\n  } else if (req.method !== \"GET\") {\n    res.statusCode = 405;\n    res.setHeader(\"Allow\", \"GET\");\n    res.end(\"Позволен е само GET\");\n  } else {\n    res.end(\"Сървърът работи\");\n  }\n}).listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Браузърът праща GET, когато пишеш адрес. За да пробваш POST, използвай втори терминал (в Linux и macOS без .exe):"
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -X POST http://localhost:3000/status\n\nHTTP/1.1 405 Method Not Allowed\nContent-Type: text/plain; charset=utf-8\nAllow: GET\n…"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\nimport { readFile } from \"node:fs/promises\";\n\ncreateServer(async (req, res) => {\n  res.setHeader(\"Content-Type\", \"application/json; charset=utf-8\");\n  if (req.url !== \"/notes\") {\n    res.statusCode = 404;\n    res.end(JSON.stringify({ error: \"Няма такъв адрес\" }));\n    return;\n  }\n  try {\n    const text = await readFile(\"notes.json\", \"utf8\");\n    const notes = JSON.parse(text);\n    res.end(JSON.stringify({ count: notes.length, notes }));\n  } catch (error) {\n    console.error(error.message);\n    res.statusCode = 500;\n    res.end(JSON.stringify({ error: \"Бележките не са достъпни\" }));\n  }\n}).listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Подробността за грешката отива в терминала, за теб. Посетителят получава кратко съобщение. Опит: добави запетая след последната бележка и презареди. Получаваш 500, а сървърът продължава да работи. Махни запетаята и всичко тръгва пак, без рестарт."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на сървъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата със същата тема и я напиши още веднъж без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави res.end?",
+       "a": "Изпраща отговора (и подаденото съдържание) и го приключва. След него не можеш да добавяш заглавки."
+      },
+      {
+       "q": "Защо броячът от задача 2 е извън функцията на сървъра?",
+       "a": "Функцията се изпълнява наново при всяка заявка. Променлива вътре в нея би почвала всеки път от 0."
+      },
+      {
+       "q": "Какъв Content-Type слагаш за HTML с кирилица?",
+       "a": "text/html; charset=utf-8. Първата част казва вида, втората кодировката."
+      },
+      {
+       "q": "Каква е разликата между 404 и 405?",
+       "a": "404 значи, че адресът не съществува. 405 значи, че адресът съществува, но не приема този метод."
+      },
+      {
+       "q": "Кога връщаш 400, а кога 500?",
+       "a": "400, когато заявката е грешна, например текст вместо число. 500, когато проблемът е при сървъра, например счупен файл."
+      },
+      {
+       "q": "Какво връща \"/square/5\".split(\"/\")?",
+       "a": "Масивът [\"\", \"square\", \"5\"]. Първият елемент е празен, защото низът почва с /."
+      },
+      {
+       "q": "Защо четенето на файл е в try?",
+       "a": "Файлът може да липсва. Без прихващане грешката в async функцията спира цялата програма."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши history.mjs. Сървърът пази в масив всеки поискан адрес без /favicon.ico и без /history. Адресът /history връща JSON с последните 5 записа (подсказка: slice(-5)) и общия брой. Всеки друг адрес отговаря с текст „Записано“. Отвори няколко различни адреса и после /history."
+}

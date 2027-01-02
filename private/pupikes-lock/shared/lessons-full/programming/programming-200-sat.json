@@ -1,0 +1,274 @@
+{
+ "id": "programming-200-sat",
+ "slides": [
+  {
+   "title": "Меню на лавка: какво ще построим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Express е пакет за Node.js, с който сървърът се пише кратко. Трите неща, които ти трябват днес, са следните.\napp.get(адрес, функция) казва какво да стане, когато браузърът поиска този адрес.\napp.use(express.static(\"public\")) дава на браузъра файловете от папката public/ така, както са.\napp.listen(3000) пуска сървъра на порт 3000. Докато той работи, терминалът остава зает."
+    },
+    {
+     "type": "text",
+     "text": "Сега ще съединиш двете части в едно малко приложение: меню на клубна лавка. Сървърът пази списъка с продуктите и го дава като JSON. Страницата в public/ иска този списък с fetch и го подрежда на екрана.\nТака данните са на едно място, а видът на страницата е на друго. Ако цена се промени, пипаш само сървъра. HTML файлът остава същият."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Браузърът иска /",
+       "text": "express.static праща public/index.html."
+      },
+      {
+       "title": "Страницата иска app.js",
+       "text": "Пак express.static връща файла."
+      },
+      {
+       "title": "app.js вика fetch",
+       "text": "Заявка към адрес /api/menu."
+      },
+      {
+       "title": "Сървърът отговаря",
+       "text": "app.get праща списъка като JSON."
+      },
+      {
+       "title": "Списъкът се появява",
+       "text": "JavaScript прави по един ред за продукт."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отдели около 25 минути. Пиши кода на ръка и проверявай след всяка стъпка. Когато нещо не тръгне, прочети съобщението в терминала или в конзолата на браузъра (F12). Най-често там пише какво липсва."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: сървърът и данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори терминал и напиши командите една по една. Те правят нова папка, файл package.json, включват import и инсталират Express."
+    },
+    {
+     "type": "code",
+     "text": "mkdir lavka\ncd lavka\nnpm init -y\nnpm pkg set type=module\nnpm install express\nmkdir public"
+    },
+    {
+     "type": "text",
+     "text": "В папката lavka създай файл server.js. Той стои до public/, а не вътре в нея."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\n\nconst app = express();\n\nconst menu = [\n  { name: \"Чай\", price: 1 },\n  { name: \"Какао\", price: 1.5 },\n  { name: \"Сандвич\", price: 2.8 },\n  { name: \"Банан\", price: 0.6 },\n];\n\napp.use(express.static(\"public\"));\n\napp.get(\"/api/menu\", (req, res) => {\n  res.send(menu);\n});\n\napp.listen(3000);\nconsole.log(\"Отвори http://localhost:3000/api/menu\");"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "import express … взема инсталирания пакет.",
+      "const app = express() създава приложението.",
+      "menu е масив от обекти. Всеки обект има име и цена в евро.",
+      "express.static сочи папката с файловете за браузъра.",
+      "app.get свързва адреса /api/menu с функция.",
+      "res.send получава масив и го праща като JSON.",
+      "app.listen(3000) пуска сървъра, а console.log ти напомня адреса."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "node --watch server.js\n\n# в терминала:\nОтвори http://localhost:3000/api/menu\n\n# в браузъра на този адрес:\n[{\"name\":\"Чай\",\"price\":1},{\"name\":\"Какао\",\"price\":1.5},\n {\"name\":\"Сандвич\",\"price\":2.8},{\"name\":\"Банан\",\"price\":0.6}]"
+    },
+    {
+     "type": "text",
+     "text": "Браузърът може да подреди JSON по-красиво. Данните са същите.\nОпит: смени цената на чая на 1.2 и запиши файла. В терминала излиза, че server.js се рестартира. Презареди страницата и виж новата цена. После върни 1."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: страницата, която чете менюто",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остави сървъра да работи. В папката public/ създай два файла. Първият е index.html."
+    },
+    {
+     "type": "code",
+     "text": "<!doctype html>\n<meta charset=\"utf-8\">\n<title>Лавка</title>\n<h1>Меню</h1>\n<ul id=\"list\"></ul>\n<script src=\"app.js\"></script>"
+    },
+    {
+     "type": "text",
+     "text": "Вторият файл е public/app.js. Този код се изпълнява в браузъра, а не в Node.js."
+    },
+    {
+     "type": "code",
+     "text": "const list = document.querySelector(\"#list\");\n\nasync function load() {\n  const response = await fetch(\"/api/menu\");\n  const menu = await response.json();\n\n  for (const item of menu) {\n    const li = document.createElement(\"li\");\n    li.textContent = `${item.name}: ${item.price.toFixed(2)} €`;\n    list.append(li);\n  }\n}\n\nload();"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "querySelector намира празния списък по неговото id.",
+      "async позволява да ползваш await във функцията.",
+      "fetch праща заявка до твоя сървър и чака отговора.",
+      "response.json() превръща текста обратно в масив.",
+      "for…of минава през продуктите един по един.",
+      "textContent слага текста в новия елемент li.",
+      "toFixed(2) показва цената с два знака след точката.",
+      "load() извиква функцията. Без този ред списъкът остава празен."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:3000 в браузъра. Не отваряй index.html с двойно щракване, защото тогава няма сървър, който да отговори на fetch."
+    },
+    {
+     "type": "code",
+     "text": "Меню\n• Чай: 1.00 €\n• Какао: 1.50 €\n• Сандвич: 2.80 €\n• Банан: 0.60 €"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави в масива menu пети продукт и презареди. Редът се появява, без да пипаш HTML. Опит 2: натисни F12, отвори раздела Network и презареди. Виждаш отделни заявки за страницата, за app.js и за menu."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бутон за евтините неща",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени приложението без готов код. Искаш два бутона над списъка: „Всички“ и „До 1.50 €“. Вторият показва само продуктите с цена 1.50 евро или по-ниска."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "В server.js добави нов адрес /api/cheap.",
+      "В него отдели нужните продукти с menu.filter.",
+      "В index.html добави два бутона с id=\"all\" и id=\"cheap\".",
+      "В app.js направи load да получава адреса като параметър.",
+      "Преди новите редове изчисти списъка."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказка за филтъра: функцията в filter връща true за елементите, които остават."
+    },
+    {
+     "type": "code",
+     "text": "const small = [5, 12, 3].filter((n) => n <= 5);\nconsole.log(small); // [ 5, 3 ]"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка за бутоните: с addEventListener(\"click\", …) казваш какво да стане при натискане. Подай функция, например () => load(\"/api/cheap\"). Ако напишеш само load(\"/api/cheap\"), функцията се изпълнява веднага, а не при щракване.\nОпитай поне десет минути, преди да отвориш следващия екран. Проверявай новия адрес първо направо в браузъра. Когато той връща правилен JSON, премини към бутоните. Така знаеш в коя половина търсиш грешката."
+    }
+   ]
+  },
+  {
+   "title": "Решение: два бутона и един адрес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В server.js добави този код преди app.listen."
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/api/cheap\", (req, res) => {\n  const cheap = menu.filter((item) => item.price <= 1.5);\n  res.send(cheap);\n});"
+    },
+    {
+     "type": "text",
+     "text": "В index.html сложи двата бутона между заглавието и списъка."
+    },
+    {
+     "type": "code",
+     "text": "<button id=\"all\">Всички</button>\n<button id=\"cheap\">До 1.50 €</button>"
+    },
+    {
+     "type": "text",
+     "text": "Замени целия public/app.js с това."
+    },
+    {
+     "type": "code",
+     "text": "const list = document.querySelector(\"#list\");\n\nasync function load(url) {\n  const response = await fetch(url);\n  const menu = await response.json();\n  list.textContent = \"\";\n\n  for (const item of menu) {\n    const li = document.createElement(\"li\");\n    li.textContent = `${item.name}: ${item.price.toFixed(2)} €`;\n    list.append(li);\n  }\n}\n\ndocument.querySelector(\"#all\")\n  .addEventListener(\"click\", () => load(\"/api/menu\"));\ndocument.querySelector(\"#cheap\")\n  .addEventListener(\"click\", () => load(\"/api/cheap\"));\n\nload(\"/api/menu\");"
+    },
+    {
+     "type": "text",
+     "text": "url е адресът, който функцията получава. Така една функция служи и за двата бутона. Редът list.textContent = \"\" маха старите редове. Без него при всяко щракване списъкът расте."
+    },
+    {
+     "type": "code",
+     "text": "# след щракване върху „До 1.50 €“:\n• Чай: 1.00 €\n• Какао: 1.50 €\n• Банан: 0.60 €"
+    },
+    {
+     "type": "text",
+     "text": "Опит: сложи временно // пред реда list.textContent = \"\", презареди и щракни няколко пъти. Виж повторенията и после върни реда."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки се срещат често. Предизвикай поне две нарочно, за да познаваш съобщенията им."
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'express'"
+    },
+    {
+     "type": "text",
+     "text": "Express не е инсталиран в тази папка. Влез в lavka и напиши npm install express."
+    },
+    {
+     "type": "code",
+     "text": "Cannot GET /"
+    },
+    {
+     "type": "text",
+     "text": "Сървърът работи, но не намира index.html. Провери дали файлът е в public/ и дали името е точно. Провери и откъде пускаш node: пътят \"public\" се търси спрямо текущата папка на терминала, затова трябва да си в lavka."
+    },
+    {
+     "type": "code",
+     "text": "Error: listen EADDRINUSE: address already in use :::3000"
+    },
+    {
+     "type": "text",
+     "text": "Порт 3000 вече е зает, обикновено от друг твой сървър. Намери стария терминал и натисни Ctrl+C."
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "Това излиза в конзолата на браузъра. fetch е поискал адрес, който не съществува, например /api/meni. Сървърът връща HTML страница за грешка, а response.json() очаква JSON. Сравни адреса в app.js с този в server.js."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой файл се изпълнява в Node.js и кой в браузъра?",
+       "a": "server.js се изпълнява в Node.js. public/app.js се изтегля и се изпълнява в браузъра."
+      },
+      {
+       "q": "Защо app.js не е нужно да се описва с app.get?",
+       "a": "Той е в public/, а express.static дава файловете от тази папка."
+      },
+      {
+       "q": "Какво праща res.send, когато получи масив?",
+       "a": "Праща го като JSON."
+      },
+      {
+       "q": "Кога трябва рестарт на сървъра: при промяна в server.js или в index.html?",
+       "a": "При server.js, и --watch го прави вместо теб. За index.html стига да презаредиш страницата."
+      },
+      {
+       "q": "Защо бутонът получава () => load(url), а не load(url)?",
+       "a": "Стрелковата функция чака щракването. load(url) би се изпълнила веднага."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави трети бутон „По цена“ и адрес /api/sorted, който връща продуктите от най-евтиния към най-скъпия. Използвай [...menu].sort((a, b) => a.price - b.price), за да не разместиш оригиналния масив. Провери, че бутонът „Всички“ още показва стария ред."
+}

@@ -172,7 +172,7 @@
     },
     {
      "type": "code",
-     "text": "from fastapi import HTTPException, Depends\nfrom sqlalchemy.orm import Session\n\n@app.post(\"/bookings\")\ndef create_booking(booking: BookingCreate, db: Session = Depends(get_db)):\n    # Проверяваме дали машината е заета за този час\n    existing = db.query(Booking).filter(\n        Booking.machine_id == booking.machine_id,\n        Booking.start_time == booking.start_time\n    ).first()\n    \n    if existing:\n        raise HTTPException(\n            status_code=409,\n            detail=\"Машината вече е резервирана за този час\"\n        )\n    \n    new_booking = Booking(**booking.dict())\n    db.add(new_booking)\n    db.commit()\n    db.refresh(new_booking)\n    return new_booking"
+     "text": "from fastapi import HTTPException, Depends\nfrom sqlalchemy.orm import Session\n\n@app.post(\"/bookings\")\ndef create_booking(booking: BookingCreate, db: Session = Depends(get_db)):\n    # Проверяваме дали машината е заета за този час\n    existing = db.query(Booking).filter(\n        Booking.machine_id == booking.machine_id,\n        Booking.start_time == booking.start_time\n    ).first()\n    \n    if existing:\n        raise HTTPException(\n            status_code=409,\n            detail=\"Машината вече е резервирана за този час\"\n        )\n    \n    new_booking = Booking(**booking.model_dump())\n    db.add(new_booking)\n    db.commit()\n    db.refresh(new_booking)\n    return new_booking"
     },
     {
      "type": "text",
@@ -677,7 +677,7 @@
     },
     {
      "type": "code",
-     "text": "from fastapi import HTTPException\n\ndef create_reservation(data: ReservationCreate, db: Session):\n    student = db.get(Student, data.student_id)\n    if not student:\n        raise HTTPException(status_code=404, detail=\"Ученикът не е намерен\")\n\n    # Проверка за конфликт: има ли вече резервация за тази машина и час?\n    existing = db.query(Reservation).filter(\n        Reservation.machine_id == data.machine_id,\n        Reservation.hour == data.hour\n    ).first()\n    \n    if existing:\n        raise HTTPException(status_code=409, detail=\"Машината е заета за този час\")\n\n    new_res = Reservation(**data.dict())\n    db.add(new_res)\n    db.commit()\n    return {\"status\": \"created\"}"
+     "text": "from fastapi import HTTPException\n\ndef create_reservation(data: ReservationCreate, db: Session):\n    student = db.get(Student, data.student_id)\n    if not student:\n        raise HTTPException(status_code=404, detail=\"Ученикът не е намерен\")\n\n    # Проверка за конфликт: има ли вече резервация за тази машина и час?\n    existing = db.query(Reservation).filter(\n        Reservation.machine_id == data.machine_id,\n        Reservation.hour == data.hour\n    ).first()\n    \n    if existing:\n        raise HTTPException(status_code=409, detail=\"Машината е заета за този час\")\n\n    new_res = Reservation(**data.model_dump())\n    db.add(new_res)\n    db.commit()\n    return {\"status\": \"created\"}"
     },
     {
      "type": "text",
@@ -754,7 +754,7 @@
     },
     {
      "type": "code",
-     "text": "from fastapi import HTTPException\n\n@app.post(\"/bookings\")\ndef create_booking(data: BookingCreate, db: Session = Depends(get_db)):\n    existing = db.query(Booking).filter(\n        Booking.machine_id == data.machine_id,\n        Booking.hour == data.hour\n    ).first()\n    \n    if existing:\n        raise HTTPException(status_code=409, detail=\"Часът е зает\")\n    \n    new_booking = Booking(**data.dict())\n    db.add(new_booking)\n    db.commit()\n    return {\"status\": \"created\"}",
+     "text": "from fastapi import HTTPException\n\n@app.post(\"/bookings\")\ndef create_booking(data: BookingCreate, db: Session = Depends(get_db)):\n    existing = db.query(Booking).filter(\n        Booking.machine_id == data.machine_id,\n        Booking.hour == data.hour\n    ).first()\n    \n    if existing:\n        raise HTTPException(status_code=409, detail=\"Часът е зает\")\n    \n    new_booking = Booking(**data.model_dump())\n    db.add(new_booking)\n    db.commit()\n    return {\"status\": \"created\"}",
      "more": 2
     },
     {

@@ -1,0 +1,218 @@
+{
+ "id": "programming-201-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: поздрав, сметки и градове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка express-practice, изпълни в нея npm init -y и npm install express. Ако друг твой сървър още работи на порт 3000, спри го с Ctrl+C.\nСъздай practice.js с тази основа. Маршрутите пишеш на мястото на коментара. Стартираш с node practice.js."
+    },
+    {
+     "type": "code",
+     "text": "const express = require(\"express\");\nconst app = express();\n\n// тук са маршрутите\n\napp.listen(3000, () => console.log(\"Работи на порт 3000\"));"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Поздрав\nАдресът /hello/Мира връща {\"message\":\"Здравей, Мира!\"}.\nПодсказка: параметър :name и низ с обратни апострофи."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Квадрат\n/square/5 връща {\"n\":5,\"square\":25}. При /square/abc връща код 400 и съобщение за грешка.\nПодсказка: Number и Number.isNaN."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Сбор\n/sum?a=3&b=4 връща {\"sum\":7}. Ако някое от двете липсва или не е число, връща 400.\nПодсказка: числата идват от req.query. Number(undefined) е NaN."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Град по код\nИмаш градове с кодове sof, pdv и var. /cities/pdv връща града. /cities/PDV също го връща. Непознат код дава 404.\nПодсказка: тук параметърът остава текст. Не му трябва Number."
+    },
+    {
+     "type": "text",
+     "text": "Напиши и четирите, преди да отвориш следващия екран. Проверявай всяка задача и с грешни данни."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задачи 1 и 2:"
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/hello/:name\", (req, res) => {\n  res.json({ message: `Здравей, ${req.params.name}!` });\n});\n\napp.get(\"/square/:n\", (req, res) => {\n  const n = Number(req.params.n);\n  if (Number.isNaN(n)) {\n    return res.status(400).json({ error: \"Това не е число\" });\n  }\n  res.json({ n: n, square: n * n });\n});"
+    },
+    {
+     "type": "text",
+     "text": "В първата задача ${...} вмъква стойността в низа. Това работи само с обратни апострофи. С обикновени кавички ще видиш буквално ${req.params.name}.\nВъв втората Number.isNaN хваща текста, който не е число. Проверка с n === NaN не върши работа, защото NaN не е равно на нищо, дори на себе си."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/sum\", (req, res) => {\n  const a = Number(req.query.a);\n  const b = Number(req.query.b);\n  if (Number.isNaN(a) || Number.isNaN(b)) {\n    return res.status(400).json({ error: \"Трябват числа a и b\" });\n  }\n  res.json({ sum: a + b });\n});"
+    },
+    {
+     "type": "text",
+     "text": "Липсващата стойност става NaN и влиза в проверката. Има една особеност: при /sum?a=&b=4 стойността a е празен текст, а Number(\"\") е 0. Отговорът е {\"sum\":4}."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "const cities = [\n  { code: \"sof\", name: \"София\" },\n  { code: \"pdv\", name: \"Пловдив\" },\n  { code: \"var\", name: \"Варна\" }\n];\n\napp.get(\"/cities/:code\", (req, res) => {\n  const code = req.params.code.toLowerCase();\n  const city = cities.find(c => c.code === code);\n  if (!city) return res.status(404).json({ error: \"Няма такъв град\" });\n  res.json(city);\n});"
+    },
+    {
+     "type": "text",
+     "text": "toLowerCase прави търсенето независимо от главните букви. За /cities/PDV излиза {\"code\":\"pdv\",\"name\":\"Пловдив\"}."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: филми, меню и оценки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три са по-трудни. Добавяй ги в същия файл. Първо сложи данните над маршрутите."
+    },
+    {
+     "type": "code",
+     "text": "const movies = [\n  { title: \"Синият фар\", genre: \"drama\", year: 2015 },\n  { title: \"Робот на село\", genre: \"comedy\", year: 2021 },\n  { title: \"Последният трамвай\", genre: \"drama\", year: 2023 }\n];\n\nconst menu = [\n  { id: 1, name: \"Баница\" },\n  { id: 2, name: \"Таратор\" }\n];\n\nconst students = [\n  { id: 1, name: \"Алекс\", grades: [5, 6, 4] },\n  { id: 2, name: \"Ники\", grades: [] }\n];"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Филми с два филтъра\n/movies връща всички. ?genre=drama оставя само този жанр. ?from=2020 оставя филмите от 2020 г. нататък. Двата филтъра работят и заедно.\nПодсказка: let result и по един filter за всяка налична заявка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Специалитет на деня\n/menu/special връща {\"name\":\"Мусака\"}. /menu/2 връща ястието с номер 2. Непознат номер дава 404.\nПодсказка: помисли кой маршрут трябва да е по-напред. Думата special също може да попадне в :id."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Среден успех\n/students/1/average връща {\"name\":\"Алекс\",\"average\":5}. Ако няма оценки, average е null. Непознат номер дава 404.\nПодсказка: събери оценките с цикъл for...of. Провери grades.length, преди да делиш."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/movies\", (req, res) => {\n  let result = movies;\n  if (req.query.genre !== undefined) {\n    result = result.filter(m => m.genre === req.query.genre);\n  }\n  if (req.query.from !== undefined) {\n    const from = Number(req.query.from);\n    result = result.filter(m => m.year >= from);\n  }\n  res.json(result);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Жанрът се сравнява като текст, а годината като число. За /movies?genre=drama&from=2020 излиза:"
+    },
+    {
+     "type": "code",
+     "text": "[{\"title\":\"Последният трамвай\",\"genre\":\"drama\",\"year\":2023}]"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6:"
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/menu/special\", (req, res) => {\n  res.json({ name: \"Мусака\" });\n});\n\napp.get(\"/menu/:id\", (req, res) => {\n  const dish = menu.find(d => d.id === Number(req.params.id));\n  if (!dish) return res.status(404).json({ error: \"Няма такова ястие\" });\n  res.json(dish);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Express проверява маршрутите отгоре надолу. Ако /menu/:id е първи, той хваща и /menu/special. Тогава id става \"special\", Number дава NaN и получаваш 404. Опитай: размени местата и виж."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7:"
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/students/:id/average\", (req, res) => {\n  const id = Number(req.params.id);\n  const student = students.find(s => s.id === id);\n  if (!student) {\n    return res.status(404).json({ error: \"Няма такъв курсист\" });\n  }\n  let average = null;\n  if (student.grades.length > 0) {\n    let sum = 0;\n    for (const g of student.grades) sum += g;\n    average = sum / student.grades.length;\n  }\n  res.json({ name: student.name, average: average });\n});"
+    },
+    {
+     "type": "text",
+     "text": "Пътят може да има постоянна част след параметъра, тук /average. Без проверката за дължината щеше да се смята 0 / 0, което е NaN. Тук null казва ясно, че няма стойност. За /students/2/average излиза {\"name\":\"Ники\",\"average\":null}."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: параметри, заявки и отговори",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после провери. Ако някой отговор те изненада, пусни примера на компютъра."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Код",
+      "Кога го връщаш"
+     ],
+     "rows": [
+      [
+       "200",
+       "всичко е наред; това е кодът по подразбиране на res.json"
+      ],
+      [
+       "400",
+       "изпратените данни са грешни"
+      ],
+      [
+       "404",
+       "търсеното нещо го няма"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Маршрутът е /users/:userId/books/:bookId, а адресът е /users/7/books/12. Какво има в req.params?",
+       "a": "{ userId: \"7\", bookId: \"12\" }. И двете стойности са текст."
+      },
+      {
+       "q": "Адресът е /movies?from=2020. Какво е req.query.genre?",
+       "a": "undefined, защото в адреса няма genre."
+      },
+      {
+       "q": "Как четеш стойността от /search?word=node?",
+       "a": "С req.query.word. Маршрутът е app.get(\"/search\", ...)."
+      },
+      {
+       "q": "Защо пишем return пред res.status(404).json(...)?",
+       "a": "За да спре функцията. Без return кодът продължава и може да опита да изпрати втори отговор."
+      },
+      {
+       "q": "Има маршрути /news/:id и /news/latest, записани в този ред. Кой отговаря на /news/latest?",
+       "a": "/news/:id, защото е по-напред. Маршрутът /news/latest трябва да се премести над него."
+      },
+      {
+       "q": "Какво връща find, когато нищо не отговаря? А filter?",
+       "a": "find връща undefined. filter връща празен масив []."
+      },
+      {
+       "q": "Какъв код получаваш от res.json(...), ако не извикаш res.status?",
+       "a": "200."
+      },
+      {
+       "q": "Кое е по-подходящо за търсене по жанр: параметър или заявка?",
+       "a": "Заявка, например /movies?genre=drama. Тя е филтър по желание върху списък."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи API за спортните зали в един град с три зали в масив (id, name, sport, price). Добави /halls с филтри ?sport= и ?maxPrice=, /halls/cheapest за най-евтината зала и /halls/:id с 404 при непознат номер. Внимавай за реда на маршрутите. Провери всеки адрес в браузъра."
+}

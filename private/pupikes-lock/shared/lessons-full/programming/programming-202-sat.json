@@ -1,0 +1,276 @@
+{
+ "id": "programming-202-sat",
+ "slides": [
+  {
+   "title": "Списък за пазаруване, който не се забравя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко API за списък за пазаруване. Можеш да добавяш продукти и да ги отбелязваш като купени. Новото е, че списъкът се пази във файл. Когато спреш сървъра и го пуснеш пак, продуктите са си там.\nАко държиш данните само в масив, те живеят в паметта на програмата. Спре ли програмата, масивът изчезва. Затова ще съчетаеш две познати неща: маршрутите в Express и работата с файлове в Node.js."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "express.json() чете JSON от заявката и го слага в req.body. Пише се преди маршрутите, които го ползват.",
+      "req.params.id е частта от адреса на мястото на :id. Тя винаги е текст, затова я превръщаш с Number().",
+      "201 значи „създадено“, 200 значи „наред“, 400 значи „заявката е грешна“, 404 значи „няма такова нещо“.",
+      "Клиентът праща заглавието Content-Type: application/json, за да разбере сървърът, че тялото е JSON."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "curl праща POST с JSON в тялото"
+      },
+      {
+       "title": "express.json()",
+       "text": "Текстът става обект в req.body"
+      },
+      {
+       "title": "Проверка",
+       "text": "Грешни данни получават 400"
+      },
+      {
+       "title": "Масив",
+       "text": "Новият продукт влиза в items"
+      },
+      {
+       "title": "Файл",
+       "text": "save() записва масива в items.json"
+      },
+      {
+       "title": "Отговор",
+       "text": "201 и създаденият продукт"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка shopping и отвори терминал в нея. На Windows ползвай Command Prompt (cmd), а не PowerShell: командите с curl по-долу са написани за cmd. Те работят и в терминала на Linux и macOS."
+    },
+    {
+     "type": "code",
+     "text": "mkdir shopping\ncd shopping\nnpm init -y\nnpm install express"
+    }
+   ]
+  },
+  {
+   "title": "Сървърът и паметта във файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл server.js в папката shopping и напиши в него целия код. Засега има само един маршрут за четене."
+    },
+    {
+     "type": "code",
+     "text": "const express = require(\"express\");\nconst fs = require(\"fs\");\n\nconst app = express();\nconst PORT = 3000;\nconst FILE = \"items.json\";\n\nlet items = [];\nif (fs.existsSync(FILE)) {\n  items = JSON.parse(fs.readFileSync(FILE, \"utf8\"));\n}\n\nfunction save() {\n  fs.writeFileSync(FILE, JSON.stringify(items, null, 2));\n}\n\napp.use(express.json());\n\napp.get(\"/items\", (req, res) => {\n  res.json(items);\n});\n\napp.listen(PORT, () => {\n  console.log(\"Сървърът работи на http://localhost:\" + PORT);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "require зарежда Express и вградения модул fs за файлове.",
+      "FILE е името на файла с данните. Пишеш го на едно място и после ползваш константата.",
+      "let items = [] е празният списък при първо пускане.",
+      "existsSync проверява дали файлът вече съществува. Ако го има, readFileSync чете текста, а JSON.parse го превръща в масив.",
+      "save() прави обратното: JSON.stringify превръща масива в текст, а writeFileSync го записва. Числото 2 подрежда файла с отстъпи.",
+      "app.use(express.json()) ще е нужно за POST в следващата стъпка.",
+      "app.get връща целия списък, а app.listen пуска сървъра на порт 3000."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тук ползваме синхронните варианти (с Sync). Докато файлът се чете или пише, сървърът чака. За малък учебен списък това е приемливо и кодът остава кратък. При голям сървър се предпочитат асинхронните функции."
+    },
+    {
+     "type": "code",
+     "text": "node server.js\n\nСървърът работи на http://localhost:3000"
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори http://localhost:3000/items в браузъра. Виждаш [] , защото още няма продукти. Провери и папката: items.json още го няма, защото save() не е извикана нито веднъж."
+    }
+   ]
+  },
+  {
+   "title": "Добавяне с проверка на данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сървърът не бива да вярва на всичко, което получава. Продуктът трябва да има име (непразен текст) и количество (цяло число от 1 нагоре). Добави този маршрут в server.js преди app.listen."
+    },
+    {
+     "type": "code",
+     "text": "app.post(\"/items\", (req, res) => {\n  const body = req.body || {};\n  const name = body.name;\n  const quantity = body.quantity;\n\n  if (typeof name !== \"string\" || name.trim() === \"\") {\n    return res.status(400).json({ error: \"Липсва name\" });\n  }\n  if (!Number.isInteger(quantity) || quantity < 1) {\n    return res.status(400).json({ error: \"Невалидно quantity\" });\n  }\n\n  let maxId = 0;\n  for (const item of items) {\n    if (item.id > maxId) maxId = item.id;\n  }\n  const item = { id: maxId + 1, name: name.trim(), quantity, bought: false };\n  items.push(item);\n  save();\n  res.status(201).json(item);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "req.body || {} дава празен обект, ако тялото липсва. Така следващите редове не гърмят.",
+      "typeof name !== \"string\" хваща липсващо име и число вместо текст. trim() маха интервалите в двата края, за да не мине име само от интервали.",
+      "Number.isInteger връща true само за цяло число. Текстът \"2\" не е число и не минава.",
+      "return спира функцията веднага след отговора за грешка.",
+      "Цикълът намира най-голямото id. Брояч, който започва от 0, щеше да повтори старите номера след рестартиране.",
+      "quantity в обекта е кратък запис на quantity: quantity.",
+      "push добавя продукта, save() го записва във файла, а 201 казва, че е създаден."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Спри сървъра с Ctrl+C и го пусни пак с node server.js. Отвори втори терминал за curl. На Windows напиши в него първо chcp 65001, за да се виждат правилно буквите на кирилица. В данните пиши на латиница: cmd може да изпрати кирилицата в друга кодировка."
+    },
+    {
+     "type": "code",
+     "text": "curl -i -X POST http://localhost:3000/items -H \"Content-Type: application/json\" -d \"{\\\"name\\\":\\\"mlyako\\\",\\\"quantity\\\":2}\""
+    },
+    {
+     "type": "text",
+     "text": "Ключът -i показва и статуса, -X задава метода, -H добавя заглавие, а -d е тялото. Кавичките вътре в JSON се пишат с наклонена черта отпред. Излиза (другите заглавия са пропуснати):"
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 201 Created\n...\n\n{\"id\":1,\"name\":\"mlyako\",\"quantity\":2,\"bought\":false}"
+    },
+    {
+     "type": "text",
+     "text": "Опит: прати същата команда, но с \\\"quantity\\\":0. Очаквай 400 Bad Request и {\"error\":\"Невалидно quantity\"}. После спри сървъра, пусни го пак и отвори /items. Млякото е там. Отвори и items.json, за да видиш записа."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отбелязване на купено",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени програмата без готов код. Нужен е маршрут PUT /items/:id, който приема {\"bought\":true} или {\"bought\":false} и сменя полето на продукта."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ако няма продукт с това id, върни 404.",
+      "Ако bought не е true или false, върни 400.",
+      "При успех запиши файла и върни променения продукт със статус 200."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказки: items.find връща първия елемент, който отговаря на условието, или undefined. typeof дава \"boolean\" за true и false. Редът на проверките е: първо има ли го продуктът, после годни ли са данните.\nКогато напишеш маршрута, рестартирай сървъра и пробвай с тази команда. Опитай честно поне няколко минути, преди да отвориш следващия екран."
+    },
+    {
+     "type": "code",
+     "text": "curl -i -X PUT http://localhost:3000/items/1 -H \"Content-Type: application/json\" -d \"{\\\"bought\\\":true}\""
+    },
+    {
+     "type": "text",
+     "text": "Очакван резултат:"
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 200 OK\n...\n\n{\"id\":1,\"name\":\"mlyako\",\"quantity\":2,\"bought\":true}"
+    }
+   ]
+  },
+  {
+   "title": "Решение за отбелязването",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "app.put(\"/items/:id\", (req, res) => {\n  const id = Number(req.params.id);\n  const item = items.find((i) => i.id === id);\n  if (!item) {\n    return res.status(404).json({ error: \"Няма такъв продукт\" });\n  }\n\n  const body = req.body || {};\n  if (typeof body.bought !== \"boolean\") {\n    return res.status(400).json({ error: \"bought е true или false\" });\n  }\n\n  item.bought = body.bought;\n  save();\n  res.json(item);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Number превръща \"1\" в 1. Без него === сравнява текст с число и никога не намира продукта.",
+      "find връща самия обект от масива, а не копие. Затова смяната на item.bought променя и списъка.",
+      "Проверката за boolean отхвърля текста \"true\". В JSON стойността се пише без кавички.",
+      "save() е задължително: без него промяната изчезва при рестартиране.",
+      "res.json без status праща 200."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени id в адреса на 99 и виж отговора. Трябва да е 404 с {\"error\":\"Няма такъв продукт\"}. После прати {\\\"bought\\\":\\\"yes\\\"} към продукт 1 и очаквай 400."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Заявка",
+      "Какво прави",
+      "Успех"
+     ],
+     "rows": [
+      [
+       "GET /items",
+       "дава списъка",
+       "200"
+      ],
+      [
+       "POST /items",
+       "добавя продукт",
+       "201"
+      ],
+      [
+       "PUT /items/:id",
+       "сменя bought",
+       "200"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първа грешка: тялото не стига до сървъра. Ако напишеш const name = req.body.name; без || {} и забравиш заглавието Content-Type (или реда express.json()), в терминала на сървъра може да излезе:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Cannot read properties of undefined (reading 'name')"
+    },
+    {
+     "type": "text",
+     "text": "Клиентът получава статус 500. Оправяне: добави app.use(express.json()) преди маршрутите и прати заглавието с -H. В по-старата версия Express 4 при липсващо заглавие req.body е празен обект и вместо тази грешка name е undefined.\nВтора грешка: забравен return преди отговора за 400. Функцията продължава, добавя лошия продукт и опитва да отговори втори път:"
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: пиши return res.status(400).json(...). Провери и items.json, защото лошият запис може вече да е вътре.\nТрета грешка: добавяш маршрут, но не рестартираш. Старата програма още работи и не го познава. В отговора има Cannot PUT /items/1 и статус 404. Спри с Ctrl+C и пусни пак.\nЧетвърта грешка: счупен JSON, например липсваща кавичка. express.json() връща 400 още преди твоя код, а в терминала на сървъра се вижда SyntaxError. Провери кавичките и запетаите в -d."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо списъкът оцелява след рестартиране?",
+       "a": "Записва се в items.json със save(), а при пускане програмата го чете обратно в масива items."
+      },
+      {
+       "q": "Какъв статус получава POST с \"quantity\":\"3\"?",
+       "a": "400. \"3\" е текст, а Number.isInteger връща true само за цяло число."
+      },
+      {
+       "q": "Защо пишем Number(req.params.id)?",
+       "a": "Параметрите от адреса са текст. Сравнението 1 === \"1\" дава false."
+      },
+      {
+       "q": "Какво става, ако махнеш save() от PUT?",
+       "a": "Отговорът изглежда верен и GET показва промяната, но файлът остава стар. След рестартиране bought се връща както преди, освен ако друга заявка не е записала масива."
+      },
+      {
+       "q": "Защо id не идва от клиента?",
+       "a": "Клиентът може да прати номер, който вече е зает. Сървърът определя id, за да няма повторения в списъка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави DELETE /items/:id към списъка за пазаруване. Намери позицията с findIndex. Ако е -1, върни 404. Иначе махни продукта със splice, извикай save() и върни 204 с res.sendStatus(204). Провери с curl -i -X DELETE http://localhost:3000/items/1, после рестартирай сървъра и виж дали продуктът още липсва."
+}

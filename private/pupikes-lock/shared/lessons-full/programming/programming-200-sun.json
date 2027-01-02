@@ -1,0 +1,200 @@
+{
+ "id": "programming-200-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: отговори и страници",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Подготви отделна папка за упражненията. Всяка задача е в свой файл: z1.js, z2.js и така нататък. Всички ползват порт 3000, затова спирай предишния сървър с Ctrl+C, преди да пуснеш следващия."
+    },
+    {
+     "type": "code",
+     "text": "mkdir uprazhnenia\ncd uprazhnenia\nnpm init -y\nnpm pkg set type=module\nnpm install express"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: зар. Направи адрес /dice, който при всяко отваряне връща текст „Падна се“ и случайно цяло число от 1 до 6.\nПодсказка: Math.random() дава число от 0 до под 1. Умножи по 6, закръгли надолу с Math.floor и добави 1. Сметката трябва да е вътре във функцията на адреса. Помисли какво става, ако е извън нея."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: днешната дата. Адресът /today връща JSON с четири полета: day, month, year и weekend. Последното е true в събота и неделя, а в другите дни е false.\nПодсказка: new Date() дава текущия момент. Ползвай getDate(), getMonth(), getFullYear() и getDay(). Внимавай: месеците се броят от 0. При getDay() числото 0 е неделя, а 6 е събота."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: страница на клуб по шах. Сървърът показва статична страница със заглавие, кратък списък с правила на клуба и отделен CSS файл, който оцветява заглавието в зелено.\nПодсказка: нужни са ти public/index.html и public/style.css. Свържи ги с таг link. В server.js няма нужда от нито един app.get."
+    },
+    {
+     "type": "text",
+     "text": "Реши трите задачи и чак тогава отвори следващия екран. За всяка проверявай в браузъра на http://localhost:3000 и съответния адрес."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1, файл z1.js. Пусни го с node z1.js и отвори /dice."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\nconst app = express();\n\napp.get(\"/dice\", (req, res) => {\n  const number = Math.floor(Math.random() * 6) + 1;\n  res.send(`Падна се ${number}`);\n});\n\napp.listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Функцията се изпълнява при всяка заявка, затова числото се тегли наново. Ако const number е над app.get, тегленето става веднъж при пускането и резултатът не се сменя."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2, файл z2.js. Отвори /today."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\nconst app = express();\n\napp.get(\"/today\", (req, res) => {\n  const now = new Date();\n  const weekDay = now.getDay();\n  res.send({\n    day: now.getDate(),\n    month: now.getMonth() + 1,\n    year: now.getFullYear(),\n    weekend: weekDay === 0 || weekDay === 6,\n  });\n});\n\napp.listen(3000);"
+    },
+    {
+     "type": "code",
+     "text": "# на 2 януари 2027 г. излиза:\n{\"day\":2,\"month\":1,\"year\":2027,\"weekend\":true}"
+    },
+    {
+     "type": "text",
+     "text": "Добавяме 1 към месеца, защото януари е 0. Изразът с || вече дава true или false, затова if не е нужен.\nЗадача 3: трите файла."
+    },
+    {
+     "type": "code",
+     "text": "// z3.js\nimport express from \"express\";\nconst app = express();\napp.use(express.static(\"public\"));\napp.listen(3000);"
+    },
+    {
+     "type": "code",
+     "text": "<!-- public/index.html -->\n<!doctype html>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"style.css\">\n<h1>Клуб по шах</h1>\n<ul>\n  <li>Докоснатата фигура се мести.</li>\n  <li>Пазим тишина по време на игра.</li>\n</ul>"
+    },
+    {
+     "type": "code",
+     "text": "/* public/style.css */\nh1 {\n  color: green;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Адресът / връща index.html, а браузърът после сам иска style.css. Думата public не се пише в href, защото тази папка е началото на сайта."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: памет, сметки и файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи са по-трудни. Работи на малки стъпки и проверявай след всяка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: брояч на посещения. Адресът /visit отговаря „Посещение номер 1“, после 2, после 3 и така нататък. Адресът /reset нулира брояча и отговаря „Нулирано“.\nПодсказка: променливата трябва да живее извън функциите, за да помни между заявките. Ще я променяш, затова ползвай let."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: класиране. Имаш масив с играчи и точки: Ани с 42, Боби с 57 и Вики с 36. Адресът /stats връща JSON с броя на играчите (count), средните точки (average) и името на най-добрия (best).\nПодсказка: с reduce събери точките. За най-добрия също става reduce: сравнявай двама играчи и връщай този с повече точки."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: мисъл на деня от файл. Създай quotes.json с няколко кратки изречения. Адресът /quote чете файла при всяка заявка и връща едно случайно изречение. Ако файлът липсва или е повреден, сървърът отговаря с код 500 и кратко съобщение.\nПодсказка: readFile от node:fs/promises, после JSON.parse. Функцията на адреса трябва да е async. Сложи четенето в try и catch. Кода на отговора задаваш с res.statusCode, както при сървъра с node:http."
+    },
+    {
+     "type": "code",
+     "text": "[\n  \"Малките стъпки стигат далеч.\",\n  \"Прочети грешката докрай.\",\n  \"Първо да работи, после да е красиво.\"\n]"
+    },
+    {
+     "type": "text",
+     "text": "Това е примерно съдържание за quotes.json. Файлът стои в папката uprazhnenia, а не в public/. Случаен елемент взимаш с индекс, подобен на зара от задача 1, само че без добавянето на 1."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4, файл z4.js."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\nconst app = express();\nlet visits = 0;\n\napp.get(\"/visit\", (req, res) => {\n  visits++;\n  res.send(`Посещение номер ${visits}`);\n});\n\napp.get(\"/reset\", (req, res) => {\n  visits = 0;\n  res.send(\"Нулирано\");\n});\n\napp.listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "visits е в паметта на сървъра и е обща за всички посетители. След рестарт започва пак от 0. За да се пази, трябва файл или база данни.\nЧеста грешка: функция без res.send. Тогава в терминала няма съобщение, а браузърът чака и чака. Добави отговор във всеки адрес."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5, файл z5.js."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\nconst app = express();\nconst players = [\n  { name: \"Ани\", points: 42 },\n  { name: \"Боби\", points: 57 },\n  { name: \"Вики\", points: 36 },\n];\n\napp.get(\"/stats\", (req, res) => {\n  const total = players.reduce((sum, p) => sum + p.points, 0);\n  const top = players.reduce((a, b) => (b.points > a.points ? b : a));\n  res.send({\n    count: players.length,\n    average: total / players.length,\n    best: top.name,\n  });\n});\n\napp.listen(3000);"
+    },
+    {
+     "type": "code",
+     "text": "{\"count\":3,\"average\":45,\"best\":\"Боби\"}"
+    },
+    {
+     "type": "text",
+     "text": "Сборът е 135, а 135 / 3 е 45. Вторият reduce пази по-силния от двамата, докато мине целият масив.\nЗадача 6, файл z6.js."
+    },
+    {
+     "type": "code",
+     "text": "import express from \"express\";\nimport { readFile } from \"node:fs/promises\";\nconst app = express();\n\napp.get(\"/quote\", async (req, res) => {\n  try {\n    const text = await readFile(\"quotes.json\", \"utf-8\");\n    const quotes = JSON.parse(text);\n    const index = Math.floor(Math.random() * quotes.length);\n    res.send(quotes[index]);\n  } catch (error) {\n    console.log(error.message);\n    res.statusCode = 500;\n    res.send(\"Мислите не се четат в момента.\");\n  }\n});\n\napp.listen(3000);"
+    },
+    {
+     "type": "text",
+     "text": "Посетителят вижда кратко съобщение, а подробността остава в терминала. Опит: преименувай quotes.json и презареди. В терминала излиза ENOENT, тоест файлът не е намерен.\nОпит 2: върни името и махни await. В терминала излиза \"[object Promise]\" is not valid JSON. JSON.parse е получил обещание вместо текст. Върни await."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговорите. Ако някой въпрос те затрудни, пусни пак съответната задача и промени нещо в нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде трябва да е сметката за зара, за да се сменя числото?",
+       "a": "Вътре във функцията на app.get, защото тя се изпълнява при всяка заявка."
+      },
+      {
+       "q": "Какво връща new Date().getMonth() през януари?",
+       "a": "0. Затова за обичайния номер на месеца добавяш 1."
+      },
+      {
+       "q": "Какъв href пишеш за файла public/style.css?",
+       "a": "style.css. Папката public не е част от адреса."
+      },
+      {
+       "q": "Защо броячът се нулира след рестарт?",
+       "a": "Променливата е в паметта на процеса. Тя изчезва, когато той спре."
+      },
+      {
+       "q": "Какво става, ако функцията на адрес не изпрати отговор?",
+       "a": "Браузърът продължава да чака. Трябва да извикаш res.send."
+      },
+      {
+       "q": "Защо функцията за /quote е async?",
+       "a": "Вътре има await за readFile, а await в такава функция изисква async."
+      },
+      {
+       "q": "Какво означава код 500?",
+       "a": "Грешка от страната на сървъра."
+      },
+      {
+       "q": "Какво показва Cannot GET /dice, докато работи z2.js?",
+       "a": "Този сървър няма адрес /dice. Пуснат е друг файл, а не z1.js."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Във файл z7.js направи игра „ези или тура“. Адресът /api/coin връща JSON {\"side\":\"ези\"} или {\"side\":\"тура\"} на случаен принцип. В отделна папка coin/ направи index.html с бутон, който вика адреса с fetch и показва резултата на страницата. Сървърът трябва да дава тази папка с express.static(\"coin\")."
+}

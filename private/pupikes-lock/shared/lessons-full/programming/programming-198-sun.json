@@ -1,0 +1,158 @@
+{
+ "id": "programming-198-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: четене, запис и JSON",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка uprazhnenia и работи в нея. За всяка задача създай отделен файл: z1.mjs, z2.mjs и така нататък. Първо опитай, после гледай решението. Задачите стават по-трудни постепенно.\nЗадача 1. Бележка\nЗапиши текста „Здравей, клуб!“ в belezhka.txt. После прочети файла и покажи текста и броя на знаците в него.\nПодсказка: текстът има свойство length. Записът трябва да приключи, преди да започне четенето.\nЗадача 2. Колко реда\nЗапиши във plodove.txt три плода, всеки на отделен ред. Прочети файла и покажи колко реда има и кой е последният.\nПодсказка: split(\"\\n\") прави от текста масив от редове. Индексът на последния елемент е length - 1.\nЗадача 3. Брояч на стартирания\nСъздай на ръка broyach.json със съдържание { \"broi\": 0 }. Скриптът чете числото, увеличава го с 1, записва го обратно и го показва. Всяко ново пускане дава по-голямо число.\nПодсказка: редът е четене, JSON.parse, промяна, JSON.stringify, запис.\nЗадача 4. Дебелите книги\nЗапиши в knigi.json три книги с полета ime и stranici: 320, 90 и 210 страници. Прочети файла, отдели книгите с над 200 страници и ги запиши в debeli.json. Покажи колко са и имената им.\nПодсказка: filter връща нов масив само с елементите, за които условието е вярно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да пишеш код: защо в задача 3 не записваме началната нула от самия скрипт?",
+       "a": "Тогава при всяко пускане броячът щеше да се връща на 0 и винаги щеше да излиза 1."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// z1.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"belezhka.txt\", \"Здравей, клуб!\", \"utf8\");\nconst tekst = await readFile(\"belezhka.txt\", \"utf8\");\nconsole.log(tekst);\nconsole.log(\"Знаци:\", tekst.length);\n\n// Екран:\n// Здравей, клуб!\n// Знаци: 14"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: първият await пази реда. Четенето започва чак когато файлът е записан. В 14-те знака влизат запетаята, интервалът и удивителната."
+    },
+    {
+     "type": "code",
+     "text": "// z2.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"plodove.txt\", \"ябълка\\nкруша\\nслива\", \"utf8\");\nconst tekst = await readFile(\"plodove.txt\", \"utf8\");\nconst redove = tekst.split(\"\\n\");\nconsole.log(\"Редове:\", redove.length);\nconsole.log(\"Последен:\", redove[redove.length - 1]);\n\n// Екран:\n// Редове: 3\n// Последен: слива"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: \\n е знакът за нов ред. Ако файлът завършваше с нов ред, split щеше да даде и един празен елемент накрая."
+    },
+    {
+     "type": "code",
+     "text": "// z3.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\ntry {\n  const danni = JSON.parse(await readFile(\"broyach.json\", \"utf8\"));\n  danni.broi++;\n  await writeFile(\"broyach.json\", JSON.stringify(danni), \"utf8\");\n  console.log(\"Стартиране номер\", danni.broi);\n} catch (e) {\n  console.error(\"Грешка:\", e.message);\n}\n\n// Първо пускане: Стартиране номер 1\n// Второ пускане: Стартиране номер 2"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: числото живее във файла, затова се помни и след като програмата приключи. Променлива в паметта щеше да изчезне."
+    },
+    {
+     "type": "code",
+     "text": "// z4.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\n\nconst vsichki = [\n  { ime: \"Морски истории\", stranici: 320 },\n  { ime: \"Кратки приказки\", stranici: 90 },\n  { ime: \"Звезден атлас\", stranici: 210 }\n];\nawait writeFile(\"knigi.json\", JSON.stringify(vsichki), \"utf8\");\n\nconst knigi = JSON.parse(await readFile(\"knigi.json\", \"utf8\"));\nconst debeli = knigi.filter(k => k.stranici > 200);\nawait writeFile(\"debeli.json\", JSON.stringify(debeli, null, 2), \"utf8\");\nconsole.log(\"Брой:\", debeli.length);\nfor (const k of debeli) console.log(k.ime);\n\n// Брой: 2\n// Морски истории\n// Звезден атлас"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: filter не променя knigi. Той прави нов масив debeli, който записваме в отделен файл."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: заедно, резерва, модул",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Кой отбор печели\nЗапиши два файла: sini.json с точки [12, 7, 15] и cherveni.json с точки [10, 14, 9]. Прочети ги едновременно, сметни сбора за всеки отбор и покажи кой печели. Предвиди и равен резултат.\nПодсказка: направи функция sbor(chisla), за да не пишеш един и същ цикъл два пъти. За четенето ползвай Promise.all.\nЗадача 6. Настройки с резервни стойности\nНапиши функция chetiJSON(ime, rezerva). Тя връща данните от файла. Ако четенето или разборът се провалят, тя казва защо и връща rezerva. Провери я с nastroiki.json, който още не съществува. Резервните настройки са ezik: \"bg\" и zvuk: true. Накрая запиши получените настройки в nastroiki.json.\nПодсказка: сложи try и catch вътре във функцията. Функция с await вътре се обявява с async и се вика с await.\nЗадача 7. Склад с твой модул\nВ pomoshtni.mjs напиши и изнеси две функции: cheti(ime) и zapishi(ime, danni). В sklad.mjs ги внеси. Складът има мишка с 5 броя и клавиатура с 2 броя. Продажбите са 2 мишки и 3 клавиатури. Извади продаденото само ако има достатъчно. Иначе покажи съобщение. Запиши новия склад.\nПодсказка: find намира елемента в склада по име. Пътят към твой модул започва с ./ и включва разширението."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В задача 7 защо двата начални записа трябва да приключат преди четенето?",
+       "a": "Иначе четенето може да тръгне, преди файловете да са готови. Тогава ще получиш грешка или непълни данни. Затова пред записите има await."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// z5.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\nfunction sbor(chisla) {\n  let s = 0;\n  for (const c of chisla) s += c;\n  return s;\n}\nawait writeFile(\"sini.json\", \"[12, 7, 15]\");\nawait writeFile(\"cherveni.json\", \"[10, 14, 9]\");\nconst [a, b] = await Promise.all([\n  readFile(\"sini.json\", \"utf8\"),\n  readFile(\"cherveni.json\", \"utf8\")\n]);\nconst sini = sbor(JSON.parse(a));\nconst cherveni = sbor(JSON.parse(b));\nif (sini > cherveni) console.log(`Печелят сините: ${sini} на ${cherveni}`);\nelse if (cherveni > sini) console.log(`Печелят червените: ${cherveni} на ${sini}`);\nelse console.log(\"Равен резултат\");\n\n// Екран: Печелят сините: 34 на 33"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: сините имат 12 + 7 + 15 = 34, червените 10 + 14 + 9 = 33. Функцията sbor работи за масив с всякаква дължина."
+    },
+    {
+     "type": "code",
+     "text": "// z6.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\nasync function chetiJSON(ime, rezerva) {\n  try {\n    return JSON.parse(await readFile(ime, \"utf8\"));\n  } catch (e) {\n    console.log(\"Ползвам резерва:\", e.message);\n    return rezerva;\n  }\n}\nconst n = await chetiJSON(\"nastroiki.json\", { ezik: \"bg\", zvuk: true });\nconsole.log(n);\nawait writeFile(\"nastroiki.json\", JSON.stringify(n), \"utf8\");\n\n// Първо пускане:\n// Ползвам резерва: ENOENT: no such file or directory, open '...'\n// { ezik: 'bg', zvuk: true }\n// Второ пускане:\n// { ezik: 'bg', zvuk: true }"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: при второто пускане файлът вече е там и catch не се изпълнява. Внимавай: ако файлът е счупен, тази програма ще го замени с резервата. Когато данните са важни, при грешка не записвай нищо върху тях."
+    },
+    {
+     "type": "code",
+     "text": "// pomoshtni.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\nexport async function cheti(ime) {\n  return JSON.parse(await readFile(ime, \"utf8\"));\n}\nexport async function zapishi(ime, danni) {\n  await writeFile(ime, JSON.stringify(danni, null, 2), \"utf8\");\n}"
+    },
+    {
+     "type": "code",
+     "text": "// sklad.mjs\nimport { cheti, zapishi } from \"./pomoshtni.mjs\";\nawait zapishi(\"sklad.json\",\n  [{ ime: \"мишка\", broi: 5 }, { ime: \"клавиатура\", broi: 2 }]);\nawait zapishi(\"prodajbi.json\",\n  [{ ime: \"мишка\", broi: 2 }, { ime: \"клавиатура\", broi: 3 }]);\nconst [sklad, prodajbi] = await Promise.all(\n  [cheti(\"sklad.json\"), cheti(\"prodajbi.json\")]);\nfor (const p of prodajbi) {\n  const s = sklad.find(x => x.ime === p.ime);\n  if (s && s.broi >= p.broi) s.broi -= p.broi;\n  else console.log(\"Няма достатъчно:\", p.ime);\n}\nawait zapishi(\"sklad.json\", sklad);\nfor (const s of sklad) console.log(`${s.ime}: ${s.broi}`);"
+    },
+    {
+     "type": "code",
+     "text": "> node sklad.mjs\nНяма достатъчно: клавиатура\nмишка: 3\nклавиатура: 2"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: модулът крие повтарящите се редове за четене и запис. Проверката s && s.broi >= p.broi пази и от непознато име, и от отрицателна наличност."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: файлове и await",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговорите. Ако някой въпрос те затрудни, върни се към задачата с тази тема и я напиши още веднъж, без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Откъде се внасят readFile и writeFile, които работят с await?",
+       "a": "От node:fs/promises."
+      },
+      {
+       "q": "Какво прави JSON.stringify(danni, null, 2)?",
+       "a": "Превръща данните в JSON текст с отстъпи от по 2 интервала."
+      },
+      {
+       "q": "Кога е подходящ Promise.all?",
+       "a": "Когато няколко операции не зависят една от друга и можеш да ги пуснеш заедно. Ако втората се нуждае от резултата на първата, изчакваш ги една по една."
+      },
+      {
+       "q": "В какъв ред са резултатите от Promise.all?",
+       "a": "В реда на обещанията в масива, без значение кое приключва първо."
+      },
+      {
+       "q": "Какво става, ако writeFile пише в съществуващ файл?",
+       "a": "Старото съдържание се заменя."
+      },
+      {
+       "q": "Как твой модул прави функция достъпна за друг файл?",
+       "a": "С export пред функцията. Другият файл я взима с import и път, който започва с ./ или ../."
+      },
+      {
+       "q": "Защо JSON.parse стои вътре в try?",
+       "a": "Ако текстът не е валиден JSON, той хвърля грешка. catch я хваща и можеш да покажеш ясно съобщение."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи скрипт klas.mjs. Запиши в ocenki.json масив от поне четири обекта с полета ime и ocenka (от 2 до 6). Прочети файла, сметни средната оценка и отдели хората с оценка поне 5. Запиши имената им в otlichni.txt, по едно на ред, и покажи средната оценка на екрана. Сложи кода в try и catch."
+}

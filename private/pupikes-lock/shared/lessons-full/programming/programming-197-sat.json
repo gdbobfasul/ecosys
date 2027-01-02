@@ -1,0 +1,265 @@
+{
+ "id": "programming-197-sat",
+ "slides": [
+  {
+   "title": "Модули и npm: какво ти трябва днес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма за плейлист. Тя показва песните, смята общото време и намира най-дългата песен. Кодът е в четири твои файла и един пакет от npm.\nПърво си припомни трите неща, без които нищо няма да тръгне."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "export пред функция или константа: другите файлове могат да я вземат",
+      "import { име } from \"./файл.js\": вземаш нещо от твой файл; пътят започва с ./ и завършва с .js",
+      "import име from \"пакет\": вземаш готов пакет, инсталиран с npm install; тук няма ./",
+      "\"type\": \"module\" в package.json: казва на Node, че ползваш import и export"
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "main.js",
+     "items": [
+      {
+       "title": "songs.js",
+       "text": "данните: списък с песни"
+      },
+      {
+       "title": "time.js",
+       "text": "прави секундите на минути:секунди"
+      },
+      {
+       "title": "stats.js",
+       "text": "общо време и най-дълга песен"
+      },
+      {
+       "title": "chalk",
+       "text": "пакет от npm за цветен текст"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Всеки файл има една работа. Ако времето се показва грешно, гледаш в time.js. Ако сборът е грешен, гледаш в stats.js. Файлът main.js само събира частите и печата."
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминала и напиши командите една по една. Изчакай всяка да приключи."
+    },
+    {
+     "type": "code",
+     "text": "mkdir playlist\ncd playlist\nnpm init -y\nnpm pkg set type=module\nnpm install chalk"
+    },
+    {
+     "type": "text",
+     "text": "mkdir създава папката, а cd влиза в нея. npm init -y създава package.json. Командата npm pkg set type=module записва \"type\": \"module\" вместо теб, без да отваряш файла. npm install chalk сваля пакета в node_modules и го записва в dependencies.\nМалък опит: отвори package.json. Намери реда \"type\" и раздела \"dependencies\". В него трябва да стои chalk с номер на версия."
+    }
+   ]
+  },
+  {
+   "title": "Данните и форматът на времето",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката playlist създай файл songs.js. В него има само данни: масив от обекти."
+    },
+    {
+     "type": "code",
+     "text": "// songs.js\nexport const songs = [\n  { title: \"Утро\", artist: \"Ехо\", seconds: 185 },\n  { title: \"Дъжд\", artist: \"Комета\", seconds: 242 },\n  { title: \"Път\", artist: \"Ехо\", seconds: 207 },\n  { title: \"Нощен влак\", artist: \"Комета\", seconds: 156 },\n];"
+    },
+    {
+     "type": "text",
+     "text": "export const songs прави масива видим за другите файлове. Всяка песен е обект с три свойства: заглавие, изпълнител и дължина в секунди. Пазим секунди, защото с едно число се смята лесно.\nСега създай time.js."
+    },
+    {
+     "type": "code",
+     "text": "// time.js\nexport const formatTime = (s) => {\n  const min = Math.floor(s / 60);\n  const sec = String(s % 60).padStart(2, \"0\");\n  return `${min}:${sec}`;\n};"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Math.floor(s / 60): целите минути; за 185 това е 3",
+      "s % 60: секундите, които остават; за 185 това е 5",
+      "String(...): прави числото на текст, защото padStart работи с текст",
+      "padStart(2, \"0\"): допълва с нула отпред до 2 знака, така 5 става \"05\"",
+      "return: връща текста, например 3:05"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: провери функцията, преди да продължиш. Създай файл try.js с тези два реда и го пусни с node try.js."
+    },
+    {
+     "type": "code",
+     "text": "// try.js\nimport { formatTime } from \"./time.js\";\nconsole.log(formatTime(185), formatTime(60), formatTime(9));"
+    },
+    {
+     "type": "code",
+     "text": "3:05 1:00 0:09"
+    },
+    {
+     "type": "text",
+     "text": "Ако виждаш същото, модулът работи. Така проверяваш всяка част поотделно. Можеш да изтриеш try.js."
+    }
+   ]
+  },
+  {
+   "title": "Сметките и главният файл",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай stats.js. Двете функции получават списък и връщат резултат. Те не печатат нищо."
+    },
+    {
+     "type": "code",
+     "text": "// stats.js\nexport const totalSeconds = (list) =>\n  list.reduce((sum, song) => sum + song.seconds, 0);\n\nexport const longest = (list) =>\n  list.reduce((best, song) =>\n    song.seconds > best.seconds ? song : best\n  );"
+    },
+    {
+     "type": "text",
+     "text": "В totalSeconds методът reduce започва от 0 и добавя секундите на всяка песен. В longest няма начална стойност, затова първата песен е първият „най-добър“. Всяка следваща го сменя само ако е по-дълга. longest иска поне една песен в списъка.\nСега напиши main.js."
+    },
+    {
+     "type": "code",
+     "text": "// main.js\nimport chalk from \"chalk\";\nimport { songs } from \"./songs.js\";\nimport { formatTime } from \"./time.js\";\nimport { totalSeconds, longest } from \"./stats.js\";\n\nconsole.log(chalk.bold(\"Моят плейлист\"));\nsongs.forEach((song, i) => {\n  const time = formatTime(song.seconds);\n  console.log(`${i + 1}. ${song.title} - ${song.artist} (${time})`);\n});\nconsole.log(chalk.green(`Общо: ${formatTime(totalSeconds(songs))}`));\nconst top = longest(songs);\nconsole.log(chalk.yellow(`Най-дълга: ${top.title}`));"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ред с chalk: без ./, защото е пакет от node_modules; без скоби, защото вземаш основния му износ",
+      "Следващите три реда: твоите файлове, с ./ и с .js",
+      "chalk.bold: удебелен текст",
+      "forEach: минава през песните; i започва от 0, затова печаташ i + 1",
+      "totalSeconds(songs) връща 790, а formatTime го прави 13:10",
+      "longest(songs) връща целия обект, а ти взимаш от него title"
+     ]
+    },
+    {
+     "type": "code",
+     "text": "node main.js"
+    },
+    {
+     "type": "code",
+     "text": "Моят плейлист\n1. Утро - Ехо (3:05)\n2. Дъжд - Комета (4:02)\n3. Път - Ехо (3:27)\n4. Нощен влак - Комета (2:36)\nОбщо: 13:10\nНай-дълга: Дъжд"
+    },
+    {
+     "type": "text",
+     "text": "В терминала редът „Общо“ е зелен, а последният е жълт. Малък опит: смени chalk.green с chalk.cyan и пусни пак. После добави пета песен в songs.js. Нищо друго не пипаш, а номерата и сборът се обновяват."
+    }
+   ]
+  },
+  {
+   "title": "Пускане с npm и твоята промяна",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вместо node main.js можеш да имаш команда в package.json. Напиши:"
+    },
+    {
+     "type": "code",
+     "text": "npm pkg set scripts.start=\"node main.js\"\nnpm run start"
+    },
+    {
+     "type": "text",
+     "text": "Първата команда добавя реда \"start\": \"node main.js\" в раздела scripts. Втората го изпълнява. npm първо показва коя команда пуска, а после идва изходът на програмата."
+    },
+    {
+     "type": "code",
+     "text": "> playlist@1.0.0 start\n> node main.js\n\nМоят плейлист\n..."
+    },
+    {
+     "type": "text",
+     "text": "Сега е твой ред. Искаме да видим колко песни има изпълнителят „Ехо“ и колко траят заедно.\n1. В stats.js добави функция byArtist(list, artist), която връща само песните на този изпълнител.\n2. В main.js я внеси и отпечатай един ред.\nОпитай, преди да погледнеш решението. Подсказка: трябва ти filter. За времето вече имаш totalSeconds и formatTime."
+    },
+    {
+     "type": "code",
+     "text": "// добави в края на stats.js\nexport const byArtist = (list, artist) =>\n  list.filter((song) => song.artist === artist);"
+    },
+    {
+     "type": "code",
+     "text": "// main.js: смени реда за stats.js\nimport { totalSeconds, longest, byArtist } from \"./stats.js\";\n\n// и добави най-долу\nconst echo = byArtist(songs, \"Ехо\");\nconst echoTime = formatTime(totalSeconds(echo));\nconsole.log(`Песни на Ехо: ${echo.length}, време ${echoTime}`);"
+    },
+    {
+     "type": "code",
+     "text": "Песни на Ехо: 2, време 6:32"
+    },
+    {
+     "type": "text",
+     "text": "filter връща нов масив с песните, за които условието е вярно. Оригиналът songs остава същият. Новият масив има същия вид обекти, затова totalSeconds работи и с него. Двете песни са 185 и 207 секунди, общо 392, тоест 6:32.\nМалък опит: замени \"Ехо\" с \"ехо\". Излиза 0 песни и 0:00, защото === различава главни и малки букви."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и как се оправят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи всяка грешка нарочно, прочети съобщението и я поправи. Така после ще я познаваш веднага. Търси реда, който започва с Error или SyntaxError. Дългите пътища около него може да са различни при теб."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва .js. Напиши from \"./time\" в main.js."
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '...time'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: from \"./time.js\". При import в Node пишеш цялото име на файла.\nГрешка 2: липсва export. Изтрий думата export пред formatTime."
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: The requested module './time.js' does not\nprovide an export named 'formatTime'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни export. Същото съобщение излиза и при сгрешено име в скобите.\nГрешка 3: пакетът не е инсталиран. Това се случва, когато свалиш проект от Git без node_modules."
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'chalk'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: npm install. Без име на пакет командата инсталира всичко от package.json.\nГрешка 4: в package.json пише \"type\": \"commonjs\"."
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: Cannot use import statement outside a module"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: npm pkg set type=module."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пред chalk няма ./, а пред time.js има?",
+       "a": "chalk е пакет и Node го търси в node_modules. ./ означава файл спрямо папката на файла, в който пишеш import."
+      },
+      {
+       "q": "Какво връща formatTime(75)?",
+       "a": "1:15. Целите минути са 1, а остават 15 секунди."
+      },
+      {
+       "q": "Защо stats.js не печата нищо?",
+       "a": "Функциите само връщат резултат. Така main.js решава как да го покаже и можеш да ги ползваш повторно."
+      },
+      {
+       "q": "Получаваш „does not provide an export named 'longest'“. Къде гледаш?",
+       "a": "В stats.js: има ли export пред longest и еднакво ли е изписано името в двата файла."
+      },
+      {
+       "q": "Качва ли се node_modules в Git?",
+       "a": "Не. Качват се package.json и package-lock.json, а npm install възстановява пакетите."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В проекта playlist добави в stats.js функция averageSeconds(list), която връща средната дължина на песен, закръглена с Math.round. Отпечатай я в main.js с formatTime в син цвят (chalk.blue). С четирите начални песни трябва да излезе „Средно: 3:18“."
+}

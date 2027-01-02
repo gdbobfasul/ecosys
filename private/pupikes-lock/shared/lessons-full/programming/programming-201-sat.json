@@ -1,0 +1,361 @@
+{
+ "id": "programming-201-sat",
+ "slides": [
+  {
+   "title": "Две места за данни в адреса",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш API за настолните игри в клуба. То ще връща всички игри, една игра по номер и игри по брой играчи и време.\nПърво да си припомним най-важното. Адресът може да носи данни на две места. Параметърът в пътя сочи точно едно нещо. Заявката след въпросителния знак стеснява или настройва списък."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво",
+      "В маршрута",
+      "В адреса",
+      "В кода"
+     ],
+     "rows": [
+      [
+       "Параметър",
+       "/games/:id",
+       "/games/3",
+       "req.params.id"
+      ],
+      [
+       "Заявка",
+       "/games",
+       "/games?players=4",
+       "req.query.players"
+      ],
+      [
+       "Две заявки",
+       "/games",
+       "/games?players=2&maxTime=30",
+       "req.query.players, req.query.maxTime"
+      ]
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Стойностите от адреса идват като текст. За да сравняваш числа, ги преобразуваш с Number(...).",
+      "Ако заявката липсва, req.query.players е undefined.",
+      "Number(\"abc\") дава NaN. Всяко сравнение от вида <= с NaN е false.",
+      "Един handler изпраща точно един отговор."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди проекта: отвори терминал, напиши node и натисни Enter. После въведи долните редове един по един. Излизаш с .exit."
+    },
+    {
+     "type": "code",
+     "text": "Number(\"7\") + 1      // 8\n\"7\" + 1              // '71'\nNumber(\"abc\")        // NaN\n\"7\" === 7            // false"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Адресът е /games/3. Какъв тип е req.params.id?",
+       "a": "Текст: \"3\". Затова пишем Number(req.params.id), преди да сравним с числото id."
+      },
+      {
+       "q": "Къде ще сложиш броя играчи, ако филтрираш списъка с игри?",
+       "a": "В заявката: /games?players=4. Филтърът не е задължителен и не сочи една конкретна игра."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Проектът и списъкът с игри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай нова папка games-api и отвори терминал в нея. Изпълни двете команди. Първата прави package.json, втората инсталира Express."
+    },
+    {
+     "type": "code",
+     "text": "npm init -y\nnpm install express"
+    },
+    {
+     "type": "text",
+     "text": "Сега направи файл server.js и напиши в него целия код:"
+    },
+    {
+     "type": "code",
+     "text": "const express = require(\"express\");\nconst app = express();\n\nconst games = [\n  { id: 1, name: \"Шах\", min: 2, max: 2, time: 30 },\n  { id: 2, name: \"Домино\", min: 2, max: 4, time: 20 },\n  { id: 3, name: \"Не се сърди, човече\", min: 2, max: 4, time: 45 },\n  { id: 4, name: \"Морски шах\", min: 2, max: 2, time: 5 }\n];\n\napp.get(\"/games\", (req, res) => {\n  res.json(games);\n});\n\napp.listen(3000, () => console.log(\"Отвори http://localhost:3000/games\"));"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "require(\"express\") зарежда инсталирания пакет.",
+      "express() създава приложението app.",
+      "games е масив с обекти. min и max са най-малкият и най-големият брой играчи, а time е времето в минути.",
+      "app.get(\"/games\", ...) казва какво да стане при GET заявка към /games.",
+      "res.json(games) превръща масива в JSON и го изпраща.",
+      "app.listen(3000, ...) пуска сървъра на порт 3000."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Стартирай с node server.js. В терминала излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Отвори http://localhost:3000/games"
+    },
+    {
+     "type": "text",
+     "text": "Отвори адреса в браузъра. Виждаш JSON с четирите игри. Той започва така (браузърът може да го подреди на редове):"
+    },
+    {
+     "type": "code",
+     "text": "[{\"id\":1,\"name\":\"Шах\",\"min\":2,\"max\":2,\"time\":30}, ...]"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави пета игра в масива и презареди страницата. Нищо не се променя. Спри сървъра с Ctrl+C, пусни го пак с node server.js и презареди. Node чете файла при стартиране, затова след всяка промяна рестартираш. После махни петата игра, за да съвпадат резултатите ти с тези по-долу."
+    }
+   ]
+  },
+  {
+   "title": "Една игра по номер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави този маршрут в server.js, преди реда с app.listen:"
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/games/:id\", (req, res) => {\n  const id = Number(req.params.id);\n  if (!Number.isInteger(id)) {\n    return res.status(400).json({ error: \"Номерът трябва да е цяло число\" });\n  }\n  const game = games.find(g => g.id === id);\n  if (!game) {\n    return res.status(404).json({ error: \"Няма такава игра\" });\n  }\n  res.json(game);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      ":id е място в пътя. Каквото стои там, отива в req.params.id.",
+      "Number(...) превръща текста в число.",
+      "Number.isInteger(id) проверява дали числото е цяло. За NaN отговорът е false.",
+      "Код 400 значи, че заявката е грешна.",
+      "find връща първия елемент, който отговаря на условието, или undefined.",
+      "Код 404 значи, че търсеното го няма.",
+      "return спира функцията, за да няма втори отговор."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "GET /games/2"
+      },
+      {
+       "title": "Преобразуване",
+       "text": "\"2\" става 2"
+      },
+      {
+       "title": "Проверка",
+       "text": "цяло число ли е; ако не, 400"
+      },
+      {
+       "title": "Търсене",
+       "text": "find по id; ако няма, 404"
+      },
+      {
+       "title": "Отговор",
+       "text": "200 и играта като JSON"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Рестартирай и пробвай трите адреса. Отвори инструментите за разработчици с F12, раздел Network, и презареди, за да видиш и кода на отговора."
+    },
+    {
+     "type": "code",
+     "text": "/games/2    →  200\n{\"id\":2,\"name\":\"Домино\",\"min\":2,\"max\":4,\"time\":20}\n\n/games/99   →  404\n{\"error\":\"Няма такава игра\"}\n\n/games/abc  →  400\n{\"error\":\"Номерът трябва да е цяло число\"}"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв отговор дава /games/2.5?",
+       "a": "400. Number(\"2.5\") е 2.5, а това не е цяло число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Филтри по играчи и време",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Искаме /games?players=4&maxTime=30. Всеки филтър е по желание. Затова започваме с целия списък и го стесняваме само когато има съответна заявка.\nЗамени стария маршрут /games с този. Не оставяй и двата: Express ще изпълни първия, а той връща всичко."
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/games\", (req, res) => {\n  let result = games;\n\n  if (req.query.players !== undefined) {\n    const n = Number(req.query.players);\n    result = result.filter(g => g.min <= n && n <= g.max);\n  }\n\n  if (req.query.maxTime !== undefined) {\n    const t = Number(req.query.maxTime);\n    result = result.filter(g => g.time <= t);\n  }\n\n  res.json(result);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "let result = games; е let, защото после му даваме нова стойност.",
+      "!== undefined проверява дали заявката изобщо е в адреса.",
+      "При players остават игрите, в чиито граници попада n.",
+      "filter връща нов масив. Масивът games не се променя.",
+      "Вторият filter работи върху резултата от първия, затова двата филтъра се комбинират."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Рестартирай и провери:"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Адрес",
+      "Игри в отговора"
+     ],
+     "rows": [
+      [
+       "/games",
+       "всичките четири"
+      ],
+      [
+       "/games?players=4",
+       "Домино; Не се сърди, човече"
+      ],
+      [
+       "/games?maxTime=20",
+       "Домино; Морски шах"
+      ],
+      [
+       "/games?players=2&maxTime=30",
+       "Шах; Домино; Морски шах"
+      ],
+      [
+       "/games?players=10",
+       "няма: []"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Празен списък е нормален отговор с код 200. Търсенето е минало успешно, просто нищо не отговаря на условията.\nОпит: отвори /games?players=abc. Получаваш [], защото сравненията с NaN са false."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пътят в app.get е \"/games\", а не \"/games?players=4\"?",
+       "a": "Заявката след ? не е част от пътя на маршрута. Express я чете отделно и я дава в req.query."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: търсене по име",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени маршрута /games така:\n1. /games?q=шах да връща игрите, в чието име има „шах“, без значение от главни и малки букви.\n2. Отговорът да е обект с две полета: count (брой) и games (списък).\n3. Филтрите players и maxTime да продължат да работят.\nПодсказка: методите toLowerCase и includes. Опитай, преди да погледнеш решението отдолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение:"
+    },
+    {
+     "type": "code",
+     "text": "app.get(\"/games\", (req, res) => {\n  let result = games;\n  if (req.query.players !== undefined) {\n    const n = Number(req.query.players);\n    result = result.filter(g => g.min <= n && n <= g.max);\n  }\n  if (req.query.maxTime !== undefined) {\n    const t = Number(req.query.maxTime);\n    result = result.filter(g => g.time <= t);\n  }\n  if (req.query.q !== undefined) {\n    const q = String(req.query.q).toLowerCase();\n    result = result.filter(g => g.name.toLowerCase().includes(q));\n  }\n  res.json({ count: result.length, games: result });\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "String(...) гарантира, че имаш текст. При /games?q=a&q=b стойността е масив, а масивът няма toLowerCase.",
+      "И търсеното, и името стават с малки букви. Така „ШАХ“ и „шах“ съвпадат.",
+      "includes връща true, ако текстът съдържа търсеното.",
+      "result.length е броят след всички филтри."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "За адреса /games?q=шах излиза:"
+    },
+    {
+     "type": "code",
+     "text": "{\"count\":2,\"games\":[\n {\"id\":1,\"name\":\"Шах\",\"min\":2,\"max\":2,\"time\":30},\n {\"id\":4,\"name\":\"Морски шах\",\"min\":2,\"max\":2,\"time\":5}]}"
+    },
+    {
+     "type": "text",
+     "text": "Опит: отвори /games?q=шах&maxTime=10. Остава само „Морски шах“ и count е 1."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Предизвикай тези грешки нарочно. Така после ще ги разпознаваш бързо. След всеки опит върни кода и рестартирай."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 1: два отговора. В маршрута /games/:id махни return пред res.status(404) и смени последния ред на res.json({ game }). Отвори /games/99. Браузърът показва първия отговор, а в терминала излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after\nthey are sent to the client"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: пиши return пред всеки ранен отговор."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: липсва проверка за undefined. Изтрий целия блок if (!game) и смени последния ред на res.json({ name: game.name }). За /games/99 получаваш код 500, а в терминала:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: Cannot read properties of undefined (reading 'name')"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: провери дали find е намерил нещо, преди да четеш полетата."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: сравнение на текст с число. Ако напишеш g.id === req.params.id, няма съобщение за грешка, но всяка игра „липсва“ и получаваш 404. Поправка: Number(req.params.id)."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Cannot GET /game/1 в браузъра: няма маршрут за този път. Провери дали е games, а не game.",
+      "Error: Cannot find module 'express': пакетът не е инсталиран в проекта. Изпълни npm install express в папката му.",
+      "Промяната „не работи“: файлът не е записан или сървърът не е рестартиран."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Получаваш 404 с твоето съобщение за /games/1, а игра с id 1 има. Какво проверяваш първо?",
+       "a": "Дали сравняваш число с число. req.params.id е текст и трябва да мине през Number."
+      },
+      {
+       "q": "Каква е разликата между „Cannot GET“ и „Няма такава игра“?",
+       "a": "Първото идва от Express: никой маршрут не отговаря на пътя. Второто идва от твоя код: маршрутът е намерен, но играта я няма."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави маршрут /games/:id/fits/:players. Той да връща {\"fits\":true}, ако играта става за този брой играчи, и {\"fits\":false}, ако не става. При несъществуваща игра да връща 404. Провери с /games/2/fits/3 (true), /games/1/fits/4 (false) и /games/9/fits/2 (404)."
+}

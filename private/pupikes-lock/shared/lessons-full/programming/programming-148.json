@@ -72,7 +72,7 @@
     },
     {
      "type": "code",
-     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.ext.declarative import declarative_base\n\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    username = Column(String, unique=True, nullable=False)\n    email = Column(String, nullable=False)"
+     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    username = Column(String, unique=True, nullable=False)\n    email = Column(String, nullable=False)"
     },
     {
      "type": "text",
@@ -102,7 +102,7 @@
     },
     {
      "type": "code",
-     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.ext.declarative import declarative_base\n\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    username = Column(String, unique=True, nullable=False)\n    email = Column(String, nullable=False)",
+     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    username = Column(String, unique=True, nullable=False)\n    email = Column(String, nullable=False)",
      "more": 2
     },
     {
@@ -112,7 +112,7 @@
     },
     {
      "type": "code",
-     "text": "from sqlalchemy import Column, Integer, Date\nfrom sqlalchemy.ext.declarative import declarative_base\n\nBase = declarative_base()\n\nclass Reservation(Base):\n    __tablename__ = \"reservations\"\n    id = Column(Integer, primary_key=True)\n    date = Column(Date, nullable=False)\n    guests = Column(Integer, nullable=False)",
+     "text": "from sqlalchemy import Column, Integer, Date\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass Reservation(Base):\n    __tablename__ = \"reservations\"\n    id = Column(Integer, primary_key=True)\n    date = Column(Date, nullable=False)\n    guests = Column(Integer, nullable=False)",
      "more": 2
     },
     {
@@ -508,7 +508,7 @@
     },
     {
      "type": "code",
-     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.ext.declarative import declarative_base\n\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    username = Column(String, unique=True, nullable=False)\n    email = Column(String, unique=True, nullable=False)"
+     "text": "from sqlalchemy import Column, Integer, String\nfrom sqlalchemy.orm import declarative_base\n\nBase = declarative_base()\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    username = Column(String, unique=True, nullable=False)\n    email = Column(String, unique=True, nullable=False)"
     },
     {
      "type": "text",

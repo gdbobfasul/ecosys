@@ -1,0 +1,273 @@
+{
+ "id": "programming-199-sat",
+ "slides": [
+  {
+   "title": "Сайт от истински файлове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Вече можеш да направиш HTTP сървър с вградения модул node:http. Ето най-важното накратко.\ncreateServer получава функция. Node я вика при всяка заявка. В req е заявката: req.url е адресът, а req.method е методът (GET, POST). В res сглобяваш отговора. res.statusCode задава кода, res.setHeader задава заглавка, а res.end изпраща отговора и го затваря. listen(3000) казва на сървъра на кой порт да чака."
+    },
+    {
+     "type": "text",
+     "text": "Дълъг HTML, написан като низ в JavaScript, е неудобен. Редакторът не го оцветява, кавичките се объркват и файлът расте бързо. Затова сега ще направиш малък сайт, в който всяка страница е отделен файл. Сървърът чете файла от диска и го праща на браузъра.\nЩе ти трябват две познати неща: node:http и readFile от node:fs/promises. Накрая ще имаш начална страница, страница „За клуба“, стилов файл и правилни кодове 404 и 500."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "Браузърът иска /about"
+      },
+      {
+       "title": "Търсене",
+       "text": "Сървърът проверява списъка с адреси"
+      },
+      {
+       "title": "Четене",
+       "text": "readFile отваря public/about.html"
+      },
+      {
+       "title": "Заглавка",
+       "text": "Content-Type казва какъв е файлът"
+      },
+      {
+       "title": "Отговор",
+       "text": "res.end праща съдържанието"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво става, ако за някоя заявка не извикаш res.end?",
+       "a": "Отговорът не приключва. Браузърът чака и страницата продължава да се зарежда."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Папката и страниците",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори терминал и създай папка за проекта. В нея направи подпапка public. Там ще стоят файловете, които посетителите могат да получат. Кодът на сървъра остава извън нея."
+    },
+    {
+     "type": "code",
+     "text": "mkdir site\ncd site\nmkdir public"
+    },
+    {
+     "type": "text",
+     "text": "Отвори папката site в редактора. Създай файла public/index.html и го запази в кодировка UTF-8."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Клуб</title>\n  <link rel=\"stylesheet\" href=\"/style.css\">\n</head>\n<body>\n  <h1>Компютърен клуб</h1>\n  <a href=\"/about\">За клуба</a>\n</body>\n</html>"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай public/about.html и public/style.css."
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<html lang=\"bg\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>За клуба</title>\n  <link rel=\"stylesheet\" href=\"/style.css\">\n</head>\n<body>\n  <h1>За клуба</h1>\n  <p>Събираме се всяка седмица.</p>\n  <a href=\"/\">Начало</a>\n</body>\n</html>"
+    },
+    {
+     "type": "code",
+     "text": "body {\n  font-family: sans-serif;\n  background: #eef4ff;\n  margin: 40px;\n}\nh1 { color: #1d4ed8; }"
+    },
+    {
+     "type": "text",
+     "text": "Обърни внимание на href=\"/style.css\". Това е втора заявка. Браузърът първо получава HTML, прочита реда link и после иска стила отделно. Сървърът трябва да отговори и на двете."
+    }
+   ]
+  },
+  {
+   "title": "Сървърът, ред по ред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката site (не в public) създай server.mjs. Разширението .mjs казва на Node, че файлът ползва import. Първата част описва кои адреси съществуват."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\nimport { readFile } from \"node:fs/promises\";\n\nconst html = \"text/html; charset=utf-8\";\nconst routes = {\n  \"/\": { file: \"public/index.html\", type: html },\n  \"/about\": { file: \"public/about.html\", type: html },\n  \"/style.css\": { file: \"public/style.css\", type: \"text/css; charset=utf-8\" },\n};"
+    },
+    {
+     "type": "text",
+     "text": "Под нея, в същия файл, добави самия сървър."
+    },
+    {
+     "type": "code",
+     "text": "const server = createServer(async (req, res) => {\n  console.log(req.method, req.url);\n  if (!Object.hasOwn(routes, req.url)) {\n    res.statusCode = 404;\n    res.setHeader(\"Content-Type\", \"text/plain; charset=utf-8\");\n    res.end(\"Няма такава страница\");\n    return;\n  }\n  const route = routes[req.url];\n  try {\n    const content = await readFile(route.file);\n    res.setHeader(\"Content-Type\", route.type);\n    res.end(content);\n  } catch (error) {\n    console.error(error.message);\n    res.statusCode = 500;\n    res.setHeader(\"Content-Type\", \"text/plain; charset=utf-8\");\n    res.end(\"Грешка в сървъра\");\n  }\n});\n\nserver.listen(3000, () => console.log(\"http://localhost:3000\"));"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Двата import реда взимат инструментите: единият за сървъра, другият за четене на файлове.",
+      "routes е обект. Ключът е адресът, а стойността казва кой файл да се прочете и какъв е типът му.",
+      "async пред функцията позволява да пишеш await вътре в нея.",
+      "console.log показва всяка заявка в терминала. Така знаеш какво иска браузърът.",
+      "Object.hasOwn(routes, req.url) проверява дали обектът има точно такъв ключ. Ако няма, връщаш 404.",
+      "return спира функцията. Без него кодът продължава надолу.",
+      "await readFile чака файла. Докато чака, сървърът може да приема други заявки.",
+      "try и catch пазят сървъра: ако файлът липсва, посетителят получава код 500."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сървърът праща само файловете, изброени в routes. Не сглобявай път до файл направо от req.url. Така някой може да поиска файл, който не е за него."
+    }
+   ]
+  },
+  {
+   "title": "Пускане и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В терминала, в папката site, пусни сървъра. Отвори адреса в браузъра и кликни връзката „За клуба“."
+    },
+    {
+     "type": "code",
+     "text": "node server.mjs"
+    },
+    {
+     "type": "text",
+     "text": "В терминала излиза нещо такова:"
+    },
+    {
+     "type": "code",
+     "text": "http://localhost:3000\nGET /\nGET /style.css\nGET /favicon.ico\nGET /about\nGET /style.css"
+    },
+    {
+     "type": "text",
+     "text": "Редът /favicon.ico идва от браузъра. Той търси иконка за раздела. Ти нямаш такава, затова получава 404. Това е нормално. Възможно е редовете при теб да са в малко по-различен ред или иконката да се поиска само веднъж.\nСега отвори втори терминал и виж заглавките на отговора. В Windows PowerShell пиши curl.exe, а в Linux и macOS само curl."
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i http://localhost:3000/nyama"
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 404 Not Found\nContent-Type: text/plain; charset=utf-8\nDate: …\n…\n\nНяма такава страница"
+    },
+    {
+     "type": "text",
+     "text": "Ако кирилицата в терминала изглежда странно, провери в браузъра. Там заглавката с charset=utf-8 се спазва.\nОпит 1: смени заглавието h1 в index.html, запази и презареди страницата. Промяната се вижда веднага, защото файлът се чете при всяка заявка.\nОпит 2: в routes смени типа на \"/\" на \"text/plain; charset=utf-8\". Спри сървъра с Ctrl+C, пусни го пак и презареди. Виждаш HTML кода като обикновен текст. Върни стария тип.\nОпит 3: направи същото с типа на style.css. Стилът изчезва, защото браузърът не приема текстов файл за стил. Върни го.\nЗапомни: след промяна в server.mjs трябва рестарт. След промяна в public не трябва."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: контакти и красива 404",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи две промени, преди да прочетеш решението.\nПърво: добави страница /contact с имейл на клуба (измислен).\nВторо: при непознат адрес сървърът да праща файла public/404.html вместо гол текст. Кодът трябва да остане 404.\nПодсказка: първата промяна е един нов ред в routes и един нов файл. За втората ще редактираш блока с if."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Новият ред в routes:"
+    },
+    {
+     "type": "code",
+     "text": "  \"/contact\": { file: \"public/contact.html\", type: html },"
+    },
+    {
+     "type": "text",
+     "text": "Файлът public/contact.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"/style.css\">\n<h1>Контакти</h1>\n<p>klub@example.com</p>\n<a href=\"/\">Начало</a>"
+    },
+    {
+     "type": "text",
+     "text": "Файлът public/404.html:"
+    },
+    {
+     "type": "code",
+     "text": "<!DOCTYPE html>\n<meta charset=\"utf-8\">\n<link rel=\"stylesheet\" href=\"/style.css\">\n<h1>404</h1>\n<p>Тази страница я няма.</p>\n<a href=\"/\">Към началото</a>"
+    },
+    {
+     "type": "text",
+     "text": "Новият блок if в server.mjs:"
+    },
+    {
+     "type": "code",
+     "text": "  if (!Object.hasOwn(routes, req.url)) {\n    res.statusCode = 404;\n    res.setHeader(\"Content-Type\", html);\n    try {\n      res.end(await readFile(\"public/404.html\"));\n    } catch {\n      res.end(\"404\");\n    }\n    return;\n  }"
+    },
+    {
+     "type": "text",
+     "text": "Кодът 404 се задава преди res.end. Посетителят вижда хубава страница, а програмите пак разбират, че адресът не съществува. Вътрешният try пази случая, в който самият 404.html липсва. Добави и връзка към /contact в index.html, после рестартирай сървъра."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: портът е зает. Случва се, когато старият сървър още работи в друг терминал."
+    },
+    {
+     "type": "code",
+     "text": "Error: listen EADDRINUSE: address already in use :::3000"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: намери този терминал и натисни Ctrl+C. Другият вариант е да смениш порта на 3001.\nГрешка 2: файлът не се намира. Браузърът показва „Грешка в сървъра“, а в терминала пише:"
+    },
+    {
+     "type": "code",
+     "text": "ENOENT: no such file or directory, open '…public/index.html'"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери името на файла. Провери и откъде пускаш командата. Пътят public/index.html се търси спрямо папката, в която е терминалът. Първо влез в site с cd.\nГрешка 3: липсва async пред функцията."
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: await is only valid in async functions and\nthe top level bodies of modules"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: напиши async (req, res) => .\nГрешка 4: липсва return след 404. Функцията продължава, route е undefined и кодът в catch опитва да отговори втори път. Сървърът спира с тази грешка:"
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after\nthey are sent to the client"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: след res.end в if сложи return. Правилото е: една заявка, един отговор."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо стиловият файл има нужда от свой ред в routes?",
+       "a": "Браузърът го иска с отделна заявка към /style.css. Сървърът не праща файлове, които не са описани."
+      },
+      {
+       "q": "Кой код връщаш, ако адресът е в routes, но файлът му липсва на диска?",
+       "a": "500. Адресът съществува, а проблемът е в сървъра."
+      },
+      {
+       "q": "Промени about.html. Трябва ли рестарт?",
+       "a": "Не. readFile чете файла наново при всяка заявка."
+      },
+      {
+       "q": "Отваряш /about?x=1 и получаваш 404. Защо?",
+       "a": "req.url съдържа и частта след въпросителната. Низът /about?x=1 не е същият ключ като /about."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави файл public/app.js, който записва днешната дата в елемент <p id=\"today\"></p> на началната страница: document.getElementById(\"today\").textContent = new Date().toLocaleDateString(\"bg-BG\"); Свържи го с <script src=\"/app.js\"></script> под този елемент и добави маршрут /app.js с тип text/javascript; charset=utf-8. Рестартирай сървъра и провери в терминала, че се появява GET /app.js."
+}

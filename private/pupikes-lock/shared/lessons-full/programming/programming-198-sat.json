@@ -1,0 +1,251 @@
+{
+ "id": "programming-198-sat",
+ "slides": [
+  {
+   "title": "Дневник на разходите: подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма за разходи. Тя чете списък от файл, смята общата сума и записва отчет в друг файл. Накрая добавяш и бюджет, за да виждаш колко пари ти остават.\nКъм теб има една молба: пиши кода на ръка. Така по-лесно забелязваш къде стоят скобите, кавичките и думата await."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "readFile чете файл, writeFile записва файл. И двете идват от node:fs/promises.",
+      "await изчаква операцията да приключи и ти дава резултата.",
+      "JSON.parse превръща текст в масив или обект. JSON.stringify прави обратното.",
+      "try { ... } catch (e) { ... } хваща грешките. e.message е описанието им."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и направи нова папка. Всички файлове от днес стоят в нея. В същата папка създай файл podgotovka.mjs. Разширението .mjs казва на Node, че файлът ползва import."
+    },
+    {
+     "type": "code",
+     "text": "mkdir razhodi\ncd razhodi"
+    },
+    {
+     "type": "code",
+     "text": "// podgotovka.mjs\nimport { writeFile } from \"node:fs/promises\";\n\nconst razhodi = [\n  { ime: \"Закуска\", suma: 3 },\n  { ime: \"Билет\", suma: 2 },\n  { ime: \"Тетрадка\", suma: 4 }\n];\n\nawait writeFile(\"razhodi.json\", JSON.stringify(razhodi, null, 2), \"utf8\");\nconsole.log(\"Готово: razhodi.json\");"
+    },
+    {
+     "type": "code",
+     "text": "> node podgotovka.mjs\nГотово: razhodi.json"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: import взима writeFile. Масивът razhodi държи три обекта, всеки с име и сума в евро. JSON.stringify превръща масива в текст, а числото 2 прави отстъпи, за да се чете лесно. await изчаква записа и чак тогава излиза съобщението.\nМалък опит: отвори razhodi.json в редактора. Провери, че имената на полетата са в двойни кавички. Така изисква JSON."
+    }
+   ]
+  },
+  {
+   "title": "Четем, смятаме, записваме отчет",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Четене",
+       "text": "readFile връща текста от razhodi.json"
+      },
+      {
+       "title": "Разбор",
+       "text": "JSON.parse прави от текста масив"
+      },
+      {
+       "title": "Смятане",
+       "text": "цикълът събира сумите и прави редове"
+      },
+      {
+       "title": "Запис",
+       "text": "writeFile създава otchet.txt"
+      },
+      {
+       "title": "Екран",
+       "text": "console.log показва отчета"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Създай втори файл в същата папка: otchet.mjs. Напиши целия код и го стартирай."
+    },
+    {
+     "type": "code",
+     "text": "// otchet.mjs\nimport { readFile, writeFile } from \"node:fs/promises\";\n\ntry {\n  const tekst = await readFile(\"razhodi.json\", \"utf8\");\n  const razhodi = JSON.parse(tekst);\n  let obshto = 0;\n  const redove = [];\n  for (const r of razhodi) {\n    obshto += r.suma;\n    redove.push(`${r.ime}: ${r.suma} €`);\n  }\n  redove.push(`Общо: ${obshto} €`);\n  const otchet = redove.join(\"\\n\");\n  await writeFile(\"otchet.txt\", otchet, \"utf8\");\n  console.log(otchet);\n} catch (e) {\n  console.error(\"Грешка:\", e.message);\n}"
+    },
+    {
+     "type": "code",
+     "text": "> node otchet.mjs\nЗакуска: 3 €\nБилет: 2 €\nТетрадка: 4 €\nОбщо: 9 €"
+    },
+    {
+     "type": "text",
+     "text": "Отвори otchet.txt. Вътре са същите четири реда. Програмата ги записа във файл и после ги показа на екрана."
+    }
+   ]
+  },
+  {
+   "title": "Какво прави всеки ред в отчета",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "import { readFile, writeFile } взима двете функции, които ни трябват.",
+      "try отваря блок, в който следим за грешки. Липсващ файл или счупен JSON водят до catch.",
+      "await readFile(\"razhodi.json\", \"utf8\") чете файла като текст. \"utf8\" казва как да се разчетат буквите, включително кирилицата.",
+      "JSON.parse(tekst) дава истински масив, който можеш да обхождаш.",
+      "let obshto = 0 е натрупващата сума. Ползваме let, защото стойността се променя.",
+      "const redove = [] е празен масив за редовете на отчета. const пази самия масив, а push пак може да добавя в него.",
+      "for (const r of razhodi) минава през всеки разход. r.suma се добавя към сумата.",
+      "redove.join(\"\\n\") слепва редовете в един текст с нов ред между тях.",
+      "await writeFile(...) записва отчета. Ако otchet.txt вече съществува, съдържанието му се заменя.",
+      "catch (e) печата кратко съобщение, вместо програмата да спре с дълъг списък от редове."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо suma е число без кавички? Ако беше \"3\" в кавички, щеше да е текст. Тогава 0 + \"3\" дава \"03\" и сборът става грешен, без да излезе съобщение за грешка.\nМалък опит 1: добави в razhodi.json нов обект { \"ime\": \"Вода\", \"suma\": 1 }. Сложи запетая след предишния обект. Стартирай пак node otchet.mjs. Общата сума трябва да е 10 €.\nМалък опит 2: сложи 1 в кавички и стартирай отново. Общото става низ \"91\", защото 9 + \"1\" слепва. Махни кавичките.\nСлед опитите пусни node podgotovka.mjs. Така връщаш началните три разхода."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем await пред readFile?",
+       "a": "readFile връща Promise, тоест обещание за резултат. await изчаква и дава самия текст."
+      },
+      {
+       "q": "Какво става с otchet.txt при второ стартиране?",
+       "a": "Старото съдържание се заменя с новото. Редовете не се трупат."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: добави бюджет",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега програмата ще чете два файла: разходите и бюджета. Двете четения не зависят едно от друго. Затова могат да тръгнат заедно с Promise.all.\nПърво създай budjet.json в редактора и запиши вътре един обект:"
+    },
+    {
+     "type": "code",
+     "text": "{ \"limit\": 20 }"
+    },
+    {
+     "type": "text",
+     "text": "След това промени otchet.mjs така, че:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "да прочете razhodi.json и budjet.json едновременно;",
+      "да сметне общата сума както досега;",
+      "да добави ред „Остават: … €“, ако разходите са до лимита;",
+      "да добави ред „Над бюджета с … €“, ако са повече;",
+      "да запише отчета в otchet.txt и да го покаже."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Promise.all приема масив от обещания и връща масив с резултатите в същия ред. Можеш да ги вземеш с const [a, b] = await Promise.all([...]). Разликата е limit минус obshto. Ако е под нула, лимитът е надхвърлен.\nОчакван изход с трите начални разхода:"
+    },
+    {
+     "type": "code",
+     "text": "Закуска: 3 €\nБилет: 2 €\nТетрадка: 4 €\nОбщо: 9 €\nОстават: 11 €"
+    },
+    {
+     "type": "text",
+     "text": "Опитай 10 минути, преди да минеш на следващия екран. Ако нещо не тръгва, сложи console.log след четенето и виж какво има в променливите. Това е най-бързият начин да разбереш къде се губи стойността."
+    }
+   ]
+  },
+  {
+   "title": "Решение: отчет с бюджет",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import { readFile, writeFile } from \"node:fs/promises\";\ntry {\n  const [tekstR, tekstB] = await Promise.all([\n    readFile(\"razhodi.json\", \"utf8\"),\n    readFile(\"budjet.json\", \"utf8\")\n  ]);\n  const razhodi = JSON.parse(tekstR);\n  const budjet = JSON.parse(tekstB);\n  let obshto = 0;\n  const redove = [];\n  for (const r of razhodi) {\n    obshto += r.suma;\n    redove.push(`${r.ime}: ${r.suma} €`);\n  }\n  redove.push(`Общо: ${obshto} €`);\n  const ostatak = budjet.limit - obshto;\n  if (ostatak >= 0) redove.push(`Остават: ${ostatak} €`);\n  else redove.push(`Над бюджета с ${-ostatak} €`);\n  const otchet = redove.join(\"\\n\");\n  await writeFile(\"otchet.txt\", otchet, \"utf8\");\n  console.log(otchet);\n} catch (e) {\n  console.error(\"Грешка:\", e.message);\n}"
+    },
+    {
+     "type": "text",
+     "text": "Promise.all пуска двете четения и изчаква и двете. Първият резултат отива в tekstR, вторият в tekstB. Редът следва реда в масива, дори ако вторият файл се прочете по-бързо.\nСлед това всеки текст минава през JSON.parse. От първия излиза масив, от втория обект с поле limit.\nostatak е 20 - 9 = 11. Минусът в -ostatak обръща отрицателното число, за да не пише „с -4 €“.\nЗаписът остава накрая, защото отчетът трябва да е целият, преди да отиде във файла."
+    },
+    {
+     "type": "text",
+     "text": "Провери и другия клон: смени limit на 5 и стартирай пак. Последният ред трябва да е:"
+    },
+    {
+     "type": "code",
+     "text": "Над бюджета с 4 €"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ако budjet.json липсва, записва ли се нов отчет?",
+       "a": "Не. Promise.all се проваля, ако някое от обещанията се провали. Изпълнението отива в catch и writeFile не се стига."
+      },
+      {
+       "q": "Какво излиза, ако limit е точно 9?",
+       "a": "„Остават: 0 €“, защото условието е ostatak >= 0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки при работа с файлове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки се случват на почти всеки. Предизвикай всяка нарочно, прочети съобщението и после я оправи.\n1. Забравен await. Махни await пред readFile в кратък пробен файл:"
+    },
+    {
+     "type": "code",
+     "text": "import { readFile } from \"node:fs/promises\";\nconst tekst = readFile(\"razhodi.json\", \"utf8\");\nJSON.parse(tekst);\n\n// SyntaxError: Unexpected token 'o',\n// \"[object Promise]\" is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "tekst е обещание, а не текст. Поправка: const tekst = await readFile(...).\n2. Грешна папка или грешно име. Ако скриптът върви, но файлът с данни не се намира, виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "Грешка: ENOENT: no such file or directory, open '...razhodi.json'"
+    },
+    {
+     "type": "text",
+     "text": "Името \"razhodi.json\" се търси в папката, от която пускаш node. Влез в нея с cd razhodi и провери буквите в името. Ако Node не намира самия скрипт, съобщението съдържа Cannot find module.\n3. Излишна запетая в JSON. Например [1, 2,] дава:"
+    },
+    {
+     "type": "code",
+     "text": "Unexpected token ']', \"[1, 2,]\" is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "Махни запетаята след последния елемент.\n4. Запис на обект без JSON.stringify:"
+    },
+    {
+     "type": "code",
+     "text": "await writeFile(\"budjet.json\", { limit: 30 });\n// The \"data\" argument must be of type string or an instance of\n// Buffer, TypedArray, or DataView. Received an instance of Object\n\n// Правилно:\nawait writeFile(\"budjet.json\", JSON.stringify({ limit: 30 }));"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш „[object Promise]“ в съобщение за грешка. Какво проверяваш?",
+       "a": "Къде липсва await пред асинхронна функция."
+      },
+      {
+       "q": "Файлът е в папката, но има ENOENT. Каква е вероятната причина?",
+       "a": "Терминалът е в друга папка или името се различава с някоя буква."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи скрипт chetene.mjs. В knigi-chetene.json пази масив от обекти с полета den и stranici, например три дни. Прочети файла, сметни общия брой страници и средния брой на ден, после запиши двата реда в obobshtenie.txt и ги покажи на екрана. Провери какво става, ако преименуваш входния файл: трябва да излезе твоето съобщение от catch."
+}
