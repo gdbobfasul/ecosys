@@ -134,7 +134,7 @@
     },
     {
      "type": "code",
-     "text": "F401 [*] `os` imported but unused\n  (тук ruff показва файла, реда и мястото)\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\nError: Process completed with exit code 1."
+     "text": "F401 [*] `os` imported but unused\n  (тук ruff показва файла, реда и мястото)\nFound 1 error.\n[*] 1 fixable with `--fix`.\nError: Process completed with exit code 1."
     },
     {
      "type": "text",
