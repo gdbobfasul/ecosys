@@ -1,0 +1,184 @@
+{
+ "id": "programming-180-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: разпознай и защити",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 25 минути и 7 задачи. Всяка задача с код се решава в отделен файл, например z2.js, и се пуска с node z2.js. Не ти трябват пакети. Първо опитай, после виж решението на следващия екран. Ако заседнеш за повече от пет минути, прочети пак подсказката и раздели задачата на по-малки стъпки."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Определи категорията (A01, A02, A03 или A05) за всеки случай:\nа) Смяна на номера в адреса показва чужда фактура.\nб) Паролите в базата са в чист текст.\nв) Посетител вижда пълния stack trace при грешка.\nг) SQL заявка се сглобява чрез слепване с входа от формата.\nПодсказка: за всеки случай питай кое точно липсва: проверка на права, защита на данните, разделяне на код от данни или правилна настройка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Напиши escapeHtml(text), която заменя знаците &, <, >, двойна и единична кавичка с HTML обозначения. Пробвай с <b title=\"x\">Том & Джери</b>.\nПодсказка: ползвай replaceAll. Помисли кой знак трябва да се замени пръв."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Напиши checkPassword(password). Тя връща „твърде къса“ при по-малко от 12 знака, „твърде честа“ за парола от списък с чести пароли и „добра“ в останалите случаи. Главните букви не бива да помагат на честа парола да мине.\nПодсказка: length, includes и toLowerCase."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Напиши publicError(error, env). Подробностите винаги отиват в лога на сървъра. Към клиента се връщат само когато env е точно 'development'. Във всеки друг случай, включително без стойност, връщай общо съобщение.\nПодсказка: провери за единствения позволен случай, а не за забранения."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:\nа) A01, защото липсва проверка чия е фактурата.\nб) A02, защото паролите не са защитени при съхранение.\nв) A05, защото настройката показва вътрешни подробности.\nг) A03, защото входът може да стане част от командата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "function escapeHtml(text) {\n  return text\n    .replaceAll('&', '&amp;')\n    .replaceAll('<', '&lt;')\n    .replaceAll('>', '&gt;')\n    .replaceAll('\"', '&quot;')\n    .replaceAll(\"'\", '&#39;');\n}\nconsole.log(escapeHtml('<b title=\"x\">Том & Джери</b>'));"
+    },
+    {
+     "type": "code",
+     "text": "&lt;b title=&quot;x&quot;&gt;Том &amp; Джери&lt;/b&gt;"
+    },
+    {
+     "type": "text",
+     "text": "Знакът & е пръв. Ако го замениш накрая, ще развалиш вече получените &lt; в &amp;lt;. В React не викай тази функция за текст в JSX: React вече го ескапва и ще видиш обозначенията на екрана.\nЗадача 3:"
+    },
+    {
+     "type": "code",
+     "text": "const common = ['123456789012', 'password1234', 'qwertyqwerty'];\nfunction checkPassword(password) {\n  if (password.length < 12) return 'твърде къса';\n  if (common.includes(password.toLowerCase())) return 'твърде честа';\n  return 'добра';\n}\nfor (const p of ['abc123', 'Password1234', 'sinio-kuche-tancuva']) {\n  console.log(p, '->', checkPassword(p));\n}"
+    },
+    {
+     "type": "code",
+     "text": "abc123 -> твърде къса\nPassword1234 -> твърде честа\nsinio-kuche-tancuva -> добра"
+    },
+    {
+     "type": "text",
+     "text": "Списъкът тук е съвсем кратък, колкото за упражнение. Задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "function publicError(error, env) {\n  console.error('ЛОГ:', error.message);\n  if (env === 'development') return { error: error.message };\n  return { error: 'Internal Server Error' };\n}\nconst error = new Error('Няма таблица users_old');\nfor (const env of ['development', 'production', undefined]) {\n  console.log(env, JSON.stringify(publicError(error, env)));\n}"
+    },
+    {
+     "type": "code",
+     "text": "ЛОГ: Няма таблица users_old\ndevelopment {\"error\":\"Няма таблица users_old\"}\nЛОГ: Няма таблица users_old\nproduction {\"error\":\"Internal Server Error\"}\nЛОГ: Няма таблица users_old\nundefined {\"error\":\"Internal Server Error\"}"
+    },
+    {
+     "type": "text",
+     "text": "Това е deny by default: забравена настройка води до скриване на подробностите."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: права, полета и опити",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Има три роли: reader може 'read'; editor може 'read' и 'write'; admin може 'read', 'write' и 'delete'. Напиши can(role, action), която връща true или false. Непозната роля, например 'guest', или липсваща роля дава false, без програмата да спира с грешка.\nПодсказка: пази правата в обект с масиви. Преди да вземеш масива, провери с Object.hasOwn дали ролята съществува."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Потребител редактира профила си. Разрешени са само полетата name и city. Заявката обаче съдържа и role: 'admin', и id: 1. Напиши updateProfile(profile, body), която връща нов обект и пренебрегва всичко неразрешено. Приемай само стойности от тип string.\nПодсказка: не обхождай ключовете на body. Обхождай списъка с разрешени полета.\nНачални данни: profile е { id: 7, name: 'Ива', city: 'Русе', role: 'user' }, а body е { city: 'Варна', role: 'admin', id: 1 }."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Напиши createLimiter(maxFails, lockMs), която връща функция tryLogin(isCorrect, now). След maxFails поредни грешни опита входът се заключва за lockMs милисекунди. Докато е заключен, дори вярната парола връща 'блокиран'. Другите отговори са 'вход' и 'грешна парола'. Успешен вход нулира брояча.\nПодсказка: трябват ти две променливи извън вътрешната функция: брой грешки и време, до което трае блокирането. Времето се подава като число, за да не чакаш наистина."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "const permissions = {\n  reader: ['read'],\n  editor: ['read', 'write'],\n  admin: ['read', 'write', 'delete']\n};\nfunction can(role, action) {\n  if (!Object.hasOwn(permissions, role)) return false;\n  return permissions[role].includes(action);\n}\nconsole.log(can('editor', 'write'));\nconsole.log(can('reader', 'delete'));\nconsole.log(can('guest', 'read'));\nconsole.log(can(undefined, 'read'));"
+    },
+    {
+     "type": "code",
+     "text": "true\nfalse\nfalse\nfalse"
+    },
+    {
+     "type": "text",
+     "text": "Без проверката с Object.hasOwn роля 'guest' дава TypeError: Cannot read properties of undefined (reading 'includes'). Оправката е да откажеш още на първия ред.\nЗадача 6:"
+    },
+    {
+     "type": "code",
+     "text": "const allowed = ['name', 'city'];\nfunction updateProfile(profile, body) {\n  const result = { ...profile };\n  for (const key of allowed) {\n    if (typeof body[key] === 'string') result[key] = body[key];\n  }\n  return result;\n}\nconst profile = { id: 7, name: 'Ива', city: 'Русе', role: 'user' };\nconst body = { city: 'Варна', role: 'admin', id: 1 };\nconsole.log(updateProfile(profile, body));"
+    },
+    {
+     "type": "code",
+     "text": "{ id: 7, name: 'Ива', city: 'Варна', role: 'user' }"
+    },
+    {
+     "type": "text",
+     "text": "Ако напишеш { ...profile, ...body }, всеки потребител може да си даде роля admin. Това е счупен контрол на достъпа. Задача 7:"
+    },
+    {
+     "type": "code",
+     "text": "function createLimiter(maxFails, lockMs) {\n  let fails = 0;\n  let lockedUntil = 0;\n  return function tryLogin(isCorrect, now) {\n    if (now < lockedUntil) return 'блокиран';\n    if (isCorrect) { fails = 0; return 'вход'; }\n    fails += 1;\n    if (fails >= maxFails) { lockedUntil = now + lockMs; fails = 0; }\n    return 'грешна парола';\n  };\n}\nconst login = createLimiter(3, 60000);\nconsole.log(login(false, 0), '|', login(false, 1000));\nconsole.log(login(false, 2000), '|', login(true, 3000));\nconsole.log(login(true, 62000));"
+    },
+    {
+     "type": "code",
+     "text": "грешна парола | грешна парола\nгрешна парола | блокиран\nвход"
+    },
+    {
+     "type": "text",
+     "text": "Третата грешка идва в момент 2000, така че блокирането трае до 62000. В истинско приложение броячът е на сървъра и е отделен за всеки акаунт."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: защити и категории",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. После виж кои задачи да решиш още веднъж. Общото в почти всички тях е едно: изброяваш какво е позволено и отказваш всичко останало."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между автентикация и авторизация?",
+       "a": "Автентикацията проверява кой е потребителят. Авторизацията проверява какво му е позволено да прави."
+      },
+      {
+       "q": "Защо списък с разрешени полета е по-безопасен от списък със забранени?",
+       "a": "Ново поле в профила остава защитено, докато не го разрешиш изрично. При списък със забранени то минава, ако забравиш да го добавиш."
+      },
+      {
+       "q": "Защо React не изпълнява <script>, когато го покажеш с {comment} в JSX?",
+       "a": "React ескапва стойността и я показва като текст. С dangerouslySetInnerHTML тази защита се пропуска."
+      },
+      {
+       "q": "Как се пази SQL заявка от инжекция?",
+       "a": "С параметризирана заявка. Текстът на командата и стойностите се подават отделно, така че входът остава данни."
+      },
+      {
+       "q": "С какво се съхраняват паролите: с обратимо криптиране или с бавно хеширане със salt?",
+       "a": "С бавно хеширане със salt, например bcrypt, scrypt или Argon2. Паролата не се пази в четим вид, а проверката хешира въведеното и сравнява."
+      },
+      {
+       "q": "Какво вижда клиентът при грешка в продуктивна среда?",
+       "a": "Общо съобщение. Подробностите остават в лога на сървъра."
+      },
+      {
+       "q": "Защо ограничението на опитите за вход не трябва да е само в React формата?",
+       "a": "Заявки към сървъра могат да се пращат и без формата. Броенето и блокирането трябва да са на сървъра."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Отвори свой по-стар проект със сървър или форма. Избери един маршрут или една форма и запиши три реда: кой има право да я ползва, кои полета се приемат и какво вижда клиентът при грешка. Ако някой от трите отговора не е проверен на сървъра, добави проверката и я изпробвай с една позволена и една забранена заявка."
+}

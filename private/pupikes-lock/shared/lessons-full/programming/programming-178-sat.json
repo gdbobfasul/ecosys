@@ -1,0 +1,283 @@
+{
+ "id": "programming-178-sat",
+ "slides": [
+  {
+   "title": "Книга с рецепти: какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко приложение с рецепти. То има списък, отделна страница за всяка рецепта, обща рамка и страница за грешен адрес. Накрая добавяш „Любими“ по своя преценка. Работата на компютъра е около 25 минути.\nПиши кода на ръка. След всяка стъпка запази файловете и провери в браузъра какво се е променило."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "BrowserRouter: обвива приложението и следи адреса. Слага се веднъж.",
+      "Routes и Route: казват кой компонент се показва за кой адрес.",
+      "Link: сменя адреса, без да презарежда страницата.",
+      "useParams: дава частите от адреса, например id. Стойността винаги е низ.",
+      "Outlet: мястото в общата рамка, където влиза вложената страница."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нов проект. Изпълни командите една по една в терминала. Ако програмата пита за вид проект, избери React и JavaScript. Ако пита дали да инсталира и да стартира веднага, избери „No“, за да минеш по стъпките отдолу."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest recipes -- --template react\ncd recipes\nnpm install\nnpm install react-router-dom\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред създава папка recipes с празно React приложение. cd влиза в нея. npm install сваля нужните пакети, а следващият ред добавя React Router. Последната команда пуска сървъра за разработка. В терминала излиза адрес, обикновено http://localhost:5173. Отвори го в браузъра.\nМалък опит: отвори package.json и намери react-router-dom в раздела dependencies. Ако го има, пакетът е на мястото си."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв тип е id, което идва от useParams?",
+       "a": "Низ. Дори адресът да е /recipe/2, получаваш \"2\", а не числото 2."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: данни и списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всички файлове са в папка src. Първо създай recipes.js с данните. Всяка рецепта има номер, име, време и кратко описание."
+    },
+    {
+     "type": "code",
+     "text": "// src/recipes.js\nexport const recipes = [\n  { id: 1, title: 'Таратор', minutes: 15, text: 'Кисело мляко, краставица, чесън, копър.' },\n  { id: 2, title: 'Баница', minutes: 60, text: 'Кори, яйца, сирене, кисело мляко.' },\n  { id: 3, title: 'Шопска салата', minutes: 20, text: 'Домати, краставици, чушки, лук, сирене.' },\n];"
+    },
+    {
+     "type": "text",
+     "text": "Сега замени цялото съдържание на main.jsx. Тук приложението получава BrowserRouter."
+    },
+    {
+     "type": "code",
+     "text": "// src/main.jsx\nimport { createRoot } from 'react-dom/client';\nimport { BrowserRouter } from 'react-router-dom';\nimport App from './App.jsx';\n\ncreateRoot(document.getElementById('root')).render(\n  <BrowserRouter>\n    <App />\n  </BrowserRouter>\n);"
+    },
+    {
+     "type": "text",
+     "text": "Създай Home.jsx за списъка и замени App.jsx."
+    },
+    {
+     "type": "code",
+     "text": "// src/Home.jsx\nimport { Link } from 'react-router-dom';\nimport { recipes } from './recipes.js';\n\nexport default function Home() {\n  return (\n    <ul>\n      {recipes.map((r) => (\n        <li key={r.id}>\n          <Link to={`/recipe/${r.id}`}>{r.title}</Link>\n        </li>\n      ))}\n    </ul>\n  );\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/App.jsx\nimport { Routes, Route } from 'react-router-dom';\nimport Home from './Home.jsx';\n\nexport default function App() {\n  return (\n    <Routes>\n      <Route path=\"/\" element={<Home />} />\n    </Routes>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред в Home: map прави по един елемент li за всяка рецепта. key помага на React да различава редовете. В to има шаблонен низ с обратни апострофи, затова ${r.id} се заменя с номера. В App има само един маршрут: за адрес / се показва Home.\nНа екрана виждаш три връзки: Таратор, Баница, Шопска салата.\nОпит: щракни „Таратор“. Адресът става /recipe/1, а екранът е празен. Отвори конзолата с F12. Там има предупреждение No routes matched location \"/recipe/1\". Маршрут за този адрес още няма. Добавяш го в следващата стъпка."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: страница за една рецепта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Един компонент ще показва всяка рецепта. Той чете номера от адреса и търси рецептата в масива. Създай RecipePage.jsx."
+    },
+    {
+     "type": "code",
+     "text": "// src/RecipePage.jsx\nimport { useParams, Link } from 'react-router-dom';\nimport { recipes } from './recipes.js';\n\nexport default function RecipePage() {\n  const { id } = useParams();\n  const recipe = recipes.find((r) => r.id === Number(id));\n\n  if (!recipe) {\n    return <p>Няма рецепта с номер {id}.</p>;\n  }\n\n  return (\n    <div>\n      <h2>{recipe.title}</h2>\n      <p>Време: {recipe.minutes} минути</p>\n      <p>{recipe.text}</p>\n      <Link to=\"/\">Назад към списъка</Link>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "В App.jsx добави import RecipePage from './RecipePage.jsx'; при другите импорти. Вътре в Routes добави този ред:"
+    },
+    {
+     "type": "code",
+     "text": "<Route path=\"/recipe/:id\" element={<RecipePage />} />"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: useParams връща обект с частите от адреса, а ние вадим id. Името id идва от :id в маршрута. Number превръща низа в число, защото в масива номерата са числа. find връща първата съвпадаща рецепта или undefined. Проверката if пази от грешка, когато такава рецепта няма. Чак след нея четем recipe.title."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Щракване",
+       "text": "Link сменя адреса на /recipe/2"
+      },
+      {
+       "title": "Routes",
+       "text": "Адресът съвпада с /recipe/:id"
+      },
+      {
+       "title": "useParams",
+       "text": "Връща { id: '2' }"
+      },
+      {
+       "title": "find",
+       "text": "Number('2') е 2, намира Баница"
+      },
+      {
+       "title": "Екран",
+       "text": "Име, време и продукти"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "text": "Баница\nВреме: 60 минути\nКори, яйца, сирене, кисело мляко.\nНазад към списъка"
+    },
+    {
+     "type": "text",
+     "text": "Два опита. Напиши в адресната лента /recipe/99: излиза „Няма рецепта с номер 99.“ После махни Number и остави само id. Сега и Баницата „липсва“, защото \"2\" === 2 е false. Върни Number."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо един маршрут /recipe/:id стига за всички рецепти?",
+       "a": "Защото :id приема различни стойности. Компонентът е един и същ, а данните се избират според id."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: обща рамка и грешен адрес",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Искаш заглавието и менюто да стоят на всяка страница. За това служи рамка (Layout) с Outlet. Искаш и ясно съобщение за непознат адрес. Създай два файла."
+    },
+    {
+     "type": "code",
+     "text": "// src/Layout.jsx\nimport { Link, Outlet } from 'react-router-dom';\n\nexport default function Layout() {\n  return (\n    <div>\n      <header>\n        <h1>Моите рецепти</h1>\n        <Link to=\"/\">Списък</Link>\n      </header>\n      <main>\n        <Outlet />\n      </main>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/NotFound.jsx\nimport { Link } from 'react-router-dom';\n\nexport default function NotFound() {\n  return (\n    <p>Тук няма страница. <Link to=\"/\">Към списъка</Link></p>\n  );\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/App.jsx\nimport { Routes, Route } from 'react-router-dom';\nimport Layout from './Layout.jsx';\nimport Home from './Home.jsx';\nimport RecipePage from './RecipePage.jsx';\nimport NotFound from './NotFound.jsx';\n\nexport default function App() {\n  return (\n    <Routes>\n      <Route path=\"/\" element={<Layout />}>\n        <Route index element={<Home />} />\n        <Route path=\"recipe/:id\" element={<RecipePage />} />\n        <Route path=\"*\" element={<NotFound />} />\n      </Route>\n    </Routes>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: външният Route показва Layout. Трите вътрешни маршрута са негови деца и се появяват на мястото на Outlet. index е страницата за самия адрес /. Пътят на детето се пише без наклонена черта отпред и се добавя към пътя на родителя. Звездичката улавя всичко, което не съвпада с другите.\nОпит: отвори /nqma. Заглавието „Моите рецепти“ остава, а под него пише „Тук няма страница. Към списъка“."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще видиш, ако махнеш <Outlet /> от Layout?",
+       "a": "Само заглавието и менюто. Средната част е празна, защото вложените страници нямат къде да се покажат."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: любими рецепти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промяната: на страницата на рецептата да има бутон „Добави в любими“. В горната част да пише колко са любимите. Числото трябва да се пази, докато сменяш страниците.\nПодсказка: ако състоянието е в RecipePage, то изчезва, когато излезеш от нея. Сложи го в App, защото App остава на екрана. Опитай 5–7 минути и чак тогава гледай решението."
+    },
+    {
+     "type": "code",
+     "text": "// src/App.jsx (импортите горе остават)\nimport { useState } from 'react';\n\nexport default function App() {\n  const [favorites, setFavorites] = useState([]);\n  function toggle(id) {\n    if (favorites.includes(id)) {\n      setFavorites(favorites.filter((x) => x !== id));\n    } else {\n      setFavorites([...favorites, id]);\n    }\n  }\n  return (\n    <Routes>\n      <Route path=\"/\" element={<Layout count={favorites.length} />}>\n        <Route index element={<Home />} />\n        <Route path=\"recipe/:id\"\n          element={<RecipePage favorites={favorites} onToggle={toggle} />} />\n        <Route path=\"*\" element={<NotFound />} />\n      </Route>\n    </Routes>\n  );\n}"
+    },
+    {
+     "type": "code",
+     "text": "// Layout.jsx: приеми count и го покажи под връзката\nexport default function Layout({ count }) {\n// ...\n<p>Любими: {count}</p>\n\n// RecipePage.jsx: приеми двата props\nexport default function RecipePage({ favorites, onToggle }) {\n// ...\n// след описанието на рецептата:\n<button onClick={() => onToggle(recipe.id)}>\n  {favorites.includes(recipe.id) ? 'Махни от любими' : 'Добави в любими'}\n</button>"
+    },
+    {
+     "type": "text",
+     "text": "Как работи: favorites е масив с номера. includes проверява дали номерът вече е вътре. Ако е вътре, filter прави нов масив без него. Ако липсва, добавяме го в нов масив. Не променяме стария масив на място. Layout получава само броя, а RecipePage получава списъка и функцията.\nНа екрана: отваряш Таратор, натискаш бутона и горе пише „Любими: 1“. Връщаш се в списъка с връзката и числото остава.\nОпит: напиши адрес в лентата и натисни Enter. Числото става 0, защото браузърът зарежда приложението отначало."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези грешки се срещат често. Предизвикай поне две от тях нарочно, за да разпознаваш съобщенията. Гледай конзолата (F12)."
+    },
+    {
+     "type": "text",
+     "text": "1. Липсва BrowserRouter в main.jsx. Екранът е празен, а в конзолата има:"
+    },
+    {
+     "type": "code",
+     "text": "useRoutes() may be used only in the context of a <Router> component."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: обвий <App /> с <BrowserRouter>.\n2. Два BrowserRouter, например един в main.jsx и един в App.jsx:"
+    },
+    {
+     "type": "code",
+     "text": "You cannot render a <Router> inside another <Router>.\nYou should never have more than one in your app."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: остави само този в main.jsx.\n3. Липсва проверката if (!recipe), а адресът е /recipe/99:"
+    },
+    {
+     "type": "code",
+     "text": "Cannot read properties of undefined (reading 'title')"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: провери дали рецептата е намерена, преди да четеш полетата ѝ."
+    }
+   ]
+  },
+  {
+   "title": "Тихите грешки и проверка",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Всяка рецепта „липсва“: сравняваш низ с число. Използвай Number(id).",
+      "Средата на страницата е празна: в Layout липсва <Outlet />.",
+      "Любимите се нулират при щракване: вместо Link има <a href>. Смени го с Link.",
+      "Outlet is not defined: Outlet не е добавен в импорта от react-router-dom.",
+      "Failed to resolve import: пакетът не е инсталиран в тази папка. Изпълни npm install react-router-dom."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: в Layout смени <Link to=\"/\"> с <a href=\"/\">. Добави любима рецепта и щракни „Списък“. Числото пада на 0. Върни Link и повтори. Сега числото остава."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо любимите са в App, а не в RecipePage?",
+       "a": "RecipePage се маха от екрана, когато отидеш в списъка, и състоянието му се губи. App остава, затова пази масива."
+      },
+      {
+       "q": "Пазят ли се любимите след презареждане на страницата?",
+       "a": "Не. Състоянието от useState живее в паметта. При презареждане започва отново с празен масив."
+      },
+      {
+       "q": "Кой компонент се показва за /recipe/abc?",
+       "a": "RecipePage, защото :id приема всякакъв текст. Number('abc') е NaN, рецепта не се намира и излиза „Няма рецепта с номер abc.“"
+      },
+      {
+       "q": "Защо бутонът вика onToggle(recipe.id), а не onToggle(id)?",
+       "a": "recipe.id е число, а id от адреса е низ. В масива favorites пазим числа, за да работят includes и filter еднакво навсякъде."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави страница /favorites в приложението с рецепти. Сложи връзка към нея в Layout. Страницата получава favorites като prop от App и показва само любимите рецепти като връзки към тях. Ако няма нито една, изпиши „Още няма любими рецепти“. Подсказка: recipes.filter и favorites.includes."
+}

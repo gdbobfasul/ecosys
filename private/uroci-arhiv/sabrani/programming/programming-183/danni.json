@@ -1,0 +1,66 @@
+{
+ "id": "programming-183",
+ "title": "Въведение в PHP",
+ "course": "programming_m3",
+ "words": 935,
+ "why": "",
+ "sources": [
+  {
+   "title": "PHP: Built-in web server - Manual",
+   "url": "https://www.php.net/manual/uk/features.commandline.webserver.php",
+   "used": true
+  },
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": true
+  },
+  {
+   "title": "A Beginner's Guide to Client-Side vs Server-Side Programming in PHP | MoldStud",
+   "url": "https://blog.moldstud.com/articles/p-a-beginners-guide-to-client-side-vs-server-side-programming-in-php",
+   "used": true
+  },
+  {
+   "title": "PHP Built-in Web Server | PhpStorm Documentation",
+   "url": "https://www.jetbrains.com/help/phpstorm/run-debug-configuration-php-built-in-web-server.html",
+   "used": false
+  },
+  {
+   "title": "PHP: Command line usage - Manual",
+   "url": "https://www.php.net/manual/en/features.commandline.php",
+   "used": true
+  },
+  {
+   "title": "HTTP request methods - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "kitchen-stove",
+   "caption": "Готварска печка, която превръся сурови съставки в готово ястие, подобно на сървъра, който превръща PHP код в HTML.",
+   "search": "Stove",
+   "by": "Victorgrigas",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Cast_Iron_Wood_Stove.JPG"
+  },
+  {
+   "id": "restaurant-pass",
+   "caption": "Пропуск в ресторанта, през който минават поръчките от кухнята към гостите, символизирайки потока на данните от сървъра към браузъра.",
+   "search": "Pass (restaurant)",
+   "by": "Another Believer",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Portland,_Oregon_in_May_2025_-_048.jpg"
+  },
+  {
+   "id": "recipe-card",
+   "caption": "Карта с рецепта, която съдържа инструкциите за приготвяне, аналогично на PHP файла с кода.",
+   "search": "Recipe card",
+   "by": "Fotograf Susanna Widjeskog, Borgå Museum",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Runebergsbakelse_i_Fredrika_Runeberg_receptbok,_1850-talet.jpg"
+  }
+ ],
+ "sentences": []
+}

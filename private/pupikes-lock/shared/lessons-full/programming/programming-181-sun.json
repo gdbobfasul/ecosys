@@ -1,0 +1,186 @@
+{
+ "id": "programming-181-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: намери дупката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача първо пусни дадения код и виж проблема. После го поправи. Решенията са на следващия екран. Всеки вход тук се изпробва само върху твоя код."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (лесна). Функция трие бележка по номер. Пусни файла notes.py и виж колко бележки остават. Поправи функцията, така че да трие само една бележка с валиден номер.\nПодсказка: тук няма нито една кавичка, а дупка пак има. Номерът трябва да е число."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE notes (id INTEGER, text TEXT)\")\ncur.executemany(\"INSERT INTO notes VALUES (?, ?)\",\n                [(1, \"мляко\"), (2, \"хляб\"), (3, \"сирене\")])\n\ndef delete_note(note_id):\n    cur.execute(f\"DELETE FROM notes WHERE id = {note_id}\")\n\ndelete_note(\"1 OR 1=1\")\ncur.execute(\"SELECT COUNT(*) FROM notes\")\nprint(cur.fetchone()[0])"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2 (лесна). Записваш играч в класация. Кодът по-долу спира с грешка. Поправи го, без да променяш името.\nПодсказка: кой знак в името бърка командата?"
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE players (name TEXT)\")\nname = \"Жана д'Арк\"\ncur.execute(f\"INSERT INTO players VALUES ('{name}')\")\ncur.execute(\"SELECT name FROM players\")\nprint(cur.fetchall())"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3 (средна). Страница поздравява по име. Запиши я като hello.html, отвори я в браузъра и въведи: <img src=x onerror=\"document.body.style.background='red'\">\nПоправи я, така че поздравът пак да е заглавие h2.\nПодсказка: можеш да създадеш елемента с document.createElement и после да му дадеш текст."
+    },
+    {
+     "type": "code",
+     "text": "<meta charset=\"utf-8\">\n<input id=\"name\" size=\"80\">\n<button id=\"go\">Поздрави</button>\n<div id=\"out\"></div>\n<script>\n  document.getElementById(\"go\").addEventListener(\"click\", () => {\n    const name = document.getElementById(\"name\").value;\n    const out = document.getElementById(\"out\");\n    out.innerHTML = \"<h2>Здравей, \" + name + \"!</h2>\";\n  });\n</script>"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Замени функцията delete_note с тази. Изходът на целия файл става 3. Ако извикаш delete_note(\"1\"), ще излезе 2."
+    },
+    {
+     "type": "code",
+     "text": "def delete_note(note_id):\n    try:\n        number = int(note_id)\n    except ValueError:\n        print(\"Невалиден номер\")\n        return\n    cur.execute(\"DELETE FROM notes WHERE id = ?\", (number,))"
+    },
+    {
+     "type": "text",
+     "text": "Старият код правеше командата DELETE FROM notes WHERE id = 1 OR 1=1. Условието е вярно за всеки ред и всичко се трие, затова излизаше 0.\nint() отхвърля текст, който не е цяло число, и програмата казва „Невалиден номер“. Параметърът ? пази командата. Двете заедно дават ясна проверка и сигурна заявка.\nРешение 2. Смени реда с INSERT. Изходът е списък с едно име: [(\"Жана д'Арк\",)]."
+    },
+    {
+     "type": "code",
+     "text": "cur.execute(\"INSERT INTO players VALUES (?)\", (name,))"
+    },
+    {
+     "type": "text",
+     "text": "Старият код даваше sqlite3.OperationalError: near \"Арк\": syntax error, защото апострофът затваряше низа по-рано. С параметър апострофът си остава част от името. Защитата и правилната работа идват от един и същ ред.\nРешение 3. Замени реда с innerHTML със следните три реда."
+    },
+    {
+     "type": "code",
+     "text": "const title = document.createElement(\"h2\");\ntitle.textContent = \"Здравей, \" + name + \"!\";\nout.replaceChildren(title);"
+    },
+    {
+     "type": "text",
+     "text": "createElement прави празен h2. textContent слага вътре само текст. replaceChildren маха старото съдържание на out и поставя новото заглавие. Сега на екрана виждаш таговете като букви и фонът не се променя.\nЕдно уточнение към примерите от урока: таг <script>, вмъкнат с innerHTML, не се изпълнява от браузъра. Това не прави innerHTML безопасен, защото атрибути като onerror се изпълняват. Затова пробата тук е с img."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: React и по-хитри заявки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4 (средна). Отзивът трябва да се показва на няколко реда. Някой е решил това с dangerouslySetInnerHTML. Сложи кода в src/App.jsx на учебен React проект и виж, че картинката изпълнява код. Поправи го и запази редовете.\nПодсказка: split, map и key."
+    },
+    {
+     "type": "code",
+     "text": "const review = \"Добра игра.\\nКратка е.\\n<img src=x onerror=alert(1)>\";\n\nexport default function App() {\n  const html = review.replaceAll(\"\\n\", \"<br>\");\n  return <div dangerouslySetInnerHTML={{ __html: html }} />;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5 (по-трудна). Потребител въвежда адрес на личния си сайт и той става връзка. Фигурните скоби екранират текст, но не проверяват накъде води един адрес. Адрес, който започва с javascript:, носи код. React 19 блокира такива адреси, а по-старите версии само предупреждават в конзолата. Позволи единствено адреси с http:// и https://.\nПодсказка: напиши функция, която връща true или false, и използвай startsWith."
+    },
+    {
+     "type": "code",
+     "text": "export default function App() {\n  const site = \"javascript:alert('здрасти')\";\n  return <a href={site}>Моят сайт</a>;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 (трудна). Потребителят ani иска поръчки по номера, разделени със запетая. Трябва да вижда само своите. Пусни кода, виж чуждата поръчка и поправи функцията.\nПодсказка: броят на знаците ? може да зависи от броя на номерата."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE orders (id INTEGER, owner TEXT, item TEXT)\")\ncur.executemany(\"INSERT INTO orders VALUES (?, ?, ?)\", [\n    (1, \"ani\", \"клавиатура\"), (2, \"ani\", \"мишка\"), (3, \"boris\", \"монитор\")])\n\ndef my_orders(ids_text):\n    cur.execute(\"SELECT item FROM orders \"\n                f\"WHERE owner = 'ani' AND id IN ({ids_text})\")\n    return cur.fetchall()\n\nprint(my_orders(\"1) OR (1=1\"))"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Всеки ред става отделен абзац, а React екранира текста му."
+    },
+    {
+     "type": "code",
+     "text": "const review = \"Добра игра.\\nКратка е.\\n<img src=x onerror=alert(1)>\";\n\nexport default function App() {\n  return (\n    <div>\n      {review.split(\"\\n\").map((line, index) => (\n        <p key={index}>{line}</p>\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "split дели низа на масив от редове. map прави по един абзац за всеки. Тук index е приемлив ключ, защото редовете не се разместват. Третият абзац показва тага като текст и прозорец не излиза.\nРешение 5. Проверката е бял списък от позволени начала."
+    },
+    {
+     "type": "code",
+     "text": "function isWebAddress(url) {\n  const clean = url.trim().toLowerCase();\n  return clean.startsWith(\"http://\") || clean.startsWith(\"https://\");\n}\n\nexport default function App() {\n  const site = \"javascript:alert('здрасти')\";\n  if (!isWebAddress(site)) {\n    return <p>Невалиден адрес</p>;\n  }\n  return <a href={site}>Моят сайт</a>;\n}"
+    },
+    {
+     "type": "text",
+     "text": "trim маха интервалите в краищата, а toLowerCase позволява и HTTPS://. Сега виждаш „Невалиден адрес“. Смени site с https://example.com и ще се появи връзката.\nРешение 6. Замени функцията my_orders и пробните редове."
+    },
+    {
+     "type": "code",
+     "text": "def my_orders(ids_text):\n    try:\n        ids = [int(part) for part in ids_text.split(\",\")]\n    except ValueError:\n        return []\n    marks = \", \".join([\"?\"] * len(ids))\n    query = f\"SELECT item FROM orders WHERE owner = ? AND id IN ({marks})\"\n    cur.execute(query, [\"ani\"] + ids)\n    return cur.fetchall()\n\nprint(my_orders(\"1) OR (1=1\"))\nprint(my_orders(\"1,2,3\"))"
+    },
+    {
+     "type": "text",
+     "text": "Изходът е [] и после [('клавиатура',), ('мишка',)].\nПри три номера marks е \"?, ?, ?\". В f-string влизат само въпросителни и запетаи, направени от кода. Всички стойности отиват в списъка с параметри, в същия ред. Номер 3 е на boris и условието за owner го спира."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата и пусни кода още веднъж."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Стойности в SQL: винаги като параметри.",
+      "Числа от потребител: превърни ги с int() и хвани ValueError.",
+      "Имена на колони и посока на подредба: бял списък.",
+      "Текст в страницата: textContent или {текст} в JSX.",
+      "Адреси от потребител: позволи само познати начала."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо 1 OR 1=1 работи като атака, въпреки че няма кавички?",
+       "a": "Числото се слепва без кавички, така че всичко след него вече е част от командата. OR 1=1 прави условието вярно за всеки ред."
+      },
+      {
+       "q": "Защо апострофът в име е проблем при f-string, а при параметър не е?",
+       "a": "При f-string той затваря низа в командата. При параметър стойността се подава отделно и апострофът е обикновен знак."
+      },
+      {
+       "q": "Как слагаш HTML таг от свой код и текст от потребител, без innerHTML?",
+       "a": "Създаваш елемента с createElement, даваш текста с textContent и добавяш елемента в страницата."
+      },
+      {
+       "q": "Защо екранирането в JSX не стига за href?",
+       "a": "Екранирането пази от превръщане на текст в тагове. То не проверява какво прави адресът, затова проверяваш началото му."
+      },
+      {
+       "q": "Защо f-string в решението на задача 6 е безопасен?",
+       "a": "В него влизат само знаците, които кодът сам генерира: въпросителни и запетаи. Входът отива единствено като параметри."
+      },
+      {
+       "q": "Параметрите пречат ли на потребител да поиска чужда поръчка по номер?",
+       "a": "Не. Те спират само промяната на командата. Чуждите редове се спират с проверка за собственик, тук owner = ?."
+      },
+      {
+       "q": "Кога dangerouslySetInnerHTML е оправдано?",
+       "a": "Когато наистина трябва да покажеш форматиран HTML. Тогава го почистваш преди това, например с DOMPurify. За нови редове не е нужно."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл list.html с поле, бутон и празен списък <ul>. При натискане добавяй въведения текст като нов елемент li чрез createElement, textContent и appendChild. Празен текст или само интервали не се добавят (ползвай trim). Провери с вход <img src=x onerror=alert(1)>: трябва да се появи като текст в списъка, без прозорец."
+}

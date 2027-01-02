@@ -1,0 +1,6 @@
++ PHP: Built-in web server - Manual  https://www.php.net/manual/uk/features.commandline.webserver.php
++ HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ A Beginner's Guide to Client-Side vs Server-Side Programming in PHP | MoldStud  https://blog.moldstud.com/articles/p-a-beginners-guide-to-client-side-vs-server-side-programming-in-php
+- PHP Built-in Web Server | PhpStorm Documentation  https://www.jetbrains.com/help/phpstorm/run-debug-configuration-php-built-in-web-server.html
++ PHP: Command line usage - Manual  https://www.php.net/manual/en/features.commandline.php
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods

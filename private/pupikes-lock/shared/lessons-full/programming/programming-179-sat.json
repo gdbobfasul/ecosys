@@ -1,0 +1,227 @@
+{
+ "id": "programming-179-sat",
+ "slides": [
+  {
+   "title": "Сесия с краен срок: план и начало",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко това, което ти трябва. Контекстът пази кой е влязъл и го дава на всеки компонент. Компонент пазач (RequireAuth) решава дали да покаже страницата. Докато проверката не е приключила, пазачът чака и не пренасочва. Защитата в React подрежда екрана. Истинската проверка на достъпа се прави на сървъра.\nСега ще направиш нещо ново: вход, който изтича. След 30 секунди приложението те изкарва от личната зона. Така работят много сайтове с лични данни, само че със по-дълъг срок. Времето тук е кратко, за да видиш резултата веднага."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Вход",
+       "text": "Фалшивият сървър връща име и час на изтичане."
+      },
+      {
+       "title": "Запис",
+       "text": "Сесията отива в състоянието и в localStorage."
+      },
+      {
+       "title": "Таймер",
+       "text": "setTimeout чака точно до часа на изтичане."
+      },
+      {
+       "title": "Изход",
+       "text": "Сесията се трие и пазачът праща към /login."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и създай проект. Ако инструментът попита за рамка и език, избери React и JavaScript. При други въпроси приеми предложеното с Enter. Ако сам стартира сървър, спри го с Ctrl+C и продължи с останалите команди."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest klub-vhod -- --template react\ncd klub-vhod\nnpm install\nnpm install react-router-dom"
+    },
+    {
+     "type": "text",
+     "text": "Нямаме истински сървър, затова правим фалшив. Създай файла src/fakeServer.js. Паролата стои в кода само за упражнението. В истинско приложение тя се проверява на сървъра."
+    },
+    {
+     "type": "code",
+     "text": "export const SESSION_MS = 30000;\n\nexport function fakeLogin(name, password) {\n  return new Promise((resolve, reject) => {\n    setTimeout(() => {\n      if (name.trim() !== '' && password === 'igra123') {\n        resolve({ name: name.trim(), expiresAt: Date.now() + SESSION_MS });\n      } else {\n        reject(new Error('Грешно име или парола'));\n      }\n    }, 500);\n  });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: SESSION_MS е срокът в милисекунди, тоест 30 секунди. fakeLogin връща Promise, както би направила заявка към сървър. setTimeout добавя половин секунда забавяне. При вярна парола получаваш обект с името и с expiresAt. Date.now() дава текущия момент в милисекунди, а ние добавяме срока. При грешка Promise се отхвърля със съобщение.\nМалък опит: отвори конзолата на браузъра (F12) и напиши Date.now() два пъти. Второто число е по-голямо. Точно на това сравнение разчита изтичането."
+    }
+   ]
+  },
+  {
+   "title": "Контекст, който помни и забравя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай src/AuthContext.jsx. Двата блока по-долу са един файл. Напиши ги един след друг."
+    },
+    {
+     "type": "code",
+     "text": "import { createContext, useContext, useEffect, useState } from 'react';\n\nconst AuthContext = createContext(null);\nconst KEY = 'klubSession';\n\nexport function AuthProvider({ children }) {\n  const [session, setSession] = useState(null);\n  const [isLoading, setIsLoading] = useState(true);\n\n  useEffect(() => {\n    const saved = JSON.parse(localStorage.getItem(KEY));\n    if (saved && saved.expiresAt > Date.now()) setSession(saved);\n    else localStorage.removeItem(KEY);\n    setIsLoading(false);\n  }, []);\n\n  function login(data) {\n    localStorage.setItem(KEY, JSON.stringify(data));\n    setSession(data);\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  function logout() {\n    localStorage.removeItem(KEY);\n    setSession(null);\n  }\n\n  useEffect(() => {\n    if (!session) return;\n    const timerId = setTimeout(logout, session.expiresAt - Date.now());\n    return () => clearTimeout(timerId);\n  }, [session]);\n\n  return (\n    <AuthContext.Provider value={{ session, isLoading, login, logout }}>\n      {children}\n    </AuthContext.Provider>\n  );\n}\n\nexport function useAuth() {\n  const ctx = useContext(AuthContext);\n  if (!ctx) throw new Error('useAuth трябва да е вътре в AuthProvider');\n  return ctx;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Обяснение по редове:\ncreateContext(null) прави контекста. null означава, че още няма доставчик.\nsession е или null, или обект с name и expiresAt. isLoading започва с true.\nПървият useEffect се изпълнява при зареждане. Чете записа от localStorage. Ако няма такъв, getItem връща null и JSON.parse също дава null.\nАко записът не е изтекъл, го връщаме в състоянието. Иначе го трием. Накрая спираме зареждането.\nlogin записва сесията на две места. logout чисти и двете.\nВторият useEffect пуска таймер за оставащото време. Той се изпълнява при всяка промяна на session.\nВърнатата функция спира стария таймер, преди да тръгне нов."
+    }
+   ]
+  },
+  {
+   "title": "Пазач и форма за вход",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай src/RequireAuth.jsx. Редът на проверките е важен: първо зареждането, после сесията."
+    },
+    {
+     "type": "code",
+     "text": "import { Navigate } from 'react-router-dom';\nimport { useAuth } from './AuthContext.jsx';\n\nexport default function RequireAuth({ children }) {\n  const { session, isLoading } = useAuth();\n  if (isLoading) return <p>Зареждане...</p>;\n  if (!session) return <Navigate to=\"/login\" replace />;\n  return children;\n}"
+    },
+    {
+     "type": "text",
+     "text": "Следва src/Login.jsx. Пак два блока за един файл."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport { useNavigate } from 'react-router-dom';\nimport { useAuth } from './AuthContext.jsx';\nimport { fakeLogin } from './fakeServer.js';\n\nexport default function Login() {\n  const [name, setName] = useState('');\n  const [password, setPassword] = useState('');\n  const [error, setError] = useState('');\n  const { login } = useAuth();\n  const navigate = useNavigate();\n\n  async function handleSubmit(e) {\n    e.preventDefault();\n    setError('');\n    try {\n      login(await fakeLogin(name, password));\n      navigate('/zone', { replace: true });\n    } catch (err) {\n      setError(err.message);\n    }\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <form onSubmit={handleSubmit}>\n      <input placeholder=\"Име\" value={name}\n        onChange={e => setName(e.target.value)} />\n      <input type=\"password\" placeholder=\"Парола\" value={password}\n        onChange={e => setPassword(e.target.value)} />\n      <button>Вход</button>\n      <p>{error}</p>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Трите useState пазят името, паролата и съобщението за грешка. preventDefault спира презареждането на страницата. setError('') маха старото съобщение.\nawait чака фалшивия сървър. При успех login получава данните, а navigate отваря личната зона. replace: true маха формата от историята.\nПри отхвърлен Promise кодът отива в catch и текстът на грешката излиза под бутона. Бутон във форма я изпраща, затова не му трябва onClick."
+    }
+   ]
+  },
+  {
+   "title": "Лична зона с обратно броене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остават два файла. Първо src/Zone.jsx."
+    },
+    {
+     "type": "code",
+     "text": "import { useEffect, useState } from 'react';\nimport { useAuth } from './AuthContext.jsx';\n\nexport default function Zone() {\n  const { session, logout } = useAuth();\n  const [now, setNow] = useState(Date.now());\n\n  useEffect(() => {\n    const timerId = setInterval(() => setNow(Date.now()), 1000);\n    return () => clearInterval(timerId);\n  }, []);\n\n  const left = Math.max(0, Math.ceil((session.expiresAt - now) / 1000));\n\n  return (\n    <>\n      <h1>Здравей, {session.name}!</h1>\n      <p>Остават {left} сек.</p>\n      <button onClick={logout}>Изход</button>\n    </>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "now е текущият момент и се обновява всяка секунда. left не е отделно състояние: смята се при всяко рендиране. Math.ceil закръгля нагоре, а Math.max не позволява отрицателно число. clearInterval спира броенето, когато страницата изчезне.\nСега замени целия src/App.jsx:"
+    },
+    {
+     "type": "code",
+     "text": "import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';\nimport { AuthProvider } from './AuthContext.jsx';\nimport RequireAuth from './RequireAuth.jsx';\nimport Login from './Login.jsx';\nimport Zone from './Zone.jsx';\n\nexport default function App() {\n  return (\n    <AuthProvider>\n      <BrowserRouter>\n        <nav>\n          <Link to=\"/\">Начало</Link> | <Link to=\"/zone\">Моята зона</Link>\n        </nav>\n        <Routes>\n          <Route path=\"/\" element={<h1>Компютърен клуб</h1>} />\n          <Route path=\"/login\" element={<Login />} />\n          <Route path=\"/zone\" element={<RequireAuth><Zone /></RequireAuth>} />\n        </Routes>\n      </BrowserRouter>\n    </AuthProvider>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "AuthProvider обгражда всичко, за да стига контекстът до пазача, формата и зоната. Само маршрутът /zone е защитен.\nПусни npm run dev и отвори адреса от терминала, обикновено http://localhost:5173. Натисни „Моята зона“. Ще се покаже формата. Въведи име Виктор и парола igra123."
+    },
+    {
+     "type": "code",
+     "text": "Начало | Моята зона\nЗдравей, Виктор!\nОстават 30 сек.\n[Изход]"
+    },
+    {
+     "type": "text",
+     "text": "Опити:\n1. Презареди с F5, преди да изтече времето. Зоната остава и броенето продължава оттам, докъдето е стигнало.\n2. Изчакай до края. Появява се формата.\n3. Въведи грешна парола. Виждаш „Грешно име или парола“.\n4. В инструментите на браузъра отвори Application → Local Storage (в Chrome и Edge) и намери klubSession."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: удължаване на сесията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави бутон „Удължи“. Натискането му дава нови 30 секунди от този момент. Опитай, преди да прочетеш решението.\nПодсказка: не ти трябва нов таймер. Смени session с нов обект и ефектът ще свърши останалото."
+    },
+    {
+     "type": "text",
+     "text": "Решение, стъпка 1. В AuthContext.jsx добави най-горе импорта, а след logout новата функция:"
+    },
+    {
+     "type": "code",
+     "text": "import { SESSION_MS } from './fakeServer.js';\n\n// вътре в AuthProvider, след logout:\nfunction extend() {\n  login({ ...session, expiresAt: Date.now() + SESSION_MS });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. Добави extend в стойността на контекста:"
+    },
+    {
+     "type": "code",
+     "text": "<AuthContext.Provider\n  value={{ session, isLoading, login, logout, extend }}>"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. В Zone.jsx вземи функцията и сложи бутона до „Изход“:"
+    },
+    {
+     "type": "code",
+     "text": "const { session, logout, extend } = useAuth();\n\n<button onClick={extend}>Удължи</button>"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: { ...session } копира старите полета, а expiresAt получава нова стойност. login записва новия обект в localStorage и в състоянието. Вторият useEffect вижда, че session е друг обект. Той първо спира стария таймер, после пуска нов.\nПровери: изчакай да останат около 10 секунди и натисни „Удължи“. Броячът се връща около 30. За част от секундата може да покаже 31, защото now се обновява веднъж в секунда."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: записваш обект без JSON.stringify. Пробвай нарочно: в login напиши localStorage.setItem(KEY, data). Влез и презареди. Екранът остава празен, а в конзолата има:"
+    },
+    {
+     "type": "code",
+     "text": "SyntaxError: \"[object Object]\" is not valid JSON"
+    },
+    {
+     "type": "text",
+     "text": "localStorage пази само низове, затова обектът става текста [object Object]. Оправяне: върни JSON.stringify(data). После изтрий разваления запис от конзолата с localStorage.removeItem('klubSession') и презареди."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: useAuth е извикан извън доставчика. Това става, ако махнеш AuthProvider от App.jsx."
+    },
+    {
+     "type": "code",
+     "text": "Error: useAuth трябва да е вътре в AuthProvider"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: обгради с AuthProvider всички компоненти, които ползват useAuth.\nГрешка 3: липсва редът с isLoading в пазача. Няма съобщение, но при F5 на /zone се озоваваш на /login, макар че записът е наред. При първото рендиране session още е null.\nГрешка 4: липсва return () => clearTimeout(timerId). Пак няма съобщение. След „Удължи“ старият таймер остава жив и те изкарва в първоначалния час."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо при зареждане проверяваме expiresAt, след като вече има таймер?",
+       "a": "Таймерът изчезва при затваряне или презареждане на страницата. Записът в localStorage остава. Затова часът се проверява при всяко зареждане."
+      },
+      {
+       "q": "Защо бутонът „Удължи“ не създава таймер?",
+       "a": "Той сменя session. Ефектът зависи от session, спира стария таймер и пуска нов."
+      },
+      {
+       "q": "Защо пазачът проверява isLoading преди session?",
+       "a": "Докато трае зареждането, session е null и това още не значи, че няма вход. Обратният ред би пренасочил твърде рано."
+      },
+      {
+       "q": "Може ли някой да промени expiresAt в localStorage?",
+       "a": "Да, от инструментите на браузъра. Затова срокът в React е само удобство за екрана. Истинският срок се проверява на сървъра, например чрез exp в подписан токен."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в Zone.jsx предупреждение „Сесията изтича скоро!“, което се показва само когато остават 10 секунди или по-малко. Не добавяй ново състояние: ползвай променливата left. Провери, че след „Удължи“ предупреждението изчезва."
+}

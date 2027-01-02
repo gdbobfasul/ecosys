@@ -1,0 +1,188 @@
+{
+ "id": "programming-182-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: права в чист Python",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделен файл и го пусни с python име_на_файла.py. Първо напиши твоя вариант и чак после отвори решението на следващия екран. Тези три задачи не изискват сървър. Те тренират самата логика, която после стои зад endpoint-ите."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Библиотека\nИма две роли. reader може да заема книги (borrow). librarian може да заема и да добавя книги (add_book). Напиши функция can(role, permission), която връща True или False. Непозната роля няма права. Отпечатай резултата за три случая: reader иска add_book, librarian иска add_book, ghost иска borrow.\n\nПодсказка: речник, в който всяка роля сочи към множество. Методът get приема стойност по подразбиране."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Кой код да върнем\nСъс същите роли напиши status(user, permission). user е None или речник с ключ role. Функцията връща 401, 403 или 200. Провери трите случая.\n\nПодсказка: редът на проверките е важен. Какво ще стане, ако поискаш user[\"role\"], когато user е None?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Спортна зала с наследяване\nguest може see_schedule. member може всичко на guest и още book. trainer може всичко на member и още create_class. Всяко право трябва да е записано само веднъж. Напиши get_permissions(role) и отпечатай подредените права на trainer, member и hacker.\n\nПодсказка: един речник пази собствените права, а друг пази прекия родител на ролята. Върви нагоре с while, докато няма родител."
+    },
+    {
+     "type": "text",
+     "text": "Преди решенията направи малък опит: запиши на лист какво очакваш да отпечата всяка от трите програми. После сравни с екрана."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Цялата проверка е един ред: взимаме множеството на ролята и питаме дали правото е вътре."
+    },
+    {
+     "type": "code",
+     "text": "ROLES = {\n    \"reader\": {\"borrow\"},\n    \"librarian\": {\"borrow\", \"add_book\"},\n}\n\ndef can(role, permission):\n    return permission in ROLES.get(role, set())\n\nprint(can(\"reader\", \"add_book\"))\nprint(can(\"librarian\", \"add_book\"))\nprint(can(\"ghost\", \"borrow\"))"
+    },
+    {
+     "type": "code",
+     "text": "False\nTrue\nFalse"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Първо проверяваме дали изобщо има потребител. Ако разменим двете проверки, user[\"role\"] при None спира програмата с TypeError: 'NoneType' object is not subscriptable."
+    },
+    {
+     "type": "code",
+     "text": "ROLES = {\n    \"reader\": {\"borrow\"},\n    \"librarian\": {\"borrow\", \"add_book\"},\n}\n\ndef status(user, permission):\n    if user is None:\n        return 401\n    if permission not in ROLES.get(user[\"role\"], set()):\n        return 403\n    return 200\n\nprint(status(None, \"add_book\"))\nprint(status({\"role\": \"reader\"}, \"add_book\"))\nprint(status({\"role\": \"librarian\"}, \"add_book\"))"
+    },
+    {
+     "type": "code",
+     "text": "401\n403\n200"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Знакът |= добавя елементите на едно множество към друго. След всяка стъпка role става родителят. За guest няма родител, get връща None и цикълът спира."
+    },
+    {
+     "type": "code",
+     "text": "OWN = {\"guest\": {\"see_schedule\"}, \"member\": {\"book\"},\n       \"trainer\": {\"create_class\"}}\nPARENT = {\"member\": \"guest\", \"trainer\": \"member\"}\n\ndef get_permissions(role):\n    perms = set()\n    while role is not None:\n        perms |= OWN.get(role, set())\n        role = PARENT.get(role)\n    return perms\n\nprint(sorted(get_permissions(\"trainer\")))\nprint(sorted(get_permissions(\"member\")))\nprint(sorted(get_permissions(\"hacker\")))"
+    },
+    {
+     "type": "code",
+     "text": "['book', 'create_class', 'see_schedule']\n['book', 'see_schedule']\n[]"
+    },
+    {
+     "type": "text",
+     "text": "sorted прави списък по азбучен ред. Без него редът на елементите в множество може да е различен при различни пускания."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: база, API и интерфейс",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Ресторант в SQLite\nНаправи база в паметта с две таблици: users (name, role) и role_permissions (role, permission). Готвачът ana (роля cook) може edit_menu и see_orders. Сервитьорът boris (роля waiter) може само see_orders. Напиши has_permission(name, permission) с една SQL заявка. Провери и с име \"' OR 1=1 --\".\n\nПодсказка: JOIN по ролята. Стойностите подай с ? и кортеж, както при защитата от SQL injection."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Одобряване на разходи\nВ API има два разхода: номер 1 е на niki (роля worker), номер 2 е на vesi (роля manager). Направи POST /expenses/{expense_id}/approve. Само manager одобрява, но никой не одобрява свой разход. Липсващ разход дава 404. Използвай токени w1 и m1 и файл expenses.py.\n\nПодсказка: require_role пази входа. Сравнението на собственика е в самия endpoint."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Бутон според ролята в React\nНаправи компонент с три бутона за роли: guest, user, admin. Бутонът „Изтрий“ се вижда само за admin. Бутонът „Заявка на ръка“ се вижда винаги и имитира човек, който заобикаля интерфейса. Функция fakeDelete(role) играе сървъра и връща 401 за guest, 403 за user и 200 за admin. Под бутоните покажи разбираемо съобщение.\n\nПодсказка: две състояния с useState, role и message. За скриване използвай &&. За списъка с роли използвай map и key."
+    },
+    {
+     "type": "text",
+     "text": "Преди да пишеш, отговори за себе си: в задача 6 кое пази данните, скритият бутон или fakeDelete?"
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Заявката връща ред само ако потребителят съществува и ролята има правото. fetchone връща None, когато няма ред. Злонамереното име се търси като обикновен текст, затова отговорът е False."
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (name TEXT PRIMARY KEY, role TEXT NOT NULL);\nCREATE TABLE role_permissions (role TEXT, permission TEXT);\nINSERT INTO users VALUES ('ana', 'cook'), ('boris', 'waiter');\nINSERT INTO role_permissions VALUES ('cook', 'edit_menu'),\n  ('cook', 'see_orders'), ('waiter', 'see_orders');\n\"\"\")\n\ndef has_permission(name, permission):\n    row = db.execute(\n        \"SELECT 1 FROM users u JOIN role_permissions p ON p.role = u.role \"\n        \"WHERE u.name = ? AND p.permission = ?\",\n        (name, permission),\n    ).fetchone()\n    return row is not None\n\nprint(has_permission(\"ana\", \"edit_menu\"))\nprint(has_permission(\"boris\", \"edit_menu\"))\nprint(has_permission(\"' OR 1=1 --\", \"edit_menu\"))"
+    },
+    {
+     "type": "code",
+     "text": "True\nFalse\nFalse"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Двете части по-долу са един файл expenses.py. Спри другия сървър с Ctrl+C и пусни: python -m uvicorn expenses:app --reload"
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\nTOKENS = {\"w1\": {\"name\": \"niki\", \"role\": \"worker\"},\n          \"m1\": {\"name\": \"vesi\", \"role\": \"manager\"}}\nexpenses = {1: {\"owner\": \"niki\", \"status\": \"new\"},\n            2: {\"owner\": \"vesi\", \"status\": \"new\"}}\n\ndef current_user(authorization: str | None = Header(default=None)):\n    if authorization is None or not authorization.startswith(\"Bearer \"):\n        raise HTTPException(401, \"Login required\")\n    user = TOKENS.get(authorization.removeprefix(\"Bearer \"))\n    if user is None:\n        raise HTTPException(401, \"Invalid token\")\n    return user"
+    },
+    {
+     "type": "code",
+     "text": "def require_role(*roles):\n    def checker(user: dict = Depends(current_user)):\n        if user[\"role\"] not in roles:\n            raise HTTPException(403, \"Forbidden\")\n        return user\n    return checker\n\n@app.post(\"/expenses/{expense_id}/approve\")\ndef approve(expense_id: int, user: dict = Depends(require_role(\"manager\"))):\n    expense = expenses.get(expense_id)\n    if expense is None:\n        raise HTTPException(404, \"Not found\")\n    if expense[\"owner\"] == user[\"name\"]:\n        raise HTTPException(403, \"Cannot approve your own expense\")\n    expense[\"status\"] = \"approved\"\n    return expense"
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -X POST http://127.0.0.1:8000/expenses/1/approve\n  -> 401 {\"detail\":\"Login required\"}\ncurl.exe -i -X POST -H \"Authorization: Bearer w1\" http://127.0.0.1:8000/expenses/1/approve\n  -> 403 {\"detail\":\"Forbidden\"}\ncurl.exe -i -X POST -H \"Authorization: Bearer m1\" http://127.0.0.1:8000/expenses/2/approve\n  -> 403 {\"detail\":\"Cannot approve your own expense\"}\ncurl.exe -i -X POST -H \"Authorization: Bearer m1\" http://127.0.0.1:8000/expenses/1/approve\n  -> 200 {\"owner\":\"niki\",\"status\":\"approved\"}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Сложи кода в src/App.jsx на React проект. Двете части са един файл. Редовете със стрелка -> по-горе показват отговора и не се пишат в терминала."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from \"react\";\n\nfunction fakeDelete(role) {\n  if (role === \"guest\") return 401;\n  if (role !== \"admin\") return 403;\n  return 200;\n}\n\nconst MESSAGES = {\n  200: \"Изтрито\",\n  401: \"Влез в профила си\",\n  403: \"Нямаш права за това действие\",\n};"
+    },
+    {
+     "type": "code",
+     "text": "export default function App() {\n  const [role, setRole] = useState(\"guest\");\n  const [message, setMessage] = useState(\"\");\n  const send = () => setMessage(MESSAGES[fakeDelete(role)]);\n\n  return (\n    <div>\n      {[\"guest\", \"user\", \"admin\"].map((r) => (\n        <button key={r} onClick={() => { setRole(r); setMessage(\"\"); }}>\n          {r}\n        </button>\n      ))}\n      <p>Роля: {role}</p>\n      {role === \"admin\" && <button onClick={send}>Изтрий</button>}\n      <button onClick={send}>Заявка на ръка</button>\n      <p>{message}</p>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "На екрана в началото има „Роля: guest“. „Заявка на ръка“ показва „Влез в профила си“. При user показва „Нямаш права за това действие“. При admin се появява „Изтрий“ и съобщението е „Изтрито“. Скритият бутон само прави интерфейса по-удобен. Отказът идва от проверката, която тук играе fakeDelete, а в истинско приложение е на сървъра."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери се",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към съответната задача и пусни кода с променени данни. Например дай на reader правото add_book и виж кои резултати се сменят. После махни родителя на member в задача 3 и предскажи новия списък на trainer."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Заявка идва с измислен токен. 401 или 403?",
+       "a": "401. Сървърът не може да разбере кой праща заявката, затова не стига до проверка на роля."
+      },
+      {
+       "q": "Защо ROLES.get(role, set()) е по-безопасно от ROLES[role] при непозната роля?",
+       "a": "ROLES[role] дава KeyError и сървърът би върнал 500. С get ролята получава празно множество и достъпът се отказва."
+      },
+      {
+       "q": "В задача 3 добавяме право на guest. Кой още го получава?",
+       "a": "member и trainer, защото веригата на родителите им стига до guest. Записваме правото само веднъж."
+      },
+      {
+       "q": "Защо в SQL заявката има ? вместо слепване на низове?",
+       "a": "Базата приема стойността като данни, а не като част от командата. Така входът не може да промени заявката."
+      },
+      {
+       "q": "manager одобрява свой разход. Ролята е вярна. Какво спира действието?",
+       "a": "Сравнението на owner с името от токена. То връща 403, защото това е разделение на отговорности."
+      },
+      {
+       "q": "Достатъчно ли е да скриеш бутона „Изтрий“ в React?",
+       "a": "Не. Заявка може да се прати и без интерфейса. Сървърът трябва да проверява токена и правата при всяка заявка."
+      },
+      {
+       "q": "Кои случаи трябва да провериш за защитен endpoint?",
+       "a": "Поне без токен (401), с роля без право (403) и с позволена роля (успех). При правило за собственост провери и чужд запис."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл workshop.py с FastAPI за автосервиз. Роли: apprentice (токен a1) и mechanic (токен k1). Два ремонта в речник, всеки със status \"open\". GET /repairs е позволен и на двете роли. POST /repairs/{repair_id}/close е позволен само на mechanic и сменя status на \"closed\". Провери с curl четири случая: без токен (401), a1 затваря (403), k1 затваря ремонт 1 (200), k1 затваря ремонт 99 (404)."
+}

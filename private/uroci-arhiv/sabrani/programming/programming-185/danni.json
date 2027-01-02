@@ -1,0 +1,66 @@
+{
+ "id": "programming-185",
+ "title": "PHP: функции",
+ "course": "programming_m3",
+ "words": 960,
+ "why": "",
+ "sources": [
+  {
+   "title": "PHP Functions",
+   "url": "https://www.w3schools.com/php/php_functions.asp",
+   "used": true
+  },
+  {
+   "title": "Functions - JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions",
+   "used": false
+  },
+  {
+   "title": "function",
+   "url": "https://en.wiktionary.org/wiki/function",
+   "used": false
+  },
+  {
+   "title": "SQLSTATE[HY093]: Invalid parameter number: number of bound variables does not match number of tokens on line 102",
+   "url": "https://stackoverflow.com/questions/20585535/sqlstatehy093-invalid-parameter-number-number-of-bound-variables-does-not-ma",
+   "used": false
+  },
+  {
+   "title": "Functions in PHP - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/php-functions/",
+   "used": true
+  },
+  {
+   "title": "What is a Function?",
+   "url": "https://www.w3schools.com/programming/prog_functions.php",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "mixer",
+   "caption": "Миксер, който изпълнява една конкретна задача (смесване) по стандартен начин, независимо от това какви съставки се слагат.",
+   "search": "Stand mixer",
+   "by": "Your Best Digs",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:White_KitchenAid_mixer_(KSM150PSWH).jpg"
+  },
+  {
+   "id": "stapler",
+   "caption": "Степлер, който винаги работи по един и същ начин – това е аналогията за предсказуемостта на функцията.",
+   "search": "Stapler",
+   "by": "DifrancoBarnes",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Black_Stapler_2024.jpg"
+  },
+  {
+   "id": "stamp",
+   "caption": "Дърво за печат, което създава идентичен резултат при всяко натискане, подобно на връщането на стойност от функция.",
+   "search": "Rubber stamp",
+   "by": "Piotr VaGla Waglowski, http://www.vagla.pl",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Censored_stamp.jpg"
+  }
+ ],
+ "sentences": []
+}

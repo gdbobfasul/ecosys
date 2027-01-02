@@ -1,0 +1,287 @@
+{
+ "id": "programming-180-sat",
+ "slides": [
+  {
+   "title": "Кой какво има право да вижда",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малък сървър за лични бележки. Първо ще го оставиш с дупка. После ще я използваш срещу собствения си сървър на localhost. Накрая ще я затвориш и ще провериш с тест, че вече не работи.\nДупката е от категория A01: счупен контрол на достъпа. Конкретният вид се казва IDOR: сменяш номера в адреса и получаваш чужд запис."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Автентикация: „Кой си ти?“ При грешен или липсващ токен отговорът е 401.",
+      "Авторизация: „Какво ти е позволено?“ Ако потребителят е известен, но няма право, отговорът е 403.",
+      "Проверката е на сървъра. Скрит бутон в React не спира директна HTTP заявка.",
+      "Deny by default: достъп има само при изрично изпълнено условие."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Всяка заявка към бележка минава през няколко врати. Ако една от тях откаже, следващите не се изпълняват."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "GET /api/notes/102 с токен"
+      },
+      {
+       "title": "Кой е?",
+       "text": "Непознат токен: 401"
+      },
+      {
+       "title": "Има ли я?",
+       "text": "Няма такава бележка: 404"
+      },
+      {
+       "title": "Може ли?",
+       "text": "Чужда бележка: 403"
+      },
+      {
+       "title": "Отговор",
+       "text": "200 и бележката"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Потребител с валиден токен иска чужда бележка. Кой въпрос трябва да я спре: „кой си“ или „какво можеш“?",
+       "a": "„Какво можеш“. Токенът е валиден, така че автентикацията минава. Спира я авторизацията с 403."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Проектът и сървърът с дупката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Трябва ти Node.js 18 или по-нова версия, защото тестът ползва вградената функция fetch. Отвори терминал и напиши командите една по една."
+    },
+    {
+     "type": "code",
+     "text": "mkdir notes-api\ncd notes-api\nnpm init -y\nnpm install express"
+    },
+    {
+     "type": "text",
+     "text": "В папката notes-api създай файла data.js. В него са данните и проверката на токена. Токените тук са измислени и прости, за да се четат лесно. В истинско приложение те са дълги и случайни."
+    },
+    {
+     "type": "code",
+     "text": "const users = {\n  'token-ani': { id: 1, role: 'user' },\n  'token-boris': { id: 2, role: 'user' },\n  'token-admin': { id: 3, role: 'admin' }\n};\nconst notes = [\n  { id: 101, ownerId: 1, text: 'Купи мляко' },\n  { id: 102, ownerId: 2, text: 'Подарък за Мария' }\n];\nfunction auth(req, res, next) {\n  const header = req.headers.authorization || '';\n  const token = header.replace('Bearer ', '');\n  if (!Object.hasOwn(users, token)) {\n    return res.status(401).json({ error: 'Unauthorized' });\n  }\n  req.user = users[token];\n  next();\n}\nmodule.exports = { notes, auth };"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай server.js в същата папка."
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst { notes, auth } = require('./data');\nconst app = express();\n\napp.get('/api/notes/:id', auth, (req, res) => {\n  const note = notes.find((n) => n.id === Number(req.params.id));\n  if (!note) {\n    return res.status(404).json({ error: 'Not found' });\n  }\n  res.json(note);\n});\n\napp.listen(3000, (err) => {\n  if (err) throw err;\n  console.log('Слуша на http://localhost:3000');\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "auth стои между адреса и функцията. Тя се изпълнява първа.",
+      "next() пуска заявката нататък. Без него заявката остава без отговор.",
+      "Object.hasOwn проверява дали токенът наистина е ключ в users.",
+      "req.params.id е текст, а n.id е число. Затова има Number(...).",
+      "if (err) throw err показва грешката, ако портът не може да се отвори."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра с node server.js. Трябва да видиш „Слуша на http://localhost:3000“. Остави този терминал отворен."
+    }
+   ]
+  },
+  {
+   "title": "Тест, който напада твоя сървър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори втори терминал в папката notes-api. Създай test.js. Той праща пет заявки и печата статуса и отговора за всяка."
+    },
+    {
+     "type": "code",
+     "text": "async function show(label, id, token) {\n  const headers = token ? { Authorization: 'Bearer ' + token } : {};\n  const url = 'http://localhost:3000/api/notes/' + id;\n  const res = await fetch(url, { headers });\n  console.log(label, res.status, await res.text());\n}\n\nasync function main() {\n  await show('Ани, своя:', 101, 'token-ani');\n  await show('Ани, чужда:', 102, 'token-ani');\n  await show('Без токен:', 101);\n  await show('Админ:', 102, 'token-admin');\n  await show('Липсваща:', 999, 'token-ani');\n}\n\nmain();"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "show приема надпис, номер на бележка и токен.",
+      "Ако няма токен, заглавките са празен обект.",
+      "await fetch чака отговора. res.status е числото, res.text() е тялото.",
+      "main вика заявките една след друга, за да излизат подредени."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Пусни node test.js. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Ани, своя: 200 {\"id\":101,\"ownerId\":1,\"text\":\"Купи мляко\"}\nАни, чужда: 200 {\"id\":102,\"ownerId\":2,\"text\":\"Подарък за Мария\"}\nБез токен: 401 {\"error\":\"Unauthorized\"}\nАдмин: 200 {\"id\":102,\"ownerId\":2,\"text\":\"Подарък за Мария\"}\nЛипсваща: 404 {\"error\":\"Not found\"}"
+    },
+    {
+     "type": "text",
+     "text": "Виж втория ред. С токена на Ани се чете бележката на Борис, и то със статус 200. Това е IDOR. Входът работи, защото без токен идва 401. Липсва само проверката чия е бележката.\nМалък опит: добави в main още един ред, с който token-boris иска бележка 101. Познай статуса, преди да пуснеш теста."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв статус ще получи Борис за бележка 101 при този сървър?",
+       "a": "200. Сървърът изобщо не сравнява ownerId с id на потребителя, така че дупката важи за всички."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Затваряме дупката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правилото е кратко: бележката се вижда от собственика или от администратор. Всеки друг получава отказ. Напиши го като отделна функция в server.js, над app.get."
+    },
+    {
+     "type": "code",
+     "text": "function canAccess(user, note) {\n  return user.role === 'admin' || note.ownerId === user.id;\n}"
+    },
+    {
+     "type": "text",
+     "text": "После замени целия app.get с този:"
+    },
+    {
+     "type": "code",
+     "text": "app.get('/api/notes/:id', auth, (req, res) => {\n  const note = notes.find((n) => n.id === Number(req.params.id));\n  if (!note) {\n    return res.status(404).json({ error: 'Not found' });\n  }\n  if (!canAccess(req.user, note)) {\n    return res.status(403).json({ error: 'Forbidden' });\n  }\n  res.json(note);\n});"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "canAccess връща true само в два случая. Всичко друго е false.",
+      "Първо търсиш бележката, защото ownerId е вътре в нея.",
+      "!canAccess значи „няма право“. Тогава идва 403.",
+      "return спира функцията, за да не се стигне до res.json(note)."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Спри сървъра с Ctrl+C и го пусни отново. Node не зарежда промените, докато процесът работи. После пусни node test.js."
+    },
+    {
+     "type": "code",
+     "text": "Ани, своя: 200 {\"id\":101,\"ownerId\":1,\"text\":\"Купи мляко\"}\nАни, чужда: 403 {\"error\":\"Forbidden\"}\nБез токен: 401 {\"error\":\"Unauthorized\"}\nАдмин: 200 {\"id\":102,\"ownerId\":2,\"text\":\"Подарък за Мария\"}\nЛипсваща: 404 {\"error\":\"Not found\"}"
+    },
+    {
+     "type": "text",
+     "text": "Само вторият ред е различен. Точно това искаш от една поправка: лошата заявка да спре, а позволените да продължат да работят. Затова тестът проверява и двете."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо тестът включва своята бележка и администратора, след като дупката е при чуждата?",
+       "a": "За да се види, че поправката не е заключила позволения достъп. Сървър, който отказва на всички, също би дал 403 за чуждата бележка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: изтриване на бележка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави маршрут DELETE /api/notes/:id в server.js. Изискванията са:\nБез валиден токен: 401.\nНесъществуваща бележка: 404.\nЧужда бележка: 403, и тя остава в списъка.\nСвоя бележка или администратор: изтриване и статус 204 без тяло.\nПодсказка: findIndex връща позицията или -1. splice(index, 1) маха един елемент."
+    },
+    {
+     "type": "text",
+     "text": "За проверка създай test-delete.js:"
+    },
+    {
+     "type": "code",
+     "text": "async function del(label, id, token) {\n  const res = await fetch('http://localhost:3000/api/notes/' + id, {\n    method: 'DELETE',\n    headers: { Authorization: 'Bearer ' + token }\n  });\n  console.log(label, res.status);\n}\nasync function main() {\n  await del('Ани трие чужда:', 102, 'token-ani');\n  await del('Борис трие своя:', 102, 'token-boris');\n  await del('Още веднъж:', 102, 'token-boris');\n}\nmain();"
+    },
+    {
+     "type": "text",
+     "text": "Опитай първо без да гледаш надолу. Решението:"
+    },
+    {
+     "type": "code",
+     "text": "app.delete('/api/notes/:id', auth, (req, res) => {\n  const id = Number(req.params.id);\n  const index = notes.findIndex((n) => n.id === id);\n  if (index === -1) {\n    return res.status(404).json({ error: 'Not found' });\n  }\n  if (!canAccess(req.user, notes[index])) {\n    return res.status(403).json({ error: 'Forbidden' });\n  }\n  notes.splice(index, 1);\n  res.sendStatus(204);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Рестартирай сървъра и пусни node test-delete.js. Излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Ани трие чужда: 403\nБорис трие своя: 204\nОще веднъж: 404"
+    },
+    {
+     "type": "text",
+     "text": "Проверката стои преди splice. Ако я сложиш след него, чуждата бележка вече ще е изтрита, когато дойде отказът. Функцията canAccess е същата като при четенето, така че правилото е написано на едно място.\nДанните са в паметта. След рестарт на сървъра бележка 102 се появява отново."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва return пред отказа. Опитай: махни return пред res.status(403) в app.get, рестартирай и пусни теста. В терминала на сървъра излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client"
+    },
+    {
+     "type": "text",
+     "text": "Отказът вече е изпратен, но кодът продължава и се опитва да прати и бележката. Оправка: върни return.\nГрешка 2: липсва Number. Тогава сравняваш число с текст, например 101 === '101'. Резултатът е false и дори своята бележка дава 404. Съобщение за грешка няма, затова тестът с позволена заявка е важен.\nГрешка 3: пакетът не е инсталиран в тази папка."
+    },
+    {
+     "type": "code",
+     "text": "Error: Cannot find module 'express'"
+    },
+    {
+     "type": "text",
+     "text": "Оправка: влез в notes-api и пусни npm install express.\nГрешка 4: стар сървър още държи порта."
+    },
+    {
+     "type": "code",
+     "text": "Error: listen EADDRINUSE: address already in use :::3000"
+    },
+    {
+     "type": "text",
+     "text": "Оправка: намери терминала със стария сървър и натисни Ctrl+C.\nГрешка 5: тестът е пуснат, а сървърът не работи. Тогава виждаш TypeError: fetch failed и причина ECONNREFUSED. Пусни node server.js в първия терминал."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Своята бележка връща 404, а тя е в списъка. Кое проверяваш първо?",
+       "a": "Дали req.params.id е превърнат в число с Number. Параметрите от адреса са текст."
+      },
+      {
+       "q": "Защо 401 и 403 са различни статуси тук?",
+       "a": "401 значи, че сървърът не знае кой пита. 403 значи, че знае кой е, но действието не е позволено."
+      },
+      {
+       "q": "Достатъчно ли е React да не показва бутона за изтриване на чужди бележки?",
+       "a": "Не. Заявка DELETE може да се прати и без този бутон. Правото се проверява на сървъра."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в server.js маршрут GET /api/notes, който връща списък само с позволените бележки: потребител вижда своите, администраторът вижда всички. Ползвай notes.filter и canAccess, сложи и auth. Провери с token-ani и token-admin, че броят на бележките е различен, а без токен идва 401."
+}

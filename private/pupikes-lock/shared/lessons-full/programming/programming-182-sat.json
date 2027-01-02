@@ -1,0 +1,199 @@
+{
+ "id": "programming-182-sat",
+ "slides": [
+  {
+   "title": "Какво ще направим: табло за обяви",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко за най-важното:\nАвтентикацията отговаря на въпроса „Кой прави заявката?“. Ако няма отговор, сървърът връща 401.\nАвторизацията отговаря на въпроса „Позволено ли е това действие?“. Ако не е, сървърът връща 403.\nПравата се дават на роли, а всеки потребител получава роля.\n\nДнес има нещо ново: правило за собственост. Ролята казва, че клиентът може да трие обяви. Тя не казва чии обяви. Ако проверяваш само ролята, всеки клиент може да изтрие чуждата обява, като смени числото в адреса.\n\nЗатова ще имаме две различни права: delete_own (трия своите) и delete_any (трия всички). Първата проверка гледа ролята. Втората гледа чия е конкретната обява."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Токен",
+       "text": "Има ли валиден токен? Ако не: 401."
+      },
+      {
+       "title": "Право",
+       "text": "Има ли ролята delete_own? Ако не: 403."
+      },
+      {
+       "title": "Обява",
+       "text": "Съществува ли? Ако не: 404."
+      },
+      {
+       "title": "Собственост",
+       "text": "Своя ли е, или ролята има delete_any? Ако не: 403."
+      },
+      {
+       "title": "Триене",
+       "text": "Изтриваме и връщаме 200."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготовка. Трябва ти Python 3.10 или по-нов. Направи нова празна папка, отвори терминал в нея и инсталирай двата пакета с командата отдолу. След това създай файл main.py."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install fastapi uvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит преди кода: напиши на лист кой според теб трябва да може да изтрие обява на ivan. Ще сравниш отговора си с това, което върне сървърът."
+    }
+   ]
+  },
+  {
+   "title": "Кодът: потребители, права и проверки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши двете части една след друга в main.py. Първо са данните и проверката кой прави заявката."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, FastAPI, Header, HTTPException\n\napp = FastAPI()\nTOKENS = {\n    \"ivan-token\": {\"name\": \"ivan\", \"role\": \"client\"},\n    \"maria-token\": {\"name\": \"maria\", \"role\": \"client\"},\n    \"petar-token\": {\"name\": \"petar\", \"role\": \"admin\"},\n}\nPERMISSIONS = {\n    \"client\": {\"read\", \"create\", \"delete_own\"},\n    \"admin\": {\"read\", \"create\", \"delete_own\", \"delete_any\"},\n}\nads = {1: {\"text\": \"velosiped\", \"owner\": \"ivan\"},\n       2: {\"text\": \"kitara\", \"owner\": \"maria\"}}\n\ndef current_user(authorization: str | None = Header(default=None)):\n    if authorization is None or not authorization.startswith(\"Bearer \"):\n        raise HTTPException(401, \"Not logged in\")\n    user = TOKENS.get(authorization.removeprefix(\"Bearer \"))\n    if user is None:\n        raise HTTPException(401, \"Invalid token\")\n    return user"
+    },
+    {
+     "type": "code",
+     "text": "def require_permission(permission: str):\n    def checker(user: dict = Depends(current_user)):\n        if permission not in PERMISSIONS.get(user[\"role\"], set()):\n            raise HTTPException(403, \"Forbidden\")\n        return user\n    return checker\n\n@app.get(\"/ads\")\ndef list_ads(user: dict = Depends(require_permission(\"read\"))):\n    return ads\n\n@app.post(\"/ads\", status_code=201)\ndef create_ad(text: str, user: dict = Depends(require_permission(\"create\"))):\n    new_id = max(ads, default=0) + 1\n    ads[new_id] = {\"text\": text, \"owner\": user[\"name\"]}\n    return {\"id\": new_id}\n\n@app.delete(\"/ads/{ad_id}\")\ndef delete_ad(ad_id: int, user: dict = Depends(require_permission(\"delete_own\"))):\n    ad = ads.get(ad_id)\n    if ad is None:\n        raise HTTPException(404, \"Ad not found\")\n    if ad[\"owner\"] != user[\"name\"] and \"delete_any\" not in PERMISSIONS[user[\"role\"]]:\n        raise HTTPException(403, \"Not your ad\")\n    del ads[ad_id]\n    return {\"deleted\": ad_id}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nTOKENS играе ролята на входа: по токен намираме име и роля. Това е учебно опростяване. В истинско приложение токените се издават при вход и имат срок.\nPERMISSIONS е таблицата с права, записана като речник от множества.\nHeader(default=None) взема заглавката Authorization. Ако я няма, стойността е None.\nremoveprefix маха думата Bearer и интервала, за да остане токенът.\nrequire_permission получава име на право и връща функцията checker. FastAPI изпълнява checker преди endpoint-а.\nPERMISSIONS.get(..., set()) дава празно множество за непозната роля. Така непознатата роля няма никакви права.\nВ create_ad собственикът идва от токена. Клиентът не може да го избере.\nВ delete_ad първо намираме обявата, а после сравняваме собственика с потребителя от токена."
+    }
+   ]
+  },
+  {
+   "title": "Пускане и проверка с curl",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни сървъра и остави този терминал отворен:"
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload"
+    },
+    {
+     "type": "text",
+     "text": "Отвори втори терминал. В Windows PowerShell пиши curl.exe. В Linux и macOS пиши само curl. Опцията -i показва и статус реда. Изпълни заявките една по една, в този ред."
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i http://127.0.0.1:8000/ads\ncurl.exe -i -H \"Authorization: Bearer ivan-token\" http://127.0.0.1:8000/ads\ncurl.exe -i -X POST -H \"Authorization: Bearer maria-token\" \"http://127.0.0.1:8000/ads?text=laptop\"\ncurl.exe -i -X DELETE -H \"Authorization: Bearer maria-token\" http://127.0.0.1:8000/ads/1\ncurl.exe -i -X DELETE -H \"Authorization: Bearer maria-token\" http://127.0.0.1:8000/ads/2\ncurl.exe -i -X DELETE -H \"Authorization: Bearer petar-token\" http://127.0.0.1:8000/ads/1\ncurl.exe -i -X DELETE -H \"Authorization: Bearer petar-token\" http://127.0.0.1:8000/ads/99"
+    },
+    {
+     "type": "text",
+     "text": "Ето статус редът и тялото на всеки отговор. Другите заглавки са пропуснати."
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 401 Unauthorized\n{\"detail\":\"Not logged in\"}\nHTTP/1.1 200 OK\n{\"1\":{\"text\":\"velosiped\",\"owner\":\"ivan\"},\"2\":{\"text\":\"kitara\",\"owner\":\"maria\"}}\nHTTP/1.1 201 Created\n{\"id\":3}\nHTTP/1.1 403 Forbidden\n{\"detail\":\"Not your ad\"}\nHTTP/1.1 200 OK\n{\"deleted\":2}\nHTTP/1.1 200 OK\n{\"deleted\":1}\nHTTP/1.1 404 Not Found\n{\"detail\":\"Ad not found\"}"
+    },
+    {
+     "type": "text",
+     "text": "Защо излиза това:\nПървата заявка няма токен, затова спира при current_user.\nЧетвъртата минава проверката за право, защото maria има delete_own. Спира при собствеността, защото обява 1 е на ivan.\nПетата е за своя обява и минава.\nШестата е от admin, който има delete_any.\nПоследната минава правата, но такава обява няма.\n\nДанните са в паметта. Когато запишеш файла, --reload рестартира сървъра и обявите се връщат в началото."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "ivan праща DELETE /ads/2. Какъв е отговорът веднага след старт?",
+       "a": "403 с Not your ad. Токенът е валиден и ролята има delete_own, но обява 2 е на maria."
+      },
+      {
+       "q": "Защо owner не идва като параметър в POST /ads?",
+       "a": "Тогава всеки би могъл да създаде обява от чуждо име. Сървърът взема името от токена."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: редактиране на обява",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави PUT /ads/{ad_id}, който сменя текста на обява. Правила:\nклиентът редактира само своите обяви;\nадминът редактира всяка обява;\nбез токен отговорът е 401;\nза липсваща обява отговорът е 404;\nсобственикът на обявата не се променя.\n\nПодсказка: трябват ти две нови права, edit_own и edit_any. Новият текст подай като параметър text, както при създаването. Опитай преди да четеш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо замени речника PERMISSIONS с този:"
+    },
+    {
+     "type": "code",
+     "text": "PERMISSIONS = {\n    \"client\": {\"read\", \"create\", \"delete_own\", \"edit_own\"},\n    \"admin\": {\"read\", \"create\", \"delete_own\", \"delete_any\",\n              \"edit_own\", \"edit_any\"},\n}"
+    },
+    {
+     "type": "text",
+     "text": "После добави в края на файла:"
+    },
+    {
+     "type": "code",
+     "text": "@app.put(\"/ads/{ad_id}\")\ndef edit_ad(ad_id: int, text: str,\n            user: dict = Depends(require_permission(\"edit_own\"))):\n    ad = ads.get(ad_id)\n    if ad is None:\n        raise HTTPException(404, \"Ad not found\")\n    if ad[\"owner\"] != user[\"name\"] and \"edit_any\" not in PERMISSIONS[user[\"role\"]]:\n        raise HTTPException(403, \"Not your ad\")\n    ad[\"text\"] = text\n    return ad"
+    },
+    {
+     "type": "code",
+     "text": "curl.exe -i -X PUT -H \"Authorization: Bearer ivan-token\" \"http://127.0.0.1:8000/ads/1?text=motor\"\ncurl.exe -i -X PUT -H \"Authorization: Bearer ivan-token\" \"http://127.0.0.1:8000/ads/2?text=motor\"\ncurl.exe -i -X PUT -H \"Authorization: Bearer petar-token\" \"http://127.0.0.1:8000/ads/2?text=piano\""
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 200 OK\n{\"text\":\"motor\",\"owner\":\"ivan\"}\nHTTP/1.1 403 Forbidden\n{\"detail\":\"Not your ad\"}\nHTTP/1.1 200 OK\n{\"text\":\"piano\",\"owner\":\"maria\"}"
+    },
+    {
+     "type": "text",
+     "text": "Виж последния отговор: админът смени текста, а owner остана maria. Редакцията променя само text. Ако презаписваше целия речник с името от токена, обявата щеше тихо да смени собственика си."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: забравени скоби с името на правото. Пробвай нарочно: в list_ads напиши Depends(require_permission), запиши и прати GET /ads с токена на ivan."
+    },
+    {
+     "type": "code",
+     "text": "HTTP/1.1 422 Unprocessable Entity\n{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"permission\"],\n\"msg\":\"Field required\",\"input\":null}]}"
+    },
+    {
+     "type": "text",
+     "text": "FastAPI приема require_password за самата зависимост и търси permission в адреса. Функцията checker изобщо не се изпълнява. По-лошото: ако някой добави ?permission=x, ще получи обявите без никаква проверка на токен. Поправка: Depends(require_permission(\"read\")). Върни реда, преди да продължиш.\n\nГрешка 2: current_user е написана под require_permission или изобщо липсва. Сървърът не тръгва и в терминала виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "NameError: name 'current_user' is not defined"
+    },
+    {
+     "type": "text",
+     "text": "Python трябва да познава функцията, преди да стигне до Depends(current_user). Премести current_user по-горе.\n\nГрешка 3: в PowerShell пишеш curl вместо curl.exe. В Windows PowerShell 5.1 curl е друго име за Invoke-WebRequest. С -H излиза грешка, че параметърът Headers не може да бъде свързан. Поправка: curl.exe.\n\nГрешка 4: получаваш 401, а токенът изглежда верен. Провери дали има Bearer, един интервал и точният токен.\n\nГрешка 5: бутонът за триене е скрит в React и това се приема за защита. Заявката може да се прати и с curl. Проверката трябва да е на сървъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Клиент получава 422 с loc query permission. Къде е грешката?",
+       "a": "На сървъра: написано е Depends(require_permission) без аргумент. Трябва да се извика с име на право."
+      },
+      {
+       "q": "Защо непознатата роля не получава достъп?",
+       "a": "PERMISSIONS.get връща празно множество, а в него няма нито едно право. Отговорът е 403."
+      },
+      {
+       "q": "Може ли проверката за собственост да се направи само в require_permission?",
+       "a": "Не в този код. require_permission знае ролята, но не е заредила конкретната обява. Собствеността се проверява, след като я намерим."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави роля supervisor с потребител mira и токен mira-token. Moderator може да чете и да трие всяка обява, но не може да създава и да редактира. Не променяй нито един endpoint, само TOKENS и PERMISSIONS. Провери с curl след рестарт: GET /ads дава 200, POST /ads?text=test дава 403, PUT /ads/1?text=test дава 403, DELETE /ads/1 дава 200. Помисли кое право пази входа на DELETE и го включи."
+}

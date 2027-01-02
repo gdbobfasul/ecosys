@@ -1,0 +1,6 @@
++ PHP Functions  https://www.w3schools.com/php/php_functions.asp
+- Functions - JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions
+- function  https://en.wiktionary.org/wiki/function
+- SQLSTATE[HY093]: Invalid parameter number: number of bound variables does not match number of tokens on line 102  https://stackoverflow.com/questions/20585535/sqlstatehy093-invalid-parameter-number-number-of-bound-variables-does-not-ma
++ Functions in PHP - GeeksforGeeks  https://www.geeksforgeeks.org/php/php-functions/
++ What is a Function?  https://www.w3schools.com/programming/prog_functions.php

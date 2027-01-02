@@ -1,0 +1,6 @@
++ What is the difference between single-quoted and double-quoted strings in PHP? - GeeksforGeeks  https://www.geeksforgeeks.org/php/what-is-the-difference-between-single-quoted-and-double-quoted-strings-in-php/
++ PHP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/PHP
+- Data type  https://en.wikipedia.org/wiki/Data_type
++ PHP Single vs Double Quotes: What's the Difference? | PHP Course  https://oatllo.com/course/php/php-basics/difference-single-double-quotes-php
++ Variable (high-level programming language)  https://en.wikipedia.org/wiki/Variable_%28high-level_programming_language%29
+- Using environment variables - CSS | MDN  https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Environment_variables/Using

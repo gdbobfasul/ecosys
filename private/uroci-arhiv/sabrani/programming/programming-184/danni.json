@@ -1,0 +1,66 @@
+{
+ "id": "programming-184",
+ "title": "PHP: променливи и типове",
+ "course": "programming_m3",
+ "words": 1021,
+ "why": "",
+ "sources": [
+  {
+   "title": "What is the difference between single-quoted and double-quoted strings in PHP? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/php/what-is-the-difference-between-single-quoted-and-double-quoted-strings-in-php/",
+   "used": true
+  },
+  {
+   "title": "PHP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/PHP",
+   "used": true
+  },
+  {
+   "title": "Data type",
+   "url": "https://en.wikipedia.org/wiki/Data_type",
+   "used": false
+  },
+  {
+   "title": "PHP Single vs Double Quotes: What's the Difference? | PHP Course",
+   "url": "https://oatllo.com/course/php/php-basics/difference-single-double-quotes-php",
+   "used": true
+  },
+  {
+   "title": "Variable (high-level programming language)",
+   "url": "https://en.wikipedia.org/wiki/Variable_%28high-level_programming_language%29",
+   "used": true
+  },
+  {
+   "title": "Using environment variables - CSS | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Environment_variables/Using",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "labeled-jar",
+   "caption": "Съд с етикет, който показва как променливата е име, а съдържанието е стойността.",
+   "search": "Mason jar",
+   "by": "Grorp",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mason_jar_array.jpg"
+  },
+  {
+   "id": "color-coded-cards",
+   "caption": "Карти с различни цветове, илюстриращи различните типове данни като текст и числа.",
+   "search": "Index card",
+   "by": "Pete Birkinshaw from Manchester, UK",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_kardex_file_cabinet.jpg"
+  },
+  {
+   "id": "label-maker",
+   "caption": "Уред за етикети, символизиращ процесът на дефиниране и именуване на променливите.",
+   "search": "Label maker",
+   "by": "Multicherry",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brother_P-Touch_65_Label_Maker_Top.jpg"
+  }
+ ],
+ "sentences": []
+}

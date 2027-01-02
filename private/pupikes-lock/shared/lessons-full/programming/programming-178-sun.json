@@ -1,0 +1,192 @@
+{
+ "id": "programming-178-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: менюта и адреси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ползвай проект с инсталиран react-router-dom. В main.jsx <App /> трябва да е обвит с <BrowserRouter>. За всяка задача замени цялото съдържание на App.jsx. Първо опитай, после гледай решението на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Киноклуб\nНаправи две страници: / с текст „Добре дошли в киноклуба“ и /program с текст „Петък, 18:00“. Над тях сложи меню с две връзки. Менюто се вижда на двете страници.\nПодсказка: всичко извън Routes стои на екрана при всеки адрес."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Пекарна\nНаправи начална страница „Топъл хляб“. За всеки друг адрес покажи „Тази витрина е празна“ и връзка към началото.\nПодсказка: нужен ти е път, който улавя всичко останало."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Поздрав по име\nАдресът /hello/Mira трябва да показва „Здравей, Mira!“. На началната страница сложи две връзки с различни имена.\nПодсказка: параметър в пътя и хукът useParams. Името на параметъра е по твой избор, но трябва да е еднакво на двете места."
+    },
+    {
+     "type": "text",
+     "text": "Преди да гледаш решенията, провери всяка задача в браузъра. Напиши всеки адрес в лентата и после мини през връзките. Гледай и конзолата: тя трябва да е без червени съобщения."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "import { Routes, Route, Link } from 'react-router-dom';\n\nexport default function App() {\n  return (\n    <div>\n      <nav>\n        <Link to=\"/\">Начало</Link> | <Link to=\"/program\">Програма</Link>\n      </nav>\n      <Routes>\n        <Route path=\"/\" element={<h1>Добре дошли в киноклуба</h1>} />\n        <Route path=\"/program\" element={<h1>Петък, 18:00</h1>} />\n      </Routes>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Менюто nav е извън Routes, затова не се сменя. В element може да сложиш направо JSX, когато страницата е съвсем кратка. На екрана виждаш менюто и под него заглавието за текущия адрес."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2"
+    },
+    {
+     "type": "code",
+     "text": "import { Routes, Route, Link } from 'react-router-dom';\n\nfunction Missing() {\n  return (\n    <p>Тази витрина е празна. <Link to=\"/\">Към началото</Link></p>\n  );\n}\n\nexport default function App() {\n  return (\n    <Routes>\n      <Route path=\"/\" element={<h1>Топъл хляб</h1>} />\n      <Route path=\"*\" element={<Missing />} />\n    </Routes>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Звездичката съвпада с всеки адрес, за който няма по-точен маршрут. Отвори /torta: излиза съобщението и връзката."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3"
+    },
+    {
+     "type": "code",
+     "text": "import { Routes, Route, Link, useParams } from 'react-router-dom';\n\nfunction Hello() {\n  const { name } = useParams();\n  return <h1>Здравей, {name}!</h1>;\n}\n\nexport default function App() {\n  return (\n    <div>\n      <Link to=\"/hello/Mira\">Mira</Link> | <Link to=\"/hello/Niki\">Niki</Link>\n      <Routes>\n        <Route path=\"/\" element={<p>Избери име.</p>} />\n        <Route path=\"/hello/:name\" element={<Hello />} />\n      </Routes>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": ":name в пътя и name в деструктурирането са едно и също име. Тук не ползваме Number, защото името си е текст. Смени ръчно адреса на /hello/Ani и поздравът се променя."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: данни, рамка и общо състояние",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Таблица за умножение\nАдресът /table/7 показва редовете от 7 x 1 = 7 до 7 x 10 = 70. Приемай само цели числа от 1 до 10. За друга стойност покажи „Избери число от 1 до 10.“\nПодсказка: Number и Number.isInteger. Редовете направи с map и не забравяй key."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Зоопарк\nИмаш животни с полета slug, name и food. slug е кратко име за адреса, например lion. Началната страница показва списък с връзки. Адресът /animal/lion показва какво яде животното. За непознат slug покажи съобщение.\nПодсказка: тук параметърът и полето са низове, затова ги сравняваш направо."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Училище по танци\nАдресът /school има обща рамка със заглавие и две връзки. /school показва „Записването е отворено“, а /school/teachers показва „Преподаватели: Ива и Петър“.\nПодсказка: вложени маршрути, index и Outlet."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Книга за гости\nНа / се вижда списък с бележки. На /write има форма с поле и бутон. Новата бележка трябва да се вижда в списъка, след като се върнеш с връзка.\nПодсказка: масивът с бележки живее в App. Формата получава функция като prop. Спри презареждането с e.preventDefault()."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "import { Routes, Route, useParams } from 'react-router-dom';\n\nfunction Table() {\n  const num = Number(useParams().n);\n  if (!Number.isInteger(num) || num < 1 || num > 10) {\n    return <p>Избери число от 1 до 10.</p>;\n  }\n  const rows = Array.from({ length: 10 }, (_, i) => i + 1);\n  return (\n    <ul>\n      {rows.map((i) => <li key={i}>{num} x {i} = {num * i}</li>)}\n    </ul>\n  );\n}\n\nexport default function App() {\n  return (\n    <Routes>\n      <Route path=\"/table/:n\" element={<Table />} />\n    </Routes>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Array.from прави масива от 1 до 10. Проверката спира /table/abc, /table/2.5 и /table/50. Отвори /table/7, защото за / тук няма маршрут."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "import { Routes, Route, Link, useParams } from 'react-router-dom';\nconst animals = [\n  { slug: 'lion', name: 'Лъв', food: 'месо' },\n  { slug: 'panda', name: 'Панда', food: 'бамбук' },\n];\nfunction List() {\n  return animals.map((a) => (\n    <p key={a.slug}><Link to={`/animal/${a.slug}`}>{a.name}</Link></p>\n  ));\n}\nfunction Animal() {\n  const { slug } = useParams();\n  const animal = animals.find((a) => a.slug === slug);\n  if (!animal) return <p>Няма такова животно.</p>;\n  return <h1>{animal.name} яде {animal.food}.</h1>;\n}\nexport default function App() {\n  return (\n    <Routes>\n      <Route path=\"/\" element={<List />} />\n      <Route path=\"/animal/:slug\" element={<Animal />} />\n    </Routes>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Щракваш „Панда“ и виждаш „Панда яде бамбук.“ Връщаш се в списъка с бутона „Назад“ на браузъра."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6"
+    },
+    {
+     "type": "code",
+     "text": "import { Routes, Route, Link, Outlet } from 'react-router-dom';\nfunction School() {\n  return (\n    <div>\n      <h1>Училище по танци</h1>\n      <Link to=\"/school\">Начало</Link> | <Link to=\"/school/teachers\">Екип</Link>\n      <Outlet />\n    </div>\n  );\n}\nexport default function App() {\n  return (\n    <Routes>\n      <Route path=\"/school\" element={<School />}>\n        <Route index element={<p>Записването е отворено</p>} />\n        <Route path=\"teachers\" element={<p>Преподаватели: Ива и Петър</p>} />\n      </Route>\n    </Routes>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Заглавието и връзките са в School, а Outlet показва детето. Пътят teachers се добавя към /school. Отвори /school в браузъра."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Формата е в отделен файл."
+    },
+    {
+     "type": "code",
+     "text": "// src/Write.jsx\nimport { useState } from 'react';\nexport default function Write({ onAdd }) {\n  const [text, setText] = useState('');\n  function send(e) {\n    e.preventDefault();\n    if (text.trim() === '') return;\n    onAdd(text.trim());\n    setText('');\n  }\n  return (\n    <form onSubmit={send}>\n      <input value={text} onChange={(e) => setText(e.target.value)} />\n      <button>Запиши</button>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "code",
+     "text": "// src/App.jsx\nimport { useState } from 'react';\nimport { Routes, Route, Link } from 'react-router-dom';\nimport Write from './Write.jsx';\nexport default function App() {\n  const [notes, setNotes] = useState([]);\n  const list = <ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>;\n  return (\n    <div>\n      <Link to=\"/\">Бележки</Link> | <Link to=\"/write\">Пиши</Link>\n      <Routes>\n        <Route path=\"/\" element={list} />\n        <Route path=\"/write\" element={<Write onAdd={(t) => setNotes([...notes, t])} />} />\n      </Routes>\n    </div>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Полето text е локално за формата. Масивът notes е в App и остава при смяна на страницата. След „Запиши“ полето се изчиства. Щракни „Бележки“ и новият ред е там. Индексът за key върши работа тук, защото само добавяме в края на списъка."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата за него и смени нещо в кода, за да видиш какво става."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде трябва да е менюто, за да се вижда на всички страници?",
+       "a": "Извън Routes, но вътре в BrowserRouter, или в компонент рамка, който има Outlet."
+      },
+      {
+       "q": "Маршрутът е /animal/:slug. Какво връща useParams за адрес /animal/panda?",
+       "a": "Обект { slug: 'panda' }. Ключът носи името, написано след двоеточието."
+      },
+      {
+       "q": "Кога е нужно Number, преди да сравниш параметър?",
+       "a": "Когато го сравняваш с число. Параметърът е низ, а === проверява и типа. При сравнение на низ с низ не е нужно."
+      },
+      {
+       "q": "Какво прави маршрут с index?",
+       "a": "Показва се в Outlet, когато адресът е точно този на родителя, например /school."
+      },
+      {
+       "q": "Защо бележките в задача 7 не изчезват при смяна на страницата?",
+       "a": "Масивът е в App, а App остава на екрана. Link не презарежда приложението."
+      },
+      {
+       "q": "Какво ще стане с бележките при натискане на F5?",
+       "a": "Ще изчезнат. Страницата се зарежда отначало и useState започва с празен масив."
+      },
+      {
+       "q": "Каква е разликата между path=\"*\" и path=\"/404\"?",
+       "a": "Звездичката улавя всеки непознат адрес. /404 съвпада само с точно този адрес."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи приложение „Планети“ за около 10 минути. Сложи масив с три планети (slug, name, fact). Направи обща рамка с Outlet, списък с връзки на /, страница /planet/:slug и страница за непознат адрес. За непознат slug покажи „Няма такава планета“. Провери /planet/mars, /planet/abc и /nishto."
+}

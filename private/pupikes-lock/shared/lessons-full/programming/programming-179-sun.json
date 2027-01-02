@@ -1,0 +1,176 @@
+{
+ "id": "programming-179-sun",
+ "slides": [
+  {
+   "title": "Ключалка и срок на билет",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи отделен проект за упражненията, за да не пипаш предишния. После пусни npm run dev. При всяка задача с React заменяш цялото съдържание на src/App.jsx."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest upr-vhod -- --template react\ncd upr-vhod\nnpm install\nnpm install react-router-dom\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Заключен дневник (лесна)\nНаправи поле за PIN и бутон „Отключи“. При PIN 4821 се показва изречение от дневник и бутон „Заключи“. При друг PIN дневникът остава скрит, а полето се изчиства.\nПодсказка: две състояния са достатъчни. Едно пази написаното, другото дали е отключено. Използвай форма и preventDefault."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Изтекъл ли е билетът\nНапиши в обикновен файл token.mjs функция isExpired(token, nowSeconds). Токенът има три части, разделени с точка. Във втората има поле exp: момент в секунди. Функцията връща true, ако този момент е минал или е точно сега. Пусни файла с node token.mjs.\nПодсказка: split('.'), замяна на - с + и на _ с /, после atob и JSON.parse. За пробен токен кодирай обект с btoa."
+    },
+    {
+     "type": "text",
+     "text": "Преди да гледаш решенията, отдели по няколко минути на всяка задача. Решенията са на следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1 и 2, после играч и кухня",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nexport default function App() {\n  const [pin, setPin] = useState('');\n  const [open, setOpen] = useState(false);\n  function handleSubmit(e) {\n    e.preventDefault();\n    if (pin === '4821') setOpen(true);\n    setPin('');\n  }\n  if (open) {\n    return (\n      <>\n        <p>Дневник: днес написах своя пазач.</p>\n        <button onClick={() => setOpen(false)}>Заключи</button>\n      </>\n    );\n  }\n  return (\n    <form onSubmit={handleSubmit}>\n      <input type=\"password\" value={pin} onChange={e => setPin(e.target.value)} />\n      <button>Отключи</button>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Когато open е true, компонентът връща дневника и формата изобщо не се рендира. Полето се чисти при всеки опит. PIN кодът личи в кода на браузъра, така че това е упражнение, а не истинска защита."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 2:"
+    },
+    {
+     "type": "code",
+     "text": "function readPayload(token) {\n  const part = token.split('.')[1];\n  const base64 = part.replace(/-/g, '+').replace(/_/g, '/');\n  return JSON.parse(atob(base64));\n}\n\nfunction isExpired(token, nowSeconds) {\n  return readPayload(token).exp <= nowSeconds;\n}\n\nconst payload = btoa(JSON.stringify({ user: 'mira', exp: 2000 }));\nconst token = 'header.' + payload + '.signature';\n\nconsole.log(readPayload(token).user);\nconsole.log(isExpired(token, 1000));\nconsole.log(isExpired(token, 3000));"
+    },
+    {
+     "type": "code",
+     "text": "mira\nfalse\ntrue"
+    },
+    {
+     "type": "text",
+     "text": "Тук header и signature са просто запълване, защото четем само средната част. Четенето не проверява подписа. За истинския текущ момент в секунди ползвай Math.floor(Date.now() / 1000)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Псевдоним на играч\nДва компонента, Header и Buttons, ползват общ контекст. Header показва „Гост“ или „Играч: PixelFox“. Buttons показва бутон „Вход“ или „Изход“. Не подавай нищо с props.\nПодсказка: createContext, Provider с value и useContext в двата компонента.\n\nЗадача 4: Тайната рецепта\nМаршрутът /recipe е достъпен след натискане на бутон на /door. Без това пренасочва към /door. След натискане на бутона се отваря рецептата.\nПодсказка: компонент RequireKey с props inside и children, Navigate и useNavigate."
+    }
+   ]
+  },
+  {
+   "title": "Решения 3 и 4, после роли и отказ",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "import { createContext, useContext, useState } from 'react';\n\nconst PlayerContext = createContext(null);\n\nfunction Header() {\n  const { nick } = useContext(PlayerContext);\n  return <h2>{nick ? `Играч: ${nick}` : 'Гост'}</h2>;\n}\n\nfunction Buttons() {\n  const { nick, setNick } = useContext(PlayerContext);\n  if (nick) return <button onClick={() => setNick(null)}>Изход</button>;\n  return <button onClick={() => setNick('PixelFox')}>Вход</button>;\n}\n\nexport default function App() {\n  const [nick, setNick] = useState(null);\n  return (\n    <PlayerContext.Provider value={{ nick, setNick }}>\n      <Header />\n      <Buttons />\n    </PlayerContext.Provider>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Състоянието живее в App, а контекстът го разнася. Натискаш „Вход“ и заглавието от „Гост“ става „Играч: PixelFox“. Двата компонента се обновяват заедно, защото четат един източник."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom';\n\nfunction RequireKey({ inside, children }) {\n  return inside ? children : <Navigate to=\"/door\" replace />;\n}\nfunction Door({ onEnter }) {\n  const navigate = useNavigate();\n  const enter = () => { onEnter(); navigate('/recipe'); };\n  return <button onClick={enter}>Отвори кухнята</button>;\n}\nexport default function App() {\n  const [inside, setInside] = useState(false);\n  const recipe = <RequireKey inside={inside}><p>Тайна съставка: канела</p></RequireKey>;\n  return (\n    <BrowserRouter>\n      <Link to=\"/recipe\">Рецепта</Link>\n      <Routes>\n        <Route path=\"/door\" element={<Door onEnter={() => setInside(true)} />} />\n        <Route path=\"/recipe\" element={recipe} />\n      </Routes>\n    </BrowserRouter>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Натискаш „Рецепта“ и виждаш бутона на /door. След бутона излиза „Тайна съставка: канела“. При F5 състоянието се губи и пак отиваш на /door, защото нищо не е записано. На адрес / тук няма маршрут, затова под връзката е празно."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Кой вижда оценките\nНаправи компонент AllowRoles, който приема role и списък allow. Без роля пише „Първо влез.“. С роля извън списъка пише „Нямате достъп“. Иначе показва children. Оценките са за teacher и admin. Добави бутони за смяна на ролята.\nПодсказка: масивите имат метод includes.\n\nЗадача 6: Два различни отказа (трудна)\nПотребител Нина вижда три бутона: „Отчет“ (статус 200), „Заплати“ (403) и „Изтекла сесия“ (401). При 403 входът остава и излиза „Нямате достъп“. При 401 потребителят се изчиства и се появява бутон „Вход“.\nПодсказка: фалшива функция, която връща Promise.resolve({ status })."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5 и 6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение на задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nfunction AllowRoles({ role, allow, children }) {\n  if (!role) return <p>Първо влез.</p>;\n  if (!allow.includes(role)) return <p>Нямате достъп</p>;\n  return children;\n}\n\nexport default function App() {\n  const [role, setRole] = useState(null);\n  return (\n    <>\n      <button onClick={() => setRole(null)}>Без вход</button>\n      <button onClick={() => setRole('student')}>Ученик</button>\n      <button onClick={() => setRole('teacher')}>Учител</button>\n      <button onClick={() => setRole('admin')}>Админ</button>\n      <AllowRoles role={role} allow={['teacher', 'admin']}>\n        <p>Оценки: 5, 6, 4</p>\n      </AllowRoles>\n    </>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Редът е важен: първо дали има вход, после дали ролята е позволена. Списъкът allow спестява дълги условия с ||. При „Ученик“ излиза „Нямате достъп“, а при „Учител“ и „Админ“ се виждат оценките."
+    },
+    {
+     "type": "text",
+     "text": "Решение на задача 6. Двата блока са един файл App.jsx."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\n\nconst fakeRequest = status => Promise.resolve({ status });\n\nexport default function App() {\n  const [user, setUser] = useState('Нина');\n  const [message, setMessage] = useState('');\n\n  async function open(status) {\n    const res = await fakeRequest(status);\n    if (res.status === 401) {\n      setUser(null);\n      setMessage('Сесията изтече. Влез отново.');\n    } else if (res.status === 403) {\n      setMessage('Нямате достъп');\n    } else {\n      setMessage('Отчет: 12 заети компютъра');\n    }\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <>\n      <p>{user ? `Потребител: ${user}` : 'Няма вход'}</p>\n      <p>{message}</p>\n      {user ? (\n        <>\n          <button onClick={() => open(200)}>Отчет</button>\n          <button onClick={() => open(403)}>Заплати</button>\n          <button onClick={() => open(401)}>Изтекла сесия</button>\n        </>\n      ) : (\n        <button onClick={() => { setUser('Нина'); setMessage(''); }}>Вход</button>\n      )}\n    </>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "401 значи, че сървърът не приема кой си, затова чистим потребителя. 403 значи, че те познава, но отказва, затова user не се пипа. Всичко друго тук приемаме за успех, защото фалшивата функция връща само тези три статуса. При истински fetch провери и response.ok."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на вход и достъп",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата, свързана с него, и я напиши отново без да гледаш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между 401 и 403?",
+       "a": "401: липсва валидно удостоверяване, трябва нов вход. 403: сървърът разбира заявката, но отказва достъпа. Нов вход със същите права не помага."
+      },
+      {
+       "q": "Защо четенето на payload не доказва, че токенът е истински?",
+       "a": "Payload е само кодиран и всеки може да напише такъв. Истинността се проверява с подписа, на сървъра."
+      },
+      {
+       "q": "Какво става, ако компонент извика useContext извън Provider, а контекстът е създаден с createContext(null)?",
+       "a": "Получава null. Ако веднага разопаковаш полета от него, ще има TypeError. Собствен хук с проверка дава по-ясно съобщение."
+      },
+      {
+       "q": "Защо след F5 входът в задачата с рецептата се губи?",
+       "a": "Състоянието на React живее в паметта на страницата. Презареждането я изчиства. За да остане входът, трябва запис, например в localStorage или бисквитка."
+      },
+      {
+       "q": "Какво прави replace в Navigate?",
+       "a": "Заменя текущия запис в историята. Така „Назад“ не връща към защитения адрес, който веднага пак би пренасочил."
+      },
+      {
+       "q": "Защо exp се сравнява със секунди, а не направо с Date.now()?",
+       "a": "exp в JWT е в секунди, а Date.now() връща милисекунди. Без деление на 1000 сравнението е грешно и всеки скорошен токен изглежда изтекъл."
+      },
+      {
+       "q": "Достатъчен ли е пазачът в React, за да са защитени данните?",
+       "a": "Не. Кодът в браузъра може да се промени, а заявка към сървъра може да се прати и без приложението. Сървърът проверява всяка заявка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи приложение „Стая за учители“. Има поле за име, бутони за роля student и teacher и бутон „Изход“. Съдържанието „График за изпити“ се вижда само от teacher. Без вход пише „Първо влез.“, а при student пише „Нямате достъп“. Пази името и ролята в един обект в състоянието."
+}
