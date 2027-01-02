@@ -1,0 +1,280 @@
+{
+ "id": "programming-185-sat",
+ "slides": [
+  {
+   "title": "Функцията накратко: вход, работа, резултат",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Функцията е парче код с име. Пишеш го веднъж и го викаш, когато ти трябва.\nДанните влизат през параметрите. Резултатът излиза с return. Типът пред параметъра казва какво приема функцията. Типът след двоеточието казва какво връща.\nДнес правиш малка програма за касови бележки в компютърен клуб. Тя смята цена по часове, слага отстъпка и печата бележка."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Извикване",
+       "text": "double(21)"
+      },
+      {
+       "title": "Параметър",
+       "text": "$n получава 21"
+      },
+      {
+       "title": "Тяло",
+       "text": "смята $n * 2"
+      },
+      {
+       "title": "return",
+       "text": "връща 42 там, откъдето е извикана"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка club и в нея файл test.php. Напиши кода отдолу и го запази."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nfunction double(int $n): int {\n    return $n * 2;\n}\necho double(21) . \"\\n\";\necho double(double(5)) . \"\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал в папката и напиши:"
+    },
+    {
+     "type": "code",
+     "text": "php test.php"
+    },
+    {
+     "type": "code",
+     "text": "42\n20"
+    },
+    {
+     "type": "text",
+     "text": "Ред 1: <?php казва, че следва PHP код.\nРедове 2–4: дефиниция на функцията. Тук нищо не се изпълнява.\nРед 5: викаш функцията с 21 и печаташ върнатото. Точката слепва текстове, а \"\\n\" е нов ред.\nРед 6: първо се смята double(5), това е 10. После double(10), това е 20.\nОпит: смени echo double(21) само с double(21); и пусни пак. Числото 42 изчезва. Функцията връща стойност, но не я печата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между return и echo?",
+       "a": "return връща стойност на кода, който е извикал функцията, и спира функцията. echo печата на екрана. Върната стойност се вижда само ако някой я отпечата."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: цена според часовете",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Час в клуба струва 1.50 евро. Понякога тарифата е друга, например за по-мощните компютри. Затова тарифата е параметър със стойност по подразбиране.\nНаправи файл receipt.php в папката club."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nfunction sessionPrice(int $hours, float $rate = 1.5): float {\n    return $hours * $rate;\n}\necho sessionPrice(2) . \"\\n\";\necho sessionPrice(3) . \"\\n\";\necho sessionPrice(2, 2.0) . \"\\n\";"
+    },
+    {
+     "type": "text",
+     "text": "Пусни го с php receipt.php. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "3\n4.5\n4"
+    },
+    {
+     "type": "text",
+     "text": "Ред 2: името е sessionPrice. $hours е цяло число и е задължително. $rate е дробно число. Ако не го подадеш, става 1.5. След скобите : float значи, че функцията връща дробно число.\nРед 3: умножава часовете по тарифата и връща резултата.\nРед 5: подаваш само часовете, така че тарифата е 1.5. 2 * 1.5 е 3.\nРед 6: 3 * 1.5 е 4.5.\nРед 7: подаваш и тарифа 2.0. Тя заменя стойността по подразбиране.\nЗабележи, че излиза 3, а не 3.00. PHP не добавя нули сам. Това ще оправиш в стъпка 3."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Параметър: променливата в дефиницията, например $hours.",
+      "Аргумент: стойността, която подаваш при извикване, например 2.",
+      "Стойност по подразбиране: ползва се, когато аргументът липсва.",
+      "Параметрите със стойност по подразбиране се пишат след задължителните."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави ред echo sessionPrice(0) . \"\\n\"; и познай резултата, преди да пуснеш файла."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво връща sessionPrice(4, 1.0)?",
+       "a": "4. Часовете са 4, тарифата е 1.0, а 4 * 1.0 е 4. Стойността 1.5 не се ползва."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: отстъпка за повече часове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правилата са такива: от 3 часа има 10% отстъпка, от 5 часа има 20%. Едната функция решава колко е процентът. Другата смята крайната цена, като вика първите две. Замени съдържанието на receipt.php с това:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nfunction sessionPrice(int $hours, float $rate = 1.5): float {\n    return $hours * $rate;\n}\nfunction discountPercent(int $hours): int {\n    if ($hours >= 5) { return 20; }\n    if ($hours >= 3) { return 10; }\n    return 0;\n}\nfunction finalPrice(int $hours): float {\n    $price = sessionPrice($hours);\n    return $price * (1 - discountPercent($hours) / 100);\n}\necho finalPrice(2) . \"\\n\";\necho finalPrice(3) . \"\\n\";\necho finalPrice(5) . \"\\n\";"
+    },
+    {
+     "type": "code",
+     "text": "3\n4.05\n6"
+    },
+    {
+     "type": "text",
+     "text": "Ред 6: ако часовете са поне 5, функцията връща 20 и спира. Следващите редове не се изпълняват.\nРед 7: стигаш дотук само при по-малко от 5 часа. Ако са поне 3, отстъпката е 10.\nРед 8: за всичко останало отстъпката е 0.\nРед 11: finalPrice взема цената от sessionPrice и я пази в $price.\nРед 12: при 10% се плаща 1 - 10 / 100, тоест 0.9 от цената. 4.5 * 0.9 е 4.05.\nПроменливата $price живее само вътре във finalPrice. Отвън тя не съществува."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "finalPrice",
+     "items": [
+      {
+       "title": "sessionPrice",
+       "text": "колко струват часовете"
+      },
+      {
+       "title": "discountPercent",
+       "text": "колко процента се махат"
+      },
+      {
+       "title": "сметката",
+       "text": "цена по остатъка от 100%"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: размени местата на редове 6 и 7 и пусни пак. За 5 часа ще излезе 6.75 вместо 6. Условието за 3 часа хваща и петицата. Върни редовете обратно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо проверката за 5 часа е преди проверката за 3 часа?",
+       "a": "Число 5 изпълнява и двете условия. Първият return спира функцията, затова по-строгото условие трябва да е отпред."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: отпечатай цялата бележка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остават две неща. Сумите да са с два знака след точката. Бележката да се печата с едно извикване. Това е целият файл:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nfunction sessionPrice(int $hours, float $rate = 1.5): float {\n    return $hours * $rate;\n}\nfunction discountPercent(int $hours): int {\n    if ($hours >= 5) { return 20; }\n    if ($hours >= 3) { return 10; }\n    return 0;\n}\nfunction finalPrice(int $hours): float {\n    $price = sessionPrice($hours);\n    return $price * (1 - discountPercent($hours) / 100);\n}\nfunction money(float $amount): string {\n    return number_format($amount, 2) . \" EUR\";\n}\nfunction receipt(string $name, int $hours): void {\n    echo \"Клиент: $name, часове: $hours\\n\";\n    echo \"Цена: \" . money(sessionPrice($hours)) . \"\\n\";\n    echo \"Отстъпка: \" . discountPercent($hours) . \"%\\n\";\n    echo \"За плащане: \" . money(finalPrice($hours)) . \"\\n\\n\";\n}\nreceipt(\"Алекс\", 2);\nreceipt(\"Ники\", 5);"
+    },
+    {
+     "type": "code",
+     "text": "Клиент: Алекс, часове: 2\nЦена: 3.00 EUR\nОтстъпка: 0%\nЗа плащане: 3.00 EUR\n\nКлиент: Ники, часове: 5\nЦена: 7.50 EUR\nОтстъпка: 20%\nЗа плащане: 6.00 EUR"
+    },
+    {
+     "type": "text",
+     "text": "Редове 14–16: number_format прави от числото текст с 2 знака след точката. После слепваш \" EUR\". Затова функцията връща string.\nРед 17: void значи, че функцията не връща стойност. Тя само печата.\nРед 18: в двойни кавички $name и $hours се заменят със стойностите си.\nРедове 19–21: тук извикваш функция и слепваш резултата ѝ с текст.\nПоследните два реда са цялата „главна“ програма.\nАко в Windows вместо кирилица видиш странни знаци, напиши chcp 65001 в терминала и пусни пак. Провери и дали файлът е записан като UTF-8."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Може ли да напишеш echo receipt(\"Алекс\", 2); ?",
+       "a": "Не. receipt е void и не връща стойност за печатане. Тя сама печата, затова я викаш без echo."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отстъпка за членове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Членовете на клуба получават още 10% отгоре. Тоест при 3 часа член има 20%, а при 5 часа има 30%.\nПромени receipt.php така:\n1. discountPercent получава втори параметър bool $isMember със стойност false.\n2. finalPrice и receipt също го приемат и го предават нататък.\n3. Старите извиквания трябва да работят без промяна.\nОпитай сам поне 5 минути, после виж решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Сменят се тези три функции и извикванията:"
+    },
+    {
+     "type": "code",
+     "text": "function discountPercent(int $hours, bool $isMember = false): int {\n    $percent = 0;\n    if ($hours >= 5) { $percent = 20; }\n    elseif ($hours >= 3) { $percent = 10; }\n    if ($isMember) { $percent = $percent + 10; }\n    return $percent;\n}\nfunction finalPrice(int $hours, bool $isMember = false): float {\n    $price = sessionPrice($hours);\n    return $price * (1 - discountPercent($hours, $isMember) / 100);\n}\nfunction receipt(string $name, int $hours, bool $isMember = false): void {\n    echo \"Клиент: $name, часове: $hours\\n\";\n    echo \"Цена: \" . money(sessionPrice($hours)) . \"\\n\";\n    echo \"Отстъпка: \" . discountPercent($hours, $isMember) . \"%\\n\";\n    echo \"За плащане: \" . money(finalPrice($hours, $isMember)) . \"\\n\\n\";\n}\nreceipt(\"Алекс\", 3, true);\nreceipt(\"Ники\", 5);"
+    },
+    {
+     "type": "text",
+     "text": "Функциите sessionPrice и money и редът <?php остават както са. С пълния файл излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Клиент: Алекс, часове: 3\nЦена: 4.50 EUR\nОтстъпка: 20%\nЗа плащане: 3.60 EUR\n\nКлиент: Ники, часове: 5\nЦена: 7.50 EUR\nОтстъпка: 20%\nЗа плащане: 6.00 EUR"
+    },
+    {
+     "type": "text",
+     "text": "Вече не може да връщаш веднага с return 20, защото след това трябва да добавиш бонуса. Затова пазиш процента в $percent и връщаш накрая.\nelseif се проверява само ако първото условие е невярно.\nНики няма трети аргумент, затова $isMember е false."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво става, ако във finalPrice напишеш discountPercent($hours) без $isMember?",
+       "a": "Няма грешка, но членовете губят бонуса в крайната сума. Параметърът взема стойността false. Бележката ще показва 20%, а сумата ще е сметната с 10%."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пробвай всяка грешка нарочно във файла test.php. Така ще я разпознаеш после. Пътят до файла при теб ще е различен.\nГрешка 1: променлива отвън не се вижда вътре."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$rate = 1.5;\nfunction price(int $hours): float {\n    return $hours * $rate;\n}\necho price(2);"
+    },
+    {
+     "type": "code",
+     "text": "Warning: Undefined variable $rate in C:\\club\\test.php on line 4\n0"
+    },
+    {
+     "type": "text",
+     "text": "Функцията има свои променливи. Поправка: подай тарифата като параметър, function price(int $hours, float $rate), и викай price(2, $rate).\nГрешка 2: текст там, където се чака число."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nfunction price(int $hours): float {\n    return $hours * 1.5;\n}\necho price(\"два\");"
+    },
+    {
+     "type": "code",
+     "text": "Fatal error: Uncaught TypeError: price(): Argument #1 ($hours)\nmust be of type int, string given, ..."
+    },
+    {
+     "type": "text",
+     "text": "Съобщението казва коя функция, кой аргумент, какъв тип се чака и какъв е подаден. Поправка: price(2).\nГрешка 3: липсва аргумент. Ако напишеш price(); получаваш ArgumentCountError: Too few arguments to function price(). Поправка: подай часовете.\nГрешка 4: забравен return. При функция с : float съобщението е Return value must be of type float, none returned. Поправка: добави return пред сметката."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Виждаш Call to undefined function recipt(). Какво проверяваш?",
+       "a": "Името при извикването. Тук липсва буква: трябва receipt. Провери и дали функцията наистина е в този файл."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Във файла receipt.php добави функция change(float $paid, float $due): float, която връща рестото. Ако парите не стигат, да връща 0. Добави и функция printChange, която приема платената сума и дължимата сума и печата „Ресто: X EUR“ с money(), а при недостиг „Не достигат X EUR“. Провери с платени 10 при дължими 6 и с платени 3 при дължими 3.60."
+}

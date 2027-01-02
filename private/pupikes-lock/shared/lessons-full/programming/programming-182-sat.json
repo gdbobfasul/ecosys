@@ -165,7 +165,7 @@
     },
     {
      "type": "text",
-     "text": "FastAPI приема require_password за самата зависимост и търси permission в адреса. Функцията checker изобщо не се изпълнява. По-лошото: ако някой добави ?permission=x, ще получи обявите без никаква проверка на токен. Поправка: Depends(require_permission(\"read\")). Върни реда, преди да продължиш.\n\nГрешка 2: current_user е написана под require_permission или изобщо липсва. Сървърът не тръгва и в терминала виждаш:"
+     "text": "FastAPI приема require_permission за самата зависимост и търси permission в адреса. Функцията checker изобщо не се изпълнява. По-лошото: ако някой добави ?permission=x, ще получи обявите без никаква проверка на токен. Поправка: Depends(require_permission(\"read\")). Върни реда, преди да продължиш.\n\nГрешка 2: current_user е написана под require_permission или изобщо липсва. Сървърът не тръгва и в терминала виждаш:"
     },
     {
      "type": "code",
@@ -195,5 +195,5 @@
    ]
   }
  ],
- "task": "Добави роля supervisor с потребител mira и токен mira-token. Moderator може да чете и да трие всяка обява, но не може да създава и да редактира. Не променяй нито един endpoint, само TOKENS и PERMISSIONS. Провери с curl след рестарт: GET /ads дава 200, POST /ads?text=test дава 403, PUT /ads/1?text=test дава 403, DELETE /ads/1 дава 200. Помисли кое право пази входа на DELETE и го включи."
+ "task": "Добави роля supervisor с потребител mira и токен mira-token. Supervisor може да чете и да трие всяка обява, но не може да създава и да редактира. Не променяй нито един endpoint, само TOKENS и PERMISSIONS. Провери с curl след рестарт: GET /ads дава 200, POST /ads?text=test дава 403, PUT /ads/1?text=test дава 403, DELETE /ads/1 дава 200. Помисли кое право пази входа на DELETE и го включи."
 }
