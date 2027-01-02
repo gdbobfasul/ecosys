@@ -290,7 +290,7 @@
     },
     {
      "type": "code",
-     "text": "club/  notes.txt  school/\n.hidden_file  club/  notes.txt  school/\nclub/  notes.txt  school/",
+     "text": "club/  names/  notes.txt  school/\n.hidden_file  club/  names/  notes.txt  school/\nclub/  names/  notes.txt  school/",
      "more": 2
     },
     {
@@ -1332,7 +1332,7 @@
     },
     {
      "type": "code",
-     "text": "cd ~/opit\ntouch a.txt\nmkdir backup\ncp a.txt backup/\nrm a.txt\nls\nmv backup/a.txt .\nls\nrmdir backup\nrm -r backup\nls",
+     "text": "cd ~/opit\ntouch a.txt\nmkdir backup\ncp a.txt backup/\nrm a.txt\nls\ncp backup/a.txt .\nls\nrmdir backup          # грешка: вътре има файл\nrm backup/a.txt\nrmdir backup          # сега става\nls",
      "more": 2
     },
     {

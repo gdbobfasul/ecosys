@@ -1,0 +1,304 @@
+{
+ "id": "programming-229-sat",
+ "slides": [
+  {
+   "title": "Основата: малък backend за заявки за ремонт",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Един backend има няколко слоя. Моделът описва таблицата в базата. Миграцията променя самата таблица. Схемата (Pydantic) проверява какво влиза и какво излиза. Endpoint-ът свързва всичко, а тестът пази поведението.\nДнес ще направиш едно нещо докрай: ще добавиш нова колона към таблица, в която вече има данни, без да ги загубиш. В Проект 5 това се случва често, защото моделите рядко са верни от първия път.\nСъздай празна папка remonti, отвори терминал в нея и подготви средата. Командите са за PowerShell. В Linux и macOS използвай python3 -m venv .venv и source .venv/bin/activate."
+    },
+    {
+     "type": "code",
+     "text": "py -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install fastapi uvicorn sqlalchemy alembic pytest httpx"
+    },
+    {
+     "type": "text",
+     "text": "Първият файл е models.py. Той пази връзката с базата и един модел с две колони."
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import create_engine\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker\n\nengine = create_engine(\"sqlite:///club.db\",\n                       connect_args={\"check_same_thread\": False})\nSessionLocal = sessionmaker(bind=engine)\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Ticket(Base):\n    __tablename__ = \"tickets\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str]"
+    },
+    {
+     "type": "text",
+     "text": "Вторият файл е main.py с два endpoint-а: добавяне на заявка и списък на всички."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, FastAPI\nfrom pydantic import BaseModel, ConfigDict, Field\nfrom sqlalchemy import select\nfrom sqlalchemy.orm import Session\nfrom models import SessionLocal, Ticket\napp = FastAPI()\ndef get_db():\n    with SessionLocal() as db:\n        yield db\nclass TicketIn(BaseModel):\n    title: str = Field(min_length=3)\nclass TicketOut(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: int\n    title: str\n@app.post(\"/tickets\", status_code=201, response_model=TicketOut)\ndef create(data: TicketIn, db: Session = Depends(get_db)):\n    ticket = Ticket(title=data.title)\n    db.add(ticket)\n    db.commit()\n    db.refresh(ticket)\n    return ticket\n@app.get(\"/tickets\", response_model=list[TicketOut])\ndef all_tickets(db: Session = Depends(get_db)):\n    return db.scalars(select(Ticket).order_by(Ticket.id)).all()"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "get_db отваря сесия за всяка заявка и я затваря след нея.",
+      "Field(min_length=3) отхвърля твърде кратко заглавие с код 422.",
+      "from_attributes=True позволява отговорът да се чете от обект на модела.",
+      "db.refresh взема от базата стойностите на новия ред, включително id."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Първа миграция и първи данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Базата още няма таблица. Ще я създаде Alembic. Така всяка промяна остава записана във файл и всеки в екипа може да я повтори."
+    },
+    {
+     "type": "code",
+     "text": "alembic init migrations"
+    },
+    {
+     "type": "text",
+     "text": "Командата прави файл alembic.ini и папка migrations. Трябват две промени.\nВ alembic.ini намери реда sqlalchemy.url и го направи такъв:"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.url = sqlite:///club.db"
+    },
+    {
+     "type": "text",
+     "text": "В migrations/env.py намери реда target_metadata = None и го замени с двата реда долу. Така Alembic знае какви модели имаш и може да ги сравни с базата."
+    },
+    {
+     "type": "code",
+     "text": "from models import Base\ntarget_metadata = Base.metadata"
+    },
+    {
+     "type": "text",
+     "text": "Сега създай миграцията и я приложи:"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"create tickets\"\nalembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "В изхода търси тези части. Твоят номер на ревизия ще е различен, а редовете INFO имат и още текст отпред."
+    },
+    {
+     "type": "code",
+     "text": "... Detected added table 'tickets'\nGenerating ...create_tickets.py ...  done\n... Running upgrade  -> 1a2b3c4d5e6f, create tickets"
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра с командата долу и отвори в браузъра http://127.0.0.1:8000/docs. Избери POST /tickets, натисни Try it out и добави две заявки: Счупена мишка и Тъмен монитор."
+    },
+    {
+     "type": "code",
+     "text": "uvicorn main:app --reload"
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"id\": 1,\n  \"title\": \"Счупена мишка\"\n}"
+    },
+    {
+     "type": "text",
+     "text": "Това е отговорът на първата заявка, с код 201. Малък опит: изпрати заглавие от две букви, например PC. Получаваш 422, а в отговора пише, че низът трябва да има поне 3 знака. Накрая спри сървъра с Ctrl+C. Двата реда остават в club.db."
+    }
+   ]
+  },
+  {
+   "title": "Нова колона в таблица с данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Нужен е приоритет на всяка заявка: low, normal или high. Въпросът е какво да получат двата стари реда. Колоната няма да приема празна стойност, затова базата трябва да знае с какво да ги запълни.\nВ models.py добави String към първия import и нов ред в класа Ticket:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import String, create_engine\n\n# вътре в class Ticket, под title:\n    priority: Mapped[str] = mapped_column(String(10), server_default=\"normal\")"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Mapped[str] означава, че колоната е задължителна (NOT NULL).",
+      "server_default е стойност по подразбиране, записана в самата база. Тя важи и за старите редове.",
+      "default (без server_) се прилага от SQLAlchemy при нов запис. Той не запълва старите редове."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"add priority\"\nalembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "Преди upgrade отваряй новия файл в migrations/versions и чети какво ще направи. Autogenerate е помощник и понякога пропуска или бърка неща. Например преименувана колона изглежда за него като изтрита и нова, а това губи данни.\nЗа днешната промяна във файла трябва да има нещо такова:"
+    },
+    {
+     "type": "code",
+     "text": "def upgrade() -> None:\n    op.add_column('tickets', sa.Column('priority', sa.String(length=10),\n        server_default='normal', nullable=False))\n\ndef downgrade() -> None:\n    op.drop_column('tickets', 'priority')"
+    },
+    {
+     "type": "text",
+     "text": "upgrade добавя колоната, а downgrade я маха. Провери, че старите данни са на мястото си:"
+    },
+    {
+     "type": "code",
+     "text": "python -c \"import sqlite3; print(sqlite3.connect('club.db').execute('select * from tickets').fetchall())\""
+    },
+    {
+     "type": "code",
+     "text": "[(1, 'Счупена мишка', 'normal'), (2, 'Тъмен монитор', 'normal')]"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Модел",
+       "text": "Променяш класа в models.py"
+      },
+      {
+       "title": "Ревизия",
+       "text": "alembic revision --autogenerate"
+      },
+      {
+       "title": "Преглед",
+       "text": "Четеш файла с миграцията"
+      },
+      {
+       "title": "Прилагане",
+       "text": "alembic upgrade head"
+      },
+      {
+       "title": "Проверка",
+       "text": "Данни, endpoint-и и тестове"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "API и тестове за приоритета",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Базата вече има колоната, но API-то още не я познава. В main.py добави Literal и разшири двете схеми. После подай стойността при създаване."
+    },
+    {
+     "type": "code",
+     "text": "from typing import Literal\n\nclass TicketIn(BaseModel):\n    title: str = Field(min_length=3)\n    priority: Literal[\"low\", \"normal\", \"high\"] = \"normal\"\n\nclass TicketOut(BaseModel):\n    model_config = ConfigDict(from_attributes=True)\n    id: int\n    title: str\n    priority: str\n\n# в create замени реда, който създава обекта:\n    ticket = Ticket(title=data.title, priority=data.priority)"
+    },
+    {
+     "type": "text",
+     "text": "Literal приема само изброените три стойности. Всичко друго връща 422, преди да стигне до базата.\nСега файлът test_main.py. Тестовете не бива да пипат club.db, затова всеки тест получава своя празна база в tmp_path."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi.testclient import TestClient\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import sessionmaker\nfrom main import app, get_db\nfrom models import Base\ndef make_client(tmp_path):\n    engine = create_engine(f\"sqlite:///{tmp_path / 'test.db'}\",\n                           connect_args={\"check_same_thread\": False})\n    Base.metadata.create_all(engine)\n    Session = sessionmaker(bind=engine)\n    def test_db():\n        with Session() as db:\n            yield db\n    app.dependency_overrides[get_db] = test_db\n    return TestClient(app)\ndef test_default_priority(tmp_path):\n    r = make_client(tmp_path).post(\"/tickets\", json={\"title\": \"Няма звук\"})\n    assert r.status_code == 201\n    assert r.json()[\"priority\"] == \"normal\"\ndef test_bad_priority(tmp_path):\n    body = {\"title\": \"Няма звук\", \"priority\": \"спешно\"}\n    r = make_client(tmp_path).post(\"/tickets\", json=body)\n    assert r.status_code == 422"
+    },
+    {
+     "type": "code",
+     "text": "pytest -q"
+    },
+    {
+     "type": "text",
+     "text": "На последния ред трябва да пише 2 passed. Може да има и предупреждения от библиотеките, те не провалят тестовете.\ndependency_overrides подменя get_db само за тестовете. Кодът на endpoint-ите остава същият. create_all тук прави таблиците направо от моделите, без миграции. Затова тестовете не проверяват дали миграцията е вярна. Това го провери сам с upgrade и с данните по-горе."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: колона done",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави отметка дали заявката е свършена. Условия:\n1. Колона done от тип bool, задължителна. Старите редове получават False.\n2. Миграция, която прилагаш върху club.db.\n3. Полето done се връща в отговорите.\n4. Endpoint PATCH /tickets/{ticket_id}/done, който отбелязва заявката. При несъществуващ номер връща 404.\n5. Един тест за успех и за 404.\nОпитай без да гледаш надолу. Подсказка: за стойност False по подразбиране в базата SQLAlchemy има функция false()."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо models.py и командите:"
+    },
+    {
+     "type": "code",
+     "text": "from sqlalchemy import String, create_engine, false\n\n# вътре в class Ticket:\n    done: Mapped[bool] = mapped_column(server_default=false())"
+    },
+    {
+     "type": "code",
+     "text": "alembic revision --autogenerate -m \"add done\"\nalembic upgrade head"
+    },
+    {
+     "type": "text",
+     "text": "После main.py. Добави done: bool в TicketOut, добави HTTPException към import-а от fastapi и сложи новия endpoint най-долу."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, FastAPI, HTTPException\n\n@app.patch(\"/tickets/{ticket_id}/done\", response_model=TicketOut)\ndef mark_done(ticket_id: int, db: Session = Depends(get_db)):\n    ticket = db.get(Ticket, ticket_id)\n    if ticket is None:\n        raise HTTPException(status_code=404, detail=\"Няма такава заявка\")\n    ticket.done = True\n    db.commit()\n    db.refresh(ticket)\n    return ticket"
+    },
+    {
+     "type": "text",
+     "text": "Накрая тестът в test_main.py:"
+    },
+    {
+     "type": "code",
+     "text": "def test_mark_done(tmp_path):\n    client = make_client(tmp_path)\n    new = client.post(\"/tickets\", json={\"title\": \"Бавен компютър\"}).json()\n    assert new[\"done\"] is False\n    r = client.patch(f\"/tickets/{new['id']}/done\")\n    assert r.json()[\"done\"] is True\n    assert client.patch(\"/tickets/999/done\").status_code == 404"
+    },
+    {
+     "type": "text",
+     "text": "pytest -q вече показва 3 passed. db.get търси по първичен ключ и връща None, ако няма такъв ред. Проверката за None идва преди промяната, иначе ще получиш грешка 500."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: задължителна колона без стойност за старите редове. Опитай нарочно. Добави в Ticket реда room: Mapped[str], после пусни revision и upgrade. В края на дългия изход ще има:"
+    },
+    {
+     "type": "code",
+     "text": "sqlalchemy.exc.OperationalError: (sqlite3.OperationalError)\nCannot add a NOT NULL column with default value NULL"
+    },
+    {
+     "type": "text",
+     "text": "Базата не знае какво да сложи в старите редове и отказва. Миграцията не е приложена. Оправяне: изтрий новия файл в migrations/versions, после или добави server_default, или махни реда. За опита го махни.\nГрешка 2: кодът познава колоната, а базата не. Получава се, когато пропуснеш upgrade:"
+    },
+    {
+     "type": "code",
+     "text": "sqlite3.OperationalError: no such column: tickets.priority"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: alembic upgrade head.\nГрешка 3: правиш нова ревизия, докато предишна още чака прилагане:"
+    },
+    {
+     "type": "code",
+     "text": "FAILED: Target database is not up to date."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: първо alembic upgrade head, после новата revision. С alembic current виждаш на коя ревизия е базата, а с alembic history виждаш цялата верига.\nОще нещо: файловете с миграции влизат в Git заедно с промяната в модела, в един commit. Файлът club.db и папката .venv остават извън Git, сложи ги в .gitignore."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо priority получи server_default, а не само default?",
+       "a": "server_default е записан в базата и запълва вече съществуващите редове. default се прилага от SQLAlchemy само при нови записи."
+      },
+      {
+       "q": "Какво правиш между revision --autogenerate и upgrade head?",
+       "a": "Отварям файла с миграцията и проверявам какво ще направи. Autogenerate може да пропусне или да изтълкува грешно промяна."
+      },
+      {
+       "q": "Тестовете минават, но сървърът дава no such column. Как е възможно?",
+       "a": "Тестовете създават таблиците с create_all направо от моделите. club.db се променя само с миграция, значи липсва alembic upgrade head."
+      },
+      {
+       "q": "Какъв код връща POST с priority \"urgent\" и защо?",
+       "a": "422. Literal допуска само low, normal и high, а проверката става преди кода на endpoint-а."
+      },
+      {
+       "q": "Защо тестовете не пишат в club.db?",
+       "a": "dependency_overrides подменя get_db със сесия към временна база в tmp_path."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към Ticket незадължително поле note (str | None) с дължина до 200 знака. Направи миграция и я приложи, приеми полето в TicketIn, върни го в TicketOut и го запиши в create. Напиши два теста: заявка без note връща null, а note от 201 знака връща 422. Направи commit с модела, миграцията и тестовете."
+}

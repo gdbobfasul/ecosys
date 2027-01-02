@@ -1,0 +1,256 @@
+{
+ "id": "programming-233-sat",
+ "slides": [
+  {
+   "title": "Загряване и план: подсказване на следваща дума",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малка услуга, която подсказва следващата дума. Подобно нещо виждаш в клавиатурата на телефона. Нашата версия е съвсем проста: брои коя дума след коя идва.\nВ нея се събират няколко познати неща. Моделът е от биграмите (двойки съседни думи). Типовете са от TypeScript. Сървърът е на Node.js. Проверките са с тестове. Не ти трябват външни пакети."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Модел: опростено описание на нещо. Тук е таблица с броения на двойки думи.",
+      "Токен: парче текст. Тук един токен е една дума.",
+      "Тип: казва какви стойности приема една променлива или функция.",
+      "Валидиране: сървърът проверява входа, преди да го ползва. Не вярвай на нищо, дошло отвън.",
+      "Тест: код, който проверява друг код и казва дали резултатът е очакваният."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Текст",
+       "text": "няколко кратки изречения"
+      },
+      {
+       "title": "Токени",
+       "text": "масив от малки думи"
+      },
+      {
+       "title": "Модел",
+       "text": "дума → следващи думи и брой"
+      },
+      {
+       "title": "Сървър",
+       "text": "приема дума и връща отговор"
+      },
+      {
+       "title": "Тестове",
+       "text": "пазят поведението при промени"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и провери версията на Node.js. Трябва да е 24 или по-нова, защото тя изпълнява .ts файлове направо. После направи нова папка и влез в нея."
+    },
+    {
+     "type": "code",
+     "text": "node --version\nmkdir suggest\ncd suggest"
+    },
+    {
+     "type": "text",
+     "text": "В папката създай файл package.json. Редът в него казва на Node.js, че ползваш import и export."
+    },
+    {
+     "type": "code",
+     "text": "{\n  \"type\": \"module\"\n}"
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: моделът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл bigram.ts. Напиши кода на ръка, ред по ред. Така по-лесно забелязваш какво прави всяка част."
+    },
+    {
+     "type": "code",
+     "text": "export type Model = Map<string, Map<string, number>>;\nexport function tokenize(text: string): string[] {\n  return text.toLowerCase().match(/\\p{L}+/gu) ?? [];\n}\nexport function buildModel(text: string): Model {\n  const model: Model = new Map();\n  const words = tokenize(text);\n  for (let i = 0; i < words.length - 1; i++) {\n    const current = words[i];\n    const next = words[i + 1];\n    const counts = model.get(current) ?? new Map<string, number>();\n    counts.set(next, (counts.get(next) ?? 0) + 1);\n    model.set(current, counts);\n  }\n  return model;\n}\nexport function nextWord(model: Model, word: string): string | null {\n  const counts = model.get(word.toLowerCase());\n  if (!counts) return null;\n  const sorted = [...counts].sort((a, b) => b[1] - a[1]);\n  return sorted[0][0];\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ред 1: Model е речник. Ключът е дума, а стойността е втори речник: следваща дума и брой.",
+      "tokenize прави всичко с малки букви и взима само поредиците от букви. \\p{L} означава буква от коя да е азбука, а флагът u е задължителен за него.",
+      "?? [] връща празен масив, ако няма нито една дума.",
+      "Цикълът спира на words.length - 1, защото последната дума няма следваща.",
+      "counts.get(next) ?? 0 започва броенето от нула за нова двойка.",
+      "nextWord подрежда двойките по брой, от най-големия, и връща думата от първата. При непозната дума връща null."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега създай try.ts, за да видиш модела отвътре."
+    },
+    {
+     "type": "code",
+     "text": "import { buildModel, nextWord } from \"./bigram.ts\";\nconst text = \"аз обичам кафе. аз обичам чай. аз пия чай. ти обичаш кафе.\";\nconst model = buildModel(text);\nconsole.log(model.get(\"аз\"));\nconsole.log(nextWord(model, \"аз\"));\nconsole.log(nextWord(model, \"кафе\"));\nconsole.log(nextWord(model, \"мляко\"));"
+    },
+    {
+     "type": "code",
+     "text": "> node try.ts\nMap(2) { 'обичам' => 2, 'пия' => 1 }\nобичам\nаз\nnull"
+    },
+    {
+     "type": "text",
+     "text": "След „аз“ два пъти идва „обичам“ и веднъж „пия“. След „кафе“ излиза „аз“, защото махаме точките и моделът не знае къде свършва изречението.\nОпит: добави в текста още два пъти „аз пия вода.“ и пусни пак. Коя дума печели сега и защо? После върни стария текст."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: сървър и тестове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай server.ts. Той приема адрес от вида /next?word=аз и връща JSON."
+    },
+    {
+     "type": "code",
+     "text": "import { createServer } from \"node:http\";\nimport { buildModel, nextWord } from \"./bigram.ts\";\nconst model = buildModel(\"аз обичам кафе. аз обичам чай. аз пия чай. ти обичаш кафе.\");\nconst server = createServer((req, res) => {\n  const url = new URL(req.url ?? \"/\", \"http://localhost\");\n  const word = url.searchParams.get(\"word\");\n  res.setHeader(\"Content-Type\", \"application/json; charset=utf-8\");\n  if (url.pathname !== \"/next\") {\n    res.statusCode = 404;\n    res.end(JSON.stringify({ error: \"няма такъв адрес\" }));\n  } else if (!word || word.length > 30) {\n    res.statusCode = 400;\n    res.end(JSON.stringify({ error: \"дай word до 30 знака\" }));\n  } else {\n    res.end(JSON.stringify({ word, next: nextWord(model, word) }));\n  }\n});\nserver.listen(3000, () => console.log(\"http://localhost:3000\"));"
+    },
+    {
+     "type": "text",
+     "text": "new URL разделя адреса на път и параметри. Вторият аргумент е нужен, защото req.url съдържа само пътя.\nПри грешен път връщаме 404. При липсваща или твърде дълга дума връщаме 400, тоест заявката е грешна. Само проверен вход стига до модела.\nПусни node server.ts и отвори адресите в браузъра."
+    },
+    {
+     "type": "code",
+     "text": "http://localhost:3000/next?word=аз\n{\"word\":\"аз\",\"next\":\"обичам\"}\n\nhttp://localhost:3000/next\n{\"error\":\"дай word до 30 знака\"}\n\nhttp://localhost:3000/abc\n{\"error\":\"няма такъв адрес\"}"
+    },
+    {
+     "type": "text",
+     "text": "Спри сървъра с Ctrl+C. Създай bigram.test.ts. Текстът в теста е кратък, за да смяташ броенията наум: след „а“ идва два пъти „б“ и веднъж „в“."
+    },
+    {
+     "type": "code",
+     "text": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { buildModel, nextWord } from \"./bigram.ts\";\nconst model = buildModel(\"а б а б а в\");\ntest(\"връща най-честата следваща дума\", () => {\n  assert.equal(nextWord(model, \"а\"), \"б\");\n});\ntest(\"непозната дума дава null\", () => {\n  assert.equal(nextWord(model, \"г\"), null);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Изпълни node --test bigram.test.ts. В края на изхода търси pass 2 и fail 0.\nОпит: смени очакваното \"б\" на \"в\". Прочети кое е actual (полученото) и кое expected (очакваното). После върни теста."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: няколко предложения вместо едно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клавиатурата обикновено предлага повече от една дума. Направи услугата да приема и параметър k: колко предложения да върне. Първо опитай без да гледаш решението.\nИзисквания:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Нова функция topWords(model, word, k) в bigram.ts, която връща масив от най-много k думи.",
+      "При непозната дума връща празен масив.",
+      "Сървърът приема k от 1 до 5. Ако k липсва, е 1. Друга стойност дава 400.",
+      "Нов тест за функцията."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави в края на bigram.ts:"
+    },
+    {
+     "type": "code",
+     "text": "export function topWords(model: Model, word: string, k: number): string[] {\n  const counts = model.get(word.toLowerCase());\n  if (!counts) return [];\n  return [...counts]\n    .sort((a, b) => b[1] - a[1])\n    .slice(0, k)\n    .map(([next]) => next);\n}"
+    },
+    {
+     "type": "text",
+     "text": "slice(0, k) взима първите k двойки. Ако са по-малко, взима колкото има, без грешка. map оставя само думите и маха броя.\nВ server.ts смени nextWord с topWords в import реда. После замени частта от else if до края на else:"
+    },
+    {
+     "type": "code",
+     "text": "  const k = Number(url.searchParams.get(\"k\") ?? \"1\"); // до реда с word\n\n  // вместо старите два клона:\n  } else if (!word || word.length > 30 || !Number.isInteger(k) || k < 1 || k > 5) {\n    res.statusCode = 400;\n    res.end(JSON.stringify({ error: \"невалидни word или k\" }));\n  } else {\n    res.end(JSON.stringify({ word, next: topWords(model, word, k) }));\n  }"
+    },
+    {
+     "type": "text",
+     "text": "Параметрите от адреса винаги са текст, затова ги превръщаме с Number. За abc се получава NaN и Number.isInteger го отхвърля.\nВ теста добави topWords към import реда и този тест:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"връща до k думи по честота\", () => {\n  assert.deepEqual(topWords(model, \"а\", 2), [\"б\", \"в\"]);\n  assert.deepEqual(topWords(model, \"г\", 2), []);\n});"
+    },
+    {
+     "type": "code",
+     "text": "http://localhost:3000/next?word=аз&k=2\n{\"word\":\"аз\",\"next\":[\"обичам\",\"пия\"]}\n\nhttp://localhost:3000/next?word=аз&k=100\n{\"error\":\"невалидни word или k\"}"
+    },
+    {
+     "type": "text",
+     "text": "Рестартирай сървъра след промяната. Работещият процес още изпълнява стария код."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: import без разширението .ts, например from \"./bigram\". Node.js търси файла точно с това име."
+    },
+    {
+     "type": "code",
+     "text": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '...\\suggest\\bigram'\n\nОправяне: from \"./bigram.ts\""
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: внасяш тип като обикновена стойност. Node.js маха типовете, затова по време на изпълнение Model не съществува."
+    },
+    {
+     "type": "code",
+     "text": "import { Model, buildModel } from \"./bigram.ts\";\nSyntaxError: The requested module './bigram.ts' does not provide\nan export named 'Model'\n\nОправяне: import type { Model } from \"./bigram.ts\";"
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: сървърът вече работи в друг терминал и портът е зает."
+    },
+    {
+     "type": "code",
+     "text": "Error: listen EADDRINUSE: address already in use :::3000\n\nОправяне: спри стария сървър с Ctrl+C."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 4: сравняваш масиви с assert.equal. Два масива с еднакви елементи пак са два различни обекта."
+    },
+    {
+     "type": "code",
+     "text": "Values have same structure but are not reference-equal\n\nОправяне: assert.deepEqual(...)"
+    },
+    {
+     "type": "text",
+     "text": "Още нещо важно: node само маха типовете и не ги проверява. Ако напишеш nextWord(model, 5), редакторът ще подчертае грешката, но файлът пак ще тръгне. Тогава излиза TypeError: word.toLowerCase is not a function. Затова не пренебрегвай червените подчертавания."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо цикълът в buildModel стига до words.length - 1?",
+       "a": "Всяка стъпка чете words[i + 1]. Последната дума няма следваща."
+      },
+      {
+       "q": "Какво връща сървърът за /next?word=мляко&k=2?",
+       "a": "{\"word\":\"мляко\",\"next\":[]}. Заявката е валидна, но моделът не познава думата."
+      },
+      {
+       "q": "Защо проверяваме k, щом браузърът го пращаш ти?",
+       "a": "Всеки, който стига до сървъра, може да прати каквото поиска. Проверката трябва да е на сървъра."
+      },
+      {
+       "q": "Защо след „кафе“ моделът предлага „аз“?",
+       "a": "tokenize маха точките. Краят на едно изречение и началото на следващото стават двойка."
+      },
+      {
+       "q": "Каква е ползата от тестовете при добавянето на topWords?",
+       "a": "Старите тестове показват дали промяната е счупила нещо, а новият проверява новото поведение."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши в bigram.ts функция generate(model, start, n), която започва от start и добавя следващи думи с nextWord, докато станат общо n думи или nextWord върне null. Връща ги като един низ с интервали. Добави тест. Провери с текста от try.ts: generate(model, \"аз\", 4) трябва да върне „аз обичам кафе аз“."
+}

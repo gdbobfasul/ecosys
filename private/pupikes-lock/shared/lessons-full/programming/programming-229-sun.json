@@ -1,0 +1,257 @@
+{
+ "id": "programming-229-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: проверка на входа и липсващ запис",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Темата е нова: клубът дава настолни игри за вкъщи. Ще решиш седем малки задачи, от проверка на вход до заемане на игра от база. Всяка е в отделен файл, за да тръгва самостоятелно.\nРаботи в папка igri с активирана виртуална среда. Ако правиш нова среда, инсталирай пакетите:"
+    },
+    {
+     "type": "code",
+     "text": "pip install fastapi sqlalchemy pytest httpx"
+    },
+    {
+     "type": "text",
+     "text": "Първо чети условието и опитай. Подсказката е за момента, в който заседнеш. Решенията са на следващия екран. За всяка задача сравни своя изход с дадения, а не само кода. Различен код със същото поведение също е решение."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (t1.py). Направи схема GameIn с две полета: name с дължина от 2 до 50 знака и players от 1 до 12 включително. Опитай да създадеш игра с име X и 20 играчи. Отпечатай за всяка грешка кое поле е и какъв е типът ѝ.\nПодсказка: ValidationError има метод errors(), който връща списък от речници с ключове loc и type."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2 (t2.py). Заемането има начална и крайна дата: start и end. Схемата LoanIn трябва да отхвърля край преди начало. Еднакви дати са позволени. Отпечатай съобщението за грешка.\nПодсказка: проверка, която гледа две полета заедно, се прави с model_validator(mode=\"after\")."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3 (t3.py). Игрите са в речник GAMES в паметта. Направи GET /games/{game_id}, който връща играта или 404. Провери с TestClient номер 1, номер 9 и текст abc вместо номер. Помисли предварително какъв код ще даде третата заявка.\nПодсказка: типът int в параметъра сам проверява входа. За липсваща игра вдигни HTTPException."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Код",
+      "Кога се връща"
+     ],
+     "rows": [
+      [
+       "201",
+       "Създаден е нов запис"
+      ],
+      [
+       "204",
+       "Успех без съдържание в отговора"
+      ],
+      [
+       "401",
+       "Не е ясно кой пита"
+      ],
+      [
+       "403",
+       "Ясно е кой пита, но няма право"
+      ],
+      [
+       "404",
+       "Записът липсва"
+      ],
+      [
+       "409",
+       "Заявката се сблъсква със сегашното състояние"
+      ],
+      [
+       "422",
+       "Входът не минава проверката"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Пусни с python t1.py."
+    },
+    {
+     "type": "code",
+     "text": "from pydantic import BaseModel, Field, ValidationError\n\nclass GameIn(BaseModel):\n    name: str = Field(min_length=2, max_length=50)\n    players: int = Field(ge=1, le=12)\n\ntry:\n    GameIn(name=\"X\", players=20)\nexcept ValidationError as error:\n    for e in error.errors():\n        print(e[\"loc\"][0], \"->\", e[\"type\"])"
+    },
+    {
+     "type": "code",
+     "text": "name -> string_too_short\nplayers -> less_than_equal"
+    },
+    {
+     "type": "text",
+     "text": "ge значи по-голямо или равно, le значи по-малко или равно. Pydantic проверява всички полета и събира грешките заедно, затова виждаш два реда.\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "from datetime import date\nfrom pydantic import BaseModel, ValidationError, model_validator\n\nclass LoanIn(BaseModel):\n    start: date\n    end: date\n\n    @model_validator(mode=\"after\")\n    def check_order(self):\n        if self.end < self.start:\n            raise ValueError(\"Краят е преди началото\")\n        return self\n\ntry:\n    LoanIn(start=\"2027-01-10\", end=\"2027-01-05\")\nexcept ValidationError as error:\n    print(error.errors()[0][\"msg\"])"
+    },
+    {
+     "type": "code",
+     "text": "Value error, Краят е преди началото"
+    },
+    {
+     "type": "text",
+     "text": "mode=\"after\" пуска проверката, след като двете полета вече са станали дати. Методът връща self. Смени end на 2027-01-10 и пусни пак: програмата не отпечатва нищо, защото грешка няма.\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\n\napp = FastAPI()\nGAMES = {1: {\"name\": \"Шах\", \"players\": 2}}\n\n@app.get(\"/games/{game_id}\")\ndef get_game(game_id: int):\n    if game_id not in GAMES:\n        raise HTTPException(status_code=404, detail=\"Няма такава игра\")\n    return GAMES[game_id]\n\nclient = TestClient(app)\nprint(client.get(\"/games/1\").json())\nprint(client.get(\"/games/9\").status_code)\nprint(client.get(\"/games/abc\").status_code)"
+    },
+    {
+     "type": "code",
+     "text": "{'name': 'Шах', 'players': 2}\n404\n422"
+    },
+    {
+     "type": "text",
+     "text": "abc не може да стане int, затова FastAPI отговаря с 422, без да изпълни функцията."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: повторения, роли, тестове и база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4 (t4.py). Направи POST /games, който приема name и връща 201. Ако игра с такова име вече има, върни 409. Главните и малките букви не правят разлика: Домино и ДОМИНО са една игра. Провери, като изпратиш двете една след друга.\nПодсказка: пази имената в множество, преобразувани с casefold()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5 (t5.py). Направи DELETE /games/{game_id}. Само администратор може да трие. Ролята идва в header X-Role. Без header върни 401, с друга роля 403, за липсваща игра 404, при успех 204.\nТова е учебно опростяване: всеки може да напише какъвто header поиска. В истинския проект ролята идва от проверения потребител.\nПодсказка: отдели проверката в функция require_admin и я закачи с dependencies=[Depends(require_admin)]. Параметърът x_role: str | None = Header(default=None) чете X-Role."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 (test_t5.py). Напиши един тест, който проверява трите случая от задача 5: без роля, member и admin. Тестът трябва да гледа и дали играта наистина е изтрита или е останала.\nПодсказка: pytest.mark.parametrize пуска една функция с различни данни. Преди всяко пускане върни GAMES в начално състояние."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7 (t7.py). Сега с база. Модел Game с id, name и borrower, който може да е празен. POST /games/{game_id}/borrow приема member с поне 2 знака. Свободна игра се записва на този член. Заета игра връща 409, а липсваща връща 404. Опитай да заемеш една и съща игра два пъти.\nПодсказка: Mapped[str | None] прави колона, която приема празна стойност. За база в паметта ползвай sqlite:// и StaticPool, за да виждат всички сесии една и съща база."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Вход",
+       "text": "Схемата проверява полетата"
+      },
+      {
+       "title": "Права",
+       "text": "Може ли този потребител"
+      },
+      {
+       "title": "Състояние",
+       "text": "Има ли записа и свободен ли е"
+      },
+      {
+       "title": "Запис",
+       "text": "Промяна и commit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\napp = FastAPI()\nnames = set()\nclass GameIn(BaseModel):\n    name: str = Field(min_length=2)\n@app.post(\"/games\", status_code=201)\ndef add_game(data: GameIn):\n    key = data.name.casefold()\n    if key in names:\n        raise HTTPException(status_code=409, detail=\"Вече има такава игра\")\n    names.add(key)\n    return {\"name\": data.name}\nclient = TestClient(app)\nprint(client.post(\"/games\", json={\"name\": \"Домино\"}).status_code)\nprint(client.post(\"/games\", json={\"name\": \"ДОМИНО\"}).status_code)"
+    },
+    {
+     "type": "text",
+     "text": "Изходът е 201 и после 409. casefold() изравнява буквите, включително на кирилица.\nЗадача 5."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import Depends, FastAPI, Header, HTTPException\napp = FastAPI()\nGAMES = {1: \"Шах\"}\ndef require_admin(x_role: str | None = Header(default=None)):\n    if x_role is None:\n        raise HTTPException(status_code=401)\n    if x_role != \"admin\":\n        raise HTTPException(status_code=403)\n@app.delete(\"/games/{game_id}\", status_code=204,\n            dependencies=[Depends(require_admin)])\ndef delete_game(game_id: int):\n    if GAMES.pop(game_id, None) is None:\n        raise HTTPException(status_code=404)"
+    },
+    {
+     "type": "text",
+     "text": "Проверката за права се изпълнява преди тялото на функцията. Затова човек без права не разбира дали играта съществува.\nЗадача 6. Пусни с pytest -q test_t5.py. Очакваш 3 passed."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\nfrom fastapi.testclient import TestClient\nfrom t5 import GAMES, app\n\n@pytest.mark.parametrize(\"headers, expected\", [\n    ({}, 401),\n    ({\"X-Role\": \"member\"}, 403),\n    ({\"X-Role\": \"admin\"}, 204),\n])\ndef test_delete_roles(headers, expected):\n    GAMES.clear()\n    GAMES[1] = \"Шах\"\n    r = TestClient(app).delete(\"/games/1\", headers=headers)\n    assert r.status_code == expected\n    assert (1 in GAMES) == (expected != 204)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Двата блока са един файл t7.py, първо горният."
+    },
+    {
+     "type": "code",
+     "text": "from fastapi import FastAPI, HTTPException\nfrom fastapi.testclient import TestClient\nfrom pydantic import BaseModel, Field\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\nfrom sqlalchemy.pool import StaticPool\nclass Base(DeclarativeBase):\n    pass\nclass Game(Base):\n    __tablename__ = \"games\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str]\n    borrower: Mapped[str | None]\nengine = create_engine(\"sqlite://\", poolclass=StaticPool,\n                       connect_args={\"check_same_thread\": False})\nBase.metadata.create_all(engine)\nwith Session(engine) as db:\n    db.add(Game(id=1, name=\"Шах\"))\n    db.commit()"
+    },
+    {
+     "type": "code",
+     "text": "app = FastAPI()\nclass BorrowIn(BaseModel):\n    member: str = Field(min_length=2)\n@app.post(\"/games/{game_id}/borrow\")\ndef borrow(game_id: int, data: BorrowIn):\n    with Session(engine) as db:\n        game = db.get(Game, game_id)\n        if game is None:\n            raise HTTPException(status_code=404)\n        if game.borrower is not None:\n            raise HTTPException(status_code=409)\n        game.borrower = data.member\n        db.commit()\n        return {\"borrower\": data.member}\nclient = TestClient(app)\nfor member in [\"Алекс\", \"Мими\"]:\n    r = client.post(\"/games/1/borrow\", json={\"member\": member})\n    print(r.status_code)"
+    },
+    {
+     "type": "text",
+     "text": "Изходът е 200 и 409. Втората заявка вижда, че borrower вече не е празен. При много едновременни заявки две могат да минат проверката заедно. Тогава проверката и записът трябва да станат с една UPDATE заявка с условие borrower IS NULL."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо наум или на лист, после отвори отговора. Където се колебаеш, пусни кода и провери. Това е по-сигурно от паметта.\nМини и през собствения си Проект 5 със същите въпроси: кой endpoint няма проверка на входа, кой няма проверка на права и за кой няма тест за отказ. Тестовете само за успешния случай пропускат точно тези дупки."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя е разликата между 401 и 403?",
+       "a": "401: не е ясно кой пита. 403: ясно е кой пита, но няма право за това действие."
+      },
+      {
+       "q": "Кога ползваш model_validator вместо Field?",
+       "a": "Когато правилото зависи от повече от едно поле, например end да не е преди start. Field проверява едно поле."
+      },
+      {
+       "q": "Защо GET /games/abc дава 422, а /games/9 дава 404?",
+       "a": "abc не минава проверката за int и функцията не се изпълнява. 9 е валидно число, но такава игра няма."
+      },
+      {
+       "q": "Какъв код подхожда за опит да се заеме вече заета игра?",
+       "a": "409. Входът е верен, но се сблъсква със сегашното състояние на записа."
+      },
+      {
+       "q": "Какво печелиш с parametrize?",
+       "a": "Една тестова функция проверява няколко случая. Всеки се отчита отделно, така че се вижда кой точно пада."
+      },
+      {
+       "q": "Защо тестът за триене гледа и GAMES, а не само кода на отговора?",
+       "a": "Кодът може да е 403, а записът въпреки това да е изтрит от грешно подреден код. Проверката на данните хваща това."
+      },
+      {
+       "q": "Защо в задача 7 се ползва StaticPool?",
+       "a": "База sqlite:// живее в паметта на една връзка. StaticPool дава същата връзка на всички сесии, иначе те може да не виждат таблиците."
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Провери входа със схема.",
+      "Провери правата преди действието.",
+      "Провери дали записът съществува и в какво състояние е.",
+      "Напиши тест и за успеха, и за отказа."
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Към t7.py добави POST /games/{game_id}/return, който освобождава играта. Тялото е същото като при заемане. Връща 404 за липсваща игра, 409 ако играта е свободна и 403 ако я връща друг член, а не този, който я е взел. Провери с TestClient четирите случая: успех и трите отказа."
+}

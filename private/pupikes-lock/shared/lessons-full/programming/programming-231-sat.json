@@ -1,0 +1,293 @@
+{
+ "id": "programming-231-sat",
+ "slides": [
+  {
+   "title": "Три вида тестове и една малка услуга",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За следващите 25 минути ще направиш малка услуга, която познава следващата дума. Тя ползва биграми: брои коя дума след коя идва. После ще я провериш с три вида тестове и ще я пуснеш в Docker.\nНакратко: unit тестът проверява една функция. Интеграционният проверява дали две части работят заедно, тук моделът и HTTP сървърът. E2E тестът минава по целия път на вече пуснатата система, както би го направил клиент.\nВ нашата услуга няма екран, затова E2E тестът праща истинска HTTP заявка. В проект с frontend E2E тестът минава през браузъра."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Unit",
+       "text": "функцията predict, без мрежа"
+      },
+      {
+       "title": "Интеграционен",
+       "text": "сървър и модел в един процес"
+      },
+      {
+       "title": "E2E",
+       "text": "заявка към контейнера"
+      },
+      {
+       "title": "CI",
+       "text": "всичко това при всеки push"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова празна папка sledvasht и отвори терминал в нея. Трябват ти Python 3.12 или по-нов и пуснат Docker Desktop (или Docker Engine с Compose). Външни библиотеки не са нужни. Записвай всички файлове с кодиране UTF-8.\nОпит за начало: напиши двете команди. Всяка трябва да отговори с номер на версия."
+    },
+    {
+     "type": "code",
+     "text": "python --version\ndocker compose version"
+    }
+   ]
+  },
+  {
+   "title": "Моделът и първият unit тест",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо пишем логиката без никаква мрежа. Така се тества най-лесно. Създай файла model.py."
+    },
+    {
+     "type": "code",
+     "text": "def train(text):\n    words = text.lower().split()\n    model = {}\n    for first, second in zip(words, words[1:]):\n        counts = model.setdefault(first, {})\n        counts[second] = counts.get(second, 0) + 1\n    return model\n\n\ndef predict(model, word):\n    counts = model.get(word.lower())\n    if not counts:\n        return None\n    return max(counts, key=counts.get)"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "text.lower().split() прави текста на списък от малки думи.",
+      "zip(words, words[1:]) дава съседните двойки: първа и втора, втора и трета и т.н.",
+      "setdefault връща речника за думата first. Ако го няма, първо създава празен.",
+      "counts.get(second, 0) + 1 увеличава брояча, като започва от 0.",
+      "predict връща None за непозната дума.",
+      "max с key=counts.get избира думата с най-голям брой. При равенство взема първата добавена."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега създай test_unit.py и пусни командата под кода."
+    },
+    {
+     "type": "code",
+     "text": "import unittest\n\nfrom model import predict, train\n\n\nclass PredictTest(unittest.TestCase):\n    def test_most_frequent_word_wins(self):\n        model = train(\"а б а б а в\")\n        self.assertEqual(predict(model, \"а\"), \"б\")\n\n    def test_unknown_word_gives_none(self):\n        model = train(\"а б\")\n        self.assertIsNone(predict(model, \"я\"))"
+    },
+    {
+     "type": "code",
+     "text": "python -m unittest -v test_unit\n\ntest_most_frequent_word_wins (test_unit.PredictTest...) ... ok\ntest_unknown_word_gives_none (test_unit.PredictTest...) ... ok\n\nRan 2 tests in 0.001s\n\nOK"
+    },
+    {
+     "type": "text",
+     "text": "Изходът тук е леко съкратен, а времето при теб може да е друго. Опит: смени очакваното \"б\" с \"в\" и пусни пак. Ще видиш AssertionError: 'б' != 'в'. Първата стойност е това, което върна функцията, а втората е това, което чака тестът. Върни \"б\"."
+    }
+   ]
+  },
+  {
+   "title": "Сървърът и интеграционният тест",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега слагаме модела зад HTTP адрес. Създай server.py."
+    },
+    {
+     "type": "code",
+     "text": "import json\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom urllib.parse import parse_qs, urlparse\n\nfrom model import predict, train\n\nMODEL = train(\"котка пие мляко котка пие вода котка спи\")\n\n\nclass Handler(BaseHTTPRequestHandler):\n    def do_GET(self):\n        url = urlparse(self.path)\n        word = parse_qs(url.query).get(\"word\", [\"\"])[0]\n        if url.path != \"/next\" or not word:\n            self.send_error(404)\n            return\n        body = json.dumps({\"next\": predict(MODEL, word)}, ensure_ascii=False)\n        self.send_response(200)\n        self.send_header(\"Content-Type\", \"application/json; charset=utf-8\")\n        self.end_headers()\n        self.wfile.write(body.encode(\"utf-8\"))\n\n\nif __name__ == \"__main__\":\n    ThreadingHTTPServer((\"0.0.0.0\", 8000), Handler).serve_forever()"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "urlparse дели адреса на път (/next) и заявка (word=...).",
+      "parse_qs връща за всеки параметър списък, затова вземаме елемент [0].",
+      "Грешен път или липсваща дума дават 404.",
+      "ensure_ascii=False пази кирилицата четима в отговора.",
+      "0.0.0.0 значи: приемай връзки от всички мрежови интерфейси. В Docker това е задължително."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Интеграционният тест пуска сървъра в отделна нишка. Порт 0 значи „дай ми който и да е свободен порт“. Създай test_api.py."
+    },
+    {
+     "type": "code",
+     "text": "import json\nimport threading\nimport unittest\nfrom http.server import ThreadingHTTPServer\nfrom urllib.parse import quote\nfrom urllib.request import urlopen\n\nfrom server import Handler\n\n\nclass ApiTest(unittest.TestCase):\n    def setUp(self):\n        self.server = ThreadingHTTPServer((\"127.0.0.1\", 0), Handler)\n        threading.Thread(target=self.server.serve_forever).start()\n        self.base = f\"http://127.0.0.1:{self.server.server_port}\"\n\n    def tearDown(self):\n        self.server.shutdown()\n        self.server.server_close()\n\n    def test_next_word(self):\n        with urlopen(f\"{self.base}/next?word={quote('котка')}\") as r:\n            self.assertEqual(json.load(r), {\"next\": \"пие\"})"
+    },
+    {
+     "type": "text",
+     "text": "setUp се изпълнява преди всеки тест, а tearDown след него. quote кодира кирилицата, за да може да влезе в адрес. Пусни python -m unittest -v test_unit test_api. Накрая трябва да пише Ran 3 tests и OK. Редът с GET и 200 по средата е дневникът на сървъра, не е грешка."
+    }
+   ]
+  },
+  {
+   "title": "Docker Compose и E2E тест",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остават три файла. Първо test_e2e.py. Той не пуска сървър, а търси вече пуснат на адреса от BASE_URL."
+    },
+    {
+     "type": "code",
+     "text": "import json\nimport os\nimport unittest\nfrom urllib.parse import quote\nfrom urllib.request import urlopen\n\nBASE = os.environ.get(\"BASE_URL\", \"http://localhost:8000\")\n\n\nclass E2ETest(unittest.TestCase):\n    def test_user_gets_next_word(self):\n        url = f\"{BASE}/next?word={quote('Котка')}\"\n        with urlopen(url, timeout=5) as r:\n            self.assertEqual(json.load(r)[\"next\"], \"пие\")"
+    },
+    {
+     "type": "text",
+     "text": "После файлът Dockerfile (без разширение): взема образ с Python, копира кода в /app и пуска сървъра."
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY *.py ./\nCMD [\"python\", \"server.py\"]"
+    },
+    {
+     "type": "text",
+     "text": "Накрая compose.yaml. Отстъпите са с интервали, не с табулации."
+    },
+    {
+     "type": "code",
+     "text": "services:\n  app:\n    build: .\n    ports:\n      - \"8000:8000\"\n    healthcheck:\n      test: [\"CMD\", \"python\", \"-c\", \"import urllib.request as u; u.urlopen('http://localhost:8000/next?word=a')\"]\n      interval: 2s\n      timeout: 3s\n      retries: 10\n  e2e:\n    build: .\n    command: python -m unittest -v test_e2e\n    environment:\n      BASE_URL: http://app:8000\n    depends_on:\n      app:\n        condition: service_healthy\n    profiles: [\"test\"]"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "healthcheck пита услугата дали вече отговаря. Стартиран контейнер още не значи работещ сървър.",
+      "e2e тръгва чак когато app е healthy.",
+      "В мрежата на Compose името на услугата е и адрес: http://app:8000.",
+      "profiles пази e2e да не тръгва при обикновен up."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d --build\ndocker compose run --rm --build e2e"
+    },
+    {
+     "type": "text",
+     "text": "Първият път свалянето на образа отнема повече време. Накрая на втората команда трябва да видиш Ran 1 test и OK. Отвори в браузъра http://localhost:8000/next?word=котка и ще видиш {\"next\": \"пие\"}.\nОпит: пробвай с word=спи. Отговорът е {\"next\": null}, защото след „спи“ в текста няма дума."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: адрес /options",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача: добави адрес /options?word=котка, който връща всички възможни следващи думи с броя им. Очакван отговор:"
+    },
+    {
+     "type": "code",
+     "text": "{\"options\": {\"пие\": 2, \"спи\": 1}}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Напиши функция options(model, word) в model.py. За непозната дума тя връща празен речник.",
+      "Напиши unit тест и интеграционен тест.",
+      "Добави пътя в server.py.",
+      "Опитай 8 минути, преди да погледнеш решението отдолу."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение. В края на model.py добави:"
+    },
+    {
+     "type": "code",
+     "text": "def options(model, word):\n    return model.get(word.lower(), {})"
+    },
+    {
+     "type": "text",
+     "text": "В server.py смени реда за импорт и началото на do_GET. Редовете от send_response надолу остават същите."
+    },
+    {
+     "type": "code",
+     "text": "from model import options, predict, train\n\n    def do_GET(self):\n        url = urlparse(self.path)\n        word = parse_qs(url.query).get(\"word\", [\"\"])[0]\n        if word and url.path == \"/next\":\n            data = {\"next\": predict(MODEL, word)}\n        elif word and url.path == \"/options\":\n            data = {\"options\": options(MODEL, word)}\n        else:\n            self.send_error(404)\n            return\n        body = json.dumps(data, ensure_ascii=False)"
+    },
+    {
+     "type": "text",
+     "text": "В test_unit.py смени импорта на from model import options, predict, train и добави първия метод в класа. Втория метод добави в класа в test_api.py."
+    },
+    {
+     "type": "code",
+     "text": "    def test_options_are_counted(self):\n        model = train(\"а б а б а в\")\n        self.assertEqual(options(model, \"а\"), {\"б\": 2, \"в\": 1})\n\n    def test_options(self):\n        with urlopen(f\"{self.base}/options?word={quote('котка')}\") as r:\n            data = json.load(r)\n        self.assertEqual(data, {\"options\": {\"пие\": 2, \"спи\": 1}})"
+    },
+    {
+     "type": "text",
+     "text": "Пусни python -m unittest -v test_unit test_api. Сега тестовете са 5. После docker compose up -d --build и отвори новия адрес. Без --build контейнерът ще работи със стария код и ще получиш 404."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Опит с нарочна грешка: в последния ред на server.py смени 0.0.0.0 с 127.0.0.1. Пусни отново двете команди с docker compose. E2E тестът пада с този ред:"
+    },
+    {
+     "type": "code",
+     "text": "urllib.error.URLError: <urlopen error [Errno 111] Connection refused>"
+    },
+    {
+     "type": "text",
+     "text": "Healthcheck минава, защото пита отвътре, от същия контейнер. E2E идва от друг контейнер, а сървърът слуша само за себе си. Върни 0.0.0.0 и пусни командите пак."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Оправяне"
+     ],
+     "rows": [
+      [
+       "port is already allocated",
+       "порт 8000 е зает от друг контейнер",
+       "спри го или ползвай \"8001:8000\""
+      ],
+      [
+       "Connection refused в e2e",
+       "грешен адрес в BASE_URL или сървър на 127.0.0.1",
+       "http://app:8000 и 0.0.0.0"
+      ],
+      [
+       "ModuleNotFoundError: No module named 'model'",
+       "командата е пусната от друга папка",
+       "влез в sledvasht"
+      ],
+      [
+       "старо поведение след промяна",
+       "образът не е построен наново",
+       "добави --build"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Когато нещо не е ясно, първо виж дневника с docker compose logs app. Когато приключиш, спри всичко с docker compose down."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо test_unit не пуска сървър?",
+       "a": "Проверява само функциите. Така е бърз, а при грешка знаеш, че проблемът е в логиката."
+      },
+      {
+       "q": "Какво прави порт 0 в test_api?",
+       "a": "Системата избира свободен порт. Тестът не се сблъсква с услугата на порт 8000."
+      },
+      {
+       "q": "Защо e2e ползва http://app:8000, а не localhost?",
+       "a": "Вътре в контейнера localhost е самият контейнер. Услугата app се намира по името си."
+      },
+      {
+       "q": "Защо depends_on има condition: service_healthy?",
+       "a": "Така тестът чака сървърът наистина да отговаря, а не само контейнерът да е стартиран."
+      },
+      {
+       "q": "Промени кода, а отговорът е старият. Коя е първата проверка?",
+       "a": "Дали образът е построен наново с --build."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Сложи папката sledvasht в хранилище в GitHub. Добави .github/workflows/ci.yml, който при всеки push взема кода (actions/checkout@v4), слага Python 3.12 (actions/setup-python@v5) и изпълнява по ред: python -m unittest -v test_unit test_api, docker compose up -d --build, docker compose run --rm --build e2e. Напиши README.md с тези команди. Целта е зелен CI."
+}

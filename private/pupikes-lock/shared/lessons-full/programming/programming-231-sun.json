@@ -1,0 +1,218 @@
+{
+ "id": "programming-231-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: функции, файлове и първи образ",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш 25 минути. За всяка задача направи отделна папка, за да не се смесват тестовете. Първо опитай, после отвори следващия екран с решенията. Тестовете се пускат с python -m unittest -v от папката на задачата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Отстъпка в магазин\nСъздай discount.py с кода отдолу. Напиши test_discount.py, който проверява 0%, 25%, 100% и невалиден процент 120."
+    },
+    {
+     "type": "code",
+     "text": "def discounted(price, percent):\n    if not 0 <= percent <= 100:\n        raise ValueError(\"percent must be 0..100\")\n    return price * (100 - percent) / 100"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: за очаквана грешка има with self.assertRaises(ValueError).\nЗадача 2. Бъг в средната стойност\nФайлът stats.py съдържа кода отдолу. За празен списък искаме резултат 0. Първо напиши тест, който пада, после оправи функцията."
+    },
+    {
+     "type": "code",
+     "text": "def average(numbers):\n    return sum(numbers) / len(numbers)"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: провери какво връща len за празен списък.\nЗадача 3. Поздрав от контейнер\nНапиши hello.py, който поздравява по име от променливата на средата NAME. Ако тя липсва, поздравява „свят“. Направи Dockerfile и пусни образа по двата начина.\nПодсказка: os.environ.get приема стойност по подразбиране. Променлива се подава с docker run -e.\nЗадача 4. Бележки във файл\nНапиши save(path, notes) и load(path), които пазят списък в JSON файл. Ако файлът липсва, load връща []. Тествай ги заедно с истински файл.\nПодсказка: tempfile.TemporaryDirectory дава временна папка, която после се изтрива."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Файлът test_discount.py:"
+    },
+    {
+     "type": "code",
+     "text": "import unittest\n\nfrom discount import discounted\n\n\nclass DiscountTest(unittest.TestCase):\n    def test_limits(self):\n        self.assertEqual(discounted(80, 0), 80)\n        self.assertEqual(discounted(80, 25), 60)\n        self.assertEqual(discounted(80, 100), 0)\n\n    def test_invalid_percent(self):\n        with self.assertRaises(ValueError):\n            discounted(80, 120)"
+    },
+    {
+     "type": "text",
+     "text": "Изходът завършва с Ran 2 tests и OK. Проверяваме краищата 0 и 100, защото там грешките в сравненията се виждат. assertRaises минава само ако кодът в блока хвърли точно такава грешка.\nРешение 2. Първо тестът, в test_stats.py:"
+    },
+    {
+     "type": "code",
+     "text": "import unittest\n\nfrom stats import average\n\n\nclass AverageTest(unittest.TestCase):\n    def test_numbers(self):\n        self.assertEqual(average([2, 4, 6]), 4)\n\n    def test_empty_list(self):\n        self.assertEqual(average([]), 0)"
+    },
+    {
+     "type": "text",
+     "text": "Преди поправката виждаш ZeroDivisionError: division by zero и FAILED (errors=1). После в stats.py добави проверка и пусни пак. Вече излиза OK."
+    },
+    {
+     "type": "code",
+     "text": "def average(numbers):\n    if not numbers:\n        return 0\n    return sum(numbers) / len(numbers)"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Първо hello.py, после Dockerfile, накрая командите и изходът."
+    },
+    {
+     "type": "code",
+     "text": "import os\n\nname = os.environ.get(\"NAME\", \"свят\")\nprint(f\"Здравей, {name}!\")"
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY hello.py .\nCMD [\"python\", \"hello.py\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t hello .\ndocker run --rm hello\n  Здравей, свят!\ndocker run --rm -e NAME=Клуб hello\n  Здравей, Клуб!"
+    },
+    {
+     "type": "text",
+     "text": "Образът е един и същ. Поведението се сменя отвън с променливата. --rm изтрива контейнера, след като приключи.\nРешение 4. notes.py и test_notes.py:"
+    },
+    {
+     "type": "code",
+     "text": "import json\nfrom pathlib import Path\n\n\ndef save(path, notes):\n    text = json.dumps(notes, ensure_ascii=False)\n    Path(path).write_text(text, encoding=\"utf-8\")\n\n\ndef load(path):\n    file = Path(path)\n    if not file.exists():\n        return []\n    return json.loads(file.read_text(encoding=\"utf-8\"))"
+    },
+    {
+     "type": "code",
+     "text": "import tempfile\nimport unittest\nfrom pathlib import Path\n\nfrom notes import load, save\n\n\nclass NotesTest(unittest.TestCase):\n    def test_save_then_load(self):\n        with tempfile.TemporaryDirectory() as folder:\n            path = Path(folder) / \"notes.json\"\n            self.assertEqual(load(path), [])\n            save(path, [\"мляко\", \"хляб\"])\n            self.assertEqual(load(path), [\"мляко\", \"хляб\"])"
+    },
+    {
+     "type": "text",
+     "text": "Това е интеграционен тест: проверява кода заедно с файловата система. Временната папка пази истинските ти файлове."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: траен запис, заместител и CI",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Брояч, който помни\nСкриптът visits.py брои колко пъти е пуснат и пази числото в /data/visits.txt. Пусни го с Docker Compose така, че броят да не се губи, когато контейнерът се изтрие. Накрая нулирай брояча.\nПодсказка: трябва ти именуван volume, вързан към /data. Виж какво прави опцията -v при docker compose down.\nЗадача 6. Съвет за яке без интернет\nФункцията advice(city, get_temp) взема температура чрез подадената функция get_temp. Под 10 градуса връща „Вземи яке“, иначе „Без яке“. Ако get_temp хвърли OSError (мрежата не работи), връща „Няма данни“. Тествай трите случая, без да правиш истинска заявка.\nПодсказка: в теста подай твоя функция вместо истинската. За постоянна стойност стига lambda.\nЗадача 7. CI в две стъпки\nВземи папката от задача 1. Направи workflow с две задачи (jobs): test пуска тестовете, а image строи Docker образ и пуска тестовете в него. image трябва да тръгва само ако test е минала.\nПодсказка: ключът се казва needs. Всяка задача върви на отделна машина, затова и двете започват с checkout."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "push",
+       "text": "изпращаш кода"
+      },
+      {
+       "title": "test",
+       "text": "тестовете на машината в GitHub"
+      },
+      {
+       "title": "image",
+       "text": "строи образа и тества в него"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит за задача 7, след като я направиш: развали нарочно един assert, направи push и виж, че image е пропусната (skipped). После върни верния ред."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Три файла: visits.py, Dockerfile и compose.yaml."
+    },
+    {
+     "type": "code",
+     "text": "from pathlib import Path\n\nfile = Path(\"/data/visits.txt\")\ncount = int(file.read_text()) if file.exists() else 0\ncount += 1\nfile.write_text(str(count))\nprint(f\"Пускане номер {count}\")"
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY visits.py .\nCMD [\"python\", \"visits.py\"]"
+    },
+    {
+     "type": "code",
+     "text": "services:\n  counter:\n    build: .\n    volumes:\n      - visits:/data\nvolumes:\n  visits:"
+    },
+    {
+     "type": "code",
+     "text": "docker compose run --rm --build counter\n  Пускане номер 1\ndocker compose run --rm counter\n  Пускане номер 2\ndocker compose down\ndocker compose run --rm counter\n  Пускане номер 3\ndocker compose down -v"
+    },
+    {
+     "type": "text",
+     "text": "Volume живее отделно от контейнера. Обикновеният down го пази, а down -v го изтрива заедно с данните. Затова внимавай с -v в истински проект.\nРешение 6. advice.py и test_advice.py:"
+    },
+    {
+     "type": "code",
+     "text": "def advice(city, get_temp):\n    try:\n        temp = get_temp(city)\n    except OSError:\n        return \"Няма данни\"\n    return \"Вземи яке\" if temp < 10 else \"Без яке\""
+    },
+    {
+     "type": "code",
+     "text": "import unittest\n\nfrom advice import advice\n\n\ndef broken(city):\n    raise OSError(\"no network\")\n\n\nclass AdviceTest(unittest.TestCase):\n    def test_cold(self):\n        self.assertEqual(advice(\"Ош\", lambda city: 3), \"Вземи яке\")\n\n    def test_warm(self):\n        self.assertEqual(advice(\"Ош\", lambda city: 10), \"Без яке\")\n\n    def test_no_network(self):\n        self.assertEqual(advice(\"Ош\", broken), \"Няма данни\")"
+    },
+    {
+     "type": "text",
+     "text": "Заместителят прави теста бърз и с един и същ резултат всеки път. Стойността 10 е точно на границата.\nРешение 7. В папката добави Dockerfile и .github/workflows/ci.yml."
+    },
+    {
+     "type": "code",
+     "text": "FROM python:3.12-slim\nWORKDIR /app\nCOPY *.py ./\nCMD [\"python\", \"-m\", \"unittest\", \"-v\"]"
+    },
+    {
+     "type": "code",
+     "text": "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: python -m unittest -v\n  image:\n    needs: test\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build -t shop .\n      - run: docker run --rm shop"
+    }
+   ]
+  },
+  {
+   "title": "Преговор на тестове, Docker и CI",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата с тази тема и я пусни още веднъж."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво отличава unit тест от интеграционен?",
+       "a": "Unit тестът проверява една малка част отделно. Интеграционният проверява части заедно, например код и файл."
+      },
+      {
+       "q": "Защо първо пишем тест, който пада, когато оправяме бъг?",
+       "a": "Така виждаш, че тестът хваща грешката. След поправката минаването му доказва, че този случай работи."
+      },
+      {
+       "q": "Каква е разликата между образ и контейнер?",
+       "a": "Образът е шаблонът с кода и средата. Контейнерът е пуснато копие на този шаблон."
+      },
+      {
+       "q": "Кога данните остават след изтриване на контейнера?",
+       "a": "Когато са записани във volume или в папка от компютъра, вързана към контейнера."
+      },
+      {
+       "q": "Защо в задача 6 не правим истинска заявка?",
+       "a": "Тестът не бива да зависи от мрежата и от времето навън. Заместителят дава предвидим резултат."
+      },
+      {
+       "q": "Какво прави needs: test?",
+       "a": "Задачата чака test да приключи успешно. Ако test падне, тя се пропуска."
+      },
+      {
+       "q": "Как подаваш настройка на контейнер, без да строиш образа наново?",
+       "a": "С променлива на средата: -e при docker run или environment в compose.yaml."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В папката от задача 4 направи load да връща [], когато файлът съществува, но не съдържа валиден JSON. Първо напиши тест, който записва в notes.json текста „{счупено“ и очаква []. Пусни го и виж json.decoder.JSONDecodeError. После хвани json.JSONDecodeError в load и пусни всички тестове, докато излезе OK."
+}

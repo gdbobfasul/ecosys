@@ -1,0 +1,210 @@
+{
+ "id": "programming-230-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: навигация, подредба и форми",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Темата са турнири в клуба. Направи нов проект. Ако Vite сам пусне сървъра, спри го с Ctrl+C и продължи."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest turniri -- --template react\ncd turniri\nnpm install\nnpm install react-router\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Замени src/main.jsx с кода долу и създай празен файл src/app.css. Тези два файла остават за всички задачи. Във всяка задача с интерфейс пишеш нов App.jsx."
+    },
+    {
+     "type": "code",
+     "text": "import { createRoot } from 'react-dom/client';\nimport { BrowserRouter } from 'react-router';\nimport App from './App.jsx';\nimport './app.css';\n\ncreateRoot(document.getElementById('root')).render(\n  <BrowserRouter>\n    <App />\n  </BrowserRouter>\n);"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Меню и липсваща страница. Направи страници „Начало“ (/) и „Правила“ (/rules) с меню. Връзката към текущата страница е удебелена. Всеки друг адрес показва „Няма такава страница“.\nПодсказка: NavLink сам добавя клас active. Маршрутът с path=\"*\" хваща останалото.\n\nЗадача 2. Карти за всякакъв екран. Покажи шест турнира като карти. Колоните да са толкова, колкото се побират, с ширина поне 220 пиксела, без нито един @media.\nПодсказка: grid-template-columns с repeat, auto-fill и minmax.\n\nЗадача 3. Проверка на отбор. Напиши функция validateTeam({ name, players }), която връща обект с грешки. Името е поне 3 знака без крайните интервали. Играчите са цяло число от 2 до 5. Без грешки връща празен обект.\nПодсказка: започни с const errors = {} и добавяй свойства. Пробвай я с node.\n\nЗадача 4. Форма с грешки до полетата. С функцията от задача 3 направи форма. Всяка грешка стои до своето поле. При успех пише „Отборът … е записан“.\nПодсказка: дръж двете стойности в един обект и дай на всяко поле атрибут name."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1, целият App.jsx:"
+    },
+    {
+     "type": "code",
+     "text": "import { NavLink, Routes, Route } from 'react-router';\n\nexport default function App() {\n  return (\n    <>\n      <nav>\n        <NavLink to=\"/\" end>Начало</NavLink>{' | '}\n        <NavLink to=\"/rules\">Правила</NavLink>\n      </nav>\n      <Routes>\n        <Route path=\"/\" element={<h1>Турнири</h1>} />\n        <Route path=\"/rules\" element={<h1>Правила</h1>} />\n        <Route path=\"*\" element={<h1>Няма такава страница</h1>} />\n      </Routes>\n    </>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Добави в app.css реда a.active { font-weight: bold; }. NavLink знае кой адрес е отворен. end значи, че връзката към / е активна само при точно съвпадение. Пробвай адрес /abc.\nРешение 2, App.jsx и добавка към app.css:"
+    },
+    {
+     "type": "code",
+     "text": "const names = ['Блиц', 'Рапид', 'Класика', 'Двойки', 'Юноши', 'Финал'];\n\nexport default function App() {\n  return (\n    <div className=\"grid\">\n      {names.map((name) => (\n        <div className=\"card\" key={name}>{name}</div>\n      ))}\n    </div>\n  );\n}"
+    },
+    {
+     "type": "code",
+     "text": ".grid {\n  display: grid;\n  gap: 12px;\n  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));\n}\n.card { border: 1px solid #ccc; padding: 12px; }"
+    },
+    {
+     "type": "text",
+     "text": "auto-fill слага колкото колони се побират, а 1fr разделя остатъка по равно. min(220px, 100%) пази от хоризонтално превъртане на много тесен екран. Разшири и стесни прозореца.\nРешение 3, файл validate.mjs в папката на проекта:"
+    },
+    {
+     "type": "code",
+     "text": "export function validateTeam({ name, players }) {\n  const errors = {};\n  if (name.trim().length < 3) errors.name = 'Името е поне 3 знака';\n  const count = Number(players);\n  if (!Number.isInteger(count) || count < 2 || count > 5) {\n    errors.players = 'Играчите са от 2 до 5';\n  }\n  return errors;\n}\nconsole.log(validateTeam({ name: 'Пешки', players: '3' }));\nconsole.log(validateTeam({ name: '  a ', players: '9' }));"
+    },
+    {
+     "type": "code",
+     "text": "> node validate.mjs\n{}\n{ name: 'Името е поне 3 знака', players: 'Играчите са от 2 до 5' }"
+    },
+    {
+     "type": "text",
+     "text": "Функцията не знае нищо за React, затова се проверява лесно. Празното поле за играчи дава 0 и пада под долната граница.\nРешение 4: копирай само функцията (без двата console.log) в src/validate.js. После напиши App.jsx от двете части."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport { validateTeam } from './validate.js';\n\nexport default function App() {\n  const [form, setForm] = useState({ name: '', players: '' });\n  const [errors, setErrors] = useState({});\n  const [done, setDone] = useState('');\n  function handleChange(e) {\n    setForm({ ...form, [e.target.name]: e.target.value });\n    setDone('');\n  }\n  function handleSubmit(e) {\n    e.preventDefault();\n    const found = validateTeam(form);\n    setErrors(found);\n    const ok = Object.keys(found).length === 0;\n    setDone(ok ? `Отборът ${form.name.trim()} е записан` : '');\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <form onSubmit={handleSubmit} noValidate>\n      <p><input name=\"name\" placeholder=\"Име на отбора\"\n        value={form.name} onChange={handleChange} /> {errors.name}</p>\n      <p><input name=\"players\" placeholder=\"Брой играчи\"\n        value={form.players} onChange={handleChange} /> {errors.players}</p>\n      <button>Запиши</button>\n      <p>{done}</p>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "[e.target.name] избира кое свойство да се смени, така че една функция обслужва и двете полета. Spread (...form) запазва другото."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: адреси, заявки и вход",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Страница за един турнир. Адресът /t/1 показва името на турнир с номер 1. Докато чакаш, пише „Зареждане…“. За несъществуващ номер, например /t/99, излиза „Няма такъв турнир“. Данните идват от функция с Promise и setTimeout.\nПодсказка: маршрут /t/:id и useParams. id трябва да е в зависимостите на useEffect, иначе при смяна на адреса остава старото име.\n\nЗадача 6. Една функция за всички заявки. Напиши request(url, options, fetchFn = fetch). Тя връща JSON при успех. При статус 401 хвърля „Влез отново“, при друг неуспешен статус „Грешка“ и номера, а при липса на връзка „Няма връзка със сървъра“. Провери я без сървър.\nПодсказка: fetch отхвърля Promise при мрежов проблем, но не и при статус 500. За проверката подай своя функция, която връща new Response(...).\n\nЗадача 7. Връщане след вход. Човек без вход отваря /my и попада на /login. След натискане на „Влез“ трябва да се озове пак на /my, а не в началото.\nПодсказка: Navigate приема state. Страницата за вход го чете с useLocation."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "/my",
+       "text": "Няма потребител"
+      },
+      {
+       "title": "/login",
+       "text": "state пази from: /my"
+      },
+      {
+       "title": "Влез",
+       "text": "Задава се потребител"
+      },
+      {
+       "title": "/my",
+       "text": "navigate(from)"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опитай всяка задача поне няколко минути, преди да продължиш. Ако заседнеш, отвори конзолата с F12 и прочети първата червена грешка. Тя често сочи файла и реда."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5, App.jsx от две части:"
+    },
+    {
+     "type": "code",
+     "text": "import { useEffect, useState } from 'react';\nimport { Link, Routes, Route, useParams } from 'react-router';\n\nconst data = { 1: 'Блиц турнир', 2: 'Турнир за начинаещи' };\nconst getTournament = (id) => new Promise((resolve, reject) => setTimeout(\n  () => data[id] ? resolve(data[id]) : reject(new Error('Няма такъв турнир')),\n  600));\n\nfunction Details() {\n  const { id } = useParams();\n  const [result, setResult] = useState(null);\n  useEffect(() => {\n    let ignore = false;\n    setResult(null);\n    getTournament(id)\n      .then((title) => !ignore && setResult({ title }))\n      .catch((err) => !ignore && setResult({ error: err.message }));\n    return () => { ignore = true; };\n  }, [id]);\n  if (!result) return <p>Зареждане…</p>;\n  return <h1>{result.error ?? result.title}</h1>;\n}"
+    },
+    {
+     "type": "code",
+     "text": "export default function App() {\n  return (\n    <>\n      <nav>\n        <Link to=\"/t/1\">Първи</Link> <Link to=\"/t/2\">Втори</Link>{' '}\n        <Link to=\"/t/99\">Липсващ</Link>\n      </nav>\n      <Routes>\n        <Route path=\"/\" element={<p>Избери турнир</p>} />\n        <Route path=\"/t/:id\" element={<Details />} />\n      </Routes>\n    </>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "useParams дава частта от адреса като низ. result е null по време на чакане, после съдържа title или error. Операторът ?? взема грешката, ако има такава, иначе името. Щракай бързо между връзките: ignore не позволява стар отговор да замени новия.\nРешение 6, файл request.mjs:"
+    },
+    {
+     "type": "code",
+     "text": "export async function request(url, options, fetchFn = fetch) {\n  let res;\n  try {\n    res = await fetchFn(url, options);\n  } catch {\n    throw new Error('Няма връзка със сървъра');\n  }\n  if (res.status === 401) throw new Error('Влез отново');\n  if (!res.ok) throw new Error(`Грешка ${res.status}`);\n  return res.json();\n}\nconst fake = (status) => async () => new Response('{\"ok\":true}', { status });\nconst offline = async () => { throw new TypeError('fetch failed'); };\n\nfor (const f of [fake(200), fake(401), fake(500), offline]) {\n  try {\n    console.log(await request('/api', {}, f));\n  } catch (err) {\n    console.log(err.message);\n  }\n}"
+    },
+    {
+     "type": "code",
+     "text": "> node request.mjs\n{ ok: true }\nВлез отново\nГрешка 500\nНяма връзка със сървъра"
+    },
+    {
+     "type": "text",
+     "text": "Параметърът fetchFn позволява да смениш истинския fetch с имитация. Проверката за 401 е преди res.ok, иначе щеше да получиш общото съобщение.\nРешение 7, App.jsx от две части:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport { Link, Routes, Route, Navigate,\n  useLocation, useNavigate } from 'react-router';\n\nfunction Guard({ user, children }) {\n  const { pathname } = useLocation();\n  if (user) return children;\n  return <Navigate to=\"/login\" replace state={{ from: pathname }} />;\n}\n\nfunction Login({ onLogin }) {\n  const navigate = useNavigate();\n  const from = useLocation().state?.from ?? '/';\n  function enter() {\n    onLogin('Гост');\n    navigate(from, { replace: true });\n  }\n  return <button onClick={enter}>Влез</button>;\n}"
+    },
+    {
+     "type": "code",
+     "text": "export default function App() {\n  const [user, setUser] = useState('');\n  const page = <Guard user={user}><h1>Моите записвания</h1></Guard>;\n  return (\n    <>\n      <nav><Link to=\"/\">Начало</Link> <Link to=\"/my\">Моите</Link></nav>\n      <Routes>\n        <Route path=\"/\" element={<p>Начало</p>} />\n        <Route path=\"/login\" element={<Login onLogin={setUser} />} />\n        <Route path=\"/my\" element={page} />\n      </Routes>\n    </>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Guard запомня откъде идваш. Ако отвориш /login направо, state липсва и ?. с ?? те пращат към началото. Тук входът е само за упражнение и изчезва при презареждане."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, после сравни. Ако някой въпрос те затрудни, върни се към съответната задача и промени нещо в кода, за да видиш ефекта."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между Link и обикновен таг a за страница в приложението?",
+       "a": "Link сменя адреса без ново зареждане на документа, така че state се запазва. Обикновеното a зарежда страницата наново."
+      },
+      {
+       "q": "За какво служи маршрутът с path=\"*\"?",
+       "a": "Хваща адресите, за които няма друг подходящ маршрут. Ползва се за страница „Няма такава страница“ или за пренасочване."
+      },
+      {
+       "q": "От какъв тип е id от useParams?",
+       "a": "Низ, дори когато в адреса има число. Ако ти трябва число, използвай Number."
+      },
+      {
+       "q": "Кога fetch отхвърля Promise и кога трябва да гледаш res.ok?",
+       "a": "Отхвърля при проблем с мрежата или невалидна заявка. Статус като 404 или 500 е получен отговор, затова проверяваш res.ok."
+      },
+      {
+       "q": "Защо функцията за валидация е отделна от компонента?",
+       "a": "Проверява се без браузър и може да се ползва в повече форми. Самите тестове стават кратки."
+      },
+      {
+       "q": "Стига ли валидацията в браузъра?",
+       "a": "Не. Тя помага на човека пред екрана. Заявка може да се прати и без твоята форма, затова сървърът проверява пак."
+      },
+      {
+       "q": "Кои състояния трябва да има екран, който чете от API?",
+       "a": "Зареждане, грешка и готови данни. При списък мисли и за четвърто: празен резултат."
+      },
+      {
+       "q": "Какво прави replace при пренасочване?",
+       "a": "Замества текущия запис в историята. Така бутонът „Назад“ не те връща към адрес, който веднага пренасочва пак."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Във формата от задача 4 добави имитация на изпращане: функция, която чака 1 секунда и хвърля грешка „Името е заето“, ако името е „Пешки“. Докато чакаш, бутонът е неактивен и пише „Изпращане…“. Покажи грешката под формата, а при успех покажи съобщението за записан отбор."
+}

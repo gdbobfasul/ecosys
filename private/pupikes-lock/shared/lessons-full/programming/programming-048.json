@@ -204,7 +204,7 @@
     },
     {
      "type": "text",
-     "text": "Когато пуснеш този код, на екрана ще излезе следното съобщение за грешка:\n\nTraceback (most recent call last):\n  File \"main.py\", line 1, in <module>\n    data = {[1, 2]: 'стойност'}\nTypeError: unhashable type: 'list'\n\nДумата unhashable означава, че обектът не може да бъде използван като ключ в речник. Това се случва, защото списъкът [1, 2] е променяем. Ако по-късно промениш първия елемент на 5, Python няма да знае дали да търси стойността под стария ключ или под новия.\n\nРешението е да замениш квадратните скоби [] с кръгли (). Кръглите скоби създават кортеж (tuple), който е непроменяем. Кортежът (1, 2) е валиден ключ. Ето как се оправя кода:",
+     "text": "Когато пуснеш този код, на екрана ще излезе следното съобщение за грешка:\n\nTraceback (most recent call last):\n  File \"main.py\", line 1, in <module>\n    data = {[1, 2]: 'стойност'}\nTypeError: cannot use 'list' as a dict key (unhashable type: 'list')\n\nДумата unhashable означава, че обектът не може да бъде използван като ключ в речник. Това се случва, защото списъкът [1, 2] е променяем. Ако по-късно промениш първия елемент на 5, Python няма да знае дали да търси стойността под стария ключ или под новия.\n\nРешението е да замениш квадратните скоби [] с кръгли (). Кръглите скоби създават кортеж (tuple), който е непроменяем. Кортежът (1, 2) е валиден ключ. Ето как се оправя кода:",
      "more": 2
     },
     {
@@ -522,7 +522,7 @@
     },
     {
      "type": "code",
-     "text": "Traceback (most recent call last):\n  File \"main.py\", line 3, in <module>\n    del inventory['сирене']\nKeyError: 'сирене'",
+     "text": "Traceback (most recent call last):\n  File \"main.py\", line 4, in <module>\n    del inventory['сирене']\nKeyError: 'сирене'",
      "more": 2
     },
     {
@@ -863,7 +863,7 @@
     },
     {
      "type": "code",
-     "text": "Traceback (most recent call last):\n  File \"main.py\", line 6, in <module>\n    count[bad_key] = 1\nTypeError: unhashable type: 'list'",
+     "text": "Traceback (most recent call last):\n  File \"main.py\", line 6, in <module>\n    count[bad_key] = 1\nTypeError: cannot use 'list' as a dict key (unhashable type: 'list')",
      "more": 2
     },
     {

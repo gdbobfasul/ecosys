@@ -706,7 +706,7 @@
     },
     {
      "type": "code",
-     "text": "score = 10\nprint(\"Точки: \" + score)\n\n# TypeError: can only concatenate str (not \"int\") to str\n\nprint(f\"Точки: {score}\")\nprint(\"Точки:\", score)",
+     "text": "score = 10\n# print(\"Точки: \" + score)\n\n# TypeError: can only concatenate str (not \"int\") to str\n\nprint(f\"Точки: {score}\")\nprint(\"Точки:\", score)",
      "more": 2
     },
     {

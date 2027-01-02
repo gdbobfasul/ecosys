@@ -1,0 +1,244 @@
+{
+ "id": "programming-233-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: типове, PHP, файлове и защита",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка drills и сложи в нея package.json със съдържание { \"type\": \"module\" }. Всяка задача е в отделен файл. Първо опитай без помощ, после погледни решенията на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (TypeScript). Имаш артикули с име, цена и брой. Напиши тип Item и функция total, която връща общата сума. Провери с 4 тетрадки по 1.5 и 5 химикала по 0.8."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: reduce тръгва от 0 и добавя price * qty за всеки артикул."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2 (PHP). Напиши функция average, която връща средната оценка от масив. При празен масив връща null. Изведи средното на 5, 6, 4, 6 с два знака след точката."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: array_sum, count и number_format. Помисли за делението на нула."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3 (Node.js). Създай файл app.log с петте реда по-долу. Напиши скрипт, който брои колко реда има от всяко ниво: INFO, WARN, ERROR."
+    },
+    {
+     "type": "code",
+     "text": "INFO start\nERROR db\nINFO request\nWARN slow\nERROR timeout"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: readFileSync, split по редове, после първата дума от всеки ред."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 4 (сигурност и тестове). Напиши escapeHtml(text), която заменя знаците &, <, >, двойна и единична кавичка с HTML същности. Така чуждият текст се показва като текст и не се изпълнява. Напиши и тест за нея."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: replaceAll. Внимавай кой знак заменяш първи."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "// total.ts\ntype Item = { name: string; price: number; qty: number };\nfunction total(items: Item[]): number {\n  return items.reduce((sum, item) => sum + item.price * item.qty, 0);\n}\nconsole.log(total([\n  { name: \"тетрадка\", price: 1.5, qty: 4 },\n  { name: \"химикал\", price: 0.8, qty: 5 },\n]));\n// node total.ts  →  10"
+    },
+    {
+     "type": "text",
+     "text": "Началната стойност 0 е важна. С нея и празен списък дава 0. Без нея reduce би взел първия артикул (обект) за начална сума. При пари в истински проект смятай в центове с цели числа, защото дробните числа не са точни."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// average.php\nfunction average(array $grades): ?float {\n    if (count($grades) === 0) {\n        return null;\n    }\n    return array_sum($grades) / count($grades);\n}\necho number_format(average([5, 6, 4, 6]), 2), PHP_EOL;\nvar_dump(average([]));\n// php average.php  →  5.25  и на нов ред  NULL"
+    },
+    {
+     "type": "text",
+     "text": "?float значи: число с плаваща запетая или null. Проверката за празен масив е преди делението. Без нея PHP хвърля DivisionByZeroError."
+    },
+    {
+     "type": "code",
+     "text": "// count.ts\nimport { readFileSync } from \"node:fs\";\nconst lines = readFileSync(\"app.log\", \"utf8\").split(/\\r?\\n/).filter(Boolean);\nconst counts: Record<string, number> = {};\nfor (const line of lines) {\n  const level = line.split(\" \")[0];\n  counts[level] = (counts[level] ?? 0) + 1;\n}\nconsole.log(counts);\n// node count.ts  →  { INFO: 2, ERROR: 2, WARN: 1 }"
+    },
+    {
+     "type": "text",
+     "text": "\\r?\\n хваща краищата на редове и под Windows, и под Linux. filter(Boolean) маха празните редове."
+    },
+    {
+     "type": "code",
+     "text": "// escape.ts\nexport function escapeHtml(text: string): string {\n  return text.replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\")\n    .replaceAll(\">\", \"&gt;\").replaceAll('\"', \"&quot;\").replaceAll(\"'\", \"&#39;\");\n}"
+    },
+    {
+     "type": "code",
+     "text": "// escape.test.ts\nimport { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { escapeHtml } from \"./escape.ts\";\ntest(\"обезврежда HTML\", () => {\n  assert.equal(escapeHtml(\"<b>A & B</b>\"), \"&lt;b&gt;A &amp; B&lt;/b&gt;\");\n});\n// node --test escape.test.ts  →  pass 1, fail 0"
+    },
+    {
+     "type": "text",
+     "text": "& се заменя първи. Ако е накрая, ще развали вече получените &lt; и те ще станат &amp;lt;. Опит: размести реда и виж как тестът пада."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: интерфейс, токени, контейнер",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5 (React). Направи списък за покупки: поле, бутон „Добави“ и заглавие с броя на нещата. Заглавието „Покупки“ идва като props. Празен текст не се добавя. След добавяне полето се изчиства.\nСъздай проекта с командите по-долу и пиши в src/App.tsx."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest list-app -- --template react-ts\ncd list-app\nnpm install\nnpm run dev"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: две state променливи, едната за текста в полето, другата за масива. Не променяй стария масив, направи нов."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 (модели). Направи речник от думите в „котка гони мишка мишка гони сирене“. Напиши encode, която превръща изречение в числа, и decode за обратното. Непозната дума получава 0. Изпробвай с „мишка гони котка“ и „куче гони мишка“."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: Set маха повторенията. Сложи специален знак на позиция 0. indexOf връща -1 за липсваща дума."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 7 (Docker). Пусни скрипта от задача 6 в контейнер, така че да работи и на машина без Node.js. Трябва ти Docker, който вече върви на компютъра."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: тръгни от образ node:24-alpine. Копирай package.json и скрипта. Командата за стартиране се задава с CMD."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import { useState } from \"react\";\nfunction ShopList({ title }: { title: string }) {\n  const [text, setText] = useState(\"\");\n  const [items, setItems] = useState<string[]>([]);\n  function add() {\n    if (text.trim() === \"\") return;\n    setItems([...items, text.trim()]);\n    setText(\"\");\n  }\n  return (\n    <section>\n      <h2>{title}: {items.length}</h2>\n      <input value={text} onChange={(e) => setText(e.target.value)} />\n      <button onClick={add}>Добави</button>\n      <ul>{items.map((item, i) => <li key={i}>{item}</li>)}</ul>\n    </section>\n  );\n}\nexport default function App() {\n  return <ShopList title=\"Покупки\" />;\n}"
+    },
+    {
+     "type": "text",
+     "text": "title идва отвън и компонентът не го променя: това е props. text и items се менят вътре: това е state. Броят не е отделно state, защото се смята от items. key={i} е приемливо тук, тъй като само добавяме в края. Ако триеш или разместваш, дай на всеки елемент постоянен id.\nОпит: напиши в полето <b>хляб</b>. Излиза като текст, защото React екранира стойностите в {}."
+    },
+    {
+     "type": "code",
+     "text": "// tokens.ts\nconst words = \"котка гони мишка мишка гони сирене\".split(\" \");\nconst vocab: string[] = [\"<?>\", ...new Set(words)];\nconst encode = (text: string): number[] =>\n  text.split(\" \").map((w) => Math.max(vocab.indexOf(w), 0));\nconst decode = (ids: number[]): string =>\n  ids.map((id) => vocab[id] ?? \"<?>\").join(\" \");\nconsole.log(encode(\"мишка гони котка\"));\nconsole.log(encode(\"куче гони мишка\"));\nconsole.log(decode(encode(\"куче гони мишка\")));"
+    },
+    {
+     "type": "code",
+     "text": "[ 3, 2, 1 ]\n[ 0, 2, 3 ]\n<?> гони мишка"
+    },
+    {
+     "type": "text",
+     "text": "Речникът е <?>, котка, гони, мишка, сирене. Числото на думата е мястото ѝ. Math.max превръща -1 в 0. „куче“ не се възстановява: щом дума е извън речника, информацията се губи.\nЗа задача 7 създай файл с име Dockerfile, без разширение:"
+    },
+    {
+     "type": "code",
+     "text": "FROM node:24-alpine\nWORKDIR /app\nCOPY package.json tokens.ts ./\nCMD [\"node\", \"tokens.ts\"]"
+    },
+    {
+     "type": "code",
+     "text": "docker build -t tokens .\ndocker run --rm tokens"
+    },
+    {
+     "type": "text",
+     "text": "Излизат същите три реда. Точката в края на build е папката, от която Docker взима файловете. --rm изтрива контейнера след края.\nЧеста грешка: променяш tokens.ts и пускаш само docker run. Излиза старият резултат, защото образът пази старото копие. Направи build отново."
+    }
+   ]
+  },
+  {
+   "title": "Бърз преговор",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Инструмент",
+      "За какво беше тук"
+     ],
+     "rows": [
+      [
+       "TypeScript",
+       "тип Item и проверка на аргументите"
+      ],
+      [
+       "PHP",
+       "изчисление на средна оценка"
+      ],
+      [
+       "Node.js",
+       "четене на файл и тестове"
+      ],
+      [
+       "React",
+       "списък с props и state"
+      ],
+      [
+       "Docker",
+       "еднаква среда за скрипта"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между props и state?",
+       "a": "Props идват от родителския компонент и не се променят отвътре. State е памет на компонента и промяната му го изчертава наново."
+      },
+      {
+       "q": "Защо setItems([...items, x]), а не items.push(x)?",
+       "a": "push променя същия масив. React сравнява по препратка и може да не забележи промяната."
+      },
+      {
+       "q": "Какво е XSS?",
+       "a": "Чужд код, вмъкнат в страница, който се изпълнява в браузъра на друг човек. Спира се с екраниране на изхода."
+      },
+      {
+       "q": "С коя функция в PHP се екранира текст за HTML?",
+       "a": "htmlspecialchars. Ползваш я, преди да изведеш в страницата текст, дошъл от потребител."
+      },
+      {
+       "q": "Каква е разликата между образ и контейнер?",
+       "a": "Образът е готов пакет с файлове и настройки. Контейнерът е работещо копие от него."
+      },
+      {
+       "q": "Какво прави CI?",
+       "a": "При всяка качена промяна автоматично изпълнява проверки, например тестовете, и показва дали нещо е счупено."
+      },
+      {
+       "q": "Защо моделът работи с числа вместо с думи?",
+       "a": "Изчисленията се правят с числа. Речникът свързва всеки токен с номер."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Настрой CI за задача 4. Създай файл .github/workflows/test.yml, който при push взима кода (actions/checkout@v5), инсталира Node.js 24 (actions/setup-node@v5) и изпълнява node --test escape.test.ts. Качи escape.ts, escape.test.ts и package.json в хранилище в GitHub. После счупи нарочно функцията, качи пак и виж червения резултат. Накрая я поправи."
+}

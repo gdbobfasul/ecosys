@@ -1,0 +1,249 @@
+{
+ "id": "programming-230-sat",
+ "slides": [
+  {
+   "title": "Какво строим: вход и защитен списък",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малко приложение за уредите в клуба. Има страница за вход и защитена страница със списък. Има и зареждане, съобщения за грешки и подредба за тесен екран.\nЗа да тръгне всичко без сървър, API-то ще е имитация в един файл. Функциите в него връщат Promise, чакат малко и понякога хвърлят грешка, точно както при истинска заявка. По-късно сменяш само този файл."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Маршрут: връзка между адрес (например /login) и компонент",
+      "Контролирано поле: стойността му идва от state, а onChange я обновява",
+      "Защитена страница: без token те праща към входа",
+      "Три състояния на заявката: зареждане, грешка, готови данни",
+      "Защитата в браузъра е за удобство. Истинската проверка на token е работа на сървъра"
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Адрес /",
+       "text": "Отваряш началната страница"
+      },
+      {
+       "title": "Проверка",
+       "text": "Има ли token?"
+      },
+      {
+       "title": "/login",
+       "text": "Ако няма, попълваш формата"
+      },
+      {
+       "title": "API",
+       "text": "Проверява данните и връща token"
+      },
+      {
+       "title": "Списък",
+       "text": "Зареждане, после уредите"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал и напиши командите една по една. Ако помощникът на Vite пита нещо допълнително, приеми предложеното. Ако сам пусне инсталацията и сървъра, спри го с Ctrl+C и продължи с npm install react-router."
+    },
+    {
+     "type": "code",
+     "text": "npm create vite@latest uredi -- --template react\ncd uredi\nnpm install\nnpm install react-router\nnpm run dev"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред създава проект с React в папка uredi. Вторият влиза в нея. Третият сваля пакетите, а четвъртият добавя React Router. Последният пуска сървъра за разработка.\nВ терминала излиза локален адрес, обикновено http://localhost:5173/. Отвори го и дръж терминала пуснат."
+    }
+   ]
+  },
+  {
+   "title": "Основата: имитация на API, старт и стилове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл src/api.js. Той играе ролята на сървъра."
+    },
+    {
+     "type": "code",
+     "text": "const wait = (ms) => new Promise((r) => setTimeout(r, ms));\nconst items = [\n  { id: 1, name: 'Поялник', free: 3 },\n  { id: 2, name: 'Мултиметър', free: 0 },\n];\nexport async function login(email, password) {\n  await wait(800);\n  if (email !== 'club@example.com' || password !== 'parola123') {\n    throw new Error('Грешен имейл или парола');\n  }\n  return { token: 'demo-token' };\n}\nexport async function getItems(token) {\n  await wait(800);\n  if (!token) throw new Error('Нямаш достъп');\n  return [...items];\n}\nexport async function addItem(token, name, free) {\n  await wait(500);\n  if (!token) throw new Error('Нямаш достъп');\n  const taken = items.some((i) => i.name.toLowerCase() === name.toLowerCase());\n  if (taken) throw new Error('Вече има такъв уред');\n  items.push({ id: items.length + 1, name, free });\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред 1 прави пауза от ms милисекунди. Масивът items е „базата“. login чака 800 ms, сравнява данните и или хвърля грешка, или връща token. getItems връща копие на масива. addItem ще ти трябва по-късно: отказва повторено име и добавя новия уред.\nСега замени цялото съдържание на src/main.jsx:"
+    },
+    {
+     "type": "code",
+     "text": "import { StrictMode } from 'react';\nimport { createRoot } from 'react-dom/client';\nimport { BrowserRouter } from 'react-router';\nimport App from './App.jsx';\nimport './app.css';\n\ncreateRoot(document.getElementById('root')).render(\n  <StrictMode>\n    <BrowserRouter>\n      <App />\n    </BrowserRouter>\n  </StrictMode>\n);"
+    },
+    {
+     "type": "text",
+     "text": "BrowserRouter следи адреса в браузъра. Всичко, което ползва маршрути, трябва да е вътре в него. createRoot закача приложението за елемента с id root от index.html.\nНакрая създай src/app.css:"
+    },
+    {
+     "type": "code",
+     "text": "body { font-family: sans-serif; margin: 0; padding: 16px; }\nmain { max-width: 600px; margin: 0 auto; }\ninput, button { font-size: 16px; padding: 8px; }\nlabel { display: block; margin-bottom: 12px; }\n.grid { display: grid; gap: 12px; grid-template-columns: 1fr; }\n.card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; }\n.error { color: #b00020; }\n@media (min-width: 600px) {\n  .grid { grid-template-columns: 1fr 1fr; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "По подразбиране картите са в една колона. При ширина 600 пиксела и повече стават две. Това е подход „първо за телефон“. Докато не направиш следващите файлове, приложението още не е цяло и това е нормално."
+    }
+   ]
+  },
+  {
+   "title": "Маршрути и форма за вход",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Замени src/App.jsx с двете части по-долу, една под друга."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport { Routes, Route, Navigate, Outlet } from 'react-router';\nimport Login from './Login.jsx';\nimport Items from './Items.jsx';\n\nfunction Protected({ token }) {\n  return token ? <Outlet /> : <Navigate to=\"/login\" replace />;\n}\n\nexport default function App() {\n  const [token, setToken] = useState(() => localStorage.getItem('token'));\n  function handleLogin(newToken) {\n    localStorage.setItem('token', newToken);\n    setToken(newToken);\n  }\n  function handleLogout() {\n    localStorage.removeItem('token');\n    setToken(null);\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <main>\n      <Routes>\n        <Route path=\"/login\" element={<Login onLogin={handleLogin} />} />\n        <Route element={<Protected token={token} />}>\n          <Route path=\"/\" element={<Items token={token} onLogout={handleLogout} />} />\n        </Route>\n        <Route path=\"*\" element={<Navigate to=\"/\" replace />} />\n      </Routes>\n    </main>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Protected показва Outlet, тоест вложения маршрут, само при наличен token. Иначе Navigate пренасочва, а replace не оставя излишна стъпка в историята. token се чете от localStorage, за да остане входът след презареждане. Звездичката хваща всеки непознат адрес.\nСега създай src/Login.jsx, пак от две части:"
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport { useNavigate } from 'react-router';\nimport { login } from './api.js';\n\nexport default function Login({ onLogin }) {\n  const [email, setEmail] = useState('');\n  const [password, setPassword] = useState('');\n  const [error, setError] = useState('');\n  const [busy, setBusy] = useState(false);\n  const navigate = useNavigate();\n  async function handleSubmit(e) {\n    e.preventDefault();\n    if (!email.includes('@')) return setError('Въведи валиден имейл');\n    if (password.length < 8) return setError('Паролата е поне 8 знака');\n    setError('');\n    setBusy(true);\n    try {\n      const { token } = await login(email, password);\n      onLogin(token);\n      navigate('/');\n    } catch (err) {\n      setError(err.message);\n      setBusy(false);\n    }\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <form onSubmit={handleSubmit} noValidate>\n      <h1>Вход</h1>\n      <label>Имейл <input type=\"email\" value={email}\n        onChange={(e) => setEmail(e.target.value)} /></label>\n      <label>Парола <input type=\"password\" value={password}\n        onChange={(e) => setPassword(e.target.value)} /></label>\n      {error && <p className=\"error\" role=\"alert\">{error}</p>}\n      <button disabled={busy}>{busy ? 'Влизане…' : 'Влез'}</button>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "preventDefault спира презареждането на страницата. Двете проверки са преди заявката, за да не пращаш очевидно грешни данни. noValidate изключва балончетата на браузъра и виждаш своите съобщения. busy заключва бутона, докато чакаш. catch показва текста на грешката от API-то."
+    }
+   ]
+  },
+  {
+   "title": "Списъкът: зареждане, грешка и данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай src/Items.jsx. Първата част взема данните:"
+    },
+    {
+     "type": "code",
+     "text": "import { useEffect, useState } from 'react';\nimport { getItems } from './api.js';\n\nexport default function Items({ token, onLogout }) {\n  const [items, setItems] = useState([]);\n  const [status, setStatus] = useState('loading');\n  const [error, setError] = useState('');\n  const [attempt, setAttempt] = useState(0);\n  useEffect(() => {\n    let ignore = false;\n    setStatus('loading');\n    getItems(token)\n      .then((data) => {\n        if (ignore) return;\n        setItems(data);\n        setStatus('ready');\n      })\n      .catch((err) => {\n        if (ignore) return;\n        setError(err.message);\n        setStatus('error');\n      });\n    return () => { ignore = true; };\n  }, [token, attempt]);"
+    },
+    {
+     "type": "code",
+     "text": "  if (status === 'loading') return <p>Зареждане…</p>;\n  if (status === 'error') return (\n    <div>\n      <p className=\"error\" role=\"alert\">{error}</p>\n      <button onClick={() => setAttempt(attempt + 1)}>Опитай пак</button>\n    </div>\n  );\n  return (\n    <>\n      <button onClick={onLogout}>Изход</button>\n      <h1>Уреди</h1>\n      {items.length === 0 && <p>Още няма уреди.</p>}\n      <div className=\"grid\">\n        {items.map((item) => (\n          <div className=\"card\" key={item.id}>\n            <h2>{item.name}</h2>\n            <p>{item.free > 0 ? `Свободни: ${item.free}` : 'Няма свободни'}</p>\n          </div>\n        ))}\n      </div>\n    </>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "useEffect пуска заявката, когато компонентът се появи, и пак при промяна на token или attempt. Затова бутонът „Опитай пак“ само увеличава attempt. ignore пази от закъснял отговор: ако ефектът вече е почистен, резултатът се пренебрегва. key помага на React да различава картите."
+    },
+    {
+     "type": "code",
+     "text": "Вход\nИмейл: club@example.com   Парола: parola123\n[Влизане…]\nЗареждане…\n[Изход]\nУреди\nПоялник      Свободни: 3\nМултиметър   Няма свободни"
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: натисни „Изход“ и напиши в адреса http://localhost:5173/. Връщаш се на входа.\nОпит 2: въведи грешна парола с поне 8 знака. След малко излиза „Грешен имейл или парола“.\nОпит 3: стесни прозореца под 600 пиксела. Картите застават една под друга.\nОпит 4: в getItems добави като първи ред throw new Error('Сървърът не отговаря'); и влез. Виж бутона за нов опит, после махни реда."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: форма за нов уред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи страница /new с две полета: име и брой свободни. Условия:\nИмето е поне 2 знака без интервалите в краищата. Броят е цяло число, 0 или повече. При грешка от API-то тя се показва във формата. След успех се връщаш в списъка. Страницата е защитена.\nОпитай преди да погледнеш решението. Ползвай addItem от api.js и Login.jsx като образец.\nРешение: файл src/NewItem.jsx от три части."
+    },
+    {
+     "type": "code",
+     "text": "import { useState } from 'react';\nimport { Link, useNavigate } from 'react-router';\nimport { addItem } from './api.js';\n\nexport default function NewItem({ token }) {\n  const [name, setName] = useState('');\n  const [free, setFree] = useState('1');\n  const [error, setError] = useState('');\n  const [busy, setBusy] = useState(false);\n  const navigate = useNavigate();"
+    },
+    {
+     "type": "code",
+     "text": "  async function handleSubmit(e) {\n    e.preventDefault();\n    const clean = name.trim();\n    const count = Number(free);\n    if (clean.length < 2) return setError('Името е поне 2 знака');\n    if (free === '' || !Number.isInteger(count) || count < 0) {\n      return setError('Броят е цяло число от 0 нагоре');\n    }\n    setError('');\n    setBusy(true);\n    try {\n      await addItem(token, clean, count);\n      navigate('/');\n    } catch (err) {\n      setError(err.message);\n      setBusy(false);\n    }\n  }"
+    },
+    {
+     "type": "code",
+     "text": "  return (\n    <form onSubmit={handleSubmit} noValidate>\n      <h1>Нов уред</h1>\n      <label>Име <input value={name}\n        onChange={(e) => setName(e.target.value)} /></label>\n      <label>Свободни <input type=\"number\" value={free}\n        onChange={(e) => setFree(e.target.value)} /></label>\n      {error && <p className=\"error\" role=\"alert\">{error}</p>}\n      <button disabled={busy}>{busy ? 'Записване…' : 'Запиши'}</button>\n      <p><Link to=\"/\">Назад</Link></p>\n    </form>\n  );\n}"
+    },
+    {
+     "type": "text",
+     "text": "Добави и тези редове. Последният отива в Items.jsx, под заглавието „Уреди“, а import за Link е най-горе в същия файл."
+    },
+    {
+     "type": "code",
+     "text": "// App.jsx, при другите import\nimport NewItem from './NewItem.jsx';\n// App.jsx, вътре в маршрута с Protected\n<Route path=\"/new\" element={<NewItem token={token} />} />\n\n// Items.jsx\nimport { Link } from 'react-router';\n<Link to=\"/new\">Нов уред</Link>"
+    },
+    {
+     "type": "text",
+     "text": "Полето за число пак връща низ, затова има Number. Празен низ става 0, затова го проверяваме отделно.\nОпит: добави „Осцилоскоп“ с 2 броя и после пробвай „поялник“. Второто дава „Вече има такъв уред“. След презареждане Осцилоскоп изчезва, защото имитацията пази данните само в паметта на страницата."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: рутерът липсва. Махни BrowserRouter от main.jsx (и затварящия таг) и виж конзолата на браузъра (F12):"
+    },
+    {
+     "type": "code",
+     "text": "useRoutes() may be used only in the context of a <Router> component."
+    },
+    {
+     "type": "text",
+     "text": "Поправка: върни BrowserRouter около App.\nГрешка 2: рисуваш целия обект на грешката. В Login.jsx смени setError(err.message) със setError(err) и въведи грешна парола:"
+    },
+    {
+     "type": "code",
+     "text": "Objects are not valid as a React child (found: [object Error])."
+    },
+    {
+     "type": "text",
+     "text": "Поправка: показвай текста, тоест err.message.\nГрешка 3: забравен e.preventDefault(). Страницата се презарежда, полетата се изпразват, а в края на адреса се появява въпросителен знак. Конзолата може да изглежда чиста.\nГрешка 4: useEffect без масив със зависимости. Заявката тръгва след всяко рисуване и списъкът непрекъснато мига със „Зареждане…“. Поправка: [token, attempt].\nГрешка 5: при истински сървър fetch не хвърля грешка за отговор 401 или 500. Проверявай res.ok:"
+    },
+    {
+     "type": "code",
+     "text": "export async function getItems(token) {\n  const res = await fetch('/api/items', {\n    headers: { Authorization: `Bearer ${token}` },\n  });\n  if (!res.ok) throw new Error(`Грешка ${res.status}`);\n  return res.json();\n}"
+    },
+    {
+     "type": "text",
+     "text": "Този вариант тръгва само при сървър, който отговаря на /api/items. Адресът и форматът на token трябва да съвпадат с твоя backend. Ако сървърът е на друг порт, настрой proxy във Vite или CORS на сървъра."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо бутонът е disabled, докато чакаш?",
+       "a": "За да не пратиш същата заявка два пъти с повторно натискане."
+      },
+      {
+       "q": "Какво прави Outlet в Protected?",
+       "a": "Показва вложения маршрут, който съвпада с адреса. Така една проверка пази много страници."
+      },
+      {
+       "q": "Може ли Protected да замени проверката на сървъра?",
+       "a": "Не. Кодът в браузъра може да се промени, затова сървърът проверява token при всяка заявка."
+      },
+      {
+       "q": "Какво вижда човек при празен списък от API-то?",
+       "a": "Съобщението „Още няма уреди.“ вместо празно място, което изглежда като повреда."
+      },
+      {
+       "q": "Защо след Number(free) проверяваме и free === ''?",
+       "a": "Number('') дава 0, а 0 е позволен брой. Без проверката празно поле щеше да мине."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в списъка с уредите поле „Търси“. Показвай само уредите, чието име съдържа въведения текст, без значение от главни и малки букви. Ако няма съвпадение, покажи „Няма намерени уреди“. Не прави нова заявка при всяка буква: филтрирай вече заредения масив."
+}
