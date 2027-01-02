@@ -1,0 +1,66 @@
+{
+ "id": "programming-296",
+ "title": "CV на програмист",
+ "course": "programming",
+ "words": 1231,
+ "why": "",
+ "sources": [
+  {
+   "title": "Software Engineer Resume: Your 2024 Guide To Stand Out And Land Interviews - ResumeSet",
+   "url": "https://resumeset.com/software-engineer-resume-guide-for-2024/",
+   "used": true
+  },
+  {
+   "title": "ARIA: structure role - ARIA | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/structure_role",
+   "used": false
+  },
+  {
+   "title": "ATS-Friendly Resume Format for Software Developers (2026 Guide)",
+   "url": "https://www.talenttapped.com/blog/ats-resume-format-software-developers",
+   "used": true
+  },
+  {
+   "title": "Software Engineering Resume Best Practices – Canyon",
+   "url": "https://www.usecanyon.com/career-center/software-engineering-resume-best-practices",
+   "used": true
+  },
+  {
+   "title": "Résumé",
+   "url": "https://en.wikipedia.org/wiki/R%C3%A9sum%C3%A9",
+   "used": true
+  },
+  {
+   "title": "competence",
+   "url": "https://en.wiktionary.org/wiki/competence",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "business-card",
+   "caption": "Визитка с контакти, символизираща краткото представяне и връзките в CV.",
+   "search": "Business card",
+   "by": "Besserwisser123",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Huge_collection_in_books.jpg"
+  },
+  {
+   "id": "badge",
+   "caption": "Значка за умения, илюстрираща секцията за технологии и сертификати.",
+   "search": "Badge",
+   "by": "Bjengles3",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:GeneseeDABadge.jpg"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Доска за бележки, представляваща структурата и списъка с проекти.",
+   "search": "Clipboard",
+   "by": "Evan-amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+  }
+ ],
+ "sentences": []
+}

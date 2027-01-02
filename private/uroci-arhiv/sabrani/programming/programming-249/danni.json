@@ -1,0 +1,66 @@
+{
+ "id": "programming-249",
+ "title": "Kotlin: null и функции",
+ "course": "programming",
+ "words": 1139,
+ "why": "",
+ "sources": [
+  {
+   "title": "Null Safety Explained With Beginner Examples (Kotlin)",
+   "url": "https://www.campcodes.com/tutorials/kotlin-null-safety-explained-with-beginner-examples/",
+   "used": true
+  },
+  {
+   "title": "Using Function as Argument With Default Value in Kotlin | Baeldung on Kotlin",
+   "url": "https://www.baeldung.com/kotlin/function-argument-default-value",
+   "used": true
+  },
+  {
+   "title": "Flutter Execution failed for task ':app:minifyReleaseWithR8'",
+   "url": "https://stackoverflow.com/questions/73978918/flutter-execution-failed-for-task-appminifyreleasewithr8",
+   "used": false
+  },
+  {
+   "title": "Null safety | Kotlin Documentation",
+   "url": "https://kotlinlang.org/docs/null-safety.html",
+   "used": true
+  },
+  {
+   "title": "Comprehensive Guide to Null Safety in Kotlin | Baeldung on Kotlin",
+   "url": "https://www.baeldung.com/kotlin/null-safety",
+   "used": true
+  },
+  {
+   "title": "Functions | Kotlin Documentation",
+   "url": "https://kotlinlang.org/docs/functions.html",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "empty-box",
+   "caption": "Празна кутия, която символизира стойност null – липса на данни.",
+   "search": "Box",
+   "by": "HarrisonB at English Wikipedia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:MOVINGBOX.JPG"
+  },
+  {
+   "id": "calculator",
+   "caption": "Калкулатор, който показва как функциите извършват пресмятания.",
+   "search": "Calculator",
+   "by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CalculatorFractions-5550x.jpg"
+  },
+  {
+   "id": "switch",
+   "caption": "Превключвател, който илюстрира логическите условия в when изразите.",
+   "search": "Toggle switch",
+   "by": "ArnoldReinhold",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nova1200.agr.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,53 @@
+{
+ "id": "programming-254",
+ "title": "Compose: списъци",
+ "course": "programming",
+ "words": 966,
+ "why": "",
+ "sources": [
+  {
+   "title": "List (abstract data type)",
+   "url": "https://en.wikipedia.org/wiki/List_%28abstract_data_type%29",
+   "used": false
+  },
+  {
+   "title": "A Simple key to a Better LazyList in Jetpack Compose | Shreyas Patil's Blog",
+   "url": "https://blog.shreyaspatil.dev/a-simple-key-to-a-better-lazylist-in-jetpack-compose/",
+   "used": true
+  },
+  {
+   "title": "lazy",
+   "url": "https://en.wiktionary.org/wiki/lazy",
+   "used": false
+  },
+  {
+   "title": "Medium",
+   "url": "https://proandroiddev.com/from-recyclerview-to-lazycolumn-a-performance-optimization-playbook-for-jetpack-compose-81aa38dca1bf",
+   "used": true
+  },
+  {
+   "title": "Abstract data type",
+   "url": "https://en.wikipedia.org/wiki/Abstract_data_type",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "bookshelf",
+   "caption": "Полица с книги, подредени в ред, което илюстрира идеята за последователно представяне на елементи.",
+   "search": "Bookshelf",
+   "by": "Tore Sætre",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:H%C3%B8yesteretts_hus_1._avdeling_rettsal_(145842).jpg"
+  },
+  {
+   "id": "filing-cabinet",
+   "caption": "Архивен шкаф с чекмеджета, символизиращ организираното съхранение и достъп до отделни записи.",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,58 @@
+{
+ "id": "programming-252",
+ "title": "Jetpack Compose: екран",
+ "course": "programming",
+ "words": 961,
+ "why": "",
+ "sources": [
+  {
+   "title": "User interface",
+   "url": "https://en.wikipedia.org/wiki/User_interface",
+   "used": false
+  },
+  {
+   "title": "Потребителски интерфейс",
+   "url": "https://bg.wikipedia.org/wiki/%D0%9F%D0%BE%D1%82%D1%80%D0%B5%D0%B1%D0%B8%D1%82%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81",
+   "used": false
+  },
+  {
+   "title": "Row vs Column vs Box in Jetpack Compose",
+   "url": "https://brahimoubbad.com/posts/row-column-box-jetpack-compose/",
+   "used": true
+  },
+  {
+   "title": "Compose UI Architecture | Jetpack Compose | Android Developers",
+   "url": "https://developer.android.com/develop/ui/compose/architecture",
+   "used": true
+  },
+  {
+   "title": "Graphical user interface",
+   "url": "https://en.wikipedia.org/wiki/Graphical_user_interface",
+   "used": false
+  },
+  {
+   "title": "Графичен потребителски интерфейс",
+   "url": "https://bg.wikipedia.org/wiki/%D0%93%D1%80%D0%B0%D1%84%D0%B8%D1%87%D0%B5%D0%BD_%D0%BF%D0%BE%D1%82%D1%80%D0%B5%D0%B1%D0%B8%D1%82%D0%B5%D0%BB%D1%81%D0%BA%D0%B8_%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "bookshelf",
+   "caption": "Книги, подредени вертикално една под друга, илюстриращи структурата на Column.",
+   "search": "Bookshelf",
+   "by": "Moonik",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Biblioth%C3%A8que_Mazarine_003.JPG"
+  },
+  {
+   "id": "dominoes",
+   "caption": "Каменчета, поставени хоризонтално едно до друго, показващи поведението на Row.",
+   "search": "Dominoes",
+   "by": "Museum Rotterdam",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Benen_dominospel_in_houten_doos,_objectnr_77675.JPG"
+  }
+ ],
+ "sentences": []
+}

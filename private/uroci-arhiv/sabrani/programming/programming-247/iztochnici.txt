@@ -1,0 +1,6 @@
+- File System API - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/File_System_API
++ Reading a plain text file in Java  https://stackoverflow.com/questions/4716503/reading-a-plain-text-file-in-java
++ Guide: how to create an inventory system in java (Architecture, Code, Best Practices)  https://www.cleverence.com/articles/for-business/how-to-create-an-inventory-system-in-java-4827/
++ Java - Inventory Management  https://www.w3resource.com/java-exercises/oop/java-oop-exercise-13.php
+- FileSystemSyncAccessHandle - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/FileSystemSyncAccessHandle
+- Why not use java.util.logging?  https://stackoverflow.com/questions/11359187/why-not-use-java-util-logging

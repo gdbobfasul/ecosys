@@ -1,0 +1,50 @@
+{
+ "id": "programming-255",
+ "title": "Навигация между екрани",
+ "course": "programming",
+ "words": 1025,
+ "why": "",
+ "sources": [
+  {
+   "title": "Jetpack Compose Navigation | Android Developers",
+   "url": "https://developer.android.com/codelabs/jetpack-compose-navigation",
+   "used": true
+  },
+  {
+   "title": "Type Safe Navigation - Custom List NavType",
+   "url": "https://stackoverflow.com/questions/78858250/type-safe-navigation-custom-list-navtype",
+   "used": true
+  },
+  {
+   "title": "URL: URL() constructor - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL/URL",
+   "used": false
+  },
+  {
+   "title": "Android (operating system)",
+   "url": "https://en.wikipedia.org/wiki/Android_%28operating_system%29",
+   "used": false
+  },
+  {
+   "title": "Navigation and routing | Kotlin Multiplatform Documentation",
+   "url": "https://kotlinlang.org/docs/multiplatform/compose-navigation-routing.html",
+   "used": true
+  },
+  {
+   "title": "Pass data between destinations | App architecture | Android Developers",
+   "url": "https://developer.android.com/guide/navigation/use-graph/pass-data",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "door",
+   "caption": "Отворена врата в коридор, метафора за преминаването от един екран към друг.",
+   "search": "Door",
+   "by": "Adams-Rogers Co. (Indianapolis, Ind.)",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:%22Bilt-well%22_mill_work_-_DPLA_-_2582a4be187e8ed28cd57e998727936e_(page_104)_(cropped).jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-246",
+ "title": "Java: проект „Склад“ — модел",
+ "course": "programming",
+ "words": 1080,
+ "why": "",
+ "sources": [
+  {
+   "title": "Object-oriented programming",
+   "url": "https://en.wikipedia.org/wiki/Object-oriented_programming",
+   "used": true
+  },
+  {
+   "title": "Design Inventory Management System: (Step-by-Step Guide) | 2027 Edition",
+   "url": "https://www.systemdesignhandbook.com/guides/design-inventory-management-system/",
+   "used": true
+  },
+  {
+   "title": "Java Basics: Java Class Structure Examples",
+   "url": "https://www.codejava.net/java-core/the-java-language/java-class-structure-examples",
+   "used": true
+  },
+  {
+   "title": "Обектно ориентирано програмиране",
+   "url": "https://bg.wikipedia.org/wiki/%D0%9E%D0%B1%D0%B5%D0%BA%D1%82%D0%BD%D0%BE_%D0%BE%D1%80%D0%B8%D0%B5%D0%BD%D1%82%D0%B8%D1%80%D0%B0%D0%BD%D0%BE_%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B8%D1%80%D0%B0%D0%BD%D0%B5",
+   "used": true
+  },
+  {
+   "title": "The Way of the Java/Object-oriented programming",
+   "url": "https://en.wikibooks.org/wiki/The_Way_of_the_Java/Object-oriented_programming",
+   "used": true
+  },
+  {
+   "title": "Inheritance (object-oriented programming)",
+   "url": "https://en.wikipedia.org/wiki/Inheritance_%28object-oriented_programming%29",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "warehouse-shelves",
+   "caption": "Редове с рафтове в склад, илюстриращи структурата на класа Warehouse.",
+   "search": "Warehouse",
+   "by": "Photo: Andreas Praefcke",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Automatisches_Kleinteilelager.jpg"
+  },
+  {
+   "id": "cardboard-box",
+   "caption": "Картонена кутия, представляваща един инстанция на класа Product.",
+   "search": "Cardboard box",
+   "by": "ArnoldReinhold",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Box.agr.jpg"
+  },
+  {
+   "id": "pallet-jack",
+   "caption": "Ръчна количка за палети, символизираща движението на стоки (Movement).",
+   "search": "Pallet jack",
+   "by": "Sterkebak",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pompwagen.jpg"
+  }
+ ],
+ "sentences": []
+}

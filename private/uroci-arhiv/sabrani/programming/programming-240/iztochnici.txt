@@ -1,0 +1,6 @@
++ Interfaces (The Java™ Tutorials > Learning the Java Language > Interfaces and Inheritance)  https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
++ Difference Between Interface and Abstract Class in Java  https://howtodoinjava.com/java/oops/exploring-interfaces-and-abstract-classes-in-java/
+- JavaScript | MDN  https://developer.mozilla.org/en-US/docs/Web/JavaScript
++ Using an Interface vs. Abstract Class in Java | Baeldung  https://www.baeldung.com/java-interface-vs-abstract-class
++ What Is an Interface? (The Java™ Tutorials > Learning the Java Language > Object-Oriented Programming Concepts)  https://docs.oracle.com/javase/tutorial/java/concepts/interface.html
+- JavaScript - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/JavaScript

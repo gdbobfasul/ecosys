@@ -1,0 +1,66 @@
+{
+ "id": "programming-248",
+ "title": "Kotlin: първи стъпки",
+ "course": "programming",
+ "words": 1162,
+ "why": "",
+ "sources": [
+  {
+   "title": "Build your first app | Get started | Android Developers",
+   "url": "https://developer.android.com/get-started/overview",
+   "used": true
+  },
+  {
+   "title": "What is the difference between var and val in Kotlin?",
+   "url": "https://stackoverflow.com/questions/44200075/what-is-the-difference-between-var-and-val-in-kotlin",
+   "used": true
+  },
+  {
+   "title": "Kotlin",
+   "url": "https://en.wikipedia.org/wiki/Kotlin",
+   "used": true
+  },
+  {
+   "title": "Computer Programming/Hello world",
+   "url": "https://en.wikibooks.org/wiki/Computer_Programming/Hello_world",
+   "used": false
+  },
+  {
+   "title": "Create your first Android app | Android Developers",
+   "url": "https://developer.android.com/codelabs/basic-android-kotlin-compose-first-app",
+   "used": true
+  },
+  {
+   "title": "Variables in Kotlin, differences with Java: 'var' vs. 'val'?",
+   "url": "https://stackoverflow.com/questions/44178127/variables-in-kotlin-differences-with-java-var-vs-val",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "notebook",
+   "caption": "Тетрадка с записани правила за синтаксис, която служи като бележка за начинаещи.",
+   "search": "Notebook",
+   "by": "Jonas Petersson (UU)",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Legal_pad_and_pencil.jpg"
+  },
+  {
+   "id": "pencil",
+   "caption": "Оловка за скициране на логика преди да се напише код.",
+   "search": "Pencil",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Number-2-pencil.jpg"
+  },
+  {
+   "id": "whiteboard",
+   "caption": "Дъска с изписани променливи, за да се визуализира паметта.",
+   "search": "Whiteboard",
+   "by": "The U.S. Food and Drug Administration",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:NCTR_Intern_Claire_Boyle_(15558843862).jpg"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,5 @@
+- List (abstract data type)  https://en.wikipedia.org/wiki/List_%28abstract_data_type%29
++ A Simple key to a Better LazyList in Jetpack Compose | Shreyas Patil's Blog  https://blog.shreyaspatil.dev/a-simple-key-to-a-better-lazylist-in-jetpack-compose/
+- lazy  https://en.wiktionary.org/wiki/lazy
++ Medium  https://proandroiddev.com/from-recyclerview-to-lazycolumn-a-performance-optimization-playbook-for-jetpack-compose-81aa38dca1bf
+- Abstract data type  https://en.wikipedia.org/wiki/Abstract_data_type

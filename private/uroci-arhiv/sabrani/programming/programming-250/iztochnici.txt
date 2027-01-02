@@ -1,0 +1,6 @@
++ Filter collections | Kotlin Documentation  https://kotlinlang.org/docs/collection-filtering.html
++ Create a Deep Copy of a Kotlin Data Class | Baeldung on Kotlin  https://www.baeldung.com/kotlin/deep-copy-data-class
++ Higher-order functions with collections | Android Developers  https://developer.android.com/codelabs/basic-android-kotlin-compose-higher-order-functions
+- immutable  https://en.wiktionary.org/wiki/immutable
++ sortedBy | Core API – Kotlin Programming Language  https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/sorted-by.html
++ Cloning an Object in Kotlin | Baeldung on Kotlin  https://www.baeldung.com/kotlin/clone-object

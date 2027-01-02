@@ -1,0 +1,6 @@
++ State and Jetpack Compose | Android Developers  https://developer.android.com/develop/ui/compose/state
+- State (computer science)  https://en.wikipedia.org/wiki/State_%28computer_science%29
+- Lua Programming/mistake  https://en.wikibooks.org/wiki/Lua_Programming/mistake
++ Medium  https://medium.com/@manseeyy/state-management-in-jetpack-compose-a-beginners-guide-606718e8b177
++ State in Jetpack Compose | Android Developers  https://developer.android.com/codelabs/jetpack-compose-state
+- Computer Programming/Coding Style/Minimize nesting  https://en.wikibooks.org/wiki/Computer_Programming/Coding_Style/Minimize_nesting

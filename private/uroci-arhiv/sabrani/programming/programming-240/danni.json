@@ -1,0 +1,66 @@
+{
+ "id": "programming-240",
+ "title": "Java: интерфейси",
+ "course": "programming",
+ "words": 1169,
+ "why": "",
+ "sources": [
+  {
+   "title": "Interfaces (The Java™ Tutorials > Learning the Java Language > Interfaces and Inheritance)",
+   "url": "https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html",
+   "used": true
+  },
+  {
+   "title": "Difference Between Interface and Abstract Class in Java",
+   "url": "https://howtodoinjava.com/java/oops/exploring-interfaces-and-abstract-classes-in-java/",
+   "used": true
+  },
+  {
+   "title": "JavaScript | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+   "used": false
+  },
+  {
+   "title": "Using an Interface vs. Abstract Class in Java | Baeldung",
+   "url": "https://www.baeldung.com/java-interface-vs-abstract-class",
+   "used": true
+  },
+  {
+   "title": "What Is an Interface? (The Java™ Tutorials > Learning the Java Language > Object-Oriented Programming Concepts)",
+   "url": "https://docs.oracle.com/javase/tutorial/java/concepts/interface.html",
+   "used": true
+  },
+  {
+   "title": "JavaScript - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/JavaScript",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "universal-remote",
+   "caption": "Универсален дистанционен пульт, който работи с различни марки телевизори чрез общ стандарт.",
+   "search": "Remote control",
+   "by": "Evan-Amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Nuon-N2000-Remote-Control.jpg"
+  },
+  {
+   "id": "usb-cable",
+   "caption": "USB кабел, който свързва различни устройства, независимо от вътрешната им архитектура.",
+   "search": "USB",
+   "by": "Tomato86",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:USB-C_plug,_focus_stacked.jpg"
+  },
+  {
+   "id": "power-socket",
+   "caption": "Електрическо контактно гнездо, което приема различни видове штекери с един и същ формат.",
+   "search": "Electrical socket",
+   "by": "Fredquint",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Australian_Dual_Socket_Outlet.jpg"
+  }
+ ],
+ "sentences": []
+}

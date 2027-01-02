@@ -1,0 +1,6 @@
++ Build your first app | Get started | Android Developers  https://developer.android.com/get-started/overview
++ What is the difference between var and val in Kotlin?  https://stackoverflow.com/questions/44200075/what-is-the-difference-between-var-and-val-in-kotlin
++ Kotlin  https://en.wikipedia.org/wiki/Kotlin
+- Computer Programming/Hello world  https://en.wikibooks.org/wiki/Computer_Programming/Hello_world
++ Create your first Android app | Android Developers  https://developer.android.com/codelabs/basic-android-kotlin-compose-first-app
++ Variables in Kotlin, differences with Java: 'var' vs. 'val'?  https://stackoverflow.com/questions/44178127/variables-in-kotlin-differences-with-java-var-vs-val

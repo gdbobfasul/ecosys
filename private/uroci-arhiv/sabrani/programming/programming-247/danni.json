@@ -1,0 +1,58 @@
+{
+ "id": "programming-247",
+ "title": "Java: проект „Склад“ — завършване",
+ "course": "programming",
+ "words": 986,
+ "why": "",
+ "sources": [
+  {
+   "title": "File System API - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API",
+   "used": false
+  },
+  {
+   "title": "Reading a plain text file in Java",
+   "url": "https://stackoverflow.com/questions/4716503/reading-a-plain-text-file-in-java",
+   "used": true
+  },
+  {
+   "title": "Guide: how to create an inventory system in java (Architecture, Code, Best Practices)",
+   "url": "https://www.cleverence.com/articles/for-business/how-to-create-an-inventory-system-in-java-4827/",
+   "used": true
+  },
+  {
+   "title": "Java - Inventory Management",
+   "url": "https://www.w3resource.com/java-exercises/oop/java-oop-exercise-13.php",
+   "used": true
+  },
+  {
+   "title": "FileSystemSyncAccessHandle - Web APIs | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/FileSystemSyncAccessHandle",
+   "used": false
+  },
+  {
+   "title": "Why not use java.util.logging?",
+   "url": "https://stackoverflow.com/questions/11359187/why-not-use-java-util-logging",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "pallet",
+   "caption": "Дървен палет със стоката, символизиращ единиците за управление в склада.",
+   "search": "Pallet",
+   "by": "Cullen328",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Truckload_of_pallets.jpg"
+  },
+  {
+   "id": "barcode-scanner",
+   "caption": "Скенер за баркодове, използван за бързо въвеждане на данни за продуктите.",
+   "search": "Barcode scanner",
+   "by": "IAEA 3",
+   "lic": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Package_tracking_barcode_scanner_3.jpg"
+  }
+ ],
+ "sentences": []
+}

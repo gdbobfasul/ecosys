@@ -1,0 +1,38 @@
+{
+ "id": "programming-243",
+ "title": "Java: изключения и файлове",
+ "course": "programming",
+ "words": 1012,
+ "why": "",
+ "sources": [
+  {
+   "title": "File I/O (Featuring NIO.2) (The Java™ Tutorials > Essential Java Classes > Basic I/O)",
+   "url": "https://docs.oracle.com/javase/tutorial/essential/io/fileio.html",
+   "used": true
+  },
+  {
+   "title": "Lesson: Basic I/O (The Java™ Tutorials > Essential Java Classes)",
+   "url": "https://docs.oracle.com/javase/tutorial/essential/io/index.html",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "file-folder",
+   "caption": "Физически файл в папка, илюстриращ концепцията за съхранение и достъп до данни.",
+   "search": "File folder",
+   "by": "allispossible.org.uk",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Manila_folder.jpg"
+  },
+  {
+   "id": "stop-sign",
+   "caption": "Стоп табела, който визуализира спира на нормалното изпълнение на кода при възникване на изключение.",
+   "search": "Stop sign",
+   "by": "Nesnad",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_stop_sign_-_hawaii_-_oct_2015.jpg"
+  }
+ ],
+ "sentences": []
+}

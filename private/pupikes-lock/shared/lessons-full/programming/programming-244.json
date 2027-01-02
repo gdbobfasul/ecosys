@@ -1,0 +1,807 @@
+{
+ "id": "programming-244",
+ "by": "ii",
+ "slides": [
+  {
+   "title": "Защо SOLID и какво ще научим",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добре дошъл в урок 244. Днес ще разгледаме SOLID. Това не е нов език и не е нова библиотека. Това са пет правила за това как да пишем класове, които не се чупят, когато добавяме нови функции. Ако си писал код, който работи днес, но утре, когато добавиш нова функция, започва да дава грешки в стари части, ти имаш проблем с дизайна. SOLID решава точно това. Целта е кодът да бъде гъвкав. Искаш да добавиш нова валута в касата? Не трябва да променяш логиката за старите валути. Искаш да смениш базата данни от MySQL на PostgreSQL? Не трябва да променяш бизнес логиката на поръчките. Тези правила са въведени от Робърт Мартин през 2000 г. Те са приложими в Java, C#, Python и всеки друг обектно-ориентиран език. В този урок ще научиш как да разпознаеш кога нарушаваш тези правила и как да ги поправиш. Ще разгледаме пет конкретни принципа: SRP, OCP, LSP, ISP и DIP. За всеки ще видим пример с код, който е лош, и код, който е добър. Накрая ще имаш задача, в която ще разделиш един голям клас на три по-малки. Това е практическият резултат от урока. Не е нужно да запомниш дефинициите дословно. Трябва да разбереш логиката зад тях. Ако разбереш защо правим нещата по такъв начин, ще започнеш да пишеш по-чист код интуитивно. Нека започнем с първия принцип, който е фундаментът за всички останали."
+    },
+    {
+     "type": "code",
+     "text": "public class Employee {\n    public String getName() { return \"Ivan\"; }\n    public double calculateSalary() { return 1000.0; }\n    public void sendEmail() { System.out.println(\"Email sent\"); }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class SalaryCalculator {\n    public double calculate() { return 1000.0; }\n}\n\npublic class EmailService {\n    public void send() { System.out.println(\"Email sent\"); }\n}\n\npublic class Employee {\n    private SalaryCalculator calc = new SalaryCalculator();\n    private EmailService email = new EmailService();\n    \n    public void doWork() {\n        double salary = calc.calculate();\n        email.send();\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Cashier {\n    public double calculateTotal(double price, double tax) {\n        return price + (price * tax);\n    }\n\n    public void printReceipt(double total) {\n        System.out.println(\"Total: \" + total);\n    }\n\n    public void sendEmail(String msg) {\n        System.out.println(\"Email: \" + msg);\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "public class PriceCalculator {\n    public double calculate(double price, double tax) {\n        return price + (price * tax);\n    }\n}\n\npublic class ReceiptPrinter {\n    public void print(double total) {\n        System.out.println(\"Total: \" + total);\n    }\n}\n\npublic class EmailService {\n    public void send(String msg) {\n        System.out.println(\"Email: \" + msg);\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "public class Cashier {\n    public double calculateTotal(double price, double tax) {\n        return price + (price * tax);\n    }\n\n    public void printReceipt(double total) {\n        System.out.println(\"Total: \" + total);\n    }\n\n    public void sendEmail(String msg) {\n        System.out.println(\"Email: \" + msg);\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Total: 110.0\nEmail: Thanks for buying",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Класът ReportGenerator има методи generateData(), formatReport() и sendEmail(). Какъв SOLID принцип е нарушен и как да го поправиш?",
+       "a": "Нарушен е SRP (Single Responsibility Principle). Класът прави три неща: генерира данни, форматира отчет и изпраща имейл. Решение: Раздели класа на три отделни класа: DataGenerator, ReportFormatter и EmailService. Класът ReportGenerator ще използва тези три класове, но сам няма да съдържа логиката за тях."
+      },
+      {
+       "q": "Защо е по-добре да имаш отделен клас за изпращане на имейли, отколкото методът да е в класа Employee?",
+       "a": "Потому, че ако промениш формата на имейла или добавиш нова функция за изпращане (напр. SMS), ще трябва да промениш само класа за комуникация. Класът Employee остава непроменен. Това намалява риска от грешки и прави кода по-лесен за тестване."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Класът Cashier има методи calculateTotal, printReceipt и sendEmail. Ако промениш формата на бона, кой клас трябва да допираш, ако си разделил отговорностите според SRP?",
+       "a": "Трябва да допираш само класа ReceiptPrinter. Класът Cashier вече не съдържа логиката за печат. Той само вика метода print от ReceiptPrinter. Така промяната във формата на бона не засяга логиката за изчисляване на цената или изпращане на имейл."
+      }
+     ],
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ако добавиш нова валута в Cashier и промениш логиката за конвертиране, кой от трите метода (calculateTotal, printReceipt, sendEmail) е най-вероятно засегнат, ако не си спазил SRP?",
+       "a": "Най-вероятно засегнат е calculateTotal, защото там се извършва изчислението. Но ако не си разделил отговорностите, промяната в конвертирането може да изисква промяна и в printReceipt, ако форматът на валутата се променя (напр. от $ на €). Това показва, че промяната в една логика (конвертиране) засяга друга (форматиране), което е признак за нарушен SRP."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Принцип за единична отговорност (SRP)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Принципът за единична отговорност (Single Responsibility Principle, SRP) е първият от петте SOLID принципа. Той гласи: „Един клас трябва да има само една причина да се променя“. Това означава, че всеки клас трябва да изпълнява точно една конкретна задача или отговорност в системата. Ако класът прави две или повече неща, той има повече от една причина да се променя. Например, ако класът управлява данни и едновременно с това изпраща имейли, промяната в логиката на данните може да счупи изпращането на имейли, и обратното. Целта е да изолираме логиката, така че промените в една част на програмата да не влияят на другите части. Това прави кода по-лесен за разбиране, тестване и поддръжка. Когато класът е фокусиран върху една задача, той е по-малък, по-ясен и по-лесен за отстраняване на грешки. В Java този принцип се прилага чрез разделяне на голяма класова структура на няколко по-малки, специализирани класа, които сътрудничат помежду си."
+    },
+    {
+     "type": "image",
+     "id": "programming-244-multi-tool",
+     "search": "Multi-tool",
+     "caption": "Швейцарски нож, който показва как един инструмент с твърде много функции (нарушаване на SRP) е по-труден за използване от специализирани инструменти."
+    },
+    {
+     "type": "text",
+     "text": "Да разгледаме конкретен пример на нарушение на SRP. Представяме си клас Employee, който отговаря за три различни неща: управление на данни за служител, изчисление на заплата и изпращане на имейл известие. В този случай класът има три причини да се променя: ако се промени структурата на данните, ако се промени формулата за заплата или ако се промени начинът на изпращане на имейли. Това е проблем, защото всяка промяна изисква модификация на един и същи клас, което увеличава риска от грешки и прави кода по-труден за поддръжка. Решението е да разделим тези отговорности в отделни класове. Класът Employee ще съхранява само данните. Класът SalaryCalculator ще изчислява заплатата. Класът NotificationService ще изпраща имейлите. По този начин, ако се промени формулата за заплата, ние допираме само SalaryCalculator, без да засягаме Employee или NotificationService."
+    },
+    {
+     "type": "code",
+     "text": "public class Employee {\n    private String name;\n    private double baseSalary;\n\n    public Employee(String name, double baseSalary) {\n        this.name = name;\n        this.baseSalary = baseSalary;\n    }\n\n    public double calculateSalary() {\n        return baseSalary * 1.1; // 10% бонус\n    }\n\n    public void sendEmail() {\n        System.out.println(\"Email sent to \" + name);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Горният код показва клас Employee, който нарушава SRP. Той има методи calculateSalary() и sendEmail(), които не са свързани директно със съхранението на данни за служителя. Ако искаме да променим логиката за изпращане на имейли, например да добавим SMS, трябва да променяме класа Employee, въпреки че данните за служителя остават същите. Това е нежелана зависимост. Сега ще разделим този клас на три отделни класа: Employee, SalaryCalculator и NotificationService. Employee ще съдържа само данните. SalaryCalculator ще приема Employee като аргумент и ще връща изчислената заплата. NotificationService ще приема Employee и ще изпраща известие. По този начин всеки клас има една отговорност."
+    },
+    {
+     "type": "code",
+     "text": "Salary: 5500.0\nEmail sent to Ivan"
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка при прилагане на SRP е да се създаде клас, който „само координира“ други класове, но всъщност съдържа бизнес логика. Например, класът EmployeeService може да има метод calculateTotalPay(), който не просто вика SalaryCalculator, а сам извършва изчисленията за бонуси и отчисления. Това е нарушение, защото логиката за заплати е отделна отговорност от логиката за управление на служителите. Ако промениш правилата за бонусите, трябва да променяш EmployeeService, въпреки че данните за служителите остават същите. Правилният подход е EmployeeService да вика SalaryCalculator.calculate(employee), а самият клас да не знае как се изчислява заплатата.\n\nДруга типична грешка е да се оставят методи за валидиране в класа за данни. Класът Employee може да има метод validateEmail(), който проверява формата на имейла. Това е отделна отговорност – валидиране. Ако промениш правилата за валидни имейли, трябва да променяш Employee. По-добре е да създадеш клас EmailValidator с метод isValid(String email). Employee пази само данните, а EmailValidator отговаря за проверката. Така, ако добавиш нова валидация за телефонен номер, създаваш PhoneValidator, без да допиращ до Employee.\n\nВажно е да разграничиш „отговорност“ от „метод“. Един клас може да има много методи, стига всички те да обслужват една и съща цел. Например, класът BankAccount може да има методи deposit(), withdraw() и getBalance(). Всички те са свързани с управление на баланса. Това е една отговорност. Но ако добавиш метод sendStatement(), който изпраща отчет по имейл, това е нова отговорност – комуникация. Тогава трябва да разделиш изпращането на отчети в отделен клас StatementSender. Ключът е да питаш: „Ако променя X, трябва ли да променя този клас?“ Ако отговорът е да за повече от една причина, класът нарушава SRP.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Email valid: true",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Класът BankAccount има метод deposit() и метод sendMonthlyReport(). Кой SOLID принцип е нарушен и как да го поправиш?",
+       "a": "Нарушен е SRP (Single Responsibility Principle). Класът BankAccount отговаря за две неща: управление на баланса и изпращане на отчети. Решение: Раздели класа. BankAccount пази само баланса и методите за депозит/теглене. Създай нов клас ReportSender, който приема BankAccount като аргумент и изпраща отчетите. Така промяната във формата на отчетите засяга само ReportSender."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Принцип за отворено/заключено (OCP)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Принципът за отворено/заключено (Open/Closed Principle, OCP) гласи: софтуерните компоненти трябва да са отворени за разширение, но заключени за модификация. Това означава, че когато искаш да добавиш нова функционалност, не трябва да променяш вече написания и тестван код. Вместо това, добавяш нов код, който разширява съществуващия. Ако променяш стария код, рискуваш да счупиш нещо, което вече работи. Целта е да минимизираш риска от грешки при разширяване на системата."
+    },
+    {
+     "type": "image",
+     "id": "programming-244-building-bricks",
+     "search": "Brick",
+     "caption": "Кирпичи, които показват как малки, стабилни блокове (малки интерфейси) се комбинират за по-големи структури без да се чупи цялото сграда (OCP)."
+    },
+    {
+     "type": "code",
+     "text": "public class AreaCalculator {\n    public double area(Shape shape) {\n        if (shape instanceof Square) {\n            return ((Square) shape).getSide() * ((Square) shape).getSide();\n        } else if (shape instanceof Circle) {\n            return Math.PI * Math.pow(((Circle) shape).getRadius(), 2);\n        }\n        return 0;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "За да спазим OCP, трябва да използваме полиморфизъм. Вместо да питаме „какъв тип е обектът?“, ние казваме на обекта „изчисли своята площ“. Дефинираме интерфейс IAreaCalculator с метод calculateArea(). Всеки конкретен клас (Square, Circle, Triangle) имплементира този интерфейс и предоставя собствената си логика за изчисление. Класът AreaCalculator вече не се променя. Той просто приема обект, който имплементира IAreaCalculator, и вика метода calculateArea(). Когато добавим нов клас Triangle, той просто имплементира интерфейса. Старият код остава непроменен."
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    public static void main(String[] args) {\n        IAreaCalculator square = new Square(5);\n        IAreaCalculator circle = new Circle(2);\n        IAreaCalculator triangle = new Triangle(4, 6);\n\n        System.out.println(\"Square area: \" + square.calculateArea());\n        System.out.println(\"Circle area: \" + circle.calculateArea());\n        System.out.println(\"Triangle area: \" + triangle.calculateArea());\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Square area: 25.0\nCircle area: 12.566370614359172\nTriangle area: 12.0"
+    },
+    {
+     "type": "text",
+     "text": "Често се бърка OCP с просто добавяне на нови класове. Но ако новият клас променя поведението на старите, или ако клиентският код трябва да се промени, за да разпознае новия тип, OCP е нарушен. Ключът е в абстракцията. Клиентът зависи от абстракцията (интерфейса), а не от конкретните класове. Това позволява на системата да бъде „отворена“ за нови имплементации, но „заключена“ за промяна в логиката на управление. Ако използваш if-else вериги, системата е затворена за разширение, защото всяко разширение изисква отваряне на кода за промяна."
+    },
+    {
+     "type": "code",
+     "text": "interface Taxable {\n    double calculate();\n}\n\nclass StandardTax implements Taxable {\n    private double amount;\n    public StandardTax(double amount) { this.amount = amount; }\n    @Override\n    public double calculate() { return amount * 0.10; }\n}\n\nclass LuxuryTax implements Taxable {\n    private double amount;\n    public LuxuryTax(double amount) { this.amount = amount; }\n    @Override\n    public double calculate() { return amount * 0.20; }\n}\n\nclass TaxCalculator {\n    public double total(Taxable tax) {\n        return tax.calculate();\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "В горния код TaxCalculator не знае нищо за StandardTax или LuxuryTax. Той просто вика calculate(). Ако утре добавиш NewTax, който е 5%, ти създаваш нов клас NewTax, който имплементира Taxable. Не променяш нищо в TaxCalculator. Това е OCP в действие. Но ако решиш, че NewTax трябва да има метод getDiscount(), и добавиш проверка в TaxCalculator за този метод, ти си нарушил OCP. Защото сега TaxCalculator зависи от конкретния тип NewTax, а не само от общия интерфейс.\n\nЗа да провериш дали спазваш OCP, погледни кода си и се попитай: „Трябва ли да променя стария код, за да добавя нова функционалност?“. Ако отговорът е да, вероятно нарушаваш OCP. Ако отговорът е не, и просто добавяш нов клас, който спазва същия интерфейс, ти спазваш OCP. Това е ключът: новите класове трябва да са „вложими“ в съществуващата система без да се допира до стария код.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш клас Discount, който има метод apply(). Добавяш нов клас SeasonalDiscount, който наследява Discount, но променя поведението на apply(), така че да връща 0, ако е зимата. Клиентът, който използва Discount, очаква винаги положителна стойност. Какво нарушаваш и как да го поправиш?",
+       "a": "Нарушаваш LSP (Liskov Substitution Principle), което е свързано с OCP. SeasonalDiscount не спазва договора на Discount. Клиентът очаква положителна стойност, но получава 0. Решение: Не наследявай SeasonalDiscount от Discount. Създай отделен интерфейс или абстрактен клас, който дефинира поведението за сезонни отстъпки, или промени Discount, така че да допуска нулева стойност, ако това е логично за всички типове отстъпки."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Принцип за заместване на Лисков (LSP)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Принципът за заместване на Лисков (Liskov Substitution Principle, LSP) гласи: ако имаш променлива, която очаква обект от базов клас, трябва да можеш да ѝ предадеш обект от подклас, без програмата да спре да работи или да даде грешен резултат. Подкласът трябва да спазва договора (контракта), дефиниран от родителския клас. Ако подкласът променя поведението, очаквано от базовия клас, или изхвърля изключение, което родителът не би изхвърлил, нарушаваш LSP.\n\nЗащо това е важно? В Java често използваме полиморфизъм. Пишем код, който работи с абстрактен клас или интерфейс. Ако наследяването е правилно, можем да сменяме конкретните имплементации свободно. Ако не е, кодът, който работи с родител, може да се счупи, когато му подадем дете. Това прави системата крехка и трудна за поддръжка."
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме класически пример с нарушаване на LSP. Имаме абстрактен клас Bird, който дефинира метода fly(). Очакването е, че всеки обект, който е Bird, може да лети. Създаваме клас Ostrich (страус), който наследява Bird. Страусът е птица, но не може да лети. Ако го наследим директно от Bird, който изисква fly(), ние сме принудени да имплементираме метода, дори ако логиката е странна или празна. Това е логическо нарушение, защото клиентът на кода, който очаква летяща птица, получава страус."
+    },
+    {
+     "type": "code",
+     "text": "abstract class Bird {\n    public abstract void fly();\n}\n\nclass Ostrich extends Bird {\n    @Override\n    public void fly() {\n        // Страусът не лети. Какво да направим тук?\n        // Ако оставим празно, клиентът очаква действие.\n        // Ако хвърлим изключение, чупим очакванията.\n        System.out.println(\"Страусът не може да лети!\");\n    }\n}\n\nclass Main {\n    public static void main(String[] args) {\n        Bird bird = new Ostrich();\n        bird.fly(); // Излиза: Страусът не може да лети!\n        // Проблемът е, че Bird обещава летене, а Ostrich не го спазва.\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Как да го оправим? Вместо да наследяваме Ostrich от Bird, който изисква летене, трябва да преосмислим иерархията. Можем да създадем два отделни абстрактни класа: FlyingBird и NonFlyingBird. И двата наследяват Bird, но FlyingBird има метода fly(), а NonFlyingBird няма. Така Ostrich наследява NonFlyingBird, а Eagle наследява FlyingBird. Сега, ако клиентът очаква летяща птица, той трябва да работи с FlyingBird, а не с Bird. Това е по-чисто и спазва LSP."
+    },
+    {
+     "type": "code",
+     "text": "abstract class Bird {\n    // Общи методи за всички птици, напр. breathe()\n}\n\nabstract class FlyingBird extends Bird {\n    public abstract void fly();\n}\n\nabstract class NonFlyingBird extends Bird {\n    // Няма fly()\n}\n\nclass Ostrich extends NonFlyingBird {\n    // Няма нужда да имплементира fly()\n}\n\nclass Eagle extends FlyingBird {\n    @Override\n    public void fly() {\n        System.out.println(\"Орелът лети високо.\");\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "В горния код BrokenShape нарушава LSP, защото Shape обещава да върне площ, а BrokenShape хвърля изключение. Ако клиентът не очаква изключение, програмата се счупва. По-доброто решение е да не наследяваш BrokenShape от Shape, ако то не е валидна форма. Или да дефинираш по-обща абстракция, която позволява и грешки, но тогава клиентът трябва да знае за тях.\n\nПрактическият съвет е: преди да наследяваш, попитай се дали подкласът може да замести родителя навсякъде, където родителът се използва, без да променя поведението на програмата. Ако отговорът е „не“, наследяването е грешно. Използвай композиция или по-обща абстракция.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Клас Vehicle има метод startEngine(). Клас ElectricCar наследява Vehicle, но в startEngine() просто печата \"Engine started\" (дори да няма двигател). Клас Bicycle наследява Vehicle и в startEngine() хвърля UnsupportedOperationException. Кой от тях нарушава LSP и защо?",
+       "a": "И двата нарушават LSP, но по различна причина. ElectricCar може да се счита за нарушение, ако клиентът очаква реален двигател, но ако приемем, че \"start\" означава \"започни работа\", то е по-приемливо. Bicycle нарушава LSP по-ясно, защото хвърля изключение, което родителът Vehicle не обещава. Клиентът, който вика startEngine() на Vehicle, не очаква UnsupportedOperationException. По-доброто решение е да разделиш интерфейса или да използваш по-обща абстракция Movable."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Принцип за сегрегация на интерфейси (ISP)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В горния пример Square е принуден да има метод calculateVolume(), който връща 0. Това е нарушение на ISP. Ако някой разработчик види този код, той може да помисли, че квадратът има обем, който е нула, или че методът е счупен. Това създава объркване.\n\nРешението е да разделим интерфейса. Създаваме два отделни интерфейса. Първият е за изчисляване на площ, вторият е за изчисляване на обем. Класът Square имплементира само първия. Класът Cube имплементира и двата. Така всеки клас зависи само от това, от което наистина се нуждае."
+    },
+    {
+     "type": "code",
+     "text": "interface IShape {\n    double calculateArea();\n    double calculateVolume();\n}\n\nclass Square implements IShape {\n    private double side;\n\n    public Square(double side) {\n        this.side = side;\n    }\n\n    @Override\n    public double calculateArea() {\n        return side * side;\n    }\n\n    @Override\n    public double calculateVolume() {\n        // Проблем: Квадратът е 2D, няма обем.\n        // Принуден е да имплементира метода.\n        return 0;\n    }\n}"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Клас",
+      "Имплементиран интерфейс",
+      "Ненужни методи",
+      "Спазване на ISP"
+     ],
+     "rows": [
+      [
+       "Square (преди)",
+       "IShape",
+       "calculateVolume()",
+       "Не"
+      ],
+      [
+       "Square (след)",
+       "IAreaCalculator",
+       "Няма",
+       "Да"
+      ],
+      [
+       "Cube (преди)",
+       "IShape",
+       "Няма",
+       "Да"
+      ],
+      [
+       "Cube (след)",
+       "IAreaCalculator, IVolumeCalculator",
+       "Няма",
+       "Да"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Да разгледаме конкретен пример с числа. Имаме клас Square със страна 5. calculateArea() връща 25. calculateVolume() връща 0. Ако използваме разделените интерфейси, Square има само calculateArea(). Ако имаме клас Cube със страна 5, calculateArea() връща 150 (6 * 25), а calculateVolume() връща 125 (5 * 5 * 5). Това е по-логично и по-ясно.\n\nКак да прилагаш ISP в своя код? Първо, погледни интерфейсите си. Имат ли много методи? Втори, погледни класовете, които ги имплементират. Имат ли методи, които връщат null, 0 или хвърлят изключения, защото не са нужни? Ако да, раздели интерфейса. Трето, помисли за „семантичното“ съдържание на интерфейса. Ако методите не са свързани логически, те трябва да са в различни интерфейси.\n\nISP е важен, защото намалява зависимостите между класовете. Ако Square зависи от IShape, и IShape се промени, Square трябва да се промени. Ако Square зависи от IAreaCalculator, и IAreaCalculator се промени, Square трябва да се промени. Но ако IVolumeCalculator се промени, Square не се засяга. Това е по-слаба свързаност и по-лесна поддръжка."
+    },
+    {
+     "type": "text",
+     "text": "Една от най-честите грешки при прилагане на ISP е да се оставят методи в интерфейса, които имат смисъл само за част от класовете, но не и за други. В горния пример с Square и Cube, ако оставим calculateVolume() в общия интерфейс, Square е принуден да го имплементира, дори да връща 0. Това създава объркване за разработчиците, които четат кода. Те може да помислят, че квадратът има обем, който е нула, или че методът е счупен. По-лошото е, че ако утре добавим нова 2D форма, като Triangle, тя също ще трябва да има calculateVolume(), което е безсмислено. Това води до натрупване на „мъртва“ код и по-сложна поддръжка.\n\nЗа да избегнеш това, трябва да разгледаш всеки метод в интерфейса и да се попиташ: „Всички ли класове, които имплементират този интерфейс, използват този метод?“ Ако отговорът е „не“, методът трябва да се премести в по-специфичен интерфейс. В случая с геометричните форми, площта е обща за всички 2D и 3D форми, но обемът е само за 3D. Затова разделяме интерфейса на IAreaCalculator и IVolumeCalculator. Square имплементира само IAreaCalculator. Cube имплементира и двата. Така Square не зависи от IVolumeCalculator и не е принуден да има метод, който не използва.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Square area: 25.0\nCube area: 150.0\nCube volume: 125.0",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш интерфейс Device с методи turnOn(), turnOff() и print(). Клас Printer имплементира Device, но не може да се включва и изключва като обикновено устройство, а само да печата. Кой принцип е нарушен и как да го поправиш?",
+       "a": "Нарушен е ISP (Interface Segregation Principle). Printer е принуден да имплементира turnOn() и turnOff(), които може да не са нужни или да имат различно поведение. Решение: Раздели интерфейса на Powerable (с turnOn/turnOff) и Printable (с print). Printer имплементира само Printable, ако не се нуждае от управление на захранването, или и двата, ако се нуждае."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Принцип за инверсия на зависимостите (DIP)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Принципът за инверсия на зависимостите (DIP) гласи, че високонивовите модули не трябва да зависят от нисконивовите. И двете трябва да зависят от абстракции. Абстракциите не трябва да зависят от детайлите на имплементацията. Детайлите трябва да зависят от абстракциите. Това означава, че класът, който използва друга функционалност, трябва да знае само каква е тази функционалност, а не кой клас я изпълнява. Ако класът знае конкретното име на друг клас, той е свързан твърде здраво с него. Промяна в конкретния клас ще наложи промяна и в първия. Това нарушава гъвкавостта на кода. Целта е да създадем слаба свързаност между компонентите. По този начин можем да сменяме имплементациите без да допираме до логиката, която ги използва."
+    },
+    {
+     "type": "image",
+     "id": "programming-244-socket-plug",
+     "search": "Electrical outlet",
+     "caption": "Електрическо захранване и штекер, които илюстрират зависимостта от абстракция (интерфейс), а не от конкретна имплементация."
+    },
+    {
+     "type": "code",
+     "text": "public interface Notification {\n    void send(String message);\n}\n\npublic class EmailNotification implements Notification {\n    @Override\n    public void send(String message) {\n        System.out.println(\"Email sent: \" + message);\n    }\n}\n\npublic class Employee {\n    private Notification notifier;\n\n    public Employee(Notification notifier) {\n        this.notifier = notifier;\n    }\n\n    public void notifyEmployee(String msg) {\n        notifier.send(msg);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Често се бърка DIP с просто създаване на интерфейси. Самият интерфейс не е достатъчен. Трябва да го използваме правилно. Ако класът създава обекта си сам (new EmailNotification()), DIP не е приложен. Трябва обектът да се инжектира отвън. Това се нарича Dependency Injection. В Java това става чрез конструктор или метод. В примера по-горе конструкторът приема Notification. Това е ключът. Ако конструкторът не приема зависимост, а я създава вътре, зависимостта е твърда. Ако я приема отвън, тя е гъвкава. Трябва да внимаваме и с посоката на зависимостите. Конкретните класове (EmailNotification) зависят от абстракциите (Notification). Абстракциите не зависят от конкретните. Това е правилната посока."
+    },
+    {
+     "type": "text",
+     "text": "Правилният подход е конструкторът на OrderService да приема параметър от тип Notification. В тялото на метода просто викаш notifier.send(msg). notifier е променлива, която пази референт към обект, който спазва договора на интерфейса. Когато стартираш програмата в main, ти решава кой обект да вкажеш: new EmailNotification() или new SmsNotification(). OrderService не знае и не се интересува. Това е инверсия: зависимостта е обърната. Конкретният клас (EmailNotification) зависи от абстракцията (Notification), а не обратното.\n\nВиж как изглежда този код в действие. Първо дефинираме интерфейса и две имплементации. После класа, който ги използва. В main метода създаваме два различни обекта от тип OrderService. Единият получава имейл нотификатор, другият – SMS. Логиката в OrderService е една и съща, но поведението е различно, защото сме инжектирали различни зависимости.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Email: Поръчка 1\nSMS: Поръчка 2",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка при DIP е да се създаде интерфейс, но класът все пак да създава обекта си сам вътре в конструктора. Например, ако Employee има поле private Notification notifier; и в конструктора пише this.notifier = new EmailNotification();, ти все още си свързан твърде здраво с конкретния клас. Ако утре решиш да смениш имейла с SMS, трябва да отвориш Employee и да смениш реда new EmailNotification() на new SmsNotification(). Това е нарушение на DIP, защото Employee знае кой клас да използва.\n\nПравилният подход е конструкторът да приема параметър. Променливата notifier трябва да се задава отвън. В main метода ти решава коя имплементация да подадеш. Employee просто пази референта и го използва. Така Employee не знае нищо за EmailNotification или SmsNotification. Той знае само, че има обект, който спазва договора на интерфейса Notification. Това е инверсия: зависимостта е обърната. Конкретният клас зависи от абстракцията, а не обратното.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Email: Поръчка 1\nSMS: Поръчка 2",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Клас OrderService създава директно обект от клас MySQLDatabase в конструктора си. Какво нарушава според DIP? Как да промениш кода?",
+       "a": "Нарушава DIP, защото OrderService зависи от конкретна имплементация (MySQLDatabase). Решение: Създай интерфейс Database с нужните методи. MySQLDatabase да имплементира Database. OrderService да приема Database в конструктора си. Така OrderService зависи от абстракцията Database, а не от конкретния клас."
+      },
+      {
+       "q": "Защо е по-лесно да тестваш клас, който използва DIP, от такъв, който не го използва?",
+       "a": "Защото при DIP можеш да подадеш тестов обект (mock или stub), който имплементира същия интерфейс. Този обект може да върне предвидими резултати или да записва действията, без да взаимодейства с реална база данни или мрежа. Това позволява изолирано тестване на логиката."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш клас Logger, който в метода log() създава директно обект от FileLogger. Как да го промениш, за да спазваш DIP?",
+       "a": "Създай интерфейс LogService с метод log(). FileLogger да имплементира LogService. Logger да приема LogService в конструктора си и да го пази в променлива. В метода log() да викаш само тази променлива. Така Logger зависи от абстракцията, а не от конкретния клас FileLogger."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Решен пример 1: Разделяне на клас ReportGenerator",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега трябва да видим как тези класове се използват заедно. Създаваме нов клас, който координира процеса. Той създава обекти от трите класа и ги свързва. В този пример използваме директно създаване на обекти, но в реален проект бихме използвали Dependency Injection. Важно е да забележиш, че ReportSender не знае откъде идва текстът, а ReportFormatter не знае къде ще отиде текстът. Те работят изолирано."
+    },
+    {
+     "type": "code",
+     "text": "public class ReportBuilder {\n    public String getRawData() {\n        // Симулиране на четене от база данни\n        return \"User: Ivan, Sales: 1500\";\n    }\n}\n\npublic class ReportFormatter {\n    public String format(String rawData) {\n        // Симулиране на форматиране в HTML\n        return \"<h1>Report</h1><p>\" + rawData + \"</p>\";\n    }\n}\n\npublic class ReportSender {\n    public void send(String content) {\n        // Симулиране на изпращане на имейл\n        System.out.println(\"Sending email with: \" + content);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class ReportService {\n    private ReportBuilder builder;\n    private ReportFormatter formatter;\n    private ReportSender sender;\n\n    public ReportService() {\n        this.builder = new ReportBuilder();\n        this.formatter = new ReportFormatter();\n        this.sender = new ReportSender();\n    }\n\n    public void generateAndSend() {\n        String raw = builder.getRawData();\n        String html = formatter.format(raw);\n        sender.send(html);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Sending email with: <h1>Report</h1><p>User: Ivan, Sales: 1500</p>"
+    },
+    {
+     "type": "text",
+     "text": "Често учениците правят грешката да оставят ReportSender да знае за ReportBuilder. Например, ReportSender да взема данните директно от базата. Това връща проблемите на големия клас. Друга честа грешка е да се създаде един голям интерфейс, който включва и build, и format, и send. Това нарушава и принципа за сегрегация на интерфейси (ISP). Дръж всеки клас малък и с една ясна задача. Ако класът расте над 100 реда код, помисли дали не прави твърде много неща."
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме конкретен сценарий. Представяме си, че в ReportService имаш ред String raw = builder.getRawData(); и след това sender.send(raw);. Тук липсва стъпката с форматиране. Ако ReportSender очаква HTML, но получи обикновен текст, изходът ще е грешен. Пуснеш ли програмата, ще видиш изход: Sending email with: User: Ivan, Sales: 1500. Липсват таговете <h1> и <p>. Това е бърз начин да разбереш, че веригата е скъсана.\n\nОправянето е да се осигури, че всяка стъпка във веригата приема и връща точно онова, което следващата стъпка очаква. В горния пример ReportFormatter приема String и връща String. ReportSender приема String. Това е просто и ясно. Но ако ReportBuilder връщаше обект от тип SalesData, а ReportFormatter очакваше String, щеше да ти трябва конвертиране. По-добре е да се държи всичко като прости данни (String, int, double) между компонентите, докато не е нужно по-сложно. Така всяка част е изолирана и лесна за тестване.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "public class ReportService {\n    private ReportBuilder builder;\n    private ReportFormatter formatter;\n    private ReportSender sender;\n\n    public ReportService() {\n        this.builder = new ReportBuilder();\n        this.formatter = new ReportFormatter();\n        this.sender = new ReportSender();\n    }\n\n    public void generateAndSend() {\n        String raw = builder.getRawData();\n        String html = formatter.format(raw);\n        sender.send(html);\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Sending email with: <h1>Report</h1><p>User: Ivan, Sales: 1500</p>",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо е по-добре ReportSender да приема готов текст, отколкото да взема данни директно от ReportBuilder?",
+       "a": "Защото така ReportSender не зависи от логиката на ReportBuilder. Ако промениш как ReportBuilder взема данни, ReportSender няма да се счупи. Това осигурява слаба свързаност и по-лесно тестване."
+      },
+      {
+       "q": "Какво трябва да промениш, ако искаш да добавиш нова форма на изпращане (напр. SMS), без да допиращ до ReportBuilder?",
+       "a": "Трябва да създадеш нов клас SMS, който има метод за изпращане. После променяш ReportService, така че да използва новия клас вместо ReportSender, или по-добре – да имплементираш общ интерфейс за изпращане, който и двата класа спазват."
+      },
+      {
+       "q": "Кой SOLID принцип нарушаваш, ако ReportFormatter знае как да изпраща имейли?",
+       "a": "Нарушаваш SRP (Single Responsibility Principle). ReportFormatter трябва да форматира, а не да изпраща. Изпращането е отделна отговорност, която трябва да бъде в отделен клас."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ако ReportFormatter върне String, а ReportSender очаква обект от тип EmailMessage, какво ще се случи при компилация и как да го поправиш?",
+       "a": "Ще получиш компилационна грешка, защото типовете не съвпадат. Оправянето е или ReportSender да приема String, или ReportFormatter да връща EmailMessage. По-добре е да се спазва принципът на минимална зависимост: ако ReportSender само изпраща текст, нека приема String. Ако трябва метаданни (заглавие, приоритет), тогава дефинирай обект EmailMessage и го върни от ReportFormatter."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Решен пример 2: Разширяване на система за плащания",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решението е да използваме полиморфизъм и интерфейси. Първо дефинираме интерфейс PaymentProcessor с един метод: process. Всички конкретни методи за плащане трябва да имплементират този интерфейс. След това променяме OrderService, така че да зависи от абстракцията PaymentProcessor, а не от конкретните класове. Това е прилагане на DIP (Dependency Inversion Principle) – зависимостта е към общия договор, а не към конкретната имплементация."
+    },
+    {
+     "type": "code",
+     "text": "public interface PaymentProcessor {\n    void process(double amount);\n}\n\npublic class CreditCard implements PaymentProcessor {\n    @Override\n    public void process(double amount) {\n        System.out.println(\"Плащане с карта: \" + amount);\n    }\n}\n\npublic class PayPal implements PaymentProcessor {\n    @Override\n    public void process(double amount) {\n        System.out.println(\"Плащане с PayPal: \" + amount);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сега гледаме как OrderService използва този интерфейс. Конструкторът приема обект от тип PaymentProcessor. Това означава, че можем да вкажем какъвто и да е клас, който спазва този договор. В примера по-долу създаваме поръчка за 50.00 лева и я обработваме с PayPal. След това създаваме нова поръчка за 20.00 лева и я обработваме с CreditCard. Виждал ли си, че нито веднъж не споменаваме името на конкретния клас в логиката на OrderService? Тя просто вика process."
+    },
+    {
+     "type": "code",
+     "text": "public class OrderService {\n    private PaymentProcessor processor;\n\n    public OrderService(PaymentProcessor processor) {\n        this.processor = processor;\n    }\n\n    public void pay(double amount) {\n        processor.process(amount);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        OrderService service1 = new OrderService(new PayPal());\n        service1.pay(50.00);\n\n        OrderService service2 = new OrderService(new CreditCard());\n        service2.pay(20.00);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Плащане с PayPal: 50.0\nПлащане с карта: 20.0"
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка е да се създава обект директно вътре в метода. Например: new PayPal().process(amount). Това връща зависимостта към конкретния клас. Ако искахме да сменим PayPal с Wallet, трябва да променим кода. С инжектиране на зависимост (constructor injection), ние даваме контрола на извъншния код. Това улеснява и тестването – можем да вкажем Mock обект, който да симулира плащане, без да викаме реална банкова услуга."
+    },
+    {
+     "type": "text",
+     "text": "Ако искаш да тестваш OrderService, можеш да създадеш клас MockProcessor, който имплементира PaymentProcessor. В метода process() той просто печата на конзолата \"Mock payment: \" + amount. Когато създадеш OrderService, подаваш new MockProcessor() в конструктора. Сега, когато викаш pay(100.0), излиза \"Mock payment: 100.0\". Нито веднъж не се вика реална банкова услуга. Това позволява да тестваш логиката на поръчките изолирано от плащанията.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Mock payment: 100.0",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Решението е конструкторът да приема параметър от тип PaymentProcessor. В тялото на метода просто присвояваш този параметър на полето. Така OrderService не знае нищо за PayPal или CreditCard. Тя просто вика process(). Ако искаш да смениш имплементацията, променяш само мястото, където създаваш обекта на OrderService, а не самия клас OrderService. Това е истинска инверсия на зависимостите.\n\nАко оставиш new PayPal() в конструктора, ти си свързал OrderService с PayPal. Ако PayPal се счупи или се промени, OrderService може да се счупи, дори ако логиката на поръчките е правилна. С инжектиране на зависимост, OrderService е изолирана. Тя работи с всеки клас, който спазва договора на PaymentProcessor. Това прави кода гъвкав и лесен за тестване.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "public class OrderService {\n    private PaymentProcessor processor;\n\n    public OrderService(PaymentProcessor processor) {\n        this.processor = processor;\n    }\n\n    public void pay(double amount) {\n        processor.process(amount);\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо OrderService трябва да приема PaymentProcessor в конструктора, а не да създава new PayPal() вътре в метода pay?",
+       "a": "За да спазваме DIP и OCP. Ако създаде new PayPal() вътре, OrderService зависи от конкретния клас PayPal. Ако искаме да сменим на CreditCard, трябва да променяме кода на OrderService. С конструктора, OrderService зависи от абстракцията и може да работи с всеки клас, който имплементира PaymentProcessor."
+      },
+      {
+       "q": "Какво трябва да направиш, за да добавиш нов начин на плащане – CryptoWallet – в тази система?",
+       "a": "Създаваш нов клас CryptoWallet, който имплементира интерфейса PaymentProcessor и реализира метода process. Не променяш нищо в OrderService или в другите класове за плащане."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо е по-лесно да тестваш OrderService с MockProcessor, отколкото с реален PayPal?",
+       "a": "Защото MockProcessor не взаимодейства с външни системи (мрежа, бази данни). Той просто печата текст. Това означава, че тестът е бърз, предвидим и не зависи от интернет връзката или банковите сървъри. Можеш да тестваш логиката на OrderService изолирано."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки при SOLID",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Третата грешка е неправилното наследяване, което нарушава LSP (Liskov Substitution Principle). Често се бърка наследяването с „подобие“. Ако клас Square наследява Rectangle, интуитивно изглежда логично, защото квадратът е специален вид правоъгълник. Но в кода Rectangle има методи setWidth и setHeight. Ако промениш ширината на Rectangle, височината остава същата. Ако промениш ширината на Square, височината трябва да се промени, за да остане квадрат. Това променя поведението на обекта спрямо очакванията на родителя.\n\nАко имаш код, който приема Rectangle и очаква, че промяната на ширината няма да засегне височината, той ще се счупи, ако му подадеш Square. Това е нарушение на LSP. Подкласът трябва да може да замести родителя без да чупи програмата. В случая Square не спазва договора на Rectangle. По-доброто решение е да не наследяваш Square от Rectangle, а да използваш композиция или да дефинираш по-обща абстракция Shape, която има само метод getArea()."
+    },
+    {
+     "type": "code",
+     "text": "// Лошо: Нарушение на LSP\npublic class Rectangle {\n    private int width, height;\n    public void setWidth(int w) { this.width = w; }\n    public void setHeight(int h) { this.height = h; }\n}\n\npublic class Square extends Rectangle {\n    public void setWidth(int w) {\n        super.setWidth(w);\n        super.setHeight(w); // Променя и височината, което е изненада за клиентите на Rectangle\n    }\n    public void setHeight(int h) {\n        super.setHeight(h);\n        super.setWidth(h); // Променя и ширината\n    }\n}\n\n// Клиент, който очаква стандартно поведение на Rectangle\npublic void resize(Rectangle r) {\n    r.setWidth(10);\n    // Ако r е Square, височината също става 10, което може да е неочаквано\n}"
+    },
+    {
+     "type": "text",
+     "text": "В горния код Square наследява Rectangle и променя поведението на setWidth() и setHeight(). Това е класическо нарушение на LSP. Клиентът, който работи с Rectangle, очаква, че промяната на ширината не засяга височината. Но в Square промяната на ширината автоматично променя и височината, за да се запази формата квадрат. Това е изненада за кода, който не знае, че обектът всъщност е Square.\n\nНека видим какво се случва на екрана. Създаваме обект от тип Rectangle, който всъщност е Square със страна 5. Викаме resize(r), като r е този Square. Методът resize променя ширината на 10. Ако r беше обикновен Rectangle, височината би останала 5. Но защото r е Square, височината също става 10. Площта става 100. Ако клиентът е очаквал площ 50 (10 * 5), той получава грешен резултат. Това не е компилационна грешка, но е логическа грешка в дизайна.\n\nРешението е да не наследяваме Square от Rectangle. Вместо това, създаваме общ абстрактен клас Shape с метод getArea(). И Square, и Rectangle наследяват Shape. Square има само свойство side и метод getArea(), който връща side * side. Rectangle има width и height и метод getArea(), който връща width * height. Сега клиентът работи с Shape и вика getArea(). Не му пука дали обектът е Square или Rectangle. Той просто получава правилната площ. Това спазва LSP, защото всеки подклас спазва договора на родителя: да върне площ.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Square area: 25.0\nRectangle area: 50.0",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Клас ReportGenerator генерира HTML, го записва във файл и го изпраща по имейл. Кой SOLID принцип е нарушен и как да го поправиш?",
+       "a": "Нарушен е SRP (Single Responsibility Principle). Класът има три различни отговорности. Трябва да се раздели на три класа: ReportBuilder (генерира HTML), FileWriter (записва във файл) и EmailSender (изпраща имейл). ReportGenerator може да остане като координатор или да се премахне, ако логиката е проста."
+      },
+      {
+       "q": "Имаш интерфейс Vehicle с методи drive() и fly(). Клас Car имплементира Vehicle, но не може да лети. Кой принцип е нарушен и как да дефинираш интерфейсите?",
+       "a": "Нарушен е ISP (Interface Segregation Principle). Car е принуден да имплементира fly(), който не използва. Трябва да разделиш интерфейса на Drivable (с drive()) и Flyable (с fly()). Car имплементира само Drivable, а Plane имплементира и двата."
+      },
+      {
+       "q": "Клас PaymentService създава обект CreditCardProcessor директно в метода process(). Как да го промениш според DIP?",
+       "a": "Трябва да създадеш интерфейс PaymentProcessor с метод process(). CreditCardProcessor трябва да имплементира този интерфейс. PaymentService трябва да приема PaymentProcessor като параметър в конструктора си (Dependency Injection) и да зависи от интерфейса, а не от конкретния клас."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо е по-добре Square да наследява Shape, отколкото Rectangle?",
+       "a": "Защото Square и Rectangle имат обща отговорност: да изчисляват площ. Но Square не е специален вид Rectangle в смисъл на поведение, защото промяната на размерите в Square има различни последици. Наследяването от общ абстрактен клас Shape позволява на клиентите да работят с общия интерфейс, без да се притесняват за специфичните детайли на всеки подклас. Това спазва LSP и прави кода по-гъвкав."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Практика: Идентифициране на нарушения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В този урок ще анализираме три конкретни примера с код, за да разпознаем кои SOLID принципи са нарушени. Целта е да научиш как да гледаш на кода като на система от отговорности, а не просто като на списък с методи. Ще разгледаме класове, които правят твърде много неща, и ще ги разделим на по-малки, фокусирани части. Това е практическият аспект на принципите, които обсъдихме в предишните страници."
+    },
+    {
+     "type": "text",
+     "text": "Първият пример е клас, който обработва данни, печата ги на конзолата и ги записва във файл. Това е класически случай на нарушен Принцип за единична отговорност (SRP). Класът има три различни причини да се променя: ако се промени формата на данните, ако се промени начинът на печат или ако се промени логиката за запис във файл. Всички тези промени засягат един и същи клас, което го прави труден за поддръжка."
+    },
+    {
+     "type": "code",
+     "text": "public class DataProcessor {\n    public void process(String data) {\n        // 1. Обработка на данните\n        String cleaned = data.trim().toUpperCase();\n        \n        // 2. Печат на конзолата\n        System.out.println(\"Processed: \" + cleaned);\n        \n        // 3. Запис във файл\n        try {\n            java.io.FileWriter writer = new java.io.FileWriter(\"output.txt\");\n            writer.write(cleaned);\n            writer.close();\n        } catch (Exception e) {\n            e.printStackTrace();\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Този код работи, но има проблем. Ако утре искаме да изпращаме данните по имейл вместо във файл, трябва да променяме метода process. Ако искаме да променим формата на печата, пак трябва да докосваме същия метод. Това нарушава SRP, защото класът отговаря за три различни неща. Решението е да разделим тези отговорности в три отделни класа: DataCleaner, OutputPrinter и FileSaver. Всеки клас ще има само една причина да се променя."
+    },
+    {
+     "type": "code",
+     "text": "public class DataCleaner {\n    public String clean(String data) {\n        return data.trim().toUpperCase();\n    }\n}\n\npublic class OutputPrinter {\n    public void print(String data) {\n        System.out.println(\"Processed: \" + data);\n    }\n}\n\npublic class FileSaver {\n    public void save(String data) {\n        try {\n            java.io.FileWriter writer = new java.io.FileWriter(\"output.txt\");\n            writer.write(data);\n            writer.close();\n        } catch (Exception e) {\n            e.printStackTrace();\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сега, ако искаме да променим начина на запис, докосваме само FileSaver. Ако искаме да променим печата, докосваме само OutputPrinter. Това е по-чист дизайн. Втори пример: клас, който използва if-else вериги за различни типове плащания. Това нарушава Принцип за отворено/заключено (OCP). Когато добавим нов тип плащане, трябва да променяме съществуващия код."
+    },
+    {
+     "type": "code",
+     "text": "interface Worker {\n    void work();\n    void sleep();\n}\n\npublic class Robot implements Worker {\n    public void work() {\n        System.out.println(\"Robot is working\");\n    }\n    public void sleep() {\n        // Роботът не спя, но е принуден да имплементира метода\n        System.out.println(\"Robot is charging\");\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Processed: HELLO WORLD\nSaving to file: HELLO WORLD",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка при разделяне на DataProcessor е да се остави методът process() да вика трите нови класа директно с new. Това изглежда като решение, защото кодът вече не е в един клас, но всъщност зависимостите остават твърди. Ако утре искаш да смениш FileSaver с CloudSaver, трябва да промениш кода в DataProcessor. Това нарушава DIP и прави кода труден за тестване.\n\nДа разгледаме конкретен пример. Представяме си, че имаш клас DataProcessor, който създава обекти от DataCleaner, OutputPrinter и FileSaver в конструктора си. Когато пуснеш програмата, тя работи. Но когато искаш да тестваш само логиката на почистване, трябва да създадеш фалшив OutputPrinter и FileSaver, за да не печаташ на конзолата и не записваш във файл. Това е възможно, но неудобно.\n\nПравилният подход е DataProcessor да приема трите обекти като параметри в конструктора. Така ти решаваш отвън коя имплементация да подадеш. Ако искаш да тестваш, подаваш тестови обекти. Ако искаш да смениш FileSaver с CloudSaver, променяш само реда, където създаваш DataProcessor, а не вътрешността му.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "public class DataProcessor {\n    private DataCleaner cleaner;\n    private OutputPrinter printer;\n    private FileSaver saver;\n\n    public DataProcessor(DataCleaner cleaner, OutputPrinter printer, FileSaver saver) {\n        this.cleaner = cleaner;\n        this.printer = printer;\n        this.saver = saver;\n    }\n\n    public void process(String data) {\n        String cleaned = cleaner.clean(data);\n        printer.print(cleaned);\n        saver.save(cleaned);\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Processed: HELLO WORLD\nSaving to file: HELLO WORLD",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо DataPipeline трябва да приема трите обекти в конструктора, а не да ги създава сам с new?",
+       "a": "За да спазваме DIP и OCP. Ако DataPipeline създава обектите сам, той зависи от конкретните класове DataCleaner, OutputPrinter и FileSaver. Ако искаш да смениш FileSaver с CloudSaver, трябва да променяш кода в DataPipeline. С конструктора, DataPipeline зависи от абстракциите (или от конкретните класове, ако нямаш интерфейси, но по-добре е да имаш). По-важното е, че контролът е извън DataPipeline. Можеш да подадеш тестови обекти, които не пишат на конзолата и не записват във файл, за да тестваш само логиката на координирането."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Практика: Проектиране на интерфейси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Принципът за сегрегация на интерфейси (ISP) изисква клиентите да не бъдат принудени да зависят от методи, които не използват. В Java това означава, че ако имаш голям интерфейс с много методи, всеки клас, който го имплементира, трябва да дефинира всички тези методи, дори ако някои от тях нямат смисъл за конкретния обект. Това води до „мъртва“ код и по-сложна поддръжка. Целта на тази практика е да научиш как да разбиваш големи интерфейси на по-малки, фокусирани части, така че всеки клас да имплементира само онова, от което реално има нужда."
+    },
+    {
+     "type": "code",
+     "text": "interface IWorker {\n    void work();\n    void sleep();\n}\n\nclass Robot implements IWorker {\n    @Override\n    public void work() {\n        System.out.println(\"Robot is working\");\n    }\n\n    @Override\n    public void sleep() {\n        // Robot не спя, но е принуден да има този метод\n        System.out.println(\"Robot does not sleep\");\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "В горния пример Robot има метод sleep(), който не е нужен за неговата основна функция. Ако промениш логиката на sleep() в IWorker, трябва да провериш дали Robot все още работи правилно, въпреки че не спя. Това създава ненужна зависимост. Сега ще разделим интерфейса. Създаваме IWorkable с метод work() и ISleepable с метод sleep(). Robot имплементира само IWorkable. Човекът (Human) имплементира и IWorkable, и ISleepable. Така всеки клас зависи само от това, което използва."
+    },
+    {
+     "type": "text",
+     "text": "Друг пример: интерфейс IShape с методи calculateArea() и calculateVolume(). Клас Square е 2D и няма обем. Ако Square имплементира IShape, той трябва да има calculateVolume(), което е безсмислено. Раздели IShape на IAreaCalculator и IVolumeCalculator. Square имплементира само IAreaCalculator. Cube имплементира и двата. Така Square не зависи от IVolumeCalculator."
+    },
+    {
+     "type": "text",
+     "text": "Как да се бърка? Някои мислят, че ако два класа имат общи методи, те трябва да споделят един и същ интерфейс. Това не е вярно. Ако Robot и Human имат метод work(), но Robot не спя, а Human спя, те не трябва да споделят IWorker. Те трябва да споделят IWorkable. Общото е само work(). Различното е sleep(). Разделянето на интерфейси позволява на всеки клас да вземе само общото, от което има нужда."
+    },
+    {
+     "type": "text",
+     "text": "Практическо правило: ако класът имплементира интерфейс, но има методи, които са празни или връщат стойност по подразбиране, защото не са нужни за този клас, това е знак за нарушение на ISP. Раздели интерфейса. Ако имаш интерфейс с повече от 3-4 метода, помисли дали те могат да се групират в по-малки интерфейси. Ако имаш клас, който имплементира интерфейс, но не използва половината от методите, раздели интерфейса."
+    },
+    {
+     "type": "text",
+     "text": "Разделянето на интерфейси често води до объркване при избора на имена и методи. Ако имаш интерфейс IWorker с work() и sleep(), и го разделиш на IWorkable и ISleepable, трябва да провериш всеки клас, който го имплементира. В горния пример Robot имплементира IWorker. След разделянето, Robot трябва да имплементира само IWorkable. Ако оставиш Robot да имплементира и ISleepable, ти си нарушил ISP, защото Robot не спя. Това е логическа грешка, която компилаторът не хваща, но кода става по-труден за поддръжка.\n\nЕто как изглежда правилното разделяне. Първо, дефинираш два нови интерфейса. IWorkable има само work(). ISleepable има само sleep(). След това променяш класовете. Robot имплементира IWorkable. Human имплементира и IWorkable, и ISleepable. Ако имаш клас, който не спя, но трябва да работи, той имплементира само IWorkable. Ако имаш клас, който и работи, и спя, той имплементира и двата. Това е по-ясно и по-лесно за разбиране.\n\nЧесто се прави грешката да се остави старият интерфейс IWorker да съществува, заедно с новите. Това създава объркване. Ако IWorker все още съществува, и Robot го имплементира, ти имаш две зависимости. По-добре е да премахнеш IWorker напълно и да използваш само новите. Това е чист дизайн. Ако имаш код, който работи с IWorker, трябва да го промениш да работи с IWorkable или ISleepable, в зависимост от това какво му трябва. Това е еднократна промяна, която прави кода по-чист.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Robot is working\nHuman is working\nHuman is sleeping",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш клас Printer, който има методи print() и scan(). Клас Scanner има само метод scan(). Кой интерфейс трябва да имплементира Printer и кой Scanner?",
+       "a": "Трябва да разделиш интерфейса на IPrintable (с print()) и IScannable (с scan()). Printer имплементира IPrintable. Scanner имплементира IScannable. Ако Printer имплементира и IScannable, той трябва да има метод scan(), който може да не е нужен. Това е нарушение на ISP."
+      }
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Практика: Инжектиране на зависимости",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Виж как OrderService има конструктор, който приема Database. Той не създава обекта сам. Той просто го пази в променлива db. Когато искаме да използваме OrderService, ние решаваме коя имплементация да подадем. Това дава пълна контрола върху зависимостите.\n\nАко искаме да тестваме OrderService, можем да създадем фалшив клас FakeDatabase, който само печата на конзолата, и да го подадем в конструктора. Бизнес логиката не се променя.\n\nЕто как изглежда използването на този код в main метода. Ние създаваме обект от MySQLDatabase и го подаваме в OrderService. Ако смениш реда с new MySQLDatabase() на new PostgreSQLDatabase(), останалата част от кода в OrderService остава непроменена."
+    },
+    {
+     "type": "code",
+     "text": "public interface Database {\n    void save(String data);\n}\n\npublic class MySQLDatabase implements Database {\n    @Override\n    public void save(String data) {\n        System.out.println(\"Запис в MySQL: \" + data);\n    }\n}\n\npublic class OrderService {\n    private Database db;\n\n    public OrderService(Database db) {\n        this.db = db;\n    }\n\n    public void placeOrder(String order) {\n        db.save(order);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    public static void main(String[] args) {\n        Database db = new MySQLDatabase();\n        OrderService service = new OrderService(db);\n        service.placeOrder(\"Поръчка 101\");\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Запис в MySQL: Поръчка 101"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "DIP: Високонивовите модули не зависят от нисконивовите.",
+      "И двете зависят от абстракции (интерфейси).",
+      "Абстракциите не зависят от детайлите.",
+      "Детайлите зависят от абстракциите.",
+      "Инжектиране на зависимости: подаваш конкретния обект отвън."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка при инжектиране на зависимости е да се създаде интерфейс, но класът все пак да създава обекта си сам вътре в конструктора. Например, имаш клас OrderService, който трябва да записва поръчки в база данни. Създаваш интерфейс Database с метод save(String data). Писаш клас MySQLDatabase, който имплементира този интерфейс. В конструктора на OrderService обаче пишеш: this.db = new MySQLDatabase(); Това изглежда правилно, защото използваш интерфейса, но всъщност нарушаваш DIP. Защо? Защото OrderService все още знае конкретно името MySQLDatabase. Ако утре решиш да смениш на PostgreSQL, трябва да промениш кода в конструктора на OrderService. Това е твърда зависимост.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    public static void main(String[] args) {\n        // Използване на реална база данни\n        OrderService service1 = new OrderService(new MySQLDatabase());\n        service1.placeOrder(\"Поръчка 101\");\n\n        // Използване на фалшива база данни за тестване\n        OrderService service2 = new OrderService(new FakeDatabase());\n        service2.placeOrder(\"Тестова поръчка\");\n    }\n}",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Запис в MySQL: Поръчка 101\nFake save: Тестова поръчка",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш клас EmailSender, който създава директно обект от SMTPClient. Как да приложиш DIP?",
+       "a": "Създай интерфейс MailService с метод send(). SMTPClient да имплементира MailService. EmailSender да приема MailService в конструктора си."
+      },
+      {
+       "q": "Защо е по-лесно да тестваш клас, който използва DIP, от такъв, който създава обекти директно?",
+       "a": "Защото можеш да подадеш Mock или Fake обект, който имплементира интерфейса, вместо да разчиташ на реалната база данни или мрежа."
+      },
+      {
+       "q": "Какво е нарушено в кода: class A { private B b = new B(); }?",
+       "a": "DIP е нарушен, защото A зависи директно от конкретния клас B, вместо да зависи от интерфейс, който B имплементира."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Обобщение и връзка с предишни уроци",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "До сега в курса по Java ти научи как да създаваш класове, как да наследяваш и как да дефинираш интерфейси. Знаеш, че interface е договор за поведение, а наследяването позволява на един клас да разшири друг. Но досега не сме обсъждали *защо* трябва да ги използваме по определен начин. SOLID принципите са отговорът на въпроса: как да организираме тези механизми, за да не се превърне кодът в хаос?\n\nВръзката е директна. Когато дефинираш interface Payment, ти прилагаш DIP (Dependency Inversion Principle). Когато създаваш клас CreditCard, който имплементира този интерфейс, ти подготвяш почвата за OCP (Open/Closed Principle). Когато разделиш голям клас Order на OrderData и OrderProcessor, ти спазваш SRP (Single Responsibility Principle). SOLID не са нови синтактични конструкции в Java. Те са правила за мислене, които диктират как да използваме вече познатите ти инструменти: класове, интерфейси и наследяване."
+    },
+    {
+     "type": "text",
+     "text": "Нека разгледаме конкретна връзка между интерфейси и DIP. В Java, ако клас ReportService създава директно обект от клас PdfGenerator, ти създаваш твърда зависимост. Ако утре решиш да генерираш HTML вместо PDF, трябва да промениш кода в ReportService. Това нарушава DIP.\n\nРешението е да въведеш интерфейс ReportGenerator. Сега ReportService зависи от абстракцията (интерфейса), а не от конкретния клас. Това е същото, което направи в урока за интерфейси, но сега знаеш *защо* го правиш: за да намалиш свързаността между компонентите."
+    },
+    {
+     "type": "text",
+     "text": "Връзката с наследяването и LSP (Liskov Substitution Principle) е по-субтилна. В Java, ако клас Square наследява Rectangle, и Rectangle има методи setWidth и setHeight, ти очакваш, че промяната на ширината не влияе на височината. Но в Square, ако промениш ширината, височината също се променя, за да остане квадрат. Това нарушава LSP.\n\nЗащо? Защото клиентът, който работи с Rectangle, не очаква такова поведение. Той смята, че Square е вид Rectangle, но Square нарушава договора на Rectangle. В Java това не е компилационна грешка, но е логическа грешка в дизайна. SOLID ти подсказва, че наследяването трябва да се използва само когато подкласът наистина е „вид“ на базовия клас и спазва всички очаквания за поведение."
+    },
+    {
+     "type": "text",
+     "text": "И накрая, SRP (Single Responsibility Principle) е най-лесният за разбиране, но най-трудният за спазване. В Java, класът User често събира всичко: данни за потребителя, логика за валидиране на парола, логика за изпращане на имейл и логика за запис в базата данни. Това е нарушение на SRP.\n\nРазделянето на тези отговорности в отделни класове (UserEntity, PasswordValidator, EmailSender, UserRepository) прави кода по-лесен за тестване. Ако промениш формата на имейла, променяш само EmailSender. Не рискуваш да счупиш валидацията на паролата. Това е пряка връзка с урока за класове и обекти: ти вече знаеш как да създаваш класове, сега знаеш как да ги разпределиш правилно."
+    },
+    {
+     "type": "text",
+     "text": "Връзката между SOLID и предишните ти уроци по Java не е абстрактна. Тя се вижда в конкретния код, който вече пишеш. Когато в урока за класове и обекти създаде клас User с методи getName(), validatePassword() и saveToDatabase(), ти интуитивно събираш различни отговорности в едно място. Това е нарушение на SRP. Сега знаеш, че трябва да разделиш User на UserEntity (само данни), PasswordValidator (само логика за проверка) и UserRepository (само запис). Това не е нов синтаксис, а правилно разпределение на вече познатите ти инструменти.\n\nВ урока за наследяване и полиморфизъм ти научи, че клас Dog може да наследява Animal. Но ако Animal има метод speak(), а Dog го променя, за да лае, а Cat да мяука, ти прилагаш полиморфизъм. Ако обаче създадеш клас MuteDog, който наследява Dog, но методът speak() връща празна струка или хвърля изключение, ти нарушаваш LSP. Клиентът, който очаква Dog да издаде звук, ще се сблъска с проблем. SOLID ти дава критерий: подкласът трябва да спазва договора на родителя. Ако не може, не го наследявай директно или преосмисли иерархията.\n\nВ урока за интерфейси ти дефинираше interface Payable с метод pay(). Класовете CreditCard и Cash го имплементираха. Това е фундаментът за DIP. Ако клас OrderService създава директно new CreditCard(), той зависи от конкретния клас. Ако смениш на new Cash(), трябва да промениш кода в OrderService. Ако вместо това OrderService приема Payable в конструктора, ти прилагаш DIP. Сега OrderService не знае дали плащането е с карта или бройни. Той просто вика pay(). Това е същото, което направи в урока за интерфейси, но сега знаеш защо го правиш: за да намалиш свързаността.\n\nВ урока за колекции и streams ти работи с List<User> и Stream<User>. Ако User е голям клас с много методи, които не са нужни за твоята логика, ти страдаш от ISP. Ако User имплементира голям интерфейс IUser с 10 метода, а ти използваш само getName() и getEmail(), ти си принуден да имаш всички останали методи в кода си, дори да не ги ползваш. Разделянето на интерфейси на INameProvider и IEmailProvider ти позволява да имаш по-малки, фокусирани зависимости. Това е приложението на ISP върху вече познатите ти колекции.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "Записан потребител: Ivan",
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Най-важното накратко",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "Един клас — една работа",
+      "Добавяй ново, без да чупиш старото",
+      "Наследникът може да замести родителя",
+      "Малки интерфейси",
+      "Зависи от интерфейси, не от конкретни класове"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Тези пет правила не са теория, а чеклист за проверка на кода ти. Когато пишеш нов клас, погледни го през призмата на тези точки. Ако класът има повече от 200 реда или повече от 5 публични метода, които правят различни неща, вероятно нарушаваш SRP. Раздели го. Ако добавяш нова функция и трябва да отваряш стар файл, за да промениш if-else верига, нарушаваш OCP. Введи интерфейс и наследяване.\n\nПроверка за LSP: Можеш ли да замениш родителя с детето в кода, без да счупиш нищо? Ако детето хвърля изключение, което родителът не би хвърлил, или връща null, когато родителът връща стойност, LSP е нарушен. Това е логическа грешка, която компилаторът не вижда, но тестът ще я намери.",
+     "more": 2
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "SRP: Един клас, една причина за промяна. Ако промяната в логиката за плащане засяга логиката за изпращане на имейл, класът е твърде голям.",
+      "OCP: Нов код за нови функции. Старият код остава непроменен. Използвай полиморфизъм, не if-else вериги за типове.",
+      "LSP: Подкласът спазва договора на родителя. Ако родителът обещава да върне число, подкласът не трябва да хвърля изключение или да връща null.",
+      "ISP: Малки интерфейси. Класът имплементира само онова, от което се нуждае. Ако има методи, които не ползваш, раздели интерфейса.",
+      "DIP: Зависимост от абстракции. Конструкторът приема интерфейс, не конкретен клас. Това позволява смяна на имплементацията без промяна на логиката."
+     ],
+     "more": 2
+    }
+   ]
+  },
+  {
+   "title": "Преговор и ключови въпроси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Преговорът на SOLID принципа изисква точност в дефинициите и приложението им върху конкретни класове. Тези пет правила са фундамент за поддържане на сложни системи в Java. Първият принцип, SRP (Single Responsibility Principle), задължава всеки клас да има само една причина да се променя. Ако класът Employee управлява и заплати, и изпращане на имейли, той нарушава SRP. При промяна в логиката за изпращане на имейли, ние рискуваме да счупим логиката за заплати. Решението е разделяне: Employee пази данните, а NotificationService изпраща съобщенията. Това намалява зависимостите и улеснява тестването.\n\nВторият принцип, OCP (Open/Closed Principle), гласи, че кодът трябва да е отворен за разширение, но заключен за модификация. Класът AreaCalculator, който използва верига от if-else за различни форми, нарушава OCP. Добавянето на нова форма Triangle изисква промяна в съществуващия код. Вместо това, дефинираме интерфейс Shape с метод area(). Всеки конкретен клас (Square, Circle, Triangle) имплементира този метод. Когато добавим Triangle, не допираме до AreaCalculator. Ние просто създаваме нов клас, който спазва договора на интерфейса.\n\nТретият принцип, LSP (Liskov Substitution Principle), гарантира, че обект от подклас може да замести обект от базовия клас без да чупи програмата. Класът Bird с метод fly() и подкласът Ostrich нарушават LSP, ако Ostrich не може да лети, но е принуден да имплементира fly(). Клиентът, който очаква летене, ще получи грешка или нулева стойност. Решението е да разделим иерархията: FlyingBird и NonFlyingBird като отделни абстрактни класове, или да използваме композиция вместо наследяване за специфични поведения.\n\nЧетвъртият принцип, ISP (Interface Segregation Principle), изисква клиентите да не зависят от методи, които не използват. Интерфейсът IShape с методи calculateArea() и calculateVolume() нарушава ISP за 2D форми. Класът Square е принуден да имплементира calculateVolume(), въпреки че е плосък. Разделянето на IAreaCalculator и IVolumeCalculator позволява на Square да имплементира само първия. Това води до по-малки, фокусирани интерфейси и по-малка зависимост между класовете.\n\nПятият принцип, DIP (Dependency Inversion Principle), заповядва високонивовите модули да зависят от абстракции, а не от детайли. Класът Employee, който създава директно обект от EmailNotification, нарушава DIP. Ако искаме да сменим имейла с SMS, трябва да променяме Employee. Внасяме интерфейс Notification. Employee зависи от Notification. EmailNotification и SmsNotification имплементират Notification. Сега Employee е слабо свързан с конкретната имплементация. Това улеснява тестването с mock обекти и смяната на технологии."
+    },
+    {
+     "type": "text",
+     "text": "При преговора на LSP често се прави грешка с клас Square, който наследява Rectangle. В Java това компилира успешно, но логиката се чупи. Класът Rectangle има методи setWidth(int) и setHeight(int). Ако създадеш Square, който наследява Rectangle, и промениш ширината, трябва да промениш и височината, за да остане квадрат. Но клиентът, който работи с променлива от тип Rectangle, очаква, че промяната на ширината няма да засегне височината. Ако му подадеш Square, височината се променя тайно. Това нарушава договора на родителя.\n\nЗа да го поправиш, не наследявай Square от Rectangle. Вместо това, дефинирай общ абстрактен клас Shape с метод getArea(). И Rectangle, и Square наследяват Shape. Square не знае за Rectangle. Това е по-чисто и спазва LSP. Ако имаш код, който приема Rectangle и вика setWidth(10), той работи коректно. Ако му подадеш Square, който наследява Shape, а не Rectangle, кодът не може да вика setWidth, защото Square няма такъв метод. Това е компилационна грешка, която те предупреждава за проблема, вместо да ти даде грешен резултат в runtime.\n\nДруга честа грешка е при OCP. Ако имаш клас AreaCalculator с if-else верига за Square и Circle, и искаш да добавиш Triangle, трябва да промениш кода на AreaCalculator. Това нарушава OCP. Вместо това, дефинирай интерфейс IAreaCalculator с метод calculateArea(). Square, Circle и Triangle имплементират този интерфейс. AreaCalculator приема обект от тип IAreaCalculator и вика calculateArea(). Когато добавиш Triangle, не променяш AreaCalculator. Просто създаваш нов клас Triangle, който имплементира интерфейса. Старият код остава непроменен.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "public class Square extends Rectangle {\n    public void setWidth(int w) {\n        super.setWidth(w);\n        super.setHeight(w); // Тайна промяна на височината\n    }\n}\n\npublic void resize(Rectangle r) {\n    r.setWidth(10);\n    // Ако r е Square, височината става 10, което е неочаквано\n}",
+     "more": 2
+    }
+   ]
+  }
+ ],
+ "task": "Вземи клас, който прави 3 неща, и го раздели на 3 класа."
+}

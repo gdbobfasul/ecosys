@@ -1,0 +1,66 @@
+{
+ "id": "programming-251",
+ "title": "Android Studio и първо приложение",
+ "course": "programming",
+ "words": 1042,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "Projects overview | Android Studio | Android Developers",
+   "url": "https://developer.android.com/studio/projects/",
+   "used": true
+  },
+  {
+   "title": "How to Enable Developer Options and USB Debugging on Android",
+   "url": "https://www.howtogeek.com/129728/how-to-enable-developer-options-menu-and-enable-and-usb-debugging-on-android/",
+   "used": true
+  },
+  {
+   "title": "WebView showing ERR_CLEARTEXT_NOT_PERMITTED although site is HTTPS",
+   "url": "https://stackoverflow.com/questions/52707918/webview-showing-err-cleartext-not-permitted-although-site-is-https",
+   "used": false
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  },
+  {
+   "title": "Configure on-device developer options | Android Studio | Android Developers",
+   "url": "https://developer.android.com/studio/debug/dev-options",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "usb-cable",
+   "caption": "USB кабел, използван за свързване на телефона към компютъра за дебъгване.",
+   "search": "USB cable",
+   "by": "im_tau",
+   "lic": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:USB-A_demonstration.jpg"
+  },
+  {
+   "id": "usb-port",
+   "caption": "USB порт на компютъра, през който се осъществява комуникацията с устройството.",
+   "search": "USB port",
+   "by": "RoundupResistance",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_USB_port_without_USB_3.0_contacts.jpg"
+  },
+  {
+   "id": "microphone",
+   "caption": "Микрофон, който илюстрира концепцията за входни данни и сензори в мобилните приложения.",
+   "search": "Microphone",
+   "by": "Lucasbosch",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:AKG_C214_condenser_microphone_with_H85_shock_mount.jpg"
+  }
+ ],
+ "sentences": []
+}

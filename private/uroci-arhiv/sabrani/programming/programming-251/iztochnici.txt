@@ -1,0 +1,6 @@
+- HTTP - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/HTTP
++ Projects overview | Android Studio | Android Developers  https://developer.android.com/studio/projects/
++ How to Enable Developer Options and USB Debugging on Android  https://www.howtogeek.com/129728/how-to-enable-developer-options-menu-and-enable-and-usb-debugging-on-android/
+- WebView showing ERR_CLEARTEXT_NOT_PERMITTED although site is HTTPS  https://stackoverflow.com/questions/52707918/webview-showing-err-cleartext-not-permitted-although-site-is-https
+- HTTP headers - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers
++ Configure on-device developer options | Android Studio | Android Developers  https://developer.android.com/studio/debug/dev-options

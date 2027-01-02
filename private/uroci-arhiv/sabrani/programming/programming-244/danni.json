@@ -1,0 +1,66 @@
+{
+ "id": "programming-244",
+ "title": "Java: SOLID накратко",
+ "course": "programming",
+ "words": 1035,
+ "why": "",
+ "sources": [
+  {
+   "title": "SOLID Principles with Real Life Examples - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/system-design/solid-principle-in-programming-understand-with-real-life-examples/",
+   "used": true
+  },
+  {
+   "title": "What are the SOLID Principles in Java? Explained With Code Examples",
+   "url": "https://www.freecodecamp.org/news/introduction-to-solid-principles/",
+   "used": true
+  },
+  {
+   "title": "Обектно ориентирано програмиране",
+   "url": "https://bg.wikipedia.org/wiki/%D0%9E%D0%B1%D0%B5%D0%BA%D1%82%D0%BD%D0%BE_%D0%BE%D1%80%D0%B8%D0%B5%D0%BD%D1%82%D0%B8%D1%80%D0%B0%D0%BD%D0%BE_%D0%BF%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B8%D1%80%D0%B0%D0%BD%D0%B5",
+   "used": false
+  },
+  {
+   "title": "SOLID Design Principles: Hands-On Examples | Splunk",
+   "url": "https://www.splunk.com/en_us/blog/learn/solid-design-principle.html",
+   "used": true
+  },
+  {
+   "title": "SOLID",
+   "url": "https://en.wikipedia.org/wiki/SOLID",
+   "used": true
+  },
+  {
+   "title": "SOLID Principles in Java With Examples",
+   "url": "https://howtodoinjava.com/best-practices/solid-principles/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "multi-tool",
+   "caption": "Швейцарски нож, който показва как един инструмент с твърде много функции (нарушаване на SRP) е по-труден за използване от специализирани инструменти.",
+   "search": "Multi-tool",
+   "by": "Picanox",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wenger-Pocketgrip.jpg"
+  },
+  {
+   "id": "socket-plug",
+   "caption": "Електрическо захранване и штекер, които илюстрират зависимостта от абстракция (интерфейс), а не от конкретна имплементация.",
+   "search": "Electrical outlet",
+   "by": "Jim Donovan",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Aust_AC_plug.jpg"
+  },
+  {
+   "id": "building-bricks",
+   "caption": "Кирпичи, които показват как малки, стабилни блокове (малки интерфейси) се комбинират за по-големи структури без да се чупи цялото сграда (OCP).",
+   "search": "Brick",
+   "by": "Pawel Wozniak",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brick_wall_close-up_view.jpg"
+  }
+ ],
+ "sentences": []
+}

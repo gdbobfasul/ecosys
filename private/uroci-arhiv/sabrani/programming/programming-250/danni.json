@@ -1,0 +1,66 @@
+{
+ "id": "programming-250",
+ "title": "Kotlin: класове и колекции",
+ "course": "programming",
+ "words": 1131,
+ "why": "",
+ "sources": [
+  {
+   "title": "Filter collections | Kotlin Documentation",
+   "url": "https://kotlinlang.org/docs/collection-filtering.html",
+   "used": true
+  },
+  {
+   "title": "Create a Deep Copy of a Kotlin Data Class | Baeldung on Kotlin",
+   "url": "https://www.baeldung.com/kotlin/deep-copy-data-class",
+   "used": true
+  },
+  {
+   "title": "Higher-order functions with collections | Android Developers",
+   "url": "https://developer.android.com/codelabs/basic-android-kotlin-compose-higher-order-functions",
+   "used": true
+  },
+  {
+   "title": "immutable",
+   "url": "https://en.wiktionary.org/wiki/immutable",
+   "used": false
+  },
+  {
+   "title": "sortedBy | Core API – Kotlin Programming Language",
+   "url": "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/sorted-by.html",
+   "used": true
+  },
+  {
+   "title": "Cloning an Object in Kotlin | Baeldung on Kotlin",
+   "url": "https://www.baeldung.com/kotlin/clone-object",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "filing-cabinet",
+   "caption": "Файл-шкаф с етикетираните папки, символизиращ структурата на данните и класовете.",
+   "search": "Filing cabinet",
+   "by": "Pptudela at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+  },
+  {
+   "id": "stack-of-books",
+   "caption": "Стек от книги, илюстриращ идеята за колекции и последователност на елементите.",
+   "search": "Book stack",
+   "by": "vlasta2, bluefootedbooby on flickr.com",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Bamboo_book_-_binding_-_UCR.jpg"
+  },
+  {
+   "id": "label-maker",
+   "caption": "Етикетопечатачка, която показва как се добавят метаданни (имена, свойства) към обекти.",
+   "search": "Label maker",
+   "by": "Multicherry",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Brother_P-Touch_65_Label_Maker_Top.jpg"
+  }
+ ],
+ "sentences": []
+}

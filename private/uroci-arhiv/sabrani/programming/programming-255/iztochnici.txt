@@ -1,0 +1,6 @@
++ Jetpack Compose Navigation | Android Developers  https://developer.android.com/codelabs/jetpack-compose-navigation
++ Type Safe Navigation - Custom List NavType  https://stackoverflow.com/questions/78858250/type-safe-navigation-custom-list-navtype
+- URL: URL() constructor - Web APIs | MDN  https://developer.mozilla.org/en-US/docs/Web/API/URL/URL
+- Android (operating system)  https://en.wikipedia.org/wiki/Android_%28operating_system%29
++ Navigation and routing | Kotlin Multiplatform Documentation  https://kotlinlang.org/docs/multiplatform/compose-navigation-routing.html
++ Pass data between destinations | App architecture | Android Developers  https://developer.android.com/guide/navigation/use-graph/pass-data

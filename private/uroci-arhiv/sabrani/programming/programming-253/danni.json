@@ -1,0 +1,58 @@
+{
+ "id": "programming-253",
+ "title": "Compose: състояние",
+ "course": "programming",
+ "words": 1083,
+ "why": "",
+ "sources": [
+  {
+   "title": "State and Jetpack Compose | Android Developers",
+   "url": "https://developer.android.com/develop/ui/compose/state",
+   "used": true
+  },
+  {
+   "title": "State (computer science)",
+   "url": "https://en.wikipedia.org/wiki/State_%28computer_science%29",
+   "used": false
+  },
+  {
+   "title": "Lua Programming/mistake",
+   "url": "https://en.wikibooks.org/wiki/Lua_Programming/mistake",
+   "used": false
+  },
+  {
+   "title": "Medium",
+   "url": "https://medium.com/@manseeyy/state-management-in-jetpack-compose-a-beginners-guide-606718e8b177",
+   "used": true
+  },
+  {
+   "title": "State in Jetpack Compose | Android Developers",
+   "url": "https://developer.android.com/codelabs/jetpack-compose-state",
+   "used": true
+  },
+  {
+   "title": "Computer Programming/Coding Style/Minimize nesting",
+   "url": "https://en.wikibooks.org/wiki/Computer_Programming/Coding_Style/Minimize_nesting",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "thermostat",
+   "caption": "Термостат, който показва текущата температура и позволява да се промени настройката, подобно на промяна на състояние в интерфейса.",
+   "search": "Thermostat",
+   "by": "Mottsarah",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:PECO_T8532-002.png"
+  },
+  {
+   "id": "light-switch",
+   "caption": "Ключ за светлина, който превключва състоянието от \"включено\" на \"изключено\", демонстрирайки бинарна промяна.",
+   "search": "Light switch",
+   "by": "McNairBF",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:LightSwitch.jpg"
+  }
+ ],
+ "sentences": []
+}
