@@ -1,0 +1,196 @@
+{
+ "id": "programming-251-sun",
+ "slides": [
+  {
+   "title": "Упражнения 1–4: текстове, суми и списъци",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нов проект: Empty Views Activity, име Trainer, пакет com.example.trainer, език Kotlin. Ще решаваш всички задачи в него. Първо подготви трите файла и натисни Run. На екрана трябва да излезе „Здравей“."
+    },
+    {
+     "type": "code",
+     "text": "<!-- strings.xml: добави в <resources> -->\n<string name=\"welcome\">Здравей</string>\n\n<!-- activity_main.xml: в TextView добави id и смени text -->\nandroid:id=\"@+id/output\"\nandroid:text=\"@string/welcome\""
+    },
+    {
+     "type": "code",
+     "text": "package com.example.trainer\n\nimport android.os.Bundle\nimport android.util.Log\nimport android.widget.TextView\nimport androidx.appcompat.app.AppCompatActivity\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.activity_main)\n        val output = findViewById<TextView>(R.id.output)\n        // тук пишеш решенията\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Табела на библиотека. Приложението да се казва „Библиотека“. На екрана да пише на два реда: „Добре дошли!“ и „Отворено: 9–18 ч.“ Не пипай Kotlin кода.\nПодсказка: и двете промени са в един файл. Нов ред в strings.xml се пише с \\n."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Открий грешката. В activity_main.xml има този ред, а в strings.xml ключът е welcome. Какво ще стане при Run и как се поправя?\nПодсказка: сравни имената буква по буква."
+    },
+    {
+     "type": "code",
+     "text": "android:text=\"@string/welcom\""
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Каса за кино. Един билет струва 8 €. Купуват се 3 билета. Покажи „Билети: 3, сума: 24 €“. Сумата да се смята от кода.\nПодсказка: две променливи val и низ с ${…}.\nЗадача 4. Дневник за времето. Имаш температурите -2, 4, 9 и 1. Запиши в Logcat всеки ден с номера му, а на екрана покажи най-високата стойност.\nПодсказка: for с withIndex() и maxOrNull()."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4 с обяснения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Сменяш две стойности в strings.xml:"
+    },
+    {
+     "type": "code",
+     "text": "<resources>\n    <string name=\"app_name\">Библиотека</string>\n    <string name=\"welcome\">Добре дошли!\\nОтворено: 9–18 ч.</string>\n</resources>"
+    },
+    {
+     "type": "text",
+     "text": "app_name е името, което манифестът взима за приложението. welcome вече е вързан с текстовото поле. Кодът не се променя.\nРешение 2. Изграждането спира, защото ресурс с име welcom няма. В съобщението се вижда нещо такова:"
+    },
+    {
+     "type": "code",
+     "text": "error: resource string/welcom ... not found."
+    },
+    {
+     "type": "text",
+     "text": "Поправка: android:text=\"@string/welcome\". Приложението изобщо не стига до телефона, докато грешката стои.\nРешение 3. Пиши след реда с val output:"
+    },
+    {
+     "type": "code",
+     "text": "val price = 8\nval count = 3\noutput.text = \"Билети: $count, сума: ${price * count} €\""
+    },
+    {
+     "type": "code",
+     "text": "Билети: 3, сума: 24 €"
+    },
+    {
+     "type": "text",
+     "text": "$count слага стойността на променливата. За сметка вътре в низа трябват скобите ${…}. Смени count на 5 и провери дали сумата става 40.\nРешение 4. Замени кода от предишната задача с този:"
+    },
+    {
+     "type": "code",
+     "text": "val temps = listOf(-2, 4, 9, 1)\nfor ((index, t) in temps.withIndex()) {\n    Log.d(\"Weather\", \"Ден ${index + 1}: $t°\")\n}\nval max = temps.maxOrNull() ?: 0\noutput.text = \"Най-топло: $max°\""
+    },
+    {
+     "type": "code",
+     "text": "Екран:\nНай-топло: 9°\n\nLogcat (филтър tag:Weather):\nДен 1: -2°\nДен 2: 4°\nДен 3: 9°\nДен 4: 1°"
+    },
+    {
+     "type": "text",
+     "text": "Индексите започват от 0, затова пишем index + 1. maxOrNull връща null за празен списък. Операторът ?: дава 0 в този случай. Тук списъкът не е празен и резултатът е 9."
+    }
+   ]
+  },
+  {
+   "title": "Упражнения 5–7: null, пакети и класове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Име на играч. Имаш променлива nickname от тип String?. Когато е null, на екрана да пише „Играч: Гост (0 букви)“. Когато е „Ника“, да пише „Играч: Ника (4 букви)“.\nПодсказка: ?: дава името за показване, а ?.length с ?: 0 дава броя."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Среден успех. Направи нов пакет utils с файл Grades.kt. В него напиши функция average, която приема списък от оценки и връща средната. За празен списък да връща 0.0. Покажи средната на 6, 5, 4 и 6.\nПодсказка: десен бутон върху com.example.trainer → New → Package. После добави import в MainActivity.kt."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Рафт с книги. Всяка книга има заглавие, общ брой страници и прочетени страници. Методът percent() връща прочетения процент като цяло число. Покажи само недовършените книги и техния брой.\nДанните са:\nРоман: 400 страници, прочетени 100\nРазкази: 600 страници, прочетени 600\nПриказки: 200 страници, прочетени 50\nПодсказка: клас с метод, filter и joinToString. Първо умножи по 100, после раздели."
+    },
+    {
+     "type": "code",
+     "text": "Търсеният екран за задача 7:\n\nРоман: 25%\nПриказки: 25%\nНедовършени: 2"
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7 с обяснения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Код след реда с val output:"
+    },
+    {
+     "type": "code",
+     "text": "val nickname: String? = null\nval shown = nickname ?: \"Гост\"\nval letters = nickname?.length ?: 0\noutput.text = \"Играч: $shown ($letters букви)\""
+    },
+    {
+     "type": "text",
+     "text": "При null излиза „Играч: Гост (0 букви)“. Смени null на \"Ника\" и ще излезе „Играч: Ника (4 букви)“. ?. пита за дължината само когато има стойност. Думата „Гост“ не се брои, защото letters гледа nickname.\nРешение 6. Новият файл utils/Grades.kt:"
+    },
+    {
+     "type": "code",
+     "text": "package com.example.trainer.utils\n\nfun average(grades: List<Int>): Double {\n    if (grades.isEmpty()) return 0.0\n    return grades.average()\n}"
+    },
+    {
+     "type": "code",
+     "text": "// MainActivity.kt, при другите import редове\nimport com.example.trainer.utils.average\n\n// в onCreate, след val output\nval result = average(listOf(6, 5, 4, 6))\noutput.text = \"Среден успех: $result\""
+    },
+    {
+     "type": "code",
+     "text": "Среден успех: 5.25"
+    },
+    {
+     "type": "text",
+     "text": "Сборът е 21, а 21 / 4 = 5.25. Без реда import изграждането спира с Unresolved reference за average. Проверката с isEmpty пази от резултат NaN при празен списък.\nРешение 7. Нов файл Book.kt в основния пакет:"
+    },
+    {
+     "type": "code",
+     "text": "package com.example.trainer\n\nclass Book(val title: String, val pages: Int, val read: Int) {\n    fun percent(): Int = read * 100 / pages\n}"
+    },
+    {
+     "type": "code",
+     "text": "val books = listOf(\n    Book(\"Роман\", 400, 100),\n    Book(\"Разкази\", 600, 600),\n    Book(\"Приказки\", 200, 50)\n)\nval open = books.filter { it.read < it.pages }\nval lines = open.joinToString(\"\\n\") { \"${it.title}: ${it.percent()}%\" }\noutput.text = \"$lines\\nНедовършени: ${open.size}\""
+    },
+    {
+     "type": "text",
+     "text": "filter маха „Разкази“, защото 600 не е по-малко от 600. Редът read * 100 / pages е важен. Ако напишеш read / pages * 100, целочисленото деление 100 / 400 дава 0 и процентът става 0."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговорите. Ако някой въпрос те затрудни, върни се към съответната задача и я пусни отново с друга стойност."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде се сменя името на приложението, когато манифестът сочи към @string/app_name?",
+       "a": "В res/values/strings.xml, в стойността с ключ app_name."
+      },
+      {
+       "q": "Какво става, ако layout файлът сочи към низ, който не съществува?",
+       "a": "Изграждането спира с грешка за ненамерен ресурс. Приложението не се инсталира с тази промяна."
+      },
+      {
+       "q": "Каква е стойността на nickname?.length ?: 0, когато nickname е null?",
+       "a": "0. Изразът вляво е null, затова ?: връща дясната стойност."
+      },
+      {
+       "q": "Защо 100 / 400 * 100 дава 0 в Kotlin, когато числата са Int?",
+       "a": "Деленето на две цели числа отрязва дробната част: 100 / 400 е 0. После 0 * 100 е 0."
+      },
+      {
+       "q": "Какво трябва да добавиш, за да извикаш функция от пакета com.example.trainer.utils?",
+       "a": "Ред import с пълното име, например import com.example.trainer.utils.average."
+      },
+      {
+       "q": "Кой ред код намира текстовото поле с id output?",
+       "a": "findViewById<TextView>(R.id.output), извикан след setContentView."
+      },
+      {
+       "q": "Къде да търсиш причината, когато приложението спре веднага след пускане?",
+       "a": "В Logcat. Намери FATAL EXCEPTION и реда Caused by, после виж кой ред от твоя файл е посочен."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи в Trainer „Склад за играчки“. Създай клас Toy с име и количество. Направи списък: Топка 5, Кукла 0, Кубчета 12. Покажи на екрана само наличните играчки (количество над 0), всяка на отделен ред, а най-долу общия брой бройки. Очакван екран: „Топка: 5“, „Кубчета: 12“, „Общо: 17“. Запиши в Logcat имената на изчерпаните играчки."
+}

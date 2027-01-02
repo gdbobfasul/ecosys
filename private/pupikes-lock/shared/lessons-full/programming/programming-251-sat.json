@@ -1,0 +1,238 @@
+{
+ "id": "programming-251-sat",
+ "slides": [
+  {
+   "title": "План за деня на екрана на телефона",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко приложение с име StudyPlan. То показва списък със задачи, минутите за всяка и общото време. Данните са в Kotlin, а екранът ги показва.\nЗа 25 минути ще свържеш две неща, които вече познаваш: класове и колекции от Kotlin и екран в Android Studio."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "activity_main.xml (в res/layout) описва какво има на екрана.",
+      "strings.xml (в res/values) пази текстовете.",
+      "MainActivity.kt съдържа кода. Функцията onCreate се изпълнява при създаването на екрана.",
+      "setContentView зарежда екрана. Чак след това findViewById намира елемент по неговото id.",
+      "Log.d пише съобщение в Logcat."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Данни",
+       "text": "Списък от задачи в Kotlin"
+      },
+      {
+       "title": "setContentView",
+       "text": "Зарежда activity_main.xml"
+      },
+      {
+       "title": "findViewById",
+       "text": "Намира TextView по id"
+      },
+      {
+       "title": "text = …",
+       "text": "Слага готовия низ на екрана"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи проекта сега: New Project → Empty Views Activity. За Name напиши StudyPlan, за Package name: com.example.studyplan, за Language: Kotlin. Натисни Finish и изчакай синхронизацията да свърши.\nВнимавай да не избереш Empty Activity. Този шаблон използва друг начин за правене на екрани и в него няма activity_main.xml.\nНатисни Run веднъж, преди да променяш нещо. Ако се появи Hello World!, проектът и устройството работят. Така после ще знаеш, че евентуална грешка идва от твоите промени."
+    }
+   ]
+  },
+  {
+   "title": "Подготовка на екрана и данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо отвори res/values/strings.xml и добави ред с ключ loading. Крайният файл изглежда така:"
+    },
+    {
+     "type": "code",
+     "text": "<resources>\n    <string name=\"app_name\">StudyPlan</string>\n    <string name=\"loading\">Зареждане…</string>\n</resources>"
+    },
+    {
+     "type": "text",
+     "text": "После отвори res/layout/activity_main.xml. Горе вдясно избери изгледа Code, за да виждаш XML. Замени всичко с това:"
+    },
+    {
+     "type": "code",
+     "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<androidx.constraintlayout.widget.ConstraintLayout\n    xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    xmlns:app=\"http://schemas.android.com/apk/res-auto\"\n    android:id=\"@+id/main\"\n    android:layout_width=\"match_parent\"\n    android:layout_height=\"match_parent\">\n\n    <TextView\n        android:id=\"@+id/planText\"\n        android:layout_width=\"wrap_content\"\n        android:layout_height=\"wrap_content\"\n        android:text=\"@string/loading\"\n        app:layout_constraintBottom_toBottomOf=\"parent\"\n        app:layout_constraintEnd_toEndOf=\"parent\"\n        app:layout_constraintStart_toStartOf=\"parent\"\n        app:layout_constraintTop_toTopOf=\"parent\" />\n\n</androidx.constraintlayout.widget.ConstraintLayout>"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "android:id=\"@+id/planText\" дава име на текстовото поле. По него кодът ще го намери.",
+      "android:text=\"@string/loading\" взима началния текст от strings.xml.",
+      "Четирите реда app:layout_constraint… държат полето в средата на екрана. Шаблонът ги слага по същия начин."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега направи класа за една задача. Щракни с десен бутон върху пакета com.example.studyplan → New → Kotlin Class/File. Въведи Task и натисни Enter. Напиши това във файла:"
+    },
+    {
+     "type": "code",
+     "text": "package com.example.studyplan\n\ndata class Task(val title: String, val minutes: Int)"
+    },
+    {
+     "type": "text",
+     "text": "Всяка задача има заглавие (title) и продължителност в минути (minutes). Файлът е в същия пакет като MainActivity, затова не ти трябва import."
+    }
+   ]
+  },
+  {
+   "title": "Кодът, който пълни екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори MainActivity.kt и замени целия файл с този код. Ако пакетът ти е с друго име, запази своя първи ред."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.studyplan\n\nimport android.os.Bundle\nimport android.util.Log\nimport android.widget.TextView\nimport androidx.appcompat.app.AppCompatActivity\n\nclass MainActivity : AppCompatActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContentView(R.layout.activity_main)\n        val tasks = listOf(\n            Task(\"Kotlin\", 20),\n            Task(\"Android\", 25),\n            Task(\"Разходка\", 30)\n        )\n        val lines = tasks.joinToString(\"\\n\") { \"${it.title}: ${it.minutes} мин\" }\n        val total = tasks.sumOf { it.minutes }\n        val planText = findViewById<TextView>(R.id.planText)\n        planText.text = \"$lines\\nОбщо: $total мин\"\n        Log.d(\"StudyPlan\", \"Задачи: ${tasks.size}, общо: $total\")\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "import редовете казват откъде идват Bundle, Log, TextView и AppCompatActivity.",
+      "super.onCreate изпълнява подготовката от родителския клас. Помниш го от наследяването.",
+      "setContentView зарежда екрана от activity_main.xml.",
+      "listOf прави списък с три обекта Task.",
+      "joinToString превръща всеки обект в ред и слепва редовете с нов ред между тях (\\n).",
+      "sumOf събира минутите: 20 + 25 + 30 = 75.",
+      "findViewById връща текстовото поле с id planText.",
+      "planText.text заменя „Зареждане…“ с готовия низ.",
+      "Log.d пише ред в Logcat с етикет StudyPlan."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Натисни Run. В средата на екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Kotlin: 20 мин\nAndroid: 25 мин\nРазходка: 30 мин\nОбщо: 75 мин"
+    },
+    {
+     "type": "text",
+     "text": "Отвори Logcat и в полето за филтър напиши tag:StudyPlan. Ще видиш ред, който завършва така:"
+    },
+    {
+     "type": "code",
+     "text": "Задачи: 3, общо: 75"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: добави четвърта задача Task(\"Четене\", 15). Не забравяй запетаята след предишния ред. Преди да натиснеш Run, сметни какъв ще е сборът. Трябва да излезе 90. Екранът и Logcat се обновяват без други промени, защото всичко се смята от списъка. След опита можеш да махнеш четвъртата задача."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отметки за свършеното",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени приложението така, че да показва кое е свършено. Изискванията са три:\n1. Всяка задача има поле done, което по подразбиране е false.\n2. Пред свършена задача пише [x], а пред останалите [ ].\n3. Последният ред показва само оставащите минути. Задачата Kotlin е свършена.\nОпитай преди да четеш надолу. Подсказка: трябват ти стойност по подразбиране, if като израз и filter."
+    },
+    {
+     "type": "code",
+     "text": "Търсеният екран:\n\n[x] Kotlin: 20 мин\n[ ] Android: 25 мин\n[ ] Разходка: 30 мин\nОстават: 55 мин"
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо смени класа в Task.kt:"
+    },
+    {
+     "type": "code",
+     "text": "package com.example.studyplan\n\ndata class Task(\n    val title: String,\n    val minutes: Int,\n    val done: Boolean = false\n)"
+    },
+    {
+     "type": "text",
+     "text": "После в MainActivity.kt замени редовете от val tasks до края на onCreate:"
+    },
+    {
+     "type": "code",
+     "text": "val tasks = listOf(\n    Task(\"Kotlin\", 20, done = true),\n    Task(\"Android\", 25),\n    Task(\"Разходка\", 30)\n)\nval lines = tasks.joinToString(\"\\n\") {\n    val mark = if (it.done) \"[x]\" else \"[ ]\"\n    \"$mark ${it.title}: ${it.minutes} мин\"\n}\nval left = tasks.filter { !it.done }.sumOf { it.minutes }\nval planText = findViewById<TextView>(R.id.planText)\nplanText.text = \"$lines\\nОстават: $left мин\"\nLog.d(\"StudyPlan\", \"Остават: $left\")"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: done = false позволява да пропуснеш стойността за несвършените задачи. В ламбдата на joinToString последният израз е резултатът, тоест готовият ред. filter оставя задачите, за които !it.done е вярно. Остават 25 + 30 = 55 минути."
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: findViewById стои преди setContentView. Кодът се компилира, но приложението спира веднага след пускане. Опитай го нарочно: премести реда setContentView най-долу в onCreate. В Logcat ще видиш съобщение от този вид:"
+    },
+    {
+     "type": "code",
+     "text": "FATAL EXCEPTION: main\njava.lang.RuntimeException: Unable to start activity ...\nCaused by: java.lang.NullPointerException: ..."
+    },
+    {
+     "type": "text",
+     "text": "Причината: екранът още не е зареден, полето го няма и findViewById връща null. Поправка: върни setContentView веднага след super.onCreate."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 2: id в XML и в кода не съвпадат. Например в XML пише plantext, а в кода planText. Главните и малките букви са различни. Изграждането спира:"
+    },
+    {
+     "type": "code",
+     "text": "Unresolved reference: planText"
+    },
+    {
+     "type": "text",
+     "text": "Поправка: изпиши името по един и същ начин на двете места."
+    },
+    {
+     "type": "text",
+     "text": "Грешка 3: даваш число направо на текстовото поле."
+    },
+    {
+     "type": "code",
+     "text": "planText.text = total      // грешно: total е Int\nplanText.text = \"$total\"   // вярно: това е низ"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред не се компилира и съобщението говори за несъответствие на типовете (type mismatch). Полето text очаква текст. Сложи числото в низ или извикай total.toString().\nТочният вид на съобщенията може леко да се различава според версията на Android Studio. Търси ключовите думи и номера на реда."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо findViewById се вика след setContentView?",
+       "a": "Преди setContentView екранът не е зареден. Полето не може да бъде намерено и работата с него води до NullPointerException."
+      },
+      {
+       "q": "Какво прави joinToString(\"\\n\") в този пример?",
+       "a": "Превръща всяка задача в низ и съединява низовете, като слага нов ред между тях."
+      },
+      {
+       "q": "Колко минути ще покаже „Остават“, ако и Android е с done = true?",
+       "a": "30. Само Разходка остава несвършена."
+      },
+      {
+       "q": "Защо Task.kt не се импортира в MainActivity.kt?",
+       "a": "Двата файла са в един и същ пакет com.example.studyplan. Класовете в един пакет се виждат без import."
+      },
+      {
+       "q": "Къде виждаш реда от Log.d: на екрана на телефона или в Logcat?",
+       "a": "В Logcat. Log.d не променя нищо на екрана."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В StudyPlan добави под „Остават“ още един ред: „Най-дълга: …“ със заглавието на задачата с най-много минути. Използвай maxByOrNull { it.minutes }. Резултатът може да е null, затова напиши ?.title ?: \"няма\". Провери с трите задачи (трябва да излезе Разходка), а после с празен списък listOf<Task>() (трябва да излезе „няма“)."
+}

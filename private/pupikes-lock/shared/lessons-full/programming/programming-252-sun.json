@@ -1,0 +1,200 @@
+{
+ "id": "programming-252-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: етикет, резултат, светофар",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нов проект от шаблона Empty Activity и го кръсти Zadachi. В MainActivity.kt остави реда с package и замени всичко под него с двата блока отдолу. Тези импорти стигат за всички задачи днес."
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.shape.CircleShape\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.draw.clip\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp"
+    },
+    {
+     "type": "code",
+     "text": "class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            Box(Modifier.safeDrawingPadding()) {\n                BookLabel()\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Пиши всяка функция под класа. За да я видиш, смени името BookLabel() в setContent с името на новата функция. Докато BookLabel не е написана, името е червено. Това е нормално."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: етикет за книга (функция BookLabel).\nПокажи три текста един под друг: „Под игото“ с едър удебелен шрифт, „Иван Вазов“ и „Рафт 4“ в сиво. Отстъпът от краищата е 16 dp, а между текстовете е 4 dp.\nПодсказка: един Column, padding и spacedBy."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: табло с резултат (функция ScoreBoard).\nВ един ред по цялата ширина: „Лъвове“ вляво, „3 : 2“ с едър шрифт в средата, „Орли“ вдясно. Трите са центрирани по височина.\nПодсказка: Row и Arrangement.SpaceBetween."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: светофар (функция TrafficLight).\nТри кръга един под друг: червен, жълт и зелен, всеки по 64 dp. Разстоянието между тях е 12 dp. Напиши функция Lamp с параметър за цвета.\nПодсказка: Box със size, после clip(CircleShape), после background."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun BookLabel() {\n    Column(\n        modifier = Modifier.padding(16.dp),\n        verticalArrangement = Arrangement.spacedBy(4.dp)\n    ) {\n        Text(\"Под игото\", fontSize = 22.sp, fontWeight = FontWeight.Bold)\n        Text(\"Иван Вазов\", fontSize = 16.sp)\n        Text(\"Рафт 4\", fontSize = 14.sp, color = Color.Gray)\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Column нарежда текстовете отгоре надолу. spacedBy дава 4 dp между тях, а padding ги отделя от краищата. На екрана излизат три реда, подравнени вляво."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun ScoreBoard() {\n    Row(\n        modifier = Modifier.fillMaxWidth().padding(16.dp),\n        horizontalArrangement = Arrangement.SpaceBetween,\n        verticalAlignment = Alignment.CenterVertically\n    ) {\n        Text(\"Лъвове\", fontSize = 18.sp)\n        Text(\"3 : 2\", fontSize = 32.sp, fontWeight = FontWeight.Bold)\n        Text(\"Орли\", fontSize = 18.sp)\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "SpaceBetween праща първия и последния елемент в двата края. Без fillMaxWidth редът е широк колкото съдържанието си и трите текста се слепват.\nИмената са с различна дължина, затова резултатът може да е малко встрани от точната среда."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun Lamp(color: Color) {\n    Box(\n        modifier = Modifier\n            .size(64.dp)\n            .clip(CircleShape)\n            .background(color)\n    )\n}\n\n@Composable\nfun TrafficLight() {\n    Column(\n        modifier = Modifier.padding(16.dp),\n        verticalArrangement = Arrangement.spacedBy(12.dp)\n    ) {\n        Lamp(Color.Red)\n        Lamp(Color.Yellow)\n        Lamp(Color.Green)\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "clip стои преди background, затова фонът се изрязва в кръг. Ако ги размениш, ще видиш квадрати. Функцията Lamp спестява трикратно повторение на един и същ код."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: компас, ленти, график",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: компас (функция Compass).\nСив квадрат 200 dp. Буквата „С“ е горе в средата, „Ю“ долу в средата, „З“ вляво в средата, „И“ вдясно в средата. Точно в центъра има малък червен кръг 16 dp. Буквите са на 8 dp от ръба.\nПодсказка: Box и Modifier.align. Потърси стойностите TopCenter, BottomCenter, CenterStart, CenterEnd и Center."
+    },
+    {
+     "type": "code",
+     "text": "          С\n\n  З       ●       И\n\n          Ю"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: ленти в съотношение (функция ShareBar).\nНаправи хоризонтална лента с височина 32 dp по цялата ширина. Тя има три цветни части, чиито ширини са в отношение 1 : 2 : 3. Между частите има 4 dp. Под лентата напиши „Гласове: 1, 2, 3“.\nПодсказка: Column, в него Row, а в Row три Box с различен weight. fillMaxHeight() разтяга всяка част по височината на реда."
+    },
+    {
+     "type": "code",
+     "text": "[██][████][██████]\nГласове: 1, 2, 3"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: график на тренировките (функция PracticeScreen).\nНаправи data class Practice с полета day, hour и room. Създай списък с три тренировки. За всяка покажи ред: денят вляво, часът и залата вдясно. Редовете се правят с цикъл for. Функцията за реда приема прости стойности.\nПодсказка: listOf от урока за колекции. Цикълът for може да стои вътре в Column."
+    },
+    {
+     "type": "code",
+     "text": "Понеделник        17:00, зала 2\nСряда             18:30, зала 1\nПетък             16:00, зала 3"
+    },
+    {
+     "type": "text",
+     "text": "Работи по задачите поред. Преди да пуснеш кода, кажи си какво очакваш да видиш. После сравни с екрана. Ако има разлика, провери реда на модификаторите и коя е основната ос на контейнера."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun Compass() {\n    Box(Modifier.padding(16.dp).size(200.dp).background(Color.LightGray)) {\n        Text(\"С\", Modifier.align(Alignment.TopCenter).padding(8.dp))\n        Text(\"Ю\", Modifier.align(Alignment.BottomCenter).padding(8.dp))\n        Text(\"З\", Modifier.align(Alignment.CenterStart).padding(8.dp))\n        Text(\"И\", Modifier.align(Alignment.CenterEnd).padding(8.dp))\n        Box(\n            Modifier\n                .align(Alignment.Center)\n                .size(16.dp)\n                .clip(CircleShape)\n                .background(Color.Red)\n        )\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Всяко дете на Box получава свое място с align. Външният padding стои преди size и background, затова е извън сивия квадрат."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun ShareBar() {\n    Column(Modifier.padding(16.dp)) {\n        Row(\n            modifier = Modifier.fillMaxWidth().height(32.dp),\n            horizontalArrangement = Arrangement.spacedBy(4.dp)\n        ) {\n            Box(Modifier.weight(1f).fillMaxHeight().background(Color.Red))\n            Box(Modifier.weight(2f).fillMaxHeight().background(Color.Green))\n            Box(Modifier.weight(3f).fillMaxHeight().background(Color.Blue))\n        }\n        Text(\"Гласове: 1, 2, 3\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Първо се заделят двете разстояния по 4 dp. Останалата ширина се дели на 6 равни дяла. Частите получават 1, 2 и 3 дяла."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6"
+    },
+    {
+     "type": "code",
+     "text": "data class Practice(val day: String, val hour: String, val room: Int)\n\n@Composable\nfun PracticeRow(day: String, hour: String, room: Int) {\n    Row(Modifier.fillMaxWidth()) {\n        Text(day, Modifier.weight(1f))\n        Text(\"$hour, зала $room\")\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun PracticeScreen() {\n    val practices = listOf(\n        Practice(\"Понеделник\", \"17:00\", 2),\n        Practice(\"Сряда\", \"18:30\", 1),\n        Practice(\"Петък\", \"16:00\", 3)\n    )\n    Column(\n        modifier = Modifier.padding(16.dp),\n        verticalArrangement = Arrangement.spacedBy(8.dp)\n    ) {\n        for (p in practices) {\n            PracticeRow(p.day, p.hour, p.room)\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Цикълът вика PracticeRow по веднъж за всеки запис. Добави четвърта тренировка в списъка и пусни пак: новият ред се появява без друга промяна."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: контейнери, оси и модификатори",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо наум или на лист. После отвори отговора. Където се колебаеш, провери с кратък опит в проекта."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой контейнер избираш за надпис върху цветен квадрат?",
+       "a": "Box. Той поставя децата едно върху друго. Последното в кода е най-отгоре."
+      },
+      {
+       "q": "Коя е основната ос на Column и с кой параметър я управляваш?",
+       "a": "Вертикалната. Управляваш я с verticalArrangement. Хоризонталното подравняване е с horizontalAlignment."
+      },
+      {
+       "q": "В Row искаш елементите да са центрирани по височина. Какво пишеш?",
+       "a": "verticalAlignment = Alignment.CenterVertically."
+      },
+      {
+       "q": "Какво дава .size(100.dp).padding(10.dp).background(Color.Red)?",
+       "a": "Елементът заема 100 на 100 dp. Червеният квадрат вътре е 80 на 80 dp, защото има по 10 dp отстъп от всяка страна."
+      },
+      {
+       "q": "Две части в Row имат weight(1f) и weight(3f). Как се дели свободното място?",
+       "a": "На 4 дяла. Първата част получава 1 дял, а втората 3 дяла."
+      },
+      {
+       "q": "Защо clip(CircleShape) се пише преди background, когато искаш цветен кръг?",
+       "a": "clip изрязва това, което идва след него във веригата. Така фонът се рисува вече в кръг."
+      },
+      {
+       "q": "Кога пишеш отделна @Composable функция с параметри?",
+       "a": "Когато една и съща подредба се повтаря с различни данни, например редове в списък или лампи в светофар."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Самостоятелна задача (около 10 минути): направи табло за клубната стая. Горе има заглавие „Стая 1“. Под него има три реда: цветен кръг 16 dp и име на компютър до него, например „PC-01“. Зеленият кръг значи свободен, червеният значи зает. Напиши функция за ред с параметри name от тип String и isFree от тип Boolean и избирай цвета с if."
+}

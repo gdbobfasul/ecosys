@@ -1,0 +1,293 @@
+{
+ "id": "programming-252-sat",
+ "slides": [
+  {
+   "title": "Екранът, който ще сглобиш: меню на клубната лавка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш един екран от начало до край. Той показва менюто на лавката в клуба: заглавие, три реда с артикул и цена и два бутона отдолу.\nЩе го сглобиш на малки стъпки. След всяка стъпка пускаш приложението и гледаш какво се е променило. Така, ако нещо се счупи, знаеш къде да търсиш."
+    },
+    {
+     "type": "text",
+     "text": "Кратко припомняне на това, което ти трябва днес."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Функция с @Composable описва част от екрана.",
+      "Column подрежда едно под друго. Row подрежда едно до друго.",
+      "Arrangement действа по основната ос: вертикалната в Column, хоризонталната в Row.",
+      "Alignment действа по другата ос.",
+      "Modifier е верига: padding преди background и padding след background дават различен резултат.",
+      "weight(1f) дава на елемента останалото свободно място в Row или Column."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "Column (целият екран)",
+       "text": "Нарежда всичко отгоре надолу с равни разстояния."
+      },
+      {
+       "title": "Text",
+       "text": "Заглавието „Клубна лавка“."
+      },
+      {
+       "title": "Три реда Row",
+       "text": "Всеки ред: име вляво, цена вдясно."
+      },
+      {
+       "title": "Row с бутони",
+       "text": "„Поръчай“ и „Откажи“, широки поравно."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори Android Studio. Направи нов проект от шаблона Empty Activity и го кръсти Lavka. Изчакай Gradle да приключи. После отвори файла MainActivity.kt.\nПърво си представи екрана на лист: кои неща са едно под друго и кои са едно до друго. Това решава къде отива Column и къде отива Row."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Един ред съдържа име вляво и цена вдясно. Кой контейнер ти трябва?",
+       "a": "Row, защото двата елемента стоят един до друг."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Файлът и първото заглавие",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В MainActivity.kt остави първия ред, който започва с package. Изтрий всичко под него. После напиши следващите три блока един под друг. Първият са импортите."
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.unit.dp\nimport androidx.compose.ui.unit.sp"
+    },
+    {
+     "type": "code",
+     "text": "class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MenuScreen()\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun MenuScreen() {\n    Column(\n        modifier = Modifier\n            .fillMaxSize()\n            .safeDrawingPadding()\n            .padding(16.dp),\n        verticalArrangement = Arrangement.spacedBy(8.dp)\n    ) {\n        Text(\"Клубна лавка\", fontSize = 28.sp, fontWeight = FontWeight.Bold)\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "class MainActivity: екранът, който Android отваря при старт.",
+      "setContent { MenuScreen() }: казва какво да се нарисува.",
+      "fillMaxSize(): колоната заема целия екран.",
+      "safeDrawingPadding(): пази съдържанието да не влезе под лентата с часовника и под системните бутони.",
+      "padding(16.dp): още малко въздух от краищата.",
+      "spacedBy(8.dp): по 8 dp между всеки два съседни елемента."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Пусни приложението с бутона Run. На екрана трябва да излезе само това, горе вляво:"
+    },
+    {
+     "type": "code",
+     "text": "Клубна лавка"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени 28.sp с 40.sp и пусни пак. Буквите стават по-големи. После върни 28.sp.\nОще един опит: сложи horizontalAlignment = Alignment.CenterHorizontally като параметър на Column. Заглавието отива в средата по ширина. Махни реда, преди да продължиш."
+    }
+   ]
+  },
+  {
+   "title": "Един ред: име вляво, цена вдясно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Трите артикула изглеждат еднакво. Затова пишеш една функция за ред и я викаш три пъти с различни стойности. Добави я най-долу във файла."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun MenuItemRow(name: String, price: String) {\n    Row(\n        modifier = Modifier\n            .fillMaxWidth()\n            .background(Color.LightGray)\n            .padding(12.dp),\n        verticalAlignment = Alignment.CenterVertically\n    ) {\n        Text(name, fontSize = 18.sp, modifier = Modifier.weight(1f))\n        Text(price, fontSize = 18.sp, fontWeight = FontWeight.Bold)\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сега я извикай. В MenuScreen, под реда със заглавието, добави:"
+    },
+    {
+     "type": "code",
+     "text": "MenuItemRow(\"Чай\", \"1,00 €\")\nMenuItemRow(\"Сандвич\", \"2,50 €\")\nMenuItemRow(\"Ябълка\", \"0,60 €\")"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "name и price са параметри. Всяко извикване подава свои стойности.",
+      "fillMaxWidth(): редът е широк колкото колоната.",
+      "background(Color.LightGray): сив фон за целия ред.",
+      "padding(12.dp): идва след фона, затова отстъпът е вътре в сивото.",
+      "CenterVertically: името и цената са центрирани по височина.",
+      "weight(1f): името взима цялото свободно място и избутва цената вдясно."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "Клубна лавка\n[ Чай                 1,00 € ]\n[ Сандвич             2,50 € ]\n[ Ябълка              0,60 € ]"
+    },
+    {
+     "type": "text",
+     "text": "Квадратните скоби тук показват сивия фон. На екрана скоби няма.\nОпит 1: изтрий modifier = Modifier.weight(1f) заедно със запетаята преди него. Цената се залепва за името. Върни го.\nОпит 2: размени местата на .background(...) и .padding(12.dp). Сивото се свива и буквите опират в ръба му. Разстоянието между редовете изглежда по-голямо, защото отстъпът вече е извън фона. Върни стария ред."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо цената стои вдясно, след като никъде не пише „вдясно“?",
+       "a": "Името има weight(1f) и заема всичкото свободно място в реда. За цената остава краят отдясно."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Два бутона и проверка, че работят",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Бутоните са един до друг, значи са в Row. Сложи ги в отделна функция, за да остане MenuScreen кратка."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun OrderButtons() {\n    Row(\n        modifier = Modifier.fillMaxWidth(),\n        horizontalArrangement = Arrangement.spacedBy(12.dp)\n    ) {\n        Button(\n            onClick = { println(\"Поръчка\") },\n            modifier = Modifier.weight(1f)\n        ) { Text(\"Поръчай\") }\n        OutlinedButton(\n            onClick = { println(\"Отказ\") },\n            modifier = Modifier.weight(1f)\n        ) { Text(\"Откажи\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "В MenuScreen, под последния MenuItemRow, добави ред OrderButtons(). Пусни приложението."
+    },
+    {
+     "type": "code",
+     "text": "Клубна лавка\n[ Чай                 1,00 € ]\n[ Сандвич             2,50 € ]\n[ Ябълка              0,60 € ]\n(    Поръчай    ) (    Откажи     )"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Двата бутона имат weight(1f), затова си делят ширината поравно.",
+      "Button е плътен: това е главното действие.",
+      "OutlinedButton е само с рамка: това е второстепенното действие.",
+      "onClick е кодът, който се изпълнява при натискане.",
+      "println пише съобщение, което се вижда в Logcat, а на екрана на телефона не излиза нищо."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори прозореца Logcat долу в Android Studio. В полето за търсене напиши System.out. Натисни „Поръчай“ в приложението. В Logcat се появява ред, който завършва така:"
+    },
+    {
+     "type": "code",
+     "text": "Поръчка"
+    },
+    {
+     "type": "text",
+     "text": "Натисни и „Откажи“. Появява се „Отказ“. Така знаеш, че всеки бутон изпълнява своя код.\nМалък опит: дай weight(2f) на първия бутон и остави weight(1f) на втория. „Поръчай“ става два пъти по-широк от „Откажи“, защото свободното място се дели на три части."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: четвърти артикул с етикет „ново“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени екрана без чужда помощ. Условието:\n1. Добави артикул „Лимонада“ с цена 1,80 €.\n2. До името му да има малък жълт етикет с надпис „ново“.\n3. Другите редове остават без етикет.\nПодсказка: добави трети параметър isNew от тип Boolean със стойност по подразбиране false. Вътре в Row използвай обикновен if.\nОпитай 7–8 минути. После сравни с решението."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun MenuItemRow(name: String, price: String, isNew: Boolean = false) {\n    Row(\n        modifier = Modifier\n            .fillMaxWidth()\n            .background(Color.LightGray)\n            .padding(12.dp),\n        verticalAlignment = Alignment.CenterVertically,\n        horizontalArrangement = Arrangement.spacedBy(8.dp)\n    ) {\n        Text(name, fontSize = 18.sp, modifier = Modifier.weight(1f))\n        if (isNew) {\n            Text(\n                \"ново\",\n                modifier = Modifier\n                    .background(Color.Yellow)\n                    .padding(horizontal = 6.dp, vertical = 2.dp)\n            )\n        }\n        Text(price, fontSize = 18.sp, fontWeight = FontWeight.Bold)\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Новото извикване стои над OrderButtons():"
+    },
+    {
+     "type": "code",
+     "text": "MenuItemRow(\"Лимонада\", \"1,80 €\", isNew = true)"
+    },
+    {
+     "type": "code",
+     "text": "[ Ябълка                    0,60 € ]\n[ Лимонада          ново    1,80 € ]"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "isNew: Boolean = false: старите три извиквания работят без промяна.",
+      "if (isNew): етикетът се добавя в реда само когато стойността е true.",
+      "spacedBy(8.dp): държи етикета на разстояние от цената.",
+      "padding(horizontal, vertical): различен отстъп по ширина и по височина. Той е след фона, значи е вътре в жълтото."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Още един опит: подай isNew = true и на чая. Етикетът се появява и там, без да пишеш нов код за ред. Това е ползата от една функция с параметри."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи трите грешки нарочно. Така ще ги разпознаваш веднага. След всяка върни кода.\nГрешка 1: изтрий реда import androidx.compose.ui.unit.dp. Всяко dp светва в червено. Съобщението е:"
+    },
+    {
+     "type": "code",
+     "text": "Unresolved reference 'dp'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни импорта. Можеш и да застанеш върху червената дума и да натиснеш Alt+Enter.\nГрешка 2: изтрий @Composable над MenuItemRow. Съобщението е:"
+    },
+    {
+     "type": "code",
+     "text": "@Composable invocations can only happen from the context\nof a @Composable function"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни анотацията. Функция, която вика Row или Text, трябва да я има.\nГрешка 3: извикай MenuItemRow(\"Чай\") без цена. Съобщението е:"
+    },
+    {
+     "type": "code",
+     "text": "No value passed for parameter 'price'."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: подай и втората стойност.\nИма и грешки без съобщение. Кодът тръгва, а екранът изглежда зле. Ако цената е залепена за името, липсва weight. Ако заглавието е под часовника, липсва safeDrawingPadding. Ако сивото е тясно около буквите, padding стои преди background."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде се вижда текстът от println след натискане на бутон?",
+       "a": "В Logcat в Android Studio, с етикет System.out. На екрана на приложението не се показва."
+      },
+      {
+       "q": "Какво прави spacedBy(8.dp) в колоната на менюто?",
+       "a": "Слага по 8 dp между всеки два съседни елемента. Не добавя място преди първия и след последния."
+      },
+      {
+       "q": "Защо Лимонадата има етикет, а чаят няма?",
+       "a": "Само за нея е подадено isNew = true. Останалите извиквания получават стойността по подразбиране false."
+      },
+      {
+       "q": "Двата бутона имат weight(1f). Какво става, ако махнеш weight от двата?",
+       "a": "Всеки бутон става широк колкото му трябва за надписа. Двата се събират вляво с 12 dp между тях."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Самостоятелна задача (около 10 минути): направи екран „Билет за турнир“. Горе има заглавие с името на турнира. Под него има три реда с етикет вляво и стойност вдясно: „Дата“, „Зала“, „Място“. Напиши една функция за ред и я извикай три пъти. Най-долу сложи един бутон по цялата ширина с надпис „Покажи на входа“, който пише съобщение в Logcat."
+}
