@@ -1,0 +1,238 @@
+{
+ "id": "programming-213-sat",
+ "slides": [
+  {
+   "title": "Кога базата е наистина готова",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "С compose описваш няколко контейнера в един файл и ги пускаш с една команда. Всяка услуга в services е отделен контейнер. Услугите се намират по име: от app базата се вижда на адрес db. Именуваният том пази данните, когато контейнерите се изтрият.\nИма обаче една уловка. depends_on: [db] определя само реда на пускане. Compose стартира контейнера на базата и веднага след това стартира приложението. Той не чака PostgreSQL да започне да приема връзки.\nПри първо пускане с празен том базата първо създава файловете си. Това отнема няколко секунди. Ако приложението се свърже през това време, получава грешка.\nСега ще направиш малък проект, ще предизвикаш тази грешка нарочно и ще я оправиш. За целта ще добавиш проверка за здраве (healthcheck). Тя е команда, която Docker пуска през определено време вътре в контейнера. Ако командата успее, контейнерът се отбелязва като healthy, тоест здрав."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "db стартира",
+       "text": "Контейнерът работи, но PostgreSQL още се подготвя"
+      },
+      {
+       "title": "healthcheck",
+       "text": "pg_isready пита на всеки 2 секунди"
+      },
+      {
+       "title": "db е healthy",
+       "text": "Базата приема връзки по мрежата"
+      },
+      {
+       "title": "app стартира",
+       "text": "Свързва се и записва посещение"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Трябва ти: пуснат Docker Desktop и текстов редактор.",
+      "Проверка, че compose е наличен: docker compose version",
+      "Папка на проекта: visits, а в нея папка app."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "mkdir visits\ncd visits\nmkdir app"
+    }
+   ]
+  },
+  {
+   "title": "Малко приложение, което брои посещения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Приложението е кратък Python скрипт. Той се свързва с базата, добавя един ред в таблица и отпечатва колко реда има. След това приключва. Създай следните три файла в папка app."
+    },
+    {
+     "type": "code",
+     "text": "# app/app.py\nimport os\nimport psycopg\n\nurl = os.environ[\"DATABASE_URL\"]\n\nwith psycopg.connect(url) as conn:\n    conn.execute(\"CREATE TABLE IF NOT EXISTS visits (id SERIAL PRIMARY KEY)\")\n    conn.execute(\"INSERT INTO visits DEFAULT VALUES\")\n    row = conn.execute(\"SELECT COUNT(*) FROM visits\").fetchone()\n    print(\"Посещения:\", row[0])"
+    },
+    {
+     "type": "code",
+     "text": "# app/requirements.txt\npsycopg[binary]"
+    },
+    {
+     "type": "code",
+     "text": "# app/Dockerfile\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nCMD [\"python\", \"app.py\"]"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред в app.py:\nos.environ чете адреса на базата от променлива на средата. Така паролата и адресът не стоят в кода.\npsycopg.connect отваря връзка. Блокът with записва промените (commit), ако вътре няма грешка, и затваря връзката.\nCREATE TABLE IF NOT EXISTS създава таблицата само ако я няма.\nINSERT добавя ред, а базата сама дава следващия номер.\nfetchone връща един ред с резултата. row[0] е първата му стойност.\nВ Dockerfile първо се копира requirements.txt и се инсталират библиотеките. Така при промяна само в кода Docker ползва кеша и не инсталира наново."
+    }
+   ]
+  },
+  {
+   "title": "Първо пускане: грешката нарочно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папка visits (не в app) създай файл compose.yaml. Засега е без проверка за здраве. Отстъпите са с интервали, никога с Tab."
+    },
+    {
+     "type": "code",
+     "text": "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n      POSTGRES_DB: app\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n  app:\n    build: ./app\n    environment:\n      DATABASE_URL: postgresql://postgres:secret@db/app\n    depends_on: [db]\nvolumes:\n  pgdata:"
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d --build\ndocker compose logs app"
+    },
+    {
+     "type": "text",
+     "text": "Адресът започва с postgresql://, защото тук ползваш psycopg директно. Формата postgresql+psycopg:// е за SQLAlchemy.\nВ края на изхода от logs най-вероятно ще има такъв ред (IP адресът може да е различен):"
+    },
+    {
+     "type": "code",
+     "text": "psycopg.OperationalError: connection failed: connection to server at\n\"172.18.0.2\", port 5432 failed: Connection refused"
+    },
+    {
+     "type": "text",
+     "text": "Connection refused значи, че на този адрес и порт още никой не слуша. Името db е намерено правилно и затова виждаш IP адрес. Проблемът е само във времето.\nОпит: изпълни docker compose up -d още веднъж и пак виж logs app. Базата вече е готова и накрая се появява Посещения: 1. Кодът е верен, но първото пускане се проваля. Ако при теб грешка не е излязла, компютърът ти е бил достатъчно бърз този път. Не разчитай на това."
+    }
+   ]
+  },
+  {
+   "title": "Поправката: проверка за здраве",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Смени compose.yaml с този вариант. Новите неща са healthcheck при db и по-дългият запис на depends_on при app."
+    },
+    {
+     "type": "code",
+     "text": "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n      POSTGRES_DB: app\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"127.0.0.1\", \"-U\", \"postgres\", \"-d\", \"app\"]\n      interval: 2s\n      timeout: 3s\n      retries: 15\n  app:\n    build: ./app\n    environment:\n      DATABASE_URL: postgresql://postgres:secret@db/app\n    depends_on:\n      db:\n        condition: service_healthy\nvolumes:\n  pgdata:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "test: командата за проверка. CMD значи, че следват програмата и аргументите ѝ. pg_isready идва с образа на PostgreSQL.",
+      "-h 127.0.0.1: проверка по мрежата. При първоначалната подготовка временен сървър работи без мрежова връзка и без -h проверката може да успее твърде рано.",
+      "-U и -d: потребител и име на базата.",
+      "interval: колко често се проверява. timeout: колко се чака един отговор.",
+      "retries: след колко поредни неуспеха контейнерът става unhealthy.",
+      "condition: service_healthy: app тръгва чак когато db е здрава."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "docker compose down -v\ndocker compose up -d --build\ndocker compose logs app"
+    },
+    {
+     "type": "text",
+     "text": "down -v трие контейнерите и тома, за да започнеш с празна база. Внимавай: -v изтрива данните. Тук те са пробни.\nПри up ще видиш, че compose чака, а до visits-db-1 накрая пише Healthy. В logs излиза:"
+    },
+    {
+     "type": "code",
+     "text": "app-1  | Посещения: 1"
+    },
+    {
+     "type": "text",
+     "text": "Ако редът още го няма, изчакай секунда и повтори logs. Опит: изпълни docker compose up -d и пак logs app. Ще видиш и Посещения: 2. После направи docker compose down (без -v), up -d и logs app. Броят е 3, защото томът е запазил данните."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отчет след приложението",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави трета услуга report. Тя трябва да отпечата номера на последното посещение, но чак след като app е приключил успешно. Направи два промени:\n1. Нов файл app/report.py, който чете най-големия id от таблицата visits.\n2. Нова услуга в compose.yaml, която ползва същата папка ./app, но пуска report.py.\nПодсказка: command заменя CMD от Dockerfile. Условието за чакане е service_completed_successfully, тоест контейнерът е приключил с код 0.\nОпитай преди да погледнеш решението по-долу."
+    },
+    {
+     "type": "code",
+     "text": "# app/report.py\nimport os\nimport psycopg\n\nwith psycopg.connect(os.environ[\"DATABASE_URL\"]) as conn:\n    row = conn.execute(\"SELECT MAX(id) FROM visits\").fetchone()\n    print(\"Последно посещение номер\", row[0])"
+    },
+    {
+     "type": "code",
+     "text": "# в compose.yaml, под services, на нивото на app\n  report:\n    build: ./app\n    command: [\"python\", \"report.py\"]\n    environment:\n      DATABASE_URL: postgresql://postgres:secret@db/app\n    depends_on:\n      app:\n        condition: service_completed_successfully"
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d --build\ndocker compose logs report\ndocker compose ps -a"
+    },
+    {
+     "type": "text",
+     "text": "В logs излиза ред като report-1  | Последно посещение номер 4. Числото зависи от това колко пъти е вървял app. Трябва да има --build, защото report.py е нов файл и образът трябва да се построи наново.\nps -a показва и спрените контейнери: app и report са Exited (0), а db е Up и (healthy). Exited (0) тук е нормално, защото скриптовете си свършват работата и спират. Кодът 0 значи успех.\nreport не изброява db в depends_on, но пак я получава навреме: той чака app, а app чака здрава база."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Съобщение",
+      "Причина",
+      "Поправка"
+     ],
+     "rows": [
+      [
+       "Connection refused",
+       "Приложението тръгва преди базата",
+       "healthcheck и service_healthy"
+      ],
+      [
+       "has no healthcheck configured",
+       "Има service_healthy, но db няма healthcheck",
+       "Добави healthcheck при db"
+      ],
+      [
+       "dependency failed to start ... is unhealthy",
+       "Проверката се проваля",
+       "docker compose logs db и провери test"
+      ],
+      [
+       "password authentication failed",
+       "Паролата е сменена, а томът е стар",
+       "Върни старата парола или down -v за пробни данни"
+      ],
+      [
+       "no configuration file provided",
+       "Командата е пусната в друга папка",
+       "cd до папката с compose.yaml"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Още една честа грешка е localhost в DATABASE_URL. Вътре в контейнера app името localhost сочи към самия app, а не към базата. Пиши името на услугата: db.\nКогато нещо не тръгва, върви по този ред. Първо docker compose config: проверява файла и показва как compose го разбира. Грешен отстъп обикновено се хваща тук. После docker compose ps -a: кой контейнер е спрял и с какъв код. Накрая docker compose logs за конкретната услуга. Чети последните редове, там е причината."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво гарантира depends_on: [db] в краткия си запис?",
+       "a": "Само реда на стартиране: контейнерът db се пуска преди app. Не гарантира, че PostgreSQL вече приема връзки."
+      },
+      {
+       "q": "Защо в проверката има -h 127.0.0.1?",
+       "a": "За да се провери връзката по мрежата. Временният сървър при първоначалната подготовка не слуша по мрежата, така че проверката не успява твърде рано."
+      },
+      {
+       "q": "app показва Exited (0). Това грешка ли е?",
+       "a": "Не. Скриптът е приключил успешно. Код, различен от 0, означава проблем."
+      },
+      {
+       "q": "Каква е разликата между down и down -v?",
+       "a": "down маха контейнерите и мрежата, а именуваните томове остават. down -v трие и томовете, тоест данните в базата."
+      },
+      {
+       "q": "Защо report има нужда от service_completed_successfully?",
+       "a": "Таблицата visits се създава от app. Ако report тръгне по-рано, може да няма таблица или новото посещение още да не е записано."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Смени в проекта visits името на базата на club и добави потребител student чрез POSTGRES_USER. Промени на всички нужни места: environment при db, healthcheck и двата DATABASE_URL. Пусни с docker compose down -v и docker compose up -d --build. Провери с docker compose ps -a и logs report, че всичко минава и броенето започва от 1."
+}

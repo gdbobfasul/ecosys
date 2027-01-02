@@ -1,0 +1,188 @@
+{
+ "id": "programming-213-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: уеб сървър и база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделна папка (z1, z2 и така нататък) и сложи в нея compose.yaml. Така контейнерите и томовете на задачите не се смесват. След всяка задача изпълни docker compose down, за да освободиш портовете.\nПърво опитай по условието и подсказката. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Страницата на nginx\nПусни с compose един уеб сървър от образа nginx:alpine. Отвори го в браузъра на адрес http://localhost:8080. Трябва да видиш заглавието Welcome to nginx!\nПодсказка: nginx слуша на порт 80 вътре в контейнера. В ports левият номер е на твоя компютър, десният е в контейнера."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Твоя страница без build\nПокажи собствен файл index.html през nginx. После смени текста във файла и презареди браузъра, без да рестартираш контейнера. Порт: 8081.\nПодсказка: закачи папка site от компютъра към /usr/share/nginx/html с volumes. Накрая на реда можеш да добавиш :ro, тоест само за четене."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Въпрос към базата\nПусни PostgreSQL 16 с потребител reader, база library и парола по твой избор. Изпълни вътре в контейнера заявка, която показва текущия потребител и текущата база.\nПодсказка: променливите са POSTGRES_USER, POSTGRES_PASSWORD и POSTGRES_DB. С docker compose exec пускаш команда в работещ контейнер. Програмата за заявки е psql, а опцията -c приема заявка."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Нужна е една услуга с готов образ, затова няма build."
+    },
+    {
+     "type": "code",
+     "text": "services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"8080:80\""
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d\ndocker compose ps"
+    },
+    {
+     "type": "text",
+     "text": "ps показва услугата web със състояние Up и пренасочен порт 8080 към 80. Заявката от браузъра стига до порт 8080 на компютъра и Docker я препраща към порт 80 в контейнера.\nРешение 2. Файлът site/index.html и compose.yaml до папката site:"
+    },
+    {
+     "type": "code",
+     "text": "<!-- site/index.html -->\n<meta charset=\"utf-8\">\n<h1>Клуб по шах</h1>"
+    },
+    {
+     "type": "code",
+     "text": "services:\n  web:\n    image: nginx:alpine\n    ports:\n      - \"8081:80\"\n    volumes:\n      - ./site:/usr/share/nginx/html:ro"
+    },
+    {
+     "type": "text",
+     "text": "Пусни с docker compose up -d и отвори http://localhost:8081. Точката и наклонената черта в ./site значат папка до compose.yaml. Контейнерът чете файловете направо от компютъра, затова промяната се вижда след презареждане. Без ./ compose би приел site за име на том.\nРешение 3."
+    },
+    {
+     "type": "code",
+     "text": "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_USER: reader\n      POSTGRES_PASSWORD: books123\n      POSTGRES_DB: library"
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d\ndocker compose exec db psql -U reader -d library -c \"SELECT current_user, current_database();\""
+    },
+    {
+     "type": "code",
+     "text": " current_user | current_database\n--------------+------------------\n reader       | library\n(1 row)"
+    },
+    {
+     "type": "text",
+     "text": "exec приема името на услугата (db), после командата. -U задава потребителя, -d базата. Ако получиш грешка за връзка веднага след up, изчакай няколко секунди: базата още се подготвя."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: настройки и начални данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Паролата извън compose.yaml\nНаправи услуга db с PostgreSQL 16, в чийто compose.yaml паролата не е написана. Стойността трябва да идва от файл .env в същата папка. Провери с една команда какво ще получи контейнерът, без да го пускаш.\nПодсказка: compose чете .env сам. В compose.yaml се пише ${ИМЕ}. Командата за проверка е docker compose config."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. База, която идва с таблица\nПри първо пускане базата трябва сама да създаде таблица books с две книги. Провери с SELECT.\nПодсказка: образът postgres изпълнява файловете с край .sql от папка /docker-entrypoint-initdb.d, но само когато папката с данните е празна."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Клиент, който чака базата\nДобави към задача 5 (в нова папка z6) услуга client. Тя ползва същия образ postgres:16, свързва се по мрежата с db, отпечатва заглавията на книгите и спира. Не трябва да тръгва, преди базата да е готова.\nПодсказка: трябват healthcheck при db, condition: service_healthy и command при client. psql взема паролата от променливата PGPASSWORD, а с -h задаваш адреса."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Провери дали файлът се казва точно .env, а не .env.txt.",
+      "Файловете .env с истински пароли не се качват в Git. Добави .env в .gitignore.",
+      "За задачи 5 и 6 копирай init.sql в папката на съответната задача."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Два файла в една папка:"
+    },
+    {
+     "type": "code",
+     "text": "# .env\nDB_PASSWORD=zelena-krusha-42"
+    },
+    {
+     "type": "code",
+     "text": "# compose.yaml\nservices:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: ${DB_PASSWORD}"
+    },
+    {
+     "type": "text",
+     "text": "docker compose config показва файла с вече заместена стойност: POSTGRES_PASSWORD: zelena-krusha-42. Ако .env липсва, излиза предупреждение, че променливата DB_PASSWORD не е зададена, и стойността остава празна.\nРешение 5."
+    },
+    {
+     "type": "code",
+     "text": "-- init.sql\nCREATE TABLE books (id SERIAL PRIMARY KEY, title TEXT NOT NULL);\nINSERT INTO books (title) VALUES ('Dune'), ('Emma');"
+    },
+    {
+     "type": "code",
+     "text": "services:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n      POSTGRES_DB: shelf\n    volumes:\n      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro"
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d\ndocker compose exec db psql -U postgres -d shelf -c \"SELECT * FROM books;\""
+    },
+    {
+     "type": "text",
+     "text": "Излизат два реда: 1 Dune и 2 Emma. Ако смениш init.sql след първото пускане, старата база остава. За пробни данни изпълни docker compose down -v и пусни пак.\nРешение 6. init.sql е същият."
+    },
+    {
+     "type": "code",
+     "text": "services:\n  db:\n    image: postgres:16\n    environment: { POSTGRES_PASSWORD: secret, POSTGRES_DB: shelf }\n    volumes:\n      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro\n    healthcheck:\n      test: [\"CMD\", \"pg_isready\", \"-h\", \"127.0.0.1\", \"-U\", \"postgres\", \"-d\", \"shelf\"]\n      interval: 2s\n      retries: 15\n  client:\n    image: postgres:16\n    environment: { PGPASSWORD: secret }\n    command: [\"psql\", \"-h\", \"db\", \"-U\", \"postgres\", \"-d\", \"shelf\", \"-c\", \"SELECT title FROM books ORDER BY id;\"]\n    depends_on:\n      db:\n        condition: service_healthy"
+    },
+    {
+     "type": "text",
+     "text": "Пусни с docker compose up -d, после docker compose logs client. Виждаш колоната title с Dune и Emma и (2 rows). Образът за client е същият, но command заменя пускането на сървър с една заявка."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист и чак тогава виж отговора. Ако някой въпрос те затрудни, върни се към задачата и я пусни пак."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво значи \"8081:80\" в ports?",
+       "a": "Порт 8081 на компютъра се препраща към порт 80 в контейнера."
+      },
+      {
+       "q": "Кога се ползва image и кога build?",
+       "a": "image взема готов образ. build строи образ от Dockerfile в посочената папка."
+      },
+      {
+       "q": "Каква е разликата между ./site:/път и pgdata:/път?",
+       "a": "./site е папка от компютъра до compose.yaml. pgdata е именуван том, който Docker управлява и който се описва под volumes най-долу."
+      },
+      {
+       "q": "Какво прави docker compose exec db psql ...?",
+       "a": "Пуска програмата psql в работещия контейнер на услугата db."
+      },
+      {
+       "q": "Защо init.sql не се изпълни след промяна?",
+       "a": "Скриптовете за начални данни вървят само при празна папка с данни. В тома вече има база."
+      },
+      {
+       "q": "Как проверяваш стойностите, взети от .env?",
+       "a": "С docker compose config. Командата показва файла със заместените променливи."
+      },
+      {
+       "q": "Защо client се свързва с -h db, а не с -h localhost?",
+       "a": "localhost в контейнера client е самият client. Услугата на базата се намира по името db."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В нова папка направи compose.yaml с две услуги: db (postgres:16) и web (nginx:alpine на порт 8082 с твоя страница от папка site). Паролата на базата да идва от .env, а init.sql да създава таблица members с три имена. Добави healthcheck при db. Провери с docker compose config, пусни с docker compose up -d, виж състоянието с docker compose ps и прочети таблицата с docker compose exec."
+}

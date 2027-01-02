@@ -1,0 +1,365 @@
+{
+ "id": "programming-214-sat",
+ "slides": [
+  {
+   "title": "Какво вече знаеш за настройките",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Паролите и ключовете не стоят в кода. Кодът отива в Git и го четат други хора. Тайната стои отвън и програмата я взима, когато тръгне.\nМястото отвън се казва променлива на средата. Това е двойка име и стойност, която операционната система дава на програмата. В Python я четеш с os.environ. Стойността винаги е низ, дори когато прилича на число."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "os.environ[\"SECRET_KEY\"]: ако променливата липсва, програмата спира с KeyError.",
+      "os.environ.get(\"APP_NAME\", \"Club\"): ако липсва, получаваш стойността по подразбиране.",
+      ".env: файл с редове ИМЕ=стойност. Не се качва в Git.",
+      ".env.example: същите имена без тайни стойности. Качва се в Git."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Днес правиш малко приложение с един файл за всички настройки. Той проверява стойностите още при старта. Ако нещо липсва или е грешно, получаваш ясно съобщение на един ред. После подаваш същите настройки от .env чрез docker compose.\nТрябват ти Python, редактор и терминал. За втората половина трябва и пуснат Docker. Отвори терминал и направи нова папка:"
+    },
+    {
+     "type": "code",
+     "text": "mkdir env-lab\ncd env-lab"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв тип е os.environ[\"APP_PORT\"], ако стойността е 8000?",
+       "a": "Низ: \"8000\". Ако ти трябва число, го превръщаш с int()."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Един файл за всички настройки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл config.py в папката env-lab. Само този файл ще чете средата. Останалият код ще взима готови стойности от него."
+    },
+    {
+     "type": "code",
+     "text": "import os\nimport sys\n\n\ndef require(name):\n    value = os.environ.get(name, \"\").strip()\n    if value == \"\":\n        sys.exit(f\"Липсва настройка: {name}\")\n    return value\n\n\nSECRET_KEY = require(\"SECRET_KEY\")\nAPP_NAME = os.environ.get(\"APP_NAME\", \"Club\")\nPORT_TEXT = os.environ.get(\"APP_PORT\", \"8000\")\n\nif not PORT_TEXT.isdigit():\n    sys.exit(f\"APP_PORT трябва да е число, а е: {PORT_TEXT}\")\n\nPORT = int(PORT_TEXT)"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "import os дава достъп до средата. import sys дава sys.exit.",
+      "require(name) чете променливата. Ако я няма, получава празен низ.",
+      ".strip() маха интервалите. Стойност само от интервали се брои за липсваща.",
+      "sys.exit с текст отпечатва текста и спира програмата с код за грешка 1.",
+      "SECRET_KEY е задължителен. Затова няма стойност по подразбиране.",
+      "APP_NAME и APP_PORT не са тайни. За тях стойност по подразбиране е удобна.",
+      "isdigit() проверява дали низът е само от цифри. Чак след това викаме int()."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега създай и app.py в същата папка:"
+    },
+    {
+     "type": "code",
+     "text": "import config\n\nprint(\"Приложение:\", config.APP_NAME)\nprint(\"Порт:\", config.PORT)\nprint(\"Ключ: зададен, дължина\", len(config.SECRET_KEY))"
+    },
+    {
+     "type": "text",
+     "text": "Редът import config изпълнява целия config.py. Проверките минават веднага, преди първия print. Ключът не се отпечатва. Виждаш само дължината му, защото екранът и логовете не са място за тайни."
+    }
+   ]
+  },
+  {
+   "title": "Пусни, счупи, оправи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо пусни приложението без никакви настройки. На Linux или macOS командата може да е python3."
+    },
+    {
+     "type": "code",
+     "text": "python app.py"
+    },
+    {
+     "type": "code",
+     "text": "Липсва настройка: SECRET_KEY"
+    },
+    {
+     "type": "text",
+     "text": "Точно това искаме. Програмата казва какво не ѝ стига. Сега задай ключа в терминала. Избери реда за твоя терминал:"
+    },
+    {
+     "type": "code",
+     "text": "# PowerShell (Windows)\n$env:SECRET_KEY=\"test-key-123\"\npython app.py\n\n# bash или zsh (Linux, macOS)\nexport SECRET_KEY=test-key-123\npython3 app.py"
+    },
+    {
+     "type": "code",
+     "text": "Приложение: Club\nПорт: 8000\nКлюч: зададен, дължина 12"
+    },
+    {
+     "type": "text",
+     "text": "Променливата важи за този прозорец на терминала и за програмите, пуснати от него. В нов прозорец я няма.\nОпит: задай грешен порт и пусни пак."
+    },
+    {
+     "type": "code",
+     "text": "# PowerShell\n$env:APP_PORT=\"abc\"\npython app.py\n\n# bash или zsh\nexport APP_PORT=abc\npython3 app.py"
+    },
+    {
+     "type": "code",
+     "text": "APP_PORT трябва да е число, а е: abc"
+    },
+    {
+     "type": "text",
+     "text": "Без проверката int(\"abc\") щеше да даде ValueError и дълъг traceback. Сега съобщението назовава настройката и грешната стойност.\nНакрая изчисти двете променливи. Така следващият опит започва на чисто."
+    },
+    {
+     "type": "code",
+     "text": "# PowerShell\nRemove-Item Env:APP_PORT\nRemove-Item Env:SECRET_KEY\n\n# bash или zsh\nunset APP_PORT SECRET_KEY"
+    }
+   ]
+  },
+  {
+   "title": "Стойностите идват от .env",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Да пишеш променливите на ръка всеки път е досадно. Сложи ги във файл .env:"
+    },
+    {
+     "type": "code",
+     "text": "SECRET_KEY=local-dev-key-2027\nAPP_NAME=Robotics\nAPP_PORT=9000"
+    },
+    {
+     "type": "text",
+     "text": "Пусни python app.py. Пак излиза „Липсва настройка: SECRET_KEY“. Причината: Python не чете .env. За него това е обикновен файл. Някой трябва да прочете редовете и да ги сложи в средата. Тук това ще направи docker compose.\nСъздай compose.yaml:"
+    },
+    {
+     "type": "code",
+     "text": "services:\n  app:\n    image: python:3.12-slim\n    working_dir: /app\n    volumes:\n      - .:/app\n    env_file:\n      - .env\n    command: python app.py"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "image: готов образ с Python. Dockerfile тук не ти трябва.",
+      "working_dir: папката в контейнера, в която тръгва командата.",
+      "volumes: твоята папка се вижда в контейнера като /app.",
+      "env_file: редовете от .env стават променливи в контейнера.",
+      "command: какво да се изпълни."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "docker compose run --rm app"
+    },
+    {
+     "type": "text",
+     "text": "Първия път Docker тегли образа. Опцията --rm трие контейнера, щом програмата свърши. След служебните редове на Docker виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "Приложение: Robotics\nПорт: 9000\nКлюч: зададен, дължина 18"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": ".env",
+       "text": "Редове ИМЕ=стойност на твоя компютър"
+      },
+      {
+       "title": "docker compose",
+       "text": "env_file прочита файла"
+      },
+      {
+       "title": "Контейнер",
+       "text": "Стойностите са в средата му"
+      },
+      {
+       "title": "config.py",
+       "text": "Чете, проверява, превръща"
+      },
+      {
+       "title": "app.py",
+       "text": "Ползва готовите стойности"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени APP_NAME в .env и пусни командата пак. Новото име излиза веднага, без промяна в кода."
+    }
+   ]
+  },
+  {
+   "title": "Пази .env извън Git",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Файлът .env вече съдържа ключ. Преди първия commit кажи на Git да не го вижда. Създай файл .gitignore:"
+    },
+    {
+     "type": "code",
+     "text": ".env\n__pycache__/"
+    },
+    {
+     "type": "text",
+     "text": "Вторият ред скрива папката, която Python създава при import. После създай .env.example. Той показва на другите какви настройки трябват. Тайната остава празна."
+    },
+    {
+     "type": "code",
+     "text": "SECRET_KEY=\nAPP_NAME=\nAPP_PORT="
+    },
+    {
+     "type": "text",
+     "text": "Провери какво вижда Git:"
+    },
+    {
+     "type": "code",
+     "text": "git init\ngit status --short"
+    },
+    {
+     "type": "code",
+     "text": "?? .env.example\n?? .gitignore\n?? app.py\n?? compose.yaml\n?? config.py"
+    },
+    {
+     "type": "text",
+     "text": "Двете въпросителни значат нов файл, който Git още не следи. .env го няма в списъка, значи правилото работи.\nАко копираш .env.example като .env и оставиш APP_PORT празен, get връща празен низ, а не \"8000\". Стойността по подразбиране важи само когато променливата я няма изобщо. Проверката isdigit() ще спре програмата със съобщение."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо .env.example се качва в Git, а .env не?",
+       "a": ".env.example казва кои настройки трябват и не съдържа тайни. В .env са истинските стойности."
+      },
+      {
+       "q": "Има .env в папката, но python app.py казва, че SECRET_KEY липсва. Защо?",
+       "a": "Python не чете .env. Стойностите трябва да влязат в средата, например чрез env_file в compose.yaml или чрез команда в терминала."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: още две настройки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави в приложението две настройки:\n1. DATABASE_URL е задължителна. Не я отпечатвай, защото в нея има парола.\n2. DEBUG не е задължителна. По подразбиране е изключена. Включва се със стойност true.\nОпитай преди да погледнеш решението. Подсказка: bool(\"false\") връща True, защото низът не е празен. Затова сравнявай текста."
+    },
+    {
+     "type": "code",
+     "text": "# добави в края на config.py\nDATABASE_URL = require(\"DATABASE_URL\")\nDEBUG = os.environ.get(\"DEBUG\", \"false\").lower() == \"true\""
+    },
+    {
+     "type": "code",
+     "text": "# добави в края на app.py\nprint(\"База: зададена\")\nprint(\"Debug:\", config.DEBUG)"
+    },
+    {
+     "type": "code",
+     "text": "# добави в .env\nDATABASE_URL=postgresql+psycopg://postgres:secret@db/app\nDEBUG=true"
+    },
+    {
+     "type": "code",
+     "text": "# добави в .env.example\nDATABASE_URL=\nDEBUG="
+    },
+    {
+     "type": "code",
+     "text": "Приложение: Robotics\nПорт: 9000\nКлюч: зададен, дължина 18\nБаза: зададена\nDebug: True"
+    },
+    {
+     "type": "text",
+     "text": "require върши същата работа за новата тайна. Не пишеш проверката втори път. При DEBUG първо правим буквите малки с lower(), после сравняваме. Така TRUE и True също включват режима. Всичко друго го оставя изключен.\nПриложението не се свързва с базата. То само проверява, че адресът е подаден."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще е DEBUG, ако в .env пише DEBUG=false?",
+       "a": "False. Низът \"false\" не е равен на \"true\"."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първа грешка: четеш с квадратни скоби, а променливата липсва. Опитай в терминал без зададен SECRET_KEY:"
+    },
+    {
+     "type": "code",
+     "text": "python -c \"import os; print(os.environ['SECRET_KEY'])\""
+    },
+    {
+     "type": "code",
+     "text": "Traceback (most recent call last):\n  ...\nKeyError: 'SECRET_KEY'"
+    },
+    {
+     "type": "text",
+     "text": "Поправката: задай променливата или ползвай require, който дава ясно съобщение.\nВтора грешка: в PowerShell пишеш set SECRET_KEY=abc. Това не създава променлива на средата и програмата пак не я вижда. Правилното е $env:SECRET_KEY=\"abc\"."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Поправка"
+     ],
+     "rows": [
+      [
+       "Липсва настройка",
+       "Стойността не е в средата",
+       "Провери името и env_file"
+      ],
+      [
+       "Compose не намира .env",
+       "Файлът липсва или е с друго име",
+       "Копирай .env.example като .env и попълни"
+      ],
+      [
+       "Стара стойност",
+       "Променена е в друг файл или прозорец",
+       "Провери откъде я взима програмата"
+      ],
+      [
+       ".env е в git status",
+       "Няма го в .gitignore",
+       "Добави ред .env"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Трета грешка: .env вече е качен с commit. Редът в .gitignore не спира следенето на такъв файл. Махаш го от Git, а файлът остава на диска:"
+    },
+    {
+     "type": "code",
+     "text": "git rm --cached .env\ngit commit -m \"Stop tracking .env\""
+    },
+    {
+     "type": "text",
+     "text": "Старите commit-и още пазят тайната. Ако хранилището е споделено, смени паролата или ключа. Това е важната стъпка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Достатъчно ли е да изтриеш изтекъл ключ с нов commit?",
+       "a": "Не. Ключът остава в историята. Трябва да го смениш с нов."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Вземи свой скрипт или малко приложение, в което има записани в кода стойности, например адрес, порт или ключ. Изнеси ги в config.py: тайните са задължителни, останалите имат стойност по подразбиране. Добави .env, .env.example и .gitignore. Пусни програмата веднъж без тайната и провери дали съобщението казва ясно какво липсва."
+}

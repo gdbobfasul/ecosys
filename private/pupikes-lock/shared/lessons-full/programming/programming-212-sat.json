@@ -267,7 +267,7 @@
       [
        "port is already allocated",
        "Порт 8080 е зает",
-       "docker rm -f plan, после нов run; или -p 8081:80"
+       "docker rm -f plan, после нов run с -p 8081:80 (или освободи порт 8080)"
       ],
       [
        "container name \"/plan\" is already in use",
