@@ -35,7 +35,7 @@
     },
     {
      "type": "code",
-     "text": "SHA-256: 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92\nbcrypt: $2b$12$LJ3m4k9Zx8Yz7Xw6VvUuTtSsRrQqPpOoNnMmLlKkJjIiHhGgFfEeDdCcBbAa\nХешовете са еднакви ли? False",
+     "text": "SHA-256: 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92\nbcrypt: $2b$12$tfk2N.6d.ldeh4UdMoCT2eS8bmnkdPBa04v2YsTcZQ0VH4Bp1YTu.\nХешовете са еднакви ли? False",
      "more": 2
     },
     {
@@ -69,7 +69,7 @@
     },
     {
      "type": "code",
-     "text": "Оригинал: moqta_parola\nХеш: 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8\nНамерена парола: moqta_parola"
+     "text": "Оригинал: moqta_parola\nХеш: 9c08f74eccad2c97a04e52b09aa81353e2fa19561d9a6a3dd5a39c1dc4477a38\nНамерена парола: moqta_parola"
     },
     {
      "type": "bullets",
@@ -98,7 +98,7 @@
     },
     {
      "type": "code",
-     "text": "SHA-256: 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8\nbcrypt: $2b$12$LJ3m4k9Zx8Yz7Xw6VvUuTtSsRrQqPpOoNnMmLlKkJjIiHhGgFfEeDdCcBbAa\nСъвпадение с ==: False",
+     "text": "SHA-256: 9c08f74eccad2c97a04e52b09aa81353e2fa19561d9a6a3dd5a39c1dc4477a38\nbcrypt: $2b$12$iaV7RojXp8aJ84el.q8YJ.pVUqAztiyROzlT.UMEjbbW8jB1Lw54W\nСъвпадение с ==: False",
      "more": 2
     },
     {
@@ -135,7 +135,7 @@
    "blocks": [
     {
      "type": "text",
-     "text": "Предишният код показва разликата в скоростта, но да разгледаме конкретните числа, за да разберем мащаба на атаката. SHA-256 генерира 1 милион хеша за 0.0521 секунди. Това означава, че един съвременен процесор може да опита около 19 милиона пароли за секунда (1 000 000 / 0.0521). Ако атаката използва 1000 компютъра, те ще опитат 19 милиарда комбинации за секунда.\n\nbcrypt с work factor 10 генерира 1000 хеша за 245.3210 секунди. Това е средно 0.245 секунди за един хеш. Ако същият процесор опита 19 милиона пароли за секунда с SHA-256, с bcrypt той ще опита само около 4000 пароли за секунда (1 / 0.245). Разликата е огромна: SHA-256 е около 4750 пъти по-бърз от bcrypt в този тест.\n\nЗащо това е проблем? Ако паролата е „123456“, атаката я намира за микросекунди с SHA-256. С bcrypt ѝ трябва 0.245 секунди. Изглежда малко, но когато имаш база данни с 10 милиона потребители и 1000 компютъра, разликата между секунди и дни решава дали паролата ще бъде откритата преди потребителят да я смени."
+     "text": "Предишният код показва разликата в скоростта, но да разгледаме конкретните числа, за да разберем мащаба на атаката. Числата са от един обикновен компютър, при теб ще са малко по-различни. SHA-256 прави 1 милион хеша за около 1 секунда, тоест 1 милион пароли в секунда само с едно ядро и Python. Ако атаката използва 1000 компютъра, те ще опитат 1 милиард комбинации за секунда, а с видеокарти много повече.\n\nbcrypt с work factor 10 прави 1000 хеша за около 50 секунди. Това е средно 0.05 секунди за един хеш, тоест само около 20 пароли за секунда (1 / 0.05). Разликата е огромна: SHA-256 е около 50 000 пъти по-бърз от bcrypt в този тест.\n\nЗащо това е проблем? Ако паролата е „123456“, атаката я намира за микросекунди с SHA-256. С bcrypt ѝ трябва 0.05 секунди за всеки опит. Изглежда малко, но когато имаш база данни с 10 милиона потребители и 1000 компютъра, разликата между секунди и дни решава дали паролата ще бъде откритата преди потребителят да я смени."
     },
     {
      "type": "code",
@@ -143,13 +143,13 @@
     },
     {
      "type": "code",
-     "text": "SHA-256: 0.0521 сек за 1 милион хеша\nbcrypt: 245.3210 сек за 1000 хеша"
+     "text": "SHA-256: 1.0596 сек за 1 милион хеша\nbcrypt: 49.2128 сек за 1000 хеша"
     },
     {
      "type": "bullets",
      "items": [
-      "SHA-256 е бърз: 1 милион хеша за 0.05 сек.",
-      "bcrypt е бавен: 1000 хеша за 245 сек.",
+      "SHA-256 е бърз: 1 милион хеша за около 1 сек.",
+      "bcrypt е бавен: 1000 хеша за около 50 сек.",
       "Бавното хеширане затруднява brute-force атаките.",
       "bcrypt използва солта автоматично.",
       "SHA-256 не е подходящ за съхранение на пароли."
@@ -157,7 +157,7 @@
     },
     {
      "type": "code",
-     "text": "SHA-256: 1 милион хеша за 0.0521 сек.\nСкорост: ~19,000,000 хеша/сек на 1 процесор.\n\nbcrypt (wf=10): 1000 хеша за 245.3210 сек.\nСкорост: ~4,076 хеша/сек на 1 процесор.\n\nАтака с 1000 компютъра:\nSHA-256: 19,000,000,000 (19 милиарда) опита/сек.\nbcrypt: 4,076,000 (4 милиона) опита/сек."
+     "text": "SHA-256: 1 милион хеша за около 1 сек.\nСкорост: ~1,000,000 хеша/сек на 1 ядро.\n\nbcrypt (wf=10): 1000 хеша за около 50 сек.\nСкорост: ~20 хеша/сек на 1 ядро.\n\nАтака с 1000 компютъра:\nSHA-256: 1,000,000,000 (1 милиард) опита/сек.\nbcrypt: 20,000 опита/сек."
     },
     {
      "type": "bullets",
@@ -175,7 +175,7 @@
     },
     {
      "type": "code",
-     "text": "SHA-256: 0.000125 сек за 1000 хеша\nbcrypt: 245.3210 сек за 1000 хеша\nBcrypt е 1962568.0 пъти по-бавен от SHA-256",
+     "text": "SHA-256: 0.001135 сек за 1000 хеша\nbcrypt: 49.3214 сек за 1000 хеша\nBcrypt е 43441.6 пъти по-бавен от SHA-256",
      "more": 2
     },
     {
@@ -260,7 +260,7 @@
     },
     {
      "type": "code",
-     "text": "Пълният хеш: $2b$12$KIXa8mz7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z7Z\nВтори хеш: $2b$12$QWERTYuiop1234567890abQWERTYuiop1234567890abQWERTYui\nСъвпадение: False\nVerify с първи хеш: True\nVerify с втори хеш: True",
+     "text": "Пълният хеш: $2b$12$N77vnbeHwcBhuhRf/AiPve17e7N6q4ze9smfmkonTs6jcAP9kk8Qu\nВтори хеш: $2b$12$TRMY2hNpq6N5NLMdbdISse6mPU4hsD06F8lbeYBy03fZEE0RajxNG\nСъвпадение: False\nVerify с първи хеш: True\nVerify с втори хеш: True",
      "more": 2
     },
     {
@@ -270,7 +270,7 @@
     },
     {
      "type": "code",
-     "text": "Дължина на хеша: 60\nПрефикс: $2b$12$\nСол 1: abcdefghijklmnopqrstuv\nСол 2: zyxwvutsrqponmlkjihgfedc\nСъвпадение на солите: False\nСъвпадение на хешовете: False",
+     "text": "Дължина на хеша: 60\nПрефикс: $2b$12$\nСол 1: /rqX28WtRzDTwTB1m381tO\nСол 2: mo1m.ipLf9xQ8eKOolzLou\nСъвпадение на солите: False\nСъвпадение на хешовете: False",
      "more": 2
     },
     {
@@ -357,7 +357,7 @@
     },
     {
      "type": "code",
-     "text": "<class 'passlib.context.CryptContext'>\n$2b$12$LJ3m4zXZ0zXZ0zXZ0zXZ0e"
+     "text": "<class 'passlib.context.CryptContext'>\n$2b$12$ID2Nhzh5tkfUB0J41wwFJOULognvAipX3bY7F6RjdjW7gjLw1ALG."
     },
     {
      "type": "bullets",
@@ -404,7 +404,7 @@
     },
     {
      "type": "code",
-     "text": "Оригинал: moqta_parola\nХеш: $2b$12$LJ3m4k9Zx8Yz7Xw6VvUuTtSsRrQqPpOoNnMmLlKkJjIiHhGgFfEeDdCcBbAa"
+     "text": "Оригинал: moqta_parola\nХеш: $2b$12$iaV7RojXp8aJ84el.q8YJ.pVUqAztiyROzlT.UMEjbbW8jB1Lw54W"
     },
     {
      "type": "text",
@@ -450,7 +450,7 @@
     },
     {
      "type": "code",
-     "text": "from passlib.context import CryptContext\n\npwd = CryptContext(schemes=[\"bcrypt\"])\n\n# Това е хешът, който е записан в базата данни при регистрация\nstored_hash = \"$2b$12$LJ3m4s8f9k2j1xYz7Qw5eR8tU6yI0oP3aSdFgHjKlMnQwErTyU\"\n\n# Потребителят въвежда вярната парола\ninput_password = \"moqta_parola\"\n\n# Проверяваме дали паролата съответства на хеша\nis_valid = pwd.verify(input_password, stored_hash)\nprint(f\"Вярна парола: {is_valid}\")\n\n# Потребителят въвежда грешна парола\nwrong_password = \"greeshka_parola\"\nis_valid_wrong = pwd.verify(wrong_password, stored_hash)\nprint(f\"Грешна парола: {is_valid_wrong}\")"
+     "text": "from passlib.context import CryptContext\n\npwd = CryptContext(schemes=[\"bcrypt\"])\n\n# Това е хешът, който е записан в базата данни при регистрация\nstored_hash = \"$2b$12$iaV7RojXp8aJ84el.q8YJ.pVUqAztiyROzlT.UMEjbbW8jB1Lw54W\"\n\n# Потребителят въвежда вярната парола\ninput_password = \"moqta_parola\"\n\n# Проверяваме дали паролата съответства на хеша\nis_valid = pwd.verify(input_password, stored_hash)\nprint(f\"Вярна парола: {is_valid}\")\n\n# Потребителят въвежда грешна парола\nwrong_password = \"greeshka_parola\"\nis_valid_wrong = pwd.verify(wrong_password, stored_hash)\nprint(f\"Грешна парола: {is_valid_wrong}\")"
     },
     {
      "type": "code",
@@ -507,7 +507,7 @@
     },
     {
      "type": "code",
-     "text": "Запазен хеш: $2b$12$K7G8m9n0p1q2r3s4t5u6v7w8x9y0z1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s\nНов хеш: $2b$12$X9Y8z7Xw6VvUuTtSsRrQqPpOoNnMmLlKkJjIiHhGgFfEeDdCcBbAa\nСравнение с ==: False\nВерификация с verify(): True",
+     "text": "Запазен хеш: $2b$12$iaV7RojXp8aJ84el.q8YJ.pVUqAztiyROzlT.UMEjbbW8jB1Lw54W\nНов хеш: $2b$12$ehIu1uxeSYyoNZ2FJ2PU0uXGpbmtl0Mm66mgqr.nupM4BtbVu0Vla\nСравнение с ==: False\nВерификация с verify(): True",
      "more": 2
     }
    ]
@@ -850,7 +850,7 @@
     },
     {
      "type": "code",
-     "text": "Съхранен хеш: $2b$12$KIXZ9vF8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8y8\nНов хеш: $2b$12$ABCDEF123456789012345678901234567890123456789012345678\nСравнение с ==: False\nВерификация: True",
+     "text": "Съхранен хеш: $2b$12$K0hcrwipJqMMZw8t0DXhp.OG4FYLw3jRB.XJwE8gglSuTlVaMVvTm\nНов хеш: $2b$12$3J5lHPfkw0yThdeaxjaDh.I/VIyBZ3utbmXuiLC9r/LfLscI0DmMW\nСравнение с ==: False\nВерификация: True",
      "more": 2
     }
    ]

@@ -904,7 +904,7 @@
     },
     {
      "type": "code",
-     "text": "students = {}\nnext_id = 1\n\n# Грешка: използваме len()\n# new_id = len(students) + 1\n\n# Правилно: използваме next_id\nglobal next_id\nnew_id = next_id\nstudents[new_id] = {\"id\": new_id, \"name\": \"Test\"}\nnext_id += 1\n\nprint(students)\nprint(next_id)",
+     "text": "students = {}\nnext_id = 1\n\n# Грешка: използваме len()\n# new_id = len(students) + 1\n\n# Правилно: използваме next_id\nnew_id = next_id\nstudents[new_id] = {\"id\": new_id, \"name\": \"Test\"}\nnext_id += 1\n\nprint(students)\nprint(next_id)",
      "more": 2
     },
     {

@@ -88,7 +88,7 @@
     },
     {
      "type": "code",
-     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZXhwIjoxNzAwMDAwMDAwfQ.signature_part"
+     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZXhwIjoxNzk4ODU2NjYyfQ.Gxq9zXU_7_2tGtfuef9IvnrrATc1Iw1uPaaaXrA2XC4"
     },
     {
      "type": "bullets",
@@ -102,11 +102,11 @@
     },
     {
      "type": "code",
-     "text": "import jwt\n\nSECRET_KEY = \"my-secret-key\"\nALGORITHM = \"HS256\"\n\ntoken = \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZXhwIjoxNzAwMDAwMDAwfQ.signature_part\"\n\n# Декодиране и проверка\ntry:\n    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(payload)\nexcept jwt.InvalidTokenError as e:\n    print(f\"Invalid token: {e}\")"
+     "text": "import datetime\nimport jwt\n\nSECRET_KEY = \"my-secret-key\"\nALGORITHM = \"HS256\"\n\n# Правим токен, за да има какво да проверим\nexp = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=1)\ntoken = jwt.encode({\"sub\": \"user123\", \"exp\": exp}, SECRET_KEY, algorithm=ALGORITHM)\n\n# Декодиране и проверка\ntry:\n    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(payload)\nexcept jwt.InvalidTokenError as e:\n    print(f\"Invalid token: {e}\")"
     },
     {
      "type": "code",
-     "text": "{'sub': 'user123', 'exp': 1700000000}"
+     "text": "{'sub': 'user123', 'exp': 1798856662}"
     },
     {
      "type": "text",
@@ -178,7 +178,7 @@
     },
     {
      "type": "code",
-     "text": "{'sub': 'user123', 'exp': 1715625600}"
+     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZXhwIjoxNzk4ODU0ODYyfQ.Ms4nTcUGjMBTU7x93jP5fqxPlWv3F9mNzQ7OIK2u95k"
     },
     {
      "type": "text",
@@ -231,7 +231,7 @@
     },
     {
      "type": "code",
-     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNjk4NDQyODAwfQ.abc123xyz"
+     "text": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwiZXhwIjoxNzk4ODgxODYyfQ.NYW2wmMtilwqdDI8Xv7iYodxKhhygs-SyLUKLkLW0n4"
     },
     {
      "type": "text",
@@ -338,7 +338,7 @@
     },
     {
      "type": "code",
-     "text": "from pwdlib import PasswordHash\n\npassword_hash = PasswordHash.recommended()\n\n# Пример за проверка\nhashed_password = \"$argon2id$v=19$m=65536,t=3,p=4$...\"\ninput_password = \"mypass123\"\n\nis_valid = password_hash.verify(input_password, hashed_password)\nprint(is_valid)  # True ако паролата е вярна"
+     "text": "from pwdlib import PasswordHash\n\npassword_hash = PasswordHash.recommended()\n\n# Пример за проверка\nhashed_password = password_hash.hash(\"mypass123\")  # така е записан в базата\ninput_password = \"mypass123\"\n\nis_valid = password_hash.verify(input_password, hashed_password)\nprint(is_valid)  # True ако паролата е вярна"
     },
     {
      "type": "text",
@@ -616,12 +616,12 @@
     },
     {
      "type": "text",
-     "text": "Но има и по-субтилна грешка, която не се вижда веднага. Тя се случва, когато използваш jwt.decode и не посочиш параметъра algorithms. Ако не го посочиш, PyJWT по подразбиране приема всички валидни алгоритми, включително HS256, HS384 и HS512. Това изглежда безобидно, но крие риск. Ако някой атакуващ знае, че използваш HS256, той може да генерира токен с HS256. Но ако не ограничиш списъка, той може да опита да използва по-слаб алгоритъм или дори none, ако библиотеката го позволи. Винаги трябва да посочиш algorithms=[\"HS256\"] при декодиране. Това казва на PyJWT да приема само този конкретен алгоритъм. Ако токена е подписан с друг, ще получиш InvalidAlgorithmError, което е подклас на InvalidTokenError. Така защитата е по-строга.\n\nДруга често срещана грешка е да използваш datetime.datetime.utcnow() вместо datetime.datetime.now(datetime.UTC). utcnow() връща наивен datetime обект, който не знае за часовия пояс. Ако сървърът ти работи в UTC, няма проблем. Но ако работи в друг часов пояс, timestamp-ът може да е грешен. datetime.datetime.now(datetime.UTC) връща осъзнат обект, който винаги е в UTC. Това е по-сигурно. Винаги използвай UTC за JWT токени, защото времето е глобално. Ако смесваш часови поясове, срокът на валидност може да бъде по-кратък или по-дълъг от очакваното.",
+     "text": "Но има и по-субтилна грешка, която не се вижда веднага. Тя се случва, когато използваш jwt.decode и не посочиш параметъра algorithms. Новите версии на PyJWT (от 2.0) веднага дават DecodeError: It is required that you pass in a value for the \"algorithms\" argument. Старите версии приемаха всеки алгоритъм и това беше опасно: нападателят можеше да опита по-слаб алгоритъм или дори none. Винаги трябва да посочиш algorithms=[\"HS256\"] при декодиране. Това казва на PyJWT да приема само този конкретен алгоритъм. Ако токена е подписан с друг, ще получиш InvalidAlgorithmError, което е подклас на InvalidTokenError. Така защитата е по-строга.\n\nДруга често срещана грешка е да използваш datetime.datetime.utcnow() вместо datetime.datetime.now(datetime.UTC). utcnow() връща наивен datetime обект, който не знае за часовия пояс. Ако сървърът ти работи в UTC, няма проблем. Но ако работи в друг часов пояс, timestamp-ът може да е грешен. datetime.datetime.now(datetime.UTC) връща осъзнат обект, който винаги е в UTC. Това е по-сигурно. Винаги използвай UTC за JWT токени, защото времето е глобално. Ако смесваш часови поясове, срокът на валидност може да бъде по-кратък или по-дълъг от очакваното.",
      "more": 2
     },
     {
      "type": "code",
-     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# ГРЕШКА: не посочваме algorithms\ntoken = jwt.encode({\"sub\": \"user1\"}, SECRET_KEY, algorithm=ALGORITHM)\n\ntry:\n    # Ако не посочим algorithms, PyJWT приема всички\n    payload = jwt.decode(token, SECRET_KEY)\n    print(\"Успешно декодиране без ограничение на алгоритъма\")\nexcept jwt.InvalidTokenError as e:\n    print(f\"Грешка: {e}\")\n\n# ДОБРЕ: посочваме algorithms\ntry:\n    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(\"Успешно декодиране с ограничение на алгоритъма\")\nexcept jwt.InvalidTokenError as e:\n    print(f\"Грешка: {e}\")",
+     "text": "import jwt\nimport datetime\n\nSECRET_KEY = \"09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7\"\nALGORITHM = \"HS256\"\n\n# ГРЕШКА: не посочваме algorithms\ntoken = jwt.encode({\"sub\": \"user1\"}, SECRET_KEY, algorithm=ALGORITHM)\n\ntry:\n    # Без algorithms PyJWT 2 дава грешка DecodeError\n    payload = jwt.decode(token, SECRET_KEY)\n    print(\"Успешно декодиране без ограничение на алгоритъма\")\nexcept jwt.InvalidTokenError as e:\n    print(f\"Грешка: {e}\")\n\n# ДОБРЕ: посочваме algorithms\ntry:\n    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])\n    print(\"Успешно декодиране с ограничение на алгоритъма\")\nexcept jwt.InvalidTokenError as e:\n    print(f\"Грешка: {e}\")",
      "more": 2
     }
    ]

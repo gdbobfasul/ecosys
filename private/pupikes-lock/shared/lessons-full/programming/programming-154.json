@@ -262,7 +262,7 @@
     },
     {
      "type": "code",
-     "text": "Salt: $2b$12$WJ9FqG1z8Y5yX3zQ7vN0m.\nHash: $2b$12$WJ9FqG1z8Y5yX3zQ7vN0m.aBcDeFgHiJkLmNoPqRsTuVwXyZ1234567890\nCorrect: True\nWrong: False"
+     "text": "Salt: b'$2b$12$KDYV3VhmXzQ7qyPI1PhDF.'\nHash: b'$2b$12$KDYV3VhmXzQ7qyPI1PhDF.KNzfDC41pGmcGevqV9d9L6pUJlDA1b.'\nCorrect: True\nWrong: False"
     },
     {
      "type": "diagram",
@@ -307,7 +307,7 @@
     },
     {
      "type": "code",
-     "text": "Salt: $2b$12$WJ9FqG1z8Y5yX3zQ7vN0m.\nHash: $2b$12$WJ9FqG1z8Y5yX3zQ7vN0m.aBcDeFgHiJkLmNoPqRsTuVwXyZ1234567890\nCorrect: True\nWrong: False",
+     "text": "Salt: b'$2b$12$KDYV3VhmXzQ7qyPI1PhDF.'\nHash: b'$2b$12$KDYV3VhmXzQ7qyPI1PhDF.KNzfDC41pGmcGevqV9d9L6pUJlDA1b.'\nCorrect: True\nWrong: False",
      "more": 2
     },
     {

@@ -1,0 +1,214 @@
+{
+ "id": "programming-195-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: масиви, проверка и клас",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка practice. За всяка задача създай отделен файл и го пусни с php име.php. Първо прочети условието и опитай. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Точки от турнир (task1.php)\nИмаш точките на четирима участници: 12, 18, 9 и 15. Изведи броя на участниците, средния резултат и най-високия.\nПодсказка: трябват ти count, array_sum и max."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Записвания за курсове (task2.php)\nДаден е масивът ['PHP', 'Python', 'PHP', 'HTML', 'PHP', 'Python']. Преброй колко пъти се среща всеки курс. Изведи ги от най-търсения към най-рядкия.\nПодсказка: направи асоциативен масив, в който ключът е името на курса. arsort подрежда по стойност в низходящ ред и пази ключовете."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Проверка на прякор (task3.php)\nНапиши функция checkNick. Тя маха интервалите в краищата и връща „твърде кратък“ под 3 знака, „твърде дълъг“ над 12 знака и „ОК“ в останалите случаи. Пробвай с '  Ани  ', 'Ю' и 'СуперПрограмист2027'.\nПодсказка: за кирилица ползвай mb_strlen. strlen брои байтове, а една буква на кирилица заема два байта в UTF-8."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Кошница за покупки (task4.php)\nНапиши клас Basket с частно свойство за артикулите и три метода: add добавя име и цена, count връща броя, total връща общата сума. Добави тетрадка за 2.50, химикалка за 1.20 и флашка за 12 евро. Изведи броя и сумата с два знака след точката.\nПодсказка: в метода се обръщаш към свойството с $this->items. За двата знака има number_format."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Средното е сумата, разделена на броя: 54 / 4."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$points = [12, 18, 9, 15];\n$average = array_sum($points) / count($points);\necho 'Участници: ' . count($points) . PHP_EOL;\necho 'Средно: ' . $average . PHP_EOL;\necho 'Най-много: ' . max($points) . PHP_EOL;\n\n// Участници: 4\n// Средно: 13.5\n// Най-много: 18"
+    },
+    {
+     "type": "text",
+     "text": "Опит: направи масива празен. Деленето на нула спира програмата с DivisionByZeroError: Division by zero. Затова при истински данни първо провери дали count е по-голям от 0.\nЗадача 2. ?? 0 дава начална стойност, когато курсът се среща за пръв път."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$signups = ['PHP', 'Python', 'PHP', 'HTML', 'PHP', 'Python'];\n$counts = [];\nforeach ($signups as $course) {\n    $counts[$course] = ($counts[$course] ?? 0) + 1;\n}\narsort($counts);\nforeach ($counts as $course => $n) {\n    echo $course . ': ' . $n . PHP_EOL;\n}\n// PHP: 3\n// Python: 2\n// HTML: 1"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Първо trim, после броене. return спира функцията, затова else не е нужен."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nfunction checkNick(string $nick): string\n{\n    $length = mb_strlen(trim($nick));\n    if ($length < 3) {\n        return 'твърде кратък';\n    }\n    if ($length > 12) {\n        return 'твърде дълъг';\n    }\n    return 'ОК';\n}\nforeach (['  Ани  ', 'Ю', 'СуперПрограмист2027'] as $nick) {\n    echo trim($nick) . ': ' . checkNick($nick) . PHP_EOL;\n}\n// Ани: ОК\n// Ю: твърде кратък\n// СуперПрограмист2027: твърде дълъг"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Масивът е private, така че отвън се пипа само през методите."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nclass Basket\n{\n    private array $items = [];\n    public function add(string $name, float $price): void\n    {\n        $this->items[] = ['name' => $name, 'price' => $price];\n    }\n    public function count(): int { return count($this->items); }\n    public function total(): float\n    {\n        $sum = 0;\n        foreach ($this->items as $item) { $sum += $item['price']; }\n        return $sum;\n    }\n}\n$b = new Basket();\n$b->add('Тетрадка', 2.50);\n$b->add('Химикалка', 1.20);\n$b->add('Флашка', 12);\necho $b->count() . ' артикула, ' . number_format($b->total(), 2) . ' евро' . PHP_EOL;\n// 3 артикула, 15.70 евро"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: сесия, API и база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи са по-трудни. Задачи 5 и 6 се отварят през сървъра: в папката practice напиши php -S localhost:8000. Задача 7 се пуска направо в терминала."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Брояч на чаши вода (counter.php)\nСтраницата показва колко чаши вода си отбелязваш днес. Бутон „+1“ добавя чаша, а бутон „Нулирай“ връща броя на 0. Числото се пази в сесията. Презареждането с F5 не трябва да добавя чаша.\nПодсказка: session_start е преди всякакъв изход. След POST направи пренасочване и exit."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Малко API за залите (api.php)\nИмаш две зали: 1 е „Зала А“ с 12 места, 2 е „Зала Б“ с 20 места. Без id адресът връща всички зали като JSON. С id=2 връща само втората. При несъществуващ номер връща код 404 и съобщение за грешка.\nПодсказка: header задава Content-Type, а http_response_code задава кода на отговора."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Книги в база данни (task7.php)\nС PDO и SQLite в паметта направи таблица books със заглавие и година. Добави „Под игото“ (1894), „Тютюн“ (1951) и „Време разделно“ (1964). Изведи книгите след 1900 година, от най-новата към най-старата.\nПодсказка: адресът на базата е 'sqlite::memory:'. За стойностите ползвай prepare и execute с въпросителни знаци. Подреждането става с ORDER BY year DESC."
+    },
+    {
+     "type": "text",
+     "text": "Ако при задача 7 излезе could not find driver, липсва разширението pdo_sqlite. В php.ini махни ; пред extension=pdo_sqlite и пусни командата пак."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. POST променя числото и пренасочва. Следващата заявка е GET, затова F5 само показва страницата."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nsession_start();\nif ($_SERVER['REQUEST_METHOD'] === 'POST') {\n    if (isset($_POST['reset'])) {\n        $_SESSION['cups'] = 0;\n    } else {\n        $_SESSION['cups'] = ($_SESSION['cups'] ?? 0) + 1;\n    }\n    header('Location: counter.php');\n    exit;\n}\n$cups = $_SESSION['cups'] ?? 0;\n?>\n<meta charset=\"utf-8\">\n<p>Чаши вода: <?= (int) $cups ?></p>\n<form method=\"post\">\n    <button name=\"add\">+1</button>\n    <button name=\"reset\">Нулирай</button>\n</form>"
+    },
+    {
+     "type": "text",
+     "text": "На http://localhost:8000/counter.php виждаш „Чаши вода: 0“. След две натискания на +1 числото е 2.\nЗадача 6. Всеки клон завършва с exit, за да излезе само един JSON."
+    },
+    {
+     "type": "code",
+     "text": "<?php\nheader('Content-Type: application/json; charset=utf-8');\n$rooms = [\n    1 => ['name' => 'Зала А', 'seats' => 12],\n    2 => ['name' => 'Зала Б', 'seats' => 20],\n];\nif (!isset($_GET['id'])) {\n    echo json_encode(array_values($rooms), JSON_UNESCAPED_UNICODE);\n    exit;\n}\n$id = (int) $_GET['id'];\nif (!isset($rooms[$id])) {\n    http_response_code(404);\n    echo json_encode(['error' => 'Няма такава зала'], JSON_UNESCAPED_UNICODE);\n    exit;\n}\necho json_encode($rooms[$id], JSON_UNESCAPED_UNICODE);"
+    },
+    {
+     "type": "code",
+     "text": "api.php?id=2  ->  {\"name\":\"Зала Б\",\"seats\":20}\napi.php?id=9  ->  {\"error\":\"Няма такава зала\"}   (код 404)"
+    },
+    {
+     "type": "text",
+     "text": "array_values прави списък с индекси от 0, затова всички зали излизат като JSON масив.\nЗадача 7. Базата живее само докато върви скриптът, така че всяко пускане започва на чисто."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$db = new PDO('sqlite::memory:');\n$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n$db->exec('CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, year INTEGER)');\n\n$insert = $db->prepare('INSERT INTO books (title, year) VALUES (?, ?)');\n$insert->execute(['Под игото', 1894]);\n$insert->execute(['Тютюн', 1951]);\n$insert->execute(['Време разделно', 1964]);\n\n$select = $db->prepare('SELECT title, year FROM books WHERE year > ? ORDER BY year DESC');\n$select->execute([1900]);\nforeach ($select->fetchAll(PDO::FETCH_ASSOC) as $row) {\n    echo $row['title'] . ' (' . $row['year'] . ')' . PHP_EOL;\n}\n// Време разделно (1964)\n// Тютюн (1951)"
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо наум или на лист. После отвори отговора. Ако някой въпрос те затрудни, върни се към задачата със същата тема и промени по нещо в кода. Например добави четвърта книга или трета зала и предвиди какво ще излезе, преди да пуснеш файла."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Трябва ти",
+      "Инструмент",
+      "Задача"
+     ],
+     "rows": [
+      [
+       "Сума и брой",
+       "array_sum, count",
+       "1"
+      ],
+      [
+       "Броене по ключ",
+       "асоциативен масив",
+       "2"
+      ],
+      [
+       "Дължина на кирилица",
+       "mb_strlen",
+       "3"
+      ],
+      [
+       "Данни и действия заедно",
+       "клас",
+       "4"
+      ],
+      [
+       "Памет между заявки",
+       "$_SESSION",
+       "5"
+      ],
+      [
+       "Отговор за програма",
+       "json_encode и код",
+       "6"
+      ],
+      [
+       "Заявка със стойности",
+       "prepare, execute",
+       "7"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 2 пишем ?? 0?",
+       "a": "Първия път ключът още не съществува. ?? 0 дава начална стойност и няма предупреждение."
+      },
+      {
+       "q": "Защо mb_strlen, а не strlen?",
+       "a": "strlen брои байтове. За „Ани“ връща 6, а mb_strlen връща 3."
+      },
+      {
+       "q": "Какво значи private за свойството $items?",
+       "a": "Достъпно е само от кода в класа. Отвън се работи през add, count и total."
+      },
+      {
+       "q": "Защо след POST има header и exit?",
+       "a": "Браузърът прави нова GET заявка и F5 не изпраща формата повторно. exit спира скрипта веднага."
+      },
+      {
+       "q": "Кога API връща код 404?",
+       "a": "Когато поисканият запис липсва. Програмата отсреща разбира това от кода, без да чете текста."
+      },
+      {
+       "q": "Защо стойностите в SQL се подават през execute?",
+       "a": "Заявката и данните пътуват отделно, така че потребителският вход не може да промени самата заявка. Това пази от SQL инжекция."
+      },
+      {
+       "q": "Къде трябва да стои session_start?",
+       "a": "Преди всякакъв изход към браузъра, за да може да се изпрати бисквитката на сесията."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи movies.php: малък списък с филми за гледане. Форма с POST приема заглавие. Празно заглавие или заглавие над 60 знака не се приема. Филмите се записват в movies.json и се показват като номериран списък (<ol>) през htmlspecialchars. След запис има пренасочване и exit. Над списъка изведи колко са филмите."
+}

@@ -568,7 +568,7 @@
     },
     {
      "type": "code",
-     "text": "const obj = { name: \"Mira\" };\nconst str = JSON.stringify(obj);\n// str е '{\"name\":\"Mira\"}'\nconst double = JSON.stringify(str);\n// double е '\"{\\\"name\\\":\\\"Mira\\\"}\"'\nconsole.log(double); // Излиза \"{\"name\":\"Mira\"}\""
+     "text": "const obj = { name: \"Mira\" };\nconst str = JSON.stringify(obj);\n// str е '{\"name\":\"Mira\"}'\nconst double = JSON.stringify(str);\n// double е '\"{\\\"name\\\":\\\"Mira\\\"}\"'\nconsole.log(double); // Излиза \"{\\\"name\\\":\\\"Mira\\\"}\""
     },
     {
      "type": "text",

@@ -211,7 +211,7 @@
     },
     {
      "type": "code",
-     "text": "Header: {\"alg\":\"HS256\",\"typ\":\"JWT\"}\nPayload: {\"sub\":\"user@example.com\",\"name\":\"Иван Иванов\",\"exp\":1735689600,\"iat\":1735686000}",
+     "text": "Header: {\"alg\":\"HS256\",\"typ\":\"JWT\"}\nPayload: {\"sub\":\"user@example.com\",\"name\":\"Ivan Innovo\",\"exp\":1735689600,\"iat\":1735686000}",
      "more": 2
     }
    ]

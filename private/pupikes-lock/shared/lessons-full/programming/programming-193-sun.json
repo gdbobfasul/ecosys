@@ -1,0 +1,216 @@
+{
+ "id": "programming-193-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: сесия и пароли",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нова папка uprazhnenia. Пиши всяка задача в отделен файл. Страниците пускаш с php -S localhost:8000, а задача 3 направо в терминала. Първо опитай, после отвори следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (лесна): брояч на посещения.\nУсловие: файлът visits.php показва колко пъти е отворена страницата в тази сесия. Линк „Нулирай“ започва броенето отначало.\nПодсказка: ключ visits в $_SESSION, операторът ?? и параметър reset в адреса. За изтриване на един ключ има unset()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: запомнено име.\nУсловие: hello.php показва форма за прякор. След изпращане поздравява по прякор, дори след презареждане. Бутон „Забрави ме“ връща формата. Празен прякор не се записва.\nПодсказка: два случая при POST, после пренасочване към същата страница. Изходът минава през htmlspecialchars."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: проверка на нова парола.\nУсловие: напиши функция passwordError($pass, $repeat). Тя връща текст с грешката или празен низ. Паролата трябва да е поне 8 знака и двете полета да съвпадат. За добра парола направи хеш и го провери.\nПодсказка: strlen, сравнение с !==, password_hash и password_verify. Тествай с латински букви, защото strlen брои байтове, а една буква на кирилица в UTF-8 е 2 байта."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да пишеш: къде ще стои броят на посещенията, в браузъра или на сървъра?",
+       "a": "На сървъра, в данните на сесията. Браузърът пази само номера на сесията в бисквитка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1, visits.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nsession_start();\nif (isset($_GET[\"reset\"])) {\n    unset($_SESSION[\"visits\"]);\n    header(\"Location: visits.php\");\n    exit;\n}\n$_SESSION[\"visits\"] = ($_SESSION[\"visits\"] ?? 0) + 1;\necho \"Посещения: \" . $_SESSION[\"visits\"];\necho ' <a href=\"visits.php?reset=1\">Нулирай</a>';"
+    },
+    {
+     "type": "text",
+     "text": "Първото отваряне показва 1, всяко презареждане добавя 1. При reset ключът се изтрива и пренасочването маха параметъра от адреса. Без пренасочване всяко F5 щеше пак да нулира."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2, hello.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nsession_start();\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $nick = trim($_POST[\"nick\"] ?? \"\");\n    if (isset($_POST[\"forget\"])) {\n        unset($_SESSION[\"nick\"]);\n    } elseif ($nick !== \"\") {\n        $_SESSION[\"nick\"] = $nick;\n    }\n    header(\"Location: hello.php\");\n    exit;\n}\nif (isset($_SESSION[\"nick\"])) {\n    echo \"<p>Здравей, \" . htmlspecialchars($_SESSION[\"nick\"]) . \"!</p>\";\n    echo '<form method=\"post\"><button name=\"forget\">Забрави ме</button></form>';\n} else {\n    echo '<form method=\"post\"><input name=\"nick\"><button>Запомни</button></form>';\n}"
+    },
+    {
+     "type": "text",
+     "text": "Бутонът с name=\"forget\" праща ключ forget, по който различаваш двете форми. Пренасочването след POST пази от повторно изпращане при F5. Опитай прякор <b>Ани</b>: на екрана излизат и самите тагове като текст."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3, pass.php (пускаш с php pass.php):"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nfunction passwordError(string $pass, string $repeat): string {\n    if (strlen($pass) < 8) return \"твърде кратка\";\n    if ($pass !== $repeat) return \"не съвпадат\";\n    return \"\";\n}\n$tests = [[\"abc\", \"abc\"], [\"parola123\", \"parola124\"], [\"parola123\", \"parola123\"]];\nforeach ($tests as $t) {\n    $error = passwordError($t[0], $t[1]);\n    if ($error !== \"\") {\n        echo $t[0] . \": \" . $error . \"\\n\";\n        continue;\n    }\n    $hash = password_hash($t[0], PASSWORD_DEFAULT);\n    echo $t[0] . \": OK, \" . (password_verify($t[0], $hash) ? \"хешът пасва\" : \"проблем\") . \"\\n\";\n}"
+    },
+    {
+     "type": "code",
+     "text": "abc: твърде кратка\nparola123: не съвпадат\nparola123: OK, хешът пасва"
+    },
+    {
+     "type": "text",
+     "text": "Функцията спира при първата намерена грешка. continue прескача към следващия тест, за да не се прави хеш от отхвърлена парола."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: списък, роли, база",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: списък с филми за гледане.\nУсловие: films.php добавя заглавия през форма и ги показва в номериран списък. Бутон „Изчисти“ трие всичко. Всеки браузър има свой списък.\nПодсказка: $_SESSION[\"films\"] е масив. Добавяш с $_SESSION[\"films\"][] = $title. При обхождане ползвай ?? [] за празен списък."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: страница само за администратор.\nУсловие: направи auth.php с функция requireRole($role). Без вход тя праща към enter.php. При друга роля връща код 403 и текст „Нямаш достъп.“. Направи admin.php, която я ползва. За проба enter.php записва роля от адреса: enter.php?as=admin или enter.php?as=student.\nПодсказка: първо проверяваш user_id, после role. И двата случая завършват с exit."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 (трудна): регистрация и вход с база.\nУсловие: в users.php създай таблица users в SQLite в паметта. Напиши register($pdo, $name, $pass), която отказва заето име, и login($pdo, $name, $pass), която връща id или null. Изпитай: нова регистрация, повторно име, вярна парола, грешна парола, непознато име.\nПодсказка: DSN низът е sqlite::memory: и не се създава файл. Всички стойности минават през prepare и execute."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя атака спират заявките с prepare и execute в задача 6?",
+       "a": "SQL injection. Стойностите се подават отделно от текста на заявката и не се изпълняват като SQL."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4, films.php:"
+    },
+    {
+     "type": "code",
+     "text": "<?php\nsession_start();\nif ($_SERVER[\"REQUEST_METHOD\"] === \"POST\") {\n    $title = trim($_POST[\"title\"] ?? \"\");\n    if (isset($_POST[\"clear\"])) {\n        unset($_SESSION[\"films\"]);\n    } elseif ($title !== \"\") {\n        $_SESSION[\"films\"][] = $title;\n    }\n    header(\"Location: films.php\");\n    exit;\n}\necho '<form method=\"post\"><input name=\"title\"><button>Добави</button> ';\necho '<button name=\"clear\">Изчисти</button></form><ol>';\nforeach ($_SESSION[\"films\"] ?? [] as $film) {\n    echo \"<li>\" . htmlspecialchars($film) . \"</li>\";\n}\necho \"</ol>\";"
+    },
+    {
+     "type": "text",
+     "text": "Празните [] добавят елемент в края. Тагът ol номерира редовете. Отвори частен прозорец: там списъкът е празен, защото сесията е друга."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5: първо auth.php, после enter.php и admin.php."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// auth.php\nfunction requireRole(string $role): void {\n    if (empty($_SESSION[\"user_id\"])) {\n        header(\"Location: enter.php\");\n        exit;\n    }\n    if (($_SESSION[\"role\"] ?? \"\") !== $role) {\n        http_response_code(403);\n        exit(\"Нямаш достъп.\");\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// enter.php: САМО за упражнение, вход без парола\nsession_start();\n$as = $_GET[\"as\"] ?? \"\";\nif ($as === \"admin\" || $as === \"student\") {\n    session_regenerate_id(true);\n    $_SESSION[\"user_id\"] = 1;\n    $_SESSION[\"role\"] = $as;\n}\necho \"Роля: \" . htmlspecialchars($_SESSION[\"role\"] ?? \"няма\");\necho ' <a href=\"admin.php\">Към админ</a>';"
+    },
+    {
+     "type": "code",
+     "text": "<?php\n// admin.php\nsession_start();\nrequire \"auth.php\";\nrequireRole(\"admin\");\necho \"Админ панел\";"
+    },
+    {
+     "type": "text",
+     "text": "Без вход admin.php те праща към enter.php. Като student виждаш „Нямаш достъп.“, а като admin виждаш „Админ панел“. Файлът enter.php не бива да остава в истински сайт, защото пуска всеки без парола.\nРешение 6, users.php: първата част създава таблицата и функциите."
+    },
+    {
+     "type": "code",
+     "text": "<?php\n$pdo = new PDO(\"sqlite::memory:\");\n$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n$pdo->exec(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT UNIQUE, hash TEXT)\");\nfunction register(PDO $pdo, string $name, string $pass): bool {\n    $stmt = $pdo->prepare(\"SELECT id FROM users WHERE name = ?\");\n    $stmt->execute([$name]);\n    if ($stmt->fetch()) return false;\n    $stmt = $pdo->prepare(\"INSERT INTO users (name, hash) VALUES (?, ?)\");\n    return $stmt->execute([$name, password_hash($pass, PASSWORD_DEFAULT)]);\n}\nfunction login(PDO $pdo, string $name, string $pass): ?int {\n    $stmt = $pdo->prepare(\"SELECT id, hash FROM users WHERE name = ?\");\n    $stmt->execute([$name]);\n    $row = $stmt->fetch(PDO::FETCH_ASSOC);\n    if (!$row || !password_verify($pass, $row[\"hash\"])) return null;\n    return (int)$row[\"id\"];\n}"
+    },
+    {
+     "type": "text",
+     "text": "Под тях сложи пробите и пусни php users.php."
+    },
+    {
+     "type": "code",
+     "text": "var_dump(register($pdo, \"ivo\", \"sinyo-nebe\"));\nvar_dump(register($pdo, \"ivo\", \"druga-parola\"));\nvar_dump(login($pdo, \"ivo\", \"sinyo-nebe\"));\nvar_dump(login($pdo, \"ivo\", \"greshna\"));\nvar_dump(login($pdo, \"nikoi\", \"sinyo-nebe\"));"
+    },
+    {
+     "type": "code",
+     "text": "bool(true)\nbool(false)\nint(1)\nNULL\nNULL"
+    },
+    {
+     "type": "text",
+     "text": "?int значи, че функцията връща цяло число или null. Базата е в паметта и изчезва, когато скриптът свърши. Ако видиш could not find driver, разширението pdo_sqlite не е включено. В php.ini махни точката и запетаята пред extension=pdo_sqlite. Коя е php.ini, показва командата php --ini."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: вход и сесии",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те спъне, върни се към задачата за него и смени по нещо в кода."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави session_start()?",
+       "a": "Отваря съществуващата сесия или създава нова. След това $_SESSION е достъпен."
+      },
+      {
+       "q": "Каква е разликата между unset($_SESSION[\"films\"]) и session_destroy()?",
+       "a": "unset маха само един ключ. session_destroy изтрива записаните данни на цялата сесия."
+      },
+      {
+       "q": "Защо след обработка на POST правим пренасочване?",
+       "a": "За да не се изпрати формата повторно при презареждане на страницата."
+      },
+      {
+       "q": "Защо сменяме номера на сесията при вход?",
+       "a": "За да не може номер, познат на чужд човек отпреди входа, да даде достъп след него."
+      },
+      {
+       "q": "Може ли от хеша да се прочете паролата обратно?",
+       "a": "Хеширането е еднопосочно. Затова проверката става с password_verify. Слаба парола обаче може да бъде отгатната с много опити."
+      },
+      {
+       "q": "Достатъчно ли е да скриеш линка към admin.php от обикновен потребител?",
+       "a": "Не е. Адресът може да се напише на ръка. Ролята се проверява на сървъра, в самата страница."
+      },
+      {
+       "q": "Кога пишеш htmlspecialchars?",
+       "a": "Когато извеждаш в HTML текст, който идва от потребител. Така таговете се показват като текст и не се изпълняват."
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Сесия: данни на сървъра, номер в бисквитка.",
+      "Парола: пази се само хеш.",
+      "Защитена страница: проверка, пренасочване, exit.",
+      "Роля: проверява се при всяка заявка.",
+      "База: стойностите минават през prepare и execute."
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави към users.php функция changePassword($pdo, $name, $old, $new). Тя сменя хеша само ако старата парола е вярна (ползвай login) и новата е поне 8 знака. Връща true или false. Провери, че след смяната старата парола дава NULL, а новата дава int(1)."
+}
