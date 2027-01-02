@@ -433,7 +433,7 @@ class LockServer {
     const x = c && c.kind === 'office' && this._taken(c.slot, from, from + h * M.HOUR_MS, user); return x ? { ok: false, error: 'taken', at: x.fromTs, name: x.name, course: x.course || null } : null;
   }
   // „Инсталирай“: докъде е последното инсталиране, какво има на компютъра и какво е търсено за него
-  _instState(code) { const c = this.store.computers[code], p = this.runs.lastOf(code, 'pcinfo'); return c ? { ok: true, last: this.runs.instOf(code), good: this.runs.lastGood(), hw: c.hw ? c.hw.at : 0, rev: !!(c.hw && /^H\|rev\|2/m.test(c.hw.log)), cr: (this.runs.crashText(code) || {}).at || 0, read: p && { s: p.s, at: p.at }, finds: c.finds || [] } : { ok: false, error: 'no-such-computer' }; }
+  _instState(code) { const c = this.store.computers[code], p = this.runs.lastOf(code, 'pcinfo'); return c ? { ok: true, last: this.runs.instOf(code), good: this.runs.lastGood(), pw: this.runs.powerOf(code), hw: c.hw ? c.hw.at : 0, rev: !!(c.hw && /^H\|rev\|2/m.test(c.hw.log)), cr: (this.runs.crashText(code) || {}).at || 0, read: p && { s: p.s, at: p.at }, finds: c.finds || [] } : { ok: false, error: 'no-such-computer' }; }
   quickOf(code) { const c = this.store.computers[code], cr = c && this.runs.crashText(code); return c && c.hw ? require('./quick.cjs').quick(c.hw.log, cr ? cr.log : '') : null; }
   // Последните 40 търсения остават при компютъра; повторено търсене отива най-отгоре
   _instFind(code, x) {

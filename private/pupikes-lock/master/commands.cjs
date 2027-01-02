@@ -181,6 +181,8 @@ class Commands {
   instOf(code) { const r = this.list.filter((x) => x.inst && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, title: r.title, s: t.s, log: t.log, at: t.at } : null; }
   crashText(code) { const t = this.lastOf(code, 'crash'); return t && !OPEN.has(t.s) ? { s: t.s, at: t.at, log: t.log } : null; }
   shotState(code) { const r = this.list.filter((x) => x.preset === 'shot' && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, s: t.s, log: t.log } : null; }
+  // Последният „Стоп“ или „Рестарт“ от прозореца на компютъра.
+  powerOf(code) { const r = this.list.filter((x) => ['restart', 'shutdown'].includes(x.preset) && x.to[code]).pop(), t = r && r.to[code]; return t ? { do: r.preset, s: t.s, at: t.at } : null; }
   lastOf(code, preset) { const r = this.list.filter((x) => x.preset === preset && x.to[code]).pop(), t = r && r.to[code]; return t ? { id: r.id, s: t.s, log: t.log, at: t.at } : null; }
   // Програма → докъде е стигнало последното ѝ обновяване на този компютър.
   updates(code, preset = 'update') { const out = {}; for (const r of this.list) if (r.preset === preset && r.apps && r.to[code]) for (const x of r.apps) { const t = r.to[code], bad = t.s === 'fail' && new RegExp('^OK: ' + x + ' ', 'm').test(t.log); out[x] = { s: bad ? 'done' : t.s, at: t.at, log: t.log }; } return out; }
