@@ -1,0 +1,6 @@
++ Manifest.permission | API reference | Android Developers  https://developer.android.com/reference/android/Manifest.permission
++ HTTP request methods - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
++ Retrofit Android Kotlin Tutorial — GET POST PUT DELETE for Beginners 2026 | STB — Software That Benefits  https://softwarethatbenefits.org/blog/retrofit-kotlin-api-calls-android-beginner/
+- Програмиране  https://bg.wikipedia.org/wiki/%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%B8%D1%80%D0%B0%D0%BD%D0%B5
++ Connect to the network | Connectivity | Android Developers  https://developer.android.com/develop/connectivity/network-ops/connecting
+- HTTP caching - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching

@@ -1,0 +1,74 @@
+{
+ "id": "programming-261",
+ "title": "Как работят IT екипите",
+ "course": "programming",
+ "words": 835,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/HTTP",
+   "used": false
+  },
+  {
+   "title": "IT Department Roles and Responsibilities Diagram Template",
+   "url": "https://www.slideteam.net/tools/architecture-diagram/enterprise-architecture-diagram/it-department-roles-and-responsibilities",
+   "used": true
+  },
+  {
+   "title": "Exploring Agile Workflows in Project Management | Atlassian",
+   "url": "https://www.atlassian.com/agile/project-management/workflow",
+   "used": true
+  },
+  {
+   "title": "Agile Workflow Diagrams: Uses, Examples & Templates",
+   "url": "https://www.smartsheet.com/content/agile-project-management-workflow",
+   "used": true
+  },
+  {
+   "title": "team",
+   "url": "https://en.wiktionary.org/wiki/team",
+   "used": false
+  },
+  {
+   "title": "HTTP headers - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "whiteboard",
+   "caption": "Бяла дъска с написани задачи, която символизира планирането и комуникацията в екипа.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "sticky-notes",
+   "caption": "Цветни стикери, използвани за визуализация на приоритети и статуси на работните пакети.",
+   "search": "Sticky note",
+   "by": "New editing editor",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wall_of_sticky_note_are_seen_in_cafe.png"
+  },
+  {
+   "id": "cable",
+   "caption": "Мрежов кабел, който метафорично свързва различните роли в системата за обмен на данни.",
+   "search": "Ethernet cable",
+   "by": "ShakataGaNai",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Network_switches.jpg"
+  },
+  {
+   "id": "blueprint",
+   "caption": "Архитектонки план, който илюстрира необходимостта от предварителен дизайн преди построяване на софтуера.",
+   "search": "Blueprint",
+   "by": "Adrian Michael",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Waldhaus_Gasterntal_Plan5.JPG"
+  }
+ ],
+ "sentences": []
+}

@@ -1,0 +1,6 @@
+- What is the difference between the Agile, Scrum and CMMI TFS process templates  https://stackoverflow.com/questions/18631900/what-is-the-difference-between-the-agile-scrum-and-cmmi-tfs-process-templates
++ Kanban vs. Scrum : Top Differences You Should Know - GeeksforGeeks  https://www.geeksforgeeks.org/blogs/difference-between-scrum-and-kanban/
++ Scrum (project management)  https://en.wikipedia.org/wiki/Scrum_%28project_management%29
++ Stand Up Meeting: Format, 6 Steps, and Remote Tips [2026] • Asana  https://asana.com/resources/stand-up-meeting
+- What is the difference between microsoft visual studio scrum 2.0 vs MSF for Agile Software Development 6.0  https://stackoverflow.com/questions/14779250/what-is-the-difference-between-microsoft-visual-studio-scrum-2-0-vs-msf-for-agil
++ Agile software development  https://en.wikipedia.org/wiki/Agile_software_development

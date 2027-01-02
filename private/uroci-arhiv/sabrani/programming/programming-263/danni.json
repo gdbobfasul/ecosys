@@ -1,0 +1,66 @@
+{
+ "id": "programming-263",
+ "title": "User stories и критерии за приемане",
+ "course": "programming",
+ "words": 1292,
+ "why": "",
+ "sources": [
+  {
+   "title": "User Stories Vs Acceptance Criteria | Comparison of User Story and Acceptance Criteria",
+   "url": "https://premieragile.com/user-stories-vs-acceptance-criteria/",
+   "used": true
+  },
+  {
+   "title": "80+ Free User Story Examples with Acceptance Criteria by Type",
+   "url": "https://www.smartsheet.com/content/user-story-with-acceptance-criteria-examples",
+   "used": true
+  },
+  {
+   "title": "10 User Stories Examples with Acceptance Criteria",
+   "url": "https://ones.com/blog/user-stories-examples-with-acceptance-criteria/",
+   "used": true
+  },
+  {
+   "title": "User Story Template: 6 Examples With Acceptance Criteria",
+   "url": "https://monday.com/blog/rnd/user-story-template/",
+   "used": true
+  },
+  {
+   "title": "story",
+   "url": "https://en.wiktionary.org/wiki/story",
+   "used": false
+  },
+  {
+   "title": "User Story vs Acceptance Criteria: The Difference | CriteriaPilot",
+   "url": "https://criteriapilot.com/user-story-vs-acceptance-criteria",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "ticket",
+   "caption": "Билет за вход, който служи като метафора за конкретна задача, която трябва да бъде изпълнена.",
+   "search": "Ticket (admission)",
+   "by": "Ticketmaster",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Detroit_Pistons_at_Washington_Wizards_game_ticket,_March_11,_2006.png"
+  },
+  {
+   "id": "checklist",
+   "caption": "Списък с задачи, който визуализира критерии за приемане, които трябва да бъдат отбелязани.",
+   "search": "Checklist",
+   "by": "Artaxerxes",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Construction_checklist_sign_Our_Community_Place_Harrisonburg_VA_March_2008.jpg"
+  },
+  {
+   "id": "clipboard",
+   "caption": "Дъска за бележки, на която се записват изискванията от клиента.",
+   "search": "Clipboard",
+   "by": "Evan-amos",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Wood-clipboard.jpg"
+  }
+ ],
+ "sentences": []
+}

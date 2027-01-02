@@ -1,0 +1,182 @@
+{
+ "id": "programming-243-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: записване и четене",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решавай задачите една по една в нова папка. За всяка направи отделен файл с името на класа и го пускай с java ИмеНаКласа.java. Програмите сами създават данните, които им трябват. Първо опитай, после отвори следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Любими игри (клас Games)\nЗапиши в games.txt три реда: Шах, Домино, Морски шах. После прочети файла и отпечатай игрите с номера: „1. Шах“ и така нататък.\nПодсказка: Files.write приема списък и записва всеки елемент на отделен ред. Files.readAllLines връща List<String>."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Най-дългата дума (клас LongestWord)\nЗапиши в words.txt думите кон, клавиатура, мишка и екран, по една на ред. Прочети ги и отпечатай най-дългата заедно с броя на буквите ѝ.\nПодсказка: пази най-дългата дума дотук в променлива. Започни с празен низ и сравнявай с length()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Само веднъж (клас Once)\nСъздай secret.txt със съдържание 42. Ако файлът вече съществува, не го променяй и кажи това. Пусни програмата два пъти.\nПодсказка: опцията StandardOpenOption.CREATE_NEW хвърля FileAlreadyExistsException, когато файлът го има."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да решаваш: какво прави Files.write, ако games.txt вече има десет реда?",
+       "a": "Без допълнителни опции заменя цялото съдържание. Остават само новите редове."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.*;\nimport java.util.List;\n\npublic class Games {\n    public static void main(String[] args) {\n        Path path = Path.of(\"games.txt\");\n        try {\n            Files.write(path, List.of(\"Шах\", \"Домино\", \"Морски шах\"));\n            List<String> games = Files.readAllLines(path);\n            for (int i = 0; i < games.size(); i++) {\n                System.out.println((i + 1) + \". \" + games.get(i));\n            }\n        } catch (IOException e) {\n            System.out.println(\"Грешка: \" + e.getMessage());\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "1. Шах\n2. Домино\n3. Морски шах"
+    },
+    {
+     "type": "text",
+     "text": "Индексите в списъка започват от 0, затова печаташ i + 1. Скобите са важни. Без тях Java може да слепи числата с текста, когато низът е отпред."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.*;\nimport java.util.List;\n\npublic class LongestWord {\n    public static void main(String[] args) {\n        Path path = Path.of(\"words.txt\");\n        try {\n            Files.write(path, List.of(\"кон\", \"клавиатура\", \"мишка\", \"екран\"));\n            String longest = \"\";\n            for (String word : Files.readAllLines(path)) {\n                if (word.length() > longest.length()) {\n                    longest = word;\n                }\n            }\n            System.out.println(longest + \" (\" + longest.length() + \" букви)\");\n        } catch (IOException e) {\n            System.out.println(\"Грешка: \" + e.getMessage());\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "клавиатура (10 букви)"
+    },
+    {
+     "type": "text",
+     "text": "Сменяш longest само при строго по-дълга дума. При равенство остава първата намерена."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.*;\n\npublic class Once {\n    public static void main(String[] args) {\n        Path path = Path.of(\"secret.txt\");\n        try {\n            Files.writeString(path, \"42\", StandardOpenOption.CREATE_NEW);\n            System.out.println(\"Създадох файла.\");\n        } catch (FileAlreadyExistsException e) {\n            System.out.println(\"Файлът вече го има. Не пипам нищо.\");\n        } catch (IOException e) {\n            System.out.println(\"Грешка: \" + e.getMessage());\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Първото пускане печата „Създадох файла.“, а второто „Файлът вече го има. Не пипам нищо.“. Проверката и създаването стават в една операция, затова не ти трябва Files.exists."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: броене, класация, почистване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Колко пъти се среща (клас WordCount)\nЗапиши в drinks.txt един ред: чай кафе чай сок чай кафе. Прочети го и отпечатай всяка напитка с броя ѝ, подредени по азбучен ред.\nПодсказка: split(\" \") разделя по интервал. TreeMap е речник, който държи ключовете си подредени. Методът getOrDefault дава 0 за дума, която още я няма."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Тримата най-добри (клас Ranking)\nЗапиши в scores.txt редовете Алекс;40, Мони;75, Сашо;62, Вени;18. Направи record Player с име и точки. Подреди играчите по точки от най-много към най-малко. Запиши първите трима в top.txt и ги отпечатай.\nПодсказка: ползвай поток с map, sorted, limit и toList. За обратен ред добави reversed() към сравнението."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Почистване на временни файлове (клас Cleanup)\nСъздай папка sandbox с файловете a.tmp, b.txt и c.tmp. Намери файловете с окончание .tmp, изтрий ги и отпечатай колко са.\nПодсказка: Files.walk обхожда папката. Първо събери намерените пътища в списък, после ги изтрий с Files.delete.\nВнимание: Files.delete не праща файла в кошчето. Пробвай само в папката sandbox."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в задача 6 потокът от Files.walk трябва да е в try-with-resources?",
+       "a": "Той държи отворени ресурси на операционната система. try-with-resources ги освобождава в края на блока."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.*;\nimport java.util.*;\n\npublic class WordCount {\n    public static void main(String[] args) {\n        Path path = Path.of(\"drinks.txt\");\n        try {\n            Files.writeString(path, \"чай кафе чай сок чай кафе\");\n            Map<String, Integer> counts = new TreeMap<>();\n            for (String word : Files.readString(path).split(\" \")) {\n                counts.put(word, counts.getOrDefault(word, 0) + 1);\n            }\n            for (var entry : counts.entrySet()) {\n                System.out.println(entry.getKey() + \": \" + entry.getValue());\n            }\n        } catch (IOException e) {\n            System.out.println(\"Грешка: \" + e.getMessage());\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "кафе: 2\nсок: 1\nчай: 3"
+    },
+    {
+     "type": "text",
+     "text": "За всяка дума взимаш досегашния брой, добавяш 1 и го записваш обратно в речника."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.*;\nimport java.util.*;\n\npublic class Ranking {\n    record Player(String name, int points) {}\n    public static void main(String[] args) {\n        Path in = Path.of(\"scores.txt\");\n        try {\n            Files.write(in, List.of(\"Алекс;40\", \"Мони;75\", \"Сашо;62\", \"Вени;18\"));\n            try (var lines = Files.lines(in)) {\n                List<String> top = lines.map(l -> l.split(\";\"))\n                    .map(p -> new Player(p[0], Integer.parseInt(p[1])))\n                    .sorted(Comparator.comparingInt(Player::points).reversed())\n                    .limit(3)\n                    .map(p -> p.name() + \" \" + p.points())\n                    .toList();\n                Files.write(Path.of(\"top.txt\"), top);\n                top.forEach(System.out::println);\n            }\n        } catch (IOException e) {\n            System.out.println(\"Грешка: \" + e.getMessage());\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Мони 75\nСашо 62\nАлекс 40"
+    },
+    {
+     "type": "text",
+     "text": "Всеки ред става масив, после Player, а накрая отново низ за записване. Тук данните ги създава самата програма, затова са в правилен вид. При чужд файл би проверявал всеки ред. По-точно: програмата трябва да проверява броя на частите и числото."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.*;\nimport java.util.List;\n\npublic class Cleanup {\n    public static void main(String[] args) {\n        Path dir = Path.of(\"sandbox\");\n        try {\n            Files.createDirectories(dir);\n            Files.writeString(dir.resolve(\"a.tmp\"), \"x\");\n            Files.writeString(dir.resolve(\"b.txt\"), \"y\");\n            Files.writeString(dir.resolve(\"c.tmp\"), \"z\");\n            try (var paths = Files.walk(dir)) {\n                List<Path> temp = paths.filter(p -> p.toString().endsWith(\".tmp\")).toList();\n                for (Path p : temp) {\n                    Files.delete(p);\n                }\n                System.out.println(\"Изтрити: \" + temp.size());\n            }\n        } catch (IOException e) {\n            System.out.println(\"Грешка: \" + e.getMessage());\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Изтрити: 2“, а в sandbox остава b.txt. Изтриването е в обикновен for цикъл, така IOException от Files.delete се хваща от външния catch."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: файлове и изключения",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини въпросите без да гледаш кода. Отговори на глас или на лист, после отвори отговора. Ако някой те затрудни, пусни пак съответната програма и промени един ред в нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога да избереш Files.lines вместо Files.readString?",
+       "a": "Когато файлът е голям или ще обработваш ред по ред. lines дава поток от редове, а readString зарежда целия текст в един низ."
+      },
+      {
+       "q": "Кой от двата метода, readAllLines и lines, връща List<String>?",
+       "a": "readAllLines връща List<String>. lines връща Stream<String>, който трябва да се затвори."
+      },
+      {
+       "q": "Какво е нужно, за да дописваш в края на файл, който може да липсва?",
+       "a": "Опциите StandardOpenOption.CREATE и StandardOpenOption.APPEND. Първата създава файла, а втората пише в края."
+      },
+      {
+       "q": "Каква е разликата между CREATE и CREATE_NEW?",
+       "a": "CREATE създава файла, ако липсва, и приема съществуващ. CREATE_NEW хвърля FileAlreadyExistsException, ако файлът го има."
+      },
+      {
+       "q": "Хваща ли catch (IOException e) грешка от Integer.parseInt?",
+       "a": "Не. parseInt хвърля NumberFormatException, който не е подклас на IOException. Трябва му отделен catch."
+      },
+      {
+       "q": "Как се съставя пътят към a.tmp в папка sandbox?",
+       "a": "Path.of(\"sandbox\").resolve(\"a.tmp\"). resolve добавя правилния разделител за системата."
+      },
+      {
+       "q": "Какво става, ако Files.delete получи папка, в която има файлове?",
+       "a": "Хвърля DirectoryNotEmptyException, който е вид IOException. Първо трябва да се изтрие съдържанието."
+      },
+      {
+       "q": "Защо try-with-resources е по-добро от ръчно извикване на close()?",
+       "a": "Затваря ресурса автоматично, включително когато вътре в блока възникне изключение."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Дневник на четенето (около 10 минути). Напиши клас Diary.java с променлива String book = \"Заглавие по твой избор\"; Допиши заглавието като нов ред в diary.txt. После прочети файла и отпечатай всички заглавия с номера. Накрая създай папка backup и копирай в нея diary.txt, като замениш старото копие. Пусни програмата три пъти с различни заглавия и провери двата файла."
+}

@@ -1,0 +1,66 @@
+{
+ "id": "programming-256",
+ "title": "ViewModel: данните отделно от екрана",
+ "course": "programming",
+ "words": 1013,
+ "why": "",
+ "sources": [
+  {
+   "title": "StateFlow and SharedFlow | Kotlin | Android Developers",
+   "url": "https://developer.android.com/kotlin/flow/stateflow-and-sharedflow",
+   "used": true
+  },
+  {
+   "title": "Model–view–viewmodel",
+   "url": "https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel",
+   "used": true
+  },
+  {
+   "title": "Kotlin StateFlow in Android: Complete Guide with ViewModel & Jetpack Compose - Moiks Developer Blog",
+   "url": "https://moiks.com/blog/kotlin-stateflow-in-android-complete-guide-with-viewmodel-jetpack-compose/",
+   "used": true
+  },
+  {
+   "title": "Medium",
+   "url": "https://medium.com/@talhatlc/diffirencies-between-livedata-and-stateflow-98284b522330",
+   "used": true
+  },
+  {
+   "title": "ViewModel and State in Compose | Android Developers",
+   "url": "https://developer.android.com/codelabs/basic-android-kotlin-compose-viewmodel-and-state",
+   "used": true
+  },
+  {
+   "title": "Model–view–presenter",
+   "url": "https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93presenter",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "filing-cabinet",
+   "caption": "Архивен шкаф, който символизира стабилното съхранение на данните, независимо от това какво се случва на екрана.",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  },
+  {
+   "id": "whiteboard",
+   "caption": "Дъска за бележки, която показва временния визуален слой, който може да се изтрие или промени, без да засяга основната информация.",
+   "search": "Whiteboard",
+   "by": "Zv0486~commonswiki",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Whiteboard_marker_and_eraser.jpg"
+  },
+  {
+   "id": "notebook",
+   "caption": "Тетрадка с записи, която представлява персистентния модел на данните, отделен от текущото представяне.",
+   "search": "Notebook",
+   "by": "Homonihilis",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Written_in_moleskine.JPG"
+  }
+ ],
+ "sentences": []
+}

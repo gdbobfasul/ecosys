@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Git - gitmergeconflicts Documentation  https://git-scm.com/docs/gitmergeconflicts
++ How do I resolve merge conflicts in a Git repository?  https://stackoverflow.com/questions/161813/how-do-i-resolve-merge-conflicts-in-a-git-repository
++ Handling Merge Conflicts in Git - GeeksforGeeks  https://www.geeksforgeeks.org/git/merge-conflicts-and-how-to-handle-them/
++ What are Software Team Collaboration Best Practices?  https://ones.com/blog/software-team-collaboration-best-practices/
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications

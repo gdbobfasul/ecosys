@@ -1,0 +1,6 @@
++ StateFlow and SharedFlow | Kotlin | Android Developers  https://developer.android.com/kotlin/flow/stateflow-and-sharedflow
++ Model–view–viewmodel  https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel
++ Kotlin StateFlow in Android: Complete Guide with ViewModel & Jetpack Compose - Moiks Developer Blog  https://moiks.com/blog/kotlin-stateflow-in-android-complete-guide-with-viewmodel-jetpack-compose/
++ Medium  https://medium.com/@talhatlc/diffirencies-between-livedata-and-stateflow-98284b522330
++ ViewModel and State in Compose | Android Developers  https://developer.android.com/codelabs/basic-android-kotlin-compose-viewmodel-and-state
+- Model–view–presenter  https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93presenter

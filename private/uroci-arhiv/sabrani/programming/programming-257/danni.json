@@ -1,0 +1,66 @@
+{
+ "id": "programming-257",
+ "title": "Запазване на телефона: Room",
+ "course": "programming",
+ "words": 1057,
+ "why": "",
+ "sources": [
+  {
+   "title": "Save data using SQLite | App data and files | Android Developers",
+   "url": "https://developer.android.com/training/data-storage/sqlite",
+   "used": true
+  },
+  {
+   "title": "Relational database",
+   "url": "https://en.wikipedia.org/wiki/Relational_database",
+   "used": true
+  },
+  {
+   "title": "Room Database with Kotlin Coroutines in Android - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/android/room-database-with-kotlin-coroutines-in-android/",
+   "used": true
+  },
+  {
+   "title": "How to manage dependent Kotlin coroutines in Android",
+   "url": "https://stackoverflow.com/questions/71730302/how-to-manage-dependent-kotlin-coroutines-in-android",
+   "used": false
+  },
+  {
+   "title": "Save data in a local database using Room | App data and files | Android Developers",
+   "url": "https://developer.android.com/training/data-storage/room/",
+   "used": true
+  },
+  {
+   "title": "SQLite",
+   "url": "https://en.wikipedia.org/wiki/SQLite",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "filing-cabinet",
+   "caption": "Файлът с папки символизира структурираното съхранение на данни в таблиците.",
+   "search": "Filing cabinet",
+   "by": "Pptudela at English Wikipedia",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet.JPG"
+  },
+  {
+   "id": "index-card",
+   "caption": "Индексната карта представлява един ред (запис) в базата данни.",
+   "search": "Index card",
+   "by": "Pete Birkinshaw from Manchester, UK",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_kardex_file_cabinet.jpg"
+  },
+  {
+   "id": "library-card-catalog",
+   "caption": "Каталогът показва как ключовете (ID) помагат за бързо намиране на конкретни записи.",
+   "search": "Library card catalog",
+   "by": "Dr. Marcus Gossler",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Schlagwortkatalog.jpg"
+  }
+ ],
+ "sentences": []
+}

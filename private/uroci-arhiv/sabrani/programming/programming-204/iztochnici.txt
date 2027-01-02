@@ -1,0 +1,6 @@
++ Error Handling · Express.js  https://expressjs.com/en/guide/error-handling/
++ Understanding HTTP Status Codes 400 vs. 500 Errors in APIs - DEV Community  https://dev.to/msnmongare/understanding-http-status-codes-400-vs-500-errors-in-apis-209i
+- HTTP 400 and 500 Error Codes: Fixing Client & Server Issues  https://www.scopehosts.com/blog/whats-the-difference-between-status-code-http-400-and-500-error-codes/
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Error Handling · Express.js 4.x  https://expressjs.com/en/4x/guide/error-handling/
++ Global Error Handling in Express.js: Best Practices - DEV Community  https://dev.to/shyamtala/global-error-handling-in-expressjs-best-practices-4957

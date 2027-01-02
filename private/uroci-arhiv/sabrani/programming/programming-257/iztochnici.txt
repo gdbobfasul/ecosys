@@ -1,0 +1,6 @@
++ Save data using SQLite | App data and files | Android Developers  https://developer.android.com/training/data-storage/sqlite
++ Relational database  https://en.wikipedia.org/wiki/Relational_database
++ Room Database with Kotlin Coroutines in Android - GeeksforGeeks  https://www.geeksforgeeks.org/android/room-database-with-kotlin-coroutines-in-android/
+- How to manage dependent Kotlin coroutines in Android  https://stackoverflow.com/questions/71730302/how-to-manage-dependent-kotlin-coroutines-in-android
++ Save data in a local database using Room | App data and files | Android Developers  https://developer.android.com/training/data-storage/room/
++ SQLite  https://en.wikipedia.org/wiki/SQLite

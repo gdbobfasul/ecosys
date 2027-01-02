@@ -1,0 +1,58 @@
+{
+ "id": "programming-264",
+ "title": "Git в екип",
+ "course": "programming",
+ "words": 946,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Git Practices to Follow in Teams - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/git/best-git-practices-to-follow-in-teams/",
+   "used": true
+  },
+  {
+   "title": "Git Workflow Best Practices: The Developer's Guide for 2026 - DEV Community",
+   "url": "https://dev.to/_d7eb1c1703182e3ce1782/git-workflow-best-practices-the-developers-guide-for-2026-4gl0",
+   "used": true
+  },
+  {
+   "title": "How do I refresh branches (local/remote) in Visual Studio when using Git?",
+   "url": "https://stackoverflow.com/questions/33739400/how-do-i-refresh-branches-local-remote-in-visual-studio-when-using-git",
+   "used": false
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  },
+  {
+   "title": "Why Every Team Needs a Git Workflow Strategy? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/git/why-every-team-needs-a-git-workflow-strategy/",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "library-books",
+   "caption": "Редове с книги в библиотека, символизиращи организираната история на промените в репозиторията.",
+   "search": "Library",
+   "by": "Skwanem",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:HK_Wan_Chai_Library_Inside_Bookcase_a.jpg"
+  },
+  {
+   "id": "railway-junction",
+   "caption": "Железопътен възел, визуализиращ как отделните клони (пътища) се сливат в основния поток.",
+   "search": "Rail junction",
+   "by": "Daniel Schwen",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CTA_loop_junction.jpg"
+  }
+ ],
+ "sentences": []
+}

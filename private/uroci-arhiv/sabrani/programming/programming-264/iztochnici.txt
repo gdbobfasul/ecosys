@@ -1,0 +1,6 @@
+- HTTP response status codes - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
++ Git Practices to Follow in Teams - GeeksforGeeks  https://www.geeksforgeeks.org/git/best-git-practices-to-follow-in-teams/
++ Git Workflow Best Practices: The Developer's Guide for 2026 - DEV Community  https://dev.to/_d7eb1c1703182e3ce1782/git-workflow-best-practices-the-developers-guide-for-2026-4gl0
+- How do I refresh branches (local/remote) in Visual Studio when using Git?  https://stackoverflow.com/questions/33739400/how-do-i-refresh-branches-local-remote-in-visual-studio-when-using-git
+- HTTP resources and specifications - HTTP | MDN  https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications
++ Why Every Team Needs a Git Workflow Strategy? - GeeksforGeeks  https://www.geeksforgeeks.org/git/why-every-team-needs-a-git-workflow-strategy/

@@ -1,0 +1,66 @@
+{
+ "id": "programming-260",
+ "title": "Мобилен проект: издаване",
+ "course": "programming",
+ "words": 1285,
+ "why": "китайски знаци в текста",
+ "sources": [
+  {
+   "title": "About Android App Bundles | Other Play guides | Android Developers",
+   "url": "https://developer.android.com/guide/app-bundle/",
+   "used": true
+  },
+  {
+   "title": "Android (operating system)",
+   "url": "https://en.wikipedia.org/wiki/Android_%28operating_system%29",
+   "used": false
+  },
+  {
+   "title": "Android App Signing Guide: Keystore, APK/AAB, CI/CD & Google Play | Appcircle",
+   "url": "https://appcircle.io/guides/android/android-app-signing",
+   "used": true
+  },
+  {
+   "title": "Android",
+   "url": "https://bg.wikipedia.org/wiki/Android",
+   "used": false
+  },
+  {
+   "title": "Target API level requirements for Google Play apps - Play Console Help",
+   "url": "https://support.google.com/googleplay/android-developer/answer/11926878?hl=en",
+   "used": true
+  },
+  {
+   "title": "Upload your app to the Play Console | Android Studio | Android Developers",
+   "url": "https://developer.android.com/studio/publish/upload-bundle",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "padlock",
+   "caption": "Замък, който символизира ключа за подписване на приложението.",
+   "search": "Padlock",
+   "by": "wdwd",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Padlock_4_combination.JPG"
+  },
+  {
+   "id": "envelope",
+   "caption": "Куверт, представляващ пакетът .aab, който се изпраща към магазина.",
+   "search": "Envelope",
+   "by": "Kjartanisk",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Backside_of_envelope_stamped_1841.jpg"
+  },
+  {
+   "id": "stamp",
+   "caption": "Пощенска марка, която служи като визуална аналогия на иконата на приложението.",
+   "search": "Postage stamp",
+   "by": "Bureau of Engraving and Printing; Imaging by Gwillhickers",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:US_stamp_1918_24c_Curtiss_Jenny_-C3.jpg"
+  }
+ ],
+ "sentences": []
+}

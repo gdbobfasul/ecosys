@@ -1,0 +1,66 @@
+{
+ "id": "programming-262",
+ "title": "Agile и Scrum",
+ "course": "programming",
+ "words": 1038,
+ "why": "",
+ "sources": [
+  {
+   "title": "What is the difference between the Agile, Scrum and CMMI TFS process templates",
+   "url": "https://stackoverflow.com/questions/18631900/what-is-the-difference-between-the-agile-scrum-and-cmmi-tfs-process-templates",
+   "used": false
+  },
+  {
+   "title": "Kanban vs. Scrum : Top Differences You Should Know - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/blogs/difference-between-scrum-and-kanban/",
+   "used": true
+  },
+  {
+   "title": "Scrum (project management)",
+   "url": "https://en.wikipedia.org/wiki/Scrum_%28project_management%29",
+   "used": true
+  },
+  {
+   "title": "Stand Up Meeting: Format, 6 Steps, and Remote Tips [2026] • Asana",
+   "url": "https://asana.com/resources/stand-up-meeting",
+   "used": true
+  },
+  {
+   "title": "What is the difference between microsoft visual studio scrum 2.0 vs MSF for Agile Software Development 6.0",
+   "url": "https://stackoverflow.com/questions/14779250/what-is-the-difference-between-microsoft-visual-studio-scrum-2-0-vs-msf-for-agil",
+   "used": false
+  },
+  {
+   "title": "Agile software development",
+   "url": "https://en.wikipedia.org/wiki/Agile_software_development",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "kanban-board",
+   "caption": "Дъска с карти, разпределени по колони, която визуализира потока на задачите в екипа.",
+   "search": "Kanban board",
+   "by": "Karen Abeyasekere, U.S. Air Force",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:080527-F-0000A-001.JPG"
+  },
+  {
+   "id": "whiteboard",
+   "caption": "Бяла дъска с написани цели и приоритети, използвана за планиране на спринта.",
+   "search": "Whiteboard",
+   "by": "BrokenSphere",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Combo_whiteboard_and_bulletin_board.JPG"
+  },
+  {
+   "id": "sticky-notes",
+   "caption": "Цветни стикери, които екипът използва за бързо фиксиране на идеи и проблеми по време на ретроспектива.",
+   "search": "Sticky note",
+   "by": "New editing editor",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wall_of_sticky_note_are_seen_in_cafe.png"
+  }
+ ],
+ "sentences": []
+}

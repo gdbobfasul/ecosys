@@ -1,0 +1,58 @@
+{
+ "id": "programming-204",
+ "title": "Express: проверка и грешки",
+ "course": "programming",
+ "words": 943,
+ "why": "",
+ "sources": [
+  {
+   "title": "Error Handling · Express.js",
+   "url": "https://expressjs.com/en/guide/error-handling/",
+   "used": true
+  },
+  {
+   "title": "Understanding HTTP Status Codes 400 vs. 500 Errors in APIs - DEV Community",
+   "url": "https://dev.to/msnmongare/understanding-http-status-codes-400-vs-500-errors-in-apis-209i",
+   "used": true
+  },
+  {
+   "title": "HTTP 400 and 500 Error Codes: Fixing Client & Server Issues",
+   "url": "https://www.scopehosts.com/blog/whats-the-difference-between-status-code-http-400-and-500-error-codes/",
+   "used": false
+  },
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Error Handling · Express.js 4.x",
+   "url": "https://expressjs.com/en/4x/guide/error-handling/",
+   "used": true
+  },
+  {
+   "title": "Global Error Handling in Express.js: Best Practices - DEV Community",
+   "url": "https://dev.to/shyamtala/global-error-handling-in-expressjs-best-practices-4957",
+   "used": true
+  }
+ ],
+ "photos": [
+  {
+   "id": "quality-control-inspection",
+   "caption": "Процес на проверка на продукта за дефекти преди да бъде пуснат на пазара, аналогично на валидация на данни.",
+   "search": "Quality control",
+   "by": "Ministry of Information official photographer, Smith Jack",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Women_workers_checking_25-pounder_artillery_shells_at_the_small_arms_factory_of_J_%26_F_Pool_Ltd_in_Hayle,_Cornwall,_1943._TR660.jpg"
+  },
+  {
+   "id": "rejection-sticker",
+   "caption": "Етикет с надпис \"Отхвърлено\", който ясно показва резултата от проверката на стоката.",
+   "search": "Sticker",
+   "by": "Philafrenzy",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Yellow_sticker_cakes_reduced_to_clear_in_Sainsbury%27s_supermarket_(cropped).jpg"
+  }
+ ],
+ "sentences": []
+}

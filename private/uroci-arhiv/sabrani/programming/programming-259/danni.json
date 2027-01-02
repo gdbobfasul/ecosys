@@ -1,0 +1,74 @@
+{
+ "id": "programming-259",
+ "title": "Мобилен проект: изработка",
+ "course": "programming",
+ "words": 874,
+ "why": "",
+ "sources": [
+  {
+   "title": "State and Jetpack Compose | Android Developers",
+   "url": "https://developer.android.com/develop/ui/compose/state",
+   "used": true
+  },
+  {
+   "title": "Android (operating system)",
+   "url": "https://en.wikipedia.org/wiki/Android_%28operating_system%29",
+   "used": false
+  },
+  {
+   "title": "State Management in Android Jetpack Compose - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/android/state-management-in-android-jetpack-compose/",
+   "used": true
+  },
+  {
+   "title": "State in Jetpack Compose | Android Developers",
+   "url": "https://developer.android.com/codelabs/jetpack-compose-state",
+   "used": true
+  },
+  {
+   "title": "Kotlin Android Tutorial - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/kotlin/kotlin-android-tutorial/",
+   "used": false
+  },
+  {
+   "title": "Kotlin",
+   "url": "https://en.wikipedia.org/wiki/Kotlin",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "notebook",
+   "caption": "Записник с ръкописни бележки, символизиращ локалното съхранение на данни в приложението.",
+   "search": "Notebook",
+   "by": "Homonihilis",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Written_in_moleskine.JPG"
+  },
+  {
+   "id": "shopping-list",
+   "caption": "Списък за пазаруване, илюстриращ структурата на данните, които потребителят въвежда и управлява.",
+   "search": "Shopping list",
+   "by": "HThirry",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Laminated-depeche-mode-setlist.jpg"
+  },
+  {
+   "id": "calculator",
+   "caption": "Калкулатор, показващ логиката за изчисленията на разходите в дневника.",
+   "search": "Calculator",
+   "by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:CalculatorFractions-5550x.jpg"
+  },
+  {
+   "id": "filing-cabinet",
+   "caption": "Архивен шкаф, метафора за организираното съхранение на записите в базата данни.",
+   "search": "Filing cabinet",
+   "by": "TheLivingRoominKenmore",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wooden_file_cabinet_with_rollers.jpg"
+  }
+ ],
+ "sentences": []
+}

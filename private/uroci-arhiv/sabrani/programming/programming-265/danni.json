@@ -1,0 +1,66 @@
+{
+ "id": "programming-265",
+ "title": "Конфликти при сливане",
+ "course": "programming",
+ "words": 981,
+ "why": "",
+ "sources": [
+  {
+   "title": "HTTP response status codes - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+   "used": false
+  },
+  {
+   "title": "Git - gitmergeconflicts Documentation",
+   "url": "https://git-scm.com/docs/gitmergeconflicts",
+   "used": true
+  },
+  {
+   "title": "How do I resolve merge conflicts in a Git repository?",
+   "url": "https://stackoverflow.com/questions/161813/how-do-i-resolve-merge-conflicts-in-a-git-repository",
+   "used": true
+  },
+  {
+   "title": "Handling Merge Conflicts in Git - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/git/merge-conflicts-and-how-to-handle-them/",
+   "used": true
+  },
+  {
+   "title": "What are Software Team Collaboration Best Practices?",
+   "url": "https://ones.com/blog/software-team-collaboration-best-practices/",
+   "used": true
+  },
+  {
+   "title": "HTTP resources and specifications - HTTP | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Resources_and_specifications",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "puzzle",
+   "caption": "Разглобена пъзел с липсващи части, символизираща несъвместимите промени в кода.",
+   "search": "Jigsaw puzzle",
+   "by": "Charles Hamm",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Close_up_of_Hand_Cut_Jigsaw_Puzzle.JPG"
+  },
+  {
+   "id": "scissors",
+   "caption": "Ножици за реждане, метафора за премахването на конфликтните маркери.",
+   "search": "Scissors",
+   "by": "Anthony Appleyard at English Wikipedia",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Aa_trauma_shears.jpg"
+  },
+  {
+   "id": "bridge",
+   "caption": "Мост, свързващ два бряга, като аналогия на сливането на две различни верзии.",
+   "search": "Suspension bridge",
+   "by": "Glabb",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:1915_%C3%87anakkale_Bridge1.JPG"
+  }
+ ],
+ "sentences": []
+}
