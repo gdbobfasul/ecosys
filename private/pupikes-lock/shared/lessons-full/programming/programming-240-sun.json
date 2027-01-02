@@ -1,0 +1,259 @@
+{
+ "id": "programming-240-sun",
+ "slides": [
+  {
+   "title": "Задачи 1 и 2: оркестър и паркинг",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Чакат те шест задачи, подредени от лесна към трудна. За всяка направи отделна папка с файл Main.java. Пиши кода, компилирай и чак тогава гледай решението.\nЗадача 1: Оркестър\nНаправи интерфейс Instrument с метод String play(). Класът Drum връща „бум-бум“, а Flute връща „фиу-фиу“. Сложи по един обект от двата в масив и отпечатай какво свири всеки.\nПодсказка: масивът е от тип Instrument[]. Методът само връща текст, а печатането става в main."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Паркинг\nНаправи интерфейс Parking с константа int MAX_DAY = 15 и метод int price(int hours). Колата (CarParking) плаща 3 лв. на час, но не повече от MAX_DAY. Колелото (BikeParking) плаща 1 лв. на час. Отпечатай цените за 2 и за 8 часа за двата вида.\nПодсказка: в CarParking сметни сумата в променлива. После с if провери дали минава тавана. Константата се вижда в класа направо с името си."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Договор",
+       "text": "Напиши интерфейса"
+      },
+      {
+       "title": "Класове",
+       "text": "implements и public методи"
+      },
+      {
+       "title": "main",
+       "text": "Обекти в променливи от тип интерфейс"
+      },
+      {
+       "title": "Проверка",
+       "text": "javac, после java Main"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Преди да пуснеш програмата, запиши на лист какъв изход очакваш. Сравни го с истинския. Разликата показва къде да гледаш."
+    }
+   ]
+  },
+  {
+   "title": "Решения: оркестър и паркинг",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1"
+    },
+    {
+     "type": "code",
+     "text": "interface Instrument {\n    String play();\n}\n\nclass Drum implements Instrument {\n    @Override\n    public String play() { return \"бум-бум\"; }\n}\n\nclass Flute implements Instrument {\n    @Override\n    public String play() { return \"фиу-фиу\"; }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Instrument[] band = { new Drum(), new Flute() };\n        for (Instrument i : band) {\n            System.out.println(i.play());\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "бум-бум\nфиу-фиу"
+    },
+    {
+     "type": "text",
+     "text": "Цикълът вика play() върху всеки елемент. Java избира метода според реалния клас на обекта. Редът на изхода следва реда в масива.\nЗадача 2"
+    },
+    {
+     "type": "code",
+     "text": "interface Parking {\n    int MAX_DAY = 15;\n    int price(int hours);\n}\nclass CarParking implements Parking {\n    @Override\n    public int price(int hours) {\n        int sum = hours * 3;\n        if (sum > MAX_DAY) { return MAX_DAY; }\n        return sum;\n    }\n}\nclass BikeParking implements Parking {\n    @Override\n    public int price(int hours) { return hours; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Parking car = new CarParking();\n        Parking bike = new BikeParking();\n        System.out.println(car.price(2) + \" \" + car.price(8));\n        System.out.println(bike.price(2) + \" \" + bike.price(8));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "6 15\n2 8"
+    },
+    {
+     "type": "text",
+     "text": "За 8 часа колата би платила 24 лв., но таванът връща 15. MAX_DAY е public static final, макар че тези думи не са написани. Опит: добави в main реда Parking.MAX_DAY = 20; и компилирай. Ще видиш cannot assign a value to final variable MAX_DAY. Изтрий реда и грешката изчезва."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 3 и 4: оценки и зареждане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3: Минава ли\nНаправи интерфейс Result с метод int points() и default метод boolean passed(), който връща true при поне 50 точки. Класът Quiz използва това правило. Класът Project изисква поне 60 точки. Точките се подават през конструктор. Провери Quiz и Project с по 55 точки.\nПодсказка: само Project заменя passed(). В класа методът трябва да е public, а думата default не се пише."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Телефон и четка за зъби\nНаправи два интерфейса: Chargeable с метод void charge() и Callable с метод void call(String number). Класът Phone изпълнява и двата договора. Класът Toothbrush само се зарежда. Зареди всичко, което може да се зарежда, с един цикъл. После се обади на номер 112 през променлива от тип Callable. Това е само печатане на екрана.\nПодсказка: два интерфейса се изброяват със запетая след implements. Един и същ обект може да стои в две променливи от различен тип."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Променлива от тип",
+      "Сочи към Phone",
+      "Какво можеш да извикаш"
+     ],
+     "rows": [
+      [
+       "Phone",
+       "да",
+       "charge() и call()"
+      ],
+      [
+       "Chargeable",
+       "да",
+       "само charge()"
+      ],
+      [
+       "Callable",
+       "да",
+       "само call()"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Таблицата е ключът към задача 4. Типът на променливата определя кои методи се виждат. Обектът си остава същият."
+    }
+   ]
+  },
+  {
+   "title": "Решения: оценки и зареждане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3"
+    },
+    {
+     "type": "code",
+     "text": "interface Result {\n    int points();\n    default boolean passed() { return points() >= 50; }\n}\nclass Quiz implements Result {\n    private int p;\n    Quiz(int p) { this.p = p; }\n    @Override\n    public int points() { return p; }\n}\nclass Project implements Result {\n    private int p;\n    Project(int p) { this.p = p; }\n    @Override\n    public int points() { return p; }\n    @Override\n    public boolean passed() { return p >= 60; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Quiz(55).passed());\n        System.out.println(new Project(55).passed());\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "true\nfalse"
+    },
+    {
+     "type": "text",
+     "text": "Quiz няма свой passed(), затова работи default методът. Project има свой и той е с предимство. Опит: смени 55 на 60 и в двата реда. Изходът става true и true.\nЗадача 4"
+    },
+    {
+     "type": "code",
+     "text": "interface Chargeable { void charge(); }\ninterface Callable { void call(String number); }\nclass Phone implements Chargeable, Callable {\n    @Override\n    public void charge() { System.out.println(\"Телефонът се зарежда\"); }\n    @Override\n    public void call(String number) {\n        System.out.println(\"Звъня на \" + number);\n    }\n}\nclass Toothbrush implements Chargeable {\n    @Override\n    public void charge() { System.out.println(\"Четката се зарежда\"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Phone phone = new Phone();\n        Chargeable[] items = { phone, new Toothbrush() };\n        for (Chargeable c : items) { c.charge(); }\n        Callable caller = phone;\n        caller.call(\"112\");\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Телефонът се зарежда\nЧетката се зарежда\nЗвъня на 112"
+    },
+    {
+     "type": "text",
+     "text": "Един клас може да наследи само един клас, но може да имплементира много интерфейси. Ако напишеш items[0].call(\"112\"), ще получиш cannot find symbol, защото Chargeable няма такъв метод."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5 и 6: филтър и битка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Брояч с правило\nДаден е масивът {4, 15, 8, 23, 10}. Направи функционален интерфейс Rule с метод boolean test(int n). Напиши един метод count(int[] numbers, Rule rule), който брои числата, изпълняващи правилото. Извикай го два пъти с ламбда: за четните числа и за числата над 10.\nПодсказка: ламбдата изглежда като n -> условие. Четно число дава остатък 0 при деление на 2."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Рицар срещу дракон\nНаправи интерфейс Fighter с методи name(), health(), attack() и takeDamage(int damage), плюс default метод isAlive(). Общият код за име, здраве и сила на удара сложи в абстрактен клас BaseFighter. Рицарят има 100 здраве и удря с 15. Драконът има 60 здраве и удря с 25. Удрят се на ред, рицарят започва. Здравето не пада под 0. След всеки удар отпечатай колко здраве остава на ударения и накрая обяви победителя.\nПодсказка: напиши static метод fight(Fighter a, Fighter b), който връща победителя. След всеки удар разменяй a и b с помощна променлива."
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "Fighter",
+       "text": "Договорът, който вижда методът fight"
+      },
+      {
+       "title": "BaseFighter",
+       "text": "Общите полета и методи"
+      },
+      {
+       "title": "Knight и Dragon",
+       "text": "Само конкретните стойности"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6 събира интерфейс, default метод, абстрактен клас, конструктор и цикъл. Раздели я: първо само един удар, после целия двубой."
+    }
+   ]
+  },
+  {
+   "title": "Решения: филтър, битка и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5"
+    },
+    {
+     "type": "code",
+     "text": "@FunctionalInterface\ninterface Rule { boolean test(int n); }\npublic class Main {\n    static int count(int[] numbers, Rule rule) {\n        int total = 0;\n        for (int n : numbers) {\n            if (rule.test(n)) { total++; }\n        }\n        return total;\n    }\n    public static void main(String[] args) {\n        int[] data = {4, 15, 8, 23, 10};\n        System.out.println(count(data, n -> n % 2 == 0));\n        System.out.println(count(data, n -> n > 10));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "3\n2"
+    },
+    {
+     "type": "text",
+     "text": "Цикълът е написан веднъж, а правилото идва отвън. Четни са 4, 8 и 10. Над 10 са 15 и 23.\nЗадача 6: двете части отиват в един файл Main.java."
+    },
+    {
+     "type": "code",
+     "text": "interface Fighter {\n    String name();\n    int health();\n    int attack();\n    void takeDamage(int damage);\n    default boolean isAlive() { return health() > 0; }\n}\nabstract class BaseFighter implements Fighter {\n    private String name;\n    private int hp, power;\n    BaseFighter(String name, int hp, int power) {\n        this.name = name; this.hp = hp; this.power = power;\n    }\n    public String name() { return name; }\n    public int health() { return hp; }\n    public int attack() { return power; }\n    public void takeDamage(int damage) {\n        hp -= damage;\n        if (hp < 0) { hp = 0; }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "class Knight extends BaseFighter {\n    Knight() { super(\"Рицар\", 100, 15); }\n}\nclass Dragon extends BaseFighter {\n    Dragon() { super(\"Дракон\", 60, 25); }\n}\npublic class Main {\n    static Fighter fight(Fighter a, Fighter b) {\n        while (true) {\n            b.takeDamage(a.attack());\n            System.out.println(b.name() + \" остава с \" + b.health());\n            if (!b.isAlive()) { return a; }\n            Fighter temp = a; a = b; b = temp;\n        }\n    }\n    public static void main(String[] args) {\n        Fighter winner = fight(new Knight(), new Dragon());\n        System.out.println(\"Победител: \" + winner.name());\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Дракон остава с 45\nРицар остава с 75\nДракон остава с 30\nРицар остава с 50\nДракон остава с 15\nРицар остава с 25\nДракон остава с 0\nПобедител: Рицар"
+    },
+    {
+     "type": "text",
+     "text": "Драконът удря по-силно, но има по-малко здраве. Четвъртият удар на рицаря го сваля до 0. Опит: дай на дракона 70 здраве и познай кой ще спечели, преди да пуснеш кода."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какви са полетата в интерфейс, дори да не напишеш нищо пред тях?",
+       "a": "public static final, тоест константи. Стойността им не може да се сменя."
+      },
+      {
+       "q": "Кой метод се изпълнява, ако класът замени default метод?",
+       "a": "Методът от класа. Така Project използва праг 60 вместо 50."
+      },
+      {
+       "q": "Колко интерфейса може да имплементира един клас и колко класа може да наследи?",
+       "a": "Много интерфейси, изброени със запетая, но само един клас."
+      },
+      {
+       "q": "Кога можеш да използваш ламбда?",
+       "a": "Когато се очаква интерфейс с точно един абстрактен метод, като Rule."
+      },
+      {
+       "q": "Защо BaseFighter може да не напише isAlive()?",
+       "a": "Защото isAlive() е default метод и вече има тяло в Fighter."
+      },
+      {
+       "q": "Може ли да напишеш new BaseFighter(\"Орк\", 50, 5)?",
+       "a": "Не. BaseFighter е абстрактен клас и от него не се създават обекти пряко. Използваш наследник като Knight."
+      },
+      {
+       "q": "Защо fight работи с всеки нов боец без промяна?",
+       "a": "Параметрите са от тип Fighter. Методът разчита само на договора."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи интерфейс Delivery с константа int FREE_OVER = 100, метод int fee() и default метод int total(int price). total връща само price, ако price е над FREE_OVER, а иначе price + fee(). Класът Courier взема такса 6, а Post взема 4. Сложи по един обект в масив Delivery[] и отпечатай total(50) и total(120) за всеки. Очаквано: за куриера 56 и 120, а за пощата 54 и 120."
+}

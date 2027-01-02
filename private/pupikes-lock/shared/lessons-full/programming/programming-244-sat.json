@@ -1,0 +1,255 @@
+{
+ "id": "programming-244-sat",
+ "slides": [
+  {
+   "title": "SOLID с един поглед, преди да пишем",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "SOLID са пет правила за подреждане на класове. Днес ще ги приложиш върху малка програма за паркинг. Тя смята сумата, прави текст за бележка и го записва във файл.\nГлавният въпрос при всеки клас е: „Заради какво ще трябва да го променя?“. Ако причините са няколко и нямат връзка помежду си, класът върши твърде много.\nНе е нужно всяка малка програма да се цепи на десет класа. Разделянето помага, когато частите се променят поотделно. Тук цената, видът на бележката и мястото за запис са точно такива части."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Буква",
+      "Правило",
+      "При паркинга"
+     ],
+     "rows": [
+      [
+       "S",
+       "Един клас, една работа",
+       "Сметка, текст и запис са отделно"
+      ],
+      [
+       "O",
+       "Ново без пипане на старото",
+       "Нова тарифа е нов клас"
+      ],
+      [
+       "L",
+       "Заместителят спазва обещанието",
+       "Всяка тарифа връща сума"
+      ],
+      [
+       "I",
+       "Малки интерфейси",
+       "Tariff само смята"
+      ],
+      [
+       "D",
+       "Зависи от интерфейс",
+       "Услугата получава Tariff отвън"
+      ]
+     ]
+    },
+    {
+     "type": "image",
+     "id": "paper-receipt",
+     "search": "Receipt",
+     "caption": "Хартиена касова бележка. Сумата и видът на бележката са различни неща и могат да се променят поотделно."
+    },
+    {
+     "type": "text",
+     "text": "Малък опит за начало: направи нова папка parking и отвори в нея терминал. Напиши java -version и после javac -version. И двете команди трябва да покажат номер на версия. За днешния код трябва версия 11 или по-нова."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Цената на час се вдига. Кой клас трябва да се промени, ако работите са разделени добре?",
+       "a": "Само класът, който смята цената. Бележката и записът във файл не зависят от това как е получена сумата."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: всичко на едно място",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо пишем програмата без разделяне. Така ясно се вижда какво ще подреждаме. Създай файл Main.java в папката parking и препиши кода.\nНадписите в програмата са на латиница. Така в конзолата на Windows няма да излязат въпросителни вместо букви."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\n\npublic class Main {\n    public static void main(String[] args) {\n        int hours = 3;\n        int price = hours * 2;\n        String text = \"Chasove: \" + hours + \", suma: \" + price + \" EUR\";\n        try {\n            Files.writeString(Path.of(\"ticket.txt\"), text);\n        } catch (IOException e) {\n            System.out.println(\"Greshka pri zapis\");\n        }\n        System.out.println(text);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nТрите import реда вкарват класовете за работа с файлове и изключението IOException.\nint hours = 3 е престоят в часове. int price = hours * 2 е сметката: 2 евро на час.\nString text сглобява бележката от числа и надписи.\nFiles.writeString записва текста във файла ticket.txt. Ако файлът го няма, създава го. Ако го има, заменя съдържанието му.\ncatch хваща проблем при записа, например липса на права за папката.\nПоследният ред показва бележката на екрана."
+    },
+    {
+     "type": "code",
+     "text": "javac Main.java\njava Main"
+    },
+    {
+     "type": "code",
+     "text": "Chasove: 3, suma: 6 EUR"
+    },
+    {
+     "type": "text",
+     "text": "Опитай: напиши type ticket.txt (на Linux и macOS: cat ticket.txt). Ще видиш същия ред. После смени hours на 5, компилирай отново и пусни. Сумата трябва да стане 10.\nПрограмата работи. Проблемът е, че main има три причини да се променя: нова цена, нов вид на бележката и ново място за запис."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: разделяме на части",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Tariff",
+       "text": "смята сумата"
+      },
+      {
+       "title": "TicketFormatter",
+       "text": "прави текста"
+      },
+      {
+       "title": "TicketStore",
+       "text": "записва текста"
+      },
+      {
+       "title": "ParkingService",
+       "text": "вика трите подред"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Изтрий всичко в Main.java. Препиши трите блока един под друг в същия файл. Редовете import трябва да са най-горе. Само класът Main е public."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\n\ninterface Tariff {\n    int price(int hours);\n}\n\nclass DayTariff implements Tariff {\n    public int price(int hours) {\n        return hours * 2;\n    }\n}\n\nclass TicketFormatter {\n    String format(int hours, int price) {\n        return \"Chasove: \" + hours + \", suma: \" + price + \" EUR\";\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "interface TicketStore {\n    void save(String text);\n}\n\nclass FileStore implements TicketStore {\n    public void save(String text) {\n        try {\n            Files.writeString(Path.of(\"ticket.txt\"), text);\n        } catch (IOException e) {\n            System.out.println(\"Greshka pri zapis\");\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "class ParkingService {\n    private Tariff tariff;\n    private TicketFormatter formatter;\n    private TicketStore store;\n\n    ParkingService(Tariff t, TicketFormatter f, TicketStore s) {\n        tariff = t;\n        formatter = f;\n        store = s;\n    }\n\n    void leave(int hours) {\n        String text = formatter.format(hours, tariff.price(hours));\n        store.save(text);\n        System.out.println(text);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        new ParkingService(new DayTariff(), new TicketFormatter(),\n                new FileStore()).leave(3);\n    }\n}"
+    }
+   ]
+  },
+  {
+   "title": "Какво прави всеки ред и какво излиза",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "interface Tariff е договор: „дай ми часове и ще ти върна сума“. Не казва как се смята.\nDayTariff implements Tariff изпълнява договора. Методът е public, защото методите в интерфейса са публични.\nTicketFormatter знае само как изглежда бележката. Получава готовата сума и не я смята.\ninterface TicketStore е вторият договор: „дай ми текст и ще го запазя“.\nFileStore го изпълнява с файл. Целият код за файлове вече е тук и никъде другаде.\nВ ParkingService трите полета пазят помощниците. Конструкторът ги получава отвън. Вътре в класа няма new DayTariff() и new FileStore().\nМетодът leave пита тарифата за сумата, дава я на форматиращия клас, записва текста и го показва.\nВ main избираме кои конкретни обекти да работят. Това е мястото за сглобяване."
+    },
+    {
+     "type": "code",
+     "text": "javac Main.java\njava Main"
+    },
+    {
+     "type": "code",
+     "text": "Chasove: 3, suma: 6 EUR"
+    },
+    {
+     "type": "text",
+     "text": "Изходът е същият като преди. Това е целта: подреждаме кода, без да сменяме поведението. Разликата е вътре. Всяка промяна вече има свое място.\nЗабележи и нещо друго. TicketFormatter няма интерфейс. Засега имаме един вид бележка и това е достатъчно. Интерфейс си струва, когато очакваш да сменяш имплементацията.\nОпитай: в main смени leave(3) на leave(7). Очаквай 14 EUR. Провери с type ticket.txt, че файлът пази новата бележка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо ParkingService получава TicketStore в конструктора, вместо да прави new FileStore()?",
+       "a": "Така услугата зависи от договора, а не от файловете (DIP). Можеш да ѝ дадеш друг начин за запис, без да я отваряш."
+      },
+      {
+       "q": "Кой клас пипаш, ако бележката трябва да започва с думата PARKING?",
+       "a": "Само TicketFormatter. Сметката и записът остават същите."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: нощна тарифа и запис в паметта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави две неща, без да променяш ParkingService:\n1. NightTariff: 1 евро на час, но най-много 5 евро.\n2. MemoryStore: пази бележките в списък, а не във файл.\nВ main обслужи два престоя, 3 и 8 часа, с новите класове. Накрая покажи колко бележки са запазени. Подсказка: Math.min(a, b) връща по-малкото от две числа.\nПърво опитай на компютъра. После сравни с решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение: добави двата класа над class Main. После замени целия клас Main с този от втория блок."
+    },
+    {
+     "type": "code",
+     "text": "class NightTariff implements Tariff {\n    public int price(int hours) {\n        return Math.min(hours, 5);\n    }\n}\n\nclass MemoryStore implements TicketStore {\n    java.util.List<String> saved = new java.util.ArrayList<>();\n\n    public void save(String text) {\n        saved.add(text);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    public static void main(String[] args) {\n        MemoryStore memory = new MemoryStore();\n        ParkingService night = new ParkingService(\n                new NightTariff(), new TicketFormatter(), memory);\n        night.leave(3);\n        night.leave(8);\n        System.out.println(\"Zapisani: \" + memory.saved.size());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: при 1 евро на час сумата е равна на часовете. Math.min я спира на 5.\nMemoryStore изпълнява същия договор като FileStore, затова услугата го приема.\nПроменливата memory е от тип MemoryStore, за да стигнем до списъка saved."
+    },
+    {
+     "type": "code",
+     "text": "Chasove: 3, suma: 3 EUR\nChasove: 8, suma: 5 EUR\nZapisani: 2"
+    },
+    {
+     "type": "text",
+     "text": "Файлът ticket.txt не се променя при това пускане, защото FileStore не участва. Провери го с type ticket.txt. Такъв клас в паметта е удобен за проверки: тестваш сметката, без да пипаш диска."
+    }
+   ]
+  },
+  {
+   "title": "Къде се греши и как се оправя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи всяка грешка нарочно, прочети съобщението и я върни обратно. Преди съобщението javac показва и името на файла с номера на реда.\nГрешка 1: махаш public пред price в DayTariff."
+    },
+    {
+     "type": "code",
+     "text": "error: price(int) in DayTariff cannot implement price(int) in Tariff\n  attempting to assign weaker access privileges; was public"
+    },
+    {
+     "type": "text",
+     "text": "Причина: методът от интерфейса е публичен и не може да стане по-скрит. Оправяне: върни public.\nГрешка 2: в DayTariff кръщаваш метода cost вместо price."
+    },
+    {
+     "type": "code",
+     "text": "error: DayTariff is not abstract and does not override\n  abstract method price(int) in Tariff"
+    },
+    {
+     "type": "text",
+     "text": "Причина: договорът не е изпълнен. Оправяне: името и параметрите трябва да съвпадат с тези в интерфейса. Ако пишеш @Override над метода, компилаторът ще посочи точно сгрешения метод.\nГрешка 3: даваш на конструктора само два обекта."
+    },
+    {
+     "type": "code",
+     "text": "error: constructor ParkingService in class ParkingService\n  cannot be applied to given types;"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: подай тарифа, форматиращ клас и място за запис, в този ред.\nГрешка 4 няма съобщение. Пишеш new DayTariff() вътре в leave. Всичко се компилира, но нощната тарифа спира да действа. Услугата вече не гледа какво получава отвън. Оправяне: ползвай полето tariff."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Нова тарифа за почивни дни. Кои редове от стария код променяш?",
+       "a": "Добавяш нов клас, който изпълнява Tariff. Променяш само мястото в main, където избираш коя тарифа да подадеш. ParkingService остава същият (OCP)."
+      },
+      {
+       "q": "Тарифа хвърля изключение при 0 часа, а другите връщат 0. Кое правило е нарушено?",
+       "a": "LSP. Услугата очаква всяка Tariff да върне сума. Тарифа, която се държи различно, не може спокойно да замести останалите."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Към паркинга добави интерфейс Formatter с метод String format(int hours, int price). Нека TicketFormatter го изпълнява. Направи ShortFormatter, който връща само нещо като 6 EUR. Промени ParkingService да приема Formatter. Пусни програмата веднъж с всеки от двата класа и сравни изхода и файла ticket.txt."
+}

@@ -1,0 +1,293 @@
+{
+ "id": "programming-239-sat",
+ "slides": [
+  {
+   "title": "Касата на киното: какво ти трябва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малка програма за каса в кино. Тя пази няколко билета от различен вид, смята цената на всеки и накрая показва общата сума.\nВсички билети имат общи неща: име на посетителя и основна цена. Различават се по надписа и по крайната цена. Това е удобен случай за наследяване. Общото отива в родителския клас, а различното отива в наследниците."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "extends: класът наследник получава полетата и методите на родителя",
+      "abstract клас: от него не се създават обекти с new",
+      "abstract метод: няма тяло, наследникът (ако не е abstract) е длъжен да го напише",
+      "@Override: казваш на компилатора, че заменяш метод на родителя; той проверява дали е така",
+      "super(...): извиква конструктора на родителя",
+      "полиморфизъм: променлива от тип родител изпълнява метода на истинския обект в нея"
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Ticket",
+     "items": [
+      {
+       "title": "AdultTicket",
+       "text": "пълна цена: 12"
+      },
+      {
+       "title": "StudentTicket",
+       "text": "с 4 по-малко: 8"
+      },
+      {
+       "title": "ChildTicket",
+       "text": "половин цена: 6"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка, например kino. В нея създай файл Cinema.java. Името на файла трябва да съвпада с името на public класа, включително главните букви.\nТекстовете в кода са на латиница. Така конзолата на Windows ги показва правилно и при по-стари настройки."
+    }
+   ]
+  },
+  {
+   "title": "Първи билет: родител и един наследник",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започни с най-малката програма, която работи: един родител, един наследник и един обект. Напиши това в Cinema.java."
+    },
+    {
+     "type": "code",
+     "text": "public class Cinema {\n    public static void main(String[] args) {\n        Ticket t = new AdultTicket(\"Ivan\");\n        System.out.println(t.name + \" \" + t.label() + \" \" + t.price());\n    }\n}\n\nabstract class Ticket {\n    String name;\n    int base = 12;\n\n    Ticket(String name) {\n        this.name = name;\n    }\n\n    abstract String label();\n    int price() { return base; }\n}\n\nclass AdultTicket extends Ticket {\n    AdultTicket(String name) { super(name); }\n\n    @Override\n    String label() { return \"adult\"; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал в папката и изпълни двете команди една след друга."
+    },
+    {
+     "type": "code",
+     "text": "javac Cinema.java\njava Cinema"
+    },
+    {
+     "type": "code",
+     "text": "Ivan adult 12"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ticket t = new AdultTicket(\"Ivan\"): променливата е от тип родител, а обектът е от тип наследник",
+      "abstract class Ticket: „билет“ изобщо, без конкретен вид",
+      "int base = 12: всеки билет получава основна цена 12 евро",
+      "Ticket(String name): конструкторът записва името в полето; this.name е полето, а name е параметърът",
+      "abstract String label(): всеки вид билет трябва да каже как се казва",
+      "int price(): обикновен метод с тяло; наследникът го получава наготово",
+      "super(name): AdultTicket праща името към конструктора на Ticket",
+      "label() в AdultTicket: запълва абстрактния метод"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени 12 на 15, компилирай и пусни пак. Трябва да излезе Ivan adult 15. После върни 12. След всяка промяна първо изпълни javac, за да не пуснеш старата версия."
+    }
+   ]
+  },
+  {
+   "title": "Още два вида билети",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега добави ученически и детски билет. Напиши двата класа най-отдолу във файла."
+    },
+    {
+     "type": "code",
+     "text": "class StudentTicket extends Ticket {\n    StudentTicket(String name) { super(name); }\n\n    @Override\n    String label() { return \"student\"; }\n\n    @Override\n    int price() { return base - 4; }\n}\n\nclass ChildTicket extends Ticket {\n    ChildTicket(String name) { super(name); }\n\n    @Override\n    String label() { return \"child\"; }\n\n    @Override\n    int price() { return base / 2; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "После замени целия метод main с този."
+    },
+    {
+     "type": "code",
+     "text": "    public static void main(String[] args) {\n        Ticket[] tickets = {\n            new AdultTicket(\"Ivan\"),\n            new StudentTicket(\"Mira\"),\n            new ChildTicket(\"Niki\")\n        };\n        int total = 0;\n        for (Ticket t : tickets) {\n            System.out.println(t.name + \" \" + t.label() + \" \" + t.price());\n            total += t.price();\n        }\n        System.out.println(\"Total: \" + total);\n    }"
+    },
+    {
+     "type": "code",
+     "text": "Ivan adult 12\nMira student 8\nNiki child 6\nTotal: 26"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Ticket[] tickets: един масив побира и трите вида, защото всеки от тях е Ticket",
+      "int total = 0: тук се трупа сумата",
+      "for (Ticket t : tickets): t сочи билетите един по един",
+      "t.label() и t.price(): Java гледа какъв е обектът и изпълнява неговия метод",
+      "total += t.price(): добавя цената към сумата",
+      "AdultTicket няма свой price(), затова ползва този от Ticket"
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "t.price()",
+       "text": "цикълът иска цена"
+      },
+      {
+       "title": "Кой е обектът?",
+       "text": "например StudentTicket"
+      },
+      {
+       "title": "Има ли свой price()?",
+       "text": "да: изпълнява се той"
+      },
+      {
+       "title": "Ако няма",
+       "text": "изпълнява се наследеният от Ticket"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Забележи, че в цикъла няма нито едно if за вида на билета. Всеки обект знае сам по себе си как се смята цената му. Опит: размени реда на билетите в масива. Редовете на екрана се разместват, а Total остава 26."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: VIP билет и брояч",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени програмата без да гледаш следващия екран. Отдели около 8 минути."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Добави клас VipTicket с надпис vip. Цената му е цената от родителя плюс 5. Ползвай super.price().",
+      "Добави в масива new VipTicket(\"Ana\").",
+      "Премести отпечатването на реда в нов метод void print() в Ticket. В цикъла остави t.print().",
+      "Преброй билетите с цена под 10 и покажи броя на последен ред."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Очакваният изход е този. Сравни го с твоя ред по ред."
+    },
+    {
+     "type": "code",
+     "text": "Ivan adult 12\nMira student 8\nNiki child 6\nAna vip 17\nTotal: 43\nUnder 10: 2"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка 1: super.price() вика метода price() така, както е написан в родителя.\nПодсказка 2: методът print() в Ticket може да вика label(), макар че там label() няма тяло. Изпълнява се версията на истинския обект.\nПодсказка 3: за брояча ти трябва нова променлива преди цикъла и едно if вътре в него."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо print() може да стои само в Ticket и да не се повтаря в наследниците?",
+       "a": "Редът се сглобява по един и същ начин за всички. Различните части идват от label() и price(), а те се избират според обекта."
+      },
+      {
+       "q": "Колко ще върне super.price() във VipTicket?",
+       "a": "12, защото Ticket връща base. С добавените 5 цената става 17."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение на VIP билета",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В класа Ticket добави този метод, под price()."
+    },
+    {
+     "type": "code",
+     "text": "    void print() {\n        System.out.println(name + \" \" + label() + \" \" + price());\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Най-отдолу във файла добави новия клас."
+    },
+    {
+     "type": "code",
+     "text": "class VipTicket extends Ticket {\n    VipTicket(String name) { super(name); }\n\n    @Override\n    String label() { return \"vip\"; }\n\n    @Override\n    int price() { return super.price() + 5; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Замени main с новата версия."
+    },
+    {
+     "type": "code",
+     "text": "    public static void main(String[] args) {\n        Ticket[] tickets = {\n            new AdultTicket(\"Ivan\"), new StudentTicket(\"Mira\"),\n            new ChildTicket(\"Niki\"), new VipTicket(\"Ana\")\n        };\n        int total = 0;\n        int cheap = 0;\n        for (Ticket t : tickets) {\n            t.print();\n            total += t.price();\n            if (t.price() < 10) {\n                cheap++;\n            }\n        }\n        System.out.println(\"Total: \" + total);\n        System.out.println(\"Under 10: \" + cheap);\n    }"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "print() е наследен от всички четири вида и е написан веднъж",
+      "super.price() + 5: надгражда цената на родителя, без да повтаря числото 12",
+      "int cheap = 0: брояч, който стои извън цикъла, за да не се нулира",
+      "if (t.price() < 10): минават билетите за 8 и за 6",
+      "cheap++: увеличава брояча с 1"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: смени base на 20. Цените стават 20, 16, 10 и 25, общо 71. Последният ред става Under 10: 0, защото 10 не е по-малко от 10. Смени едно число на едно място и всички цени се преизчисляват. Накрая върни 12."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи трите грешки нарочно, една по една. Прочети съобщението и после поправи кода. Така ще ги разпознаваш бързо.\nПърва грешка: изтрий super(name); от конструктора на ChildTicket, така че скобите {} да останат празни."
+    },
+    {
+     "type": "code",
+     "text": "error: constructor Ticket in class Ticket cannot be applied to given types;"
+    },
+    {
+     "type": "text",
+     "text": "Java се опитва да извика конструктор на Ticket без аргументи, а такъв няма. Под реда пише какво се изисква: String. Оправяне: върни super(name); като първи ред в конструктора.\nВтора грешка: добави в main реда Ticket x = new Ticket(\"Petar\");"
+    },
+    {
+     "type": "code",
+     "text": "error: Ticket is abstract; cannot be instantiated"
+    },
+    {
+     "type": "text",
+     "text": "От абстрактен клас не се прави обект. Оправяне: избери конкретен вид, например new AdultTicket(\"Petar\").\nТрета грешка: в StudentTicket напиши Price() с главна буква вместо price()."
+    },
+    {
+     "type": "code",
+     "text": "error: method does not override or implement a method from a supertype"
+    },
+    {
+     "type": "text",
+     "text": "За Java price и Price са различни имена. @Override хваща разликата. Оправяне: напиши името точно както е в родителя.\nСега изтрий и @Override над грешното име. Програмата се компилира, но Mira плаща 12 вместо 8. Такава грешка се намира трудно, затова пиши @Override винаги. Накрая върни правилния код."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ticket t = new ChildTicket(\"Niki\"); Чий price() се изпълнява при t.price()?",
+       "a": "На ChildTicket. Решава типът на обекта, а не типът на променливата."
+      },
+      {
+       "q": "Какво става, ако ChildTicket няма метод label()?",
+       "a": "Програмата не се компилира. Съобщението казва, че ChildTicket не е abstract и не е написал абстрактния метод label() от Ticket."
+      },
+      {
+       "q": "Защо AdultTicket работи без свой price()?",
+       "a": "Наследява price() от Ticket, който връща base."
+      },
+      {
+       "q": "Къде се слага super(name) в конструктора?",
+       "a": "Като първи ред. Така общата част на обекта се подготвя преди останалото."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави клас GroupTicket с допълнително поле int people. Конструкторът му приема име и брой хора. Цената е people * 7, а надписът е group. Сложи в масива new GroupTicket(\"Klas\", 5) след VIP билета. Провери, че излиза ред Klas group 35, че Total е 78 и че Under 10 остава 2."
+}

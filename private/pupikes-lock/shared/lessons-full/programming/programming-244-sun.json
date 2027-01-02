@@ -1,0 +1,256 @@
+{
+ "id": "programming-244-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: разделяне, разширяване, интерфейси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Правиш шест задачи, от лесна към трудна. За всяка създай отделна папка с файл Main.java. Компилираш с javac Main.java и пускаш с java Main.\nСпри на всяка задача и напиши код, преди да гледаш решението. Ако заседнеш, прочети подсказката. Надписите пиши на латиница, за да се четат в конзолата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Термометър.\nПрограмата превръща градуси по Целзий във Фаренхайт и показва резултата. Формулата е F = C × 9 / 5 + 32. Направи два класа: един смята, друг печата. Покажи резултата за 25 и за 0 градуса."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: методът за смятане връща double и не печата нищо.",
+      "Пиши 9.0, а не 9, за да няма целочислено деление."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Каса в кино.\nБилетът за възрастен е 8 евро, а детският е 5 евро. Клас BoxOffice събира цените на масив от билети. После добави билет за пенсионер за 6 евро, без да променяш BoxOffice. Трите билета заедно трябва да дадат 19."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: направи интерфейс Ticket с метод int price().",
+      "В BoxOffice няма if за вида на билета."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Две лампи.\nОбикновената лампа може само да се включва. Умната лампа може да се включва и да сменя яркостта си. Направи интерфейсите така, че обикновената лампа да няма излишни методи. Включи двете в един цикъл и задай 40% яркост на умната."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: два малки интерфейса, Switchable и Dimmable.",
+      "Един клас може да изпълнява и двата."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3: термометър, кино, лампи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. TempConverter отговаря за формулата, а TempPrinter за вида на реда. Смяна на надписа не засяга сметката."
+    },
+    {
+     "type": "code",
+     "text": "class TempConverter {\n    double toF(int c) {\n        return c * 9.0 / 5 + 32;\n    }\n}\n\nclass TempPrinter {\n    void print(int c, double f) {\n        System.out.println(c + \" C = \" + f + \" F\");\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        TempConverter converter = new TempConverter();\n        TempPrinter printer = new TempPrinter();\n        printer.print(25, converter.toF(25));\n        printer.print(0, converter.toF(0));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "25 C = 77.0 F\n0 C = 32.0 F"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. BoxOffice познава само интерфейса Ticket. SeniorTicket е нов клас и цикълът за сбора не се пипа."
+    },
+    {
+     "type": "code",
+     "text": "interface Ticket { int price(); }\nclass AdultTicket implements Ticket { public int price() { return 8; } }\nclass ChildTicket implements Ticket { public int price() { return 5; } }\nclass SeniorTicket implements Ticket { public int price() { return 6; } }\n\nclass BoxOffice {\n    int total(Ticket[] tickets) {\n        int sum = 0;\n        for (Ticket t : tickets) {\n            sum += t.price();\n        }\n        return sum;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Ticket[] order = {\n            new AdultTicket(), new ChildTicket(), new SeniorTicket() };\n        System.out.println(\"Obshto: \" + new BoxOffice().total(order));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Obshto: 19"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Lamp изпълнява само Switchable. SmartLamp изпълнява и двата интерфейса. Никой клас няма празен метод."
+    },
+    {
+     "type": "code",
+     "text": "interface Switchable { String turnOn(); }\ninterface Dimmable { String dim(int percent); }\n\nclass Lamp implements Switchable {\n    public String turnOn() { return \"Lampata sveti\"; }\n}\n\nclass SmartLamp implements Switchable, Dimmable {\n    public String turnOn() { return \"Umnata lampa sveti\"; }\n    public String dim(int percent) { return \"Yarkost: \" + percent + \"%\"; }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        SmartLamp smart = new SmartLamp();\n        Switchable[] all = { new Lamp(), smart };\n        for (Switchable s : all) {\n            System.out.println(s.turnOn());\n        }\n        System.out.println(smart.dim(40));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Lampata sveti\nUmnata lampa sveti\nYarkost: 40%"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: замяна, зависимости, всичко заедно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Бележка и правилник.\nБележката може да се чете и да се допълва. Правилникът на клуба може само да се чете. Метод sign добавя подпис към документ. Подреди типовете така, че правилникът изобщо да не може да се подаде на sign. Не хвърляй изключения и не пиши празни методи."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: интерфейс Doc с метод read().",
+      "EditableDoc разширява Doc с extends и добавя метод add."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Игра със зар.\nИграчът печели при 4, 5 или 6. Клас Game хвърля зар и казва резултата. Направи го така, че да можеш да го провериш с предварително избрано число. Истинският зар дава случайно число от 1 до 6."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: интерфейс Dice с метод int roll().",
+      "Game получава Dice в конструктора си.",
+      "new Random().nextInt(6) връща число от 0 до 5."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Класиране в турнир.\nИмаш играчи с име и точки: Ani с 40, Boris с 85 и Vik с 90. Покажи имената на играчите с поне 50 точки. После покажи имената с най-много 3 букви. Класът, който избира, не трябва да се променя при ново правило. Печатането да е в отделен клас."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: record Player(String name, int points).",
+      "Интерфейс Rule с метод boolean passes(Player p).",
+      "Използвай stream с filter, map и toList()."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "За задача 6 трябва Java 16 или по-нова заради record и toList(). Провери с javac -version."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6: документи, зар, турнир",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Rules не е EditableDoc, затова компилаторът не допуска подписване. Всеки обект изпълнява точно това, което обещава типът му."
+    },
+    {
+     "type": "code",
+     "text": "interface Doc { String read(); }\ninterface EditableDoc extends Doc { void add(String line); }\n\nclass Note implements EditableDoc {\n    private String text = \"Kupi mlyako\";\n    public String read() { return text; }\n    public void add(String line) { text = text + \"; \" + line; }\n}\n\nclass Rules implements Doc {\n    public String read() { return \"Pazi tishina\"; }\n}\n\npublic class Main {\n    static void sign(EditableDoc doc) { doc.add(\"Podpis: klub\"); }\n\n    public static void main(String[] args) {\n        Note note = new Note();\n        sign(note);\n        Doc[] docs = { note, new Rules() };\n        for (Doc d : docs) System.out.println(d.read());\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Kupi mlyako; Podpis: klub\nPazi tishina"
+    },
+    {
+     "type": "text",
+     "text": "Опитай sign(new Rules()); в main. Ще видиш: error: incompatible types: Rules cannot be converted to EditableDoc. Махни реда.\nРешение 5. Game не знае дали зарът е случаен. С FixedDice резултатът е предвидим."
+    },
+    {
+     "type": "code",
+     "text": "interface Dice { int roll(); }\nclass RandomDice implements Dice {\n    private java.util.Random random = new java.util.Random();\n    public int roll() { return random.nextInt(6) + 1; }\n}\nclass FixedDice implements Dice {\n    private int value;\n    FixedDice(int value) { this.value = value; }\n    public int roll() { return value; }\n}\nclass Game {\n    private Dice dice;\n    Game(Dice dice) { this.dice = dice; }\n    String play() {\n        int n = dice.roll();\n        return n >= 4 ? n + \" -> pechelish\" : n + \" -> gubish\";\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(new Game(new FixedDice(6)).play());\n        System.out.println(new Game(new FixedDice(2)).play());\n        System.out.println(new Game(new RandomDice()).play());\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "6 -> pechelish\n2 -> gubish"
+    },
+    {
+     "type": "text",
+     "text": "Третият ред е случаен и е различен при различни пускания.\nРешение 6. Selector приема всяко правило. ListPrinter само печата. Двата блока са един файл."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.List;\n\nrecord Player(String name, int points) {}\ninterface Rule { boolean passes(Player p); }\n\nclass MinPoints implements Rule {\n    public boolean passes(Player p) { return p.points() >= 50; }\n}\nclass ShortName implements Rule {\n    public boolean passes(Player p) { return p.name().length() <= 3; }\n}\nclass Selector {\n    List<String> names(List<Player> players, Rule rule) {\n        return players.stream()\n                .filter(p -> rule.passes(p))\n                .map(p -> p.name())\n                .toList();\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "class ListPrinter {\n    void print(String title, List<String> names) {\n        System.out.println(title + \": \" + names);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Player> players = List.of(new Player(\"Ani\", 40),\n                new Player(\"Boris\", 85), new Player(\"Vik\", 90));\n        Selector selector = new Selector();\n        ListPrinter printer = new ListPrinter();\n        printer.print(\"Nad 50\", selector.names(players, new MinPoints()));\n        printer.print(\"Kratki\", selector.names(players, new ShortName()));\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Nad 50: [Boris, Vik]\nKratki: [Ani, Vik]"
+    }
+   ]
+  },
+  {
+   "title": "Преговор на петте правила",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини през въпросите. Отговори на глас или на лист и после отвори отговора. Ако някой въпрос те затрудни, върни се към задачата със същото правило и я напиши отново без да гледаш.\nПомни, че правилата са помощ при решение. Добрата проверка е проста: опитай да добавиш нещо ново и виж колко стари класа трябва да отвориш."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Правило",
+      "Задача",
+      "Какво показа"
+     ],
+     "rows": [
+      [
+       "SRP",
+       "1 и 6",
+       "Сметка и печат поотделно"
+      ],
+      [
+       "OCP",
+       "2 и 6",
+       "Нов клас вместо нов if"
+      ],
+      [
+       "ISP",
+       "3",
+       "Два малки интерфейса"
+      ],
+      [
+       "LSP",
+       "4",
+       "Типът обещава само възможното"
+      ],
+      [
+       "DIP",
+       "5",
+       "Зарът идва отвън"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Клас пази резултати от игра, рисува менюто и записва файл. Как го разделяш?",
+       "a": "На три класа: за резултатите, за менюто и за записа. Всеки получава една причина за промяна (SRP)."
+      },
+      {
+       "q": "В киното идва студентски билет. Какво добавяш и какво не пипаш?",
+       "a": "Добавяш нов клас, който изпълнява Ticket, и го слагаш в поръчката. BoxOffice остава непроменен (OCP)."
+      },
+      {
+       "q": "Защо SmartLamp може да стои в масив от Switchable?",
+       "a": "Защото изпълнява Switchable и спазва договора му. През тази променлива се виждат само методите на Switchable, затова dim не може да се извика през нея."
+      },
+      {
+       "q": "Интерфейс Appliance има wash() и cook(). Пералнята прави cook() празен. Какъв е проблемът?",
+       "a": "Нарушен е ISP. Раздели го на два интерфейса, например Washer и Cooker."
+      },
+      {
+       "q": "Подклас хвърля изключение там, където родителят обещава резултат. Кое правило е нарушено?",
+       "a": "LSP. Код, който работи с родителя, може да спре, когато получи такъв подклас."
+      },
+      {
+       "q": "Защо FixedDice прави проверката на Game по-лесна?",
+       "a": "Числото е известно предварително, затова знаеш какъв изход да очакваш. Това е възможно, защото Game получава Dice отвън (DIP)."
+      },
+      {
+       "q": "Има ли DIP, ако полето е от тип Dice, но конструкторът прави new RandomDice()?",
+       "a": "Не напълно. Game пак знае конкретния клас и не можеш да му подадеш друг зар. Обектът трябва да идва отвън."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Библиотека смята такса за закъснение. Деца плащат 0 EUR, а възрастни 1 EUR на ден. Направи интерфейс LateFee с метод int fee(int days), два класа за него, клас FeePrinter за печата и клас LibraryDesk, който получава LateFee и FeePrinter в конструктора. Провери с 4 дни за дете и за възрастен. Очакваните суми са 0 и 4."
+}

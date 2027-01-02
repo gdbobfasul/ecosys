@@ -1,0 +1,201 @@
+{
+ "id": "programming-242-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Всяка задача е отделна програма във файл Main.java. Стартирай с java Main.java. Първо напиши решение, после го сравни с това на следващия екран. Ако нещо не тръгва, прочети първия ред от грешката: там са номерът на реда и причината."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: дебели книги.\nИмаш record Book(String title, int pages) и книгите Atlas (420), Breeze (180), Comet (350). Изведи заглавията с над 300 страници.\nПодсказка: filter, после map."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: квадрати на четни числа.\nИмаш числата 4, 7, 2, 7, 9, 4. Вземи четните без повторения, вдигни ги на квадрат и ги подреди.\nПодсказка: distinct() маха повторенията."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: издържали изпита.\nrecord Student(String name, int score). Данни: Mira 72, Boyan 45, Anna 90, Ivo 50. Изведи в един ред имената с поне 50 точки, по азбучен ред, разделени със запетая.\nПодсказка: Collectors.joining(\", \")."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: тримата най-добри.\nrecord Player(String nick, int points). Данни: neo 310, ada 520, max 150, zed 480, kim 390. Изведи прякорите на първите трима по точки.\nПодсказка: reversed() и limit(3)."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import java.util.*;\npublic class Main {\n    record Book(String title, int pages) {}\n    public static void main(String[] args) {\n        var books = List.of(new Book(\"Atlas\", 420),\n            new Book(\"Breeze\", 180), new Book(\"Comet\", 350));\n        System.out.println(books.stream()\n            .filter(b -> b.pages() > 300)\n            .map(Book::title)\n            .toList());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 1: filter пази книгите с над 300 страници, map взима заглавието, toList прави списъка.\nНа екрана: [Atlas, Comet]"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        var nums = List.of(4, 7, 2, 7, 9, 4);\n        System.out.println(nums.stream()\n            .distinct()\n            .filter(n -> n % 2 == 0)\n            .map(n -> n * n)\n            .sorted()\n            .toList());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2: distinct оставя 4, 7, 2, 9. filter пази 4 и 2. map дава 16 и 4. sorted ги подрежда.\nНа екрана: [4, 16]"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    record Student(String name, int score) {}\n    public static void main(String[] args) {\n        var list = List.of(new Student(\"Mira\", 72), new Student(\"Boyan\", 45),\n            new Student(\"Anna\", 90), new Student(\"Ivo\", 50));\n        System.out.println(list.stream()\n            .filter(s -> s.score() >= 50)\n            .map(Student::name)\n            .sorted()\n            .collect(Collectors.joining(\", \")));\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3: условието е >= 50, затова Ivo влиза. sorted() без аргумент подрежда низове по азбучен ред. joining ги слепва в един String.\nНа екрана: Anna, Ivo, Mira"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\npublic class Main {\n    record Player(String nick, int points) {}\n    public static void main(String[] args) {\n        var players = List.of(new Player(\"neo\", 310), new Player(\"ada\", 520),\n            new Player(\"max\", 150), new Player(\"zed\", 480),\n            new Player(\"kim\", 390));\n        System.out.println(players.stream()\n            .sorted(Comparator.comparing(Player::points).reversed())\n            .limit(3)\n            .map(Player::nick)\n            .toList());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 4: първо подреждаш, после режеш с limit(3). Ако ги размениш, ще подредиш само първите трима от списъка.\nНа екрана: [ada, zed, kim]"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: склад, думи, клиенти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: стока на склад.\nrecord Item(String name, int qty, double price). Данни: pen, 10 бр. по 0.5; pad, 4 бр. по 2.25; ink, 0 бр. по 6.0. Изведи общата стойност на склада и дали има изчерпана стока.\nПодсказка: mapToDouble с qty * price, после sum(). За второто има anyMatch, който връща true или false."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: думи по първа буква.\nДадени са java, jar, kotlin, go, git, kite. Групирай ги по първата буква, като буквите излизат по азбучен ред.\nПодсказка: ключът е w.charAt(0). Ползвай groupingBy с TreeMap::new и Collectors.toList()."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: най-голям клиент.\nrecord Order(String client, double amount). Поръчки: Ani 20.0, Boris 15.5, Ani 5.0, Vili 30.0, Boris 20.0. Изведи общата сума на всеки клиент и после името на клиента с най-голяма сума.\nПодсказка: на две стъпки. Първо групирай със summingDouble. После пусни поток върху totals.entrySet() и подреди по getValue()."
+    },
+    {
+     "type": "text",
+     "text": "Преди да пишеш код за задача 7, сметни сумите на лист. Така ще знаеш какво трябва да излезе."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import java.util.*;\npublic class Main {\n    record Item(String name, int qty, double price) {}\n    public static void main(String[] args) {\n        var items = List.of(new Item(\"pen\", 10, 0.5),\n            new Item(\"pad\", 4, 2.25), new Item(\"ink\", 0, 6.0));\n        double value = items.stream()\n            .mapToDouble(i -> i.qty() * i.price())\n            .sum();\n        boolean missing = items.stream().anyMatch(i -> i.qty() == 0);\n        System.out.println(value);\n        System.out.println(missing);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 5: стойностите са 5.0, 9.0 и 0.0. anyMatch спира веднага щом намери елемент, който изпълнява условието.\nНа екрана: 14.0, а на следващия ред true"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    public static void main(String[] args) {\n        var words = List.of(\"java\", \"jar\", \"kotlin\", \"go\", \"git\", \"kite\");\n        var groups = words.stream().collect(Collectors.groupingBy(\n            w -> w.charAt(0), TreeMap::new, Collectors.toList()));\n        System.out.println(groups);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 6: charAt(0) дава ключа. TreeMap подрежда ключовете. Вътре в групата думите са в реда, в който идват.\nНа екрана: {g=[go, git], j=[java, jar], k=[kotlin, kite]}"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    record Order(String client, double amount) {}\n    public static void main(String[] args) {\n        var orders = List.of(new Order(\"Ani\", 20.0),\n            new Order(\"Boris\", 15.5), new Order(\"Ani\", 5.0),\n            new Order(\"Vili\", 30.0), new Order(\"Boris\", 20.0));\n        var totals = orders.stream().collect(Collectors.groupingBy(\n            Order::client, TreeMap::new,\n            Collectors.summingDouble(Order::amount)));\n        var ranked = totals.entrySet().stream()\n            .sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))\n            .map(e -> e.getKey())\n            .toList();\n        System.out.println(totals);\n        System.out.println(ranked.get(0));\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Решение 7: totals пази по една сума за клиент. entrySet() дава двойките ключ и стойност. Double.compare(b, a) подрежда от голямо към малко, защото b е първо. ranked.get(0) е най-големият клиент.\nНа екрана: {Ani=25.0, Boris=35.5, Vili=30.0}, а на следващия ред Boris\nМалък опит: добави поръчка Ani 20.0. Ani стига 45.0 и излиза отпред."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на поточните операции",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Операция",
+      "Вид",
+      "Какво връща"
+     ],
+     "rows": [
+      [
+       "filter, map",
+       "междинна",
+       "нов поток"
+      ],
+      [
+       "sorted, distinct, limit",
+       "междинна",
+       "нов поток"
+      ],
+      [
+       "toList",
+       "крайна",
+       "списък без промени"
+      ],
+      [
+       "sum",
+       "крайна",
+       "число (при числов поток)"
+      ],
+      [
+       "anyMatch",
+       "крайна",
+       "true или false"
+      ],
+      [
+       "collect",
+       "крайна",
+       "каквото опише колекторът"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Добър навик: пиши всяка операция на отделен ред. Когато резултатът е странен, временно махни последните стъпки, сложи .toList() и виж какво минава дотук."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между filter и map?",
+       "a": "filter решава кои елементи остават. map превръща всеки елемент в нова стойност и не променя броя им."
+      },
+      {
+       "q": "Какво връща List.of(1, 2, 3).stream().map(n -> n * 10).toList()?",
+       "a": "[10, 20, 30]. Всяко число се умножава по 10."
+      },
+      {
+       "q": "Защо резултатът от limit(3) зависи от мястото му?",
+       "a": "limit взима първите три елемента, които стигнат до него. Преди sorted и след sorted това могат да са различни елементи."
+      },
+      {
+       "q": "Кога ти трябва mapToDouble?",
+       "a": "Когато искаш числови операции като sum(). Обикновеният Stream няма sum()."
+      },
+      {
+       "q": "Какво прави вторият аргумент TreeMap::new в groupingBy с три аргумента?",
+       "a": "Избира каква Map да се създаде. TreeMap държи ключовете подредени."
+      },
+      {
+       "q": "Може ли да смениш qty на вече създаден Item?",
+       "a": "Не. Полетата на record са final. Създаваш нов Item с новата стойност."
+      },
+      {
+       "q": "Какво връща anyMatch за празен поток?",
+       "a": "false, защото няма нито един елемент, който да изпълнява условието."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути. Направи record Song(String title, String artist, int seconds) с поне 6 измислени песни от 3 изпълнители. Изведи: заглавията на песните над 200 секунди, подредени по дължина; общата дължина на всички песни с mapToInt и sum(); броя песни на всеки изпълнител с groupingBy и counting()."
+}

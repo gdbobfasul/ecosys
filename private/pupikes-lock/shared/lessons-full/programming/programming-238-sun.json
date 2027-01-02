@@ -1,0 +1,242 @@
+{
+ "id": "programming-238-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: лампа, правоъгълник, зала",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шест задачи, подредени от лесна към трудна. За всяка направи отделна папка с един файл Main.java. В него може да има два класа: твоят клас без public и public class Main с метода main. Компилираш и пускаш така:"
+    },
+    {
+     "type": "code",
+     "text": "javac -encoding UTF-8 Main.java\njava Main"
+    },
+    {
+     "type": "text",
+     "text": "Първо опитай с подсказката. Отвори следващия екран, когато имаш работещ вариант или след няколко минути без напредък. Преди всяко пускане си кажи какво очакваш да излезе. Разликата между очакване и резултат показва къде да търсиш."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Лампа\nНаправи клас Lamp с private boolean on. Методът toggle() сменя състоянието: изгасена лампа светва, светеща изгасва. Методът isOn() връща текущото състояние. Нова лампа е изгасена. Отпечатай състоянието в началото, после след първо и след второ натискане."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: операторът ! обръща булева стойност.",
+      "Подсказка: boolean поле без зададена стойност е false."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Правоъгълник\nКлас Rectangle има цели страни width и height, които не се сменят след създаването. Конструкторът отказва нулеви и отрицателни стойности с IllegalArgumentException. Добави методи area(), perimeter() и isSquare(). Провери с правоъгълник 5 на 3."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: двете полета са private final.",
+      "Подсказка: проверката се прави преди записването в полетата. Условието „поне една страна е грешна“ използва ||."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Зала с ограничени места\nКлас Room получава брой места в конструктора. enter() пуска един човек и връща true, а при пълна зала връща false. leave() изпраща един човек и връща true, а при празна зала връща false. getPeople() казва колко души са вътре. Провери със зала за двама: опитай излизане от празна зала и трето влизане."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: трябват две полета, едното final.",
+      "Подсказка: и двата метода първо проверяват границата, после променят брояча."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3 с обяснение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Лампа"
+    },
+    {
+     "type": "code",
+     "text": "class Lamp {\n    private boolean on;\n\n    public void toggle() {\n        on = !on;\n    }\n\n    public boolean isOn() {\n        return on;\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Lamp lamp = new Lamp();\n        System.out.println(lamp.isOn());\n        lamp.toggle();\n        System.out.println(lamp.isOn());\n        lamp.toggle();\n        System.out.println(lamp.isOn());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза false, true, false, всяко на отделен ред. Редът on = !on взема старата стойност, обръща я и я записва обратно. Не сме писали конструктор, затова Java дава празен конструктор и new Lamp() работи."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. Правоъгълник"
+    },
+    {
+     "type": "code",
+     "text": "class Rectangle {\n    private final int width;\n    private final int height;\n    public Rectangle(int width, int height) {\n        if (width <= 0 || height <= 0) {\n            throw new IllegalArgumentException(\"Грешна страна\");\n        }\n        this.width = width;\n        this.height = height;\n    }\n    public int area() { return width * height; }\n    public int perimeter() { return 2 * (width + height); }\n    public boolean isSquare() { return width == height; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Rectangle r = new Rectangle(5, 3);\n        System.out.println(r.area());\n        System.out.println(r.perimeter());\n        System.out.println(r.isSquare());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 15, 16 и false. Проверката в конструктора гарантира, че не може да съществува обект с невалидни страни. Опит: смени 5 с 0. Програмата спира с java.lang.IllegalArgumentException: Грешна страна.\nРешение 3. Зала"
+    },
+    {
+     "type": "code",
+     "text": "class Room {\n    private final int seats;\n    private int people;\n    public Room(int seats) { this.seats = seats; }\n    public boolean enter() {\n        if (people == seats) return false;\n        people++;\n        return true;\n    }\n    public boolean leave() {\n        if (people == 0) return false;\n        people--;\n        return true;\n    }\n    public int getPeople() { return people; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Room room = new Room(2);\n        System.out.println(room.leave());\n        room.enter();\n        room.enter();\n        System.out.println(room.enter());\n        System.out.println(room.getPeople());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза false, false и 2. Тъй като people е private, броят може да се промени само с enter и leave. Двата метода пазят границите, затова той остава между 0 и seats."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: книга, температури, играчи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Четене на книга\nКлас Book има заглавие, общ брой страници и прочетени страници. Методът read(int n) добавя n прочетени страници. При n, което е 0 или по-малко, хвърля изключение. Прочетените никога не надминават общия брой. Методът percent() връща цял процент прочетено. Провери с книга от 400 страници: прочети 100, после още 500."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: ако след добавянето си над общия брой, върни стойността на границата.",
+      "Подсказка: при цели числа 100 / 400 дава 0. Помисли в какъв ред да умножиш и да разделиш."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Дневник на температурите\nКлас TempLog пази до 7 цели температури. Конструкторът получава първата, така че дневникът никога не е празен. add(int t) добавя нова и връща false, ако местата са свършили. max() връща най-високата, а average() връща средната като double. Провери с -3, -1 и -5."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: пази масив и брояч, както при списък с места.",
+      "Подсказка: не започвай максимума от 0. При отрицателни температури резултатът ще е грешен.",
+      "Подсказка: преди делението превърни сумата в double."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Най-добър играч\nКлас Player има име и точки. В Main направи масив с трима играчи. Напиши static метод best(Player[] players), който връща играча с най-много точки. Приеми, че масивът има поне един елемент. Отпечатай името и точките на победителя."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: масивът може да пази обекти, точно както пази числа.",
+      "Подсказка: приеми първия за най-добър и го сравнявай с останалите.",
+      "Подсказка: точките се четат с метод getScore(), защото полето е private."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Начало",
+       "text": "Най-добър е играч 0."
+      },
+      {
+       "title": "Сравнение",
+       "text": "Следващият има ли повече точки?"
+      },
+      {
+       "title": "Смяна",
+       "text": "Ако да, той става най-добър."
+      },
+      {
+       "title": "Край",
+       "text": "След последния връщаш резултата."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6 с обяснение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Книга"
+    },
+    {
+     "type": "code",
+     "text": "class Book {\n    private final String title;\n    private final int pages;\n    private int current;\n    public Book(String title, int pages) {\n        this.title = title;\n        this.pages = pages;\n    }\n    public void read(int n) {\n        if (n <= 0) throw new IllegalArgumentException(\"Грешен брой\");\n        current += n;\n        if (current > pages) current = pages;\n    }\n    public int percent() { return current * 100 / pages; }\n    public String getTitle() { return title; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Book book = new Book(\"Моята книга\", 400);\n        book.read(100);\n        System.out.println(book.getTitle() + \": \" + book.percent() + \"%\");\n        book.read(500);\n        System.out.println(book.percent());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Моята книга: 25%“ и после 100. Първо умножаваме по 100 и чак тогава делим. Ако напишеш current / pages * 100, делението 100 / 400 дава 0 и резултатът е 0.\nРешение 5. Температури. Двата блока отиват един след друг в Main.java."
+    },
+    {
+     "type": "code",
+     "text": "class TempLog {\n    private final int[] values = new int[7];\n    private int count;\n    public TempLog(int first) { add(first); }\n    public boolean add(int t) {\n        if (count == values.length) return false;\n        values[count] = t;\n        count++;\n        return true;\n    }\n    public int max() {\n        int best = values[0];\n        for (int i = 1; i < count; i++) {\n            if (values[i] > best) best = values[i];\n        }\n        return best;\n    }\n    public double average() {\n        int sum = 0;\n        for (int i = 0; i < count; i++) sum += values[i];\n        return (double) sum / count;\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    public static void main(String[] args) {\n        TempLog log = new TempLog(-3);\n        log.add(-1);\n        log.add(-5);\n        System.out.println(log.max());\n        System.out.println(log.average());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза -1 и -3.0. Цикълът стига до count, за да не брои празните клетки, в които стои 0. (double) sum прави делението дробно.\nРешение 6. Играчи. Отново двата блока са в един файл."
+    },
+    {
+     "type": "code",
+     "text": "class Player {\n    private final String name;\n    private final int score;\n    public Player(String name, int score) {\n        this.name = name;\n        this.score = score;\n    }\n    public String getName() { return name; }\n    public int getScore() { return score; }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    static Player best(Player[] players) {\n        Player top = players[0];\n        for (int i = 1; i < players.length; i++) {\n            if (players[i].getScore() > top.getScore()) top = players[i];\n        }\n        return top;\n    }\n    public static void main(String[] args) {\n        Player[] team = {\n            new Player(\"Мира\", 12),\n            new Player(\"Алекс\", 19),\n            new Player(\"Ники\", 15)\n        };\n        Player winner = best(team);\n        System.out.println(winner.getName() + \": \" + winner.getScore());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза „Алекс: 19“. Методът връща самия обект, затова после можеш да прочетеш и името, и точките му. При равен резултат остава играчът, който е по-напред в масива, защото сравнението е с >, а не с >=."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на наученото от задачите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговорите. Ако някой въпрос те затрудни, върни се към съответната задача, промени нещо в кода и виж как се променя резултатът."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между клас и обект?",
+       "a": "Класът описва полетата и методите. Обектът е конкретна стойност, създадена с new, със свои данни."
+      },
+      {
+       "q": "Защо полето people в Room е private?",
+       "a": "За да не може код отвън да запише отрицателен или прекалено голям брой. Промените минават през enter и leave, които проверяват."
+      },
+      {
+       "q": "Кога полето трябва да е final?",
+       "a": "Когато получава стойност веднъж, най-късно в конструктора, и после не се сменя, както страните на правоъгълника."
+      },
+      {
+       "q": "Какво прави throw new IllegalArgumentException в конструктор?",
+       "a": "Прекъсва създаването на обекта, защото подадените стойности са грешни. Ако изключението не се обработи, програмата спира и показва съобщението."
+      },
+      {
+       "q": "Колко е 7 / 2 при две int стойности и колко е (double) 7 / 2?",
+       "a": "Първото е 3, защото дробната част се отрязва. Второто е 3.5."
+      },
+      {
+       "q": "Защо Room.enter() не работи, ако enter не е static?",
+       "a": "Методът трябва да знае в коя зала влиза човекът. Извиква се през обект, например room.enter()."
+      },
+      {
+       "q": "Какъв е първият и последният индекс на масив с 7 клетки?",
+       "a": "Първият е 0, последният е 6. Достъп до клетка 7 дава ArrayIndexOutOfBoundsException."
+      },
+      {
+       "q": "Кое се подрежда в конструктора?",
+       "a": "Началното състояние на обекта: полетата получават стойности, а при нужда се проверяват подадените данни."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи клас Battery с private int level от 0 до 100. Конструкторът получава началния заряд и отказва стойност извън тези граници. use(int amount) намалява заряда и връща false, без да променя нищо, ако зарядът не стига. charge(int amount) увеличава заряда, но не над 100. И двата метода отказват нулеви и отрицателни стойности с IllegalArgumentException. Добави getLevel() и в main провери: начало 50, use(70), use(20), charge(100). След всяко действие отпечатай нивото. Очакваните стойности са 50, 30 и 100."
+}

@@ -1,0 +1,277 @@
+{
+ "id": "programming-242-sat",
+ "slides": [
+  {
+   "title": "Тренировъчен дневник: начало",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малка програма, която чете дневник с бягания и вади справка от него. Кои дни са с по-дълго бягане? Колко километра има общо? Колко са по вид тренировка?\nПрипомняне в три реда: record е кратък клас само за данни. Stream е поредица от стъпки върху данните. Стъпките тръгват чак когато има крайна операция, например toList()."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "record дава готов конструктор, методи за четене (km(), day()), toString, equals и hashCode",
+      "Полетата на record не могат да се сменят след създаването",
+      "filter оставя някои елементи, map превръща всеки в нещо друго, sorted подрежда",
+      "Stream не променя списъка, от който е тръгнал"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Провери версията с java -version. Трябва ти 16 или по-нова. После създай празна папка и в нея файл Main.java. Напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\npublic class Main {\n    record Run(String day, String type, double km, int minutes) {}\n\n    public static void main(String[] args) {\n        var runs = List.of(\n            new Run(\"Mon\", \"easy\", 5.0, 32),\n            new Run(\"Tue\", \"tempo\", 6.5, 34));\n        System.out.println(runs.get(0));\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nimport java.util.* внася List и другите колекции.\nrecord Run(...) описва едно бягане: ден, вид, километри и минути. Стои вътре в Main, за да тръгне файлът направо.\nList.of(...) прави списък, който не се променя.\nruns.get(0) взима първото бягане, а println го отпечатва чрез готовия toString.\nСтартирай с командата java Main.java. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Run[day=Mon, type=easy, km=5.0, minutes=32]"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени get(0) с get(1) и стартирай пак. Трябва да видиш бягането от Tue."
+    }
+   ]
+  },
+  {
+   "title": "Кои дни са с дълго бягане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Искаме дните с поне 5 км, като най-дългото бягане е първо. Първо реши какви са стъпките, после ги напиши."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "stream()",
+       "text": "всички бягания тръгват едно по едно"
+      },
+      {
+       "title": "filter",
+       "text": "остават тези с km >= 5"
+      },
+      {
+       "title": "sorted",
+       "text": "подреждане по km, от голямо към малко"
+      },
+      {
+       "title": "map",
+       "text": "от цялото бягане остава само денят"
+      },
+      {
+       "title": "toList()",
+       "text": "крайна операция: прави списък"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Добави още бягания в списъка, за да има какво да се филтрира. Замени реда с println с кода долу. Внимавай: след Tue вече следва запетая, а двете скоби и точката и запетаята отиват след последното бягане."
+    },
+    {
+     "type": "code",
+     "text": "// в List.of, след реда за Tue:\n            new Run(\"Thu\", \"easy\", 4.0, 26),\n            new Run(\"Sat\", \"long\", 12.0, 80),\n            new Run(\"Sun\", \"easy\", 3.5, 23));\n\n// на мястото на стария println:\n        var longDays = runs.stream()\n            .filter(r -> r.km() >= 5)\n            .sorted(Comparator.comparing(Run::km).reversed())\n            .map(Run::day)\n            .toList();\n        System.out.println(\"Long days: \" + longDays);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nruns.stream() пуска елементите в поредицата.\nfilter(r -> r.km() >= 5) пита за всяко бягане дали е поне 5 км. Mon, Tue и Sat минават.\nComparator.comparing(Run::km) сравнява по километри. reversed() обръща реда.\nmap(Run::day) от Run прави String с деня.\ntoList() събира резултата в списък."
+    },
+    {
+     "type": "code",
+     "text": "Long days: [Sat, Tue, Mon]"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: махни .reversed() и стартирай. Редът става [Mon, Tue, Sat]. После го върни."
+    }
+   ]
+  },
+  {
+   "title": "Сбор и групиране по вид",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За сбор на числа има специален поток: mapToDouble прави поток от double, а той има sum()."
+    },
+    {
+     "type": "code",
+     "text": "double total = runs.stream()\n    .mapToDouble(Run::km)\n    .sum();\nSystem.out.println(\"Total km: \" + total);"
+    },
+    {
+     "type": "text",
+     "text": "mapToDouble(Run::km) взима от всяко бягане само километрите. sum() ги събира: 5.0 + 6.5 + 4.0 + 12.0 + 3.5."
+    },
+    {
+     "type": "code",
+     "text": "Total km: 31.0"
+    },
+    {
+     "type": "text",
+     "text": "Сега километрите по вид. Collectors.groupingBy разделя елементите на групи по ключ. Тук му даваме три неща."
+    },
+    {
+     "type": "code",
+     "text": "var byType = runs.stream().collect(Collectors.groupingBy(\n    Run::type,\n    TreeMap::new,\n    Collectors.summingDouble(Run::km)));\nSystem.out.println(\"By type: \" + byType);"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Run::type е ключът: по него се правят групите",
+      "TreeMap::new казва резултатът да е TreeMap, тоест ключовете да са подредени по азбучен ред",
+      "summingDouble(Run::km) казва какво да се направи във всяка група: сбор на километрите"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "За Collectors трябва нов ред най-горе: import java.util.stream.*;"
+    },
+    {
+     "type": "code",
+     "text": "By type: {easy=12.5, long=12.0, tempo=6.5}"
+    },
+    {
+     "type": "text",
+     "text": "Провери easy на ръка: 5.0 + 4.0 + 3.5 = 12.5. Такава проверка с малки числа хваща грешки рано."
+    }
+   ]
+  },
+  {
+   "title": "Цялата програма",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сравни своя файл с този. Ако нещо не тръгва, копирай го точно така."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n    record Run(String day, String type, double km, int minutes) {}\n    public static void main(String[] args) {\n        var runs = List.of(\n            new Run(\"Mon\", \"easy\", 5.0, 32),\n            new Run(\"Tue\", \"tempo\", 6.5, 34),\n            new Run(\"Thu\", \"easy\", 4.0, 26),\n            new Run(\"Sat\", \"long\", 12.0, 80),\n            new Run(\"Sun\", \"easy\", 3.5, 23));\n        var longDays = runs.stream()\n            .filter(r -> r.km() >= 5)\n            .sorted(Comparator.comparing(Run::km).reversed())\n            .map(Run::day)\n            .toList();\n        double total = runs.stream().mapToDouble(Run::km).sum();\n        var byType = runs.stream().collect(Collectors.groupingBy(\n            Run::type, TreeMap::new, Collectors.summingDouble(Run::km)));\n        System.out.println(\"Long days: \" + longDays);\n        System.out.println(\"Total km: \" + total);\n        System.out.println(\"By type: \" + byType);\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "Long days: [Sat, Tue, Mon]\nTotal km: 31.0\nBy type: {easy=12.5, long=12.0, tempo=6.5}"
+    },
+    {
+     "type": "text",
+     "text": "Забележи, че runs се използва три пъти. Всеки път викаме runs.stream() и получаваме нов поток. Списъкът остава същият."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем r.km(), а не r.getKm()?",
+       "a": "Record създава метод за четене със същото име като полето: km(). Метод getKm() няма, освен ако не го напишеш."
+      },
+      {
+       "q": "Какво ще стане с byType, ако махнеш TreeMap::new?",
+       "a": "Групите и сборовете ще са същите, но типът на Map и редът на ключовете вече не са гарантирани."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: къси бягания",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи три промени в програмата. Опитай самостоятелно, преди да погледнеш решението."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Добави в record Run метод isShort(), който връща true под 5 км",
+      "Изведи дните с къси бягания, подредени по минути от малко към голямо",
+      "Изведи средните минути за всеки вид тренировка (подсказка: Collectors.averagingInt)"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Решение. Първо сменяш реда с record:"
+    },
+    {
+     "type": "code",
+     "text": "record Run(String day, String type, double km, int minutes) {\n    boolean isShort() {\n        return km < 5;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "После добавяш в края на main:"
+    },
+    {
+     "type": "code",
+     "text": "var shortDays = runs.stream()\n    .filter(Run::isShort)\n    .sorted(Comparator.comparing(Run::minutes))\n    .map(Run::day)\n    .toList();\nvar avgMinutes = runs.stream().collect(Collectors.groupingBy(\n    Run::type, TreeMap::new, Collectors.averagingInt(Run::minutes)));\nSystem.out.println(\"Short days: \" + shortDays);\nSystem.out.println(\"Avg minutes: \" + avgMinutes);"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nisShort() стои в тялото на record. Там km се чете направо.\nfilter(Run::isShort) вика метода за всяко бягане. Остават Thu и Sun.\ncomparing(Run::minutes) подрежда по минути: Sun е 23, Thu е 26.\naveragingInt взима цели числа, а връща средната стойност като double. За easy: (32 + 26 + 23) / 3 = 27.0.\nНовите два реда на екрана са:"
+    },
+    {
+     "type": "code",
+     "text": "Short days: [Sun, Thu]\nAvg minutes: {easy=27.0, long=80.0, tempo=34.0}"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: смени averagingInt(Run::minutes) с counting() и пусни пак. Излиза {easy=3, long=1, tempo=1}."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: име в стил get. Ако напишеш r.getKm(), компилаторът спира:"
+    },
+    {
+     "type": "code",
+     "text": "error: cannot find symbol\n  symbol:   method getKm()\n  location: variable r of type Run"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: пиши r.km().\nГрешка 2: един поток, ползван два пъти."
+    },
+    {
+     "type": "code",
+     "text": "var s = runs.stream();\nSystem.out.println(s.count());\nSystem.out.println(s.count()); // тук гърми\n\njava.lang.IllegalStateException:\n  stream has already been operated upon or closed"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: всеки път тръгвай от runs.stream().\nГрешка 3: липсва крайна операция. System.out.println(runs.stream().filter(Run::isShort)); отпечатва нещо като java.util.stream.ReferencePipeline$2@1b6d3586. Това е самият поток, а не резултатът. Оправяне: добави .toList() накрая.\nГрешка 4: добавяне към резултата от toList()."
+    },
+    {
+     "type": "code",
+     "text": "longDays.add(\"Fri\");\n// java.lang.UnsupportedOperationException\n\nvar copy = new ArrayList<>(longDays);\ncopy.add(\"Fri\"); // това работи"
+    },
+    {
+     "type": "text",
+     "text": "Предизвикай поне две от грешките нарочно. Така ще ги разпознаваш веднага."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога се изпълнява filter?",
+       "a": "Когато се извика крайна операция, например toList(), sum() или count()."
+      },
+      {
+       "q": "Променя ли sorted оригиналния списък runs?",
+       "a": "Не. Подрежда само елементите в потока. runs остава в стария ред."
+      },
+      {
+       "q": "Защо longDays.add хвърля грешка?",
+       "a": "toList() на потока връща списък, който не може да се променя. Направи копие с new ArrayList<>(...)."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Около 10 минути. В същата програма добави record метод double speed(), който връща km * 60 / minutes (километри в час). Изведи дните, в които скоростта е над 10, подредени по ден по азбучен ред. После изведи и най-дългото бягане за всяка група по вид, като ползваш Collectors.groupingBy с Collectors.toList(), и провери резултата на ръка."
+}

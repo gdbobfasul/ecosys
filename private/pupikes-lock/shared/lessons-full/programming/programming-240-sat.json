@@ -1,0 +1,270 @@
+{
+ "id": "programming-240-sat",
+ "slides": [
+  {
+   "title": "Умен дом: какво ще построиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш малка програма, която управлява устройства вкъщи: лампа, кана и по-късно печка. Един и същ код ще ги включва, изключва и ще показва състоянието им. Всички устройства ще стоят в един масив.\nПърво кратко припомняне. Интерфейсът е договор: казва какви методи трябва да има един клас. Класът приема договора с думата implements и пише тялото на всеки абстрактен метод. Тези методи в класа трябва да са public.\nМетод с думата default има готово тяло в самия интерфейс. Класът го получава наготово и може да го замени със свой.\nПроменлива от тип интерфейс може да сочи към обект от всеки клас, който го имплементира. Кой метод ще се изпълни, зависи от реалния обект. Това е полиморфизмът, който вече познаваш от наследяването."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Device",
+     "items": [
+      {
+       "title": "name()",
+       "text": "Името на устройството"
+      },
+      {
+       "title": "turnOn()",
+       "text": "Включва"
+      },
+      {
+       "title": "turnOff()",
+       "text": "Изключва"
+      },
+      {
+       "title": "isOn()",
+       "text": "Включено ли е"
+      },
+      {
+       "title": "status()",
+       "text": "default: готов текст от name() и isOn()"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нова папка SmartHome и в нея файл Main.java. Целият код на проекта ще бъде в този файл. Само класът Main е public. Другите класове и интерфейсът са без public пред тях.\nКомпилираш и пускаш с тези два реда в терминала, от същата папка:"
+    },
+    {
+     "type": "code",
+     "text": "javac -encoding UTF-8 Main.java\njava Main"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред превръща кода в байткод и проверява за грешки. Вторият пуска класа Main. Опцията -encoding UTF-8 казва на компилатора как да прочете кирилицата във файла. Запази файла като UTF-8 от редактора."
+    }
+   ]
+  },
+  {
+   "title": "Договорът и първото устройство",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започни с интерфейса. Напиши го най-отгоре в Main.java."
+    },
+    {
+     "type": "code",
+     "text": "interface Device {\n    String name();\n    void turnOn();\n    void turnOff();\n    boolean isOn();\n\n    default String status() {\n        if (isOn()) {\n            return name() + \": включено\";\n        }\n        return name() + \": изключено\";\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ninterface Device започва договора.\nСледващите четири реда са абстрактни методи. Нямат тяло и завършват с точка и запетая.\nstatus() е default метод. Той пита isOn() и слепва името с подходящата дума. Интерфейсът още не знае кое е устройството, но знае, че то ще има name() и isOn().\nСега добави лампата под интерфейса и накрая класа Main."
+    },
+    {
+     "type": "code",
+     "text": "class Lamp implements Device {\n    private boolean on;\n\n    @Override\n    public String name() { return \"Лампа\"; }\n\n    @Override\n    public void turnOn() {\n        on = true;\n        System.out.println(\"Лампата светна\");\n    }\n\n    @Override\n    public void turnOff() {\n        on = false;\n        System.out.println(\"Лампата угасна\");\n    }\n\n    @Override\n    public boolean isOn() { return on; }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    public static void main(String[] args) {\n        Device d = new Lamp();\n        System.out.println(d.status());\n        d.turnOn();\n        System.out.println(d.status());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "private boolean on е състоянието на лампата. То живее в класа, защото интерфейсът не може да пази променливо поле. Началната му стойност е false.\n@Override моли компилатора да провери, че методът наистина идва от договора.\nDevice d = new Lamp() значи: променливата е от тип Device, а обектът е Lamp."
+    },
+    {
+     "type": "text",
+     "text": "Компилирай и пусни. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Лампа: изключено\nЛампата светна\nЛампа: включено"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави d.turnOff(); и още едно отпечатване на d.status(). Познай двата нови реда, преди да пуснеш програмата."
+    }
+   ]
+  },
+  {
+   "title": "Всички устройства в един масив",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави второ устройство. Класът Kettle спазва същия договор, но печата свои съобщения."
+    },
+    {
+     "type": "code",
+     "text": "class Kettle implements Device {\n    private boolean on;\n\n    @Override\n    public String name() { return \"Кана\"; }\n\n    @Override\n    public void turnOn() {\n        on = true;\n        System.out.println(\"Каната загрява вода\");\n    }\n\n    @Override\n    public void turnOff() {\n        on = false;\n        System.out.println(\"Каната спря\");\n    }\n\n    @Override\n    public boolean isOn() { return on; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Сега замени целия клас Main с този:"
+    },
+    {
+     "type": "code",
+     "text": "public class Main {\n    static void switchAll(Device[] devices, boolean on) {\n        for (Device d : devices) {\n            if (on) {\n                d.turnOn();\n            } else {\n                d.turnOff();\n            }\n        }\n    }\n\n    static void report(Device[] devices) {\n        for (Device d : devices) {\n            System.out.println(d.status());\n        }\n    }\n\n    public static void main(String[] args) {\n        Device[] home = { new Lamp(), new Kettle() };\n        report(home);\n        System.out.println(\"--- Включвам всичко ---\");\n        switchAll(home, true);\n        report(home);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Device[] home е масив, чиито елементи са от тип интерфейс. Затова в него влизат и лампа, и кана.\nswitchAll обхожда масива. Параметърът on решава дали да включва или да изключва.\nreport печата състоянието на всяко устройство.\nНито един от двата метода не споменава Lamp или Kettle. Те работят само с Device."
+    },
+    {
+     "type": "code",
+     "text": "Лампа: изключено\nКана: изключено\n--- Включвам всичко ---\nЛампата светна\nКаната загрява вода\nЛампа: включено\nКана: включено"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Масив home",
+       "text": "Елементи от тип Device"
+      },
+      {
+       "title": "Цикъл",
+       "text": "Взема поредния елемент d"
+      },
+      {
+       "title": "d.turnOn()",
+       "text": "Java гледа реалния клас на обекта"
+      },
+      {
+       "title": "Lamp или Kettle",
+       "text": "Изпълнява се неговият метод"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: в края на main добави switchAll(home, false); и report(home);.\nОпит 2: сложи new Lamp() два пъти в масива. Двете лампи са отделни обекти и всяка пази свое поле on."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: колко ток харчи домът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени програмата без готов код пред себе си. Целта е да се вижда общата мощност на включените устройства.\nУсловие:\n1. Добави в Device абстрактен метод int watts().\n2. Лампата харчи 10 W, а каната 2000 W.\n3. Направи нов клас Heater с име „Печка“ и 1500 W. При включване печата „Печката грее“, а при изключване „Печката изстива“.\n4. Напиши static метод totalWatts, който събира мощността само на включените устройства.\n5. В main включи всичко, отпечатай сбора, изключи каната и отпечатай пак."
+    },
+    {
+     "type": "text",
+     "text": "Направи първо само точка 1 и компилирай. Ще получиш грешки от този вид:"
+    },
+    {
+     "type": "code",
+     "text": "error: Lamp is not abstract and does not override\n abstract method watts() in Device"
+    },
+    {
+     "type": "text",
+     "text": "Това е очаквано. Компилаторът ти прави списък с класовете, които още не спазват новия договор. Добавяш watts() във всеки от тях и грешките изчезват.\nПодсказка за totalWatts: започни със сума 0, обходи масива и добавяй d.watts() само ако d.isOn() е true. Методът връща int.\nЗабележи, че switchAll не трябва да се пипа. Печката трябва да влезе в него само чрез масива.\nОпитай поне 10 минути, преди да отвориш следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Решение: мощност и нова печка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В интерфейса добавяш един ред под boolean isOn();"
+    },
+    {
+     "type": "code",
+     "text": "int watts();"
+    },
+    {
+     "type": "text",
+     "text": "В Lamp и в Kettle добавяш по един метод:"
+    },
+    {
+     "type": "code",
+     "text": "// в класа Lamp\n@Override\npublic int watts() { return 10; }\n\n// в класа Kettle\n@Override\npublic int watts() { return 2000; }"
+    },
+    {
+     "type": "code",
+     "text": "class Heater implements Device {\n    private boolean on;\n\n    @Override\n    public String name() { return \"Печка\"; }\n    @Override\n    public void turnOn() {\n        on = true;\n        System.out.println(\"Печката грее\");\n    }\n    @Override\n    public void turnOff() {\n        on = false;\n        System.out.println(\"Печката изстива\");\n    }\n    @Override\n    public boolean isOn() { return on; }\n    @Override\n    public int watts() { return 1500; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "В Main оставяш switchAll, добавяш totalWatts и сменяш main. Методът report може да остане, макар че тук не се вика."
+    },
+    {
+     "type": "code",
+     "text": "static int totalWatts(Device[] devices) {\n    int sum = 0;\n    for (Device d : devices) {\n        if (d.isOn()) {\n            sum += d.watts();\n        }\n    }\n    return sum;\n}\n\npublic static void main(String[] args) {\n    Device[] home = { new Lamp(), new Kettle(), new Heater() };\n    System.out.println(\"Преди: \" + totalWatts(home) + \" W\");\n    switchAll(home, true);\n    System.out.println(\"Всичко включено: \" + totalWatts(home) + \" W\");\n    home[1].turnOff();\n    System.out.println(\"Без каната: \" + totalWatts(home) + \" W\");\n}"
+    },
+    {
+     "type": "code",
+     "text": "Преди: 0 W\nЛампата светна\nКаната загрява вода\nПечката грее\nВсичко включено: 3510 W\nКаната спря\nБез каната: 1510 W"
+    },
+    {
+     "type": "text",
+     "text": "Защо е така: в началото всички полета on са false, затова сборът е 0. След включването той е 10 + 2000 + 1500 = 3510. home[1] е вторият елемент, тоест каната. След изключването ѝ остават 10 + 1500 = 1510.\ntotalWatts работи и с печката, въпреки че не знае нищо за класа Heater."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Предизвикай всяка грешка нарочно, прочети съобщението и я оправи. Така ще я разпознаваш бързо.\nГрешка 1: махаш public пред turnOn() в Lamp."
+    },
+    {
+     "type": "code",
+     "text": "error: turnOn() in Lamp cannot implement turnOn() in Device\n  attempting to assign weaker access privileges; was public"
+    },
+    {
+     "type": "text",
+     "text": "Методът в договора е public и класът не може да го скрие. Върни думата public.\nГрешка 2: пишеш Device d = new Device();"
+    },
+    {
+     "type": "code",
+     "text": "error: Device is abstract; cannot be instantiated"
+    },
+    {
+     "type": "text",
+     "text": "Интерфейсът няма как да стане обект. Пиши new Lamp() или друг конкретен клас.\nГрешка 3: добавяш в Lamp метод public void blink() и го викаш през d, която е от тип Device."
+    },
+    {
+     "type": "code",
+     "text": "error: cannot find symbol\n  symbol:   method blink()\n  location: variable d of type Device"
+    },
+    {
+     "type": "text",
+     "text": "Компилаторът гледа типа на променливата. Ако blink() трябва само за лампата, дръж я в променлива Lamp lamp = new Lamp();.\nГрешка 4: пишеш turnon() вместо turnOn(), а над него стои @Override. Сред грешките ще видиш method does not override or implement a method from a supertype. Провери главните и малките букви.\nГрешка 5: създаваш Device[] home = new Device[2]; и веднага викаш home[0].turnOn();. Кодът се компилира, но спира при изпълнение с java.lang.NullPointerException. Масивът има две празни места. Първо сложи обект: home[0] = new Lamp();.\nАко вместо кирилица виждаш въпросителни под Windows и имаш Java 19 или по-нова, пусни chcp 65001, а после java -Dstdout.encoding=UTF-8 Main."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо в масив Device[] могат да стоят едновременно Lamp и Kettle?",
+       "a": "И двата класа имплементират Device. Всеки техен обект може да се използва там, където се очаква Device."
+      },
+      {
+       "q": "Защо класовете нямат метод status(), а извикването d.status() работи?",
+       "a": "status() е default метод с тяло в интерфейса. Класовете го получават наготово."
+      },
+      {
+       "q": "Какво става, ако добавиш абстрактен метод в Device и не го напишеш в Kettle?",
+       "a": "Кодът не се компилира. Грешката казва, че Kettle не е abstract и не имплементира метода."
+      },
+      {
+       "q": "Кои редове в switchAll трябва да се сменят, когато добавиш ново устройство?",
+       "a": "Нито един. Методът работи с Device. Достатъчно е новият обект да влезе в масива."
+      },
+      {
+       "q": "Защо полето on е в класа, а не в Device?",
+       "a": "Полетата в интерфейс са константи. Състояние, което се променя, се пази в класа."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави клас TV с име „Телевизор“ и мощност 100 W. После напиши static метод switchOffHungry(Device[] devices, int limit), който изключва всяко включено устройство с мощност над limit. В main включи всичко, извикай switchOffHungry(home, 1000) и отпечатай състоянието с report. Очаквано накрая: лампата и телевизорът са включени, а каната и печката са изключени."
+}

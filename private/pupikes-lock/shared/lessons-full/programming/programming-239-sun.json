@@ -1,0 +1,180 @@
+{
+ "id": "programming-239-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: животни, колела и напитки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За всяка задача направи отделен файл с посоченото име. Първо напиши решение, компилирай го и го пусни. Чак после отвори следващия екран. Ако заседнеш за повече от 5 минути, прочети подсказката още веднъж и започни с един-единствен клас наследник."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1 (Zoo.java). Направи абстрактен клас Animal с метод String sound(). Наследниците Dog, Cat и Cow връщат Bau, Miau и Muu. Сложи по един обект от всеки в масив и отпечатай звуците с един цикъл."
+    },
+    {
+     "type": "code",
+     "text": "Bau\nMiau\nMuu"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: типът на масива е Animal[]. В цикъла ти стига един ред.\nЗадача 2 (Road.java). Абстрактен клас Vehicle има метод int wheels(). Bike има 2 колела, Car има 4, а Truck в тази задача има 6. В масива има колело, кола, камион и още една кола. Намери общия брой колела."
+    },
+    {
+     "type": "code",
+     "text": "Wheels: 16"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: събирай в променлива, която започва от 0.\nЗадача 3 (Cafe.java). Клас Drink, който не е абстрактен, има име drink и цена 2. Coffee наследява Drink и струва с 1 повече от родителя си. Latte наследява Coffee и струва с 2 повече от родителя си. Напиши статичен метод int sum(Drink[] list), който връща общата цена."
+    },
+    {
+     "type": "code",
+     "text": "drink 2\ncoffee 3\nlatte 5\nTotal: 10"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: и в Coffee, и в Latte ползвай super.cost(). Не пиши числата 3 и 5 в кода."
+    }
+   ]
+  },
+  {
+   "title": "Решения: животни, колела и напитки",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "public class Zoo {\n    public static void main(String[] args) {\n        Animal[] animals = { new Dog(), new Cat(), new Cow() };\n        for (Animal a : animals) {\n            System.out.println(a.sound());\n        }\n    }\n}\nabstract class Animal { abstract String sound(); }\nclass Dog extends Animal {\n    @Override String sound() { return \"Bau\"; }\n}\nclass Cat extends Animal {\n    @Override String sound() { return \"Miau\"; }\n}\nclass Cow extends Animal {\n    @Override String sound() { return \"Muu\"; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: цикълът вика един и същ метод sound(), а всеки обект отговаря по своя начин. Ново животно означава нов клас и нов елемент в масива. Цикълът не се пипа."
+    },
+    {
+     "type": "code",
+     "text": "public class Road {\n    public static void main(String[] args) {\n        Vehicle[] list = { new Bike(), new Car(), new Truck(), new Car() };\n        int total = 0;\n        for (Vehicle v : list) {\n            total += v.wheels();\n        }\n        System.out.println(\"Wheels: \" + total);\n    }\n}\nabstract class Vehicle { abstract int wheels(); }\nclass Bike extends Vehicle {\n    @Override int wheels() { return 2; }\n}\nclass Car extends Vehicle {\n    @Override int wheels() { return 4; }\n}\nclass Truck extends Vehicle {\n    @Override int wheels() { return 6; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: сборът е 2 + 4 + 6 + 4 = 16. Двете коли са два отделни обекта от един и същ клас."
+    },
+    {
+     "type": "code",
+     "text": "public class Cafe {\n    public static void main(String[] args) {\n        Drink[] list = { new Drink(), new Coffee(), new Latte() };\n        for (Drink d : list) System.out.println(d.name() + \" \" + d.cost());\n        System.out.println(\"Total: \" + sum(list));\n    }\n    static int sum(Drink[] list) {\n        int s = 0;\n        for (Drink d : list) s += d.cost();\n        return s;\n    }\n}\nclass Drink {\n    String name() { return \"drink\"; }\n    int cost() { return 2; }\n}\nclass Coffee extends Drink {\n    @Override String name() { return \"coffee\"; }\n    @Override int cost() { return super.cost() + 1; }\n}\nclass Latte extends Coffee {\n    @Override String name() { return \"latte\"; }\n    @Override int cost() { return super.cost() + 2; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Latte вика cost() на Coffee, а той вика cost() на Drink. Получава се 2 + 1 + 2 = 5. Опит: смени 2 в Drink на 4. Сборът става 4 + 5 + 7 = 16."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: пратки, битка и шах",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4 (Post.java). Абстрактен клас Parcel има методи String label() и int price(). Писмото (Letter) струва 2. Кутията (Box) пази тегло kg и струва kg * 3. Направи писмо, кутия от 4 кг и кутия от 2 кг. Намери най-скъпата пратка."
+    },
+    {
+     "type": "code",
+     "text": "Most expensive: box 4kg 12"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: започни с Parcel best = list[0]; и сменяй best, когато намериш по-висока цена.\nЗадача 5 (Battle.java). Чудовище има 100 точки живот. Героите са наследници на Hero с метод int attack(). Warrior винаги нанася 15. Mage има 20 мана. Докато маната е поне 10, нанася 25 и харчи 10 мана. След това нанася 5. Във всеки рунд атакуват и двамата. Рундовете продължават, докато животът е над 0. Покажи броя рундове и остатъка."
+    },
+    {
+     "type": "code",
+     "text": "Rounds: 3\nHP: 0"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: маната е поле в Mage. То пази стойността си между рундовете. Трябват ти цикъл while и for вътре в него.\nЗадача 6 (Chess.java). Фигура се мести с dx полета встрани и dy полета напред. Абстрактен клас Piece има name() и boolean canMove(int dx, int dy). Топът (Rook) се мести по права, офицерът (Bishop) по диагонал, царицата (Queen) и по двата начина, а конят (Knight) с 2 и 1. Приеми, че дъската е празна. Провери ходовете (3,3), (0,5) и (2,1)."
+    },
+    {
+     "type": "code",
+     "text": "3,3: Bishop Queen\n0,5: Rook Queen\n2,1: Knight"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Math.abs(x) дава числото без знак. Права означава, че dx или dy е 0. Диагонал означава, че двете имат еднаква големина. При коня произведението им без знак е 2."
+    }
+   ]
+  },
+  {
+   "title": "Решения: пратки, битка и шах",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "public class Post {\n    public static void main(String[] args) {\n        Parcel[] list = { new Letter(), new Box(4), new Box(2) };\n        Parcel best = list[0];\n        for (Parcel p : list) {\n            if (p.price() > best.price()) best = p;\n        }\n        System.out.println(\"Most expensive: \" + best.label() + \" \" + best.price());\n    }\n}\nabstract class Parcel { abstract String label(); abstract int price(); }\nclass Letter extends Parcel {\n    @Override String label() { return \"letter\"; }\n    @Override int price() { return 2; }\n}\nclass Box extends Parcel {\n    int kg;\n    Box(int kg) { this.kg = kg; }\n    @Override String label() { return \"box \" + kg + \"kg\"; }\n    @Override int price() { return kg * 3; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: best е от тип Parcel, затова може да сочи и писмо, и кутия. Накрая сочи кутията от 4 кг."
+    },
+    {
+     "type": "code",
+     "text": "public class Battle {\n    public static void main(String[] args) {\n        Hero[] team = { new Warrior(), new Mage() };\n        int hp = 100;\n        int rounds = 0;\n        while (hp > 0) {\n            rounds++;\n            for (Hero h : team) hp -= h.attack();\n        }\n        System.out.println(\"Rounds: \" + rounds);\n        System.out.println(\"HP: \" + hp);\n    }\n}\nabstract class Hero { abstract int attack(); }\nclass Warrior extends Hero {\n    @Override int attack() { return 15; }\n}\nclass Mage extends Hero {\n    int mana = 20;\n    @Override int attack() {\n        if (mana >= 10) { mana -= 10; return 25; }\n        return 5;\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: след първия рунд животът е 60, след втория е 20, след третия е 0. В третия рунд маната е свършила и магьосникът нанася 5."
+    },
+    {
+     "type": "code",
+     "text": "public class Chess {\n    public static void main(String[] args) {\n        Piece[] all = { new Rook(), new Bishop(), new Queen(), new Knight() };\n        check(all, 3, 3);\n        check(all, 0, 5);\n        check(all, 2, 1);\n    }\n    static void check(Piece[] all, int dx, int dy) {\n        System.out.print(dx + \",\" + dy + \":\");\n        for (Piece p : all) {\n            if (p.canMove(dx, dy)) System.out.print(\" \" + p.name());\n        }\n        System.out.println();\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "abstract class Piece { abstract String name(); abstract boolean canMove(int dx, int dy); }\nclass Rook extends Piece {\n    @Override String name() { return \"Rook\"; }\n    @Override boolean canMove(int dx, int dy) { return dx == 0 || dy == 0; }\n}\nclass Bishop extends Piece {\n    @Override String name() { return \"Bishop\"; }\n    @Override boolean canMove(int dx, int dy) { return Math.abs(dx) == Math.abs(dy); }\n}\nclass Queen extends Piece {\n    @Override String name() { return \"Queen\"; }\n    @Override boolean canMove(int dx, int dy) {\n        return new Rook().canMove(dx, dy) || new Bishop().canMove(dx, dy);\n    }\n}\nclass Knight extends Piece {\n    @Override String name() { return \"Knight\"; }\n    @Override boolean canMove(int dx, int dy) { return Math.abs(dx * dy) == 2; }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: двата блока са в един файл Chess.java. Царицата не повтаря правилата, а пита топа и офицера. Методът check работи с всяка фигура, която наследява Piece."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: наследяване и полиморфизъм",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори първо наум или на лист, после отвори отговора. Ако въпрос те затрудни, върни се към задачата, в която се среща, и смени нещо в кода, за да видиш какво става."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В Cafe променливата d е от тип Drink и сочи Latte. Какво връща d.cost()?",
+       "a": "5. Изпълнява се cost() на Latte, защото обектът е Latte."
+      },
+      {
+       "q": "Защо new Drink() е позволено, а new Animal() не е?",
+       "a": "Drink е обикновен клас. Animal е abstract и от него не се създават обекти."
+      },
+      {
+       "q": "Какво прави super.cost() в Coffee?",
+       "a": "Изпълнява cost() на родителя Drink и връща 2. Coffee добавя към него 1."
+      },
+      {
+       "q": "Може ли Box да се сложи в масив Parcel[]?",
+       "a": "Да. Box наследява Parcel, тоест всяка кутия е пратка."
+      },
+      {
+       "q": "Parcel p = new Box(4); Може ли да напишеш p.kg?",
+       "a": "Не. Компилаторът гледа типа на променливата, а Parcel няма поле kg. Съобщението е cannot find symbol."
+      },
+      {
+       "q": "Какво пази @Override?",
+       "a": "Проверява дали методът наистина заменя метод от родител. При грешно име или грешни параметри компилацията спира."
+      },
+      {
+       "q": "Добавяш нова фигура в Chess. Кое трябва да промениш?",
+       "a": "Пишеш нов клас наследник на Piece и добавяш обект в масива. Методът check остава същият."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи файл Library.java. Абстрактен клас Item има поле String title, конструктор и абстрактен метод int fine(int days). Book дължи 1 евро на ден закъснение. Movie дължи 2 евро на ден, но най-много 10. Направи книга Hobbit и филм Matrix в масив. За 7 дни отпечатай глобата на всеки и общата сума. Очакваният изход е: Hobbit 7, Matrix 10, Total: 17, всяко на отделен ред."
+}

@@ -1,0 +1,212 @@
+{
+ "id": "programming-241-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: раница, билети и касова бележка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тук има шест задачи, от лесна към трудна. За всяка направи отделен файл: Zad1.java, Zad2.java и така нататък. Името на класа трябва да съвпада с името на файла.\nНай-горе пиши import java.util.*; и пускай с javac, после с java. Първо опитай самостоятелно. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Раницата за клуба\nНаправи списък с тетрадка, химикал и бутилка, в този ред. Махни химикала. Сложи ключ на първо място. Отпечатай списъка, броя на нещата и дали в него има химикал."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: remove приема самия елемент. add(0, ...) вмъква в началото. contains връща true или false."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Повторени билети\nНа входа са сканирани билети с номера 12, 7, 12, 30, 7, 12. При всяко повторно сканиране отпечатай „Повторен билет:“ и номера. Накрая отпечатай колко различни билета има."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: add при Set връща false, когато елементът вече е вътре."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Касова бележка\nЦените в евро са: хляб 2, сирене 6, сок 3. В кошницата има сок, хляб, сок, торта. Събери сумата. За продукт без цена отпечатай „Няма:“ и името му, без да спираш програмата."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: пази цените в Map<String, Integer>. Провери с containsKey, преди да вземеш цената."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Преди да пуснеш всяка програма, запиши на лист какво очакваш да излезе. Ако екранът покаже друго, потърси реда, на който очакването и програмата се разминават."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3 с обяснение",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\npublic class Zad1 {\n    public static void main(String[] args) {\n        List<String> bag = new ArrayList<>();\n        bag.add(\"тетрадка\");\n        bag.add(\"химикал\");\n        bag.add(\"бутилка\");\n        bag.remove(\"химикал\");\n        bag.add(0, \"ключ\");\n        System.out.println(bag);\n        System.out.println(\"Брой: \" + bag.size());\n        System.out.println(\"Има ли химикал: \" + bag.contains(\"химикал\"));\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза на три реда: [ключ, тетрадка, бутилка], после Брой: 3, после Има ли химикал: false. Когато вмъкваш на позиция 0, останалите елементи се изместват с едно място надясно."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\npublic class Zad2 {\n    public static void main(String[] args) {\n        int[] scans = {12, 7, 12, 30, 7, 12};\n        Set<Integer> seen = new HashSet<>();\n        for (int ticket : scans) {\n            if (!seen.add(ticket)) {\n                System.out.println(\"Повторен билет: \" + ticket);\n            }\n        }\n        System.out.println(\"Различни билети: \" + seen.size());\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излизат редове за повторен билет 12, после 7, после пак 12. Последният ред е Различни билети: 3. Един ред прави две неща: опитва да добави и ти казва дали е успяло."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\npublic class Zad3 {\n    public static void main(String[] args) {\n        Map<String, Integer> prices = new HashMap<>();\n        prices.put(\"хляб\", 2);\n        prices.put(\"сирене\", 6);\n        prices.put(\"сок\", 3);\n        String[] cart = {\"сок\", \"хляб\", \"сок\", \"торта\"};\n        int total = 0;\n        for (String item : cart) {\n            if (prices.containsKey(item)) total += prices.get(item);\n            else System.out.println(\"Няма: \" + item);\n        }\n        System.out.println(\"Сума: \" + total);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза Няма: торта, после Сума: 8. Сокът се брои два пъти, защото кошницата е масив и пази повторенията.\nОпит: махни проверката и остави само total += prices.get(item). При тортата get връща null. Java не може да го превърне в int и спира с NullPointerException."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: рекорди, два турнира и такси",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Личен рекорд\nИграчите и точките им са в два масива с еднаква дължина: имената са Ели, Тони, Ели, Рая, Тони, а точките са 40, 55, 70, 65, 50. За всеки играч запази само най-добрия му резултат. После намери кой води и с колко точки."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка 1: merge приема ключ, нова стойност и правило как да ги съедини. Тук правилото е Math::max, което връща по-голямото от две числа.",
+      "Подсказка 2: за водача обходи entrySet и помни най-голямото намерено досега."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Кой е играл и в двата дни\nВ първия турнир участват Ани, Боби, Вики и Гошо. Във втория участват Вики, Дани и Ани. Отпечатай кои са и в двата, и кои са само в първия. Имената да са по азбучен ред."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: retainAll оставя в множеството само елементите, които ги има и в другото. removeAll маха тези, които ги има в другото. И двата метода променят множеството, затова работи върху копие."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Такси в клуба\nИма два вида такси: наем на лаптоп (2 евро на час) и курс (15 евро). Направи интерфейс Fee с методи owner() и amount(). Направи класове Rental и Course, които го изпълняват.\nНели наема лаптоп за 3 часа. Иво се записва за курс и наема лаптоп за 2 часа. Отпечатай колко дължи всеки, по азбучен ред на имената."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: всички такси могат да стоят в един List<Fee>. Сумите по имена събирай в Map с merge и Integer::sum."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6 с обяснение",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\npublic class Zad4 {\n    public static void main(String[] args) {\n        String[] names = {\"Ели\", \"Тони\", \"Ели\", \"Рая\", \"Тони\"};\n        int[] points = {40, 55, 70, 65, 50};\n        Map<String, Integer> best = new HashMap<>();\n        for (int i = 0; i < names.length; i++) {\n            best.merge(names[i], points[i], Math::max);\n        }\n        String leader = \"\";\n        int top = -1;\n        for (var e : best.entrySet()) {\n            if (e.getValue() > top) {\n                top = e.getValue();\n                leader = e.getKey();\n            }\n        }\n        System.out.println(leader + \": \" + top);\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза Ели: 70. Ако името го няма, merge записва точките. Ако го има, оставя по-голямото от старото и новото. Тук top започва от -1, защото точките не са отрицателни."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\npublic class Zad5 {\n    static List<String> sorted(Set<String> set) {\n        List<String> list = new ArrayList<>(set);\n        Collections.sort(list);\n        return list;\n    }\n    public static void main(String[] args) {\n        Set<String> first = new HashSet<>(List.of(\"Ани\", \"Боби\", \"Вики\", \"Гошо\"));\n        Set<String> second = new HashSet<>(List.of(\"Вики\", \"Дани\", \"Ани\"));\n        Set<String> both = new HashSet<>(first);\n        both.retainAll(second);\n        Set<String> onlyFirst = new HashSet<>(first);\n        onlyFirst.removeAll(second);\n        System.out.println(\"И в двата: \" + sorted(both));\n        System.out.println(\"Само в първия: \" + sorted(onlyFirst));\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза И в двата: [Ани, Вики] и Само в първия: [Боби, Гошо]. List.of прави готов списък, от който пълним множеството. Методът sorted ни спестява повтаряне на код.\nЗа задача 6 сложи двата блока долу един след друг в един файл Zad6.java."
+    },
+    {
+     "type": "code",
+     "text": "import java.util.*;\n\ninterface Fee {\n    String owner();\n    int amount();\n}\nclass Rental implements Fee {\n    private String name;\n    private int hours;\n    Rental(String name, int hours) { this.name = name; this.hours = hours; }\n    public String owner() { return name; }\n    public int amount() { return hours * 2; }\n}\nclass Course implements Fee {\n    private String name;\n    Course(String name) { this.name = name; }\n    public String owner() { return name; }\n    public int amount() { return 15; }\n}"
+    },
+    {
+     "type": "code",
+     "text": "public class Zad6 {\n    public static void main(String[] args) {\n        List<Fee> fees = new ArrayList<>();\n        fees.add(new Rental(\"Нели\", 3));\n        fees.add(new Course(\"Иво\"));\n        fees.add(new Rental(\"Иво\", 2));\n        Map<String, Integer> sums = new HashMap<>();\n        for (Fee f : fees) sums.merge(f.owner(), f.amount(), Integer::sum);\n        List<String> names = new ArrayList<>(sums.keySet());\n        Collections.sort(names);\n        for (String n : names) System.out.println(n + \": \" + sums.get(n) + \" евро\");\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Излиза Иво: 19 евро и Нели: 6 евро. Цикълът не пита какъв е видът на таксата. Всеки обект сам смята своята сума. Това е полиморфизъм чрез интерфейс."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: избери правилната колекция",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Преди да пишеш код, задай си три въпроса. Важен ли е редът на добавяне? Може ли да има повторения? Търся ли нещо по име или друг ключ?\nОтговорете наум, после отвори отговорите."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "Коя колекция?",
+     "items": [
+      {
+       "title": "List",
+       "text": "редът и повторенията са важни"
+      },
+      {
+       "title": "Set",
+       "text": "всеки елемент само веднъж"
+      },
+      {
+       "title": "Map",
+       "text": "стойност по ключ"
+      },
+      {
+       "title": "Map със списъци",
+       "text": "много стойности под един ключ"
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Пазиш реда, в който хората се редят на опашка. Какво ползваш?",
+       "a": "List, например ArrayList. Той пази реда на добавяне и позволява повторения."
+      },
+      {
+       "q": "Какво връща add при HashSet, ако елементът вече е вътре?",
+       "a": "Връща false и множеството не се променя."
+      },
+      {
+       "q": "Какво става с put, когато ключът вече съществува?",
+       "a": "Старата стойност се заменя с новата. Ключът остава един."
+      },
+      {
+       "q": "Какво прави merge(\"сок\", 1, Integer::sum) при празна карта и при второ извикване?",
+       "a": "Първия път записва 1 под „сок“. Втория път събира старата и новата стойност и записва 2."
+      },
+      {
+       "q": "Защо в задача 5 копираме first, преди да извикаме retainAll?",
+       "a": "retainAll променя множеството, върху което е извикан. Без копие щяхме да загубим част от първия списък с участници, а той ни трябва пак."
+      },
+      {
+       "q": "Може ли да разчиташ на реда при обхождане на HashMap?",
+       "a": "Не. Ако редът е важен за изхода, копирай ключовете в списък и го сортирай с Collections.sort."
+      },
+      {
+       "q": "Колко е size на Map, в която си сложил стойности два пъти под един и същ ключ?",
+       "a": "Едно. size брои двойките ключ и стойност, а ключът е само един."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Клубна библиотека: дадени са записи {\"Ели:Java\", \"Тони:Docker\", \"Ели:Git\", \"Рая:Java\", \"Ели:Java\"} във вида „име:книга“. Направи Map<String, Set<String>> с книгите, взети от всеки човек, и отпечатай имената по азбучен ред с броя на различните книги. После отпечатай колко различни книги са взети общо. Очакван изход: Ели: 2, Рая: 1, Тони: 1 (на отделни редове) и накрая Общо книги: 3."
+}

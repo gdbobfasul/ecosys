@@ -302,6 +302,41 @@
     {
      "type": "text",
      "text": "В този пример конзолата ще изпише 'Step 1', но клиентът никога няма да получи отговор. За да се избегне това, винаги проверявай дали всяка middleware функция, която не завършва цикъла, извиква next(). Ако искаш да прекратиш процеса, изпрати отговор или извикай next('route') (ако е дефинирано за маршрут)."
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\napp.use((req, res, next) => {\n  console.log('Глобален старт');\n  next();\n});\n\napp.get('/status', (req, res) => {\n  res.send('OK');\n});\n\nconst checkAdmin = (req, res, next) => {\n  if (req.get('x-key') === 'secret') {\n    next();\n  } else {\n    res.sendStatus(403);\n  }\n};\n\napp.get('/admin', checkAdmin, (req, res) => {\n  res.send('Admin OK');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "curl http://localhost:3000/status\nOK\n\ncurl http://localhost:3000/admin\n403 Forbidden\n\ncurl -H \"x-key: secret\" http://localhost:3000/admin\nAdmin OK",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\napp.use((req, res, next) => {\n  const start = Date.now();\n  res.on('finish', () => {\n    console.log(req.method, req.url, Date.now() - start + 'ms');\n  });\n  next();\n});\n\napp.get('/', (req, res) => {\n  res.send('Home');\n});\n\napp.get('/about', (req, res) => {\n  res.send('About');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо локалното middleware за /admin не се изпълнява при заявка към /status?",
+       "a": "Защото то е дефинирано като аргумент само на app.get('/admin', ...). Express го прилага само когато пътят и методът съвпадат точно с дефиницията. Глобалното middleware от app.use() се изпълнява за всички, но локалното е ограничено до конкретния маршрут."
+      }
+     ],
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо middleware-то за логване трябва да е дефинирано преди маршрутите?",
+       "a": "Защото Express изпълнява функциите в реда на дефиниране. Ако middleware-то е след маршрута, контролът вече е преминал към обработчика и middleware-то няма да се изпълни за тази заявка."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -355,6 +390,21 @@
      "text": "Този метод е стандартен в много Node.js приложения. Той ти дава ясна картина за производителността. Ако забележиш, че някои заявки отнемат много повече време от други, можеш да започнеш да оптимизираш точно тези части.\n\nНека проверим разбирането ти с няколко въпроса."
     },
     {
+     "type": "text",
+     "text": "Сега нека направим малък опит. Променяй кода така, че да добавиш console.log('Start') в началото на middleware функцията и console.log('End') в края на слушателя за събитието 'finish'. Пусни сървъра и изпрати заявка. В конзолата ще видиш: Start, после End. Разликата между тези две изписвания е времето за обработка. Ако добавиш закъснение в маршрута с setTimeout, времето ще се увеличи. Това показва, че измерването е точно и отразява реалната продължителност на заявката.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\napp.use((req, res, next) => {\n  const t = Date.now();\n  res.on(\"finish\", () => {\n    const duration = Date.now() - t;\n    console.log(req.method, req.url, res.statusCode, duration + \"ms\");\n  });\n  next();\n});\n\napp.get('/', (req, res) => {\n  res.send('Home');\n});\n\napp.get('/about', (req, res) => {\n  res.send('About');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "GET / 200 12ms\nGET /about 200 8ms",
+     "more": 2
+    },
+    {
      "type": "check",
      "items": [
       {
@@ -370,6 +420,16 @@
        "a": "Ще излезе: [МЕТОД] [URL] [СТАТУС] 50ms. Разликата е 1000050 - 1000000 = 50 милисекунди."
       }
      ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще се случи, ако добавиш setTimeout(() => res.send('Slow'), 1000) в маршрута /slow?",
+       "a": "Времето за обработка ще бъде около 1000ms или повече. Middleware-то ще изчисли разликата между началото и края на заявката, включително закъснението. Това показва, че измерването отразява реалната продължителност, включително всякакви закъснения в обработката."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -421,6 +481,26 @@
        "text": "handler2 се изпълнява директно, връща JSON отговор."
       }
      ]
+    },
+    {
+     "type": "text",
+     "text": "Второ: curl -X POST http://localhost:3000/login -H \"x-auth: wrong\". В конзолата пак ще видиш реда с времето. Но този път, след като logTime извика next(), контролът отива към checkAuth. Тя вижда, че ключът е 'wrong', а не 'secret'. Изпраща отговор 401. Следващият обработчик (той, който връща 'Вход успешен') не се изпълнява.\n\nТретото: curl -X POST http://localhost:3000/login -H \"x-auth: secret\". Сега checkAuth преминава успешно и извиква next(). Контролът отива към крайния обработчик. Получаваш 'Вход успешен'.\n\nТова показва, че middleware-то за конкретни маршрути ти дава контрол върху това кои заявки преминават през определена логика. Ако бях използвал app.use(checkAuth), то и GET /users би трябвало да има заглавен ред x-auth, което не е необходимо за четене на списък.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\n// Глобално middleware\napp.use((req, res, next) => {\n  console.log('Global start');\n  next();\n});\n\n// Локално middleware за конкретен маршрут\nfunction logSpecific(req, res, next) {\n  console.log('Local log');\n  // ГРЕШКА: забравено next()\n}\n\napp.get('/test', logSpecific, (req, res) => {\n  res.send('OK');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо next('route') не работи както очакваш в app.use()?",
+       "a": "Защото next('route') търси следващия дефиниран маршрут за същия URL и HTTP метод. В app.use() нямаш дефиниран маршрут с метод, а само глобален стек. Ако няма следващ маршрут за същия път, заявката може да падне в 404 или да остане висяща."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -468,6 +548,41 @@
     {
      "type": "text",
      "text": "Този метод е прост, но не е сигурен за производство, защото ключът се изпраща в заглавния ред и може да се види в логовете. За по-сигурна автентикация се използват токени или сесии, но принципът на middleware остава същият: проверка преди обработка."
+    },
+    {
+     "type": "text",
+     "text": "Често се бърка мисленето, че app.use('/api') ще работи само за /api, а не за /api/users. Това не е така. app.use('/api') ще работи за /api, /api/users, /api/orders и т.н. Ако искаш да работи само за точния път /api, трябва да използваш app.get('/api', ...). Но за middleware, app.use('/api') е стандартният начин да приложиш логика за цялата група маршрути, които започват с /api.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\napp.use('/api', (req, res, next) => {\n  console.log('API request:', req.url);\n  next();\n});\n\napp.get('/api/users', (req, res) => {\n  res.send('Users');\n});\n\napp.get('/home', (req, res) => {\n  res.send('Home');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "curl http://localhost:3000/api/users\nAPI request: /users\n\n\ncurl http://localhost:3000/home\n(няма изход от middleware)",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Често срещана грешка е да използваш req.headers['x-key'] вместо req.get('x-key'). В JavaScript обектите са чувствителни към регистъра (case-sensitive). Ако клиентът изпрати заглавен ред X-Key, а в кода търсиш x-key, стойността ще бъде undefined. Това води до провалена проверка и отговор 403, въпреки че ключът е верен. Методът req.get() нормализира имената на заглавните редове и ги прави нечувствителни към регистъра, което е по-надяждливо.\n\nВтората типична грешка е забравянето на next() в успешния клон на проверката. Ако напишеш if (key === secret) { console.log('OK'); } и не извикаш next(), заявката ще остане висяща. Клиентът ще чака отговор, който никога няма да дойде. Винаги проверявай дали всяка middleware функция завършва с next() или с изпращане на отговор (res.sendStatus, res.json и др.).\n\nНаправи този опит: промени кода на onlyAdmin така, че да използва req.headers['x-key']. Пусни сървъра и изпрати заявка с curl -X DELETE http://localhost:3000/books/5 -H \"X-Key: super-secret-123\". Ще получиш 403, защото req.headers['x-key'] е undefined. Сега смени на req.get('x-key') и пусни пак. Сега ще получиш 200. Това показва защо req.get() е предпочитаният метод за достъп до заглавни редове.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const onlyAdmin = (req, res, next) => {\n  const key = req.get(\"x-key\"); // Правилно: нечувствително към регистъра\n  if (key === process.env.ADMIN_KEY) {\n    next();\n  } else {\n    res.sendStatus(403);\n  }\n};",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще се случи, ако регистрирам middleware с app.use('/api') и изпратя заявка към /api/users?",
+       "a": "Middleware-то ще се изпълни. app.use('/api') засяга всички заявки, чиито пътища започват с /api, включително /api/users. В конзолата ще видиш лога от middleware-то."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -485,6 +600,31 @@
     {
      "type": "text",
      "text": "Друга грешка е използването на console.log вместо res.sendStatus. Ако изпишеш съобщение в конзолата, но не изпратиш отговор, клиентът пак ще чака. Трябва винаги да завършваш middleware-то или с next(), или с изпращане на отговор (res.send, res.json, res.sendStatus и др.).\n\nСъщо така, внимавай с поредността. Ако имаш няколко middleware, те се изпълняват в реда, в който са дефинирани. Ако firstMiddleware изпрати отговор, secondMiddleware няма да се изпълни. Това е полезно, ако искаш да спреш заявката рано, но може да доведе до объркване, ако не го очаквашаш."
+    },
+    {
+     "type": "text",
+     "text": "За да го поправиш, трябва да преместиш middleware-то директно в дефиницията на маршрута. Вместо app.use(onlyAdmin), пишеш app.get('/about', onlyAdmin, handler). Сега проверката се случва само когато URL-ът е /about. Ако изпратиш GET /, Express намира първия маршрут, който няма middleware, и директно изпраща отговора. Ако изпратиш GET /about, Express намира втория маршрут, изпълнява onlyAdmin, и ако ключът е верен, продължава към обработчика.\n\nТова разграничение е критично. app.use() е за глобални правила, които важат за всичко. app.get(path, middleware) е за локални правила, които важат само за този конкретен път и метод. Ако смесваш двете, рискуваш да блокираш достъп до общи ресурси или да оставиш чувствителни маршрути отворени, защото middleware-то не е дефинирано там, където е нужно.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\nconst onlyAdmin = (req, res, next) => {\n  if (req.get('x-key') === 'admin-123') {\n    next();\n  } else {\n    res.sendStatus(403);\n  }\n};\n\n// Глобален маршрут без защита\napp.get('/', (req, res) => {\n  res.send('Добре дошли');\n});\n\n// Локален маршрут с защита\napp.get('/about', onlyAdmin, (req, res) => {\n  res.send('Това е за администратори');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Сега тествай с curl. Първо: curl http://localhost:3000/. В конзолата няма да видиш грешка, а в браузъра или изхода на curl ще прочетеш 'Добре дошли'. Това е правилно, защото / не минава през onlyAdmin.\n\nВторо: curl http://localhost:3000/about -H \"x-key: admin-123\". Сега req.get('x-key') връща 'admin-123'. Сравнението е true. Извиква се next(). Контролът отива към следващата функция в app.get('/about', ...), която изпраща 'Това е за администратори'.\n\nАко беше използвал app.use(onlyAdmin) в началото, първата заявка (GET /) би завършила с 403. Това показва, че местоположението на middleware-то в кода определя неговия обхват. Не е достатъчно просто да го дефинираш; трябва да го приложиш там, където логиката е нужна.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо app.use(onlyAdmin) не е подходящо, ако искаш да защитиш само един маршрут?",
+       "a": "Защото app.use() регистрира middleware за всички последващи заявки в приложението. Ако го поставиш в началото, то ще се изпълни и за маршрути, които не трябва да са защитени, като това би довело до неочаквани 403 грешки за общи страници."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -514,6 +654,26 @@
     {
      "type": "text",
      "text": "Друга често срещана грешка е опитът да се използва next('route') вътре във функция от масив, който е приложен чрез app.use(). next('route') работи само в контекста на конкретен маршрут, дефиниран с app.get, app.post и подобни. Ако имаш app.use(logStuff), и някоя функция в logStuff извика next('route'), Express може да даде грешка или да се държи неочаквано. next('route') е специален механизъм за пропускане на останалите функции в текущия стек на конкретния маршрут. В общия стек на приложението (app.use) той няма смисъл."
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\nfunction logStep1(req, res, next) {\n  console.log('Step 1');\n  next();\n}\n\nfunction logStep2(req, res, next) {\n  console.log('Step 2');\n  next();\n}\n\nconst group = [logStep1, logStep2];\n\napp.get('/test', group, (req, res) => {\n  res.send('Done');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Пусни сървъра и изпрати заявка: curl http://localhost:3000/test. В конзолата ще видиш първо 'Step 1', после 'Step 2' и накрая в браузъра или curl отговора 'Done'. Това е нормалното поведение. Сега промени кода така, че в logStep1 да извикаш next('route') вместо next(). Пусни пак сървъра и изпрати същата заявка. В конзолата ще видиш само 'Step 1'. 'Step 2' няма да се изпише. Отговорът 'Done' също няма да се изпрати, защото няма дефиниран втори маршрут за GET /test. Заявката ще остане висяща или ще върне 404, ако Express не намери следващ обработчик. Това показва, че next('route') в масив, приложен към единичен маршрут, не работи както обикновеното next().\n\nАко искаш да прескочиш стъпка в масива, по-добре е да дефинираш отделни маршрути или да използваш условна логика в самата функция, като изпратиш отговор директно. Например, ако в logStep1 решиш, че заявката е невалидна, изпрати res.status(400).send('Bad Request') и не извиквай next(). Тогава logStep2 няма да се изпълни, защото веригата е прекратена. Това е по-ясен и по-предвидим подход от използването на next('route') в глобални или групирани middleware.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо next('route') не работи очаквано, когато се използва във функция от масив, регистриран чрез app.use()?",
+       "a": "Защото app.use() създава глобален стек за даден път, а next('route') търси следващия маршрут, дефиниран с конкретен HTTP метод (като app.get) за същия URL. Ако няма такъв маршрут, заявката може да падне в 404 или да остане висяща, тъй като Express не може да намери следваща стъпка в рамките на маршрутите."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -553,6 +713,36 @@
        "text": "Изпълнява се. Изпраща 'Special user info'."
       }
      ]
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\napp.get('/user/:id', (req, res, next) => {\n  if (req.params.id === '0') {\n    next('route');\n  } else {\n    next();\n  }\n}, (req, res) => {\n  res.send('Standard user info');\n});\n\napp.get('/user/:id', (req, res) => {\n  res.send('Special user info');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Друга грешка е да забравиш, че next('route') променя потока между дефинирани маршрути, а не в рамките на един. Ако имаш само един маршрут за дадения път, next('route') няма къде да отиде. В такъв случай заявката ще падне в 404, защото Express не намира следващ маршрут за същия URL и метод. Затова винаги проверявай дали имаш дефинирани два или повече маршрута за същия път и метод, преди да използваш next('route').",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\n// Първи маршрут: проверка на наличност\napp.get('/product/:id', (req, res, next) => {\n  const id = parseInt(req.params.id);\n  if (id === 1) {\n    // Продукт 1 е наличен, продължаваме в същия стек\n    next();\n  } else {\n    // Продукт не е наличен, пропускаме към следващия маршрут\n    next('route');\n  }\n}, (req, res) => {\n  // Тази функция се изпълнява САМО ако next('route') НЕ е извикан\n  res.send('Product details for available item');\n});\n\n// Втори маршрут: специално съобщение за недостъпни продукти\napp.get('/product/:id', (req, res) => {\n  res.send('Product not available, check stock');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Сега тествай с две заявки. Първо: curl http://localhost:3000/product/1. В конзолата няма да видиш нищо специално, но в отговора ще получиш 'Product details for available item'. Това е защото id е 1, условието е вярно, извиква се next(), и втората функция в първия стек се изпълнява.\n\nВторо: curl http://localhost:3000/product/2. Тук id е 2, условието е грешно, извиква се next('route'). Първият стек се пропуска напълно. Express отива директно към втория маршрут за /product/:id. Отговорът е 'Product not available, check stock'. Това показва, че next('route') действа като прескачане между дефинирани маршрути, а не между функции в един и същ стек.",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво ще се случи, ако използваш next('route') в middleware, регистрирано с app.use(), и няма следващ маршрут за същия път?",
+       "a": "Заявката ще падне в 404 Not Found, защото Express не намира следващ маршрут за същия URL и HTTP метод. next('route') работи само между дефинирани маршрути, а не в глобалния стек на app.use()."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -578,6 +768,31 @@
     {
      "type": "code",
      "text": "app.get('/user', (req, res, next) => {\n  if (req.query.skip) {\n    next('route'); // Пропуска към следващия /user\n  } else {\n    next();\n  }\n});\n\napp.get('/user', (req, res) => {\n  res.send('Second handler');\n});"
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\n// ГРЕШКА: next('route') в app.use()\napp.use('/user', (req, res, next) => {\n  console.log('В app.use middleware');\n  next('route'); // Търси следващия маршрут за /user\n});\n\n// Този маршрут ще бъде намерен\napp.get('/user', (req, res) => {\n  res.send('Намерен през next(route)');\n});\n\n// Ако няма такъв маршрут, заявката може да падне в 404\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Сега промени кода. Премахни app.get('/user', ...) и остави само app.use('/user', ...). Пусни пак сървъра и изпрати същата заявка. В конзолата пак ще видиш 'В app.use middleware'. Но клиентът няма да получи отговор или ще получи 404. Защо? Защото next('route') търси следващия маршрут за /user, а такъв вече няма. Express не знае какво да прави и спира.\n\nЗатова, ако искаш да пропуснеш стъпка в глобален middleware, използвай обикновено next() или изпрати отговор. next('route') е само за случаи, когато имаш няколко маршрута за един и същ път и искаш да преминеш директно към следващия.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\n// ГРЕШКА: next() липсва\napp.use((req, res) => {\n  req.startTime = Date.now();\n  console.log('Start logged');\n});\n\napp.get('/', (req, res) => {\n  res.send('Hello');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо middleware функцията, която променя req, трябва да завършва с next()?",
+       "a": "Защото тя не изпраща отговор. Без next(), Express не знае, че текущата стъпка е завършена, и спира изпълнението. Следващите функции във веригата не се задействат, а заявката остава висяща."
+      }
+     ],
+     "more": 2
     }
    ]
   },
@@ -623,6 +838,21 @@
       "Ако express.json() не е регистриран, req.body ще бъде празен при JSON заявки.",
       "express.static() автоматично извиква next(), ако не намери файла, позволявайки на следващите middleware да работят."
      ]
+    },
+    {
+     "type": "text",
+     "text": "Една често срещана грешка при работа с express.json() е да се опиташ да достъпваш req.body, преди middleware-то да е регистрирано или да е изпълнено. Ако имаш маршрут app.post('/data', (req, res) => { console.log(req.body.name); }), но не си добавил app.use(express.json()) преди него, конзолата ще изпише undefined вместо стойността на полето. Това не е грешка, която хвърля изключение и спира сървъра. Тя е тиха. Сървърът работи, но логиката ти не вижда данните. За да го поправиш, увери се, че редът app.use(express.json()) е написан в кода преди дефиницията на маршрута, който очаква JSON. Ако го поставиш след маршрута, за тази конкретна заявка парсирането няма да стане.\n\nДруг проблем възниква, когато изпратиш заявка с грешен Content-Type. Ако изпратиш curl -X POST http://localhost:3000/data -d '{\"name\": \"Иван\"}' без заглавния ред -H \"Content-Type: application/json\", Express ще види, че тялото е текст, а не JSON. В този случай express.json() ще пропусне заявката, защото тя не отговаря на условията за обработка. Резултатът е същият: req.body ще бъде празен или неопределен. Винаги проверявай заглавните редове в клиентската заявка. За API-та, които работят с JSON, това е задължително.\n\nАко искаш да видиш какво точно се случва, добави console.log(req.headers['content-type']) в началото на обработчика. При правилна заявка ще видиш application/json. При грешна – application/x-www-form-urlencoded или нищо. Това ти помага да разбереш дали проблемът е в сървъра или в начина, по който клиентът изпраща данните.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\n// ГРЕШКА: middleware-то е след маршрута\napp.post('/data', (req, res) => {\n  console.log('Body:', req.body);\n  res.send('OK');\n});\n\napp.use(express.json());\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "text",
+     "text": "Пусни този сървър и изпрати заявка: curl -X POST http://localhost:3000/data -H \"Content-Type: application/json\" -d '{\"name\": \"Иван\"}'. В конзолата ще видиш Body: undefined. Това е защото Express е извикал обработчика на маршрута преди да е регистрирал middleware-то за парсиране. Сега сменяй реда. Премахни app.use(express.json()); от края и го постави в началото, преди app.post. Пусни пак сървъра и изпрати същата заявка. Сега в конзолата ще видиш Body: { name: 'Иван' }. Това потвърждава, че поредността на дефиниране е критична за правилната обработка на данните.",
+     "more": 2
     }
    ]
   },
@@ -632,6 +862,16 @@
     {
      "type": "code",
      "text": "app.use((req, res, next) => {\n  const t = Date.now();\n  res.on(\"finish\", () => console.log(req.method, req.url, res.statusCode, Date.now() - t + \"ms\"));\n  next();\n});\nconst onlyAdmin = (req, res, next) =>\n  req.get(\"x-key\") === process.env.ADMIN_KEY ? next() : res.sendStatus(403);\napp.delete(\"/books/:id\", onlyAdmin, removeBook);"
+    },
+    {
+     "type": "text",
+     "text": "Една често срещана грешка при начинаещи е да се опитат да използват next('route') в middleware, регистрирано с app.use(). Това извикване е специфично за контекста на конкретни маршрути (като app.get или app.post). Когато го използваш в глобален стек, създаден чрез app.use(), Express не може да намери „следващия маршрут“ по същия начин, както при дефинирани пътища. Резултатът често е 404 грешка или висяща заявка, защото механизъмът за прескачане не работи както очакваш.\n\nЗа да разбереш разликата, погледни следния пример. Тук имаме две функции, регистрирани с app.use(). Първата проверява дали URL-ът съдържа '/skip'. Ако да, извиква next('route'). Ако не, извиква обикновено next(). Втората функция просто изпраща отговор. Ако изпратиш заявка към /skip, първата функция ще извика next('route'). Тъй като няма дефиниран маршрут app.get('/skip', ...), Express няма къде да отиде и ще върне 404. Ако изпратиш заявка към /normal, първата функция ще извика next(), втората ще се изпълни и ще изпрати отговор.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\n// Глобално middleware с app.use()\napp.use((req, res, next) => {\n  if (req.url.includes('/skip')) {\n    next('route'); // Опит за прескачане в глобален стек\n  } else {\n    next();\n  }\n});\n\napp.use((req, res) => {\n  res.send('Второ middleware');\n});\n\napp.listen(3000);",
+     "more": 2
     }
    ]
   },
@@ -675,6 +915,30 @@
        "text": "Финалната функция изпраща отговор."
       }
      ]
+    },
+    {
+     "type": "text",
+     "text": "За да поправиш това, трябва да преместиш middleware-то директно в дефиницията на маршрута. Вместо app.use(checkKey), пиши app.get('/data', checkKey, handler). Така checkKey става част от стека на конкретния маршрут и next('route') ще работи коректно, ако имаш дефиниран втори маршрут за /data.",
+     "more": 2
+    },
+    {
+     "type": "code",
+     "text": "const express = require('express');\nconst app = express();\n\n// ГРЕШКА: next('route') в app.use()\napp.use((req, res, next) => {\n  if (req.query.skip) {\n    next('route'); // Може да не намери следващия маршрут\n  } else {\n    next();\n  }\n});\n\napp.get('/user', (req, res) => {\n  res.send('First handler');\n});\n\napp.get('/user', (req, res) => {\n  res.send('Second handler');\n});\n\napp.listen(3000);",
+     "more": 2
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Имаш middleware, което изпраща res.status(401).send('Unauthorized') и след това извиква next(). Какво ще се случи със следващия обработчик на маршрута?",
+       "a": "Следващият обработчик ще се изпълни, защото next() е извикан. Той ще опита да изпрати свой отговор, но клиентът вече е получил 401. Това е грешка в дизайна на middleware-то, защото след изпращане на отговор веригата трябва да спре."
+      },
+      {
+       "q": "Ако middleware извика next() и следващият обработчик изпрати отговор, а после има още едно middleware след него, което извиква next(), какъв е крайният резултат?",
+       "a": "Клиентът получава отговора от първия обработчик, който е изпратил данни. Останалите middleware и обработчици се изпълняват, но техните отговори се игнорират от клиента, ако първият отговор вече е изпратен. Това води до ненужно изпълнение на код и възможни грешки, ако последващите функции се опитат да променят състоянието, което вече е изпратено."
+      }
+     ],
+     "more": 2
     }
    ]
   }
