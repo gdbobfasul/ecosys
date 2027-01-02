@@ -1,0 +1,218 @@
+{
+ "id": "programming-269-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: срок, ключове и липсващи данни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ползвай папката redis-lab и същия compose.yaml. За всяка задача направи нов файл, например ex1.py, и го пускай така:"
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d\ndocker compose exec app python ex1.py"
+    },
+    {
+     "type": "text",
+     "text": "Ако контейнерите са правени наново, първо инсталирай библиотеката с docker compose exec app pip install redis. Всеки файл започва с тези редове:"
+    },
+    {
+     "type": "code",
+     "text": "import json\nimport time\nimport redis\n\nr = redis.Redis(host=\"redis\", decode_responses=True)"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Съобщение с кратък живот.\nЗапиши под ключ motd текста Welcome за 10 секунди. Отпечатай стойността и оставащото време. Изчакай 11 секунди и отпечатай стойността пак.\nПодсказка: трябват ти setex, get, ttl и time.sleep."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Температура по градове.\nИмаш речник temps = {\"Sofia\": 3, \"Plovdiv\": 6}, който играе ролята на база. Напиши get_temp(city) с кеш за 20 секунди. Функцията печата HIT или MISS и връща цяло число. Извикай я за Sofia, Sofia и Plovdiv.\nПодсказка: всеки град има свой ключ. От Redis числото се връща като текст."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Книга, която я няма.\nbooks = {\"1\": \"Pod igoto\"} е базата. Напиши find_book(book_id), което брои в db_calls колко пъти е питана базата. Две търсения на несъществуващата книга \"9\" трябва да питат базата само веднъж.\nПодсказка: „няма такава книга“ също е отговор и може да се кешира. json.dumps(None) дава текста null."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Под общите редове:"
+    },
+    {
+     "type": "code",
+     "text": "r.setex(\"motd\", 10, \"Welcome\")\nprint(r.get(\"motd\"))\nprint(r.ttl(\"motd\"))\ntime.sleep(11)\nprint(r.get(\"motd\"))"
+    },
+    {
+     "type": "code",
+     "text": "Welcome\n10\nNone"
+    },
+    {
+     "type": "text",
+     "text": "setex записва стойността и срока с една команда. ttl веднага след това показва 10. След 11 секунди Redis вече е махнал ключа и get връща None.\nРешение 2:"
+    },
+    {
+     "type": "code",
+     "text": "temps = {\"Sofia\": 3, \"Plovdiv\": 6}\n\ndef get_temp(city):\n    key = f\"weather:{city}\"\n    cached = r.get(key)\n    if cached is not None:\n        print(\"HIT\")\n        return int(cached)\n    print(\"MISS\")\n    value = temps[city]\n    r.setex(key, 20, value)\n    return value\n\nr.delete(\"weather:Sofia\", \"weather:Plovdiv\")\nfor city in [\"Sofia\", \"Sofia\", \"Plovdiv\"]:\n    print(city, get_temp(city))"
+    },
+    {
+     "type": "code",
+     "text": "MISS\nSofia 3\nHIT\nSofia 3\nMISS\nPlovdiv 6"
+    },
+    {
+     "type": "text",
+     "text": "delete в началото дава еднакъв изход при всяко пускане. Числото може да се запише направо, но се връща като текст, затова има int.\nРешение 3:"
+    },
+    {
+     "type": "code",
+     "text": "books = {\"1\": \"Pod igoto\"}\ndb_calls = 0\n\ndef find_book(book_id):\n    global db_calls\n    key = f\"book:{book_id}\"\n    cached = r.get(key)\n    if cached is not None:\n        return json.loads(cached)\n    db_calls += 1\n    title = books.get(book_id)\n    r.setex(key, 60, json.dumps(title))\n    return title\n\nr.delete(\"book:9\")\nprint(find_book(\"9\"))\nprint(find_book(\"9\"))\nprint(\"db_calls =\", db_calls)"
+    },
+    {
+     "type": "code",
+     "text": "None\nNone\ndb_calls = 1"
+    },
+    {
+     "type": "text",
+     "text": "books.get връща None за липсваща книга. В Redis отива текстът null. Той не е None, затова второто търсене е HIT, а json.loads го връща като None. global позволява на функцията да променя брояча отвън."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: промяна, много ключове, срив",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Точки на отбор.\nscores = {\"red\": 5} е базата. Напиши get_score(team) с кеш за 60 секунди и add_point(team), което добавя точка. Отпечатай точките, добави една и отпечатай пак. Трябва да излезе 5, после 6.\nПодсказка: след промяната кешът на този отбор вече не е верен."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Изчистване на всички страници.\nНовините са кеширани по страници: news:page:1, news:page:2 и news:page:3. Има и ключ weather:test. Напиши clear_news(), която трие само страниците с новини и връща колко е изтрила.\nПодсказка: r.scan_iter(\"news:page:*\") обхожда ключовете, които отговарят на шаблона. Звездичката значи „каквото и да е“."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Магазинът работи и без Redis.\nНапиши get_menu(), която взима [\"tea\", \"coffee\"] през кеш за 30 секунди. Ако Redis не отговаря, програмата не бива да спира. Тя печата предупреждение и взима менюто от базата.\nПодсказка: сложи try и except redis.exceptions.RedisError около командите към Redis. За проверка спри услугата с docker compose stop redis."
+    },
+    {
+     "type": "text",
+     "text": "Помисли и преди решенията: в коя от трите задачи рискуваш стари данни, ако забравиш един ред? И коя от тях пази сайта жив при авария?"
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "scores = {\"red\": 5}\n\ndef get_score(team):\n    key = f\"score:{team}\"\n    cached = r.get(key)\n    if cached is not None:\n        return int(cached)\n    value = scores[team]\n    r.setex(key, 60, value)\n    return value\n\ndef add_point(team):\n    scores[team] += 1\n    r.delete(f\"score:{team}\")\n\nr.delete(\"score:red\")\nprint(get_score(\"red\"))\nadd_point(\"red\")\nprint(get_score(\"red\"))"
+    },
+    {
+     "type": "code",
+     "text": "5\n6"
+    },
+    {
+     "type": "text",
+     "text": "add_point първо променя базата и после трие ключа. Опит: сложи # пред r.delete в add_point. Ще излезе 5 и 5.\nРешение 5:"
+    },
+    {
+     "type": "code",
+     "text": "for page in [1, 2, 3]:\n    r.setex(f\"news:page:{page}\", 60, f\"page {page}\")\nr.setex(\"weather:test\", 60, \"ok\")\n\ndef clear_news():\n    count = 0\n    for key in r.scan_iter(\"news:page:*\"):\n        count += r.delete(key)\n    return count\n\nprint(clear_news())\nprint(r.get(\"weather:test\"))"
+    },
+    {
+     "type": "code",
+     "text": "3\nok"
+    },
+    {
+     "type": "text",
+     "text": "delete връща броя на изтритите ключове, затова го събираме. Ключът за времето не отговаря на шаблона и остава.\nРешение 6:"
+    },
+    {
+     "type": "code",
+     "text": "def load_menu():\n    return [\"tea\", \"coffee\"]\n\ndef get_menu():\n    try:\n        cached = r.get(\"menu\")\n        if cached is not None:\n            return json.loads(cached)\n        menu = load_menu()\n        r.setex(\"menu\", 30, json.dumps(menu))\n        return menu\n    except redis.exceptions.RedisError:\n        print(\"Redis не отговаря\")\n        return load_menu()\n\nprint(get_menu())"
+    },
+    {
+     "type": "code",
+     "text": "Redis не отговаря\n['tea', 'coffee']"
+    },
+    {
+     "type": "text",
+     "text": "Това е изходът при спрян Redis. Може да мине малко време, докато се появи. Когато Redis работи, излиза само списъкът. Кешът е помощник: без него отговорът е по-бавен, но пак е верен. След опита пусни услугата с docker compose start redis."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Команда",
+      "Какво прави"
+     ],
+     "rows": [
+      [
+       "get",
+       "връща стойността или None"
+      ],
+      [
+       "setex",
+       "записва стойност със срок в секунди"
+      ],
+      [
+       "ttl",
+       "показва оставащите секунди"
+      ],
+      [
+       "delete",
+       "трие един или няколко ключа"
+      ],
+      [
+       "scan_iter",
+       "обхожда ключове по шаблон"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога имаме MISS?",
+       "a": "Когато ключа го няма в Redis и get връща None. Тогава четем от базата."
+      },
+      {
+       "q": "Защо пишем if cached is not None?",
+       "a": "Проверяваме точно дали ключът липсва. Празен текст също е записана стойност, а if cached би го приел за липсваща."
+      },
+      {
+       "q": "Какво трябва да направиш след промяна в базата?",
+       "a": "Да изтриеш всички ключове, в които има копие на променените данни."
+      },
+      {
+       "q": "Защо ключовете имат различни имена, например weather:Sofia и weather:Plovdiv?",
+       "a": "Под един ключ вторият град би получил температурата на първия."
+      },
+      {
+       "q": "Каква е ползата от срока, щом вече трием ключовете?",
+       "a": "Ако някъде забравим да изтрием, старите данни ще изчезнат сами след изтичането му."
+      },
+      {
+       "q": "Какво прави программата от задача 6 при спрян Redis?",
+       "a": "Хваща грешката, печата предупреждение и чете направо от базата."
+      },
+      {
+       "q": "Кога кешът помага най-много?",
+       "a": "Когато едни и същи данни се четат често, а се променят рядко."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи timetable.py. Базата е речник {\"mon\": \"Python\"}. Напиши get_class(day) с кеш за 120 секунди и set_class(day, name), което сменя часа и изчиства кеша за този ден. Отпечатай понеделника, смени го на Redis и го отпечатай пак. Трябва да излезе Python, после Redis."
+}

@@ -1,0 +1,281 @@
+{
+ "id": "programming-269-sat",
+ "slides": [
+  {
+   "title": "Кешът накратко и подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Кешът пази копие от отговор в бързата памет. Първата заявка отива до базата и записва резултата в Redis. Следващите го взимат направо от Redis, докато срокът му не изтече.\nДнес ще направиш малък магазин с кеш. После ще смениш цена и ще видиш защо кешът може да лъже."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Заявка",
+       "text": "Искаме списъка с продукти."
+      },
+      {
+       "title": "Има ли го в Redis?",
+       "text": "Ако да (HIT), връщаме го веднага."
+      },
+      {
+       "title": "Базата",
+       "text": "Ако не (MISS), четем от базата."
+      },
+      {
+       "title": "Запис",
+       "text": "Слагаме копие в Redis за 60 секунди."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи папка redis-lab и в нея файл compose.yaml. Услугата redis е кешът. В услугата app ще пускаш Python. Редът volumes свързва твоята папка с /app в контейнера, така че редактираш файловете при теб, а те се изпълняват вътре."
+    },
+    {
+     "type": "code",
+     "text": "services:\n  redis:\n    image: redis:7\n  app:\n    image: python:3.12-slim\n    working_dir: /app\n    volumes:\n      - .:/app\n    command: sleep infinity\n    depends_on:\n      - redis"
+    },
+    {
+     "type": "text",
+     "text": "Отвори терминал в папката и пусни двете команди. Първата стартира контейнерите. Втората инсталира библиотеката redis в app. Редът command: sleep infinity държи контейнера буден, за да можеш да пускаш команди в него."
+    },
+    {
+     "type": "code",
+     "text": "docker compose up -d\ndocker compose exec app pip install redis"
+    },
+    {
+     "type": "text",
+     "text": "Накрая на изхода трябва да видиш ред, който започва със Successfully installed redis. Ако по-късно махнеш контейнерите с docker compose down, инсталирай библиотеката отново."
+    }
+   ]
+  },
+  {
+   "title": "Магазинът: данни и код",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За „база“ ще ползваме файл products.json. Четенето му ще бавим нарочно с 50 ms, за да личи разликата. Създай трите файла в папката redis-lab."
+    },
+    {
+     "type": "code",
+     "text": "[\n  {\"id\": 1, \"name\": \"bread\", \"price\": 1.2},\n  {\"id\": 2, \"name\": \"milk\", \"price\": 1.8}\n]"
+    },
+    {
+     "type": "text",
+     "text": "Това горе е products.json. Следва shop.py:"
+    },
+    {
+     "type": "code",
+     "text": "import json\nimport time\nimport redis\n\nr = redis.Redis(host=\"redis\", decode_responses=True)\nKEY = \"products:page:1\"\n\ndef load_from_db():\n    time.sleep(0.05)\n    with open(\"products.json\", encoding=\"utf-8\") as f:\n        return json.load(f)\n\ndef get_products():\n    cached = r.get(KEY)\n    if cached is not None:\n        print(\"HIT\")\n        return json.loads(cached)\n    print(\"MISS\")\n    data = load_from_db()\n    r.setex(KEY, 60, json.dumps(data))\n    return data"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "host=\"redis\" е името на услугата от compose.yaml.",
+      "decode_responses=True кара Redis да връща текст (str), а не байтове.",
+      "KEY е името, под което пазим списъка. Пишем го на едно място, за да не сбъркаме буква.",
+      "time.sleep(0.05) играе ролята на бавна база.",
+      "r.get(KEY) връща текста или None, ако ключът липсва.",
+      "json.loads превръща текста обратно в списък.",
+      "r.setex(KEY, 60, ...) записва стойността със срок 60 секунди.",
+      "json.dumps превръща списъка в текст, защото Redis не приема Python списък."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега main.py. Той вика функцията и мери колко време отнема."
+    },
+    {
+     "type": "code",
+     "text": "import time\nfrom shop import get_products\n\nstart = time.perf_counter()\nproducts = get_products()\nms = (time.perf_counter() - start) * 1000\nprint(products)\nprint(f\"{ms:.0f} ms\")"
+    },
+    {
+     "type": "text",
+     "text": "from shop import get_products взима функцията от shop.py. time.perf_counter() е точен хронометър в секунди. Умножаваме по 1000, за да получим милисекунди."
+    }
+   ]
+  },
+  {
+   "title": "Пускане и поглед вътре в Redis",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни тази команда два пъти една след друга:"
+    },
+    {
+     "type": "code",
+     "text": "docker compose exec app python main.py"
+    },
+    {
+     "type": "code",
+     "text": "MISS\n[{'id': 1, 'name': 'bread', 'price': 1.2}, {'id': 2, 'name': 'milk', 'price': 1.8}]\n52 ms\n\nHIT\n[{'id': 1, 'name': 'bread', 'price': 1.2}, {'id': 2, 'name': 'milk', 'price': 1.8}]\n3 ms"
+    },
+    {
+     "type": "text",
+     "text": "Твоите числа ще са малко по-различни. Важното е, че първият път е над 50 ms, а вторият е много по-бързо. Двете пускания са отделни програми, но кешът остава, защото живее в Redis, а не в Python.\nСега надникни вътре. redis-cli е конзолата на Redis."
+    },
+    {
+     "type": "code",
+     "text": "docker compose exec redis redis-cli\nKEYS *\nTTL products:page:1\nGET products:page:1\nexit"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "KEYS * показва всички ключове. Ползвай я само за учене, защото при много ключове бави сървъра.",
+      "TTL показва колко секунди остават, например (integer) 47.",
+      "TTL връща (integer) -2, когато ключът вече го няма.",
+      "GET показва записания JSON текст."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: изчакай една минута и пусни main.py отново. Кое ще излезе, HIT или MISS? Провери. После смени 60 на 5 в shop.py и виж колко бързо изчезва ключът. Накрая върни 60."
+    }
+   ]
+  },
+  {
+   "title": "Нова цена, стар отговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега ще сменим цената в „базата“. Създай price.py. Новата цена се подава от командния ред."
+    },
+    {
+     "type": "code",
+     "text": "import json\nimport sys\nfrom shop import load_from_db\n\ndata = load_from_db()\ndata[0][\"price\"] = float(sys.argv[1])\nwith open(\"products.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(data, f)\nprint(\"saved\", data[0][\"price\"])"
+    },
+    {
+     "type": "text",
+     "text": "sys.argv[1] е първата дума след името на файла. float я прави число. data[0] е първият продукт, тоест хлябът. Режимът \"w\" презаписва файла с новите данни.\nПусни трите команди бързо, в рамките на една минута:"
+    },
+    {
+     "type": "code",
+     "text": "docker compose exec app python main.py\ndocker compose exec app python price.py 2.5\ndocker compose exec app python main.py"
+    },
+    {
+     "type": "text",
+     "text": "Последната команда показва HIT и цена 1.2, а във файла вече пише 2.5. Това са остарели данни. Redis не знае, че файлът е сменен. Той пази копието, докато срокът изтече.\nПоправката: щом запишеш в базата, изтрий ключа. Добави в края на price.py тези два реда:"
+    },
+    {
+     "type": "code",
+     "text": "from shop import r, KEY\nr.delete(KEY)"
+    },
+    {
+     "type": "text",
+     "text": "r.delete маха ключа. Следващото четене няма да го намери и ще вземе новите данни от базата. Редът е важен: първо записваш, после триеш. Ако изтриеш преди записа, друга заявка може да прочете старата цена и пак да я кешира.\nПровери:"
+    },
+    {
+     "type": "code",
+     "text": "docker compose exec app python main.py\ndocker compose exec app python price.py 3.0\ndocker compose exec app python main.py"
+    },
+    {
+     "type": "text",
+     "text": "Последният изход трябва да е MISS и цена 3.0."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: кеш за един продукт",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи функция get_product(product_id) в shop.py. Тя трябва да:\n1. пази всеки продукт под собствен ключ, например product:1;\n2. пази го 30 секунди;\n3. връща None, ако няма такъв продукт.\nПосле оправи price.py, така че смяната на цена да трие и новия ключ. Опитай, преди да погледнеш решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави в края на shop.py:"
+    },
+    {
+     "type": "code",
+     "text": "def get_product(product_id):\n    key = f\"product:{product_id}\"\n    cached = r.get(key)\n    if cached is not None:\n        print(\"HIT\")\n        return json.loads(cached)\n    print(\"MISS\")\n    for p in load_from_db():\n        if p[\"id\"] == product_id:\n            r.setex(key, 30, json.dumps(p))\n            return p\n    return None"
+    },
+    {
+     "type": "text",
+     "text": "Файл one.py:"
+    },
+    {
+     "type": "code",
+     "text": "from shop import get_product\n\nprint(get_product(1))"
+    },
+    {
+     "type": "text",
+     "text": "В price.py замени реда r.delete(KEY) с този:"
+    },
+    {
+     "type": "code",
+     "text": "r.delete(KEY, \"product:1\")"
+    },
+    {
+     "type": "code",
+     "text": "MISS\n{'id': 1, 'name': 'bread', 'price': 3.0}\n\nHIT\n{'id': 1, 'name': 'bread', 'price': 3.0}"
+    },
+    {
+     "type": "text",
+     "text": "Това излиза при две пускания на one.py едно след друго. f-низът сглобява ключа от номера, така всеки продукт има свое копие. Цикълът търси продукта в данните. Един delete може да изтрие няколко ключа наведнъж. Един и същ продукт стои на две места в кеша, затова при промяна чистиш и двете."
+    }
+   ]
+  },
+  {
+   "title": "Чести грешки и проверка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: грешен адрес. Опит: смени host=\"redis\" на host=\"localhost\" и пусни main.py. Накрая на изхода ще има нещо такова:"
+    },
+    {
+     "type": "code",
+     "text": "redis.exceptions.ConnectionError: Error 111 connecting to\nlocalhost:6379. Connection refused."
+    },
+    {
+     "type": "text",
+     "text": "В контейнера app localhost означава самия app, а там няма Redis. Върни host=\"redis\". Номерът и краят на съобщението може да са малко по-различни.\nГрешка 2: записваш списък без json.dumps, тоест r.setex(KEY, 60, data)."
+    },
+    {
+     "type": "code",
+     "text": "redis.exceptions.DataError: Invalid input of type: 'list'.\nConvert to a bytes, string, int or float first."
+    },
+    {
+     "type": "text",
+     "text": "Оправя се с json.dumps(data).\nГрешка 3: връщаш cached без json.loads. Получаваш текст вместо списък. Ред като products[0][\"name\"] дава:"
+    },
+    {
+     "type": "code",
+     "text": "TypeError: string indices must be integers, not 'str'"
+    },
+    {
+     "type": "text",
+     "text": "Оправя се с return json.loads(cached).\nГрешка 4: няма съобщение, но данните са стари. Търси мястото, където се записва в базата, и провери дали след него триеш всички свързани ключове."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо второто пускане на main.py е по-бързо?",
+       "a": "Данните са в Redis и не минаваме през бавната база."
+      },
+      {
+       "q": "Какво връща r.get за ключ, който не съществува?",
+       "a": "None. По него разбираме, че имаме MISS."
+      },
+      {
+       "q": "Защо след смяна на цена трием ключа?",
+       "a": "Иначе кешът връща старата цена, докато срокът му изтече."
+      },
+      {
+       "q": "Какво значи TTL да върне -2?",
+       "a": "Ключът не съществува: изтекъл е, изтрит е или никога не е записван."
+      },
+      {
+       "q": "Защо ползваме json.dumps преди запис?",
+       "a": "Redis приема текст, байтове и числа, но не и Python списък. dumps прави списъка на текст."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши add.py, който добавя продукт {\"id\": 3, \"name\": \"cheese\", \"price\": 4.5} в products.json и изчиства кеша на списъка. Пусни main.py, после add.py, после пак main.py. Третото пускане трябва да покаже MISS и три продукта."
+}

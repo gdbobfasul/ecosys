@@ -1,0 +1,222 @@
+{
+ "id": "programming-267-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: слоеве, данни, правило",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Темата е малка библиотека. Направи нова папка library_app. Кодът от задачи 2, 3 и 5 се трупа в един файл library.py, а проверките са в отделни файлове. Пускаш ги с python и името на файла, от тази папка.\nОпитай всяка задача сам, преди да минеш на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Кой слой?\nЗа всяко действие напиши router, service или repository:\nа) връща статус 409\nб) търси книга по номер\nв) забранява заемане на заета книга\nг) чете book_id от адреса\nд) отбелязва в данните, че книгата е заета"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: router говори HTTP, service знае правилата, repository пипа данните"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Хранилище\nВ library.py направи речник BOOKS с три книги. Всяка има title и free (True или False). Втората да е заета.\nНапиши get_book(book_id), set_free(book_id, free) и free_titles(), която връща списък със заглавията на свободните книги."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: BOOKS.values() дава всички книги; обходи ги с for"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Правилото за заемане\nДобави функция borrow(book_id). Ако книгата я няма, хвърли LookupError. Ако е заета, хвърли ValueError. Иначе я отбележи като заета и върни заглавието."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: първо провери за None. Чак после гледай free"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1: а) router, б) repository, в) service, г) router, д) repository.\nЗабележи разликата между в) и д). Услугата решава дали може. Хранилището само записва."
+    },
+    {
+     "type": "code",
+     "text": "# library.py\nBOOKS = {\n    1: {\"title\": \"Под игото\", \"free\": True},\n    2: {\"title\": \"Тютюн\", \"free\": False},\n    3: {\"title\": \"Железният светилник\", \"free\": True},\n}\n\ndef get_book(book_id):\n    return BOOKS.get(book_id)\n\ndef set_free(book_id, free):\n    BOOKS[book_id][\"free\"] = free\n\ndef free_titles():\n    return [b[\"title\"] for b in BOOKS.values() if b[\"free\"]]"
+    },
+    {
+     "type": "code",
+     "text": "# task2.py\nfrom library import get_book, free_titles\nprint(get_book(2))\nprint(get_book(7))\nprint(free_titles())\n\n# Излиза:\n{'title': 'Тютюн', 'free': False}\nNone\n['Под игото', 'Железният светилник']"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Добави функцията най-долу в library.py. В този кратък пример правилото и данните са в един файл, но в различни функции. borrow пипа данните само през get_book и set_free."
+    },
+    {
+     "type": "code",
+     "text": "# library.py, най-долу\ndef borrow(book_id):\n    book = get_book(book_id)\n    if book is None:\n        raise LookupError(\"Няма такава книга\")\n    if not book[\"free\"]:\n        raise ValueError(\"Книгата вече е заета\")\n    set_free(book_id, False)\n    return book[\"title\"]"
+    },
+    {
+     "type": "code",
+     "text": "# task3.py\nfrom library import borrow\nprint(borrow(1))\ntry:\n    borrow(1)\nexcept ValueError as error:\n    print(error)\ntry:\n    borrow(7)\nexcept LookupError as error:\n    print(error)\n\n# Излиза:\nПод игото\nКнигата вече е заета\nНяма такава книга"
+    },
+    {
+     "type": "text",
+     "text": "Типична грешка: ако махнеш проверката за None, borrow(7) дава TypeError: 'NoneType' object is not subscriptable. Значи се опитваш да четеш book[\"free\"] от нищо. Върни проверката."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: HTTP, тест, смяна на базата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Маршрут за заемане\nВъв файл api.py направи FastAPI приложение с POST /books/{book_id}/borrow. При успех връща заглавието. Липсваща книга дава 404, а заета дава 409 (конфликт със сегашното състояние).\nЗа кратката задача маршрутът стои направо в api.py. В голям проект мястото му е в routers/."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: напиши book_id: int в параметрите на функцията",
+      "Подсказка: два except блока и HTTPException"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Връщане и проверки\nДобави в library.py функция return_book(book_id). Липсваща книга дава LookupError. Свободна книга не може да се върне: ValueError.\nПосле напиши task5.py, който сам проверява с assert, че заемане и връщане работят. Сървър не ти трябва."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: assert спира програмата, ако условието не е вярно",
+      "Подсказка: book_id 3 е свободна в началото"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Друго хранилище, същото правило\nДанните минават в SQLite. Направи sqlite_repo.py със същите функции get_book и set_free. Направи service.py с borrow(repo, book_id), която получава хранилището като параметър.\nПровери, че една и съща borrow работи и с library, и със sqlite_repo."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Подсказка: sqlite3.connect(\":memory:\") прави база в паметта",
+      "Подсказка: get_book трябва да връща речник със същите ключове или None",
+      "Подсказка: модулът може да се подаде като стойност: borrow(library, 1)"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "# api.py\nfrom fastapi import FastAPI, HTTPException\nfrom library import borrow\n\napp = FastAPI()\n\n@app.post(\"/books/{book_id}/borrow\")\ndef borrow_route(book_id: int):\n    try:\n        return {\"title\": borrow(book_id)}\n    except LookupError as error:\n        raise HTTPException(status_code=404, detail=str(error))\n    except ValueError as error:\n        raise HTTPException(status_code=409, detail=str(error))"
+    },
+    {
+     "type": "text",
+     "text": "Пусни с python -m uvicorn api:app --reload и отвори http://127.0.0.1:8000/docs. За номер 1 първо идва 200 с {\"title\": \"Под игото\"}, а втори път 409. За номер 7 идва 404. След рестарт книгата пак е свободна, защото данните са само в паметта. Спри сървъра с Ctrl+C."
+    },
+    {
+     "type": "code",
+     "text": "# library.py, най-долу\ndef return_book(book_id):\n    book = get_book(book_id)\n    if book is None:\n        raise LookupError(\"Няма такава книга\")\n    if book[\"free\"]:\n        raise ValueError(\"Книгата не е заета\")\n    set_free(book_id, True)"
+    },
+    {
+     "type": "code",
+     "text": "# task5.py\nfrom library import borrow, return_book, get_book\nborrow(3)\nassert get_book(3)[\"free\"] is False\nreturn_book(3)\nassert get_book(3)[\"free\"] is True\ntry:\n    return_book(3)\n    print(\"Грешка: мина двойно връщане\")\nexcept ValueError:\n    print(\"Всички проверки минаха\")\n\n# Излиза:\nВсички проверки минаха"
+    },
+    {
+     "type": "code",
+     "text": "# sqlite_repo.py\nimport sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, free INTEGER)\")\ndb.execute(\"INSERT INTO books VALUES (1, 'Под игото', 1)\")\n\ndef get_book(book_id):\n    sql = \"SELECT title, free FROM books WHERE id = ?\"\n    row = db.execute(sql, (book_id,)).fetchone()\n    if row is None:\n        return None\n    return {\"title\": row[0], \"free\": bool(row[1])}\n\ndef set_free(book_id, free):\n    db.execute(\"UPDATE books SET free = ? WHERE id = ?\", (int(free), book_id))\n    db.commit()"
+    },
+    {
+     "type": "code",
+     "text": "# service.py\ndef borrow(repo, book_id):\n    book = repo.get_book(book_id)\n    if book is None:\n        raise LookupError(\"Няма такава книга\")\n    if not book[\"free\"]:\n        raise ValueError(\"Книгата вече е заета\")\n    repo.set_free(book_id, False)\n    return book[\"title\"]"
+    },
+    {
+     "type": "code",
+     "text": "# task6.py\nimport library\nimport sqlite_repo\nfrom service import borrow\n\nfor repo in (library, sqlite_repo):\n    print(borrow(repo, 1))\n    print(repo.get_book(1)[\"free\"])\n\n# Излиза:\nПод игото\nFalse\nПод игото\nFalse"
+    },
+    {
+     "type": "text",
+     "text": "Правилото не знае дали зад repo има речник или SQL. Въпросителният знак в заявката пази от SQL инжекция: стойността се подава отделно от текста. Запетаята в (book_id,) прави кортеж с един елемент. Без нея получаваш sqlite3.ProgrammingError: parameters are of unsupported type."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: слоевете накратко",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Слой",
+      "Знае за",
+      "Не знае за"
+     ],
+     "rows": [
+      [
+       "Router",
+       "HTTP, маршрути, статус кодове",
+       "SQL и къде са данните"
+      ],
+      [
+       "Service",
+       "правила, цени, права",
+       "HTTP и SQL"
+      ],
+      [
+       "Repository",
+       "таблици, заявки, речници",
+       "HTTP и правила"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговорите. Ако някой въпрос те спъне, върни се към задачата, от която идва."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо услугата не хвърля HTTPException?",
+       "a": "За да може да се ползва и без уеб сървър, например в проверка като task5.py. Превода към HTTP прави маршрутът."
+      },
+      {
+       "q": "Сменяш речника с база данни. Кой слой пренаписваш?",
+       "a": "Хранилището. Ако функциите му връщат същите неща, правилата и маршрутите остават."
+      },
+      {
+       "q": "Кога връщаш 404 и кога 409 в библиотеката?",
+       "a": "404, когато книга с този номер няма. 409, когато я има, но е заета."
+      },
+      {
+       "q": "Защо borrow получава repo като параметър?",
+       "a": "Така ѝ подаваш различно хранилище: истинско или пробно за тест, без да променяш правилото."
+      },
+      {
+       "q": "Маршрутът чете направо BOOKS и сам проверява free. Какъв е проблемът?",
+       "a": "Прескача слоевете. Правилото се разпръсква и всяка смяна в данните чупи маршрута."
+      },
+      {
+       "q": "Клиентът вече крие бутона за заети книги. Нужна ли е проверката на сървъра?",
+       "a": "Да. Заявка може да се прати и без твоя екран, например от /docs. Сървърът трябва сам да пази правилата."
+      },
+      {
+       "q": "Защо след рестарт на api.py книгите пак са свободни?",
+       "a": "BOOKS живее в паметта на процеса. За да остане, данните трябва да са в база на диска."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави GET /books/free в api.py, който връща списъка със свободните заглавия чрез free_titles(). Пусни сървъра и провери списъка. После заеми книга 1 и провери пак: „Под игото“ трябва да изчезне от списъка."
+}

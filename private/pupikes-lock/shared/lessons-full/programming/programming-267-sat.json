@@ -1,0 +1,315 @@
+{
+ "id": "programming-267-sat",
+ "slides": [
+  {
+   "title": "Кой какво прави в слоевете",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Клиентът праща HTTP заявка. Сървърът я приема, проверява я, прилага правилата, взима или записва данни и връща отговор. Всяка от тези работи има свое място в кода.\nДнес правиш малък сървър за поръчки в закусвалня. Клиентът казва кой продукт иска и колко броя. Сървърът връща общата сума. Сървърът е на Python с FastAPI, а за клиент ще ползваш браузъра."
+    },
+    {
+     "type": "diagram",
+     "kind": "layers",
+     "items": [
+      {
+       "title": "routers/",
+       "text": "Приема заявката и връща HTTP отговор със статус код"
+      },
+      {
+       "title": "services/",
+       "text": "Правилата: валидно ли е количеството, колко струва поръчката"
+      },
+      {
+       "title": "repositories/",
+       "text": "Взима данните. Днес те са в речник в паметта"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Полезен въпрос, когато се чудиш къде да сложиш един ред: „Ако сменя това, кое друго трябва да се смени?“\nАко речникът стане база данни, пипаш само repositories/. Ако цената започне да се смята по ново правило, пипаш само services/. Ако адресът /orders стане друг, пипаш само routers/."
+    },
+    {
+     "type": "code",
+     "text": "# Отвори PowerShell и напиши:\nmkdir cafe\ncd cafe\nmkdir repositories, services, routers\npython -m pip install fastapi uvicorn"
+    },
+    {
+     "type": "text",
+     "text": "Първите три реда правят папка за проекта и трите слоя вътре в нея. Последният инсталира FastAPI (рамката за API) и uvicorn (програмата, която пуска сървъра). Отвори папката cafe в редактора си. Всички файлове надолу се записват в нея."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Проверката „количеството е поне 1“ в кой слой е?",
+       "a": "В services/. Това е правило на закусвалнята и важи, откъдето и да дойде поръчката."
+      },
+      {
+       "q": "Кой слой знае какво е статус код 404?",
+       "a": "routers/. Услугата и хранилището не знаят нищо за HTTP."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Данни и правила: долните два слоя",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започваш отдолу нагоре. Така всяка част се проверява веднага, още преди да има сървър. Създай файла repositories/products.py."
+    },
+    {
+     "type": "code",
+     "text": "# repositories/products.py\nPRODUCTS = {\n    1: {\"name\": \"Чай\", \"price_cents\": 150},\n    2: {\"name\": \"Сандвич\", \"price_cents\": 320},\n    3: {\"name\": \"Сок\", \"price_cents\": 200},\n}\n\ndef get_product(product_id):\n    return PRODUCTS.get(product_id)"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "PRODUCTS е речник: ключът е номерът на продукта",
+      "price_cents е цената в евроцентове. С цели числа няма грешки от закръгляне",
+      "get_product връща продукта. Ако няма такъв номер, .get връща None"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега правилата. Създай файла services/orders.py."
+    },
+    {
+     "type": "code",
+     "text": "# services/orders.py\nfrom repositories.products import get_product\n\ndef make_order(product_id, quantity):\n    if quantity < 1:\n        raise ValueError(\"Количеството трябва да е поне 1\")\n    product = get_product(product_id)\n    if product is None:\n        raise LookupError(\"Няма такъв продукт\")\n    total = product[\"price_cents\"] * quantity\n    return {\n        \"product\": product[\"name\"],\n        \"quantity\": quantity,\n        \"total_cents\": total,\n    }"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "from ... import: услугата ползва само функцията на хранилището, без да знае къде са данните",
+      "if quantity < 1: лошо количество спира работата с ValueError",
+      "if product is None: липсващ продукт дава LookupError",
+      "total: цена по брой. После функцията връща обикновен речник"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит. В терминала, в папката cafe, изпълни:"
+    },
+    {
+     "type": "code",
+     "text": "python -c \"from services.orders import make_order; print(make_order(2, 2))\"\n\n# Излиза:\n{'product': 'Сандвич', 'quantity': 2, 'total_cents': 640}"
+    },
+    {
+     "type": "text",
+     "text": "Два сандвича по 320 цента правят 640. Провери правилото, без да пускаш сървър: смени (2, 2) на (2, 0). Най-долу в съобщението за грешка ще видиш ValueError: Количеството трябва да е поне 1. Точно това трябва да стане."
+    }
+   ]
+  },
+  {
+   "title": "Маршрутът и пускане на сървъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Остава слоят, който говори HTTP. Създай routers/orders.py."
+    },
+    {
+     "type": "code",
+     "text": "# routers/orders.py\nfrom fastapi import APIRouter, HTTPException\nfrom pydantic import BaseModel\nfrom services.orders import make_order\n\nrouter = APIRouter()\n\nclass OrderIn(BaseModel):\n    product_id: int\n    quantity: int\n\n@router.post(\"/orders\", status_code=201)\ndef create_order(order: OrderIn):\n    try:\n        return make_order(order.product_id, order.quantity)\n    except ValueError as error:\n        raise HTTPException(status_code=400, detail=str(error))\n    except LookupError as error:\n        raise HTTPException(status_code=404, detail=str(error))"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "APIRouter събира маршрутите за поръчките на едно място",
+      "OrderIn описва какво трябва да има в тялото на заявката: две цели числа",
+      "@router.post: POST заявка към /orders. При успех статусът е 201 (създадено)",
+      "try: викаш услугата и връщаш резултата ѝ",
+      "except: превеждаш грешките на услугата в HTTP: 400 за лоши данни, 404 за липсващ продукт"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Накрая main.py, направо в папката cafe. Той само създава приложението и закача маршрутите."
+    },
+    {
+     "type": "code",
+     "text": "# main.py\nfrom fastapi import FastAPI\nfrom routers import orders\n\napp = FastAPI()\napp.include_router(orders.router)"
+    },
+    {
+     "type": "code",
+     "text": "python -m uvicorn main:app --reload\n\n# Сред редовете в терминала ще има:\nUvicorn running on http://127.0.0.1:8000"
+    },
+    {
+     "type": "text",
+     "text": "main:app значи: от файла main вземи обекта app. С --reload сървърът се рестартира сам, когато запишеш промяна. Остави този терминал отворен. Спираш сървъра с Ctrl+C."
+    }
+   ]
+  },
+  {
+   "title": "Пращане на поръчки от браузъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори http://127.0.0.1:8000/docs. FastAPI прави тази страница сам. Натисни POST /orders, после Try it out. Впиши тялото и натисни Execute."
+    },
+    {
+     "type": "code",
+     "text": "# Тяло на заявката:\n{\"product_id\": 2, \"quantity\": 2}\n\n# Отговор, статус 201:\n{\"product\": \"Сандвич\", \"quantity\": 2, \"total_cents\": 640}"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Браузър",
+       "text": "Праща POST /orders с JSON"
+      },
+      {
+       "title": "Router",
+       "text": "Проверява типовете и вика услугата"
+      },
+      {
+       "title": "Service",
+       "text": "Проверява правилата и смята сумата"
+      },
+      {
+       "title": "Repository",
+       "text": "Връща продукт номер 2"
+      },
+      {
+       "title": "Отговор",
+       "text": "Статус 201 и JSON обратно към браузъра"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега опитай три лоши заявки, една по една. Преди всяко натискане на Execute познай какъв статус ще дойде."
+    },
+    {
+     "type": "code",
+     "text": "{\"product_id\": 2, \"quantity\": 0}\n# 400  {\"detail\": \"Количеството трябва да е поне 1\"}\n\n{\"product_id\": 9, \"quantity\": 1}\n# 404  {\"detail\": \"Няма такъв продукт\"}\n\n{\"product_id\": 2, \"quantity\": \"много\"}\n# 422  и описание, че quantity не е цяло число"
+    },
+    {
+     "type": "text",
+     "text": "Първите два отговора идват от твоя код. Третият идва от FastAPI: типът в OrderIn не съвпада и заявката изобщо не стига до create_order. Така проверката на формата остава в API слоя, а правилата остават в услугата."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо quantity 0 дава 400, а не 422?",
+       "a": "0 е цяло число и минава проверката на типа. Спира го правилото в услугата, а маршрутът превръща ValueError в 400."
+      },
+      {
+       "q": "Какво връща get_product(9) и кой решава, че това е грешка?",
+       "a": "Връща None. Услугата решава, че това е грешка, и хвърля LookupError."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: отстъпка за голяма поръчка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ново правило: при 5 или повече броя от един продукт сумата пада с 10%. Направи промяната сам, преди да четеш надолу.\nПърво отговори: кой файл ще пипнеш? Колко файла?\nПодсказка: това е правило за цената. Смятай с цели числа: умножи по 90 и раздели на 100 с //."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Променя се един файл: services/orders.py. Добавят се два реда веднага след реда с total."
+    },
+    {
+     "type": "code",
+     "text": "# services/orders.py, вътре в make_order\n    total = product[\"price_cents\"] * quantity\n    if quantity >= 5:\n        total = total * 90 // 100\n    return {\n        \"product\": product[\"name\"],\n        \"quantity\": quantity,\n        \"total_cents\": total,\n    }"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "quantity >= 5 включва и точно 5 броя",
+      "total * 90 // 100 оставя 90% от сумата",
+      "// е целочислено деление: резултатът остава цяло число, а дробната част отпада"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Провери в /docs и двете страни на границата. Границите са мястото, където най-често се крие грешка."
+    },
+    {
+     "type": "code",
+     "text": "{\"product_id\": 1, \"quantity\": 4}\n# {\"product\": \"Чай\", \"quantity\": 4, \"total_cents\": 600}\n\n{\"product_id\": 1, \"quantity\": 5}\n# {\"product\": \"Чай\", \"quantity\": 5, \"total_cents\": 675}"
+    },
+    {
+     "type": "text",
+     "text": "Пет чая струват 750 цента без отстъпка и 675 с нея. Маршрутът и хранилището останаха същите. Това е ползата от слоевете: знаеш къде да отидеш и какво няма да се счупи."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Ако напишеш quantity > 5, коя заявка ще покаже грешката?",
+       "a": "Тази с точно 5 броя: ще върне 750 вместо 675."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо не тръгва",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Чети съобщението отдолу нагоре. Най-долният ред казва каква е грешката. Редовете над него показват файла и номера на реда."
+    },
+    {
+     "type": "code",
+     "text": "ERROR:    Error loading ASGI app. Could not import module \"main\"."
+    },
+    {
+     "type": "text",
+     "text": "Терминалът не е в папката с main.py. Напиши cd и пътя до папката cafe, после пусни командата пак."
+    },
+    {
+     "type": "code",
+     "text": "ModuleNotFoundError: No module named 'fastapi'"
+    },
+    {
+     "type": "text",
+     "text": "Пакетът липсва в този Python. Изпълни python -m pip install fastapi uvicorn. С python -m инсталираш и пускаш с един и същ Python."
+    },
+    {
+     "type": "code",
+     "text": "# В /docs няма нито един маршрут, а заявка към /orders дава:\n404  {\"detail\": \"Not Found\"}"
+    },
+    {
+     "type": "text",
+     "text": "Най-често липсва app.include_router(orders.router) в main.py. Маршрутът съществува във файла, но приложението не знае за него. Опит: сложи # пред този ред, запиши и презареди /docs. После го върни."
+    },
+    {
+     "type": "code",
+     "text": "405  {\"detail\": \"Method Not Allowed\"}"
+    },
+    {
+     "type": "text",
+     "text": "Това излиза, ако отвориш /orders направо в адресната лента. Браузърът праща GET, а ти имаш само POST. Ползвай /docs."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Услугата хвърля HTTPException: правилата се връзват за HTTP. Хвърляй ValueError или LookupError",
+      "Маршрутът чете PRODUCTS направо: прескача слой. Мини през услугата",
+      "Смятане на суми в маршрута: премести го в services/"
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Маршрутът е написан, а /docs е празна. Какво проверяваш първо?",
+       "a": "Дали main.py вика app.include_router и дали файлът е записан."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави GET /products/{product_id}, който връща един продукт. Мини през трите слоя: get_product вече е в хранилището, в services/ напиши find_product, която хвърля LookupError при липсващ номер, а в routers/ направи маршрута с @router.get и статус 404 за грешката. Провери с номер 1 и с номер 9."
+}
