@@ -1,0 +1,267 @@
+{
+ "id": "programming-221-sat",
+ "slides": [
+  {
+   "title": "Деплой, който се пази сам",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CD означава, че след push в main новата версия стига до сървъра без ръчна работа. Най-важното накратко:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Деплоят тръгва само от main и само след успешни тестове.",
+      "Ключът и адресът на сървъра стоят в GitHub Secrets, а не в кода.",
+      "Трябва да има път назад към предишната версия."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Простият деплой прави git pull и docker compose up. Ако новата версия е счупена, никой не проверява това. Сега ще напишеш скрипт deploy.sh, който:\n1. запомня коя версия работи;\n2. тегли и пуска новата;\n3. проверява дали сайтът отговаря правилно;\n4. при проблем връща старата.\nСървър не ти трябва. Една папка на твоя компютър ще играе ролята на GitHub, а друга ролята на сървъра. Трябват ти Git, работещ Docker и bash терминал. На Windows отвори Git Bash."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Запомни",
+       "text": "Кой commit работи сега"
+      },
+      {
+       "title": "Изтегли",
+       "text": "git pull"
+      },
+      {
+       "title": "Пусни",
+       "text": "docker compose up"
+      },
+      {
+       "title": "Провери",
+       "text": "Има ли „status: ok“ в страницата"
+      },
+      {
+       "title": "Реши",
+       "text": "Остави новата или върни старата"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Подготовка: хранилище и малък сайт",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Напиши командите една по една. Първо правиш „GitHub“ (хранилище без работни файлове) и папка dev, в която пишеш кода."
+    },
+    {
+     "type": "code",
+     "text": "mkdir cd-lab\ncd cd-lab\ngit init --bare -b main origin.git\ngit clone origin.git dev\ncd dev\necho \"<h1>Version 1</h1><p>status: ok</p>\" > index.html\necho \"*.sh text eol=lf\" > .gitattributes"
+    },
+    {
+     "type": "text",
+     "text": "При clone Git ще те предупреди, че хранилището е празно. Това е нормално.\nРедът с .gitattributes казва на Git да пази .sh файловете с Linux краища на редовете. Без него на Windows скриптът може да не тръгне.\nСега с текстов редактор създай в папка dev още два файла. Първият се казва Dockerfile, без разширение:"
+    },
+    {
+     "type": "code",
+     "text": "FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html"
+    },
+    {
+     "type": "text",
+     "text": "Вторият се казва compose.yaml:"
+    },
+    {
+     "type": "code",
+     "text": "services:\n  web:\n    build: .\n    ports:\n      - \"8080:80\""
+    },
+    {
+     "type": "text",
+     "text": "FROM взима готов образ с уеб сървъра nginx. COPY слага твоята страница вътре. В compose.yaml build: . строи образа от текущата папка. Порт 8080 на компютъра води към порт 80 в контейнера."
+    }
+   ]
+  },
+  {
+   "title": "Скриптът deploy.sh",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папка dev създай файл deploy.sh:"
+    },
+    {
+     "type": "code",
+     "text": "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n\ncheck() {\n  for i in 1 2 3 4 5; do\n    curl -fsS http://localhost:8080 | grep \"status: ok\" >/dev/null && return 0\n    sleep 2\n  done\n  return 1\n}\n\nPREV=$(git rev-parse HEAD)\ngit pull --ff-only\ndocker compose up -d --build\n\nif check; then\n  echo \"Деплой OK: $(git rev-parse --short HEAD)\"\nelse\n  echo \"Проверката не мина. Връщам ${PREV:0:7}\"\n  git reset --hard \"$PREV\"\n  docker compose up -d --build\n  check && echo \"Върната е предишната версия\"\n  exit 1\nfi"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "set -euo pipefail: скриптът спира при грешка, при липсваща променлива и при грешка в средата на верига с |.",
+      "cd \"$(dirname \"$0\")\": отива в папката на скрипта, откъдето и да го пуснеш.",
+      "check(): до 5 опита през 2 секунди. curl тегли страницата, grep търси текста. Контейнерът може да се нуждае от миг, за да тръгне.",
+      "PREV: номерът (hash) на работещия commit, записан преди pull.",
+      "git pull --ff-only: тегли само ако може направо да продължи историята, без merge.",
+      "git reset --hard: връща файловете към PREV. Трие и ръчните промени по следените файлове, затова на сървъра не се редактира.",
+      "exit 1: казва „неуспех“, дори връщането да е минало."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Пускаме: добра и счупена версия",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Качи кода, направи „сървъра“ и пусни първия деплой:"
+    },
+    {
+     "type": "code",
+     "text": "git add .\ngit commit -m \"Версия 1\"\ngit branch -M main\ngit push -u origin main\ngit clone ../origin.git ../server\nbash ../server/deploy.sh"
+    },
+    {
+     "type": "text",
+     "text": "Накрая ще видиш нещо такова. Редовете на Docker са повече, а номерът при теб ще е друг:"
+    },
+    {
+     "type": "code",
+     "text": "Already up to date.\n ✔ Container server-web-1  Started\nДеплой OK: 3f2a9c1"
+    },
+    {
+     "type": "text",
+     "text": "Отвори http://localhost:8080 в браузъра. Пише Version 1. Сега качи нарочно счупена версия:"
+    },
+    {
+     "type": "code",
+     "text": "echo \"<h1>Version 2</h1><p>status: broken</p>\" > index.html\ngit commit -am \"Версия 2\"\ngit push\nbash ../server/deploy.sh"
+    },
+    {
+     "type": "code",
+     "text": "Проверката не мина. Връщам 3f2a9c1\nHEAD is now at 3f2a9c1 Версия 1\n ✔ Container server-web-1  Started\nВърната е предишната версия"
+    },
+    {
+     "type": "text",
+     "text": "Презареди страницата: пак е Version 1. Проверката чака около 10 секунди, не намира „status: ok“ и връща стария commit. Ако curl изпише грешка при някой от опитите, контейнерът още се е стартирал. Следващият опит обикновено минава.\nНапиши echo $? веднага след скрипта. Излиза 1. Така GitHub Actions разбира, че деплоят е неуспешен, и оцветява задачата в червено. В workflow стъпката става:"
+    },
+    {
+     "type": "code",
+     "text": "run: ssh deploy@${{ secrets.SERVER }} \"cd project && bash deploy.sh\""
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: счупен build",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Скриптът има пропуск. Ако docker compose up се провали, set -e го спира веднага. До връщането назад изобщо не се стига. Папката на сървъра остава на лошия commit.\nПромени скрипта така, че и неуспешен build да води до връщане. Подсказка: if може да провери две команди, свързани с &&. Опитай, преди да прочетеш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение: изтрий самостоятелния ред docker compose up -d --build над if и смени реда с if:"
+    },
+    {
+     "type": "code",
+     "text": "if docker compose up -d --build && check; then"
+    },
+    {
+     "type": "text",
+     "text": "Командата в условие на if не спира скрипта при грешка. Ако build се провали, check не се изпълнява и минаваш в else. Същото става, ако build мине, а проверката не.\nПърво качи новия скрипт заедно с изправена страница. Новият скрипт важи от следващото пускане, затова го пусни веднъж:"
+    },
+    {
+     "type": "code",
+     "text": "echo \"<h1>Version 3</h1><p>status: ok</p>\" > index.html\ngit commit -am \"Пазим и от счупен build\"\ngit push\nbash ../server/deploy.sh"
+    },
+    {
+     "type": "text",
+     "text": "След това счупи Dockerfile, като поискаш файл, който не съществува:"
+    },
+    {
+     "type": "code",
+     "text": "printf '\\nCOPY nqma.txt /tmp/\\n' >> Dockerfile\ngit commit -am \"Счупен Dockerfile\"\ngit push\nbash ../server/deploy.sh"
+    },
+    {
+     "type": "text",
+     "text": "Docker ще изпише грешка, която съдържа \"/nqma.txt\": not found. После идват „Проверката не мина“ и „Върната е предишната версия“. Сайтът показва Version 3.\nНакрая махни лошия ред:"
+    },
+    {
+     "type": "code",
+     "text": "sed -i '/nqma/d' Dockerfile\ngit commit -am \"Поправен Dockerfile\"\ngit push"
+    }
+   ]
+  },
+  {
+   "title": "Чести проблеми и проверка",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Съобщение",
+      "Причина",
+      "Оправяне"
+     ],
+     "rows": [
+      [
+       "$'\\r': command not found",
+       "Windows краища на редовете в .sh",
+       "Добави .gitattributes, после git add --renormalize . , commit, push и клонирай сървъра наново"
+      ],
+      [
+       "port is already allocated",
+       "Порт 8080 е зает",
+       "Виж с docker ps и спри другия контейнер"
+      ],
+      [
+       "local changes ... would be overwritten",
+       "Редактирано е на сървъра",
+       "git restore . (промените там се губят)"
+      ],
+      [
+       "Permission denied (publickey)",
+       "Сървърът не приема ключа",
+       "Публичният ключ отива в authorized_keys, частният в Secrets"
+      ],
+      [
+       "Host key verification failed",
+       "Runner-ът не познава сървъра",
+       "Сложи реда за сървъра в known_hosts"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Последните две грешки се появяват в GitHub Actions. Там runner-ът е чиста машина и трябва да му дадеш ключа преди ssh:"
+    },
+    {
+     "type": "code",
+     "text": "- name: SSH настройка\n  run: |\n    mkdir -p ~/.ssh\n    echo \"${{ secrets.SSH_KEY }}\" > ~/.ssh/id_ed25519\n    chmod 600 ~/.ssh/id_ed25519\n    echo \"${{ secrets.KNOWN_HOSTS }}\" > ~/.ssh/known_hosts"
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо PREV се записва преди git pull?",
+       "a": "След pull HEAD вече сочи новата версия. Тогава няма да знаеш към коя да се върнеш."
+      },
+      {
+       "q": "Защо след успешно връщане скриптът пак завършва с exit 1?",
+       "a": "Сайтът работи, но новата версия не е пусната. Деплоят трябва да се отчете като неуспешен, за да я поправи някой."
+      },
+      {
+       "q": "Контейнерът е стартиран. Достатъчно ли е това за успешен деплой?",
+       "a": "Не. Той може да работи и да връща грешна страница. Затова проверяваш самия отговор."
+      },
+      {
+       "q": "Защо if docker compose up -d --build && check е по-добре от два отделни реда?",
+       "a": "При два реда set -e спира скрипта още при неуспешен build. В условието на if грешката води към else, където е връщането."
+      },
+      {
+       "q": "Какво ще стане, ако и старата версия не мине проверката?",
+       "a": "Съобщението „Върната е предишната версия“ няма да излезе. Скриптът завършва с 1 и трябва да провериш сървъра, например с docker compose logs."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави дневник на деплоите. При успех скриптът да дописва в deploy.log ред с датата, часа, думата OK и краткия hash. При връщане да дописва ред с ROLLBACK и hash-а, към който се връща. Подсказка: date дава текущото време, а >> дописва в края на файл. Сложи deploy.log в .gitignore. Провери с една добра и една счупена версия, после виж файла с cat ../server/deploy.log. Накрая спри сайта с docker compose down в папка server."
+}

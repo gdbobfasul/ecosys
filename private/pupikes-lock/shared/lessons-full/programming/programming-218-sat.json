@@ -1,0 +1,273 @@
+{
+ "id": "programming-218-sat",
+ "slides": [
+  {
+   "title": "Какво проверява един E2E тест",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "E2E тестът кара истински браузър да прави това, което прави човек: отваря страница, пише в поле, натиска бутон и гледа резултата. Ако някъде по веригата има счупване, тестът пада.\nВ пирамидата на тестовете E2E са на върха. Те са по-бавни от unit тестовете и по-чупливи. Затова с тях се пазят най-важните пътища на потребителя, а дребните правила се проверяват по-надолу.\nДнес правиш нещо ново: Playwright ще пуска приложението вместо теб. Пишеш една команда, сървърът тръгва, тестовете минават и сървърът спира. Не ти трябва втори терминал и не можеш да забравиш да пуснеш приложението."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Пускане",
+       "text": "npx playwright test"
+      },
+      {
+       "title": "Сървър",
+       "text": "Playwright стартира node server.js"
+      },
+      {
+       "title": "Браузър",
+       "text": "Отваря се нова страница за теста"
+      },
+      {
+       "title": "Действия",
+       "text": "Пише и натиска като човек"
+      },
+      {
+       "title": "Проверки",
+       "text": "expect сравнява какво се вижда"
+      },
+      {
+       "title": "Край",
+       "text": "Отчет, сървърът спира"
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "page: един раздел в браузъра, с него вършиш действията",
+      "локатор: описание как да се намери елемент, например по надпис или роля",
+      "expect: проверка, която чака известно време условието да стане вярно",
+      "await: изчаква действието или проверката да приключи"
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо не пишем E2E тест за всяко малко правило?",
+       "a": "E2E тестовете са бавни и се чупят по-лесно. Малките правила се проверяват по-евтино с unit тестове."
+      },
+      {
+       "q": "Какво прави await пред page.click?",
+       "a": "Изчаква кликът да се изпълни, преди кодът да продължи към следващия ред."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Приготвяме малко приложение",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще тестваме списък със задачи. Направи нова празна папка и изпълни командите една по една. Последната изтегля браузъра Chromium, който Playwright управлява."
+    },
+    {
+     "type": "code",
+     "text": "mkdir zadachi\ncd zadachi\nnpm init -y\nnpm pkg set type=module\nnpm install -D @playwright/test\nnpx playwright install chromium"
+    },
+    {
+     "type": "text",
+     "text": "Командата npm pkg set type=module позволява да ползваш import във файловете. Сега създай server.js. Първата част държи самата страница като текст."
+    },
+    {
+     "type": "code",
+     "text": "import http from \"node:http\";\n\nconst page = `<!doctype html>\n<meta charset=\"utf-8\">\n<title>Задачи</title>\n<h1>Моите задачи</h1>\n<label for=\"task\">Нова задача</label>\n<input id=\"task\">\n<button id=\"add\">Добави</button>\n<ul id=\"list\"></ul>\n<p id=\"count\">Общо: 0</p>\n<script>\n  const input = document.querySelector(\"#task\");\n  const list = document.querySelector(\"#list\");\n  const count = document.querySelector(\"#count\");\n  document.querySelector(\"#add\").onclick = () => {\n    const li = document.createElement(\"li\");\n    li.textContent = input.value;\n    list.append(li);\n    input.value = \"\";\n    count.textContent = \"Общо: \" + list.children.length;\n  };\n</script>`;"
+    },
+    {
+     "type": "text",
+     "text": "Под нея, в същия файл, добави сървъра. Той връща страницата на всяка заявка."
+    },
+    {
+     "type": "code",
+     "text": "http.createServer((req, res) => {\n  res.setHeader(\"Content-Type\", \"text/html; charset=utf-8\");\n  res.end(page);\n}).listen(3000, () => console.log(\"http://localhost:3000\"));"
+    },
+    {
+     "type": "text",
+     "text": "Опит: изпълни node server.js и отвори http://localhost:3000. Добави две задачи и гледай как се сменя броят. После спри сървъра с Ctrl+C. Това е важно, защото след малко Playwright ще иска същия порт."
+    }
+   ]
+  },
+  {
+   "title": "Настройка, тест и първо пускане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В папката zadachi създай файл playwright.config.js. Тук казваш на Playwright къде са тестовете и как да пусне приложението."
+    },
+    {
+     "type": "code",
+     "text": "import { defineConfig } from \"@playwright/test\";\n\nexport default defineConfig({\n  testDir: \"./tests\",\n  use: { baseURL: \"http://localhost:3000\" },\n  webServer: {\n    command: \"node server.js\",\n    url: \"http://localhost:3000\",\n  },\n});"
+    },
+    {
+     "type": "text",
+     "text": "После направи папка tests и в нея файл tasks.spec.js."
+    },
+    {
+     "type": "code",
+     "text": "import { test, expect } from \"@playwright/test\";\n\ntest(\"добавяне на задача\", async ({ page }) => {\n  await page.goto(\"/\");\n  const input = page.getByLabel(\"Нова задача\");\n  await input.fill(\"Купи хляб\");\n  await page.getByRole(\"button\", { name: \"Добави\" }).click();\n\n  await expect(page.getByRole(\"listitem\")).toHaveText([\"Купи хляб\"]);\n  await expect(page.getByText(\"Общо: 1\")).toBeVisible();\n  await expect(input).toHaveValue(\"\");\n});"
+    },
+    {
+     "type": "text",
+     "text": "Пусни теста от папката zadachi:"
+    },
+    {
+     "type": "code",
+     "text": "npx playwright test"
+    },
+    {
+     "type": "text",
+     "text": "Ще видиш нещо подобно. Времената и знакът пред теста може да са различни при теб."
+    },
+    {
+     "type": "code",
+     "text": "Running 1 test using 1 worker\n  ✓  1 tests\\tasks.spec.js:3:1 › добавяне на задача\n  1 passed"
+    },
+    {
+     "type": "text",
+     "text": "Опит: изпълни npx playwright test --headed. Сега прозорецът на браузъра се показва. Тестът е много бърз, затова може само да премигне."
+    }
+   ]
+  },
+  {
+   "title": "Ред по ред: защо работи",
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "testDir: Playwright търси тестовете в папка tests",
+      "baseURL: основният адрес, така goto(\"/\") отваря http://localhost:3000/",
+      "webServer.command: командата, с която се пуска приложението",
+      "webServer.url: Playwright чака този адрес да отговори и тогава започва",
+      "getByLabel(\"Нова задача\"): намира полето по надписа му, както го търси човек",
+      "getByRole(\"button\", { name: \"Добави\" }): бутон с това име",
+      "fill: изчиства полето и записва новия текст",
+      "getByRole(\"listitem\"): всички елементи li в списъка",
+      "toHaveText([...]): проверява броя, реда и текста на елементите",
+      "toHaveValue(\"\"): полето е изпразнено след добавянето"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо търсим по надпис и роля, а не по #task? Потребителят вижда надписи и бутони, не вижда id. Ако някой смени id в кода, тестът продължава да работи. Ако изчезне бутонът „Добави“, тестът пада, и с право.\nПроверките с expect не гледат само веднъж. Те опитват отново, докато условието стане вярно или изтече времето (по подразбиране 5 секунди). Затова не ти трябват паузи от типа „изчакай 2 секунди“."
+    },
+    {
+     "type": "text",
+     "text": "Опит за счупване: смени „Общо: 1“ с „Общо: 2“ и пусни пак. Тестът пада. Съобщението изглежда приблизително така:"
+    },
+    {
+     "type": "code",
+     "text": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Общо: 2')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found"
+    },
+    {
+     "type": "text",
+     "text": "Четеш го отгоре надолу: коя проверка падна, кой елемент се търси, какво се очаква и колко време се чака. Върни числото на 1 и пусни отново. Тест, чието падане си гледал поне веднъж, заслужава повече доверие."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой пуска server.js, когато изпълниш npx playwright test?",
+       "a": "Playwright го пуска заради секцията webServer в настройката и го спира накрая."
+      },
+      {
+       "q": "Какво ще стане, ако в страницата надписът стане „Задача“, а тестът остане същият?",
+       "a": "getByLabel(\"Нова задача\") няма да намери поле. Тестът ще чака и ще падне с изтекло време."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бутон „Изчисти“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави бутон „Изчисти“, който маха всички задачи и връща броя на 0. После напиши втори тест за него. Опитай 7–8 минути, преди да погледнеш решението.\nПодсказка: list.replaceChildren() без аргументи изпразва списъка. За проверка, че няма нито един елемент, ползвай toHaveCount(0)."
+    },
+    {
+     "type": "text",
+     "text": "Решение, част 1. В server.js сложи новия бутон под бутона „Добави“:"
+    },
+    {
+     "type": "code",
+     "text": "<button id=\"clear\">Изчисти</button>"
+    },
+    {
+     "type": "text",
+     "text": "Част 2. Преди </script> добави какво прави бутонът:"
+    },
+    {
+     "type": "code",
+     "text": "  document.querySelector(\"#clear\").onclick = () => {\n    list.replaceChildren();\n    count.textContent = \"Общо: 0\";\n  };"
+    },
+    {
+     "type": "text",
+     "text": "Част 3. Най-долу в tasks.spec.js добави теста:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"изчистване на списъка\", async ({ page }) => {\n  await page.goto(\"/\");\n  await page.getByLabel(\"Нова задача\").fill(\"Мляко\");\n  await page.getByRole(\"button\", { name: \"Добави\" }).click();\n  await expect(page.getByRole(\"listitem\")).toHaveCount(1);\n\n  await page.getByRole(\"button\", { name: \"Изчисти\" }).click();\n\n  await expect(page.getByRole(\"listitem\")).toHaveCount(0);\n  await expect(page.getByText(\"Общо: 0\")).toBeVisible();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Пускането вече показва 2 passed. Обърни внимание на проверката преди клика върху „Изчисти“. Без нея тестът би минал и ако „Добави“ не прави нищо, защото списъкът пак щеше да е празен.\nВсеки тест получава нова, чиста страница. Затова вторият тест не вижда „Купи хляб“ от първия и сам добавя своите данни."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: сървърът от опита с node server.js още работи. Виждаш това:"
+    },
+    {
+     "type": "code",
+     "text": "Error: http://localhost:3000 is already used, make sure that\nnothing is running on the port/url or set\nreuseExistingServer:true in config.webServer."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: иди в терминала със сървъра и натисни Ctrl+C.\nГрешка 2: локаторът намира повече от един елемент. Опит: добави две задачи в теста и напиши await expect(page.getByRole(\"listitem\")).toBeVisible();"
+    },
+    {
+     "type": "code",
+     "text": "Error: strict mode violation: getByRole('listitem')\nresolved to 2 elements"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: кажи точно какво искаш. За броя ползвай toHaveCount(2). За един конкретен елемент ползвай getByText с неговия текст.\nГрешка 3: браузърът не е изтеглен. Съобщението съдържа „Executable doesn't exist“. Изпълни npx playwright install chromium.\nГрешка 4: липсва await пред expect. Тогава тестът не изчаква проверката и резултатът не е надежден. Гледай всеки ред с expect да започва с await."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой метод проверява, че в списъка има точно 3 елемента?",
+       "a": "await expect(page.getByRole(\"listitem\")).toHaveCount(3)."
+      },
+      {
+       "q": "Защо в теста за „Изчисти“ първо проверяваме, че има 1 задача?",
+       "a": "За да е сигурно, че има какво да се изчисти. Иначе тестът може да мине при счупено добавяне."
+      },
+      {
+       "q": "Получаваш „strict mode violation“. Какво означава?",
+       "a": "Действие или проверка за един елемент е получила локатор, който съвпада с няколко."
+      },
+      {
+       "q": "Защо не слагаме паузи с фиксирано време преди проверките?",
+       "a": "expect повтаря проверката до успех или до изтичане на времето. Фиксираната пауза само бави и пак може да се окаже кратка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи празните задачи невъзможни. В server.js: ако input.value.trim() е празен низ, бутонът „Добави“ не добавя нищо. После напиши тест, който попълва полето само с интервали, натиска „Добави“ и проверява, че има 0 елемента в списъка и надпис „Общо: 0“. Пусни тестовете преди поправката (новият трябва да падне) и след нея (всички трябва да минат)."
+}

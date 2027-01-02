@@ -1,0 +1,210 @@
+{
+ "id": "programming-221-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: условия, тестове и грешки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Реши всяка задача на компютъра, преди да отвориш следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Стъпка в workflow трябва да тръгва само при push в main. При pull request и при други клонове да се пропуска. Напиши реда с if.\nПодсказка: github.event_name казва какво е събитието, а github.ref кой е клонът."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. В хранилището има този ред. Махни от него потребителя и адреса."
+    },
+    {
+     "type": "code",
+     "text": "run: ssh admin@203.0.113.10 \"cd shop && docker compose up -d\""
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: Settings → Secrets and variables → Actions. В YAML тайната се чете с ${{ secrets.ИМЕ }}."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Напиши workflow с два job-а: test пуска pytest, а deploy тръгва само ако test мине. За опита deploy само изписва текст.\nПодсказка: без изрична връзка двата job-а вървят паралелно. Търси ключа needs."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Запиши този скрипт като broken.sh и го пусни с bash broken.sh. Какво не е наред? Поправи го."
+    },
+    {
+     "type": "code",
+     "text": "#!/usr/bin/env bash\ncd /srv/nqma\necho \"Тук щеше да тръгне деплой в: $(pwd)\""
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: виж кой ред се изпълнява след грешката."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Двете условия трябва да са верни едновременно, затова ги свързваш с &&."
+    },
+    {
+     "type": "code",
+     "text": "if: github.event_name == 'push' && github.ref == 'refs/heads/main'"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2. Създай тайни DEPLOY_USER и SERVER. Стойностите им не се виждат в кода, а в логовете GitHub ги скрива със звездички."
+    },
+    {
+     "type": "code",
+     "text": "run: ssh ${{ secrets.DEPLOY_USER }}@${{ secrets.SERVER }} \"cd shop && docker compose up -d\""
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Файлът е .github/workflows/cd.yml. В requirements.txt трябва да е записан и pytest, а в проекта да има поне един тест."
+    },
+    {
+     "type": "code",
+     "text": "name: CD\non:\n  push:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements.txt\n      - run: pytest\n  deploy:\n    needs: test\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"Тестовете минаха, следва деплой\""
+    },
+    {
+     "type": "text",
+     "text": "needs: test кара deploy да чака. Ако тест падне, deploy се пропуска.\nРешение 4. cd се проваля, но скриптът продължава в грешната папка. Истински деплой там би пуснал чужд проект или би дал объркващи грешки. Добави set -euo pipefail на втория ред. Тогава излиза само грешката от cd и скриптът спира:"
+    },
+    {
+     "type": "code",
+     "text": "broken.sh: line 3: cd: /srv/nqma: No such file or directory"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: проверка и връщане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Напиши check.sh, който получава адрес като аргумент. Прави до 3 опита през 2 секунди. При отговор изписва OK и номера на опита и завършва с код 0. Иначе завършва с код 1.\nПодсказка: $1 е първият аргумент. curl -f връща грешка и при отговор 404 или 500."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. В main е попаднал лош commit: цената в price.txt е станала отрицателна. Върни добрата стойност с нов commit, без да триеш история и без да пипаш сървъра. Направи си опитно хранилище:"
+    },
+    {
+     "type": "code",
+     "text": "mkdir rev-lab\ncd rev-lab\ngit init\necho \"price: 10\" > price.txt\ngit add price.txt\ngit commit -m \"Цена 10\"\necho \"price: -5\" > price.txt\ngit commit -am \"Лоша цена\""
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: има Git команда, която прави commit, обратен на избран commit."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Сайт с менюто на деня трябва да се връща към стара версия, без да се строи наново. Настрой compose.yaml така, че всеки образ да получава етикет от променливата TAG. Пусни v1, после v2 и се върни към v1. Работи в нова папка и на порт 8090.\nПодсказка: в compose.yaml може да има image и build заедно. ${TAG:-dev} означава: вземи TAG, а ако липсва, dev."
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5."
+    },
+    {
+     "type": "code",
+     "text": "#!/usr/bin/env bash\nURL=$1\nfor i in 1 2 3; do\n  if curl -fs \"$URL\" >/dev/null; then\n    echo \"OK (опит $i)\"\n    exit 0\n  fi\n  echo \"Опит $i: няма отговор\"\n  sleep 2\ndone\necho \"Сайтът не отговаря\"\nexit 1"
+    },
+    {
+     "type": "text",
+     "text": "Пробвай с bash check.sh http://localhost:8000. Без сървър излизат три неуспешни опита. После в друг терминал пусни python -m http.server 8000 и повтори: излиза OK (опит 1).\nРешение 6. git revert добавя нов commit, който отменя лошия. След git push деплоят тръгва както обикновено."
+    },
+    {
+     "type": "code",
+     "text": "git revert --no-edit HEAD\ncat price.txt\ngit log --oneline"
+    },
+    {
+     "type": "text",
+     "text": "cat изписва price: 10. В историята има три commit-а, а най-горният е Revert \"Лоша цена\".\nРешение 7. Dockerfile е с двата реда: FROM nginx:alpine и COPY index.html /usr/share/nginx/html/index.html. Ето compose.yaml:"
+    },
+    {
+     "type": "code",
+     "text": "services:\n  web:\n    image: menu:${TAG:-dev}\n    build: .\n    ports:\n      - \"8090:80\""
+    },
+    {
+     "type": "code",
+     "text": "echo \"soup\" > index.html\nTAG=v1 docker compose up -d --build\necho \"salad\" > index.html\nTAG=v2 docker compose up -d --build\nsleep 2\ncurl http://localhost:8090\nTAG=v1 docker compose up -d --no-build\nsleep 2\ncurl http://localhost:8090"
+    },
+    {
+     "type": "text",
+     "text": "Първият curl изписва salad, вторият soup. Образът menu:v1 още е на компютъра, затова връщането е бързо. В истински деплой за TAG удобно служи hash-ът на commit-а. Накрая спри с docker compose down."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Начин за връщане",
+      "Какво прави",
+      "Кога помага"
+     ],
+     "rows": [
+      [
+       "git reset --hard",
+       "Мести папката на сървъра към стар commit",
+       "Автоматично връщане в скрипт"
+      ],
+      [
+       "git revert",
+       "Нов commit, който отменя лошия",
+       "Поправка в main, видима за целия екип"
+      ],
+      [
+       "Стар образ с TAG",
+       "Пуска вече построен образ",
+       "Бързо връщане без build"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "С какво CD се различава от CI?",
+       "a": "CI проверява кода при всеки push. CD продължава нататък и доставя проверената версия до сървъра."
+      },
+      {
+       "q": "Защо тайните не се пишат в workflow файла?",
+       "a": "Файлът е в хранилището и всеки с достъп до него ги чете. Остават и в историята на Git."
+      },
+      {
+       "q": "Какво прави needs: test?",
+       "a": "Job-ът изчаква test и тръгва само ако той е успешен."
+      },
+      {
+       "q": "Какво означава код на изход 0?",
+       "a": "Командата е успешна. Всяка друга стойност означава неуспех и стъпката в GitHub Actions пада."
+      },
+      {
+       "q": "Сървърът е върнат с git reset --hard, а лошият commit още е в main. Какво ще стане при следващия деплой?",
+       "a": "git pull ще го изтегли пак. Затова го отмени с git revert или го поправи с нов commit."
+      },
+      {
+       "q": "Защо след up -d проверката прави няколко опита?",
+       "a": "up -d връща управлението, преди приложението непременно да приема заявки. Един ранен опит може да даде фалшив неуспех."
+      },
+      {
+       "q": "Връща ли git revert данните в базата?",
+       "a": "Не. Той променя само файловете в хранилището. За данните трябва резервно копие."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Разшири check.sh с втори аргумент: текст, който страницата трябва да съдържа. Успех има само ако сайтът отговори и текстът е в отговора. Пусни python -m http.server 8000 в папка с index.html, в който пише menu. Провери, че bash check.sh http://localhost:8000 menu завършва с код 0, а с дума, която липсва, с код 1. Кода виждаш с echo $?. Подсказка: свържи curl и grep с |."
+}

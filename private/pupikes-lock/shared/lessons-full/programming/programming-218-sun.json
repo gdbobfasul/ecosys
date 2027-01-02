@@ -1,0 +1,255 @@
+{
+ "id": "programming-218-sun",
+ "slides": [
+  {
+   "title": "Приложението за упражненията",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще тестваш записване за турнир по шах с 3 места. Човек пише име и натиска „Запиши“. Всеки записан има бутон „Откажи“. Когато местата свършат, бутонът „Запиши“ се изключва.\nНаправи нова папка turnir до предишната, а не вътре в нея. Изпълни същите команди за начало:"
+    },
+    {
+     "type": "code",
+     "text": "mkdir turnir\ncd turnir\nnpm init -y\nnpm pkg set type=module\nnpm install -D @playwright/test\nnpx playwright install chromium"
+    },
+    {
+     "type": "text",
+     "text": "Създай server.js. Това е първата част:"
+    },
+    {
+     "type": "code",
+     "text": "import http from \"node:http\";\n\nconst page = `<!doctype html>\n<meta charset=\"utf-8\">\n<h1>Турнир по шах</h1>\n<label for=\"name\">Име</label>\n<input id=\"name\">\n<button id=\"join\">Запиши</button>\n<p id=\"msg\"></p>\n<p id=\"free\">Свободни места: 3</p>\n<ul id=\"players\"></ul>\n<script>\n  const $ = (id) => document.getElementById(id);\n  function update() {\n    const free = 3 - $(\"players\").children.length;\n    $(\"free\").textContent = \"Свободни места: \" + free;\n    $(\"join\").disabled = free === 0;\n  }"
+    },
+    {
+     "type": "text",
+     "text": "Веднага под нея, в същия файл, сложи втората част:"
+    },
+    {
+     "type": "code",
+     "text": "  $(\"join\").onclick = () => {\n    const name = $(\"name\").value.trim();\n    if (!name) { $(\"msg\").textContent = \"Въведи име\"; return; }\n    const li = document.createElement(\"li\");\n    li.textContent = name + \" \";\n    const cancel = document.createElement(\"button\");\n    cancel.textContent = \"Откажи\";\n    cancel.onclick = () => { li.remove(); update(); };\n    li.append(cancel);\n    $(\"players\").append(li);\n    $(\"msg\").textContent = \"Записване: \" + name;\n    $(\"name\").value = \"\";\n    update();\n  };\n</script>`;\n\nhttp.createServer((req, res) => {\n  res.setHeader(\"Content-Type\", \"text/html; charset=utf-8\");\n  res.end(page);\n}).listen(3001);"
+    },
+    {
+     "type": "text",
+     "text": "Създай и playwright.config.js. Тук портът е 3001."
+    },
+    {
+     "type": "code",
+     "text": "import { defineConfig } from \"@playwright/test\";\n\nexport default defineConfig({\n  testDir: \"./tests\",\n  use: { baseURL: \"http://localhost:3001\" },\n  webServer: {\n    command: \"node server.js\",\n    url: \"http://localhost:3001\",\n  },\n});"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 1–3: начало, записване, празно име",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай tests/turnir.spec.js с тази основа. Функцията join пести повторения. test.beforeEach изпълнява кода си преди всеки тест, така че всеки тест започва от отворена чиста страница."
+    },
+    {
+     "type": "code",
+     "text": "import { test, expect } from \"@playwright/test\";\n\ntest.beforeEach(async ({ page }) => {\n  await page.goto(\"/\");\n});\n\nasync function join(page, name) {\n  await page.getByLabel(\"Име\").fill(name);\n  await page.getByRole(\"button\", { name: \"Запиши\" }).click();\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: начално състояние.\nПровери, че се вижда заглавието „Турнир по шах“, че свободните места са 3 и че списъкът е празен.\nПодсказка: заглавието се намира с getByRole(\"heading\", { name: \"…\" }). За празен списък помисли за броя на елементите."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: успешно записване.\nЗапиши Ани. Провери съобщението „Записване: Ани“, един елемент в списъка, 2 свободни места и празно поле.\nПодсказка: елементът съдържа и текста на бутона „Откажи“. Затова ползвай toContainText, който приема част от текста."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: име само с интервали.\nОпитай записване с три интервала. Трябва да се появи „Въведи име“, а нищо друго да не се промени.\nПодсказка: провери и съобщението, и списъка, и местата. Само съобщението не доказва, че няма добавен играч.\nНапиши и трите теста, пусни ги и тогава мини на следващия екран."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. Добави под функцията join:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"начално състояние\", async ({ page }) => {\n  await expect(\n    page.getByRole(\"heading\", { name: \"Турнир по шах\" })\n  ).toBeVisible();\n  await expect(page.getByText(\"Свободни места: 3\")).toBeVisible();\n  await expect(page.getByRole(\"listitem\")).toHaveCount(0);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Такъв тест се нарича димен (smoke): бързо показва дали страницата изобщо се отваря правилно. Тук не пишеш goto, защото beforeEach вече го е направил."
+    },
+    {
+     "type": "text",
+     "text": "Решение 2:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"успешно записване\", async ({ page }) => {\n  await join(page, \"Ани\");\n  await expect(page.getByText(\"Записване: Ани\")).toBeVisible();\n  await expect(page.getByRole(\"listitem\")).toHaveCount(1);\n  await expect(page.getByRole(\"listitem\")).toContainText(\"Ани\");\n  await expect(page.getByText(\"Свободни места: 2\")).toBeVisible();\n  await expect(page.getByLabel(\"Име\")).toHaveValue(\"\");\n});"
+    },
+    {
+     "type": "text",
+     "text": "Проверяваш всичко, което потребителят очаква след един клик. toHaveCount пази от двойно добавяне, а toContainText гледа дали е записано точното име."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"име само с интервали\", async ({ page }) => {\n  await join(page, \"   \");\n  await expect(page.getByText(\"Въведи име\")).toBeVisible();\n  await expect(page.getByRole(\"listitem\")).toHaveCount(0);\n  await expect(page.getByText(\"Свободни места: 3\")).toBeVisible();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Тестът минава, защото приложението ползва trim() и трите интервала стават празен низ. Опит: махни .trim() в server.js и пусни тестовете. Тест 3 пада. Върни trim() обратно."
+    },
+    {
+     "type": "code",
+     "text": "npx playwright test\n\n  3 passed"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: пълни места, отказ, повторно име",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: местата свършват.\nЗапиши Ани, Боби и Вики. Провери, че свободните места са 0 и че бутонът „Запиши“ е изключен.\nПодсказка: за изключен елемент има проверка toBeDisabled(). Извиквай join три пъти, с await пред всяко извикване."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: отказ на точно определен играч.\nЗапиши тримата, после откажи само Боби. Провери, че остават Ани и Вики в този ред, че има 1 свободно място и че „Запиши“ пак работи.\nПодсказка: бутоните „Откажи“ са три. Ако ги търсиш направо, получаваш strict mode violation. Първо избери реда, после бутона в него:"
+    },
+    {
+     "type": "code",
+     "text": "page.getByRole(\"listitem\")\n  .filter({ hasText: \"Боби\" })\n  .getByRole(\"button\", { name: \"Откажи\" })"
+    },
+    {
+     "type": "text",
+     "text": "filter оставя само елементите, които съдържат дадения текст. После getByRole търси само вътре в тях. Обратното на toBeDisabled е toBeEnabled."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: едно име два пъти.\nПравилото е ново: ако Ани вече е в списъка, второ записване не минава и се показва „Това име вече е записано“. Приложението още не го умее.\nПърво напиши теста и го пусни. Той трябва да падне. След това поправи server.js, докато мине.\nПодсказка за поправката: $(\"players\").children дава редовете. Първата част на всеки ред, li.firstChild, е текстът с името. Методът some казва дали поне един ред отговаря на условие."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"местата свършват\", async ({ page }) => {\n  await join(page, \"Ани\");\n  await join(page, \"Боби\");\n  await join(page, \"Вики\");\n  await expect(page.getByText(\"Свободни места: 0\")).toBeVisible();\n  await expect(\n    page.getByRole(\"button\", { name: \"Запиши\" })\n  ).toBeDisabled();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Това е граничен случай: точно на последното място поведението се сменя. Тук грешки като > вместо >= се показват често.\nРешение 5:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"отказ освобождава място\", async ({ page }) => {\n  for (const name of [\"Ани\", \"Боби\", \"Вики\"]) await join(page, name);\n  const rows = page.getByRole(\"listitem\");\n  await rows.filter({ hasText: \"Боби\" })\n    .getByRole(\"button\", { name: \"Откажи\" }).click();\n  await expect(rows).toHaveCount(2);\n  await expect(rows).toContainText([\"Ани\", \"Вики\"]);\n  await expect(page.getByText(\"Свободни места: 1\")).toBeVisible();\n  await expect(page.getByRole(\"button\", { name: \"Запиши\" })).toBeEnabled();\n});"
+    },
+    {
+     "type": "text",
+     "text": "Локаторът rows не пази намерени елементи. Той търси наново при всяко ползване, затова след отказа вижда два реда.\nРешение 6, тестът:"
+    },
+    {
+     "type": "code",
+     "text": "test(\"повторно име\", async ({ page }) => {\n  await join(page, \"Ани\");\n  await join(page, \"Ани\");\n  await expect(page.getByText(\"Това име вече е записано\")).toBeVisible();\n  await expect(page.getByRole(\"listitem\")).toHaveCount(1);\n});"
+    },
+    {
+     "type": "text",
+     "text": "Преди поправката падането съдържа „element(s) not found“, защото такова съобщение няма. Добави в server.js веднага под реда с if (!name):"
+    },
+    {
+     "type": "code",
+     "text": "    const taken = [...$(\"players\").children]\n      .some((li) => li.firstChild.textContent.trim() === name);\n    if (taken) {\n      $(\"msg\").textContent = \"Това име вече е записано\";\n      return;\n    }"
+    },
+    {
+     "type": "text",
+     "text": "Пусни отново. Всички тестове минават: 6 passed. Старите пет показват, че поправката не е счупила друго."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Искаш да провериш",
+      "Проверка"
+     ],
+     "rows": [
+      [
+       "Елементът се вижда",
+       "toBeVisible()"
+      ],
+      [
+       "Колко са елементите",
+       "toHaveCount(n)"
+      ],
+      [
+       "Част от текста",
+       "toContainText(…)"
+      ],
+      [
+       "Стойност в поле",
+       "toHaveValue(…)"
+      ],
+      [
+       "Изключен бутон",
+       "toBeDisabled()"
+      ],
+      [
+       "Включен бутон",
+       "toBeEnabled()"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Добрият E2E тест има три части: подготовка, действие и проверка. Той сам създава данните си и не разчита на друг тест. Търси елементите така, както ги вижда човек: по роля, надпис и текст.\nОтговори наум или на лист, преди да отвориш отговорите."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави test.beforeEach?",
+       "a": "Изпълнява подадения код преди всеки тест във файла. Тук отваря началната страница."
+      },
+      {
+       "q": "Защо в задача 2 ползваме toContainText, а не toHaveText с „Ани“?",
+       "a": "Текстът на реда съдържа и „Откажи“. toHaveText с низ иска целия текст да съвпада, а toContainText приема част от него."
+      },
+      {
+       "q": "Как натискаш „Откажи“ само за един играч?",
+       "a": "Избираш реда с getByRole(\"listitem\").filter({ hasText: име }) и търсиш бутона вътре в него."
+      },
+      {
+       "q": "Защо пишем теста за повторно име преди поправката?",
+       "a": "Падането показва, че тестът наистина хваща липсващото правило. След поправката минаването има смисъл."
+      },
+      {
+       "q": "Тест 4 записва трима. Пречи ли това на тест 5?",
+       "a": "Не. Всеки тест получава нова страница, а списъкът живее само в нея."
+      },
+      {
+       "q": "Защо в настройката има webServer?",
+       "a": "За да пуска Playwright приложението преди тестовете и да го спира накрая."
+      },
+      {
+       "q": "Къде е по-добре да се проверят 20 различни невалидни имена?",
+       "a": "В unit тестове на функцията за проверка, ако я изнесеш отделно. В E2E стигат един-два случая, които показват, че правилото е свързано със страницата."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В приложението за турнира добави ново поведение: при натискане на „Откажи“ в съобщението да се показва „Отказ: “ и името на играча, например „Отказ: Боби“. Първо напиши тест, който записва Боби, натиска „Откажи“ и проверява съобщението, 0 елемента в списъка и 3 свободни места. Пусни го, за да видиш, че пада. После поправи cancel.onclick в server.js и пусни всички тестове."
+}

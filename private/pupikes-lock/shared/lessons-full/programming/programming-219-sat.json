@@ -1,0 +1,301 @@
+{
+ "id": "programming-219-sat",
+ "slides": [
+  {
+   "title": "Какво ще построиш и какво вече знаеш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малък проект от нулата: пресмятане на месечна такса за клуб. Към него слагаш тестове и workflow. После нарочно чупиш кода в отделен клон и гледаш как GitHub хваща грешката в pull request, преди тя да стигне до main.\nТова е истинската полза от автоматизацията. Проверката тръгва при всяко качване, дори когато забравиш да пуснеш тестовете на своя компютър.\nПриготви терминал, редактор (например VS Code), инсталирани Python и Git и профил в GitHub. Работи в нова, празна папка."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Workflow: YAML файл в папката .github/workflows/, който казва кога и какво да се изпълни.",
+      "on: събитията, които го пускат. При нас са push и pull_request.",
+      "job: група от стъпки, която върви на една виртуална машина (runs-on).",
+      "step: една стъпка. С uses викаш готов action, с run пишеш команда.",
+      "Ако команда завърши с код за грешка (различен от 0), стъпката става червена и job-ът се проваля."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "git push",
+       "text": "Качваш промяната в GitHub."
+      },
+      {
+       "title": "Нова машина",
+       "text": "GitHub пуска чиста Ubuntu машина."
+      },
+      {
+       "title": "checkout",
+       "text": "Кодът от хранилището се копира на нея."
+      },
+      {
+       "title": "Python и пакети",
+       "text": "setup-python и pip install."
+      },
+      {
+       "title": "pytest",
+       "text": "Тестовете се изпълняват."
+      },
+      {
+       "title": "Резултат",
+       "text": "Зелена отметка или червен кръст."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Запомни една важна подробност: машината е нова при всяко пускане. Тя няма твоите файлове и пакетите, които си инсталираш у дома. Всичко нужно трябва да е в хранилището или да се инсталира от стъпка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо първата стъпка обикновено е actions/checkout?",
+       "a": "Машината започва без твоя код. checkout го копира там. Без тази стъпка pip и pytest няма върху какво да работят."
+      },
+      {
+       "q": "Къде трябва да стои файлът ci.yml?",
+       "a": "В .github/workflows/ в основната папка на хранилището. Името на папката workflows е в множествено число."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Проектът на твоя компютър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи папка club-fees и я отвори в редактора. Първият файл съдържа самото правило: деца под 12 години плащат 30, всички останали плащат 40. Ако в клуба има брат или сестра, таксата пада с 5."
+    },
+    {
+     "type": "code",
+     "text": "# fees.py\ndef monthly_fee(age, has_sibling):\n    if age < 12:\n        fee = 30\n    else:\n        fee = 40\n    if has_sibling:\n        fee = fee - 5\n    return fee"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: def дефинира функция с два параметъра. if age < 12 избира по-ниската такса за деца, а else е за всички от 12 нагоре. Вторият if проверява дали has_sibling е True и вади 5. return връща крайната сума.\nСега идват тестовете. Сложи ги във втори файл до първия."
+    },
+    {
+     "type": "code",
+     "text": "# test_fees.py\nfrom fees import monthly_fee\n\n\ndef test_child():\n    assert monthly_fee(10, False) == 30\n\n\ndef test_teen():\n    assert monthly_fee(15, False) == 40\n\n\ndef test_sibling():\n    assert monthly_fee(10, True) == 25\n\n\ndef test_twelve():\n    assert monthly_fee(12, False) == 40"
+    },
+    {
+     "type": "text",
+     "text": "from fees import monthly_fee взима функцията от fees.py. Всяка функция, чието име започва с test_, е отделен тест. assert минава мълчаливо, когато условието е вярно, и вдига грешка, когато не е.\nПоследният тест проверява границата: точно 12 години. Грешките най-често се крият на границите.\nДобави и файл requirements.txt с един ред, а до него .gitignore, за да не качваш временни файлове."
+    },
+    {
+     "type": "code",
+     "text": "# requirements.txt\npytest\n\n# .gitignore (отделен файл)\n__pycache__/\n.pytest_cache/"
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install -r requirements.txt\npython -m pytest\n\n# Очакван край на изхода:\ncollected 4 items\n\ntest_fees.py ....                                 [100%]\n\n============ 4 passed in 0.02s ============"
+    },
+    {
+     "type": "text",
+     "text": "Всяка точка е един минал тест. Времето при теб може да е друго.\nМалък опит: смени 25 с 26 в test_sibling и пусни пак. Намери реда, който започва с E. Там pytest показва какво е получил и какво си очаквал. После върни 25."
+    }
+   ]
+  },
+  {
+   "title": "Workflow и първото зелено пускане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тестовете минават при теб. Сега накарай GitHub да ги пуска. Създай папка .github, в нея папка workflows и там файл ci.yml. Точката пред github е задължителна."
+    },
+    {
+     "type": "code",
+     "text": "# .github/workflows/ci.yml\nname: CI\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.12\" }\n      - run: pip install -r requirements.txt\n      - run: pytest"
+    },
+    {
+     "type": "text",
+     "text": "name е името, което виждаш в раздела Actions. on изброява двете събития. test е името на job-а, измислено от нас. runs-on избира машина с Ubuntu. Първият uses копира кода, вторият инсталира Python 3.12. Двата run реда са същите команди, които пусна у дома.\nОтступите са с интервали. YAML не приема табулатор за отстъп.\nВ GitHub създай ново празно хранилище club-fees, без README. После в терминала, в папката на проекта, напиши командите по-долу. Замени ИМЕ с потребителското си име в GitHub."
+    },
+    {
+     "type": "code",
+     "text": "git init\ngit add .\ngit commit -m \"Такси и тестове\"\ngit branch -M main\ngit remote add origin https://github.com/ИМЕ/club-fees.git\ngit push -u origin main"
+    },
+    {
+     "type": "text",
+     "text": "git add . добавя всички файлове без тези от .gitignore. git branch -M main дава на клона името main. git remote add origin запомня адреса в GitHub, а git push качва кода.\nОтвори хранилището и влез в Actions. Ще видиш пускане с името на твоя commit. Жълт кръг значи, че още върви. Зелена отметка значи успех. Щракни върху пускането, после върху test, и разгъни стъпката pytest. Вътре са същите четири точки."
+    },
+    {
+     "type": "text",
+     "text": "Може да видиш и жълто предупреждение за стара версия на Node.js в action-ите. Предупреждението не проваля job-а. Гледай дали има зелена отметка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Тестовете минават у дома. Защо да ги пуска и GitHub?",
+       "a": "GitHub ги пуска на чиста машина при всяко качване. Така излизат наяве забравени файлове и пакети, липсващи в requirements.txt, както и случаите, в които никой не е пуснал тестовете."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Счупи го в клон и го поправи",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега идва новото: проверка на промяна, преди да влезе в main. Направи отделен клон."
+    },
+    {
+     "type": "code",
+     "text": "git switch -c experiment"
+    },
+    {
+     "type": "text",
+     "text": "Отвори fees.py и смени age < 12 с age <= 12. Разликата е един знак. Преди да качиш, познай: кой от четирите теста ще падне? После качи, без да пускаш тестовете у дома."
+    },
+    {
+     "type": "code",
+     "text": "git add fees.py\ngit commit -m \"Нова граница за деца\"\ngit push -u origin experiment"
+    },
+    {
+     "type": "text",
+     "text": "В GitHub натисни Compare & pull request и после Create pull request. Долу на страницата се появяват проверките. Виждаш две, защото имаш две събития: push в клона и pull_request. И двете стават червени.\nОтвори едната и разгъни червената стъпка:"
+    },
+    {
+     "type": "code",
+     "text": "    def test_twelve():\n>       assert monthly_fee(12, False) == 40\nE       assert 30 == 40\nE        +  where 30 = monthly_fee(12, False)\n\ntest_fees.py:17: AssertionError\n===== 1 failed, 3 passed in 0.04s =====\nError: Process completed with exit code 1."
+    },
+    {
+     "type": "text",
+     "text": "Чети отдолу нагоре. Кодът за изход 1 казва, че pytest е намерил паднал тест. Един тест е паднал, три са минали. Мястото е ред 17 в test_fees.py. Редовете с E обясняват: функцията връща 30, а тестът чака 40. Значи 12-годишните вече се смятат за деца.\nОправи знака обратно на < и качи в същия клон."
+    },
+    {
+     "type": "code",
+     "text": "git add fees.py\ngit commit -m \"Връща границата\"\ngit push"
+    },
+    {
+     "type": "text",
+     "text": "Pull request-ът се обновява и проверките тръгват отново. Когато станат зелени, натисни Merge pull request и Confirm merge.\nВажно: червената проверка сама по себе си не заключва бутона за merge. Без допълнителна защита на клона GitHub те предупреждава, но те пуска. Правилото е твое: червено не се слива."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо тестовете с 10 и 15 години не хванаха грешката?",
+       "a": "И преди, и след промяната 10 е под границата, а 15 е над нея. Само тест с точно 12 години усеща разликата между < и <=."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: годишна такса и отчет",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Първо вземи слетия код и направи нов клон."
+    },
+    {
+     "type": "code",
+     "text": "git switch main\ngit pull\ngit switch -c yearly"
+    },
+    {
+     "type": "text",
+     "text": "Задача, преди да погледнеш решението:\n1. Добави функция yearly_fee(age, has_sibling). Клубът работи 10 месеца в годината.\n2. Напиши два теста за нея.\n3. Направи файл report.py, който отпечатва годишната такса за 8, 12 и 15 години без брат или сестра.\n4. Добави в ci.yml стъпка, която пуска report.py.\nПодсказка: новата функция може да вика monthly_fee, така правилото стои на едно място."
+    },
+    {
+     "type": "code",
+     "text": "# добави в края на fees.py\ndef yearly_fee(age, has_sibling):\n    return 10 * monthly_fee(age, has_sibling)\n\n# в test_fees.py смени реда с import\nfrom fees import monthly_fee, yearly_fee\n\n# и добави в края на test_fees.py\ndef test_year_sibling():\n    assert yearly_fee(10, True) == 250\n\n\ndef test_year_teen():\n    assert yearly_fee(15, False) == 400"
+    },
+    {
+     "type": "code",
+     "text": "# report.py\nfrom fees import yearly_fee\n\nfor age in [8, 12, 15]:\n    print(age, yearly_fee(age, False))"
+    },
+    {
+     "type": "code",
+     "text": "# последните два реда в ci.yml\n      - run: pytest\n      - run: python report.py"
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest      # 6 passed\npython report.py\n8 300\n12 400\n15 400"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: 10 по 25 прави 250, а 10 по 40 прави 400. Стъпката с report.py стои след pytest. Ако тест падне, следващите стъпки се пропускат и отчетът не се пуска.\nКачи с git add ., git commit -m \"Годишна такса\" и git push -u origin yearly. Отвори pull request, изчакай зелено и слей. В лога на новата стъпка търси трите реда с числа."
+    }
+   ]
+  },
+  {
+   "title": "Когато нещо се обърка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Повечето червени пускания имат проста причина. Отвори червената стъпка и прочети първия ред, който съобщава за грешка."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Как се оправя"
+     ],
+     "rows": [
+      [
+       "Could not open requirements file",
+       "Липсва checkout, файлът не е качен или е в друга папка",
+       "Провери стъпките и git status"
+      ],
+      [
+       "pytest: command not found",
+       "pytest липсва в requirements.txt",
+       "Добави го и качи"
+      ],
+      [
+       "ModuleNotFoundError: No module named 'fees'",
+       "fees.py не е качен или името му се различава",
+       "Провери файла в GitHub; главните букви имат значение в Linux"
+      ],
+      [
+       "Invalid workflow file",
+       "Грешка в YAML: отстъп, двоеточие, тире",
+       "Виж посочения ред"
+      ],
+      [
+       "exit code 5",
+       "pytest не е намерил тестове",
+       "Имената да започват с test_"
+      ],
+      [
+       "В Actions няма ново пускане",
+       "Грешна папка или файлът не е качен",
+       "Пътят е .github/workflows/ci.yml"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Още две капани. Първият: версията на Python пиши в кавички. Без тях YAML чете 3.10 като числото 3.1 и търси грешна версия.\nВторият се появява при самото качване. Ако влизаш с personal access token без право workflow, GitHub отказва push с файл от .github/workflows и в съобщението пише за workflow scope. Добави това право към токена и качи пак.\nМалък опит: в нов клон изтрий реда с checkout и качи. Прочети грешката, намери я в таблицата и върни реда."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Стъпката pip install е червена. Ще се изпълни ли pytest?",
+       "a": "Не. След провалена стъпка следващите по подразбиране се пропускат. Затова оправяш първата червена стъпка."
+      },
+      {
+       "q": "Преименувал си Fees.py на fees.py под Windows. Защо в Actions import fees пада?",
+       "a": "Git под Windows по подразбиране пропуска смяна само на регистъра, затова в GitHub остава Fees.py. Преименувай с git mv."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В club-fees добави правило: за възраст под 6 години monthly_fee да вдига ValueError. Напиши тест с pytest.raises за 5 години и обикновен тест за 6 години, който чака 30. Работи в нов клон, отвори pull request и го слей чак когато проверките са зелени."
+}

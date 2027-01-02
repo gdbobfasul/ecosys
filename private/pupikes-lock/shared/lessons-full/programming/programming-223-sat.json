@@ -1,0 +1,300 @@
+{
+ "id": "programming-223-sat",
+ "slides": [
+  {
+   "title": "Два модела, една сервизна работилница",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Моделът на данни казва какво пазиш и как нещата са свързани. Моделът на състояния казва в какво положение може да е едно нещо и накъде може да мине от него.\nСега ще превърнеш двата модела в работещ код. Примерът е сервиз за компютри. Клиент носи устройство и сервизът отваря ремонт. Един клиент може да има много ремонти, а всеки ремонт е на точно един клиент."
+    },
+    {
+     "type": "code",
+     "text": "[Клиент] 1 ── * [Ремонт]                          модел на данни\n\nприет → диагностика → ремонт → готов → предаден   модел на състояния\n             └──→ отказан"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "От състояние",
+      "Позволено към"
+     ],
+     "rows": [
+      [
+       "приет",
+       "диагностика"
+      ],
+      [
+       "диагностика",
+       "ремонт, отказан"
+      ],
+      [
+       "ремонт",
+       "готов"
+      ],
+      [
+       "готов",
+       "предаден"
+      ],
+      [
+       "предаден",
+       "нищо (край)"
+      ],
+      [
+       "отказан",
+       "нищо (край)"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Таблицата е същата схема, записана така, че лесно да стане код. Всичко, което липсва в нея, е забранено. Например от „приет“ направо към „готов“ не може.\nПодготовка: направи нова празна папка servis и я отвори в редактора. Всички файлове отиват в нея и се записват с кодиране UTF-8. Ако нямаш pytest, инсталирай го с командата отдолу."
+    },
+    {
+     "type": "code",
+     "text": "python -m pip install pytest"
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: преходите стават речник",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл repair.py и напиши това:"
+    },
+    {
+     "type": "code",
+     "text": "TRANSITIONS = {\n    \"приет\": {\"диагностика\"},\n    \"диагностика\": {\"ремонт\", \"отказан\"},\n    \"ремонт\": {\"готов\"},\n    \"готов\": {\"предаден\"},\n    \"предаден\": set(),\n    \"отказан\": set(),\n}\n\n\nclass ForbiddenTransition(Exception):\n    pass\n\n\ndef change_status(current, new):\n    if current not in TRANSITIONS:\n        raise ValueError(f\"Непознато състояние: {current}\")\n    if new not in TRANSITIONS[current]:\n        raise ForbiddenTransition(f\"{current} -> {new} не е позволено\")\n    return new"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "TRANSITIONS е речник. Ключът е сегашното състояние, а стойността е множество с позволените следващи.",
+      "set() е празно множество. От „предаден“ и „отказан“ няма накъде.",
+      "class ForbiddenTransition(Exception) е твой вид грешка. Така забраненият преход се различава от другите проблеми.",
+      "Първият if хваща състояние, което изобщо не съществува.",
+      "Вторият if проверява дали новото състояние е в позволените.",
+      "return new връща новото състояние само когато и двете проверки са минали."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Правилата са на едно място. Когато сервизът промени начина си на работа, променяш речника, а функцията остава същата.\nОпит: отвори Python в папката, въведи двата реда отдолу и виж отговора."
+    },
+    {
+     "type": "code",
+     "text": ">>> from repair import change_status\n>>> change_status(\"приет\", \"диагностика\")\n'диагностика'"
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: проверки с pytest",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Моделът казва кое е позволено и кое не. Затова тестовете проверяват и двете. Създай файл test_repair.py:"
+    },
+    {
+     "type": "code",
+     "text": "import pytest\n\nfrom repair import ForbiddenTransition, change_status\n\n\ndef test_allowed():\n    assert change_status(\"приет\", \"диагностика\") == \"диагностика\"\n\n\n@pytest.mark.parametrize(\"current,new\", [\n    (\"приет\", \"готов\"),\n    (\"отказан\", \"ремонт\"),\n    (\"предаден\", \"приет\"),\n])\ndef test_forbidden(current, new):\n    with pytest.raises(ForbiddenTransition):\n        change_status(current, new)"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "import pytest и вторият import взимат инструмента и твоя код.",
+      "test_allowed проверява един позволен преход.",
+      "parametrize пуска test_forbidden три пъти, по веднъж за всяка двойка.",
+      "pytest.raises очаква грешка. Ако функцията не я вдигне, тестът пада."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest -q"
+    },
+    {
+     "type": "code",
+     "text": "....                                                     [100%]\n4 passed in 0.02s"
+    },
+    {
+     "type": "text",
+     "text": "Четирите точки са четири минали теста. Времето при теб ще е различно.\nОпит: добави \"готов\" в множеството на \"приет\" и пусни тестовете пак. Един тест трябва да падне с ред, в който пише DID NOT RAISE. Това значи, че кодът вече пуска забранен преход. Върни речника както беше."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 3: състоянието отива в базата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Досега състоянието живее само в паметта. Сега ще го пазиш в SQLite, който идва с Python. Създай db.py. Това е първата половина:"
+    },
+    {
+     "type": "code",
+     "text": "import sqlite3\n\nfrom repair import TRANSITIONS, change_status\n\n\ndef connect(path):\n    con = sqlite3.connect(path)\n    con.execute(\"PRAGMA foreign_keys = ON\")\n    states = \", \".join(f\"'{s}'\" for s in TRANSITIONS)\n    con.executescript(f\"\"\"\n    CREATE TABLE IF NOT EXISTS client (\n        id INTEGER PRIMARY KEY,\n        name TEXT NOT NULL\n    );\n    CREATE TABLE IF NOT EXISTS repair (\n        id INTEGER PRIMARY KEY,\n        client_id INTEGER NOT NULL REFERENCES client(id),\n        device TEXT NOT NULL,\n        status TEXT NOT NULL DEFAULT 'приет'\n            CHECK (status IN ({states}))\n    );\n    \"\"\")\n    return con"
+    },
+    {
+     "type": "text",
+     "text": "Добави втората половина в същия файл:"
+    },
+    {
+     "type": "code",
+     "text": "def add_repair(con, name, device):\n    with con:\n        cur = con.execute(\"INSERT INTO client (name) VALUES (?)\", (name,))\n        cur = con.execute(\n            \"INSERT INTO repair (client_id, device) VALUES (?, ?)\",\n            (cur.lastrowid, device))\n    return cur.lastrowid\n\n\ndef get_status(con, repair_id):\n    row = con.execute(\n        \"SELECT status FROM repair WHERE id = ?\", (repair_id,)).fetchone()\n    if row is None:\n        raise ValueError(\"Няма такъв ремонт\")\n    return row[0]\n\n\ndef move(con, repair_id, new):\n    change_status(get_status(con, repair_id), new)\n    with con:\n        con.execute(\n            \"UPDATE repair SET status = ? WHERE id = ?\", (new, repair_id))"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "PRAGMA foreign_keys = ON включва проверката на връзките. В SQLite тя по подразбиране е изключена.",
+      "REFERENCES client(id) е връзката 1 ── * от модела на данни.",
+      "CHECK пуска в колоната status само познати състояния. Списъкът се прави от речника.",
+      "with con: записва промените, ако всичко мине, и ги отменя при грешка.",
+      "add_repair за простота създава нов клиент при всяко извикване.",
+      "move първо чете сегашното състояние, после пита change_status и чак тогава прави UPDATE."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 4: пускаме всичко заедно",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай main.py:"
+    },
+    {
+     "type": "code",
+     "text": "from db import add_repair, connect, get_status, move\nfrom repair import ForbiddenTransition\n\ncon = connect(\"service.db\")\nrid = add_repair(con, \"Мира\", \"лаптоп\")\nmove(con, rid, \"диагностика\")\nprint(rid, get_status(con, rid))\n\ntry:\n    move(con, rid, \"предаден\")\nexcept ForbiddenTransition as e:\n    print(\"Отказ:\", e)\n\nprint(rid, get_status(con, rid))\ncon.close()"
+    },
+    {
+     "type": "code",
+     "text": "python main.py"
+    },
+    {
+     "type": "code",
+     "text": "1 диагностика\nОтказ: диагностика -> предаден не е позволено\n1 диагностика"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "connect отваря файла service.db и създава таблиците, ако ги няма.",
+      "add_repair записва клиент и ремонт и връща номера на ремонта.",
+      "Първият move е позволен, затова print показва „диагностика“.",
+      "Вторият move е забранен. Грешката идва преди UPDATE.",
+      "Последният print доказва, че в базата нищо не се е променило."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Четене",
+       "text": "SELECT взима сегашното състояние"
+      },
+      {
+       "title": "Правило",
+       "text": "change_status проверява прехода"
+      },
+      {
+       "title": "Запис",
+       "text": "UPDATE сменя състоянието"
+      },
+      {
+       "title": "Защита",
+       "text": "CHECK в базата спира непозната стойност"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Пусни main.py втори път. Номерът вече е 2, защото първият ремонт е останал във файла. Затова данните са в база: те преживяват спирането на програмата."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: чакане на резервна част",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сервизът иска ново състояние „чака_част“. От „ремонт“ може да се мине към него, а от него се връща само към „ремонт“. Промени repair.py. После създай try_part.py, който минава по пътя диагностика, ремонт, чака_част, ремонт, готов. Опитай преди да гледаш решението."
+    },
+    {
+     "type": "code",
+     "text": "# repair.py: сменяш един ред и добавяш един\n    \"ремонт\": {\"готов\", \"чака_част\"},\n    \"чака_част\": {\"ремонт\"},"
+    },
+    {
+     "type": "code",
+     "text": "# try_part.py\nfrom db import add_repair, connect, get_status, move\n\ncon = connect(\"service.db\")\nrid = add_repair(con, \"Асен\", \"телефон\")\nfor state in [\"диагностика\", \"ремонт\", \"чака_част\", \"ремонт\", \"готов\"]:\n    move(con, rid, state)\n    print(get_status(con, rid))\ncon.close()"
+    },
+    {
+     "type": "text",
+     "text": "Ако service.db е останал от преди, след „диагностика“ и „ремонт“ програмата спира с грешка:"
+    },
+    {
+     "type": "code",
+     "text": "sqlite3.IntegrityError: CHECK constraint failed: ..."
+    },
+    {
+     "type": "text",
+     "text": "Краят на съобщението зависи от версията на SQLite. Причината: CREATE TABLE IF NOT EXISTS не пипа таблица, която вече съществува. Старият CHECK не познава „чака_част“.\nТук данните са учебни, затова изтрий файла и пусни пак. В истински проект таблицата се променя със запазване на данните, след резервно копие."
+    },
+    {
+     "type": "code",
+     "text": "Remove-Item service.db      # PowerShell\npython try_part.py"
+    },
+    {
+     "type": "code",
+     "text": "диагностика\nремонт\nчака_част\nремонт\nготов"
+    }
+   ]
+  },
+  {
+   "title": "Къде се греши най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Най-коварната грешка не дава никакво съобщение. Ако вместо множество напишеш текст в скоби, in търси част от текст:"
+    },
+    {
+     "type": "code",
+     "text": "\"приет\": (\"диагностика\"),   # грешно: това е обикновен текст\n\n>>> change_status(\"приет\", \"диаг\")\n'диаг'                      # приема несъществуващо състояние\n\n\"приет\": {\"диагностика\"},   # вярно: множество с един елемент"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Печатна грешка: ForbiddenTransition: приет -> диагностка не е позволено. Сравни буква по буква с ключовете в речника.",
+      "Забравен with con: или con.commit(): след затваряне на връзката промяната изчезва.",
+      "UPDATE направо от друго място в кода: правилата се заобикалят. CHECK спира непознати стойности, но не знае кой преход е позволен. Сменяй състоянието само през move.",
+      "Ново състояние без свой ключ в речника: следващият преход от него дава ValueError: Непознато състояние."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо „предаден“ има стойност set()?",
+       "a": "Това е крайно състояние. Празното множество значи, че никой преход от него не е позволен."
+      },
+      {
+       "q": "Защо move вика change_status преди UPDATE?",
+       "a": "Ако преходът е забранен, грешката спира функцията и базата остава непроменена."
+      },
+      {
+       "q": "Какво пази CHECK и какво не пази?",
+       "a": "Пази колоната от непознати стойности. Не проверява от кое състояние идваш, затова преходите се проверяват в кода."
+      },
+      {
+       "q": "Защо новото състояние не работи със стария service.db?",
+       "a": "Таблицата вече съществува със стария CHECK, а IF NOT EXISTS не я създава наново."
+      },
+      {
+       "q": "Защо се тестват и забранени преходи?",
+       "a": "Тест само за позволените ще мине и когато кодът пуска всичко."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави преход от „чака_част“ към „отказан“ (клиентът не иска да чака). Обнови схемата на хартия, после речника. Напиши в test_repair.py два теста: един, че новият преход минава, и един, че от „чака_част“ направо към „готов“ не може. Накрая напиши тест с connect(\":memory:\"), който създава ремонт, опитва забранен преход и проверява с get_status, че състоянието е още „приет“."
+}

@@ -1,0 +1,148 @@
+{
+ "id": "programming-217-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: случаи, граници, подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш шест задачи, подредени от лесна към трудна. За всяка направи отделен файл в нова папка: test_t1.py, test_t2.py и така нататък. Пиши функцията или класа и тестовете в същия файл. Пускаш един файл така:"
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest test_t1.py -v"
+    },
+    {
+     "type": "text",
+     "text": "Опитай всяка задача, преди да отвориш решението.\nЗадача 1: четно число.\nНапиши is_even(n), която връща True за четно число и False за нечетно. Тествай я с един тест и поне 6 случая. Включи 0 и отрицателни числа.\nПодсказка: parametrize с две имена, 'n,expected'. Остатъкът при деление на 2 се взима с %.\nЗадача 2: оценка от точки.\nНапиши grade(points). Точките са от 0 до 100. Под 50 е 2, от 50 е 3, от 62 е 4, от 74 е 5, от 86 е 6. Точки извън интервала хвърлят ValueError.\nПодсказка: тествай двете страни на всяка граница, например 49 и 50. Трябват ти два теста: за верни и за невалидни стойности.\nЗадача 3: списък с песни.\nНапиши клас Playlist с add(title) и next_song(). next_song връща първата песен и я маха от списъка. При празен списък хвърля IndexError. Направи fixture с две песни. Провери реда, провери дали всеки тест получава пълен списък и провери празния случай.\nПодсказка: pop(0) маха и връща първия елемент."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Изразът n % 2 == 0 вече е True или False, затова не ти трябва if."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\n\ndef is_even(n):\n    return n % 2 == 0\n\n@pytest.mark.parametrize('n,expected', [\n    (0, True), (2, True), (7, False),\n    (-4, True), (-3, False), (101, False),\n])\ndef test_is_even(n, expected):\n    assert is_even(n) == expected"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 6 passed.\nЗадача 2. Праговете се проверяват от най-високия надолу. Първият достигнат праг дава оценката."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\n\ndef grade(points):\n    if points < 0 or points > 100:\n        raise ValueError('Точките са от 0 до 100')\n    for limit, mark in [(86, 6), (74, 5), (62, 4), (50, 3)]:\n        if points >= limit:\n            return mark\n    return 2\n\n@pytest.mark.parametrize('points,mark', [\n    (0, 2), (49, 2), (50, 3), (61, 3), (62, 4),\n    (73, 4), (74, 5), (85, 5), (86, 6), (100, 6)])\ndef test_grade(points, mark):\n    assert grade(points) == mark\n\n@pytest.mark.parametrize('points', [-1, 101])\ndef test_grade_invalid(points):\n    with pytest.raises(ValueError):\n        grade(points)"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 12 passed: 10 верни случая и 2 невалидни.\nЗадача 3. Тестът за реда изпразва списъка. Следващият тест пак вижда две песни, защото fixture-ът прави нов обект."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\n\nclass Playlist:\n    def __init__(self):\n        self.songs = []\n    def add(self, title):\n        self.songs.append(title)\n    def next_song(self):\n        if not self.songs:\n            raise IndexError('Списъкът е празен')\n        return self.songs.pop(0)"
+    },
+    {
+     "type": "code",
+     "text": "@pytest.fixture\ndef playlist():\n    p = Playlist()\n    p.add('Intro')\n    p.add('Outro')\n    return p\n\ndef test_order(playlist):\n    assert playlist.next_song() == 'Intro'\n    assert playlist.next_song() == 'Outro'\n\ndef test_fresh(playlist):\n    assert len(playlist.songs) == 2\n\ndef test_empty():\n    with pytest.raises(IndexError):\n        Playlist().next_song()"
+    },
+    {
+     "type": "text",
+     "text": "Двата блока отиват в един файл. Излиза 3 passed."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–6: пари, книги, часове",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: портфейл.\nКлас Wallet получава начална сума. Методът pay(amount) вади сумата от balance. Ако amount е 0, отрицателно или по-голямо от наличното, хвърля ValueError. Тествай с fixture портфейл със 100. Провери 0, -5 и 101 и дали balance остава 100. Провери и плащане на 1 и на цялата сума.\nПодсказка: два теста с parametrize. Вторият има имена 'amount,left'.\nЗадача 5: библиотека.\nКлас Library с add(title), lend(title) и give_back(title). Заета книга не се дава втори път. Свободна книга не се връща. И в двата случая хвърли ValueError. За непозната книга трябва да излиза KeyError. Направи две fixtures: library с една свободна книга и lent, в която тя е заета.\nПодсказка: пази речник от заглавие към True (свободна) или False (заета). Достъпът до липсващ ключ сам хвърля KeyError. lent трябва да иска library като параметър.\nЗадача 6: час в минути.\nНапиши to_minutes(text). Тя превръща '08:30' в 510. Часовете са от 0 до 23, минутите от 0 до 59. Например тези текстове хвърлят ValueError: '24:00', '12:60', '1230', '12:30:00', 'ab:cd' и празен низ.\nПодсказка: раздели с split(':') и провери дали частите са точно две. int('ab') сам хвърля ValueError."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–6",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Проверката е преди изваждането, затова при отказ сумата не се променя."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\n\nclass Wallet:\n    def __init__(self, balance):\n        self.balance = balance\n    def pay(self, amount):\n        if amount <= 0 or amount > self.balance:\n            raise ValueError('Невалидна сума')\n        self.balance -= amount\n\n@pytest.fixture\ndef wallet():\n    return Wallet(100)\n\n@pytest.mark.parametrize('amount', [0, -5, 101])\ndef test_bad(wallet, amount):\n    with pytest.raises(ValueError):\n        wallet.pay(amount)\n    assert wallet.balance == 100\n\n@pytest.mark.parametrize('amount,left', [(1, 99), (100, 0)])\ndef test_pay(wallet, amount, left):\n    wallet.pay(amount)\n    assert wallet.balance == left"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 5 passed.\nЗадача 5. self.books[title] хвърля KeyError за непозната книга, без допълнителен if."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\n\nclass Library:\n    def __init__(self):\n        self.books = {}\n    def add(self, title):\n        self.books[title] = True\n    def lend(self, title):\n        if not self.books[title]:\n            raise ValueError('Книгата е заета')\n        self.books[title] = False\n    def give_back(self, title):\n        if self.books[title]:\n            raise ValueError('Книгата не е заета')\n        self.books[title] = True"
+    },
+    {
+     "type": "code",
+     "text": "@pytest.fixture\ndef library():\n    lib = Library()\n    lib.add('Под игото')\n    return lib\n\n@pytest.fixture\ndef lent(library):\n    library.lend('Под игото')\n    return library\n\ndef test_lend_twice(lent):\n    with pytest.raises(ValueError):\n        lent.lend('Под игото')\n\ndef test_give_back(lent):\n    lent.give_back('Под игото')\n    assert lent.books['Под игото']\n\ndef test_return_free(library):\n    with pytest.raises(ValueError):\n        library.give_back('Под игото')\n\ndef test_unknown(library):\n    with pytest.raises(KeyError):\n        library.lend('Тютюн')"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 4 passed.\nЗадача 6. Първо се проверява формата, после числата, накрая границите."
+    },
+    {
+     "type": "code",
+     "text": "import pytest\n\ndef to_minutes(text):\n    parts = text.split(':')\n    if len(parts) != 2:\n        raise ValueError('Очаквам час:минути')\n    hours = int(parts[0])\n    minutes = int(parts[1])\n    if not (0 <= hours <= 23 and 0 <= minutes <= 59):\n        raise ValueError('Невалиден час')\n    return hours * 60 + minutes\n\n@pytest.mark.parametrize('text,total', [\n    ('00:00', 0), ('08:30', 510), ('23:59', 1439)])\ndef test_valid(text, total):\n    assert to_minutes(text) == total\n\n@pytest.mark.parametrize('text', [\n    '24:00', '12:60', '1230', '12:30:00', 'ab:cd', ''])\ndef test_invalid(text):\n    with pytest.raises(ValueError):\n        to_minutes(text)"
+    },
+    {
+     "type": "text",
+     "text": "Излиза 9 passed: 3 верни и 6 невалидни случая."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: какво остана в главата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист и чак после отвори отговорите. Ако някой въпрос те затрудни, върни се към съответната задача и промени нещо в кода. Виж кой тест става червен."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога parametrize е по-добър избор от няколко assert в един тест?",
+       "a": "Когато проверката е една и се менят само данните. Всеки случай се отчита отделно и първият провал не спира останалите."
+      },
+      {
+       "q": "Кога да изнесеш подготовка във fixture?",
+       "a": "Когато няколко теста имат нужда от едно и също начално състояние. Промяната се прави на едно място."
+      },
+      {
+       "q": "Защо в задача 3 test_fresh вижда две песни, след като test_order маха и двете?",
+       "a": "Fixture-ът се изпълнява отново за всеки тест и прави нов Playlist."
+      },
+      {
+       "q": "Защо в test_bad за портфейла assert е извън блока with?",
+       "a": "Редовете в with след реда с грешката не се изпълняват. Извън блока проверката със сигурност се изпълнява."
+      },
+      {
+       "q": "Какво става, ако кодът хвърли KeyError, а тестът чака ValueError?",
+       "a": "Тестът се проваля. pytest.raises не прихваща грешка от друг вид и тя излиза в отчета."
+      },
+      {
+       "q": "В grade някой сменя points >= limit с points > limit. Кои случаи от задача 2 падат?",
+       "a": "Случаите точно на праговете: 50, 62, 74 и 86. Останалите минават."
+      },
+      {
+       "q": "Колко теста дават parametrize с 3 случая и отделна обикновена тестова функция?",
+       "a": "Четири: три от параметрите и един от обикновената функция."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши delivery_price(total): при поръчка под 50 доставката е 6, от 50 нагоре е 0, а отрицателна сума хвърля ValueError. Тествай с един parametrize за 0, 49, 50 и 120 и с втори за -1 и -50. После смени >= с > (или < с <=) в условието за 50 и провери кой тест пада. Накрая върни кода."
+}

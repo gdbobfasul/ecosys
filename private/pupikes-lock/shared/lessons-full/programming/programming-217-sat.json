@@ -1,0 +1,265 @@
+{
+ "id": "programming-217-sat",
+ "slides": [
+  {
+   "title": "Трите инструмента накратко",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес строиш малка програма за записване за обща пералня и пишеш тестовете ѝ от празна папка. Целта е 25 минути с ръце на клавиатурата. Пиши кода, вместо само да го четеш.\nПърво си припомни трите инструмента, които ще ползваш."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Fixture: функция с @pytest.fixture, която подготвя нещо за теста. Тестът я получава, като сложи името ѝ за параметър.",
+      "parametrize: един тест, много случаи. Всеки случай се брои и се проваля отделно.",
+      "pytest.raises: тестът минава само ако кодът в блока with хвърли посочената грешка."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Случай",
+       "text": "pytest взима следващия набор от стойности"
+      },
+      {
+       "title": "Fixture",
+       "text": "прави нов обект за този тест"
+      },
+      {
+       "title": "Тест",
+       "text": "действа върху обекта"
+      },
+      {
+       "title": "Проверка",
+       "text": "assert или pytest.raises"
+      },
+      {
+       "title": "Резултат",
+       "text": "PASSED, FAILED или ERROR"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Подготви папка washer и отвори терминал в нея. Провери дали pytest е наличен:"
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest --version"
+    },
+    {
+     "type": "text",
+     "text": "Трябва да излезе ред, който започва с pytest и номер на версия. Ако пише No module named pytest, инсталирай го с python -m pip install pytest и опитай пак."
+    }
+   ]
+  },
+  {
+   "title": "Кодът, който ще тестваш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пералнята работи от 8 до 20 часа. Всеки запис заема един час. Създай файл washer.py с този код:"
+    },
+    {
+     "type": "code",
+     "text": "class Schedule:\n    OPEN = 8\n    CLOSE = 20\n\n    def __init__(self):\n        self.slots = {}\n\n    def book(self, hour, name):\n        if hour < self.OPEN or hour >= self.CLOSE:\n            raise ValueError('Пералнята не работи в този час')\n        if not name.strip():\n            raise ValueError('Липсва име')\n        if hour in self.slots:\n            raise ValueError('Часът е зает')\n        self.slots[hour] = name\n\n    def cancel(self, hour):\n        if hour not in self.slots:\n            raise KeyError(hour)\n        del self.slots[hour]\n\n    def free_count(self):\n        return self.CLOSE - self.OPEN - len(self.slots)"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "OPEN и CLOSE: първият работен час и часът на затваряне. Последният час за записване е 19.",
+      "self.slots: речник. Ключът е часът, стойността е името.",
+      "Първият if в book отказва час преди 8, както и 20 или по-късно.",
+      "name.strip() маха интервалите в краищата. Ако не остане нищо, име липсва.",
+      "Третият if пази вече заетия час.",
+      "Последният ред на book записва часа. Стига се до него само ако всички проверки са минали.",
+      "cancel трие запис. За свободен час хвърля KeyError.",
+      "free_count: общо 12 часа минус заетите."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: пусни python в същата папка и въведи редовете един по един."
+    },
+    {
+     "type": "code",
+     "text": ">>> from washer import Schedule\n>>> s = Schedule()\n>>> s.book(10, 'Ани')\n>>> s.free_count()\n11\n>>> s.slots\n{10: 'Ани'}\n>>> exit()"
+    },
+    {
+     "type": "text",
+     "text": "book не връща нищо, затова след него не излиза ред. Проверяваш резултата през free_count и slots. Точно това ще правят и тестовете."
+    }
+   ]
+  },
+  {
+   "title": "Fixtures и първите шест теста",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай test_washer.py. Първо сложи импортите и двете fixtures:"
+    },
+    {
+     "type": "code",
+     "text": "import pytest\nfrom washer import Schedule\n\n@pytest.fixture\ndef empty():\n    return Schedule()\n\n@pytest.fixture\ndef busy(empty):\n    empty.book(10, 'Ани')\n    return empty"
+    },
+    {
+     "type": "text",
+     "text": "empty връща празен график. busy иска empty като параметър, записва Ани в 10 часа и връща същия обект. Така една fixture стъпва върху друга и подготовката не се повтаря.\nПод тях добави тестовете:"
+    },
+    {
+     "type": "code",
+     "text": "def test_new_is_free(empty):\n    assert empty.free_count() == 12\n\n@pytest.mark.parametrize('hour', [8, 19])\ndef test_border_ok(empty, hour):\n    empty.book(hour, 'Боби')\n    assert empty.slots[hour] == 'Боби'\n\n@pytest.mark.parametrize('hour', [7, 20])\ndef test_border_bad(empty, hour):\n    with pytest.raises(ValueError):\n        empty.book(hour, 'Боби')\n\ndef test_taken(busy):\n    with pytest.raises(ValueError):\n        busy.book(10, 'Боби')\n    assert busy.slots[10] == 'Ани'"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "test_new_is_free: нов график има 12 свободни часа.",
+      "test_border_ok: 8 и 19 са първият и последният позволен час.",
+      "test_border_bad: 7 и 20 са веднага извън границите.",
+      "test_taken: вторият запис за 10 часа е отказан. Последният assert е извън with и проверява, че името на Ани си стои."
+     ]
+    },
+    {
+     "type": "code",
+     "text": "python -m pytest -v"
+    },
+    {
+     "type": "code",
+     "text": "test_washer.py::test_new_is_free PASSED        [ 16%]\ntest_washer.py::test_border_ok[8] PASSED       [ 33%]\ntest_washer.py::test_border_ok[19] PASSED      [ 50%]\ntest_washer.py::test_border_bad[7] PASSED      [ 66%]\ntest_washer.py::test_border_bad[20] PASSED     [ 83%]\ntest_washer.py::test_taken PASSED              [100%]\n=============== 6 passed in 0.02s ==============="
+    },
+    {
+     "type": "text",
+     "text": "Функциите са четири, а тестовете шест, защото всяка стойност от parametrize е отделен тест. Стойността стои в квадратни скоби. Над тези редове има заглавна част с версиите, а времето при теб може да е друго."
+    }
+   ]
+  },
+  {
+   "title": "Счупи кода и прочети грешката",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Зелен тест е полезен, ако може да стане червен. Провери го. Във washer.py смени >= с > в първия if и запази файла:"
+    },
+    {
+     "type": "code",
+     "text": "if hour < self.OPEN or hour > self.CLOSE:"
+    },
+    {
+     "type": "text",
+     "text": "Сега 20 часа минава проверката, макар че пералнята вече е затворена. Пусни пак python -m pytest -v. Ето важната част от изхода:"
+    },
+    {
+     "type": "code",
+     "text": "    with pytest.raises(ValueError):\nE   Failed: DID NOT RAISE ValueError\n\nFAILED test_washer.py::test_border_bad[20] - Failed: ...\n========== 1 failed, 5 passed in 0.04s =========="
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "DID NOT RAISE: тестът чакаше грешка, а кодът не хвърли нищо.",
+      "test_border_bad[20]: проблемът е точно при стойност 20.",
+      "Случаят със 7 минава, значи долната граница е наред."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Върни >= и пусни тестовете. Трябва пак да са 6 passed.\nВтори опит: провери дали всеки тест получава нов обект. Добави временно в края на test_washer.py:"
+    },
+    {
+     "type": "code",
+     "text": "def test_first(empty):\n    empty.book(9, 'Ани')\n    assert empty.free_count() == 11\n\ndef test_second(empty):\n    assert empty.free_count() == 12"
+    },
+    {
+     "type": "text",
+     "text": "И двата минават. Записът от test_first не стига до test_second, защото fixture-ът се изпълнява наново за всеки тест. Затова редът на тестовете няма значение. Изтрий двете функции, преди да продължиш."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: най-много два часа",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ново правило: един човек може да държи най-много 2 часа. Първо напиши тестовете и чак после промени кода.\nНужни са ти fixture two_hours, в която Ани вече има 9 и 11 часа, и три теста:\n1. Трети час за Ани е отказан с ValueError.\n2. Боби може да запише 13 часа.\n3. След отказ на 9 часа Ани може да запише 13.\nПусни тестовете преди промяната. Очакваш 1 failed, 8 passed. Опитай 7 минути и тогава гледай решението."
+    },
+    {
+     "type": "code",
+     "text": "@pytest.fixture\ndef two_hours(empty):\n    empty.book(9, 'Ани')\n    empty.book(11, 'Ани')\n    return empty\n\ndef test_third_hour(two_hours):\n    with pytest.raises(ValueError):\n        two_hours.book(13, 'Ани')\n\ndef test_other_person(two_hours):\n    two_hours.book(13, 'Боби')\n    assert two_hours.free_count() == 9\n\ndef test_after_cancel(two_hours):\n    two_hours.cancel(9)\n    two_hours.book(13, 'Ани')\n    assert two_hours.free_count() == 10"
+    },
+    {
+     "type": "text",
+     "text": "Сега промени метода book във washer.py:"
+    },
+    {
+     "type": "code",
+     "text": "    def book(self, hour, name):\n        if hour < self.OPEN or hour >= self.CLOSE:\n            raise ValueError('Пералнята не работи в този час')\n        if not name.strip():\n            raise ValueError('Липсва име')\n        if hour in self.slots:\n            raise ValueError('Часът е зает')\n        if list(self.slots.values()).count(name) >= 2:\n            raise ValueError('Най-много 2 часа на човек')\n        self.slots[hour] = name"
+    },
+    {
+     "type": "text",
+     "text": "self.slots.values() дава всички записани имена. list ги прави на списък, а count брои колко пъти се среща даденото име. При 2 или повече нов запис няма. Проверката стои преди записа, иначе часът щеше да се запази въпреки грешката.\nСега излиза 9 passed. Вторият и третият тест пазят от прекалено строго правило: другите хора и отказаните часове не трябва да пострадат."
+    }
+   ]
+  },
+  {
+   "title": "Къде се греши най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: fixture се вика като обикновена функция."
+    },
+    {
+     "type": "code",
+     "text": "def test_wrong():\n    s = empty()\n\n# Fixture \"empty\" called directly. Fixtures are not\n# meant to be called directly, ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: сложи името в скобите на теста, def test_ok(empty):, и ползвай empty без ().\nГрешка 2: сгрешено име на параметър."
+    },
+    {
+     "type": "code",
+     "text": "def test_wrong(emtpy):\n    assert emtpy.free_count() == 12\n\n# E  fixture 'emtpy' not found"
+    },
+    {
+     "type": "text",
+     "text": "Резултатът е ERROR, защото тестът изобщо не е тръгнал. Под съобщението pytest изброява наличните fixtures. Сравни имената буква по буква.\nГрешка 3: твърде много редове в with."
+    },
+    {
+     "type": "code",
+     "text": "with pytest.raises(ValueError):\n    empty.book(25, 'Ани')   # хвърля тук\n    empty.book(25, 'Боби')  # не се изпълнява"
+    },
+    {
+     "type": "text",
+     "text": "Такъв тест минава и вторият ред остава непроверен. Дръж в with само реда, който трябва да хвърли грешка. Подготовката стои преди него.\nГрешка 4: ModuleNotFoundError: No module named 'washer'. Провери дали washer.py и test_washer.py са в една папка и дали името е изписано точно."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо test_taken проверява и името след блока with?",
+       "a": "Грешката сама не доказва, че данните са непокътнати. assert показва, че записът на Ани не е презаписан."
+      },
+      {
+       "q": "Колко теста прави parametrize със списък [7, 20, 25]?",
+       "a": "Три, по един за всяка стойност. Всеки минава или се проваля отделно."
+      },
+      {
+       "q": "Какво получава busy от параметъра empty?",
+       "a": "Новия обект, който fixture empty връща за текущия тест. busy добавя запис и връща същия обект."
+      },
+      {
+       "q": "Каква е разликата между FAILED и ERROR тук?",
+       "a": "FAILED: тестът е тръгнал и проверка в него не е минала. ERROR: проблемът е преди теста, например липсваща fixture."
+      },
+      {
+       "q": "Кои часове са най-важни за проверка на работното време?",
+       "a": "7, 8, 19 и 20. Това са стойностите от двете страни на границите, където лесно се бърка < с <=."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави тестове за cancel в test_washer.py. 1) С fixture busy: след cancel(10) свободните часове са 12. 2) С parametrize за часове 9, 11 и 19: cancel върху busy хвърля KeyError и свободните остават 11. 3) След отказ Боби може да запише 10 часа. Накрая пусни python -m pytest -v и провери дали всичко минава."
+}

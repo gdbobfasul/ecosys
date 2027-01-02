@@ -432,7 +432,7 @@
     },
     {
      "type": "code",
-     "text": "@media screen and (min-width: 768px) {\n    button {\n        width: auto;\n        float: right;\n    }\n}"
+     "text": "@media screen and (min-width: 768px) {\n    .contact-form button {\n        width: auto;\n        float: right;\n    }\n}"
     },
     {
      "type": "text",
@@ -631,7 +631,7 @@
     },
     {
      "type": "code",
-     "text": "Грешка в конзолата:\nUncaught TypeError: Cannot read properties of null (reading 'addEventListener')\n    at app.js:4:12",
+     "text": "Грешка в конзолата:\nUncaught TypeError: Cannot read properties of null (reading 'addEventListener')\n    at index.html:5:9",
      "more": 2
     },
     {
@@ -660,7 +660,7 @@
     },
     {
      "type": "code",
-     "text": "/* ГРЕШКА: Фиксирана ширина в пиксели */\n.container {\n    width: 1000px;\n    margin: 0 auto;\n}\n\n/* ПРАВИЛНО: Гъвкава ширина с максимален лимит */\n.container {\n    width: 100%;\n    max-width: 1200px;\n    margin: 0 auto;\n    padding: 0 15px;\n}"
+     "text": "/* ГРЕШКА: Фиксирана ширина в пиксели */\n.container {\n    width: 1000px;\n    margin: 0 auto;\n}\n\n/* ПРАВИЛНО: Гъвкава ширина с максимален лимит */\n.container {\n    width: 100%;\n    max-width: 1200px;\n    margin: 0 auto;\n    padding: 0 15px;\n    box-sizing: border-box;\n}"
     },
     {
      "type": "text",
@@ -793,7 +793,7 @@
     },
     {
      "type": "text",
-     "text": "Сега трябва да активираш GitHub Pages. Отиди в настройките на репозиторията. В лявото меню избери „Settings“. По-надолу в списъка ще видиш „Pages“. В секцията „Source“ избери „Deploy from a branch“. За „Branch“ избери main и за „Folder“ избери / (root). Натисни „Save“.\n\nGitHub ще започне да обработва сайта. Отнема около 1-2 минути. След като процесът приключи, в същата секция ще видиш съобщение „Your site is live at...“ и адресът. Копирай го и го отвори в нов прозорец. Ако виждаш своя сайт, всичко е наред. Ако виждаш празна страница или грешка, провери дали името на index.html е точно такова (малки букви, без интервали)."
+     "text": "Сега трябва да активираш GitHub Pages. Отиди в настройките на репозиторията. В горното меню избери „Settings“. След това в лявото меню ще видиш „Pages“. В секцията „Source“ избери „Deploy from a branch“. За „Branch“ избери main и за „Folder“ избери / (root). Натисни „Save“.\n\nGitHub ще започне да обработва сайта. Отнема около 1-2 минути. След като процесът приключи, в същата секция ще видиш съобщение „Your site is live at...“ и адресът. Копирай го и го отвори в нов прозорец. Ако виждаш своя сайт, всичко е наред. Ако виждаш празна страница или грешка, провери дали името на index.html е точно такова (малки букви, без интервали)."
     },
     {
      "type": "bullets",

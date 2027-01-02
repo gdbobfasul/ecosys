@@ -1,0 +1,190 @@
+{
+ "id": "programming-219-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: четене и писане на YAML",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи ново хранилище ci-drills в GitHub и го клонирай. В него ще решаваш всички задачи. Създай папка .github/workflows. Всеки .yml файл в нея е отделен workflow и всеки тръгва според своето on.\nПравилото за днес: първо опитай без решението. Подсказката е под условието, а пълното решение е на следващия екран. След всяко качване отваряй Actions и проверявай дали резултатът е този, който очакваш."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Коя версия на Python\nНаправи файл version.yml. Workflow-ът се казва Version, тръгва само при push, инсталира Python 3.12 и отпечатва версията.\nПодсказка: командата е python --version. За тази задача не ти трябва нито requirements.txt, нито pytest."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Намери трите грешки\nФайлът по-долу трябва да отпечата версията на Python 3.10. В него има три грешки. Открий ги на ум, после направи поправения файл check.yml и го качи.\nПодсказка: гледай ключа за машината, кавичките и тиретата."
+    },
+    {
+     "type": "code",
+     "text": "name: Check\non: [push]\njobs:\n  check:\n    run-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: 3.10 }\n      run: python --version"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Кога тръгва\nДаден workflow има ред on: [pull_request]. Тръгва ли той в тези три случая?\nА) Качваш commit направо в main, без отворен pull request.\nБ) Отваряш pull request от клон fix към main.\nВ) Качваш още един commit в клона fix, докато pull request-ът е отворен.\nПодсказка: pull_request следи самия pull request и новите промени в него."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. on: [push] оставя едно събитие. Стъпката checkout тук не е задължителна, защото командата не чете файлове от хранилището."
+    },
+    {
+     "type": "code",
+     "text": "# .github/workflows/version.yml\nname: Version\non: [push]\njobs:\n  show:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.12\" }\n      - run: python --version"
+    },
+    {
+     "type": "text",
+     "text": "В лога на последната стъпка излиза ред от вида Python 3.12.x, където x е конкретната поправка на версията.\nРешение 2. Първо: ключът е runs-on, с буквата s. Второ: 3.10 без кавички се чете като числото 3.1. Трето: пред run липсва тире, затова YAML не може да прочете файла като списък от стъпки."
+    },
+    {
+     "type": "code",
+     "text": "# .github/workflows/check.yml\nname: Check\non: [push]\njobs:\n  check:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.10\" }\n      - run: python --version"
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Виж таблицата. Затова в проектите често стоят и двете събития: push пази всяко качване, а pull_request проверява предложената промяна."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Случай",
+      "Тръгва ли",
+      "Защо"
+     ],
+     "rows": [
+      [
+       "А) commit направо в main",
+       "Не",
+       "Няма pull request"
+      ],
+      [
+       "Б) отваряне на pull request",
+       "Да",
+       "Това е събитие pull_request"
+      ],
+      [
+       "В) нов commit в отворен pull request",
+       "Да",
+       "Pull request-ът се обновява"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: проверки, които пазят проекта",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Потребителски имена\nНапиши функция is_valid_username(name) във файл usernames.py. Името е валидно, когато е дълго от 3 до 12 знака и съдържа само букви и цифри. Тествай я с pytest.mark.parametrize с поне пет случая и направи workflow tests.yml.\nПодсказка: низовете имат метод isalnum(). Провери имена, които са твърде къси и твърде дълги."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Пазач на файловете\nНапиши check_files.py, който проверява дали съществуват README.md и requirements.txt. Ако някой липсва, скриптът отпечатва кой е и проваля стъпката. Пусни го от workflow files.yml.\nПодсказка: os.path.exists казва дали файлът е там, а sys.exit(1) завършва програмата с грешка."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Два job-а в един файл\nОбедини задачи 4 и 5 в един файл all.yml с два job-а: tests и files. Преди качване познай дали вторият ще чака първия.\nПодсказка: под jobs напиши две имена на едно и също ниво. Всеки job получава своя машина. След това изтрий tests.yml и files.yml, за да не се пускат нещата двойно."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Образът трябва да се построи\nНаправи hello.py, който отпечатва поздрав, и Dockerfile за него. Workflow docker.yml строи образа и пуска контейнер от него.\nПодсказка: машините ubuntu-latest имат инсталиран Docker. Командите са същите като на твоя компютър: docker build и docker run. Не ти трябва setup-python, защото Python идва от образа."
+    }
+   ]
+  },
+  {
+   "title": "Решения 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4. Функцията проверява две неща с and. parametrize пуска един и същ тест веднъж за всеки ред от списъка. Създай и requirements.txt с един ред: pytest."
+    },
+    {
+     "type": "code",
+     "text": "# usernames.py\ndef is_valid_username(name):\n    return 3 <= len(name) <= 12 and name.isalnum()\n\n# test_usernames.py (отделен файл)\nimport pytest\nfrom usernames import is_valid_username\n\n\n@pytest.mark.parametrize(\"name, expected\", [\n    (\"ani\", True),\n    (\"player2027\", True),\n    (\"ab\", False),\n    (\"a\" * 13, False),\n    (\"ivo!\", False),\n])\ndef test_username(name, expected):\n    assert is_valid_username(name) == expected"
+    },
+    {
+     "type": "text",
+     "text": "Файлът tests.yml е като ci.yml от началния пример в курса: checkout, setup-python, pip install -r requirements.txt и pytest. В лога излизат пет точки и 5 passed.\nРешение 5. Скриптът събира липсващите имена в списък. Непразен списък означава грешка."
+    },
+    {
+     "type": "code",
+     "text": "# check_files.py\nimport os\nimport sys\n\nmissing = []\nfor name in [\"README.md\", \"requirements.txt\"]:\n    if not os.path.exists(name):\n        missing.append(name)\n\nif missing:\n    print(\"Липсват файлове:\", \", \".join(missing))\n    sys.exit(1)\nprint(\"Всички файлове са налице.\")"
+    },
+    {
+     "type": "text",
+     "text": "Без README.md логът показва Липсват файлове: README.md и после Process completed with exit code 1. Добави файла, качи и стъпката става зелена с Всички файлове са налице.\nФайлът files.yml има checkout, setup-python и ред run: python check_files.py. Тук checkout е задължителен, иначе скриптът го няма на машината.\nРешение 6. Двата job-а вървят паралелно, без да се чакат. Ако единият падне, другият пак довършва."
+    },
+    {
+     "type": "code",
+     "text": "# .github/workflows/all.yml\nname: All checks\non: [push, pull_request]\njobs:\n  tests:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.12\" }\n      - run: pip install -r requirements.txt\n      - run: pytest\n  files:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: \"3.12\" }\n      - run: python check_files.py"
+    },
+    {
+     "type": "text",
+     "text": "Решение 7. WORKDIR задава папката в образа, COPY копира проекта, а CMD казва какво да тръгне. Опцията --rm изтрива контейнера след края."
+    },
+    {
+     "type": "code",
+     "text": "# hello.py\nprint(\"Здравей от контейнера!\")\n\n# Dockerfile (отделен файл)\nFROM python:3.12-slim\nWORKDIR /app\nCOPY . .\nCMD [\"python\", \"hello.py\"]"
+    },
+    {
+     "type": "code",
+     "text": "# .github/workflows/docker.yml\nname: Docker\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build -t club-app .\n      - run: docker run --rm club-app"
+    },
+    {
+     "type": "text",
+     "text": "В лога на последната стъпка излиза Здравей от контейнера! Точката в края на docker build е важна: тя посочва текущата папка. Без нея командата спира с грешка. Опитай го в отделен клон, прочети съобщението и върни точката."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: провери се",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори на глас или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата, свързана с него, и пусни решението още веднъж. Най-добре се помни грешка, която си предизвикваш нарочно и после оправяш."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между uses и run?",
+       "a": "uses изпълнява готов action, например actions/checkout@v4. run изпълнява команда в терминала на машината."
+      },
+      {
+       "q": "Как една стъпка разбира, че командата се е провалила?",
+       "a": "По кода за изход. 0 значи успех, всяко друго число значи грешка. Затова sys.exit(1) проваля стъпката."
+      },
+      {
+       "q": "Два job-а в един workflow споделят ли файлове и инсталирани пакети?",
+       "a": "Не. Всеки job върви на отделна машина, затова всеки прави свой checkout и своя инсталация."
+      },
+      {
+       "q": "Защо пишем python-version: \"3.10\" с кавички?",
+       "a": "Без кавички YAML приема стойността за число и тя става 3.1."
+      },
+      {
+       "q": "Качваш workflow, но в Actions не се появява нищо ново. Какво проверяваш?",
+       "a": "Дали файлът е в .github/workflows/, дали завършва на .yml или .yaml, дали е качен с push и дали събитието в on отговаря на това, което правиш."
+      },
+      {
+       "q": "pytest завършва с exit code 5. Какво значи?",
+       "a": "Не е събрал нито един тест. Провери дали файловете започват с test_ или завършват на _test.py и дали функциите започват с test_."
+      },
+      {
+       "q": "Трябва ли setup-python, за да се построи Python образ с docker build?",
+       "a": "Не. Python е в базовия образ python:3.12-slim. На машината е нужен Docker, а ubuntu-latest го има."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В ci-drills добави файл vowels.py с функция count_vowels(text), която брои гласните a, e, i, o, u в текст на латиница, без значение дали са главни или малки. Напиши тест с parametrize с поне четири случая, един от които е празен низ. Качи в нов клон, отвори pull request и провери дали job-ът tests минава."
+}

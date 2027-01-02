@@ -1,0 +1,255 @@
+{
+ "id": "programming-220-sat",
+ "slides": [
+  {
+   "title": "Защо проверките вървят при всеки push",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CI (continuous integration) значи, че след всеки push една чиста машина в GitHub сваля кода ти и го проверява. Тя няма твоите файлове, настройки и инсталирани пакети. Ако там нещо не тръгне, в хранилището липсва нещо или в кода има грешка.\nТри думи, които ще ти трябват днес. Workflow е YAML файлът в папка .github/workflows. Job е група стъпки, която върви на отделна машина. Step е една стъпка: готово действие (uses) или команда (run).\nКоманда, която завърши с код 0, е успешна. Всеки друг код значи грешка: стъпката става червена и job-ът спира."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "push",
+       "text": "Качваш промените в GitHub"
+      },
+      {
+       "title": "lint",
+       "text": "ruff търси съмнителен код"
+      },
+      {
+       "title": "test",
+       "text": "pytest проверява поведението"
+      },
+      {
+       "title": "зелено",
+       "text": "Промяната може да се слее"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Днес правиш малка програма „Каса“, която смята сметка с отстъпка. Даваш ѝ CI с две job-ове: първо lint, после test. След това нарочно чупиш кода, гледаш червения резултат и го оправяш. Накрая добавяш проверка на типовете.\nТрябват ти Python 3.12 или по-нов, Git и акаунт в GitHub."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Тестовете минават на твоя компютър. Защо да ги пускаш и в CI?",
+       "a": "CI ги пуска на чиста машина и при всеки push. Така се хваща забравен файл, липсващ пакет в requirements или пропуснато пускане на тестовете."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Проектът „Каса“ на твоя компютър",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи празна папка kasa и я отвори в редактора. Създай следните файлове."
+    },
+    {
+     "type": "code",
+     "text": "# kasa.py\ndef total(prices: list[float], discount: float = 0) -> float:\n    \"\"\"Сборът на цените минус отстъпка в проценти.\"\"\"\n    subtotal = sum(prices)\n    return round(subtotal * (1 - discount / 100), 2)"
+    },
+    {
+     "type": "code",
+     "text": "# test_kasa.py\nfrom kasa import total\n\n\ndef test_total_without_discount():\n    assert total([2.5, 1.5]) == 4.0\n\n\ndef test_total_with_discount():\n    assert total([10.0, 10.0], discount=10) == 18.0"
+    },
+    {
+     "type": "code",
+     "text": "# requirements-dev.txt\nruff\nmypy\npytest\n\n# ruff.toml\n[lint]\nselect = [\"E4\", \"E7\", \"E9\", \"F\"]\n\n# .gitignore\n.venv/\n__pycache__/"
+    },
+    {
+     "type": "text",
+     "text": "Редовете с # и име на файл показват къде отива кодът. В последния блок са три отделни файла.\ntotal приема списък с цени и отстъпка в проценти. sum ги събира, а round оставя два знака след точката. Тестовете проверяват сметка без отстъпка и с 10%. ruff.toml казва кои правила да се проверяват, за да не зависи резултатът от настройките по подразбиране на версията."
+    },
+    {
+     "type": "code",
+     "text": "python -m venv .venv\n.venv\\Scripts\\Activate.ps1        # Windows PowerShell\n# source .venv/bin/activate       # Linux и macOS\npip install -r requirements-dev.txt\nruff check .\npytest"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред прави виртуална среда, вторият я включва. После инсталираш трите инструмента и пускаш проверките. Очаквай ruff да отпечата All checks passed!, а последният ред на pytest да съдържа 2 passed. Ако не е така, оправи го сега. Локалната проверка отнема секунди, а в GitHub чакаш по-дълго."
+    }
+   ]
+  },
+  {
+   "title": "Файлът ci.yml ред по ред",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай папка .github, в нея папка workflows и там файл ci.yml. Отстъпите са само с интервали."
+    },
+    {
+     "type": "code",
+     "text": "name: CI\non:\n  push:\n  pull_request:\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-python@v6\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements-dev.txt\n      - run: ruff check .\n  test:\n    needs: lint\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-python@v6\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements-dev.txt\n      - run: pytest"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "name: CI — името, което виждаш в раздела Actions.",
+      "on: push и pull_request — кога тръгва workflow-ът.",
+      "jobs: — списъкът с job-ове; тук са lint и test.",
+      "runs-on: ubuntu-latest — машина с Linux, която GitHub дава за този job.",
+      "actions/checkout@v5 — сваля кода от хранилището на машината.",
+      "actions/setup-python@v6 с python-version — слага нужната версия на Python.",
+      "pip install -r requirements-dev.txt — същите инструменти като при теб.",
+      "ruff check . — проверява всички Python файлове в папката.",
+      "needs: lint — test чака lint и тръгва само ако той е успешен."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Защо checkout и инсталацията се повтарят? Всеки job получава нова машина. Свалените файлове и пакетите от lint не се пренасят в test.\nЗащо lint е първи? Той е бърз. Ако кодът има очевидна грешка, научаваш го веднага и тестовете не се пускат напразно."
+    }
+   ]
+  },
+  {
+   "title": "Зелено, после червено, после пак зелено",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "В GitHub създай ново празно хранилище с име kasa, без README. Направи го публично, за да можеш после да включиш защита на клона и с безплатен акаунт. В терминала замени USER с твоето потребителско име."
+    },
+    {
+     "type": "code",
+     "text": "git init -b main\ngit add .\ngit commit -m \"Каса с CI\"\ngit remote add origin https://github.com/USER/kasa.git\ngit push -u origin main"
+    },
+    {
+     "type": "text",
+     "text": "Отвори раздела Actions и влез в последното изпълнение. Виждаш lint и след него test. Изчакай двата да станат зелени.\nСега счупи кода нарочно: добави import os като първи ред на kasa.py и качи промяната."
+    },
+    {
+     "type": "code",
+     "text": "git add kasa.py\ngit commit -m \"Опит: излишен import\"\ngit push"
+    },
+    {
+     "type": "text",
+     "text": "Тестовете пак биха минали, защото излишният import не променя сметката. Но lint става червен, а test е пропуснат заради needs. Отвори стъпката ruff check . и прочети лога. Важните редове са тези:"
+    },
+    {
+     "type": "code",
+     "text": "F401 [*] `os` imported but unused\n  (тук ruff показва файла, реда и мястото)\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\nError: Process completed with exit code 1."
+    },
+    {
+     "type": "text",
+     "text": "F401 е кодът на правилото: внесен модул, който не се използва. Знакът [*] значи, че ruff може да го поправи. Последният ред идва от GitHub: командата е върнала код 1.\nОправи го на своя компютър, провери и качи пак."
+    },
+    {
+     "type": "code",
+     "text": "ruff check --fix .\nruff check .\ngit add kasa.py\ngit commit -m \"Махнат излишен import\"\ngit push"
+    },
+    {
+     "type": "text",
+     "text": "ruff check --fix изтрива реда с import os. Второто пускане трябва да отпечата All checks passed!. След push и двата job-а са зелени. Поправяш локално, а CI само потвърждава."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: проверка на типовете",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави трети job с име types, който пуска mypy . в CI. Искаме test да тръгва само ако lint и types са успешни. Опитай, преди да погледнеш решението. Подсказка: needs приема и списък.\nРешение: добави types под jobs и замени реда needs в test."
+    },
+    {
+     "type": "code",
+     "text": "  types:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-python@v6\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r requirements-dev.txt\n      - run: mypy .\n  test:\n    needs: [lint, types]\n    # оттук надолу test остава същият"
+    },
+    {
+     "type": "text",
+     "text": "lint и types нямат needs, затова вървят едновременно. test чака и двата. Локално mypy . трябва да отпечата Success: no issues found in 2 source files. Качи промяната.\nСега добави в края на kasa.py, след два празни реда, тази грешна функция:"
+    },
+    {
+     "type": "code",
+     "text": "def label(amount: float) -> str:\n    return amount"
+    },
+    {
+     "type": "code",
+     "text": "kasa.py:8: error: Incompatible return value type (got \"float\", expected \"str\")  [return-value]\nFound 1 error in 1 file (checked 2 source files)"
+    },
+    {
+     "type": "text",
+     "text": "Функцията обещава str, а връща float. ruff не проверява типове, а тестовете не викат label. Само mypy я хваща. Оправи реда на return str(amount), провери с mypy . и качи.\nНакрая пази main. В GitHub: Settings → Branches → добави правило за main. Включи Require a pull request before merging и Require status checks to pass before merging. Избери lint, types и test. Включи и Do not allow bypassing the above settings, за да важи правилото и за теб. Имената на проверките се намират, след като са се изпълнили поне веднъж.\nИзбери и трите: пропуснат job се отчита като успешен при задължителна проверка."
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Какво виждаш",
+      "Причина",
+      "Как се оправя"
+     ],
+     "rows": [
+      [
+       "В Actions не тръгва нищо",
+       "Папката е .github/workflow или е на грешно място",
+       "Пътят е .github/workflows/ci.yml в корена"
+      ],
+      [
+       "Invalid workflow file",
+       "Грешен отстъп или табулация в YAML",
+       "Подреди с интервали; виж посочения ред"
+      ],
+      [
+       "No such file or directory: 'requirements-dev.txt'",
+       "Липсва checkout или файлът не е качен",
+       "Добави checkout; провери с git status"
+      ],
+      [
+       "ruff: command not found (код 127)",
+       "ruff не е инсталиран в този job",
+       "Добави го в requirements и инсталирай в job-а"
+      ],
+      [
+       "No module named 'kasa'",
+       "kasa.py не е в хранилището",
+       "git add kasa.py, commit, push"
+      ],
+      [
+       "Търси се Python 3.1 вместо 3.10",
+       "Версията е без кавички",
+       "python-version: \"3.10\""
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Когато нещо е червено, чети лога отгоре надолу в първата червена стъпка. Там е причината. Редът exit code 1 казва само, че командата е пропаднала. После пусни същата команда на компютъра си."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "lint е червен. Какво става с test при needs: lint?",
+       "a": "test се пропуска. Той тръгва само след успешен lint."
+      },
+      {
+       "q": "Защо в test пак има checkout, щом lint вече е свалил кода?",
+       "a": "Всеки job върви на нова машина. Файловете от lint ги няма там."
+      },
+      {
+       "q": "Кой инструмент ще хване функция с -> str, която връща число?",
+       "a": "mypy, защото сравнява типовете. ruff с нашите правила не прави това."
+      },
+      {
+       "q": "CI е червен. Сливането на pull request спира ли само по себе си?",
+       "a": "Не. Спира го защитата на клона със задължителни проверки."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В проекта „Каса“ добави в job-а lint втора стъпка: ruff format --check . (проверява оформлението, без да променя файлове). Качи и виж зеленото. После сложи излишни интервали в kasa.py, например subtotal   =   sum(prices), и качи пак. Прочети в лога кой файл ще бъде преформатиран, оправи го локално с ruff format . и качи отново."
+}

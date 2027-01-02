@@ -1,0 +1,216 @@
+{
+ "id": "programming-220-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: кога тръгва и какво хваща",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Реши всяка задача на лист или на компютъра, преди да минеш към решенията. За задачи 2 и 3 направи нова папка, включи виртуална среда и инсталирай инструментите с pip install ruff mypy.\nЗадача 1. Кога тръгва. В едно хранилище workflow-ът започва така:"
+    },
+    {
+     "type": "code",
+     "text": "on:\n  push:\n    branches: [main]\n  pull_request:"
+    },
+    {
+     "type": "text",
+     "text": "Правиш push в клон fix-login, за който още няма pull request. После отваряш pull request към main. Кога тръгва проверката?\nПодсказка: branches стои само под push.\nЗадача 2. Забравена променлива. Запиши файла greet.py, пусни ruff check greet.py и оправи кода."
+    },
+    {
+     "type": "code",
+     "text": "def greet(name):\n    message = \"Здравей\"\n    return \"Здравей, \" + name\n\n\nprint(greet(\"Ани\"))"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: виж коя стойност се записва и никъде не се чете.\nЗадача 3. Грешно обещан тип. Запиши grades.py, предвиди какво ще каже mypy grades.py и го оправи."
+    },
+    {
+     "type": "code",
+     "text": "def average(grades: list[int]) -> int:\n    return sum(grades) / len(grades)\n\n\nprint(average([5, 6, 6]))"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: какъв тип дава операторът / в Python?"
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1. При push в fix-login не тръгва нищо, защото филтърът пуска push само за main. При отварянето на pull request проверката тръгва: pull_request тук няма филтър. Всеки следващ push в клона, докато заявката е отворена, я пуска пак. След сливането в main има push към main и тя тръгва още веднъж.\nРешение 2. ruff дава правило F841: Local variable `message` is assigned to but never used. Променливата е създадена, но текстът е написан отново в return. Използвай я:"
+    },
+    {
+     "type": "code",
+     "text": "def greet(name):\n    message = \"Здравей\"\n    return message + \", \" + name\n\n\nprint(greet(\"Ани\"))"
+    },
+    {
+     "type": "code",
+     "text": "Здравей, Ани"
+    },
+    {
+     "type": "text",
+     "text": "Програмата работеше и преди поправката. Линтерът посочи излишен ред, който подвежда читателя: някой може да смени message и да очаква нов поздрав.\nРешение 3. mypy отговаря:"
+    },
+    {
+     "type": "code",
+     "text": "grades.py:2: error: Incompatible return value type (got \"float\", expected \"int\")  [return-value]\nFound 1 error in 1 file (checked 1 source file)"
+    },
+    {
+     "type": "text",
+     "text": "Операторът / винаги връща float за цели числа, дори когато делението е точно. Средната оценка може да е дробна, затова грешен е обещаният тип. Смени -> int с -> float. Не сменяй / с //, защото така ще изрежеш дробната част."
+    },
+    {
+     "type": "code",
+     "text": "def average(grades: list[int]) -> float:\n    return sum(grades) / len(grades)\n\n\nprint(average([5, 6, 6]))"
+    },
+    {
+     "type": "code",
+     "text": "5.666666666666667"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–7: от ESLint до цял проект",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Линтер за frontend. Проектът е в корена на хранилището. Има package.json, package-lock.json и eslint.config.js, а в package.json е записано \"lint\": \"eslint .\". Напиши workflow, който пуска линтера при push и pull request.\nПодсказка: вместо setup-python трябва actions/setup-node, а пакетите се инсталират с npm ci.\nЗадача 5. Две забележки и един бъг. В нова папка пусни npm init -y и npm install --save-dev eslint. Създай двата файла, после npx eslint app.js. Оправи всичко."
+    },
+    {
+     "type": "code",
+     "text": "// eslint.config.mjs\nexport default [\n  { rules: { \"no-unused-vars\": \"error\", eqeqeq: \"error\" } },\n];\n\n// app.js\nfunction isAdult(age) {\n  const limit = 18;\n  return age == 18;\n}\nconsole.log(isAdult(20));"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: навършил ли е пълнолетие човек на 20 според тази функция?\nЗадача 6. Типове в TypeScript. В нова папка пусни npm init -y и npm install --save-dev typescript. Създай файловете, пусни npx tsc, оправи грешката и напиши стъпката за CI."
+    },
+    {
+     "type": "code",
+     "text": "// tsconfig.json\n{\n  \"compilerOptions\": { \"strict\": true, \"noEmit\": true },\n  \"include\": [\"user.ts\"]\n}\n\n// user.ts\ntype User = { name: string; age: number };\nconst user: User = { name: \"Мира\", age: \"15\" };\nconsole.log(user.age + 1);"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: сравни типа на age в User с дадената стойност.\nЗадача 7. Два свята в едно хранилище. Има папка backend (requirements-dev.txt с ruff и pytest, код и тестове) и папка frontend (package.json, package-lock.json, скриптове lint и build). Направи job-ове backend и frontend, които вървят едновременно, и job build, който тръгва след двата.\nПодсказка: всяка стъпка run започва от корена, затова cd и командата са в една и съща стъпка."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4."
+    },
+    {
+     "type": "code",
+     "text": "name: Lint\non: [push, pull_request]\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v5\n        with:\n          node-version: 22\n      - run: npm ci\n      - run: npm run lint"
+    },
+    {
+     "type": "text",
+     "text": "npm ci инсталира точно версиите от package-lock.json. Ако този файл не е качен, стъпката спира с грешка EUSAGE. Тогава направи git add package-lock.json, commit и push.\nРешение 5. ESLint показва на ред 2, че 'limit' is assigned a value but never used, а на ред 3: Expected '===' and instead saw '=='. Само смяна на == с === ще скрие втората забележка, но бъгът остава. Функцията трябва да сравнява с >=:"
+    },
+    {
+     "type": "code",
+     "text": "function isAdult(age) {\n  const limit = 18;\n  return age >= limit;\n}\nconsole.log(isAdult(20));"
+    },
+    {
+     "type": "text",
+     "text": "node app.js отпечатва true. Преди поправката излизаше false.\nРешение 6. tsc посочва ред 2: error TS2322: Type 'string' is not assignable to type 'number'. Махни кавичките: age: 15. После npx tsc не отпечатва нищо, което значи успех. В CI, след checkout, setup-node и npm ci, добави - run: npx tsc. Качи и tsconfig.json, и package-lock.json. Ако кодът беше чист JavaScript, \"15\" + 1 щеше да даде \"151\".\nРешение 7. Първата част на файла:"
+    },
+    {
+     "type": "code",
+     "text": "name: CI\non: [push, pull_request]\njobs:\n  backend:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-python@v6\n        with:\n          python-version: \"3.12\"\n      - run: pip install -r backend/requirements-dev.txt\n      - run: cd backend && ruff check . && pytest\n  frontend:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v5\n        with:\n          node-version: 22\n      - run: cd frontend && npm ci && npm run lint"
+    },
+    {
+     "type": "text",
+     "text": "Втората част стои под нея, със същия отстъп като другите job-ове:"
+    },
+    {
+     "type": "code",
+     "text": "  build:\n    needs: [backend, frontend]\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: actions/setup-node@v5\n        with:\n          node-version: 22\n      - run: cd frontend && npm ci && npm run build"
+    },
+    {
+     "type": "text",
+     "text": "Знакът && пуска следващата команда само ако предишната е успешна. build инсталира пакетите отново, защото е на нова машина."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на проверките",
+   "blocks": [
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Инструмент",
+      "Език",
+      "Какво проверява"
+     ],
+     "rows": [
+      [
+       "ruff",
+       "Python",
+       "Съмнителен и излишен код"
+      ],
+      [
+       "mypy",
+       "Python",
+       "Типове"
+      ],
+      [
+       "pytest",
+       "Python",
+       "Поведение чрез тестове"
+      ],
+      [
+       "eslint",
+       "JavaScript / TypeScript",
+       "Правила за кода"
+      ],
+      [
+       "tsc",
+       "TypeScript",
+       "Типове"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво значи код на изход 0?",
+       "a": "Командата е успешна. Стъпката е зелена и job-ът продължава."
+      },
+      {
+       "q": "Два job-а нямат needs. Как вървят?",
+       "a": "Независимо един от друг и могат да вървят едновременно."
+      },
+      {
+       "q": "Защо cd backend в отделна стъпка run не помага на следващата?",
+       "a": "Всяка стъпка run е в нов шел и започва от работната папка на job-а. Напиши cd и командата в една стъпка."
+      },
+      {
+       "q": "Линтерът е зелен. Значи ли, че програмата смята вярно?",
+       "a": "Не. Линтерът гледа как е написан кодът. Дали резултатът е верен, проверяват тестовете."
+      },
+      {
+       "q": "Кога се ползва npm ci и какво му трябва?",
+       "a": "При чиста инсталация, например в CI. Трябва му package-lock.json, съгласуван с package.json."
+      },
+      {
+       "q": "Какво прави needs: [backend, frontend]?",
+       "a": "Job-ът чака двата и тръгва, ако и двата са успешни."
+      },
+      {
+       "q": "Кое спира сливането на червен pull request?",
+       "a": "Защитата на клона main с включени задължителни проверки."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи ново хранилище temp. В temp.py напиши функция to_fahrenheit(c: float) -> float, която връща c * 9 / 5 + 32. В test_temp.py добави два теста: 0 градуса дават 32, а 100 дават 212. Напиши workflow с ruff check ., mypy . и pytest. Качи и изчакай зеленото. После смени 32 с 23 във функцията, качи и намери в лога кой тест пада и каква стойност е получил. Върни 32."
+}
