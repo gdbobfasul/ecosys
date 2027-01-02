@@ -15,7 +15,7 @@
     },
     {
      "type": "code",
-     "text": "public class SalaryCalculator {\n    public double calculate() { return 1000.0; }\n}\n\npublic class EmailService {\n    public void send() { System.out.println(\"Email sent\"); }\n}\n\npublic class Employee {\n    private SalaryCalculator calc = new SalaryCalculator();\n    private EmailService email = new EmailService();\n    \n    public void doWork() {\n        double salary = calc.calculate();\n        email.send();\n    }\n}"
+     "text": "public class SalaryCalculator {\n    public double calculate() { return 1000.0; }\n}\n\nclass EmailService {\n    public void send() { System.out.println(\"Email sent\"); }\n}\n\nclass Employee {\n    private SalaryCalculator calc = new SalaryCalculator();\n    private EmailService email = new EmailService();\n    \n    public void doWork() {\n        double salary = calc.calculate();\n        email.send();\n    }\n}"
     },
     {
      "type": "code",
@@ -24,7 +24,7 @@
     },
     {
      "type": "code",
-     "text": "public class PriceCalculator {\n    public double calculate(double price, double tax) {\n        return price + (price * tax);\n    }\n}\n\npublic class ReceiptPrinter {\n    public void print(double total) {\n        System.out.println(\"Total: \" + total);\n    }\n}\n\npublic class EmailService {\n    public void send(String msg) {\n        System.out.println(\"Email: \" + msg);\n    }\n}",
+     "text": "public class PriceCalculator {\n    public double calculate(double price, double tax) {\n        return price + (price * tax);\n    }\n}\n\nclass ReceiptPrinter {\n    public void print(double total) {\n        System.out.println(\"Total: \" + total);\n    }\n}\n\nclass EmailService {\n    public void send(String msg) {\n        System.out.println(\"Email: \" + msg);\n    }\n}",
      "more": 2
     },
     {
@@ -306,7 +306,7 @@
     },
     {
      "type": "code",
-     "text": "public interface Notification {\n    void send(String message);\n}\n\npublic class EmailNotification implements Notification {\n    @Override\n    public void send(String message) {\n        System.out.println(\"Email sent: \" + message);\n    }\n}\n\npublic class Employee {\n    private Notification notifier;\n\n    public Employee(Notification notifier) {\n        this.notifier = notifier;\n    }\n\n    public void notifyEmployee(String msg) {\n        notifier.send(msg);\n    }\n}"
+     "text": "public interface Notification {\n    void send(String message);\n}\n\nclass EmailNotification implements Notification {\n    @Override\n    public void send(String message) {\n        System.out.println(\"Email sent: \" + message);\n    }\n}\n\nclass Employee {\n    private Notification notifier;\n\n    public Employee(Notification notifier) {\n        this.notifier = notifier;\n    }\n\n    public void notifyEmployee(String msg) {\n        notifier.send(msg);\n    }\n}"
     },
     {
      "type": "text",
@@ -366,7 +366,7 @@
     },
     {
      "type": "code",
-     "text": "public class ReportBuilder {\n    public String getRawData() {\n        // Симулиране на четене от база данни\n        return \"User: Ivan, Sales: 1500\";\n    }\n}\n\npublic class ReportFormatter {\n    public String format(String rawData) {\n        // Симулиране на форматиране в HTML\n        return \"<h1>Report</h1><p>\" + rawData + \"</p>\";\n    }\n}\n\npublic class ReportSender {\n    public void send(String content) {\n        // Симулиране на изпращане на имейл\n        System.out.println(\"Sending email with: \" + content);\n    }\n}"
+     "text": "public class ReportBuilder {\n    public String getRawData() {\n        // Симулиране на четене от база данни\n        return \"User: Ivan, Sales: 1500\";\n    }\n}\n\nclass ReportFormatter {\n    public String format(String rawData) {\n        // Симулиране на форматиране в HTML\n        return \"<h1>Report</h1><p>\" + rawData + \"</p>\";\n    }\n}\n\nclass ReportSender {\n    public void send(String content) {\n        // Симулиране на изпращане на имейл\n        System.out.println(\"Sending email with: \" + content);\n    }\n}"
     },
     {
      "type": "code",
@@ -433,7 +433,7 @@
     },
     {
      "type": "code",
-     "text": "public interface PaymentProcessor {\n    void process(double amount);\n}\n\npublic class CreditCard implements PaymentProcessor {\n    @Override\n    public void process(double amount) {\n        System.out.println(\"Плащане с карта: \" + amount);\n    }\n}\n\npublic class PayPal implements PaymentProcessor {\n    @Override\n    public void process(double amount) {\n        System.out.println(\"Плащане с PayPal: \" + amount);\n    }\n}"
+     "text": "public interface PaymentProcessor {\n    void process(double amount);\n}\n\nclass CreditCard implements PaymentProcessor {\n    @Override\n    public void process(double amount) {\n        System.out.println(\"Плащане с карта: \" + amount);\n    }\n}\n\nclass PayPal implements PaymentProcessor {\n    @Override\n    public void process(double amount) {\n        System.out.println(\"Плащане с PayPal: \" + amount);\n    }\n}"
     },
     {
      "type": "text",
@@ -441,7 +441,7 @@
     },
     {
      "type": "code",
-     "text": "public class OrderService {\n    private PaymentProcessor processor;\n\n    public OrderService(PaymentProcessor processor) {\n        this.processor = processor;\n    }\n\n    public void pay(double amount) {\n        processor.process(amount);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        OrderService service1 = new OrderService(new PayPal());\n        service1.pay(50.00);\n\n        OrderService service2 = new OrderService(new CreditCard());\n        service2.pay(20.00);\n    }\n}"
+     "text": "class OrderService {\n    private PaymentProcessor processor;\n\n    public OrderService(PaymentProcessor processor) {\n        this.processor = processor;\n    }\n\n    public void pay(double amount) {\n        processor.process(amount);\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        OrderService service1 = new OrderService(new PayPal());\n        service1.pay(50.00);\n\n        OrderService service2 = new OrderService(new CreditCard());\n        service2.pay(20.00);\n    }\n}"
     },
     {
      "type": "code",
@@ -505,7 +505,7 @@
     },
     {
      "type": "code",
-     "text": "// Лошо: Нарушение на LSP\npublic class Rectangle {\n    private int width, height;\n    public void setWidth(int w) { this.width = w; }\n    public void setHeight(int h) { this.height = h; }\n}\n\npublic class Square extends Rectangle {\n    public void setWidth(int w) {\n        super.setWidth(w);\n        super.setHeight(w); // Променя и височината, което е изненада за клиентите на Rectangle\n    }\n    public void setHeight(int h) {\n        super.setHeight(h);\n        super.setWidth(h); // Променя и ширината\n    }\n}\n\n// Клиент, който очаква стандартно поведение на Rectangle\npublic void resize(Rectangle r) {\n    r.setWidth(10);\n    // Ако r е Square, височината също става 10, което може да е неочаквано\n}"
+     "text": "// Лошо: Нарушение на LSP\npublic class Rectangle {\n    private int width, height;\n    public void setWidth(int w) { this.width = w; }\n    public void setHeight(int h) { this.height = h; }\n}\n\nclass Square extends Rectangle {\n    public void setWidth(int w) {\n        super.setWidth(w);\n        super.setHeight(w); // Променя и височината, което е изненада за клиентите на Rectangle\n    }\n    public void setHeight(int h) {\n        super.setHeight(h);\n        super.setWidth(h); // Променя и ширината\n    }\n}\n\n// Клиент, който очаква стандартно поведение на Rectangle\npublic void resize(Rectangle r) {\n    r.setWidth(10);\n    // Ако r е Square, височината също става 10, което може да е неочаквано\n}"
     },
     {
      "type": "text",
@@ -567,7 +567,7 @@
     },
     {
      "type": "code",
-     "text": "public class DataCleaner {\n    public String clean(String data) {\n        return data.trim().toUpperCase();\n    }\n}\n\npublic class OutputPrinter {\n    public void print(String data) {\n        System.out.println(\"Processed: \" + data);\n    }\n}\n\npublic class FileSaver {\n    public void save(String data) {\n        try {\n            java.io.FileWriter writer = new java.io.FileWriter(\"output.txt\");\n            writer.write(data);\n            writer.close();\n        } catch (Exception e) {\n            e.printStackTrace();\n        }\n    }\n}"
+     "text": "public class DataCleaner {\n    public String clean(String data) {\n        return data.trim().toUpperCase();\n    }\n}\n\nclass OutputPrinter {\n    public void print(String data) {\n        System.out.println(\"Processed: \" + data);\n    }\n}\n\nclass FileSaver {\n    public void save(String data) {\n        try {\n            java.io.FileWriter writer = new java.io.FileWriter(\"output.txt\");\n            writer.write(data);\n            writer.close();\n        } catch (Exception e) {\n            e.printStackTrace();\n        }\n    }\n}"
     },
     {
      "type": "text",
@@ -579,7 +579,7 @@
     },
     {
      "type": "code",
-     "text": "Processed: HELLO WORLD\nSaving to file: HELLO WORLD",
+     "text": "Processed: HELLO WORLD",
      "more": 2
     },
     {
@@ -594,7 +594,7 @@
     },
     {
      "type": "code",
-     "text": "Processed: HELLO WORLD\nSaving to file: HELLO WORLD",
+     "text": "Processed: HELLO WORLD",
      "more": 2
     },
     {
@@ -651,7 +651,7 @@
      "items": [
       {
        "q": "Имаш клас Printer, който има методи print() и scan(). Клас Scanner има само метод scan(). Кой интерфейс трябва да имплементира Printer и кой Scanner?",
-       "a": "Трябва да разделиш интерфейса на IPrintable (с print()) и IScannable (с scan()). Printer имплементира IPrintable. Scanner имплементира IScannable. Ако Printer имплементира и IScannable, той трябва да има метод scan(), който може да не е нужен. Това е нарушение на ISP."
+       "a": "Трябва да разделиш интерфейса на IPrintable (с print()) и IScannable (с scan()). Printer имплементира IPrintable и IScannable, защото има print() и scan(). Scanner имплементира само IScannable."
       }
      ],
      "more": 2
@@ -667,7 +667,7 @@
     },
     {
      "type": "code",
-     "text": "public interface Database {\n    void save(String data);\n}\n\npublic class MySQLDatabase implements Database {\n    @Override\n    public void save(String data) {\n        System.out.println(\"Запис в MySQL: \" + data);\n    }\n}\n\npublic class OrderService {\n    private Database db;\n\n    public OrderService(Database db) {\n        this.db = db;\n    }\n\n    public void placeOrder(String order) {\n        db.save(order);\n    }\n}"
+     "text": "public interface Database {\n    void save(String data);\n}\n\nclass MySQLDatabase implements Database {\n    @Override\n    public void save(String data) {\n        System.out.println(\"Запис в MySQL: \" + data);\n    }\n}\n\nclass OrderService {\n    private Database db;\n\n    public OrderService(Database db) {\n        this.db = db;\n    }\n\n    public void placeOrder(String order) {\n        db.save(order);\n    }\n}"
     },
     {
      "type": "code",

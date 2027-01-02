@@ -163,7 +163,7 @@
     },
     {
      "type": "text",
-     "text": "Често срещана грешка е да мислиш, че обектът, върнат от mutableStateOf, е само контейнер. Ако напишеш val state = mutableStateOf(0) и после опиташ да направиш state = state + 1, компилаторът ще ти даде грешка. Причината е проста: state е обект от тип MutableState<Int>, а не Int. Не можеш да събираш обект с число. Трябва да вземеш стойността вътре, да я промениш и да я върнеш обратно. Това изглежда като излишно усложнение, но е логично: ти променяш съдържанието на кутията, а не самата кутия.\n\nВторият проблем е при четене. Ако в тялото на композабъла напишеш val current = state.value, ти създаваш връзка между този код и състоянието. Ако после промениш state.value, Compose ще знае, че трябва да преизчисли този конкретен ред. Но ако прочетеш state.value само вътре в lambda-та на onClick, това не създава зависимост за изобразяването на бутона. Бутонът няма да се преизчисли само защото си прочел стойността в действието. Това е важно: четенето на състоянието в UI-то (като Text) го прави динамично. Четенето в логиката (като onClick) просто използва текущата стойност в момента на натискане.",
+     "text": "Често срещана грешка е да мислиш, че обектът, върнат от mutableStateOf, е само контейнер. Ако напишеш val state = mutableStateOf(0) и после опиташ да направиш state = state + 1, компилаторът ще ти даде грешка. Причината е проста: state е обект от тип MutableState<Int>, а не Int. Не можеш да събираш обект с число. Трябва да вземеш стойността вътре, да я промениш и да я върнеш обратно. Това изглежда като излишно усложнение, но е логично: ти променяш съдържанието на кутията, а не самата кутия.\n\nВторият проблем е при четене. Ако в тялото на композабъла напишеш val current = state.value, ти създаваш връзка между този код и състоянието. Ако после промениш state.value, Compose ще знае, че трябва да преизчисли обхвата (композабъла), в който е прочетена стойността. Но ако прочетеш state.value само вътре в lambda-та на onClick, това не създава зависимост за изобразяването на бутона. Бутонът няма да се преизчисли само защото си прочел стойността в действието. Това е важно: четенето на състоянието в UI-то (като Text) го прави динамично. Четенето в логиката (като onClick) просто използва текущата стойност в момента на натискане.",
      "more": 2
     },
     {
@@ -300,7 +300,7 @@
     },
     {
      "type": "code",
-     "text": "import androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.setValue\nimport androidx.compose.runtime.remember\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Spacer\nimport androidx.compose.foundation.layout.height\nimport androidx.compose.ui.unit.dp\n\n@Composable\nfun CounterScreen() {\n    var count by remember { mutableStateOf(0) }\n    \n    Column {\n        Text(\"Брой: $count\")\n        Spacer(height = 16.dp)\n        Button(onClick = { count++ }) {\n            Text(\"Увеличи\")\n        }\n    }\n}"
+     "text": "import androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.setValue\nimport androidx.compose.runtime.remember\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Spacer\nimport androidx.compose.foundation.layout.height\nimport androidx.compose.ui.unit.dp\nimport androidx.compose.ui.Modifier\nimport androidx.compose.runtime.Composable\n\n@Composable\nfun CounterScreen() {\n    var count by remember { mutableStateOf(0) }\n    \n    Column {\n        Text(\"Брой: $count\")\n        Spacer(modifier = Modifier.height(16.dp))\n        Button(onClick = { count++ }) {\n            Text(\"Увеличи\")\n        }\n    }\n}"
     },
     {
      "type": "text",
@@ -563,7 +563,7 @@
       "remember: Запазва стойност само докато екранът е в паметта. Изчезва при рестарт на Activity.",
       "rememberSaveable: Запазва стойност и при рестарт на Activity (напр. при завъртане).",
       "Поддържани типове за rememberSaveable: Int, Long, Float, Double, Boolean, String, Char.",
-      "Ако опиташ да запазиш обект, който не е в списъка, компилаторът ще ти даде грешка или ще изисква Saver."
+      "Ако опиташ да запазиш обект, който не е в списъка, и не е Parcelable или Serializable, ще получиш грешка по време на изпълнение без Saver."
      ]
     },
     {
@@ -572,7 +572,7 @@
     },
     {
      "type": "code",
-     "text": "import androidx.compose.runtime.getValue\nimport androidx.compose.runtime.setValue\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\n\n@Composable\nfun CounterWithSaveable() {\n    // Използваме rememberSaveable вместо remember\n    var count by rememberSaveable { mutableIntStateOf(0) }\n    \n    Button(onClick = { count++ }) {\n        Text(\"Натиснат $count пъти\")\n    }\n}"
+     "text": "import androidx.compose.runtime.getValue\nimport androidx.compose.runtime.setValue\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.mutableIntStateOf\n\n@Composable\nfun CounterWithSaveable() {\n    // Използваме rememberSaveable вместо remember\n    var count by rememberSaveable { mutableIntStateOf(0) }\n    \n    Button(onClick = { count++ }) {\n        Text(\"Натиснат $count пъти\")\n    }\n}"
     },
     {
      "type": "diagram",
@@ -598,7 +598,7 @@
     },
     {
      "type": "text",
-     "text": "Разгледай конкретния случай с поле за въвеждане на име. Тук има важна разлика между начина, по който работи remember и rememberSaveable, когато става дума за сложни обекти. В горния пример използвахме Int, който е прост тип. Но ако искаш да запазиш обект, който не е Int, String или Boolean, rememberSaveable не може да го сериализира автоматично. Например, ако имаш клас User с име и възраст, и опиташ да го запазиш с rememberSaveable { User(\"Иван\", 25) }, компилаторът ще ти даде грешка. Това е, защото Bundle-ът в Android не знае как да превърне обекта User в данни, които могат да се съхранят.\n\nЗа да решиш този проблем, трябва да дефинираш Saver. Това е обект, който казва на Compose как да превърне твоя обект в прости типове и обратно. В нашия случай, User има две полета: name (String) и age (Int). Тези два типа са поддържани от rememberSaveable. Затова можем да създадем Saver, който разпада User на неговите части и ги събира обратно. Това е критично за по-сложни данни, като списъци или обекти с много полета.\n\nНека погледнем как изглежда такъв Saver. Той има два метода: save и restore. Методът save приема обекта и връща списък от прости типове. Методът restore приема списъка от прости типове и връща обекта. В нашия пример, save връща списък с name и age. restore взема този списък и създава нов обект User с тези стойности. Така, когато завъртиш телефона, Compose ще използва този Saver, за да възстанови обекта User от Bundle-а.",
+     "text": "Разгледай конкретния случай с поле за въвеждане на име. Тук има важна разлика между начина, по който работи remember и rememberSaveable, когато става дума за сложни обекти. В горния пример използвахме Int, който е прост тип. Но ако искаш да запазиш обект, който не е Int, String или Boolean, rememberSaveable не може да го сериализира автоматично. Например, ако имаш клас User с име и възраст, и опиташ да го запазиш с rememberSaveable { User(\"Иван\", 25) }, приложението ще хвърли грешка по време на изпълнение. Това е, защото Bundle-ът в Android не знае как да превърне обекта User в данни, които могат да се съхранят.\n\nЗа да решиш този проблем, трябва да дефинираш Saver. Това е обект, който казва на Compose как да превърне твоя обект в прости типове и обратно. В нашия случай, User има две полета: name (String) и age (Int). Тези два типа са поддържани от rememberSaveable. Затова можем да създадем Saver, който разпада User на неговите части и ги събира обратно. Това е критично за по-сложни данни, като списъци или обекти с много полета.\n\nНека погледнем как изглежда такъв Saver. Той има два метода: save и restore. Методът save приема обекта и връща списък от прости типове. Методът restore приема списъка от прости типове и връща обекта. В нашия пример, save връща списък с name и age. restore взема този списък и създава нов обект User с тези стойности. Така, когато завъртиш телефона, Compose ще използва този Saver, за да възстанови обекта User от Bundle-а.",
      "more": 2
     },
     {
@@ -608,7 +608,7 @@
     },
     {
      "type": "text",
-     "text": "Сега може да използваме този Saver в rememberSaveable. Вместо да пишем rememberSaveable { User(\"Иван\", 25) }, пишем rememberSaveable(saver = userSaver) { User(\"Иван\", 25) }. Това казва на Compose: „Използвай този Saver, за да запазиш и възстановиш обекта“. Ако не укажеш Saver-а, компилаторът ще търси автоматичен Saver, но за обекти като User няма такъв, затова ще получиш грешка.\n\nТова е по-сложно от простите типове, но е необходимо, когато работиш с обекти. За начинаещи е достатъчно да знаеш, че Int, String и Boolean работят директно. За обекти, трябва да дефинираш Saver. Това е стандартен подход в Compose за запазване на сложни състояния.",
+     "text": "Сега може да използваме този Saver в rememberSaveable. Вместо да пишем rememberSaveable { User(\"Иван\", 25) }, пишем rememberSaveable(saver = userSaver) { User(\"Иван\", 25) }. Това казва на Compose: „Използвай този Saver, за да запазиш и възстановиш обекта“. Ако не укажеш Saver-а, се използва автоматичният Saver, който не поддържа обекти като User, затова ще получиш грешка при изпълнение.\n\nТова е по-сложно от простите типове, но е необходимо, когато работиш с обекти. За начинаещи е достатъчно да знаеш, че Int, String и Boolean работят директно. За обекти, трябва да дефинираш Saver. Това е стандартен подход в Compose за запазване на сложни състояния.",
      "more": 2
     }
    ]
@@ -756,7 +756,7 @@
     },
     {
      "type": "text",
-     "text": "Задачата за калкулатор на сметка изисква да създадеш три полета за въвеждане: цена, брой и бакшиш в проценти. Общата сума трябва да се изчислява автоматично в реално време, когато някое от полетата се промени. Това изисква да дефинираш три променливи със състояние: price, quantity и tipPercent. Използвай TextField за всяко от полетата, като свързаш value с променливата и onValueChange с лямбда функция, която обновява променливата. Общата сума се изчислява като (price * quantity) * (1 + tipPercent / 100). Резултатът се показва в Text елемент, който зависи от трите променливи. Когато някоя от тях се промени, Compose ще преизчисли само този Text елемент."
+     "text": "Задачата за калкулатор на сметка изисква да създадеш три полета за въвеждане: цена, брой и бакшиш в проценти. Общата сума трябва да се изчислява автоматично в реално време, когато някое от полетата се промени. Това изисква да дефинираш три променливи със състояние: price, quantity и tipPercent. Използвай TextField за всяко от полетата, като свързаш value с променливата и onValueChange с лямбда функция, която обновява променливата. Общата сума се изчислява като (price * quantity) * (1 + tipPercent / 100f). Резултатът се показва в Text елемент, който зависи от трите променливи. Когато някоя от тях се промени, Compose ще преизчисли този Text елемент и полето, чиято стойност е променена."
     },
     {
      "type": "text",
