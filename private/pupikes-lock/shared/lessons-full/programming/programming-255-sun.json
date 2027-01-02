@@ -1,0 +1,156 @@
+{
+ "id": "programming-255-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: маршрути и параметри",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи нов проект от шаблона Empty Activity, например с име NavPractice. Добави реда за navigation-compose в dependencies и синхронизирай. Под реда package в MainActivity.kt сложи същия код като в приложението с рецептите: setContent вика App().\nСъздай файл Tasks.kt. Най-отгоре, след package, постави тези редове. Те стигат за всички задачи."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport androidx.navigation.compose.NavHost\nimport androidx.navigation.compose.composable\nimport androidx.navigation.compose.rememberNavController"
+    },
+    {
+     "type": "text",
+     "text": "Всяка задача има своя функция App(). Когато минаваш към следваща, изтрий стария код под import редовете. Първо опитай, после отвори решенията на следващия екран.\nЗадача 1. Правила на игра. Начален екран с бутон „Правила“. Вторият екран показва едно изречение и бутон „Назад“.\nПодсказка: два блока composable, navigate за напред и popBackStack за назад.\nЗадача 2. Стаи в хотел. Начален екран с три бутона: стаи 101, 102 и 103. Всеки отваря общ екран, който пише номера на стаята.\nПодсказка: един маршрут \"room/{number}\" стига за трите стаи. Бутоните можеш да направиш с forEach.\nЗадача 3. Квадрат на число. Бутони изпращат 4, 12 и думата abc. Вторият екран показва квадрата или съобщението „Това не е число“.\nПодсказка: toIntOrNull() връща null при текст, който не е цяло число.\nЗадача 4. Резултат от тест. Изпрати два параметъра: точки и максимум. Покажи процента като цяло число.\nПодсказка: маршрутът може да има две части в скоби, разделени с наклонена черта. Пази се от деление на нула."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–4",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1. Началният маршрут е \"home\". Бутонът „Правила“ слага \"rules\" върху него, а „Назад“ го маха. На екрана първо има един бутон, а след докосване има изречение и бутон „Назад“."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun App() {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"home\") {\n        composable(\"home\") {\n            Button(onClick = { nav.navigate(\"rules\") }) { Text(\"Правила\") }\n        }\n        composable(\"rules\") {\n            Column(Modifier.padding(16.dp)) {\n                Text(\"Печели първият с 10 точки.\")\n                Button(onClick = { nav.popBackStack() }) { Text(\"Назад\") }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. forEach създава по един бутон за всяко число. Номерът влиза в маршрута чрез $n. Тук номерът само се показва, затова остава текст. При докосване на „Стая 102“ излиза „Това е стая 102“."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun App() {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"hall\") {\n        composable(\"hall\") {\n            Column {\n                listOf(101, 102, 103).forEach { n ->\n                    Button(onClick = { nav.navigate(\"room/$n\") }) { Text(\"Стая $n\") }\n                }\n            }\n        }\n        composable(\"room/{number}\") { entry ->\n            val number = entry.arguments?.getString(\"number\")\n            Text(\"Това е стая $number\")\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Тук няма бутон за връщане. Системното връщане на телефона работи и без него.\nЗадача 3. Проверката стои в екрана получател. За 4 излиза 16, за 12 излиза 144, а за abc излиза „Това не е число“."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun App() {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"pick\") {\n        composable(\"pick\") {\n            Column {\n                listOf(\"4\", \"12\", \"abc\").forEach { value ->\n                    Button(onClick = { nav.navigate(\"square/$value\") }) { Text(value) }\n                }\n            }\n        }\n        composable(\"square/{n}\") { entry ->\n            val n = entry.arguments?.getString(\"n\")?.toIntOrNull()\n            Text(if (n == null) \"Това не е число\" else \"Квадрат: ${n * n}\")\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Редът на стойностите в navigate следва реда в шаблона. Умножаваш по 100 преди делението, защото деленето на цели числа реже остатъка. За 7 от 10 излиза 70%, а за 2 от 3 излиза 66%."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun App() {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"tests\") {\n        composable(\"tests\") {\n            Column {\n                Button(onClick = { nav.navigate(\"result/7/10\") }) { Text(\"Тест А\") }\n                Button(onClick = { nav.navigate(\"result/2/3\") }) { Text(\"Тест Б\") }\n            }\n        }\n        composable(\"result/{points}/{total}\") { entry ->\n            val points = entry.arguments?.getString(\"points\")?.toIntOrNull() ?: 0\n            val total = entry.arguments?.getString(\"total\")?.toIntOrNull() ?: 0\n            Text(if (total > 0) \"${points * 100 / total}%\" else \"Няма данни\")\n        }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: списък, стек и състояние",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези три задачи са по-дълги. Преди да пишеш код, нарисувай на лист кои екрани има и кой бутон накъде води. До всяка стрелка напиши navigate или popBackStack. Така грешките в маршрутите се виждат рано.\nЗадача 5. Филмотека. Направи data class Film с полета id, title и year. Покажи три филма в LazyColumn. При докосване на филм отвори екран с името и годината. Ако номерът не съществува, покажи „Няма такъв филм“. Измисли имената.\nПодсказка: предавай само id. В екрана получател търси с films.find. Маршрутите могат да са \"films\" и \"film/{id}\"."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Следващ филм. Към екрана с подробности добави два бутона: „Следващ“ и „Към списъка“. След третия филм „Следващ“ отваря първия. „Към списъка“ връща направо в началото, колкото и филма да има в стека.\nПодсказка: при номера 1, 2 и 3 изразът film.id % films.size + 1 дава следващия номер. За връщането ти трябва popBackStack с име на маршрут.\nПреди да пуснеш кода, предскажи: отваряш първия филм, натискаш два пъти „Следващ“ и после веднъж системното връщане. Кой филм се вижда?"
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Брояч на отварянията. Начален екран показва „Отваряния: 0“ и бутон „Помощ“. Всяко натискане увеличава броя и отваря екрана с помощ. След връщане новият брой трябва да се вижда.\nПодсказка: стойността трябва да оцелее, докато началният екран е скрит в стека. Избери правилно между remember и rememberSaveable. После смени едното с другото и сравни."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 5–7",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Данните стоят извън функциите, за да ги виждат и двата екрана. LazyColumn прави по един ред за филм. Екранът с подробности намира филма по номера от маршрута."
+    },
+    {
+     "type": "code",
+     "text": "data class Film(val id: Int, val title: String, val year: Int)\n\nval films = listOf(\n    Film(1, \"Синият фар\", 2001),\n    Film(2, \"Тихата гара\", 2010),\n    Film(3, \"Лятна буря\", 2018)\n)"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun App() {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"films\") {\n        composable(\"films\") {\n            LazyColumn {\n                items(films) { film ->\n                    Text(film.title, Modifier.clickable { nav.navigate(\"film/${film.id}\") }.padding(16.dp))\n                }\n            }\n        }\n        composable(\"film/{id}\") { entry ->\n            val id = entry.arguments?.getString(\"id\")?.toIntOrNull()\n            val film = films.find { it.id == id }\n            Text(if (film == null) \"Няма такъв филм\" else \"${film.title}, ${film.year}\")\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Обърни внимание на ${film.id}. Фигурните скоби са нужни, когато вмъкваш поле на обект. Без тях Kotlin вмъква целия обект и после добавя текста .id.\nЗадача 6. Остави Film и films. Замени само блока composable(\"film/{id}\") с този."
+    },
+    {
+     "type": "code",
+     "text": "composable(\"film/{id}\") { entry ->\n    val id = entry.arguments?.getString(\"id\")?.toIntOrNull()\n    val film = films.find { it.id == id }\n    Column(Modifier.padding(16.dp)) {\n        if (film != null) {\n            Text(\"${film.title}, ${film.year}\")\n            val next = film.id % films.size + 1\n            Button(onClick = { nav.navigate(\"film/$next\") }) { Text(\"Следващ\") }\n        } else {\n            Text(\"Няма такъв филм\")\n        }\n        Button(onClick = { nav.popBackStack(\"films\", inclusive = false) }) {\n            Text(\"Към списъка\")\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Отговорът на въпроса: вижда се вторият филм, „Тихата гара“. Стекът преди връщането е films, film/1, film/2, film/3. Всяко „Следващ“ добавя нов запис, макар че шаблонът е един и същ.\nЗадача 7. rememberSaveable запазва числото, докато екранът чака в стека."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun App() {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"start\") {\n        composable(\"start\") {\n            var opens by rememberSaveable { mutableStateOf(0) }\n            Column(Modifier.padding(16.dp)) {\n                Text(\"Отваряния: $opens\")\n                Button(onClick = {\n                    opens++\n                    nav.navigate(\"help\")\n                }) { Text(\"Помощ\") }\n            }\n        }\n        composable(\"help\") { Text(\"Натисни връщане, за да излезеш.\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Отвори помощта и се върни: излиза „Отваряния: 1“. Сега замени rememberSaveable с remember. След връщане пак пише 0. Докато се вижда помощта, началният екран не е в композицията и стойността в remember се губи."
+    }
+   ]
+  },
+  {
+   "title": "Провери наученото",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към съответната задача и пусни кода отново. Промени по един ред и гледай какво става на екрана."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво прави startDestination?",
+       "a": "Посочва маршрута на първия екран. В задача 5 това е \"films\"."
+      },
+      {
+       "q": "Колко блока composable трябват за стаите 101, 102 и 103?",
+       "a": "За самите стаи стига един: \"room/{number}\". Номерът идва като параметър. Отделен е блокът за началния екран."
+      },
+      {
+       "q": "Маршрутът е \"result/{points}/{total}\". Какво получаваш в points и total при navigate(\"result/3/5\")?",
+       "a": "points е текстът \"3\", а total е текстът \"5\". За сметки ги превръщаш с toIntOrNull()."
+      },
+      {
+       "q": "Защо 2 * 100 / 3 дава 66, а не 66.67?",
+       "a": "Всички числа са Int. Деленето на цели числа реже дробната част."
+      },
+      {
+       "q": "Каква е разликата между navigate(\"films\") и popBackStack(\"films\", inclusive = false)?",
+       "a": "navigate добавя нов екран \"films\" най-отгоре. popBackStack се връща към вече наличния и маха всичко над него."
+      },
+      {
+       "q": "Кое запазва брояча при отиване на друг екран и връщане: remember или rememberSaveable?",
+       "a": "rememberSaveable. С обикновен remember броячът започва отново от 0."
+      },
+      {
+       "q": "Защо \"film/$film.id\" е грешно?",
+       "a": "$ взема само името film, така че вмъква целия обект и после текста .id. Правилно е \"film/${film.id}\"."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи приложение „Домашни любимци“ с три измислени животни в LazyColumn. Всяко има id, име и вид. Докосването отваря екран с подробности, който има бутон „Назад“. На същия екран добави брояч „Погалвания“ с rememberSaveable и бутон, който го увеличава. Провери какво показва броячът, след като се върнеш в списъка и отвориш същото животно пак. Обясни защо: старият запис е махнат от стека, а новият започва от 0."
+}

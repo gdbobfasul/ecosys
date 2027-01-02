@@ -1,0 +1,257 @@
+{
+ "id": "programming-257-sat",
+ "slides": [
+  {
+   "title": "Списък за пазаруване, който помни",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега ще направиш малко приложение от начало до край. Пишеш продукт, натискаш „Добави“ и той се появява в списъка. Затваряш приложението, отваряш го пак и продуктът си е там.\nПърво припомняне. Room работи с три неща. Entity е data class, който става таблица. DAO е интерфейс с операциите върху таблицата. Database е абстрактен клас, който ги събира.\nЧетенето връща Flow и екранът се обновява при всяка промяна. Записването е suspend функция и се вика от viewModelScope.launch.\nКомпозируемата функция не говори с базата. Тя говори с ViewModel, а ViewModel говори с DAO."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Екран",
+       "text": "Бутонът „Добави“ вика viewModel.add(text)"
+      },
+      {
+       "title": "ViewModel",
+       "text": "Пуска корутина и вика dao.add"
+      },
+      {
+       "title": "Room",
+       "text": "Записва ред в таблицата Product"
+      },
+      {
+       "title": "Flow",
+       "text": "Излъчва новия списък"
+      },
+      {
+       "title": "Екран",
+       "text": "Прерисува LazyColumn"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи нов проект в Android Studio с шаблона Empty Activity. Име: Shopping. Пакет: com.example.shopping. Ако пакетът ти е друг, остави своя първи ред package във всеки файл."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кой от трите класа описва колоните на таблицата?",
+       "a": "Entity. Всяко негово поле става колона. DAO описва операциите, а Database казва кои таблици и DAO има."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Настройка на Gradle и таблицата",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Room генерира код, докато проектът се компилира. За това му трябва KSP. Добави по един ред в двата файла build.gradle.kts."
+    },
+    {
+     "type": "code",
+     "text": "// build.gradle.kts на проекта, вътре в plugins { }\nid(\"com.google.devtools.ksp\") version \"2.3.4\" apply false\n\n// app/build.gradle.kts, вътре в plugins { }\nid(\"com.google.devtools.ksp\")\n\n// app/build.gradle.kts, вътре в dependencies { }\nimplementation(\"androidx.room:room-runtime:2.8.4\")\nimplementation(\"androidx.room:room-ktx:2.8.4\")\nksp(\"androidx.room:room-compiler:2.8.4\")\nimplementation(\"androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4\")\nimplementation(\"androidx.lifecycle:lifecycle-runtime-compose:2.9.4\")"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред казва коя версия на KSP да се свали. Вторият включва KSP в модула app. room-runtime и room-ktx са за работата на приложението. room-compiler върви през ksp, защото пише код при компилация. Последните два реда дават viewModel() и collectAsStateWithLifecycle.\nТук версията на Room е по-нова от тази в примера, който познаваш. Старата 2.6.1 дава грешка с новите версии на Kotlin и KSP.\nНатисни Sync Now. Ако Gradle се оплаче от версията на KSP, прочети коя версия на Kotlin ползва проектът и избери подходяща от страницата github.com/google/ksp/releases.\nСега създай файл Data.kt до MainActivity.kt."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.shopping\n\nimport androidx.room.*\nimport kotlinx.coroutines.flow.Flow\n\n@Entity\ndata class Product(\n    @PrimaryKey(autoGenerate = true) val id: Int = 0,\n    val name: String\n)\n\n@Dao\ninterface ProductDao {\n    @Query(\"SELECT * FROM Product ORDER BY id\")\n    fun all(): Flow<List<Product>>\n\n    @Insert\n    suspend fun add(product: Product)\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: import androidx.room.* внася всички анотации на Room. @Entity прави таблица Product. id се генерира от базата, а 0 значи „дай ми нов номер“. name става текстова колона.\nВ DAO заявката чете всички редове, подредени по id. Така новите са най-долу. add вмъква един ред."
+    }
+   ]
+  },
+  {
+   "title": "Базата и ViewModel",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Базата трябва да е една за цялото приложение. За да се създаде, ѝ трябва Context. Запиши го още при стартирането, в клас, който наследява Application. Файлът е App.kt."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.shopping\n\nimport android.app.Application\nimport android.content.Context\nimport androidx.room.*\n\n@Database(entities = [Product::class], version = 1, exportSchema = false)\nabstract class AppDatabase : RoomDatabase() {\n    abstract fun productDao(): ProductDao\n}\nclass ShopApp : Application() {\n    companion object { lateinit var appContext: Context }\n    override fun onCreate() {\n        super.onCreate()\n        appContext = this\n    }\n}\nobject DatabaseProvider {\n    val database: AppDatabase by lazy {\n        Room.databaseBuilder(ShopApp.appContext,\n            AppDatabase::class.java, \"shop.db\").build()\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "@Database изброява таблиците и дава версия 1. exportSchema = false казва на Room да не записва схемата в отделен файл. ShopApp пази контекста. by lazy създава базата при първото ползване и после връща същия обект. shop.db е името на файла.\nВ AndroidManifest.xml добави този атрибут в тага application:"
+    },
+    {
+     "type": "code",
+     "text": "<application\n    android:name=\".ShopApp\"\n    ... останалите редове остават ... >"
+    },
+    {
+     "type": "text",
+     "text": "Без този ред Android не създава ShopApp. Сега направи файл ShopViewModel.kt."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.shopping\n\nimport androidx.lifecycle.ViewModel\nimport androidx.lifecycle.viewModelScope\nimport kotlinx.coroutines.flow.*\nimport kotlinx.coroutines.launch\n\nclass ShopViewModel : ViewModel() {\n    private val dao = DatabaseProvider.database.productDao()\n\n    val products: StateFlow<List<Product>> = dao.all().stateIn(\n        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())\n\n    fun add(name: String) {\n        if (name.isBlank()) return\n        viewModelScope.launch { dao.add(Product(name = name.trim())) }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "dao идва от базата. stateIn превръща Flow в StateFlow с начална стойност празен списък. isBlank спира празните записи. trim маха интервалите в двата края. launch пуска записа, без да спира екрана."
+    }
+   ]
+  },
+  {
+   "title": "Екранът и първото пускане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи файл ShopScreen.kt. Първо сложи пакета и импортите."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.shopping\n\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport androidx.lifecycle.compose.collectAsStateWithLifecycle\nimport androidx.lifecycle.viewmodel.compose.viewModel"
+    },
+    {
+     "type": "text",
+     "text": "Под импортите, в същия файл, напиши функцията."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun ShopScreen(viewModel: ShopViewModel = viewModel()) {\n    val products by viewModel.products.collectAsStateWithLifecycle()\n    var text by remember { mutableStateOf(\"\") }\n\n    Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n        OutlinedTextField(value = text, onValueChange = { text = it },\n            label = { Text(\"Продукт\") })\n        Button(onClick = { viewModel.add(text); text = \"\" }) {\n            Text(\"Добави\")\n        }\n        LazyColumn {\n            items(products) { product -> Text(product.name) }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "products следи списъка от ViewModel. text пази написаното в полето. safeDrawingPadding пази съдържанието от лентите на телефона. Бутонът праща текста и изчиства полето. LazyColumn показва по един ред за всеки продукт.\nПоследно замени съдържанието на MainActivity.kt."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.shopping\n\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.material3.MaterialTheme\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent { MaterialTheme { ShopScreen() } }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Пусни приложението. Добави „Хляб“ и после „Мляко“. Затвори го от списъка с последните приложения и го отвори отново."
+    },
+    {
+     "type": "code",
+     "text": "[ Продукт            ]\n( Добави )\nХляб\nМляко"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: отвори View > Tool Windows > App Inspection и раздела Database Inspector. Докато приложението работи, отвори shop.db и таблицата Product. Ще видиш колоните id и name с твоите два реда."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: бутон „Изтрий“",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега всеки ред трябва да получи бутон „Изтрий“. Опитай без да гледаш надолу. Трябват три промени: в DAO, във ViewModel и в екрана.\nПодсказка: Room има анотация @Delete. Тя получава обект и трие реда със същото id. Таблицата не се променя, затова версията на базата остава 1."
+    },
+    {
+     "type": "text",
+     "text": "Решение, стъпка 1. В Data.kt, вътре в ProductDao, добави метода. Импортът androidx.room.* вече покрива @Delete."
+    },
+    {
+     "type": "code",
+     "text": "@Delete\nsuspend fun delete(product: Product)"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. В ShopViewModel добави функция. Тя прилича на add, но вика delete."
+    },
+    {
+     "type": "code",
+     "text": "fun delete(product: Product) {\n    viewModelScope.launch { dao.delete(product) }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 3. В ShopScreen замени целия блок LazyColumn."
+    },
+    {
+     "type": "code",
+     "text": "LazyColumn {\n    items(products, key = { it.id }) { product ->\n        Row(Modifier.fillMaxWidth(),\n            verticalAlignment = Alignment.CenterVertically) {\n            Text(product.name, Modifier.weight(1f))\n            TextButton(onClick = { viewModel.delete(product) }) {\n                Text(\"Изтрий\")\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "key = { it.id } дава на всеки ред постоянна самоличност. Row слага името и бутона един до друг. weight(1f) дава на името цялото свободно място и бутонът отива вдясно. Натискането праща точно този продукт към ViewModel.\nНяма ръчно обновяване на списъка. Room изтрива реда и Flow излъчва новия списък."
+    },
+    {
+     "type": "code",
+     "text": "[ Продукт            ]\n( Добави )\nХляб              Изтрий\nМляко             Изтрий"
+    },
+    {
+     "type": "text",
+     "text": "Изтрий „Хляб“, затвори приложението и го отвори. Остава само „Мляко“."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Как Room разбира кой ред да изтрие с @Delete?",
+       "a": "По първичния ключ. Търси реда със същото id като на подадения обект. Затова два продукта с име „Хляб“ се трият поотделно."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Когато приложението спре, отвори Logcat. Потърси червения текст и редовете с Caused by. Там е причината.\nГрешка 1: липсва android:name=\".ShopApp\" в манифеста. Махни реда нарочно и пусни приложението. То се затваря веднага."
+    },
+    {
+     "type": "code",
+     "text": "kotlin.UninitializedPropertyAccessException:\nlateinit property appContext has not been initialized"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: върни реда. Без него onCreate на ShopApp не се изпълнява и appContext остава празен.\nГрешка 2: липсва редът ksp за room-compiler."
+    },
+    {
+     "type": "code",
+     "text": "java.lang.RuntimeException: Cannot find implementation for\ncom.example.shopping.AppDatabase ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави ksp(\"androidx.room:room-compiler:2.8.4\") и плъгина, после Sync.\nГрешка 3: добавяш поле в Product, а версията остава 1. Приложението вече има стара база на телефона."
+    },
+    {
+     "type": "code",
+     "text": "java.lang.IllegalStateException: Room cannot verify the data\nintegrity. Looks like you've changed schema but forgot to\nupdate the version number."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: увеличи version и напиши миграция. Докато само учиш и данните не ти трябват, можеш да изтриеш приложението от емулатора и да го инсталираш пак.\nГрешка 4: грешно име в заявката, например Products вместо Product. Тук компилацията спира със съобщение no such table: Products. Оправяне: напиши името точно като на класа."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Коя от тези грешки виждаш още преди приложението да тръгне?",
+       "a": "Грешното име на таблица в @Query. Room проверява заявките при компилация. Другите три излизат при изпълнение."
+      },
+      {
+       "q": "Защо add и delete са suspend, а all не е?",
+       "a": "add и delete вършат работа веднъж и тя може да отнеме време. all само връща Flow веднага. Данните идват по-късно, когато някой слуша потока."
+      },
+      {
+       "q": "Какво ще стане, ако натиснеш „Добави“ с празно поле?",
+       "a": "Нищо. Функцията add проверява isBlank и излиза с return, преди да пусне корутина."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави бутон „Изчисти всичко“ под бутона „Добави“. В ProductDao напиши метод с @Query(\"DELETE FROM Product\"), във ViewModel напиши функция clearAll, а бутонът да я вика. Добави и текст „Продукти: N“, където N е products.size. Провери, че след затваряне и отваряне списъкът остава празен."
+}

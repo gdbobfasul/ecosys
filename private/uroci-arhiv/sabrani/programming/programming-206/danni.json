@@ -1,0 +1,58 @@
+{
+ "id": "programming-206",
+ "title": "Node.js и PostgreSQL",
+ "course": "programming",
+ "words": 730,
+ "why": "",
+ "sources": [
+  {
+   "title": "SQL injection - Glossary | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection",
+   "used": true
+  },
+  {
+   "title": "Prevent SQL Injection in Node.js with pg and mysql2",
+   "url": "https://www.sitepoint.com/prevent-sql-injection-node-js-playbook/",
+   "used": true
+  },
+  {
+   "title": "How do I parameterize a Postgres array value in Node / pg-pool",
+   "url": "https://stackoverflow.com/questions/63167143/how-do-i-parameterize-a-postgres-array-value-in-node-pg-pool",
+   "used": true
+  },
+  {
+   "title": "How to Create Connection Pooling in Node.js",
+   "url": "https://oneuptime.com/blog/post/2026-01-30-nodejs-connection-pooling/view",
+   "used": true
+  },
+  {
+   "title": "PostgreSQL: Documentation: 19: PostgreSQL 19.0 Documentation",
+   "url": "https://www.postgresql.org/docs/current/",
+   "used": false
+  },
+  {
+   "title": "Index | Node.js v26.15.1 Documentation",
+   "url": "https://nodejs.org/api/",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "library-card-catalog",
+   "caption": "Стар каталог за книги, който илюстрира как данните се организират и търсят по ключове, подобно на SQL заявки.",
+   "search": "Library card catalog",
+   "by": "Zde",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Insciptio_library_catalog_hellenistic_Taormina_121842.jpg"
+  },
+  {
+   "id": "index-card",
+   "caption": "Индексна карта с записани данни, символизираща един ред (record) в таблицата.",
+   "search": "Index card",
+   "by": "Vincent Placcius (author)",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Houghton_GC6.P6904.689d_-_Placcius,_154.jpg"
+  }
+ ],
+ "sentences": []
+}

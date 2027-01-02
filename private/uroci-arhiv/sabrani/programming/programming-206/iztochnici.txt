@@ -1,0 +1,6 @@
++ SQL injection - Glossary | MDN  https://developer.mozilla.org/en-US/docs/Glossary/SQL_Injection
++ Prevent SQL Injection in Node.js with pg and mysql2  https://www.sitepoint.com/prevent-sql-injection-node-js-playbook/
++ How do I parameterize a Postgres array value in Node / pg-pool  https://stackoverflow.com/questions/63167143/how-do-i-parameterize-a-postgres-array-value-in-node-pg-pool
++ How to Create Connection Pooling in Node.js  https://oneuptime.com/blog/post/2026-01-30-nodejs-connection-pooling/view
+- PostgreSQL: Documentation: 19: PostgreSQL 19.0 Documentation  https://www.postgresql.org/docs/current/
+- Index | Node.js v26.15.1 Documentation  https://nodejs.org/api/

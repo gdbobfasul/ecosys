@@ -1,0 +1,225 @@
+{
+ "id": "programming-255-sat",
+ "slides": [
+  {
+   "title": "Какво ти трябва, преди да започнеш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш малко приложение с рецепти. То има списък, екран с подробности и бутон за връщане. Отдели 25 минути и пиши кода на компютъра, докато четеш.\nНай-напред три неща накратко. NavController помни къде си и пази стек от екрани. NavHost показва екрана, който е най-отгоре в стека. Маршрутът е текст, който назовава екран, например \"list\" или \"recipe/{id}\". Частта във фигурни скоби е параметър. На нейно място при навигация идва истинска стойност."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "navigate(\"...\") слага нов екран най-отгоре в стека.",
+      "popBackStack() маха най-горния екран.",
+      "Между екраните подаваш само номера (id). Другите данни екранът намира по него."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Отвори Android Studio и създай нов проект от шаблона Empty Activity. Намери файла build.gradle.kts на модула app. В блока dependencies добави реда отдолу. После натисни Sync Now и изчакай синхронизирането да свърши."
+    },
+    {
+     "type": "code",
+     "text": "implementation(\"androidx.navigation:navigation-compose:2.9.0\")"
+    },
+    {
+     "type": "text",
+     "text": "Ще работиш с четири файла: Data.kt, Screens.kt, App.kt и MainActivity.kt. Новите файлове създавай в същата папка, в която е MainActivity.kt. Избери New, после Kotlin Class/File, после File. Android Studio сам пише реда package най-отгоре. Не го трий. Кодът по-долу се поставя под него."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Старт",
+       "text": "Стек: list. Виждаш трите рецепти."
+      },
+      {
+       "title": "Докосваш рецепта 2",
+       "text": "Стек: list, recipe/2. Виждаш подробностите."
+      },
+      {
+       "title": "Натискаш „Назад“",
+       "text": "Стек: list. Пак виждаш списъка."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Данните и списъкът с рецепти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Започни с данните. Те не знаят нищо за екрани и навигация. Напиши това в Data.kt."
+    },
+    {
+     "type": "code",
+     "text": "data class Recipe(val id: Int, val title: String, val minutes: Int, val steps: String)\n\nval recipes = listOf(\n    Recipe(1, \"Таратор\", 10, \"Настържи краставица. Добави кисело мляко и вода.\"),\n    Recipe(2, \"Шопска салата\", 15, \"Нарежи домати и краставици. Поръси със сирене.\"),\n    Recipe(3, \"Омлет\", 8, \"Разбий две яйца. Изпечи ги в тиган.\")\n)\n\nfun findRecipe(id: Int?): Recipe? = recipes.find { it.id == id }"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред: data class описва една рецепта с четири полета. recipes е списък с три обекта. findRecipe търси рецепта по номер. Въпросителната в Int? значи, че номерът може да липсва. Въпросителната в Recipe? значи, че може да не се намери нищо. Тогава функцията връща null.\nСега напиши списъка в Screens.kt."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n\n@Composable\nfun RecipeList(onOpen: (Int) -> Unit) {\n    LazyColumn {\n        items(recipes) { recipe ->\n            Text(\n                text = recipe.title,\n                modifier = Modifier.fillMaxWidth()\n                    .clickable { onOpen(recipe.id) }\n                    .padding(16.dp)\n            )\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "onOpen е функция, която списъкът получава отвън. Тя приема номер и не връща нищо. LazyColumn и items са познати от списъците. clickable прави реда натискаем. Понеже clickable стои преди padding, докосването хваща и празното място около текста.\nЗабележи, че RecipeList не знае за NavController. Той само съобщава: „избрана е рецепта с този номер“. Решението накъде да се отиде се взема на друго място."
+    }
+   ]
+  },
+  {
+   "title": "Подробностите и свързването на екраните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави втория екран най-долу в Screens.kt."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun RecipeDetail(recipe: Recipe?, onBack: () -> Unit) {\n    Column(modifier = Modifier.padding(16.dp)) {\n        if (recipe == null) {\n            Text(\"Няма такава рецепта\")\n        } else {\n            Text(recipe.title)\n            Text(\"Време: ${recipe.minutes} мин.\")\n            Text(recipe.steps)\n        }\n        Button(onClick = onBack) { Text(\"Назад\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "След проверката за null Kotlin знае, че в клона else рецептата съществува. Затова пишеш recipe.title без въпросителна. Бутонът е извън if, така че има връщане и при грешен номер.\nСега напиши App.kt. Тук екраните се свързват."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.runtime.Composable\nimport androidx.navigation.compose.NavHost\nimport androidx.navigation.compose.composable\nimport androidx.navigation.compose.rememberNavController\n\n@Composable\nfun App() {\n    val navController = rememberNavController()\n    NavHost(navController = navController, startDestination = \"list\") {\n        composable(\"list\") {\n            RecipeList(onOpen = { id -> navController.navigate(\"recipe/$id\") })\n        }\n        composable(\"recipe/{id}\") { entry ->\n            val id = entry.arguments?.getString(\"id\")?.toIntOrNull()\n            RecipeDetail(\n                recipe = findRecipe(id),\n                onBack = { navController.popBackStack() }\n            )\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "rememberNavController() създава контролера и го пази. startDestination казва, че първият екран е \"list\". При номер 2 редът \"recipe/$id\" става recipe/2. Този текст съвпада с шаблона recipe/{id}. entry.arguments дава стойността като текст \"2\", а toIntOrNull я превръща в числото 2.\nНакрая замени кода под реда package в MainActivity.kt."
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.foundation.layout.safeDrawingPadding\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Surface\nimport androidx.compose.ui.Modifier\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme {\n                Surface(modifier = Modifier.fillMaxSize().safeDrawingPadding()) { App() }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "safeDrawingPadding пази текста да не отиде под лентата с часовника. Натисни Run. На екрана излизат три реда: Таратор, Шопска салата, Омлет. Докосни втория. Излизат името, „Време: 15 мин.“, стъпките и бутонът „Назад“.\nОпит: отвори Омлет и натисни системния бутон или жест за връщане на телефона. Пак стигаш до списъка, без да пишеш код за това."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: трети екран",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега промени приложението без готов код. Искаме стъпките за приготвяне да са на отделен екран.\nУсловие: екранът с подробности показва името, времето и бутон „Приготвяне“. Бутонът отваря нов екран със стъпките. Там има бутон „Към всички рецепти“, който връща направо в списъка.\nПодсказка: трябва ти маршрут \"steps/{id}\" и още една функция като параметър на RecipeDetail. За скок назад до определен екран ползвай popBackStack(\"list\", inclusive = false). Опитай 5 минути и после сравни с решението."
+    },
+    {
+     "type": "text",
+     "text": "Решение, част първа. В Screens.kt замени старата RecipeDetail и добави StepsScreen."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun RecipeDetail(recipe: Recipe?, onSteps: () -> Unit, onBack: () -> Unit) {\n    Column(modifier = Modifier.padding(16.dp)) {\n        if (recipe == null) {\n            Text(\"Няма такава рецепта\")\n        } else {\n            Text(recipe.title)\n            Text(\"Време: ${recipe.minutes} мин.\")\n            Button(onClick = onSteps) { Text(\"Приготвяне\") }\n        }\n        Button(onClick = onBack) { Text(\"Назад\") }\n    }\n}\n\n@Composable\nfun StepsScreen(recipe: Recipe?, onHome: () -> Unit) {\n    Column(modifier = Modifier.padding(16.dp)) {\n        Text(recipe?.steps ?: \"Няма такава рецепта\")\n        Button(onClick = onHome) { Text(\"Към всички рецепти\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Част втора. В App.kt замени всичко от @Composable надолу."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun App() {\n    val nav = rememberNavController()\n    NavHost(navController = nav, startDestination = \"list\") {\n        composable(\"list\") {\n            RecipeList(onOpen = { id -> nav.navigate(\"recipe/$id\") })\n        }\n        composable(\"recipe/{id}\") { entry ->\n            val id = entry.arguments?.getString(\"id\")?.toIntOrNull()\n            RecipeDetail(\n                recipe = findRecipe(id),\n                onSteps = { nav.navigate(\"steps/$id\") },\n                onBack = { nav.popBackStack() }\n            )\n        }\n        composable(\"steps/{id}\") { entry ->\n            val id = entry.arguments?.getString(\"id\")?.toIntOrNull()\n            StepsScreen(findRecipe(id), onHome = { nav.popBackStack(\"list\", inclusive = false) })\n        }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "title": "Как се движи стекът с три екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни приложението. Избери Таратор, после „Приготвяне“. Виждаш стъпките. Стекът вече има три записа: list, recipe/1, steps/1.\npopBackStack(\"list\", inclusive = false) маха всичко над \"list\". inclusive = false значи, че самият \"list\" остава."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Действие на екрана steps/1",
+      "Стек след него",
+      "Какво виждаш"
+     ],
+     "rows": [
+      [
+       "Системно връщане",
+       "list, recipe/1",
+       "Подробностите за Таратор"
+      ],
+      [
+       "„Към всички рецепти“",
+       "list",
+       "Списъка"
+      ]
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Направи два опита. Първи: от стъпките натисни системното връщане. Трябва да излязат подробностите. Втори: отиди пак до стъпките и натисни „Към всички рецепти“. Сега излиза списъкът. Натисни системното връщане още веднъж. Не се връщаш в рецептата, защото тя вече не е в стека.\nТрети опит: замени временно popBackStack(\"list\", inclusive = false) с navigate(\"list\"). На екрана пак виждаш списъка. Натисни системното връщане и излизат стъпките. Причината е, че navigate добавя нов списък най-отгоре, вместо да махне старите екрани. Върни оригиналния ред."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Стекът е list, recipe/3, steps/3. Какво остава след едно popBackStack()?",
+       "a": "list, recipe/3. Маха се само най-горният запис."
+      },
+      {
+       "q": "Защо RecipeList получава функция onOpen, а не NavController?",
+       "a": "Списъкът само казва кой номер е избран. Всички маршрути стоят на едно място, в App, и екранът е по-лесен за промяна."
+      },
+      {
+       "q": "Каква стойност връща entry.arguments?.getString(\"id\") за recipe/2?",
+       "a": "Текста \"2\". За да търсиш по Int, превръщаш го с toIntOrNull()."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Четири чести засечки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи всяка грешка нарочно, виж резултата и я оправи.\nПърва: в navigate напиши \"recipes/$id\" с излишно s. Кодът се компилира, но при докосване приложението спира. В Logcat има ред, подобен на този:"
+    },
+    {
+     "type": "code",
+     "text": "java.lang.IllegalArgumentException: Navigation destination that matches\nrequest ... cannot be found in the navigation graph ..."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: текстът в navigate трябва да отговаря на маршрут от NavHost. Тук това е recipe/ и номер.\nВтора: напиши \"recipe/id\" без знака $. Приложението не спира, но излиза „Няма такава рецепта“. Изпраща се думата id, а toIntOrNull връща null. Оправяне: \"recipe/$id\".\nТрета: напиши getString(\"ID\"). Пак излиза „Няма такава рецепта“, защото главните и малките букви се различават. Оправяне: ползвай точно името от скобите.\nЧетвърта: изтрий реда import androidx.compose.foundation.lazy.items. Компилаторът дава грешка, подобна на тази:"
+    },
+    {
+     "type": "code",
+     "text": "Argument type mismatch: actual type is 'List<Recipe>',\nbut 'Int' was expected."
+    },
+    {
+     "type": "text",
+     "text": "Без този ред Kotlin намира друг вариант на items, който очаква брой. Оправяне: върни import реда.\nАко пък rememberNavController свети в червено с Unresolved reference, провери реда в dependencies и синхронизирай проекта."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Приложението спира веднага след докосване на рецепта. Какво проверяваш първо?",
+       "a": "Дали текстът в navigate съвпада с маршрут, описан в NavHost. Точната причина пише в Logcat."
+      },
+      {
+       "q": "Екранът с подробности се отваря, но пише „Няма такава рецепта“. Къде е вероятната грешка?",
+       "a": "В предаването или четенето на номера: липсващ $ в navigate или различно име в getString."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в списъка бутон „Изненадай ме“, който отваря случайна рецепта. Подсказка: recipes.random().id дава случаен номер. Сложи LazyColumn в Column и постави бутона над него. Използвай вече подадената функция onOpen. Провери, че „Назад“ връща в списъка."
+}

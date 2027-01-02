@@ -1,0 +1,311 @@
+{
+ "id": "programming-258-sat",
+ "slides": [
+  {
+   "title": "Задачи от мрежата: план и подготовка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Накратко, какво вече знаеш:\nRetrofit превръща HTTP заявката в suspend функция. Gson превръща JSON в Kotlin обекти. ViewModel пази състоянието: зареждане, успех или грешка. Compose чете това състояние и рисува екрана.\nСега ще направиш приложение с истински сървър. Казва се jsonplaceholder.typicode.com. Това е безплатно API с измислени данни за упражнения. Не иска регистрация.\nПриложението ще показва задачите на един потребител и колко от тях са готови."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Екран",
+       "text": "Иска задачите на потребител 1"
+      },
+      {
+       "title": "ViewModel",
+       "text": "Слага Loading и пуска корутина"
+      },
+      {
+       "title": "Retrofit",
+       "text": "Праща GET todos?userId=1"
+      },
+      {
+       "title": "Gson",
+       "text": "Прави List<Todo> от JSON"
+      },
+      {
+       "title": "Екран",
+       "text": "Показва списъка или грешка"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит 1: отвори в браузъра на компютъра адреса отдолу. Виж имената на ключовете. Точно тях ще ползваш в класа."
+    },
+    {
+     "type": "code",
+     "text": "https://jsonplaceholder.typicode.com/todos?userId=1\n\n[\n  {\n    \"userId\": 1,\n    \"id\": 1,\n    \"title\": \"delectus aut autem\",\n    \"completed\": false\n  },\n  ..."
+    },
+    {
+     "type": "text",
+     "text": "Заглавията са на измислен латински. Така трябва да бъде.\nСега направи нов проект с шаблона Empty Activity. Отвори build.gradle.kts на модула app. Добави трите реда в блока dependencies и натисни Sync Now."
+    },
+    {
+     "type": "code",
+     "text": "implementation(\"com.squareup.retrofit2:retrofit:2.9.0\")\nimplementation(\"com.squareup.retrofit2:converter-gson:2.9.0\")\nimplementation(\"androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7\")"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред добавя Retrofit. Вторият добавя конвертора с Gson. Третият дава функцията viewModel() за Compose.\nПосле отвори AndroidManifest.xml. Добави разрешението над тага <application>."
+    },
+    {
+     "type": "code",
+     "text": "<uses-permission android:name=\"android.permission.INTERNET\" />"
+    }
+   ]
+  },
+  {
+   "title": "Моделът и връзката със сървъра",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай Kotlin файл Todo.kt до MainActivity.kt. Във всеки нов файл остави най-горе реда package, който Android Studio слага сам. Кодът отдолу идва след него."
+    },
+    {
+     "type": "code",
+     "text": "data class Todo(\n    val id: Int,\n    val title: String,\n    val completed: Boolean\n)"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "data class Todo: един обект за една задача.",
+      "id: Int: номерът на задачата.",
+      "title: String: текстът ѝ.",
+      "completed: Boolean: true, ако задачата е готова.",
+      "userId от JSON го няма в класа. Gson просто пропуска излишните ключове."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Сега създай втори файл: TodoApi.kt."
+    },
+    {
+     "type": "code",
+     "text": "import retrofit2.Retrofit\nimport retrofit2.converter.gson.GsonConverterFactory\nimport retrofit2.http.GET\nimport retrofit2.http.Query\n\ninterface TodoApi {\n    @GET(\"todos\")\n    suspend fun todos(@Query(\"userId\") userId: Int): List<Todo>\n}\n\nobject TodoClient {\n    val api: TodoApi by lazy {\n        Retrofit.Builder()\n            .baseUrl(\"https://jsonplaceholder.typicode.com/\")\n            .addConverterFactory(GsonConverterFactory.create())\n            .build()\n            .create(TodoApi::class.java)\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Четирите import реда казват откъде идват Retrofit и анотациите.",
+      "@GET(\"todos\"): пътят, който се добавя след базовия адрес.",
+      "@Query(\"userId\"): добавя ?userId=… в края на адреса.",
+      "suspend: функцията чака мрежата, без да блокира екрана.",
+      "List<Todo>: сървърът връща масив, затова типът е списък.",
+      "object TodoClient: един общ клиент за цялото приложение.",
+      "by lazy: клиентът се създава при първото ползване.",
+      "baseUrl: завършва с /.",
+      "addConverterFactory: без него Retrofit не може да чете JSON.",
+      "create: прави готов обект по интерфейса."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какъв адрес ще поиска todos(3)?",
+       "a": "https://jsonplaceholder.typicode.com/todos?userId=3. Базовият адрес, после пътят todos, после параметърът от @Query."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Състоянието и ViewModel",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Екранът може да е в три положения. Чакаме, имаме данни или нещо се е объркало. Опиши ги в нов файл TodoState.kt."
+    },
+    {
+     "type": "code",
+     "text": "sealed class TodoState {\n    object Loading : TodoState()\n    data class Success(val todos: List<Todo>) : TodoState()\n    data class Error(val message: String) : TodoState()\n}"
+    },
+    {
+     "type": "text",
+     "text": "sealed class означава, че вариантите са само тези три. Ако в when липсва някой, компилаторът ще те спре. Success носи списъка. Error носи текста за човека пред екрана.\nСега файлът TodoViewModel.kt."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.lifecycle.ViewModel\nimport androidx.lifecycle.viewModelScope\nimport java.io.IOException\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.flow.StateFlow\nimport kotlinx.coroutines.launch\nimport retrofit2.HttpException\n\nclass TodoViewModel : ViewModel() {\n    private val _state = MutableStateFlow<TodoState>(TodoState.Loading)\n    val state: StateFlow<TodoState> = _state\n\n    fun load(userId: Int) {\n        viewModelScope.launch {\n            _state.value = TodoState.Loading\n            try {\n                val todos = TodoClient.api.todos(userId)\n                _state.value = TodoState.Success(todos)\n            } catch (e: HttpException) {\n                _state.value = TodoState.Error(\"Грешка от сървъра: ${e.code()}\")\n            } catch (e: IOException) {\n                _state.value = TodoState.Error(\"Няма връзка\")\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "_state: частна стойност, която само ViewModel променя.",
+      "state: същата стойност, но екранът може само да я чете.",
+      "load(userId): обикновена функция, която екранът вика.",
+      "viewModelScope.launch: корутина, която спира заедно с ViewModel.",
+      "_state.value = Loading: при повторен опит пак се вижда „Зареждане...“.",
+      "todos(userId): тук корутината чака отговора.",
+      "HttpException: сървърът отговаря с код за грешка, например 404.",
+      "IOException: отговорът не стига, например в самолетен режим."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо _state е private, а state не е?",
+       "a": "Така само ViewModel може да сменя състоянието. Екранът получава StateFlow, който е само за четене."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Екранът и първото пускане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Създай файл TodoScreen.kt. Първо сложи import редовете под реда package."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.LaunchedEffect\nimport androidx.compose.runtime.collectAsState\nimport androidx.compose.runtime.getValue\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport androidx.lifecycle.viewmodel.compose.viewModel"
+    },
+    {
+     "type": "text",
+     "text": "Под тях, в същия файл, напиши функцията."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun TodoScreen(modifier: Modifier = Modifier, vm: TodoViewModel = viewModel()) {\n    val state by vm.state.collectAsState()\n    LaunchedEffect(Unit) { vm.load(1) }\n\n    Column(modifier = modifier.padding(16.dp)) {\n        when (val s = state) {\n            is TodoState.Loading -> Text(\"Зареждане...\")\n            is TodoState.Error -> {\n                Text(s.message)\n                Button(onClick = { vm.load(1) }) { Text(\"Опитай пак\") }\n            }\n            is TodoState.Success -> {\n                val done = s.todos.count { it.completed }\n                Text(\"Готови: $done от ${s.todos.size}\")\n                LazyColumn {\n                    items(s.todos) { todo ->\n                        val mark = if (todo.completed) \"✓\" else \"○\"\n                        Text(\"$mark ${todo.title}\")\n                    }\n                }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "collectAsState: екранът се прерисува при ново състояние.",
+      "LaunchedEffect(Unit): пуска зареждането при появата на екрана.",
+      "val s = state: пази стойността, за да знае Kotlin точния ѝ тип.",
+      "count { it.completed }: брои готовите задачи.",
+      "items: прави по един ред за всяка задача."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Накрая замени съдържанието на MainActivity.kt (без реда package) с кода отдолу. Scaffold пази текста да не влиза под лентата най-горе. Пусни приложението."
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Scaffold\nimport androidx.compose.ui.Modifier\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme {\n                Scaffold { inner -> TodoScreen(Modifier.padding(inner)) }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Това излиза на екрана (началото на списъка):"
+    },
+    {
+     "type": "code",
+     "text": "Готови: 11 от 20\n○ delectus aut autem\n○ quis ut nam facilis et officia qui\n○ fugiat veniam minus\n✓ et porro tempora\n..."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: следващ потребител",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сървърът има 10 потребители. Добави бутон „Следващ потребител“. Всяко натискане да зарежда задачите на следващия. След 10 идва пак 1.\nОпитай без решението. Подсказки:\nПази userId в TodoScreen с remember и mutableIntStateOf.\nДай userId на LaunchedEffect вместо Unit. Тогава ефектът тръгва отново при всяка нова стойност."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Добави три import реда в TodoScreen.kt."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.runtime.mutableIntStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue"
+    },
+    {
+     "type": "text",
+     "text": "Замени реда с LaunchedEffect с тези два реда:"
+    },
+    {
+     "type": "code",
+     "text": "var userId by remember { mutableIntStateOf(1) }\nLaunchedEffect(userId) { vm.load(userId) }"
+    },
+    {
+     "type": "text",
+     "text": "Вътре в Column, преди when, сложи бутона. Смени и vm.load(1) в бутона „Опитай пак“ с vm.load(userId)."
+    },
+    {
+     "type": "code",
+     "text": "Text(\"Потребител $userId\")\nButton(onClick = { userId = userId % 10 + 1 }) {\n    Text(\"Следващ потребител\")\n}"
+    },
+    {
+     "type": "text",
+     "text": "userId % 10 дава остатъка при деление на 10. За 1 това е 1 и следва 2. За 10 остатъкът е 0 и следва 1.\nОстава един скрит проблем. При бързи натискания тръгват няколко заявки. По-стара заявка може да отговори последна. Тогава виждаш чужди задачи. Затова в TodoViewModel спирай предишната корутина."
+    },
+    {
+     "type": "code",
+     "text": "// най-горе, при другите import редове\nimport kotlinx.coroutines.Job\n\n// в класа, над load\nprivate var job: Job? = null\n\n// в load\njob?.cancel()\njob = viewModelScope.launch {\n    // същият код като досега\n}"
+    },
+    {
+     "type": "text",
+     "text": "На екрана сега излиза „Потребител 1“, бутонът и списъкът. След едно натискане виждаш „Потребител 2“, за миг „Зареждане...“ и други задачи."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво става, ако остане LaunchedEffect(Unit)?",
+       "a": "Числото на екрана се сменя, но списъкът остава същият. Ефектът с Unit не тръгва отново, така че load не се вика с новия userId."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво се обърква най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Опит 2: пусни самолетен режим на телефона или емулатора. Отвори приложението наново. Виждаш „Няма връзка“ и бутон. Спри режима, изчакай връзката и натисни „Опитай пак“.\nОпит 3: смени @GET(\"todos\") на @GET(\"todoz\"). Излиза „Грешка от сървъра: 404“. Такъв път няма. Върни todos.\nОпит 4: в Todo преименувай completed на done. Поправи и двете места в екрана, където се ползва. Приложението тръгва, но пише „Готови: 0 от 20“. Ключ done в JSON няма и Boolean остава false. Тази грешка мълчи, затова е опасна. Върни името completed."
+    },
+    {
+     "type": "text",
+     "text": "Грешка при Gradle: ред с единични кавички и без скоби, копиран от стар пример, във файл build.gradle.kts."
+    },
+    {
+     "type": "code",
+     "text": "implementation 'com.squareup.retrofit2:retrofit:2.9.0'\n\nToo many characters in a character literal"
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: в .kts файл пиши скоби и двойни кавички, после Sync Now."
+    },
+    {
+     "type": "code",
+     "text": "implementation(\"com.squareup.retrofit2:retrofit:2.9.0\")"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Unresolved reference при retrofit2: липсва зависимост или не е натиснато Sync Now.",
+      "Грешка, в която се споменава getValue, на реда с by: липсва import androidx.compose.runtime.getValue.",
+      "Срив, а в Logcat пише missing INTERNET permission?: добави разрешението в манифеста.",
+      "Вечно „Зареждане...“: провери дали LaunchedEffect вика load."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Сървърът връща 404. Кой catch блок работи?",
+       "a": "catch за HttpException. Отговор има, но кодът му показва грешка."
+      },
+      {
+       "q": "Защо при грешно име на Boolean поле няма срив?",
+       "a": "Gson не намира ключа и полето остава със стойността false. За програмата това е напълно редовна стойност."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в приложението бутон „Само неготовите“. При натискане списъкът показва само задачите с completed = false, а надписът на бутона става „Всички“. Второ натискане връща целия списък. Броячът „Готови: X от Y“ да остане за всички задачи. Подсказка: пази Boolean с remember и mutableStateOf и ползвай filter { !it.completed }. Не прави нова заявка към сървъра."
+}

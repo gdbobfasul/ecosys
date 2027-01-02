@@ -1,0 +1,231 @@
+{
+ "id": "programming-258-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–3: от JSON към обекти",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Тези задачи се решават без телефон. Ползвай проекта с Retrofit: той вече носи и Gson. В папката app/src/test/java, в своя пакет, прави по един Kotlin файл за задача. Най-горе остави реда package.\nПускаш теста със зелената стрелка до него. Резултатът от println излиза в прозореца Run.\nЕто празна рамка. Пусни я, за да провериш, че всичко работи."
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.Test\n\nclass WarmUpTest {\n    @Test\n    fun run() {\n        println(\"Работи\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Времето в един град\nДаден е JSON: {\"city\": \"Варна\", \"degrees\": 21}\nНаправи data class Weather, превърни текста в обект и отпечатай: Варна: 21°\nПодсказка: Gson().fromJson приема текста и Weather::class.java."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. Различни имена\nДаден е JSON: {\"player_name\": \"Ани\", \"total_score\": 120}\nВ Kotlin полетата трябва да се казват name и score. Отпечатай: Ани има 120 точки\nПодсказка: на Gson трябва да кажеш кой ключ за кое поле е."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Списък от стоки\nДаден е масив с три стоки. Всяка има name, price и inStock:\nМишка, 25, налична\nКлавиатура, 60, няма я\nКабел, 8, наличен\nОтпечатай имената на наличните и общата им цена.\nПодсказка: ползвай Array<Product>::class.java, после filter и sumOf."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 1–3",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1"
+    },
+    {
+     "type": "code",
+     "text": "import com.google.gson.Gson\nimport org.junit.Test\n\ndata class Weather(val city: String, val degrees: Int)\n\nclass WeatherTest {\n    @Test\n    fun run() {\n        val json = \"\"\"{\"city\": \"Варна\", \"degrees\": 21}\"\"\"\n        val w = Gson().fromJson(json, Weather::class.java)\n        println(\"${w.city}: ${w.degrees}°\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Имената на полетата са същите като ключовете, затова анотации не трябват. Тройните кавички позволяват да пишеш кавичките от JSON без наклонени черти. Изход: Варна: 21°"
+    },
+    {
+     "type": "text",
+     "text": "Решение 2"
+    },
+    {
+     "type": "code",
+     "text": "import com.google.gson.Gson\nimport com.google.gson.annotations.SerializedName\nimport org.junit.Test\n\ndata class Player(\n    @SerializedName(\"player_name\") val name: String,\n    @SerializedName(\"total_score\") val score: Int\n)\n\nclass PlayerTest {\n    @Test\n    fun run() {\n        val json = \"\"\"{\"player_name\": \"Ани\", \"total_score\": 120}\"\"\"\n        val p = Gson().fromJson(json, Player::class.java)\n        println(\"${p.name} има ${p.score} точки\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "@SerializedName свързва ключа от JSON с полето. Изход: Ани има 120 точки\nОпит: изтрий двете анотации и пусни пак. Излиза „null има 0 точки“. Типът на name е String без въпросителна, но Gson пак оставя null."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3"
+    },
+    {
+     "type": "code",
+     "text": "import com.google.gson.Gson\nimport org.junit.Test\n\ndata class Product(val name: String, val price: Int, val inStock: Boolean)\n\nclass ProductTest {\n    @Test\n    fun run() {\n        val json = \"\"\"[\n            {\"name\": \"Мишка\", \"price\": 25, \"inStock\": true},\n            {\"name\": \"Клавиатура\", \"price\": 60, \"inStock\": false},\n            {\"name\": \"Кабел\", \"price\": 8, \"inStock\": true}\n        ]\"\"\"\n        val all = Gson().fromJson(json, Array<Product>::class.java)\n        val available = all.filter { it.inStock }\n        println(available.map { it.name })\n        println(available.sumOf { it.price })\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "JSON започва с [, значи е масив. filter оставя наличните, map взима имената им, а sumOf събира цените.\nИзход: [Мишка, Кабел] и на нов ред 33."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 4–5: адреси на заявките",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4. Намери грешката\nТози тест пада. Пусни го, прочети съобщението и го оправи."
+    },
+    {
+     "type": "code",
+     "text": "import org.junit.Test\nimport retrofit2.Retrofit\n\nclass UrlTest {\n    @Test\n    fun run() {\n        val retrofit = Retrofit.Builder()\n            .baseUrl(\"https://shop.example.com/api\")\n            .build()\n        println(retrofit.baseUrl())\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Подсказка: гледай последния знак в адреса. Заявка не се праща, така че не е нужно такъв сървър да има."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Интерфейс за три адреса\nБазовият адрес е https://jsonplaceholder.typicode.com/\nНапиши интерфейс BlogApi с три suspend функции:\nuser(id): един потребител от users/3 (при id = 3). Трябват ни id и name.\nposts(userId): публикациите от posts?userId=5. Трябват ни id и title.\ncomments(postId): коментарите от posts/2/comments. Трябват ни id и email.\nПреди да видиш решението, отвори трите адреса в браузъра. Виж къде отговорът е един обект и къде е масив.\nПодсказка: число по средата или в края на пътя е @Path. Това след въпросителната е @Query."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Отговорът започва с {. Какъв тип връща функцията: Book или List<Book>?",
+       "a": "Book. Фигурната скоба означава един обект. Масивът започва с [ и за него типът е List."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 4–5",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 4\nТестът спира с това съобщение:"
+    },
+    {
+     "type": "code",
+     "text": "java.lang.IllegalArgumentException:\nbaseUrl must end in /: https://shop.example.com/api"
+    },
+    {
+     "type": "text",
+     "text": "Базовият адрес има път (/api) и трябва да завършва с наклонена черта."
+    },
+    {
+     "type": "code",
+     "text": ".baseUrl(\"https://shop.example.com/api/\")"
+    },
+    {
+     "type": "text",
+     "text": "Сега тестът минава и отпечатва https://shop.example.com/api/\nПолезно е да знаеш и това: не започвай пътя в @GET с /. Такъв път тръгва направо от домейна и частта /api се губи."
+    },
+    {
+     "type": "text",
+     "text": "Решение 5"
+    },
+    {
+     "type": "code",
+     "text": "import retrofit2.http.GET\nimport retrofit2.http.Path\nimport retrofit2.http.Query\n\ndata class User(val id: Int, val name: String)\ndata class Post(val id: Int, val title: String)\ndata class Comment(val id: Int, val email: String)\n\ninterface BlogApi {\n    @GET(\"users/{id}\")\n    suspend fun user(@Path(\"id\") id: Int): User\n\n    @GET(\"posts\")\n    suspend fun posts(@Query(\"userId\") userId: Int): List<Post>\n\n    @GET(\"posts/{postId}/comments\")\n    suspend fun comments(@Path(\"postId\") postId: Int): List<Comment>\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "user: {id} се заменя с числото. Отговорът е един обект, затова типът е User.",
+      "posts: @Query дописва ?userId=5. Отговорът е масив.",
+      "comments: {postId} е по средата на пътя. Името в скобите и в @Path е едно и също.",
+      "Излишните ключове в JSON се пропускат, затова класовете са къси."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Този файл само описва заявките и не печата нищо. Провери, че се компилира. В браузъра на users/3 виждаш име Clementine Bauch."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 6–7: тестове без интернет",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "За тези две задачи добави в build.gradle.kts реда отдолу и натисни Sync Now. Той дава runTest."
+    },
+    {
+     "type": "code",
+     "text": "testImplementation(\"org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1\")"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Хранилище за цитати\nДаден е интерфейс: interface QuoteApi { suspend fun quotes(): List<String> }\nНаправи клас QuoteRepository с функция first(), която връща Result<String>.\nАко има цитати, върни първия. Ако списъкът е празен, върни текста „Няма цитати“. При IOException върни Result.failure.\nПровери с два фалшиви API обекта: един с цитат и един, който хвърля грешка.\nПодсказка: firstOrNull() връща null при празен списък. После помага ?:."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Вторият опит успява\nДаден е интерфейс: interface JokeApi { suspend fun joke(): String }\nНаправи JokeViewModel, който получава JokeApi в конструктора. Състоянията са Loading, Success(text) и Error(message).\nНаправи фалшив API, който първия път хвърля IOException, а втория връща „Шега“. В тест извикай load() два пъти и отпечатвай състоянието след всяко извикване.\nПодсказка: фалшивият клас може да брои извикванията си. В теста трябва Dispatchers.setMain."
+    }
+   ]
+  },
+  {
+   "title": "Решения на задачи 6–7 и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 6"
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException\nimport kotlinx.coroutines.test.runTest\nimport org.junit.Test\n\ninterface QuoteApi { suspend fun quotes(): List<String> }\n\nclass QuoteRepository(private val api: QuoteApi) {\n    suspend fun first(): Result<String> = try {\n        Result.success(api.quotes().firstOrNull() ?: \"Няма цитати\")\n    } catch (e: IOException) { Result.failure(e) }\n}\nclass QuoteTest {\n    @Test\n    fun run() = runTest {\n        val good = object : QuoteApi {\n            override suspend fun quotes() = listOf(\"Бавно, но сигурно\") }\n        val bad = object : QuoteApi {\n            override suspend fun quotes(): List<String> = throw IOException(\"няма връзка\") }\n        QuoteRepository(good).first().onSuccess { println(it) }\n        QuoteRepository(bad).first().onFailure { println(\"Грешка: ${it.message}\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Хранилището зависи от интерфейса, затова приема и фалшив обект. Изход: „Бавно, но сигурно“ и „Грешка: няма връзка“.\nРешение 7. Първо ViewModel, в отделен файл в същата тестова папка."
+    },
+    {
+     "type": "code",
+     "text": "import androidx.lifecycle.ViewModel\nimport androidx.lifecycle.viewModelScope\nimport java.io.IOException\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.launch\n\ninterface JokeApi { suspend fun joke(): String }\nsealed class JokeState {\n    object Loading : JokeState()\n    data class Success(val text: String) : JokeState()\n    data class Error(val message: String) : JokeState()\n}\nclass JokeViewModel(private val api: JokeApi) : ViewModel() {\n    val state = MutableStateFlow<JokeState>(JokeState.Loading)\n    fun load() {\n        viewModelScope.launch {\n            state.value = try { JokeState.Success(api.joke()) }\n            catch (e: IOException) { JokeState.Error(\"Няма връзка\") }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "После тестът. Тук state е публичен, за да е кодът кратък. В приложение го скривай зад private _state."
+    },
+    {
+     "type": "code",
+     "text": "import java.io.IOException\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.test.*\nimport org.junit.Test\n\nclass FlakyApi : JokeApi {\n    private var calls = 0\n    override suspend fun joke(): String {\n        calls++\n        if (calls == 1) throw IOException()\n        return \"Шега\"\n    }\n}\nclass JokeTest {\n    @Test\n    fun run() = runTest {\n        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))\n        val vm = JokeViewModel(FlakyApi())\n        repeat(2) {\n            vm.load()\n            println(vm.state.value)\n        }\n        Dispatchers.resetMain()\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "setMain дава тестов главен поток, какъвто на компютъра няма. Изход: Error(message=Няма връзка), после Success(text=Шега)."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Каква е разликата между @Path и @Query?",
+       "a": "@Path замества част в пътя, например {id}. @Query добавя параметър след въпросителната."
+      },
+      {
+       "q": "Кога трябва @SerializedName?",
+       "a": "Когато ключът в JSON и името на полето са различни."
+      },
+      {
+       "q": "Кое изключение идва при код 500, а кое без връзка?",
+       "a": "При код 500 идва HttpException. Без връзка идва IOException или негов наследник."
+      },
+      {
+       "q": "Защо ViewModel получава API в конструктора?",
+       "a": "Така в тест можеш да дадеш фалшив обект и да не ползваш интернет."
+      },
+      {
+       "q": "Какво носи Result<String>?",
+       "a": "Или успешна стойност от тип String, или грешка. Четеш ги с onSuccess и onFailure."
+      },
+      {
+       "q": "Защо мрежовата функция е suspend?",
+       "a": "Корутината може да чака отговора, а главният поток остава свободен да рисува екрана."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи екран, който показва потребителите от https://jsonplaceholder.typicode.com/users. За всеки изпиши name и email на един ред. Трябват: data class, интерфейс с @GET(\"users\"), ViewModel със състояния Loading, Success и Error и бутон „Опитай пак“ при грешка. На екрана трябва да излязат 10 реда. Провери и в самолетен режим."
+}

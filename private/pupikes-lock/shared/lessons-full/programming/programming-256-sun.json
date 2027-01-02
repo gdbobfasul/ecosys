@@ -1,0 +1,206 @@
+{
+ "id": "programming-256-sun",
+ "slides": [
+  {
+   "title": "Три задачи за загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи в един проект с двете зависимости за lifecycle: viewmodel-compose и runtime-compose. За всяка задача направи отделен файл. За да пуснеш екрана ѝ, извикай функцията му в MainActivity, например MaterialTheme { ThermoScreen() }.\nПиши първо ViewModel, после екрана. След всяка задача завърти телефона. Решенията са на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Термостат.\nЕкранът показва температура, която започва от 21 градуса. Два бутона я вдигат и свалят с 1. Тя не може да е под 16 и над 30.\nПодсказка: MutableStateFlow с Int и две функции. Проверката за границата стои във ViewModel, вътре в update."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Поздрав по име.\nИма поле за име. Под него пише „Здравей, …!“. Ако полето е празно, пише „Как се казваш?“. Въведеното трябва да остане след завъртане.\nПодсказка: за текст в поле ползвай във ViewModel var name by mutableStateOf(\"\") с private set. Така полето се обновява веднага при всяка буква. Промяната минава през твоя функция."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3: Гласуване.\nДва бутона: „За“ и „Против“. Екранът показва двата броя и какъв процент са гласовете „За“. Трети бутон нулира всичко. Без гласове процентът е 0.\nПодсказка: събери двата броя в един data class Votes и пази един StateFlow<Votes>. Променяй с copy. Внимавай за деление на нула."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди да пишеш: къде трябва да е правилото „не повече от 30“ и защо?",
+       "a": "Във ViewModel. Така правилото важи, откъдето и да се извика функцията, и може да се провери без екран."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: термостат, име, гласуване",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сложи тези импорти в началото на всеки файл със задача. Смени пакета с твоя. Неизползваните импорти не пречат."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.pazar\n\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport androidx.lifecycle.ViewModel\nimport androidx.lifecycle.compose.collectAsStateWithLifecycle\nimport androidx.lifecycle.viewmodel.compose.viewModel\nimport kotlinx.coroutines.flow.*"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Ако стойността е на границата, блокът връща същото число и нищо не се променя."
+    },
+    {
+     "type": "code",
+     "text": "class ThermoViewModel : ViewModel() {\n    private val _degrees = MutableStateFlow(21)\n    val degrees = _degrees.asStateFlow()\n\n    fun warmer() = _degrees.update { if (it < 30) it + 1 else it }\n    fun colder() = _degrees.update { if (it > 16) it - 1 else it }\n}\n\n@Composable\nfun ThermoScreen(vm: ThermoViewModel = viewModel()) {\n    val degrees by vm.degrees.collectAsStateWithLifecycle()\n    Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n        Text(\"Температура: $degrees °C\")\n        Row {\n            Button(onClick = { vm.colder() }) { Text(\"−\") }\n            Button(onClick = { vm.warmer() }) { Text(\"+\") }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. private set спира екрана да пише направо в name. Функцията се казва onNameChange. Име setName би се сблъскало със сетъра на свойството и кодът няма да се компилира."
+    },
+    {
+     "type": "code",
+     "text": "class GreetViewModel : ViewModel() {\n    var name by mutableStateOf(\"\")\n        private set\n\n    fun onNameChange(text: String) {\n        name = text\n    }\n}\n\n@Composable\nfun GreetScreen(vm: GreetViewModel = viewModel()) {\n    Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n        TextField(value = vm.name, onValueChange = { vm.onNameChange(it) })\n        Text(if (vm.name.isBlank()) \"Как се казваш?\" else \"Здравей, ${vm.name}!\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Двете числа са в един обект, затова екранът винаги получава съгласувана двойка. Делението е на цели числа: при 2 гласа „За“ и 1 „Против“ излиза 66%."
+    },
+    {
+     "type": "code",
+     "text": "data class Votes(val yes: Int = 0, val no: Int = 0)\n\nclass VoteViewModel : ViewModel() {\n    private val _votes = MutableStateFlow(Votes())\n    val votes = _votes.asStateFlow()\n    fun voteYes() = _votes.update { it.copy(yes = it.yes + 1) }\n    fun voteNo() = _votes.update { it.copy(no = it.no + 1) }\n    fun reset() { _votes.value = Votes() }\n}\n\n@Composable\nfun VoteScreen(vm: VoteViewModel = viewModel()) {\n    val v by vm.votes.collectAsStateWithLifecycle()\n    val total = v.yes + v.no\n    val percent = if (total == 0) 0 else v.yes * 100 / total\n    Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n        Text(\"За: ${v.yes}  Против: ${v.no}  (За: $percent%)\")\n        Button(onClick = { vm.voteYes() }) { Text(\"За\") }\n        Button(onClick = { vm.voteNo() }) { Text(\"Против\") }\n        Button(onClick = { vm.reset() }) { Text(\"Нулирай\") }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "title": "Опашка, търсене и два екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Опашка с номерца.\nБутон „Вземи номер“ добавя „№ 1“, „№ 2“ и така нататък към чакащите. Бутон „Следващият“ взима първия от опашката и го показва като обслужван. Ако опашката е празна, пише „Обслужва се: никой“. Под това се вижда списъкът с чакащите.\nПодсказка: data class Queue с три полета: чакащи, текущ (String?) и следващ номер. Помогни си с firstOrNull() и drop(1)."
+    },
+    {
+     "type": "text",
+     "text": "Задача 5: Търсене на град.\nИмаш готов списък: София, Пловдив, Варна, Бургас, Плевен, Перник. Докато пишеш в полето, се показват градовете, които съдържат текста. Главни и малки букви са без значение. Отгоре пише колко са намерени.\nПодсказка: пази само търсения текст. Резултатът се смята с filter и contains(…, ignoreCase = true). Пълният списък не се променя."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Поръчка на два екрана.\nНа първия екран избираш „Чай“ или „Кафе“ и натискаш „Напред“. Вторият показва „Поръчка: …“ и има бутон „Назад“. Двата екрана трябва да виждат един и същ избор.\nПодсказка: ако всяка дестинация в NavHost извика viewModel() за себе си, получава отделен обект. Създай ViewModel извън NavHost и го подай на двата екрана."
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "OrderViewModel",
+     "items": [
+      {
+       "title": "Екран „menu“",
+       "text": "Записва избраната напитка."
+      },
+      {
+       "title": "Екран „summary“",
+       "text": "Чете избраната напитка."
+      },
+      {
+       "title": "OrderApp",
+       "text": "Създава обекта и го подава на двата."
+      }
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "В задача 5 защо не триеш градове от списъка, докато пишеш?",
+       "a": "Изтритите няма да се върнат, когато скъсиш текста. Затова пълният списък остава цял, а резултатът се смята наново."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения: опашка, градове, поръчка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ползвай същите импорти.\nЗадача 4. firstOrNull() връща null при празен списък, а drop(1) на празен списък връща празен списък. Затова „Следващият“ не чупи нищо."
+    },
+    {
+     "type": "code",
+     "text": "data class Queue(val waiting: List<String> = emptyList(),\n    val current: String? = null, val next: Int = 1)\n\nclass QueueViewModel : ViewModel() {\n    private val _queue = MutableStateFlow(Queue())\n    val queue = _queue.asStateFlow()\n    fun take() = _queue.update {\n        it.copy(waiting = it.waiting + \"№ ${it.next}\", next = it.next + 1) }\n    fun callNext() = _queue.update {\n        it.copy(current = it.waiting.firstOrNull(), waiting = it.waiting.drop(1)) }\n}\n\n@Composable\nfun QueueScreen(vm: QueueViewModel = viewModel()) {\n    val q by vm.queue.collectAsStateWithLifecycle()\n    Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n        Button(onClick = { vm.take() }) { Text(\"Вземи номер\") }\n        Button(onClick = { vm.callNext() }) { Text(\"Следващият\") }\n        Text(\"Обслужва се: ${q.current ?: \"никой\"}\")\n        LazyColumn { items(q.waiting) { Text(it) } }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 5. Функцията results() чете query. Когато той се смени, Compose прерисува и смята отново. При „пл“ излизат Пловдив и Плевен."
+    },
+    {
+     "type": "code",
+     "text": "class CityViewModel : ViewModel() {\n    private val cities =\n        listOf(\"София\", \"Пловдив\", \"Варна\", \"Бургас\", \"Плевен\", \"Перник\")\n    var query by mutableStateOf(\"\")\n        private set\n\n    fun onQueryChange(text: String) { query = text }\n    fun results() = cities.filter { it.contains(query, ignoreCase = true) }\n}\n\n@Composable\nfun CityScreen(vm: CityViewModel = viewModel()) {\n    val found = vm.results()\n    Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n        TextField(value = vm.query, onValueChange = { vm.onQueryChange(it) })\n        Text(\"Намерени: ${found.size}\")\n        LazyColumn { items(found) { Text(it) } }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Трябва зависимостта androidx.navigation:navigation-compose (например 2.8.5), ако още я няма. Към общите импорти добави тези три:"
+    },
+    {
+     "type": "code",
+     "text": "import androidx.navigation.compose.NavHost\nimport androidx.navigation.compose.composable\nimport androidx.navigation.compose.rememberNavController"
+    },
+    {
+     "type": "code",
+     "text": "class OrderViewModel : ViewModel() {\n    var drink by mutableStateOf(\"нищо\")\n        private set\n    fun choose(name: String) { drink = name }\n}\n\n@Composable\nfun OrderApp(vm: OrderViewModel = viewModel()) {\n    val nav = rememberNavController()\n    NavHost(nav, startDestination = \"menu\", Modifier.safeDrawingPadding()) {\n        composable(\"menu\") {\n            Column {\n                Button(onClick = { vm.choose(\"Чай\") }) { Text(\"Чай\") }\n                Button(onClick = { vm.choose(\"Кафе\") }) { Text(\"Кафе\") }\n                Button(onClick = { nav.navigate(\"summary\") }) { Text(\"Напред\") }\n            } }\n        composable(\"summary\") {\n            Column {\n                Text(\"Поръчка: ${vm.drink}\")\n                Button(onClick = { nav.popBackStack() }) { Text(\"Назад\") }\n            } }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "viewModel() е извикан в OrderApp, извън NavHost. Затова двете дестинации ползват един обект. Пусни с MaterialTheme { OrderApp() }, избери „Кафе“, натисни „Напред“ и завърти телефона. Надписът остава „Поръчка: Кафе“."
+    }
+   ]
+  },
+  {
+   "title": "Преговор на идеите",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Шестте задачи следват един и същ ред. Първо решаваш какви са данните. После пишеш функциите, които ги променят. Накрая екранът ги показва и вика функциите.\nОтговори на всеки въпрос на глас и чак тогава отвори отговора."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "Една стойност, която се мени: StateFlow или mutableStateOf във ViewModel.",
+      "Свързани стойности: един data class и copy.",
+      "Стойност, която се получава от други: смята се, не се пази отделно.",
+      "Общи данни за два екрана: един ViewModel, създаден над тях."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кое остава след завъртане: променлива в remember или поле във ViewModel?",
+       "a": "Полето във ViewModel. Стойността в remember се губи, когато Activity се създаде наново."
+      },
+      {
+       "q": "Защо в гласуването процентът не е отделно поле в Votes?",
+       "a": "Получава се от yes и no. Ако е отделно поле, някоя функция може да забрави да го обнови."
+      },
+      {
+       "q": "Какво връща firstOrNull() за празен списък?",
+       "a": "Връща null. Затова current е от тип String?, а на екрана ?: дава думата „никой“."
+      },
+      {
+       "q": "Какво прави private set при var name by mutableStateOf(\"\")?",
+       "a": "Свойството се чете отвсякъде, но се записва само вътре в класа. Екранът минава през функция."
+      },
+      {
+       "q": "Какво ще стане в задача 6, ако всеки composable извика viewModel() за себе си?",
+       "a": "Всяка дестинация получава свой OrderViewModel. Вторият екран ще покаже „нищо“, въпреки че на първия има избор."
+      },
+      {
+       "q": "Защо в задача 1 проверката за границите е в update?",
+       "a": "Блокът получава текущата стойност и връща новата. Проверката и промяната са една обща операция."
+      },
+      {
+       "q": "Ще се запази ли опашката, ако приложението бъде затворено напълно?",
+       "a": "Не. ViewModel пази данните в паметта. Той не е трайно хранилище."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Напиши тест за ThermoViewModel във файл в папката app/src/test/java, в пакета на приложението. Ползвай import org.junit.Test и import org.junit.Assert.assertEquals. Извикай warmer() 20 пъти с repeat(20) и провери, че vm.degrees.value е 30. Във втори тест извикай colder() 20 пъти и провери, че стойността е 16. Пусни тестовете от зелената стрелка до класа. После смени за малко 30 с 31 в кода на ViewModel, прочети съобщението от падналия тест и върни числото."
+}

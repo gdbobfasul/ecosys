@@ -1,0 +1,50 @@
+{
+ "id": "programming-205",
+ "title": "Node.js: настройки и структура",
+ "course": "programming",
+ "words": 785,
+ "why": "",
+ "sources": [
+  {
+   "title": "Using environment variables - CSS | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Environment_variables/Using",
+   "used": false
+  },
+  {
+   "title": "Node.js project architecture best practices - LogRocket Blog",
+   "url": "https://blog.logrocket.com/node-js-project-architecture-best-practices/",
+   "used": true
+  },
+  {
+   "title": "How to Separate Routers and Controllers in Node.js ? - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/node-js/how-to-separate-routers-and-controllers-in-node-js/",
+   "used": true
+  },
+  {
+   "title": "Node.js",
+   "url": "https://en.wikipedia.org/wiki/Node.js",
+   "used": true
+  },
+  {
+   "title": "Node.js",
+   "url": "https://bg.wikipedia.org/wiki/Node.js",
+   "used": true
+  },
+  {
+   "title": "CSS environment variables - CSS | MDN",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Environment_variables",
+   "used": false
+  }
+ ],
+ "photos": [
+  {
+   "id": "post-it-note",
+   "caption": "Бележка с временна информация, която не се запазва в основния архив (Git).",
+   "search": "Post-it note",
+   "by": "Bladner32",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Drawing_of_a_Post-It_Note_on_Post-It_Note.jpg"
+  }
+ ],
+ "sentences": []
+}

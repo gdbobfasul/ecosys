@@ -1,0 +1,261 @@
+{
+ "id": "programming-254-sat",
+ "slides": [
+  {
+   "title": "Списък за багажа: какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш приложение за багаж преди път. Добавяш неща, отмяташ сложените и махаш излишните. Отгоре стои брояч, например „Сложени: 1 от 3“.\nОтвори Android Studio и проекта си с Compose (или нов проект с Empty Activity). Цялата работа е във файла MainActivity.kt. Пусни проекта веднъж още сега. Така ще знаеш, че емулаторът или телефонът работи, преди да пипаш кода."
+    },
+    {
+     "type": "text",
+     "text": "Кратко припомняне. Трябват ти само тези неща:"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "LazyColumn изгражда редовете, които са нужни за видимата част на екрана.",
+      "item { } добавя един ред, а items(списък) добавя по един ред за всеки елемент.",
+      "key = { it.id } казва кой ред кой е. Ключовете трябва да са различни.",
+      "Екранът се обновява, когато се промени състоянието. Затова правим нов списък, вместо да бъркаме в стария."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Новото днес е целият кръг с един списък: добавяне, отмятане, махане и брояч, който се смята от самия списък. Редът ще бъде отделна функция. Тя само показва данните и съобщава какво е натиснато. Решенията за списъка се взимат на едно място, в екрана."
+    },
+    {
+     "type": "text",
+     "text": "Първо смени всичко под реда package с кода от следващите екрани. Самия ред package остави такъв, какъвто е в твоя проект. Той е различен при всеки проект."
+    }
+   ]
+  },
+  {
+   "title": "Данните и първият списък на екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 1. Под реда package напиши импортите. Те са в две части, една след друга."
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Row\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.layout.safeDrawingPadding\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items"
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.material3.Button\nimport androidx.compose.material3.Checkbox\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.OutlinedTextField\nimport androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableIntStateOf\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 2. Добави класа за едно нещо и Activity. После добави първата, проста версия на екрана."
+    },
+    {
+     "type": "code",
+     "text": "data class PackItem(val id: Int, val name: String, val packed: Boolean = false)\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme { PackScreen() }\n        }\n    }\n}\n\n@Composable\nfun PackScreen() {\n    val bag = listOf(\n        PackItem(1, \"Паспорт\"),\n        PackItem(2, \"Зарядно\"),\n        PackItem(3, \"Четка за зъби\")\n    )\n    LazyColumn(Modifier.fillMaxSize().safeDrawingPadding()) {\n        items(bag, key = { it.id }) { item ->\n            Text(item.name, Modifier.padding(16.dp))\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\ndata class PackItem: едно нещо има номер, име и отметка. packed е false, ако не подадеш друго.\nsetContent: тук започва Compose. Той показва PackScreen().\nval bag: засега списъкът е постоянен.\nLazyColumn(...): заема целия екран. safeDrawingPadding() пази текста да не влезе под лентата с часа.\nitems(bag, key = { it.id }): за всяко нещо прави един ред и го разпознава по id.\nText(...): показва името с 16.dp разстояние около него.\nПусни приложението. На екрана излиза:"
+    },
+    {
+     "type": "code",
+     "text": "Паспорт\nЗарядно\nЧетка за зъби"
+    },
+    {
+     "type": "text",
+     "text": "Малък опит: добави PackItem(4, \"Слушалки\") и пусни пак. Появява се четвърти ред, без да пипаш LazyColumn. Не забравяй запетаята след предишния елемент."
+    }
+   ]
+  },
+  {
+   "title": "Един ред с отметка и бутон, после паметта на екрана",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 3. Добави в края на файла функция за един ред."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun PackRow(item: PackItem, onToggle: () -> Unit, onDelete: () -> Unit) {\n    Row(\n        modifier = Modifier.fillMaxWidth(),\n        verticalAlignment = Alignment.CenterVertically\n    ) {\n        Checkbox(\n            checked = item.packed,\n            onCheckedChange = { onToggle() }\n        )\n        Text(item.name, Modifier.weight(1f))\n        TextButton(onClick = onDelete) { Text(\"Махни\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nonToggle и onDelete са функции, които редът получава отвън. Редът не знае нищо за целия списък.\nRow подрежда частите една до друга и ги центрира по височина.\nchecked = item.packed: отметката показва стойността от данните.\nonCheckedChange: при натискане само съобщаваме нагоре.\nModifier.weight(1f): името взима свободното място, така бутонът отива вдясно."
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 4. Изтрий старата функция PackScreen и започни новата. Това е първата ѝ половина. Затварящите скоби идват на следващия екран, затова засега Android Studio ще свети в червено."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun PackScreen() {\n    var bag by remember {\n        mutableStateOf(\n            listOf(PackItem(1, \"Паспорт\"), PackItem(2, \"Зарядно\"))\n        )\n    }\n    var newName by remember { mutableStateOf(\"\") }\n    var nextId by remember { mutableIntStateOf(3) }\n    val packedCount = bag.count { it.packed }\n\n    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {\n        Text(\"Сложени: $packedCount от ${bag.size}\")"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nbag вече е състояние. Когато получи нов списък, екранът се обновява.\nnewName пази написаното в полето.\nnextId е следващият свободен номер. Тръгва от 3, защото 1 и 2 са заети.\npackedCount не е отделно състояние. Смята се от bag, затова винаги съвпада с отметките.\nColumn държи брояча, полето и списъка един под друг."
+    }
+   ]
+  },
+  {
+   "title": "Целият екран: поле, списък и бутони",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Стъпка 5. Продължи точно под реда с „Сложени“. Първо идват полето и бутонът."
+    },
+    {
+     "type": "code",
+     "text": "        Row(verticalAlignment = Alignment.CenterVertically) {\n            OutlinedTextField(\n                value = newName,\n                onValueChange = { newName = it },\n                label = { Text(\"Нещо за багажа\") },\n                singleLine = true,\n                modifier = Modifier.weight(1f)\n            )\n            Button(onClick = {\n                if (newName.isNotBlank()) {\n                    bag = bag + PackItem(nextId, newName.trim())\n                    nextId++\n                    newName = \"\"\n                }\n            }) { Text(\"Добави\") }\n        }"
+    },
+    {
+     "type": "text",
+     "text": "Стъпка 6. После идва списъкът. Последните две скоби затварят Column и PackScreen."
+    },
+    {
+     "type": "code",
+     "text": "        LazyColumn(Modifier.weight(1f)) {\n            items(bag, key = { it.id }) { item ->\n                PackRow(\n                    item = item,\n                    onToggle = {\n                        bag = bag.map {\n                            if (it.id == item.id) it.copy(packed = !it.packed) else it\n                        }\n                    },\n                    onDelete = { bag = bag.filter { it.id != item.id } }\n                )\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nisNotBlank() не пуска празен текст или само интервали. trim() маха интервалите в краищата.\nbag + PackItem(...) прави нов списък с още един елемент накрая.\nnextId++ пази номерата различни. newName = \"\" изчиства полето.\nmap обхожда всички неща и връща копие с обърната отметка само за натиснатото.\nfilter оставя всички, чийто номер е различен от махнатия.\nПусни, отметни паспорта и добави „Шапка“. Виждаш:"
+    },
+    {
+     "type": "code",
+     "text": "Сложени: 1 от 3\n[ Нещо за багажа        ] (Добави)\n[x] Паспорт               Махни\n[ ] Зарядно               Махни\n[ ] Шапка                 Махни"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Натискаш",
+       "text": "Отметка, „Добави“ или „Махни“."
+      },
+      {
+       "title": "Нов списък",
+       "text": "map, + или filter връщат нов списък."
+      },
+      {
+       "title": "Състояние",
+       "text": "bag получава новия списък."
+      },
+      {
+       "title": "Прерисуване",
+       "text": "Compose обновява брояча и редовете."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: натисни „Махни“ на паспорта. Броячът става „Сложени: 0 от 2“, без да си писал код специално за това."
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: покажи само липсващите неща",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Преди тръгване ти трябва само това, което още не е в чантата. Добави бутон под брояча. При натискане списъкът показва само неотметнатите. Надписът на бутона става „Покажи всички“. Ако няма нищо за показване, излиза ред „Няма липсващи неща.“\nПодсказки: трябва ти ново състояние от тип Boolean и втори списък, изчислен от bag. Самият bag не се променя от този бутон. Опитай 5–7 минути, преди да четеш надолу."
+    },
+    {
+     "type": "text",
+     "text": "Решение, част 1. Добави тези редове след реда с packedCount:"
+    },
+    {
+     "type": "code",
+     "text": "    var onlyMissing by remember { mutableStateOf(false) }\n    val shown = if (onlyMissing) bag.filter { !it.packed } else bag"
+    },
+    {
+     "type": "text",
+     "text": "Част 2. Добави бутона под реда с „Сложени“:"
+    },
+    {
+     "type": "code",
+     "text": "        TextButton(onClick = { onlyMissing = !onlyMissing }) {\n            Text(if (onlyMissing) \"Покажи всички\" else \"Само липсващите\")\n        }"
+    },
+    {
+     "type": "text",
+     "text": "Част 3. В LazyColumn смени items(bag, ...) с items(shown, ...) и добави празното състояние над него:"
+    },
+    {
+     "type": "code",
+     "text": "            if (onlyMissing && shown.isEmpty()) {\n                item { Text(\"Няма липсващи неща.\") }\n            }\n            items(shown, key = { it.id }) { item ->"
+    },
+    {
+     "type": "text",
+     "text": "Защо работи: onlyMissing само избира какво се вижда. shown се смята наново при всяка промяна. onToggle и onDelete продължават да сменят bag и търсят по id, затова улучват правилното нещо и във филтрирания изглед.\nПровери: включи филтъра и отметни „Зарядно“. Редът изчезва веднага, а броячът се увеличава. Натисни „Покажи всички“ и зарядното е там, с отметка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо бутонът за филтъра не пише bag = bag.filter { !it.packed }?",
+       "a": "Така сложените неща ще се изтрият от списъка и „Покажи всички“ няма да може да ги върне. Филтърът за гледане прави отделен списък."
+      },
+      {
+       "q": "Защо броячът се смята от bag, а не от shown?",
+       "a": "Броячът описва целия багаж. Във филтрирания изглед shown съдържа само неотметнати, така че сложените там са 0."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Къде се чупи най-често",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: липсва import androidx.compose.foundation.lazy.items. Тогава Kotlin намира само варианта на items, който чака брой. Съобщението прилича на това:"
+    },
+    {
+     "type": "code",
+     "text": "Argument type mismatch: actual type is 'List<PackItem>',\nbut 'Int' was expected."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави импорта. Опит: изтрий го, виж грешката и го върни.\nГрешка 2: липсва import на getValue или setValue. Редовете с by светват в червено:"
+    },
+    {
+     "type": "code",
+     "text": "Type 'MutableState<String>' has no method\n'getValue(Nothing?, KProperty<*>)',\nso it cannot serve as a delegate."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави двата импорта от androidx.compose.runtime.\nГрешка 3: два реда с един и същ ключ. Кодът се компилира, но приложението спира, докато работи. В Logcat има:"
+    },
+    {
+     "type": "code",
+     "text": "java.lang.IllegalArgumentException:\nKey \"3\" was already used."
+    },
+    {
+     "type": "text",
+     "text": "Това става например, ако махнеш реда nextId++ и добавиш две неща. Оправяне: всеки нов елемент получава нов номер.\nГрешка 4: списък с mutableListOf и bag.add(...). Няма съобщение, но екранът не се обновява навреме, защото състоянието сочи към същия обект. Оправяне: bag = bag + новият елемент.\nИ нещо, което изглежда като грешка: след завъртане на телефона списъкът може да се върне в началния вид. remember пази стойностите само докато този екран съществува, а при завъртане Android обикновено го създава наново."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Къде се променя списъкът: в PackRow или в PackScreen?",
+       "a": "В PackScreen. Там е състоянието bag. PackRow получава данните и вика onToggle или onDelete."
+      },
+      {
+       "q": "Какво прави copy в onToggle?",
+       "a": "Прави нов обект PackItem със същите id и name, но с обърнато packed. Старият обект остава непроменен."
+      },
+      {
+       "q": "Защо nextId не е bag.size + 1?",
+       "a": "След махане размерът намалява и може да се получи номер, който още е зает. Тогава два реда имат един ключ и приложението спира."
+      },
+      {
+       "q": "Какво показва броячът при празен списък?",
+       "a": "„Сложени: 0 от 0“. И двете числа идват от празния bag."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Добави в приложението за багажа бутон „Изчисти отметките“. Той прави всички неща неотметнати, за да използваш списъка при следващото пътуване. Нещата остават в списъка. Бутонът е активен само когато има поне едно отметнато (параметър enabled). Подсказка: map и copy."
+}

@@ -1,0 +1,221 @@
+{
+ "id": "programming-257-sun",
+ "slides": [
+  {
+   "title": "Задачи 1–4: рафт с книги",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Ще направиш данните за приложение с книги. Задачите се надграждат. Пиши в нов файл Books.kt в проекта Shopping, който вече има Room и KSP. След всяка задача избери Build, после компилирай проекта. Room проверява заявките точно тогава.\nОпитай всяка задача, преди да отвориш решенията на следващия екран."
+    },
+    {
+     "type": "text",
+     "text": "Задача 1. Таблица за книги.\nНаправи Entity с име Book. Полета: id, което базата генерира, title (текст), author (текст) и pages (цяло число).\nПодсказка: трябват @Entity и @PrimaryKey(autoGenerate = true). Дай на id стойност по подразбиране 0."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. DAO и база.\nНаправи BookDao с два метода: всички книги, подредени по заглавие, и добавяне на една книга. Направи и клас BookDatabase с версия 1.\nПодсказка: четенето връща Flow, записът е suspend. Подреждането е с ORDER BY."
+    },
+    {
+     "type": "text",
+     "text": "Задача 3. Брояч.\nДобави в BookDao метод, който дава броя на книгите. Числото трябва да се обновява само при нова книга.\nПодсказка: SELECT COUNT(*) връща едно число. Помисли какъв е типът вътре във Flow."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4. Дебелите книги.\nДобави метод, който връща книгите с повече от зададен брой страници. Най-дебелата да е първа.\nПодсказка: параметърът в заявката се пише с двоеточие. Обратният ред е DESC."
+    }
+   ]
+  },
+  {
+   "title": "Решения 1–4: таблица и заявки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 1 и 2. Това е целият файл Books.kt до момента."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.shopping\n\nimport androidx.room.*\nimport kotlinx.coroutines.flow.Flow\n\n@Entity\ndata class Book(\n    @PrimaryKey(autoGenerate = true) val id: Int = 0,\n    val title: String,\n    val author: String,\n    val pages: Int\n)\n@Dao\ninterface BookDao {\n    @Query(\"SELECT * FROM Book ORDER BY title\")\n    fun all(): Flow<List<Book>>\n    @Insert\n    suspend fun add(book: Book)\n}\n@Database(entities = [Book::class], version = 1, exportSchema = false)\nabstract class BookDatabase : RoomDatabase() {\n    abstract fun bookDao(): BookDao\n}"
+    },
+    {
+     "type": "text",
+     "text": "Book става таблица с четири колони. Само id има стойност по подразбиране, затова другите три се задават винаги. all подрежда по title. BookDatabase е отделна база от тази за пазаруването и ще има свой файл. Тя свързва таблицата Book с BookDao."
+    },
+    {
+     "type": "text",
+     "text": "Решение 3. Добави вътре в BookDao:"
+    },
+    {
+     "type": "code",
+     "text": "@Query(\"SELECT COUNT(*) FROM Book\")\nfun count(): Flow<Int>"
+    },
+    {
+     "type": "text",
+     "text": "COUNT(*) брои редовете. Резултатът е едно число, затова типът е Flow<Int>. При празна таблица излиза 0. Когато добавиш книга, Flow излъчва новия брой.\nРешение 4. Добави пак в BookDao:"
+    },
+    {
+     "type": "code",
+     "text": "@Query(\"SELECT * FROM Book WHERE pages > :min ORDER BY pages DESC\")\nfun longerThan(min: Int): Flow<List<Book>>"
+    },
+    {
+     "type": "text",
+     "text": ":min взема стойността на параметъра min. Имената трябва да съвпадат. Знакът > не включва самата граница. При min = 300 книга с точно 300 страници не излиза. DESC обръща реда от голямо към малко."
+    },
+    {
+     "type": "text",
+     "text": "Типична грешка: в заявката пишеш :minPages, а параметърът се казва min. Компилацията спира и Room съобщава, че всяка bind променлива трябва да има съответен параметър. Оправяне: дай еднакви имена."
+    }
+   ]
+  },
+  {
+   "title": "Задачи 5–7: търсене, триене, ново поле",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5. Търсене по част от заглавието.\nДобави метод search(part). При part = „под“ трябва да намира и „Под игото“, ако буквите съвпадат по големина, и „Водата под моста“.\nПодсказка: LIKE със знак % от двете страни. В SQLite текст се слепва с ||."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6. Триене по номер и ViewModel.\nДобави в DAO метод, който трие книга по id. После направи BookViewModel със списък books от тип StateFlow и с функции add и delete. Функцията add не приема празно заглавие и брой страници под 1.\nПодсказка: @Query може да изпълнява и DELETE. Такъв метод е suspend. За базата направи object, както DatabaseProvider."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7. Прочетена ли е книгата.\nДобави поле isRead, по подразбиране false. Старите книги трябва да останат. Напиши миграция от версия 1 към 2. Добави и метод за обновяване на книга.\nПодсказка: ALTER TABLE ... ADD COLUMN. Boolean се пази като INTEGER. За обновяване има @Update, а обектът се копира с copy."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Преди задача 7: какво ще стане, ако добавиш полето и не смениш версията, а базата books.db вече съществува?",
+       "a": "Приложението спира с IllegalStateException: Room cannot verify the data integrity. Схемата в кода вече не съвпада с тази във файла."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решения 5–7: пълен код",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Решение 5. Добави в BookDao:"
+    },
+    {
+     "type": "code",
+     "text": "@Query(\"SELECT * FROM Book WHERE title LIKE '%' || :part || '%'\")\nfun search(part: String): Flow<List<Book>>"
+    },
+    {
+     "type": "text",
+     "text": "% значи „какъвто и да е текст“. || слепва трите части. Внимавай: в SQLite по подразбиране LIKE не различава главни и малки букви само при латиницата. При кирилица „под“ и „Под“ са различни.\nРешение 6. Първо добави в BookDao:"
+    },
+    {
+     "type": "code",
+     "text": "@Query(\"DELETE FROM Book WHERE id = :id\")\nsuspend fun deleteById(id: Int)"
+    },
+    {
+     "type": "text",
+     "text": "После създай BookViewModel.kt. Контекстът идва от ShopApp."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.shopping\nimport androidx.lifecycle.*\nimport androidx.room.Room\nimport kotlinx.coroutines.flow.*\nimport kotlinx.coroutines.launch\nobject BookProvider {\n    val database: BookDatabase by lazy {\n        Room.databaseBuilder(ShopApp.appContext,\n            BookDatabase::class.java, \"books.db\").build()\n    }\n}\nclass BookViewModel : ViewModel() {\n    private val dao = BookProvider.database.bookDao()\n    val books: StateFlow<List<Book>> = dao.all().stateIn(\n        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())\n    fun add(title: String, author: String, pages: Int) {\n        if (title.isBlank() || pages < 1) return\n        viewModelScope.launch {\n            dao.add(Book(title = title, author = author, pages = pages))\n        }\n    }\n    fun delete(id: Int) { viewModelScope.launch { dao.deleteById(id) } }\n}"
+    },
+    {
+     "type": "text",
+     "text": "BookProvider пази една база. books носи списъка към екрана. add отхвърля лошите данни с return. delete праща само номера на книгата.\nРешение 7. В Book добави последно поле, смени version на 2 и добави метод в BookDao."
+    },
+    {
+     "type": "code",
+     "text": "// в Book, след pages (сложи запетая след pages: Int)\nval isRead: Boolean = false\n\n// в BookDao\n@Update\nsuspend fun update(book: Book)\n\n// в края на Books.kt\nval MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {\n    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {\n        db.execSQL(\n            \"ALTER TABLE Book ADD COLUMN isRead INTEGER NOT NULL DEFAULT 0\")\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "// в BookProvider, преди .build()\n.addMigrations(MIGRATION_1_2)\n\n// в BookViewModel\nfun markRead(book: Book) {\n    viewModelScope.launch { dao.update(book.copy(isRead = true)) }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Миграцията добавя колоната и дава 0 (false) на старите редове. addMigrations я регистрира. copy прави нов обект със същото id, а @Update заменя реда с това id."
+    }
+   ]
+  },
+  {
+   "title": "Преговор: Room на един дъх",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Мини през въпросите и отговаряй на глас, преди да отвориш отговора. Ако някой те затрудни, върни се при задачата със същата тема и напиши кода още веднъж без да гледаш.\nПомни реда на работа: таблица, DAO, база, ViewModel, екран. При промяна на таблицата: нова версия и миграция."
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Искаш",
+      "Пишеш",
+      "Тип на метода"
+     ],
+     "rows": [
+      [
+       "Четене, което се обновява",
+       "@Query с SELECT",
+       "Flow, без suspend"
+      ],
+      [
+       "Нов ред",
+       "@Insert",
+       "suspend"
+      ],
+      [
+       "Промяна на ред",
+       "@Update",
+       "suspend"
+      ],
+      [
+       "Триене на обект",
+       "@Delete",
+       "suspend"
+      ],
+      [
+       "Триене по условие",
+       "@Query с DELETE",
+       "suspend"
+      ]
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Какво означава id = 0 при @PrimaryKey(autoGenerate = true) и @Insert?",
+       "a": "Че номерът не е зададен. Базата дава нов id."
+      },
+      {
+       "q": "Какъв тип връща заявка SELECT COUNT(*), която трябва да се обновява?",
+       "a": "Flow<Int>. Заявката дава едно число, а Flow го излъчва отново при промяна в таблицата."
+      },
+      {
+       "q": "Защо екранът чете от StateFlow с collectAsStateWithLifecycle?",
+       "a": "Така Flow става състояние за Compose. Екранът се прерисува при нов списък и спира да слуша, когато не се вижда."
+      },
+      {
+       "q": "Какво прави :part в @Query?",
+       "a": "Взема стойността на параметъра part от метода. Двете имена трябва да съвпадат."
+      },
+      {
+       "q": "Кога се изпълнява MIGRATION_1_2?",
+       "a": "Когато базата на телефона е с версия 1, а кодът е с версия 2. При нова инсталация таблиците се създават направо по версия 2."
+      },
+      {
+       "q": "Защо DEFAULT 0 е нужен при добавяне на колона NOT NULL?",
+       "a": "Старите редове нямат стойност за новата колона. Без стойност по подразбиране SQLite отказва да я добави."
+      },
+      {
+       "q": "Какво се губи при fallbackToDestructiveMigration()?",
+       "a": "Данните. Когато няма подходяща миграция, Room изтрива таблиците и ги създава наново. Ползвай го само докато разработваш."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Самостоятелно, в нов файл Movies.kt: направи Entity Movie (id, title, year, rating като Int от 1 до 10), MovieDao с добавяне, списък по rating от най-висок към най-нисък и филтър за филмите след дадена година, и MovieDatabase с версия 1. Компилирай проекта и поправи грешките, които Room покаже."
+}

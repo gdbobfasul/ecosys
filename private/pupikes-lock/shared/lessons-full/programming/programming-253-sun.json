@@ -1,0 +1,170 @@
+{
+ "id": "programming-253-sun",
+ "slides": [
+  {
+   "title": "Три задачи за загрявка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Работи в един проект. За всяка задача напиши нова функция в MainActivity.kt и я извикай в setContent, в MaterialTheme { … }. Най-напред опитай без да гледаш решението. Подсказката е за момента, в който спреш.\nВ началото на файла трябват тези редове за внасяне, освен трите за Bundle, ComponentActivity и setContent:"
+    },
+    {
+     "type": "code",
+     "text": "import androidx.compose.foundation.layout.*\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Термостат.\nЕкранът показва „Температура: 20 °C“. Под текста има два бутона един до друг: „−“ и „+“. Всяко натискане сменя температурата с един градус. Тя не пада под 16 и не минава над 28.\nПодсказка: бутоните се редят с Row. Проверката с if стои вътре в onClick.\n\nЗадача 2: Гатанка.\nНа екрана пише „Какво има зъби, а не хапе?“. Бутон показва и скрива отговора „Гребен“. Надписът на бутона е „Покажи отговора“ или „Скрий отговора“.\nПодсказка: едно състояние от тип Boolean стига за двете неща. if може да връща текст.\n\nЗадача 3: Кратък прякор.\nИма поле за прякор. Под него пише колко знака са въведени, например „4 / 12“. Ако знаците са повече от 12, излиза още един ред: „Прекалено дълго с 2“.\nПодсказка: дължината на текст е text.length. Броят знаци не се нуждае от свое състояние."
+    }
+   ]
+  },
+  {
+   "title": "Решения: термостат, гатанка, прякор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun Thermostat() {\n    var degrees by remember { mutableStateOf(20) }\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        Text(\"Температура: $degrees °C\")\n        Row {\n            Button(onClick = { if (degrees > 16) degrees-- }) { Text(\"−\") }\n            Spacer(modifier = Modifier.width(8.dp))\n            Button(onClick = { if (degrees < 28) degrees++ }) { Text(\"+\") }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "degrees е състоянието и започва от 20. Row слага бутоните един до друг, а Spacer оставя разстояние между тях. Проверката е преди промяната: при 16 минусът не прави нищо, при 28 плюсът също. Натисни „+“ три пъти и виж „Температура: 23 °C“.\n\nЗадача 2."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun Riddle() {\n    var show by remember { mutableStateOf(false) }\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        Text(\"Какво има зъби, а не хапе?\")\n        Button(onClick = { show = !show }) {\n            Text(if (show) \"Скрий отговора\" else \"Покажи отговора\")\n        }\n        if (show) {\n            Text(\"Гребен\")\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "show = !show обръща стойността: false става true и обратно. Първият if избира надписа на бутона. Вторият решава дали редът „Гребен“ да съществува. В началото се виждат въпросът и бутон „Покажи отговора“.\n\nЗадача 3."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun Nickname() {\n    var nick by remember { mutableStateOf(\"\") }\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        OutlinedTextField(value = nick, onValueChange = { nick = it },\n            label = { Text(\"Прякор\") })\n        Text(\"${nick.length} / 12\")\n        if (nick.length > 12) {\n            Text(\"Прекалено дълго с ${nick.length - 12}\")\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Дължината се смята от nick при всяка рекомпозиция. Второ състояние за нея би било излишно и може да изостане от текста. При празно поле пише „0 / 12“. При 14 знака излиза и „Прекалено дълго с 2“."
+    }
+   ]
+  },
+  {
+   "title": "Три задачи с повече логика",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4: Гласуване.\nДва бутона: „Лято“ и „Зима“. Под тях се вижда колко гласа има всеки сезон. Последният ред казва „Води лятото“, „Води зимата“ или „Равенство“. Бутон „Начало“ нулира двата брояча.\nПодсказка: два брояча са две състояния. Кой води се смята с when без аргумент. Това е обикновена val, а не състояние.\n\nЗадача 5: Нова парола.\nДве полета: „Парола“ и „Повтори паролата“. Под тях има само едно съобщение:\nако първото поле е празно: „Въведи парола“;\nако паролата е под 6 знака: „Твърде къса“;\nако двете полета са различни: „Паролите не съвпадат“;\nиначе: „Паролата е приета“.\nПодсказка: редът на проверките в when е важен, защото се изпълнява първият верен клон. Текстът в полетата ще се вижда, това е наред за упражнението.\n\nЗадача 6: Дневник с оценки.\nПоле за оценка и бутон „Запиши“. Приемат се цели числа от 2 до 6. При друго се появява „Въведи число от 2 до 6“. Под бутона се виждат всички оценки на един ред и средният успех с два знака след запетаята. Докато няма оценки, средният успех не се показва.\nПодсказка: toIntOrNull() връща null, ако текстът не е число. Оценките са в списък от Int. Методът average() смята средното, а joinToString() прави от списъка един текст."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Вход",
+       "text": "какво въвежда или натиска човекът"
+      },
+      {
+       "title": "Състояние",
+       "text": "какво трябва да се помни"
+      },
+      {
+       "title": "Сметка",
+       "text": "какво се извежда от състоянието"
+      },
+      {
+       "title": "Екран",
+       "text": "какво се показва и кога"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Преди да пишеш код, отговори си на четирите стъпки от схемата. Помни в състояние само това, което не може да се сметне от друго."
+    }
+   ]
+  },
+  {
+   "title": "Решения: гласуване, парола, оценки",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 4."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun Voting() {\n    var summer by remember { mutableStateOf(0) }\n    var winter by remember { mutableStateOf(0) }\n    val result = when {\n        summer > winter -> \"Води лятото\"\n        winter > summer -> \"Води зимата\"\n        else -> \"Равенство\"\n    }\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        Button(onClick = { summer++ }) { Text(\"Лято\") }\n        Button(onClick = { winter++ }) { Text(\"Зима\") }\n        Text(\"Лято: $summer, зима: $winter\")\n        Text(result)\n        Button(onClick = { summer = 0; winter = 0 }) { Text(\"Начало\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "result се пресмята наново при всяка рекомпозиция, затова винаги отговаря на броячите. Точката и запетаята позволяват два оператора на един ред. След две натискания на „Лято“ и едно на „Зима“ пише „Лято: 2, зима: 1“ и „Води лятото“.\n\nЗадача 5."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun NewPassword() {\n    var first by remember { mutableStateOf(\"\") }\n    var second by remember { mutableStateOf(\"\") }\n    val message = when {\n        first.isEmpty() -> \"Въведи парола\"\n        first.length < 6 -> \"Твърде къса\"\n        first != second -> \"Паролите не съвпадат\"\n        else -> \"Паролата е приета\"\n    }\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        OutlinedTextField(value = first, onValueChange = { first = it },\n            label = { Text(\"Парола\") })\n        OutlinedTextField(value = second, onValueChange = { second = it },\n            label = { Text(\"Повтори паролата\") })\n        Text(message)\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Бутон не трябва: съобщението се сменя още докато пишеш. Напиши abc и виж „Твърде къса“. Напиши abcdef само горе и виж „Паролите не съвпадат“. Повтори го долу и паролата е приета.\n\nЗадача 6."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun Grades() {\n    var input by remember { mutableStateOf(\"\") }\n    var grades by remember { mutableStateOf(listOf<Int>()) }\n    var error by remember { mutableStateOf(\"\") }\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        OutlinedTextField(value = input, onValueChange = { input = it },\n            label = { Text(\"Оценка\") })\n        Button(onClick = {\n            val grade = input.toIntOrNull()\n            if (grade != null && grade in 2..6) {\n                grades = grades + grade\n                input = \"\"\n                error = \"\"\n            } else {\n                error = \"Въведи число от 2 до 6\"\n            }\n        }) { Text(\"Запиши\") }\n        if (error.isNotEmpty()) { Text(error) }\n        if (grades.isNotEmpty()) {\n            Text(\"Оценки: ${grades.joinToString()}\")\n            Text(\"Среден успех: %.2f\".format(grades.average()))\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Проверката grade != null пази от букви и празно поле. grade in 2..6 пази от числа извън скалата. Полето пази String, а списъкът пази Int. При оценки 5 и 6 се вижда „Оценки: 5, 6“ и среден успех 5,50 или 5.50 според езика на телефона.\nЧеста грешка тук е grades = grades + input. Тя добавя текст към списък от числа и кодът не се компилира заради типовете. Добавяй grade, вече превърнатото число."
+    }
+   ]
+  },
+  {
+   "title": "Преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отговори наум или на лист, преди да отвориш отговора. Ако някой въпрос те затрудни, върни се към задачата с тази тема и я напиши отново без подсказка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кои две неща прави var x by remember { mutableStateOf(0) }, без които броячът не работи?",
+       "a": "mutableStateOf прави стойността наблюдаема и Compose научава за промяната. remember пази същия обект между рекомпозициите."
+      },
+      {
+       "q": "В задачата с прякора защо дължината не е отделно състояние?",
+       "a": "Тя се смята направо от nick. Отделно копие трябва да се обновява ръчно и може да се разминава с текста."
+      },
+      {
+       "q": "Какво показва when в задачата с паролата, ако първото поле е abc, а второто е празно?",
+       "a": "„Твърде къса“. Клонът за дължината е преди клона за съвпадение, а when изпълнява първия верен клон."
+      },
+      {
+       "q": "Какво връща \"шест\".toIntOrNull()?",
+       "a": "null, защото текстът не е записано с цифри число. Програмата не се срива и може да покаже съобщение."
+      },
+      {
+       "q": "Защо grades = grades + grade обновява екрана?",
+       "a": "Изразът прави нов списък и го записва в състоянието. Compose научава за новата стойност и прави рекомпозиция."
+      },
+      {
+       "q": "Какво става с гласовете в задача 4, когато завъртиш телефона, и как се пазят?",
+       "a": "Нулират се, защото Activity се създава наново, а remember не преживява това. С rememberSaveable двата брояча остават."
+      },
+      {
+       "q": "Как се проверява дали число е между 2 и 6, включително краищата?",
+       "a": "С grade in 2..6. Диапазонът с две точки включва и 2, и 6."
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Накрая един опит за две минути: в гласуването смени remember с rememberSaveable за двата брояча и добави import androidx.compose.runtime.saveable.rememberSaveable. Гласувай, завърти емулатора и провери дали числата са същите."
+    }
+   ]
+  }
+ ],
+ "task": "Направи „Копилка“. Има цел 100 лв., поле за сума и бутон „Пусни“. Приемат се само цели положителни числа, иначе излиза съобщение. Екранът показва събраното и колко остава. Когато целта е стигната, вместо остатъка пише „Целта е изпълнена“. Бутон „Изпразни“ нулира всичко."
+}

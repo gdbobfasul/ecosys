@@ -1,0 +1,197 @@
+{
+ "id": "programming-254-sun",
+ "slides": [
+  {
+   "title": "Подготовка, кино афиш и класиране",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Имаш седем задачи, от лесна към трудна. Всяка е отделна Composable функция. Направи един проект и сменяй само коя функция се вика. Първо опитай, после гледай решението на следващия екран.\nТова е общата основа под реда package:"
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.*\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme {\n                Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n                    CinemaScreen()\n                }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Задача 1: Кино афиш.\nУсловие: покажи заглавие „Програма за днес“, после три прожекции от списък и накрая ред „Общо прожекции: 3“. Всичко е в един LazyColumn. Числото идва от списъка.\nПодсказка: два пъти item и веднъж items."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2: Класиране.\nУсловие: имаш имената на четирима бегачи по реда на финиширане. Покажи ги с номера от 1. До първите трима пише „(медал)“.\nПодсказка: itemsIndexed дава и позицията, и името. Позициите започват от 0."
+    }
+   ]
+  },
+  {
+   "title": "Кино афиш и класиране: кодът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 1:"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun CinemaScreen() {\n    val films = listOf(\"16:00 Анимация\", \"18:30 Комедия\", \"21:00 Трилър\")\n    LazyColumn {\n        item {\n            Text(\"Програма за днес\", style = MaterialTheme.typography.titleLarge)\n        }\n        items(films) { film -> Text(film) }\n        item { Text(\"Общо прожекции: ${films.size}\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Редовете в LazyColumn излизат в реда, в който ги добавяш. Първият item е заглавието, items прави трите прожекции, а вторият item е краят. films.size сам се сменя, ако добавиш филм. Ключ тук не е нужен: списъкът не се променя и редовете нямат свое състояние."
+    },
+    {
+     "type": "text",
+     "text": "Задача 2. В MainActivity смени CinemaScreen() с RankingScreen()."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun RankingScreen() {\n    val runners = listOf(\"Мира\", \"Дани\", \"Алекс\", \"Сани\")\n    LazyColumn {\n        itemsIndexed(runners) { index, name ->\n            val medal = if (index < 3) \" (медал)\" else \"\"\n            Text(\"${index + 1}. $name$medal\")\n        }\n    }\n}"
+    },
+    {
+     "type": "code",
+     "text": "1. Мира (медал)\n2. Дани (медал)\n3. Алекс (медал)\n4. Сани"
+    },
+    {
+     "type": "text",
+     "text": "index е 0, 1, 2, 3. Затова номерът е index + 1, а условието за медал е index < 3. Опит: размени две имена в списъка. Номерата и медалите остават по местата си, имената се сменят."
+    }
+   ]
+  },
+  {
+   "title": "Градове в лента и точки на отбори",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3: Избор на град.\nУсловие: покажи шест града в хоризонтална лента, която се плъзга. При натискане на град отдолу пише „Избран град: …“. В началото е избрана София.\nПодсказка: LazyRow работи с items както LazyColumn. Избраният град е състояние от тип String."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4: Табло с точки.\nУсловие: три отбора, всеки започва с 0 точки. На всеки ред има име, точки и бутон „+1“. Бутонът увеличава точките само на своя отбор.\nПодсказка: направи data class Player(id, name, points). Точките стоят в списъка. За промяната ти трябват map и copy."
+    },
+    {
+     "type": "text",
+     "text": "Преди да пишеш, помисли за задача 4: къде трябва да стои числото, ако искаш после да намериш отбора с най-много точки? Отговорът е в решението."
+    }
+   ]
+  },
+  {
+   "title": "Градове и отбори: кодът",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 3:"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun CityScreen() {\n    val cities = listOf(\"София\", \"Пловдив\", \"Варна\", \"Бургас\", \"Русе\", \"Плевен\")\n    var selected by remember { mutableStateOf(\"София\") }\n    LazyRow {\n        items(cities) { city ->\n            TextButton(onClick = { selected = city }) { Text(city) }\n        }\n    }\n    Text(\"Избран град: $selected\")\n}"
+    },
+    {
+     "type": "text",
+     "text": "selected стои над лентата. Затова остава запазен, дори когато бутонът на избрания град излезе от екрана. Натискането сменя стойността и текстът отдолу се обновява. Функцията се вика вътре в Column от MainActivity, така че лентата и текстът са един под друг."
+    },
+    {
+     "type": "text",
+     "text": "Задача 4:"
+    },
+    {
+     "type": "code",
+     "text": "data class Player(val id: Int, val name: String, val points: Int = 0)\n\n@Composable\nfun ScoreScreen() {\n    var players by remember { mutableStateOf(listOf(\n        Player(1, \"Червени\"), Player(2, \"Сини\"), Player(3, \"Зелени\")\n    )) }\n    LazyColumn {\n        items(players, key = { it.id }) { player ->\n            Row(verticalAlignment = Alignment.CenterVertically) {\n                Text(\"${player.name}: ${player.points}\", Modifier.weight(1f))\n                Button(onClick = {\n                    players = players.map {\n                        if (it.id == player.id) it.copy(points = it.points + 1) else it\n                    }\n                }) { Text(\"+1\") }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Точките са част от данните, а не са в remember вътре в реда. Така целият екран ги вижда и можеш да ги сравняваш. map връща нов списък, в който е сменен един отбор."
+    }
+   ]
+  },
+  {
+   "title": "Търсачка, опашка и плейлист",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5: Търсене в библиотека.\nУсловие: имаш пет заглавия и поле за търсене. Списъкът показва само заглавията, които съдържат написаното. Главни и малки букви са без значение. Над списъка пише „Намерени: …“.\nПодсказка: filter и contains с ignoreCase = true. Не пази отделно състояние за резултата."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6: Опашка пред гише.\nУсловие: бутон „Вземи номер“ добавя следващия номер накрая. Бутон „Следващ“ маха първия чакащ. „Следващ“ е неактивен при празна опашка. Тогава в списъка пише „Няма чакащи“.\nПодсказка: drop(1) връща списъка без първия елемент. Номерата не бива да се повтарят."
+    },
+    {
+     "type": "text",
+     "text": "Задача 7: Плейлист с пренареждане.\nУсловие: четири песни с номера. Всеки ред има бутон „Нагоре“, който разменя песента с горната. При първата песен бутонът е неактивен.\nПодсказка: itemsIndexed с key. Направи копие с toMutableList(), размени двата елемента и присвои копието на състоянието. Имената на песните са различни, затова стават за ключ."
+    },
+    {
+     "type": "text",
+     "text": "За всяка задача първо реши кое е състояние и кое се изчислява от него. Това спестява повечето грешки."
+    }
+   ]
+  },
+  {
+   "title": "Решенията на последните три и преговор",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Задача 5:"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun BookScreen() {\n    val books = listOf(\"Под игото\", \"Тютюн\", \"Бай Ганьо\",\n        \"Време разделно\", \"Железният светилник\")\n    var query by remember { mutableStateOf(\"\") }\n    val found = books.filter { it.contains(query.trim(), ignoreCase = true) }\n    OutlinedTextField(value = query, onValueChange = { query = it },\n        label = { Text(\"Търси книга\") })\n    Text(\"Намерени: ${found.size}\")\n    LazyColumn {\n        items(found, key = { it }) { book -> Text(book) }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "При празно поле всички заглавия минават през филтъра. Напиши „ТЮ“ и остава само „Тютюн“. found се смята от books и query, така че не може да изостане."
+    },
+    {
+     "type": "text",
+     "text": "Задача 6:"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun QueueScreen() {\n    var queue by remember { mutableStateOf(listOf<Int>()) }\n    var nextNumber by remember { mutableIntStateOf(1) }\n    Row {\n        Button(onClick = { queue = queue + nextNumber; nextNumber++ }) {\n            Text(\"Вземи номер\")\n        }\n        Button(onClick = { queue = queue.drop(1) }, enabled = queue.isNotEmpty()) {\n            Text(\"Следващ\")\n        }\n    }\n    LazyColumn {\n        if (queue.isEmpty()) {\n            item { Text(\"Няма чакащи\") }\n        }\n        items(queue, key = { it }) { number -> Text(\"Номер $number\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "listOf<Int>() е празен списък с посочен тип. nextNumber само расте, затова ключовете не се повтарят.\nЗадача 7:"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun PlaylistScreen() {\n    var songs by remember { mutableStateOf(listOf(\"Утро\", \"Път\", \"Море\", \"Нощ\")) }\n    LazyColumn {\n        itemsIndexed(songs, key = { _, song -> song }) { index, song ->\n            Row(verticalAlignment = Alignment.CenterVertically) {\n                Text(\"${index + 1}. $song\", Modifier.weight(1f))\n                TextButton(enabled = index > 0, onClick = {\n                    val copy = songs.toMutableList()\n                    copy[index] = copy[index - 1]\n                    copy[index - 1] = song\n                    songs = copy\n                }) { Text(\"Нагоре\") }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Горната песен слиза на мястото index, а натиснатата отива на index - 1. Долната черта в key значи, че позицията не ни трябва за ключа. Натисни „Нагоре“ при „Море“ и редът става: Утро, Море, Път, Нощ."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Кога ползваш item и кога items?",
+       "a": "item добавя един ред, например заглавие. items прави по един ред за всеки елемент от списък."
+      },
+      {
+       "q": "Какво дава itemsIndexed в повече от items?",
+       "a": "Позицията на елемента, започваща от 0. Удобна е за номерация и за проверка дали редът е първи."
+      },
+      {
+       "q": "Защо в плейлиста ключът е името, а не позицията?",
+       "a": "Позицията се сменя при разместване, а името остава при песента. Ако в списъка може да има еднакви имена, трябва отделно id."
+      },
+      {
+       "q": "Кой компонент прави списък, който се плъзга настрани?",
+       "a": "LazyRow. Елементите се добавят с item и items, както в LazyColumn."
+      },
+      {
+       "q": "Защо found в търсачката не е състояние с remember и mutableStateOf?",
+       "a": "Изцяло се получава от books и query. Второ състояние трябва да се обновява ръчно и лесно изостава."
+      },
+      {
+       "q": "Какво връща queue.drop(1) при празен списък?",
+       "a": "Празен списък, без грешка. Бутонът все пак е неактивен, за да личи, че няма кого да повикаш."
+      },
+      {
+       "q": "Защо след map присвояваме резултата обратно на players?",
+       "a": "map не променя стария списък. Връща нов и екранът се обновява, когато състоянието го получи."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи екран „Домашни задължения“ с поне пет задачи от data class с id, име и отметка. Неотметнатите стоят най-отгоре, а отметнатите слизат долу. Над списъка пише „Остават: …“. Подсказка: изчисли нов списък със sortedBy { it.done }, сложи key = { it.id } и сменяй отметката с map и copy."
+}

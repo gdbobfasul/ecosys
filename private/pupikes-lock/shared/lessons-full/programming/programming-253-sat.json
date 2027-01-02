@@ -1,0 +1,278 @@
+{
+ "id": "programming-253-sat",
+ "slides": [
+  {
+   "title": "Състоянието накратко и какво ще направиш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Екранът в Compose е описание, направено от данните. Когато данните се сменят, Compose изпълнява отново функциите, които ги четат. Това се нарича рекомпозиция. За да разбере, че нещо се е сменило, Compose има нужда от наблюдаемо състояние."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "mutableStateOf(…): кутия със стойност, която Compose следи.",
+      "remember { … }: пази кутията между рекомпозициите.",
+      "by: позволява да пишеш text вместо text.value.",
+      "rememberSaveable: пази стойността и при завъртане на телефона.",
+      "TextField и OutlinedTextField: value показва стойността, onValueChange я сменя."
+     ]
+    },
+    {
+     "type": "diagram",
+     "kind": "hub",
+     "center": "var text by remember { mutableStateOf(\"\") }",
+     "items": [
+      {
+       "title": "var",
+       "text": "стойността ще се сменя"
+      },
+      {
+       "title": "by",
+       "text": "четеш и пишеш направо в text"
+      },
+      {
+       "title": "remember",
+       "text": "същата кутия при всяка рекомпозиция"
+      },
+      {
+       "title": "mutableStateOf",
+       "text": "Compose научава за промяната"
+      },
+      {
+       "title": "\"\"",
+       "text": "начална стойност: празен текст"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Днес ще направиш списък за пазаруване. Пишеш продукт, натискаш бутон и той се появява отдолу. Над списъка стои броят на продуктите. Новото тук е, че в състоянието ще пазиш цял списък, а не едно число или един текст.\nПланирай около 25 минути. Отвори Android Studio и пусни емулатора още сега, за да не чакаш после."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо обикновена променлива var text = \"\" не става за поле за писане?",
+       "a": "Compose не я следи и не прави рекомпозиция при промяна. Освен това при всяко ново изпълнение на функцията тя пак става празна. Полето остава празно, колкото и да пишеш."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 1: поле, което помни какво пишеш",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори проект с Empty Activity, например нов проект с име Shopping. Във файла MainActivity.kt остави първия ред (package …). Изтрий всичко под него. После напиши тези редове за внасяне:"
+    },
+    {
+     "type": "code",
+     "text": "import android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp"
+    },
+    {
+     "type": "text",
+     "text": "Под тях напиши класа и функцията за екрана:"
+    },
+    {
+     "type": "code",
+     "text": "class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme { ShoppingScreen() }\n        }\n    }\n}\n\n@Composable\nfun ShoppingScreen() {\n    var text by remember { mutableStateOf(\"\") }\n\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        OutlinedTextField(\n            value = text,\n            onValueChange = { text = it },\n            label = { Text(\"Продукт\") }\n        )\n        Text(\"Пишеш: $text\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nЗвездичката в import внася всичко нужно от пакета. Така androidx.compose.runtime.* носи и getValue, и setValue.\nsetContent казва какво да се покаже на екрана. Тук това е ShoppingScreen().\ntext е състоянието на полето. Започва празно.\nstatusBarsPadding() оставя място за лентата с часовника, за да не се застъпва с полето. padding(16.dp) добавя разстояние от краищата.\nvalue = text показва стойността в полето. onValueChange получава новия текст в it и го записва в text.\nПоследният Text чете text, затова се обновява при всяка буква."
+    },
+    {
+     "type": "text",
+     "text": "Натисни Run. Виждаш поле с надпис „Продукт“ и под него „Пишеш: “. Напиши мляко. Редът става „Пишеш: мляко“. Ако емулаторът не приема кирилица, пиши на латиница.\nОпит: смени реда onValueChange = { text = it } с onValueChange = { }. Пусни пак и пиши. Полето остава празно, защото никой не записва новия текст. Върни реда."
+    }
+   ]
+  },
+  {
+   "title": "Стъпка 2: бутон, който добавя в списъка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Сега замени цялата функция ShoppingScreen с тази. Класът MainActivity и редовете import остават."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun ShoppingScreen() {\n    var text by remember { mutableStateOf(\"\") }\n    var items by remember { mutableStateOf(listOf<String>()) }\n\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        OutlinedTextField(value = text, onValueChange = { text = it },\n            label = { Text(\"Продукт\") })\n        Button(onClick = {\n            if (text.isNotBlank()) {\n                items = items + text.trim()\n                text = \"\"\n            }\n        }) { Text(\"Добави\") }\n        Button(onClick = { items = listOf() }) { Text(\"Изчисти\") }\n        Text(\"Продукти: ${items.size}\")\n        items.forEach { item ->\n            Text(\"• $item\")\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Ред по ред:\nitems пази списъка. listOf<String>() е празен списък от текстове. Типът в <> е нужен, защото в празен списък няма от какво Kotlin да го познае.\nisNotBlank() е false за празен текст и за текст само с интервали. Така не добавяш празни редове.\ntext.trim() маха интервалите в началото и в края.\nitems + text.trim() прави НОВ списък: старите елементи и новия накрая. Присвояването items = … сменя състоянието и Compose прави рекомпозиция.\ntext = \"\" изчиства полето за следващия продукт.\nforEach прави по един Text за всеки елемент."
+    },
+    {
+     "type": "code",
+     "text": "[ Продукт            ]\n[ Добави ]\n[ Изчисти ]\nПродукти: 2\n• мляко\n• хляб"
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Натискаш „Добави“",
+       "text": "изпълнява се onClick"
+      },
+      {
+       "title": "Нов списък",
+       "text": "items = items + продуктът"
+      },
+      {
+       "title": "Сигнал",
+       "text": "Compose научава, че items е с нова стойност"
+      },
+      {
+       "title": "Рекомпозиция",
+       "text": "броят и редовете се пресмятат отново"
+      },
+      {
+       "title": "Екран",
+       "text": "новият продукт се вижда отдолу"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави три продукта. После натисни „Добави“ при празно поле. Броят остава 3. Накрая натисни „Изчисти“ и виж „Продукти: 0“.\nАко добавиш много продукти, долните ще излязат извън екрана. Тази колона не се превърта. Затова бутоните стоят над списъка."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо пишем items = items + продукт, а не променяме стария списък?",
+       "a": "Compose разбира за промяната, когато в състоянието се запише нова стойност. Изразът items + продукт прави нов списък и присвояването го записва в състоянието."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: без повторения и махане на последния",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Промени програмата така, че да прави още две неща.\nПърво: ако продуктът вече е в списъка, да не се добавя втори път. Вместо това на екрана да излиза „Вече е в списъка“. Съобщението да изчезва след успешно добавяне.\nВторо: бутон „Махни последния“, който премахва последно добавения продукт."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "За съобщението ти трябва още едно състояние от тип String.",
+      "Проверката „има ли го в списъка“ се прави с in: продукт in items.",
+      "items.dropLast(1) връща нов списък без последния елемент.",
+      "Махни интервалите с trim() преди проверката, а не след нея."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Дай си 7–8 минути. Първо напиши само проверката за повторение и пусни програмата. После добави втория бутон. Когато пускаш след всяка малка промяна, грешката се намира по-лесно.\nПровери тези случаи:"
+    },
+    {
+     "type": "diagram",
+     "kind": "table",
+     "head": [
+      "Действие",
+      "Очакван резултат"
+     ],
+     "rows": [
+      [
+       "Добавяш мляко",
+       "Продукти: 1"
+      ],
+      [
+       "Добавяш пак мляко",
+       "Продукти: 1 и „Вече е в списъка“"
+      ],
+      [
+       "Добавяш хляб",
+       "Продукти: 2, съобщението изчезва"
+      ],
+      [
+       "Махни последния",
+       "остава само мляко"
+      ],
+      [
+       "Махни последния два пъти",
+       "Продукти: 0, без срив"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Решение: проверка и втори бутон",
+   "blocks": [
+    {
+     "type": "code",
+     "text": "@Composable\nfun ShoppingScreen() {\n    var text by remember { mutableStateOf(\"\") }\n    var items by remember { mutableStateOf(listOf<String>()) }\n    var message by remember { mutableStateOf(\"\") }\n    Column(modifier = Modifier.statusBarsPadding().padding(16.dp)) {\n        OutlinedTextField(value = text, onValueChange = { text = it },\n            label = { Text(\"Продукт\") })\n        Button(onClick = {\n            val product = text.trim()\n            if (product in items) {\n                message = \"Вече е в списъка\"\n            } else if (product.isNotEmpty()) {\n                items = items + product\n                text = \"\"\n                message = \"\"\n            }\n        }) { Text(\"Добави\") }\n        Button(onClick = { items = items.dropLast(1) }) { Text(\"Махни последния\") }\n        Button(onClick = { items = listOf() }) { Text(\"Изчисти\") }\n        if (message.isNotEmpty()) { Text(message) }\n        Text(\"Продукти: ${items.size}\")\n        items.forEach { Text(\"• $it\") }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Защо е така:\nproduct е обикновена val вътре в onClick. Тя трябва само докато трае натискането, затова не ѝ е нужно състояние.\nПърво проверяваме за повторение. После с else if пропускаме празния текст.\nmessage е състояние, защото влияе на екрана. Редът с if го показва само когато има какво да се каже.\ndropLast(1) при празен списък връща празен списък. Затова няма срив.\nВ forEach елементът без име се казва it."
+    },
+    {
+     "type": "code",
+     "text": "[ мляко              ]\n[ Добави ]\n[ Махни последния ]\n[ Изчисти ]\nВече е в списъка\nПродукти: 1\n• мляко"
+    },
+    {
+     "type": "text",
+     "text": "Опит: добави Мляко с главна буква. Влиза като отделен продукт, защото сравнението различава главни и малки букви. Ако не искаш това, запиши продукта с val product = text.trim().lowercase()."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо message е състояние, а product не е?",
+       "a": "message се чете при изобразяването на екрана и трябва да се пази между рекомпозициите. product се ползва само вътре в едно натискане на бутона."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Какво най-често се обърква",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: изменяем списък. Кодът тръгва, но екранът не реагира. Сложи тази функция в същия файл и я извикай в setContent вместо ShoppingScreen():"
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun BrokenList() {\n    val list = remember { mutableListOf<String>() }\n    Column(modifier = Modifier.statusBarsPadding()) {\n        Button(onClick = { list.add(\"хляб\") }) { Text(\"Добави\") }\n        Text(\"Брой: ${list.size}\")\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Натискаш бутона, а редът остава „Брой: 0“. Елементът влиза в списъка, но Compose не научава за това. Съобщение за грешка няма. Ако друго състояние предизвика рекомпозиция, елементите изведнъж се появяват, което обърква още повече.\nОправяне: var list by remember { mutableStateOf(listOf<String>()) } и list = list + \"хляб\".\nСлед опита върни извикването на ShoppingScreen().\n\nГрешка 2: липсват getValue и setValue. Случва се, когато внасяш имената едно по едно вместо с runtime.*. Съобщението при by е приблизително такова (зависи от версията):"
+    },
+    {
+     "type": "code",
+     "text": "Type 'MutableState<String>' has no method 'getValue(...)',\nso it cannot serve as a delegate."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: добави import androidx.compose.runtime.getValue и import androidx.compose.runtime.setValue.\n\nГрешка 3: val вместо var. Ако напишеш val items by remember { … } и после items = items + product, получаваш:"
+    },
+    {
+     "type": "code",
+     "text": "'val' cannot be reassigned."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: декларирай състоянието с var.\n\nГрешка 4: пропуснат remember. Android Studio подчертава реда със съобщение „Creating a state object during composition without using remember“. Стойността се връща в началната при всяка рекомпозиция. Оправяне: var text by remember { mutableStateOf(\"\") }.\n\nПоследен опит: завърти емулатора. Текстът и списъкът изчезват, защото remember не преживява завъртането. За полето смени remember с rememberSaveable и добави import androidx.compose.runtime.saveable.rememberSaveable. Напиши нещо и завърти пак: текстът остава."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Екранът не се сменя след натискане и няма съобщение за грешка. Какво проверяваш първо?",
+       "a": "Дали променената стойност е наблюдаемо състояние. Обикновена променлива или изменяем списък от mutableListOf не дават сигнал на Compose."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "Направи списък с гости за рожден ден. Има поле за име, бутон „Покани“, брой на поканените и списък с имената. Местата са 5. Когато са заети, излиза „Няма повече места“ и нови имена не се добавят. Празни и повторени имена не се приемат. Бутон „Изчисти“ започва отначало."
+}

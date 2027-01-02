@@ -1,0 +1,261 @@
+{
+ "id": "programming-256-sat",
+ "slides": [
+  {
+   "title": "Кой какво пази",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Днес правиш списък за пазаруване. В него добавяш продукти, отмяташ купените и накрая завърташ телефона, за да провериш дали всичко е на мястото си.\nПърво, накратко, кое къде стои. Когато завъртиш телефона, Android по подразбиране унищожава Activity и създава ново. Всичко, пазено с remember, започва отначало. Обектът ViewModel остава и новият екран получава същия обект.\nДанните вървят надолу към екрана. Действията вървят нагоре към ViewModel. Екранът показва и съобщава какво е натиснато. ViewModel решава как се променят данните."
+    },
+    {
+     "type": "diagram",
+     "kind": "flow",
+     "items": [
+      {
+       "title": "Натискане",
+       "text": "Докосваш отметката до „Мляко“."
+      },
+      {
+       "title": "Действие нагоре",
+       "text": "Екранът вика vm.toggle(id)."
+      },
+      {
+       "title": "Нов списък",
+       "text": "ViewModel прави нов списък с update."
+      },
+      {
+       "title": "Данни надолу",
+       "text": "StateFlow дава списъка на екрана."
+      },
+      {
+       "title": "Прерисуване",
+       "text": "Compose показва отметката и новия брой."
+      }
+     ]
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "private MutableStateFlow: пише в него единствено ViewModel.",
+      "Публичен StateFlow чрез asStateFlow(): екранът чете.",
+      "viewModel(): връща вече създадения обект, ако има такъв.",
+      "ViewModel пази данните при завъртане. Той не ги записва на диска."
+     ]
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо екранът не пише направо в списъка?",
+       "a": "Така всяка промяна минава през функция във ViewModel. Правилата са на едно място и грешките се намират по-лесно."
+      },
+      {
+       "q": "Ако затвориш приложението напълно, ще остане ли списък, който е само във ViewModel?",
+       "a": "Не. ViewModel живее в паметта. За трайно пазене трябва запис във файл или база данни."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Проектът и данните",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Отвори Android Studio и направи нов проект с шаблона Empty Activity. Дай му име Pazar. В кода по-долу пакетът е com.example.pazar. Ако твоят е друг, остави своя първи ред във всеки файл.\nВ app/build.gradle.kts добави двата реда в блока dependencies. После натисни Sync Now."
+    },
+    {
+     "type": "code",
+     "text": "implementation(\"androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7\")\nimplementation(\"androidx.lifecycle:lifecycle-runtime-compose:2.8.7\")"
+    },
+    {
+     "type": "text",
+     "text": "Първият ред дава функцията viewModel(). Вторият дава collectAsStateWithLifecycle().\nСега направи файл Product.kt до MainActivity.kt. Той описва един продукт."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.pazar\n\ndata class Product(val id: Int, val name: String, val bought: Boolean = false)"
+    },
+    {
+     "type": "text",
+     "text": "Всичко е val. Продуктът не се променя. Когато трябва друга стойност, правиш копие с copy. Новият продукт по подразбиране не е купен.\nСледва файлът ShopViewModel.kt."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.pazar\n\nimport androidx.lifecycle.ViewModel\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.flow.asStateFlow\nimport kotlinx.coroutines.flow.update\n\nclass ShopViewModel : ViewModel() {\n    private val _products = MutableStateFlow(listOf<Product>())\n    val products = _products.asStateFlow()\n    private var nextId = 1\n\n    fun add(name: String) {\n        if (name.isBlank()) return\n        val product = Product(nextId++, name.trim())\n        _products.update { it + product }\n    }\n\n    fun toggle(id: Int) {\n        _products.update { list ->\n            list.map { if (it.id == id) it.copy(bought = !it.bought) else it }\n        }\n    }\n}"
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "nextId: брояч за номерата. Само расте, затова два продукта не получават един и същ номер.",
+      "isBlank(): празен текст или само интервали не се добавят.",
+      "trim(): маха интервалите в началото и в края.",
+      "Продуктът се създава преди update. Блокът на update може да се изпълни повторно, затова в него не увеличаваме брояча.",
+      "toggle: map прави нов списък. Само продуктът с това id е заменен с копие."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Екранът на списъка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Направи файл ShopScreen.kt. Първо идват импортите. Препиши ги всичките: липсата на един от тях спира компилацията."
+    },
+    {
+     "type": "code",
+     "text": "package com.example.pazar\n\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Row\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.foundation.layout.safeDrawingPadding\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Checkbox\nimport androidx.compose.material3.Text\nimport androidx.compose.material3.TextField\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.compose.runtime.mutableStateOf\nimport androidx.compose.runtime.remember\nimport androidx.compose.runtime.setValue\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nimport androidx.lifecycle.compose.collectAsStateWithLifecycle\nimport androidx.lifecycle.viewmodel.compose.viewModel"
+    },
+    {
+     "type": "text",
+     "text": "Под импортите, в същия файл, сложи функцията на екрана."
+    },
+    {
+     "type": "code",
+     "text": "@Composable\nfun ShopScreen(vm: ShopViewModel = viewModel()) {\n    val products by vm.products.collectAsStateWithLifecycle()\n    var input by remember { mutableStateOf(\"\") }\n\n    Column(Modifier.safeDrawingPadding().padding(16.dp)) {\n        TextField(value = input, onValueChange = { input = it })\n        Button(onClick = { vm.add(input); input = \"\" }) {\n            Text(\"Добави\")\n        }\n        Text(\"Остават: ${products.count { !it.bought }}\")\n        LazyColumn {\n            items(products, key = { it.id }) { product ->\n                Row(verticalAlignment = Alignment.CenterVertically) {\n                    Checkbox(\n                        checked = product.bought,\n                        onCheckedChange = { vm.toggle(product.id) }\n                    )\n                    Text(product.name)\n                }\n            }\n        }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Накрая замени съдържанието на MainActivity.kt с това:"
+    },
+    {
+     "type": "code",
+     "text": "package com.example.pazar\n\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.material3.MaterialTheme\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            MaterialTheme { ShopScreen() }\n        }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "title": "Пускане, разчитане и завъртане",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Пусни приложението с Run. Напиши „Мляко“ и натисни „Добави“. После добави „Хляб“. Отметни „Мляко“. На екрана трябва да има това:"
+    },
+    {
+     "type": "code",
+     "text": "[ поле за писане ]\n[ Добави ]\nОстават: 1\n[x] Мляко\n[ ] Хляб"
+    },
+    {
+     "type": "text",
+     "text": "Сега прочети екрана ред по ред."
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "vm: ShopViewModel = viewModel(): екранът взима своя ViewModel. При завъртане получава същия обект.",
+      "val products by …: списъкът от StateFlow. При нова стойност екранът се прерисува.",
+      "var input by remember: недописаният текст. Той е временно състояние на екрана.",
+      "safeDrawingPadding(): пази съдържанието да не попадне под системните ленти.",
+      "vm.add(input); input = \"\": първо подаваш текста, после чистиш полето. Точка и запетая разделя двете команди на един ред.",
+      "products.count { !it.bought }: брои некупените. Числото се смята от списъка, затова не го пазим отделно.",
+      "key = { it.id }: казва на LazyColumn кой ред на кой продукт е.",
+      "checked и onCheckedChange: отметката показва стойността от данните и съобщава за докосване."
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Време е за проверката. Напиши в полето „Сирене“, без да натискаш „Добави“. Завърти телефона. В емулатора има бутони за завъртане в страничната лента. Ако екранът не се обърне, включи Auto-rotate в бързите настройки на устройството.\nСлед завъртането двата продукта и отметката са на мястото си. Думата „Сирене“ я няма. Списъкът е във ViewModel, а текстът в полето беше само в remember."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо „Остават“ няма собствен StateFlow?",
+       "a": "Броят се получава от списъка. Две отделни стойности могат да се разминат, а изчислената винаги съвпада с данните."
+      },
+      {
+       "q": "Какво ще стане с отметката, ако махнеш vm.toggle(product.id) и оставиш празни скоби { }?",
+       "a": "Докосването няма да прави нищо. Отметката показва product.bought, а тази стойност вече не се променя."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Твой ред: изчистване на купените",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Добави бутон „Изчисти купените“. Той трябва да махне от списъка всички отметнати продукти. Останалите остават в същия ред.\nПомисли в два етапа. Първо: нова функция във ViewModel. Второ: бутон на екрана, който я вика. За списъка ти трябва filter.\nОпитай преди да погледнеш надолу. Отдели около 5 минути."
+    },
+    {
+     "type": "text",
+     "text": "Решение. Тази функция отива в класа ShopViewModel, под toggle:"
+    },
+    {
+     "type": "code",
+     "text": "fun removeBought() {\n    _products.update { list ->\n        list.filter { !it.bought }\n    }\n}"
+    },
+    {
+     "type": "text",
+     "text": "Този бутон отива в ShopScreen, точно над реда с „Остават“:"
+    },
+    {
+     "type": "code",
+     "text": "Button(onClick = { vm.removeBought() }) {\n    Text(\"Изчисти купените\")\n}"
+    },
+    {
+     "type": "text",
+     "text": "filter прави нов списък с елементите, за които условието е вярно. Условието !it.bought значи „не е купен“. Старият списък не се пипа. StateFlow получава новия и екранът се обновява.\nПровери: добави „Мляко“, „Хляб“ и „Яйца“. Отметни „Хляб“ и натисни новия бутон."
+    },
+    {
+     "type": "code",
+     "text": "Преди:              След:\nОстават: 2          Остават: 2\n[ ] Мляко           [ ] Мляко\n[x] Хляб            [ ] Яйца\n[ ] Яйца"
+    },
+    {
+     "type": "text",
+     "text": "Добави още „Сол“. Тя получава номер 4, защото nextId не се връща назад. Завърти телефона: изтритият „Хляб“ не се появява отново."
+    }
+   ]
+  },
+  {
+   "title": "Къде най-често се бърка",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Грешка 1: номерът се взима от размера на списъка. Ред като Product(_products.value.size + 1, name) работи, докато нищо не триеш. Имаш номера 1, 2 и 3. Триеш номер 2. Размерът е 2, затова новият продукт получава 3. Вече има два продукта с номер 3 и приложението спира. В Logcat пише:"
+    },
+    {
+     "type": "code",
+     "text": "java.lang.IllegalArgumentException: Key \"3\" was already used."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: отделен брояч nextId, който само расте.\nГрешка 2: опит да смениш поле на продукта."
+    },
+    {
+     "type": "code",
+     "text": "product.bought = true\n// 'val' cannot be reassigned."
+    },
+    {
+     "type": "text",
+     "text": "Оправяне: vm.toggle(product.id), а вътре copy. Смяната на val с var не помага. Обектът остава същият и екранът няма как да разбере за промяната.\nГрешка 3: променяем списък. Тук няма съобщение за грешка, затова се търси трудно."
+    },
+    {
+     "type": "code",
+     "text": "// Грешно\nprivate val _products = MutableStateFlow(mutableListOf<Product>())\n// ...\n_products.value.add(product)\n\n// Правилно\nprivate val _products = MutableStateFlow(listOf<Product>())\n// ...\n_products.update { it + product }"
+    },
+    {
+     "type": "text",
+     "text": "При грешния вариант списъкът в StateFlow е същият обект. StateFlow не праща нова стойност и екранът може да остане със стари данни.\nГрешка 4: Unresolved reference 'viewModel'. Провери зависимостта lifecycle-viewmodel-compose, натисни Sync Now и добави импорта.\nГрешка 5: съобщение за delegate и getValue на реда с by. Липсва import androidx.compose.runtime.getValue. За var с by трябва и setValue."
+    },
+    {
+     "type": "check",
+     "items": [
+      {
+       "q": "Защо _products.update { it + product } обновява екрана?",
+       "a": "Операцията + прави нов списък с един елемент повече. Новата стойност е различна от старата и StateFlow я праща."
+      },
+      {
+       "q": "Кога size + 1 дава повтарящ се номер?",
+       "a": "След триене. Размерът намалява, а по-големите номера остават в списъка."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "task": "В приложението за пазаруване добави до всеки продукт бутон „Махни“, който трие само него. Напиши функция remove(id: Int) във ViewModel с filter и я извикай от реда в LazyColumn. Провери: добави три продукта, махни средния, добави нов и завърти телефона. Списъкът трябва да остане същият и приложението да не спира."
+}
